@@ -384,3 +384,16 @@ unresolved. The available second-review command would mark that requirement
 as complete without expressing this non-positive outcome, so it was not run.
 Please consider an explicit unresolved or negative review outcome that remains
 visible to the gate. No packet acceptance or legal conclusion is implied.
+
+## Pikulik book subtitle needs source-owner verification
+
+`registry/A/works.jsonl` W078 calls the 2014 book *Ästhetik des Interessanten:
+Zum Wandel der Kunstanschauung seit dem 18. Jahrhundert*. The university
+catalogue at https://ci.nii.ac.jp/ncid/BB17267298 instead lists Lothar Pikulik,
+*Ästhetik des Interessanten: zum Wandel der Kunst- und Lebensanschauung in der
+Moderne*, Olms 2014, 232 pages, ISBN 9783487151083. An independent reader also
+reported the DNB table of contents at https://d-nb.info/1047859785/34, which
+returned 502 to my browser tool. Please verify the actual book title and update
+its imported title and affected derivatives in the owning lane. The book's
+relevant pages and quotation rights are still unverified; the discrepancy
+alone is no evidence about the reading's substance.
