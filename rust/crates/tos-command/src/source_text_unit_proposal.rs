@@ -93,6 +93,119 @@ fn anchor(
     }))
 }
 
+/// Prepare a locator-only v1-to-v2 successor. The caller owns protected selection,
+/// source/rights closure, schema validation, provenance and publication.
+/// This function does not read or write the source store.
+#[allow(dead_code)]
+pub(crate) fn build_locator_successor(
+    predecessor: &JsonValue,
+    successor_id: &str,
+    returns: &BTreeMap<String, Vec<String>>,
+) -> SourceCommandResult<(JsonValue, Vec<u8>)> {
+    let mut packet = value(predecessor)?;
+    let prior_id = packet["packet_id"].as_str().ok_or(bad())?.to_owned();
+    let version = packet["packet_version"]
+        .as_u64()
+        .filter(|version| *version == 1)
+        .and_then(|version| version.checked_add(1))
+        .ok_or(bad())?;
+    successor_id
+        .strip_prefix("tos.source-text-unit-packet.sid-")
+        .filter(|suffix| {
+            suffix.len() == 32
+                && suffix
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        })
+        .ok_or(bad())?;
+    if successor_id == prior_id || packet["schema_version"] != "tos_source_text_unit_packet_v1" {
+        return Err(bad());
+    }
+    let anchors = packet["anchors"].as_array_mut().ok_or(bad())?;
+    let mut seen = BTreeSet::new();
+    if anchors.is_empty() || anchors.len() != returns.len() {
+        return Err(bad());
+    }
+    for anchor in anchors {
+        let id = anchor["anchor_ref"].as_str().ok_or(bad())?.to_owned();
+        if !seen.insert(id.clone()) {
+            return Err(bad());
+        }
+        let locators = returns
+            .get(&id)
+            .filter(|items| !items.is_empty())
+            .ok_or(bad())?;
+        let mut unique = BTreeSet::new();
+        if locators
+            .iter()
+            .any(|locator| locator.is_empty() || !unique.insert(locator))
+        {
+            return Err(bad());
+        }
+        let source_return = anchor["source_return"].as_object_mut().ok_or(bad())?;
+        if source_return.get("required") != Some(&Value::Bool(true)) {
+            return Err(bad());
+        }
+        source_return.insert("locator_ref".into(), json!(locators[0]));
+        if locators.len() == 1 {
+            source_return.remove("additional_locator_refs");
+        } else {
+            source_return.insert("additional_locator_refs".into(), json!(locators[1..]));
+        }
+    }
+    packet["packet_id"] = json!(successor_id);
+    packet["packet_version"] = json!(version);
+    packet["supersedes_packet_ref"] = json!(prior_id);
+    let encoded = serde_json::to_vec(&packet).map_err(|_| bad())?;
+    if encoded.len() > MAX_PACKET {
+        return Err(SourceCommandError::Unsupported(
+            "native TextUnit packet byte budget",
+        ));
+    }
+    let output = cmd::parse(&encoded)?;
+    let mut canonical = cmd::canonical(&output)?;
+    canonical.push(b'\n');
+    Ok((output, canonical))
+}
+
+/// Verify a retained locator-only link before admitting it to an identity
+/// ancestry. The caller selects and verifies the exact path, bytes and schema.
+#[allow(dead_code)]
+pub(crate) fn verify_locator_successor(
+    predecessor: &JsonValue,
+    successor: &JsonValue,
+) -> SourceCommandResult<()> {
+    let candidate = value(successor)?;
+    let id = candidate["packet_id"].as_str().ok_or(bad())?;
+    let mut returns = BTreeMap::new();
+    for anchor in candidate["anchors"].as_array().ok_or(bad())? {
+        let anchor_id = anchor["anchor_ref"].as_str().ok_or(bad())?.to_owned();
+        let source = anchor["source_return"].as_object().ok_or(bad())?;
+        let mut locators = vec![
+            source
+                .get("locator_ref")
+                .and_then(Value::as_str)
+                .ok_or(bad())?
+                .to_owned(),
+        ];
+        if let Some(additional) = source.get("additional_locator_refs") {
+            for locator in additional.as_array().ok_or(bad())? {
+                locators.push(locator.as_str().ok_or(bad())?.to_owned());
+            }
+        }
+        if returns.insert(anchor_id, locators).is_some() {
+            return Err(bad());
+        }
+    }
+    let (expected, _) = build_locator_successor(predecessor, id, &returns)?;
+    if cmd::canonical(&expected)? != cmd::canonical(successor)? {
+        return Err(SourceCommandError::Conflict(
+            "locator successor changed retained packet scope",
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn build_text_unit_packet(
     existing_packet: Option<&JsonValue>,
     layer: &JsonValue,

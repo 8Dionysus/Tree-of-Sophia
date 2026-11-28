@@ -73,6 +73,115 @@ impl Input {
         self
     }
 }
+
+#[test]
+fn locator_successor_preserves_structure_and_rejects_incomplete_or_duplicate_returns() {
+    let original = Input::new().build().unwrap();
+    let source = cmd::parse(&serde_json::to_vec(&original).unwrap()).unwrap();
+    let anchors = original["anchors"].as_array().unwrap();
+    let mut returns: BTreeMap<String, Vec<String>> = anchors
+        .iter()
+        .map(|anchor| {
+            (
+                anchor["anchor_ref"].as_str().unwrap().to_owned(),
+                vec!["https://example.test/book#part".to_owned()],
+            )
+        })
+        .collect();
+    let scope = anchors[0]["anchor_ref"].as_str().unwrap();
+    returns
+        .get_mut(scope)
+        .unwrap()
+        .push("https://example.test/book-2".to_owned());
+    let next_id = id("source-text-unit-packet", 1000);
+    let (_, raw) = build_locator_successor(&source, &next_id, &returns).unwrap();
+    let mut successor: Value = serde_json::from_slice(&raw).unwrap();
+    let successor_json = cmd::parse(&raw).unwrap();
+    verify_locator_successor(&source, &successor_json).unwrap();
+    assert!(
+        build_locator_successor(
+            &successor_json,
+            &id("source-text-unit-packet", 1001),
+            &returns
+        )
+        .is_err()
+    );
+    let mut drifted = successor.clone();
+    drifted["anchors"][0]["exact_sha256"] = json!("0".repeat(64));
+    let drifted = cmd::parse(&serde_json::to_vec(&drifted).unwrap()).unwrap();
+    assert!(verify_locator_successor(&source, &drifted).is_err());
+    assert_eq!(successor["packet_id"], next_id);
+    assert_eq!(successor["packet_version"], 2);
+    assert_eq!(successor["supersedes_packet_ref"], original["packet_id"]);
+    assert_eq!(
+        successor["anchors"][0]["source_return"]["additional_locator_refs"],
+        json!(["https://example.test/book-2"])
+    );
+    let mut comparable = original.clone();
+    for key in ["packet_id", "packet_version", "supersedes_packet_ref"] {
+        successor.as_object_mut().unwrap().remove(key);
+        comparable.as_object_mut().unwrap().remove(key);
+    }
+    for packet in [&mut successor, &mut comparable] {
+        for anchor in packet["anchors"].as_array_mut().unwrap() {
+            anchor.as_object_mut().unwrap().remove("source_return");
+        }
+    }
+    assert_eq!(successor, comparable);
+    let first = returns.keys().next().unwrap().clone();
+    let saved = returns.remove(&first).unwrap();
+    assert!(build_locator_successor(&source, &next_id, &returns).is_err());
+    returns.insert(first.clone(), saved);
+    let duplicate = returns[&first][0].clone();
+    returns.get_mut(&first).unwrap().push(duplicate);
+    assert!(build_locator_successor(&source, &next_id, &returns).is_err());
+    returns.get_mut(&first).unwrap().pop();
+    assert!(
+        build_locator_successor(&source, original["packet_id"].as_str().unwrap(), &returns)
+            .is_err()
+    );
+}
+
+#[test]
+fn locator_successor_conforms_to_packet_schema() {
+    let original_bytes = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../tests/fixtures/native-text-binding/source-text-unit-v1-abc/variant-a-source-layout-observation.json"
+    ));
+    let schema_bytes = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../ToS/contracts/source-text-unit-packet-v1.schema.json"
+    ));
+    let probe = tos_validation::SchemaBackendProbe::new(
+        [tos_validation::SchemaResource {
+            uri: SCHEMA.to_owned(),
+            raw: schema_bytes.to_vec(),
+        }],
+        tos_validation::FormatProfile::AssertedSourceCandidateV1,
+    )
+    .unwrap();
+    assert!(probe.is_valid_raw(SCHEMA, original_bytes).unwrap());
+    let original = cmd::parse(original_bytes).unwrap();
+    let packet = value(&original).unwrap();
+    let mut returns: BTreeMap<String, Vec<String>> = packet["anchors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|anchor| {
+            (
+                anchor["anchor_ref"].as_str().unwrap().to_owned(),
+                vec!["https://example.test/volume#section".to_owned()],
+            )
+        })
+        .collect();
+    let first = packet["anchors"][0]["anchor_ref"].as_str().unwrap();
+    returns.get_mut(first).unwrap()[0] = format!("https://example.test/{}", "a".repeat(4096));
+    let (successor, raw) =
+        build_locator_successor(&original, &id("source-text-unit-packet", 1000), &returns).unwrap();
+    assert!(probe.is_valid_raw(SCHEMA, &raw).unwrap());
+    verify_locator_successor(&original, &successor).unwrap();
+}
+
 #[test]
 fn exact_nonzero_unicode_spans_gaps_and_proposal_authority() {
     for input in [Input::new(), Input::new().with_predecessor()] {
