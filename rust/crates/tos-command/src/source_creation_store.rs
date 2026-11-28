@@ -281,6 +281,7 @@ pub(crate) fn verify_retained_locator_current_cut(
         ScanLimits {
             max_files: 8192,
             max_bytes: 256 * 1024 * 1024,
+            max_member: 16 * 1024 * 1024,
         },
         deadline,
         cancelled,
@@ -4827,12 +4828,14 @@ impl CreationFilesystem {
 struct ScanLimits {
     max_files: usize,
     max_bytes: usize,
+    max_member: usize,
 }
 impl Default for ScanLimits {
     fn default() -> Self {
         Self {
             max_files: MAX_FILES,
             max_bytes: MAX_BYTES,
+            max_member: 8_388_608,
         }
     }
 }
@@ -5021,7 +5024,7 @@ fn scan_with_limits(
             let mut file = tos_fd_open::open_regular_at(directory, Path::new(&name))
                 .map_err(|_| SourceCommandError::Denied("creation current member unsafe"))?;
             let metadata = owned(&file, uid, false)?;
-            let bytes = raw(&mut file, 8_388_608, deadline, cancelled)?;
+            let bytes = raw(&mut file, limits.max_member, deadline, cancelled)?;
             *total = total
                 .checked_add(bytes.len())
                 .ok_or(SourceCommandError::Invalid("creation total byte overflow"))?;

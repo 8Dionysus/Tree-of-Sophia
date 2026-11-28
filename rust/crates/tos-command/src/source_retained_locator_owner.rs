@@ -352,7 +352,7 @@ fn check_cut_identities(
 ) -> R<()> {
     use crate::source_text_identity::{
         MAX_BYTES as ID_MAX_BYTES, MAX_FILE as ID_MAX_FILE, MAX_FILES as ID_MAX_FILES,
-        is_candidate, text_identity_ids_for_member,
+        MAX_RECORDS as ID_MAX_RECORDS, is_candidate, text_identity_ids_for_member,
     };
     if cut.current().revision() != bound.source_revision
         || bound.source_revision != selected.source_revision
@@ -379,6 +379,7 @@ fn check_cut_identities(
     requested.insert(event_id.to_owned());
     let mut remaining = ID_MAX_BYTES;
     let mut count = 0usize;
+    let mut records = 0usize;
     let mut predecessor_seen = false;
     for member in cut.current().members() {
         let path = member.path.as_str();
@@ -401,6 +402,17 @@ fn check_cut_identities(
         }
         let raw =
             read_selected_capped(cut, path, &mut remaining, ID_MAX_FILE, deadline, cancelled)?;
+        let current_records = if name.ends_with(".jsonl") {
+            raw.split(|byte| *byte == b'\n')
+                .filter(|line| !line.iter().all(u8::is_ascii_whitespace))
+                .count()
+        } else {
+            1
+        };
+        records = records
+            .checked_add(current_records)
+            .filter(|n| *n <= ID_MAX_RECORDS)
+            .ok_or(E::Unsupported("locator identity record budget"))?;
         let owned = text_identity_ids_for_member(name, &raw)?;
         if path == old_ref {
             if raw != bound.predecessor_raw || owned != old_ids || predecessor_seen {
