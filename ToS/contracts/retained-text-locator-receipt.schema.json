@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tree-of-sophia.local/ToS/contracts/retained-text-locator-receipt.schema.json",
+  "title": "Retained TextUnit locator revision receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "command_id", "recorded_at", "source_revision", "owner_configuration_sha256", "predecessor", "successor", "request", "plan", "provenance", "environment", "grants_admission"],
+  "properties": {
+    "schema_version": {"const": "tos_retained_text_locator_receipt_v1"},
+    "command_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "source_revision": {"$ref": "#/$defs/sha256"},
+    "owner_configuration_sha256": {"$ref": "#/$defs/sha256"},
+    "predecessor": {"$ref": "#/$defs/packet"},
+    "successor": {"$ref": "#/$defs/packet"},
+    "request": {"$ref": "#/$defs/binding"},
+    "plan": {"$ref": "#/$defs/binding"},
+    "provenance": {"$ref": "#/$defs/binding"},
+    "environment": {"$ref": "#/$defs/binding"},
+    "grants_admission": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceRef": {"type": "string", "pattern": "^ToS/source-witnesses/works/[^\\\\]+$"},
+    "binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ref", "sha256"],
+      "properties": {"ref": {"$ref": "#/$defs/sourceRef"}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "packet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ref", "sha256", "packet_id"],
+      "properties": {"ref": {"$ref": "#/$defs/sourceRef"}, "sha256": {"$ref": "#/$defs/sha256"}, "packet_id": {"$ref": "source-text-unit-packet-v1.schema.json#/$defs/packetId"}}
+    }
+  }
+}
