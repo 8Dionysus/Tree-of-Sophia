@@ -279,3 +279,20 @@ no death year. Please verify the imported date against an authoritative source
 and use the owning correction process if appropriate. Until then do not infer
 public-domain status from 2022 or present a death year as verified. The local
 packet and rights assessment remain incomplete.
+
+## Source-bound OCR for an image-only PDF
+
+The local `david-mcneill.hand-and-mind` packet has the genuine chapter PDF from
+https://pages.ucsd.edu/~rnunez/COGS155_Readings/McNeill_CH3_PS.pdf, SHA-256
+`cc979c5a8f1d232df2c25961752922188850371bcccc5578b79e9b78fca3de66`.
+Two readers examined printed pp. 75–81; the PDF has no extractable text layer,
+so `pdf-text` cannot derive a transcription. A researcher generated provisional
+OCR from rendered page halves using the installed Tesseract library and English
+model; it contains recognition errors and has not been entered into the packet.
+Treating those bytes as `fetch --file` from the PDF URL would misstate their
+origin. Please consider a source-bound route that records the PDF digest,
+physical page and crop, OCR engine/model/version and output digest, then
+requires page-by-page human correction and independent review. It must not
+claim that OCR is downloaded publisher text or that a page image establishes
+rights. The Internet Archive OCR for a separate copy is private and was not
+accessed. The packet, its rights and translation searches remain incomplete.
