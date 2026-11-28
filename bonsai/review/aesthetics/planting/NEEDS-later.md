@@ -397,3 +397,18 @@ returned 502 to my browser tool. Please verify the actual book title and update
 its imported title and affected derivatives in the owning lane. The book's
 relevant pages and quotation rights are still unverified; the discrepancy
 alone is no evidence about the reading's substance.
+
+## PDF-derived transcription and source-address gate
+
+The local Lamarque packet fetched the institutional publisher PDF, recorded its
+SHA-256, derived text from that exact PDF with `kit.py pdf-text` (including tool,
+version and output digest), cut two places from the derived text, and bound each
+to a rendered PDF page personally checked by the maker. The second reader has
+independently inspected both pages and is reviewing the interpretation. The
+witness honestly names the one PDF URL. The current offline gate still asks
+for two source URLs: its `from_scan` exception appears to cover scan OCR cuts,
+while these PDF-derived text cuts have provenance under `derived_from` instead.
+Please assess whether the owner can recognize this specific verified PDF-derived
+case without inventing a second independent source or weakening page comparison,
+quotation, attribution and rights checks. The packet remains unaccepted; this
+request does not determine whether the quotation is lawful.
