@@ -344,3 +344,19 @@ pp. 228–229. An independent reader inspected the 1995 journal p. 96 and the
 and examples, not at the end of either article. Please verify the locus and
 correct the imported description through its owning process. The reading's
 substance and the separate rights/translation assessment remain under review.
+
+## Source-bound transcription for a multicolumn PDF
+
+The local `matthew-botvinick.rubber-hands-feel-touch-that-eyes-see` packet
+contains the genuine one-page university PDF at
+https://petit.ucdavis.edu/sites/g/files/dgvnsk13046/files/inline-files/botvinik%20cohen%20rubber%20hand.pdf.
+The kit's PDF text extraction interleaves the three columns, so the needed
+complete sentences cannot be cut as continuous source text. The maker has
+not fabricated a transcription; alternatives tried were an empty-text teaching
+PDF and a scholarly PDF blocked by a TLS error. Please consider a reproducible
+source-bound way to derive text from a specified page and column region, with
+PDF digest, coordinates, extraction method and result digest, then require
+independent page comparison. A manually reordered string must not be treated
+as publisher bytes, and page access must not stand in for quotation rights. The
+packet is blocked; its original, translations and Mexico assessment remain
+unaccepted.
