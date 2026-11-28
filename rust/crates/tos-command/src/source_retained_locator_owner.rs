@@ -326,6 +326,62 @@ fn checked_text_packet(packet_ref: &str, packet_raw: &[u8], layer_ref: &str, lay
     }
 }
 
+/// Check initial-publication identity ownership in the supplied immutable cut.
+/// Replay and pending recovery must use their own exact retained-state checks.
+/// This is not proof
+/// that the cut completely covers the live owner; publication must separately
+/// fence and recheck complete current source membership.
+#[allow(dead_code)]
+fn check_cut_identities(
+    cut: &CorpusCutReader,
+    selected: &RetainedLocatorSelection,
+    bound: &BoundRetainedLocatorInputs,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> R<()> {
+    use crate::source_text_identity::{is_candidate, text_identity_ids_for_member, MAX_BYTES as ID_MAX_BYTES, MAX_FILE as ID_MAX_FILE, MAX_FILES as ID_MAX_FILES};
+    if cut.current().revision() != bound.source_revision || bound.source_revision != selected.source_revision {
+        return Err(E::Conflict("locator identity cut revision changed"));
+    }
+    let old_ref = cmd::text(cmd::field(&selected.config, "predecessor")?, "ref")?;
+    let new_ref = cmd::text(cmd::field(&selected.config, "successor")?, "ref")?;
+    let new_id = cmd::text(cmd::field(&selected.config, "successor")?, "packet_id")?;
+    let event_id = cmd::text(&selected.config, "provenance_event_id")?;
+    let old_ids = text_identity_ids_for_member("source-text-unit-packet.v1.json", &bound.predecessor_raw)?;
+    let new_ids = text_identity_ids_for_member("source-text-unit-packet.v2.json", &bound.successor_raw)?;
+    if old_ids.contains(new_id) || old_ids.contains(event_id) || new_ids.contains(event_id)
+        || !new_ids.contains(new_id) {
+        return Err(E::Conflict("locator new identity already occupied"));
+    }
+    let mut requested = new_ids;
+    requested.extend(old_ids.iter().cloned());
+    requested.insert(event_id.to_owned());
+    let mut remaining = ID_MAX_BYTES;
+    let mut count = 0usize;
+    let mut predecessor_seen = false;
+    for member in cut.current().members() {
+        let path = member.path.as_str();
+        if !path.starts_with("ToS/source-witnesses/") { continue; }
+        let name = path.rsplit('/').next().ok_or(E::Invalid("locator identity member"))?;
+        if path == new_ref { return Err(E::Conflict("locator successor already exists")); }
+        if !is_candidate(name) { continue; }
+        count += 1;
+        if count > cmd::SELECTED_SOURCE_MAX_FILES { return Err(E::Unsupported("locator identity member budget")); }
+        let raw = read_selected(cut, path, &mut remaining, deadline, cancelled)?;
+        let owned = text_identity_ids_for_member(name, &raw)?;
+        if path == old_ref {
+            if raw != bound.predecessor_raw || owned != old_ids || predecessor_seen {
+                return Err(E::Conflict("locator predecessor identity changed"));
+            }
+            predecessor_seen = true;
+        } else if !owned.is_disjoint(&requested) {
+            return Err(E::Conflict("locator identity occupied outside predecessor"));
+        }
+    }
+    if !predecessor_seen { return Err(E::Conflict("locator predecessor absent from identity cut")); }
+    Ok(())
+}
+
 /// This validates only the protected selector and exact schema cut. The caller
 /// must still prove source, plan, rights and identities and guard publication.
 #[allow(dead_code)]
@@ -361,8 +417,19 @@ fn read_selected(
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> R<Vec<u8>> {
+    read_selected_capped(cut, reference, remaining, cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES, deadline, cancelled)
+}
+
+fn read_selected_capped(
+    cut: &CorpusCutReader,
+    reference: &str,
+    remaining: &mut usize,
+    max_member: usize,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> R<Vec<u8>> {
     let path = RelativePath::parse(reference).map_err(|_| E::Invalid("locator source path"))?;
-    let cap = (*remaining).min(cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES);
+    let cap = (*remaining).min(max_member);
     if cap == 0 {
         return Err(E::Unsupported("locator selected input budget"));
     }
@@ -1013,6 +1080,23 @@ mod tests {
         assert_eq!(bound.source_revision, cut.current().revision());
         assert_eq!(bound.layer_sha256, Digest256::of_bytes(&layer));
         assert_eq!(cmd::integer(&bound.successor, "packet_version").unwrap(), 2);
+        check_cut_identities(&cut, &selected, &bound, deadline, &cancelled).unwrap();
+        let mut collision_files = files.clone();
+        collision_files.insert(format!("{home}/duplicate/source-text-unit-packet.v1.json"), bound.predecessor_raw.clone());
+        let collision = test_cut(&collision_files, &tmp.path().join("collision-store"));
+        // A different revision is rejected before ownership can be assumed.
+        assert!(check_cut_identities(&collision, &selected, &bound, deadline, &cancelled).is_err());
+        let mut collision_worker = InProcessCutSchemaExecutor::from_cut(
+            &collision, FormatProfile::AssertedSourceCandidateV1, InputMode::SerdeNormalized,
+            deadline, &cancelled,
+        ).unwrap();
+        let collision_selected = RetainedLocatorSelection::select(
+            &grant_path, &collision, &mut collision_worker, deadline, &cancelled,
+        ).unwrap();
+        let collision_bound = collision_selected.bind_inputs(
+            &collision, &plan, &layer, &mut collision_worker, deadline, &cancelled,
+        ).unwrap();
+        assert!(check_cut_identities(&collision, &collision_selected, &collision_bound, deadline, &cancelled).is_err());
         let mut incomplete: Value = serde_json::from_slice(&plan).unwrap();
         let first = packet["anchors"][0]["anchor_ref"].as_str().unwrap();
         incomplete["source_returns"]
