@@ -296,3 +296,17 @@ requires page-by-page human correction and independent review. It must not
 claim that OCR is downloaded publisher text or that a page image establishes
 rights. The Internet Archive OCR for a separate copy is private and was not
 accessed. The packet, its rights and translation searches remain incomplete.
+
+## Reader-position browser test failed before scrolling in CI
+
+PR #535, run `46180009260`, job `141090724130`, failed
+`test_reader_positions_survive_pagehide_before_debounce` at
+`access/e2e/test_webmcp.mjs:73` because `assert.ok(pos.top > 0)` saw zero.
+The same job's 171 web test files and typecheck passed, and the previous PR
+#531 ran this browser suite successfully. The test waits for `.cr-pane` then
+immediately computes `scrollHeight - clientHeight` and sets `scrollTop`; a
+possible readiness race is that the pane exists before scrollable content is
+laid out. This is a hypothesis, not an established cause. Please investigate
+in the reader/test owner's lane, preserve the pagehide behavior check, and
+avoid treating a rerun alone as proof that the underlying race is fixed.
+The failed run has been retried separately while #535 awaits the merge window.
