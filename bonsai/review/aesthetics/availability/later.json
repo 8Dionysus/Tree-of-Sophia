@@ -4752,7 +4752,33 @@
       "areas": [
         "AE12"
       ],
-      "status": "research-pending"
+      "status": "research-in-progress",
+      "original_language": "en",
+      "original_candidates": [
+        {
+          "edition": "Conflict, Arousal, and Curiosity, New York: McGraw-Hill, 1960",
+          "catalogue": "https://collections.si.edu/search/detail/edanmdm:siris_sil_11715",
+          "doi": "https://doi.org/10.1037/11164-000",
+          "status": "Smithsonian catalogue and an independent UNC bibliography identify Art and Humor as chapter 9, pp228–261. The register reading concerns book structure, not a verified quotation. A third-party PDF labels copyright 1960 but its editorial board dates after 1965, so its printing and redistribution authority are unverified."
+        },
+        {
+          "edition": "HathiTrust copies of the 1960 book",
+          "catalogue": "https://catalog.hathitrust.org/api/volumes/brief/oclc/224052.json",
+          "status": "Two records report pd / Full view in the United States; the viewer returned a 403 challenge in this session, and the underlying rights determination and non-US status were not established. No restricted material was accessed."
+        }
+      ],
+      "translation_candidates": [
+        {
+          "language": "de",
+          "edition": "Konflikt, Erregung, Neugier, Klett 1974",
+          "catalogue": "https://www.uni-wuerzburg.de/fileadmin/42050000/Findbuecher/FA_Gottschaldt_Library_Dezember_2010.pdf",
+          "status": "German edition of the 1960 book; Hans Aebli wrote the introduction but is not thereby established as translator. Target pages and rights are unverified."
+        }
+      ],
+      "requested_places": [
+        "A:E162 bibliography and contents, Art and Humor chapter 9 pp228–261"
+      ],
+      "remaining": "Seek lawful readable primary pages and independently verify any selected quotation; investigate required translations and rights. Do not conflate this book with the 1970 article or infer absence."
     },
     {
       "work": "daniel-e-berlyne.novelty-complexity-and-hedonic-value",
