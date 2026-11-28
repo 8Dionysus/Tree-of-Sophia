@@ -412,3 +412,14 @@ Please assess whether the owner can recognize this specific verified PDF-derived
 case without inventing a second independent source or weakening page comparison,
 quotation, attribution and rights checks. The packet remains unaccepted; this
 request does not determine whether the quotation is lawful.
+
+## Belting presence claim and English page locator
+
+`registry/D/readings.jsonl` B-I015 identifies the English introduction pp.13–14
+for local memory, institutional setting and the claim of visible presence.
+A second reader inspected the linked Jephcott PDF: it begins partway through
+p.14, discusses local memory and place there, and locates the immediate divine
+presence claim on p.15. Please verify the exact source and update the imported
+locator if warranted; the German original and the missing p.13 have not been
+seen, and p.15 of a translation is not automatically p.15 of the original.
+The reading's broader meaning and publication rights remain under review.
