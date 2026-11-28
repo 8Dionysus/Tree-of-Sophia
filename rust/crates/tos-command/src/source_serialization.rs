@@ -801,6 +801,115 @@ fn entity_at(reference: &str, raw: &[u8], role: &str) -> Value {
     json!({"entity_ref":reference,"role":role,"media_type":if reference.ends_with(".jsonl"){"application/x-ndjson"}else if reference.ends_with(".md") || reference.ends_with("/fixity.sha256") {"text/plain; charset=utf-8"}else{"application/json"},"size_bytes":raw.len(),"sha256":Digest256::of_bytes(raw).to_hex(),"availability":"owner_local","content_disclosure":"public_metadata_only","fixity_verified":false,"fixity_verified_at":null})
 }
 
+/// Exact in-process observation for a locator-only retained TextUnit revision.
+/// This prepares bytes only; the owner must schema-check and atomically publish
+/// the resulting event, environment, plan, successor and receipt.
+pub(crate) struct RetainedLocatorCapture {
+    pub(crate) event_raw: Vec<u8>,
+    pub(crate) environment_raw: Vec<u8>,
+    pub(crate) plan_ref: String,
+    pub(crate) event_ref: String,
+    pub(crate) environment_ref: String,
+    pub(crate) receipt_ref: String,
+}
+
+pub(crate) fn capture_retained_locator(
+    selected: &crate::source_retained_locator_owner::RetainedLocatorSelection,
+    bound: &crate::source_retained_locator_owner::BoundRetainedLocatorInputs,
+    layer_raw: &[u8],
+    software: &SoftwareCaptureReader,
+    components: &SoftwareComponentSelectionV1,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<RetainedLocatorCapture> {
+    active(deadline, cancelled)?;
+    selected.verify_capture_inputs(bound, layer_raw, deadline, cancelled)?;
+    let old = cmd::text(cmd::field(&selected.config, "predecessor")?, "ref")?;
+    let successor = cmd::text(cmd::field(&selected.config, "successor")?, "ref")?;
+    let layer = cmd::text(cmd::field(&bound.packet, "source_layer")?, "text_layer_ref")?;
+    let event_id = cmd::text(&selected.config, "provenance_event_id")?;
+    let home = successor
+        .rsplit_once('/')
+        .ok_or(SourceCommandError::Invalid("locator capture home"))?
+        .0;
+    let plan_ref = format!("{home}/source-text-unit-packet.v2.locator-plan.json");
+    let event_ref = format!("{home}/source-text-unit-packet.v2.provenance.jsonl");
+    let environment_ref = format!("{home}/source-text-unit-packet.v2.environment.json");
+    let receipt_ref = format!("{home}/source-text-unit-packet.v2.receipt.json");
+    let started_at = instant()?;
+    let started = Instant::now();
+    let runtime = executable(deadline, cancelled)?.to_hex();
+    let argv = std::env::args_os()
+        .map(|arg| {
+            arg.into_string()
+                .map_err(|_| SourceCommandError::Invalid("locator argv is not UTF-8"))
+        })
+        .collect::<SourceCommandResult<Vec<_>>>()?;
+    let argv_raw = serde_json::to_vec(&argv)
+        .map_err(|_| SourceCommandError::Invalid("locator argv capture"))?;
+    let argv_digest = Digest256::of_bytes(&cmd::canonical(&cmd::parse(&argv_raw)?)?).to_hex();
+    let mut selected_software = selected_components(software, components, deadline, cancelled)?;
+    selected_software.push(json!({"name":"executing native process","version":env!("CARGO_PKG_VERSION"),"role":"serialization-runner","artifact_ref":"runtime:tos-native-executable","artifact_sha256":runtime,"verification_status":"verified"}));
+    let environment = json!({"runtime":"native ELF process","runtime_version":env!("CARGO_PKG_VERSION"),"runtime_artifact_sha256":runtime,"backend":"tos-command retained locator serialization","hardware_target":std::env::consts::ARCH,"unicode_version":"16.0.0 source-command whitespace profile"});
+    let environment_raw = encoded(environment.clone())?;
+    let mut inputs = vec![
+        entity_at(old, &bound.predecessor_raw, "retained-predecessor"),
+        entity_at(
+            &bound.manifest_ref,
+            &bound.manifest_raw,
+            "selected-item-manifest",
+        ),
+        entity_at(&plan_ref, &bound.plan_raw, "caller-supplied-locator-plan"),
+        entity_at(layer, layer_raw, "selected-text-layer"),
+    ];
+    let mut rights = Vec::new();
+    for (reference, raw) in &bound.rights {
+        inputs.push(entity_at(reference, raw, "selected-rights-record"));
+        rights.push(json!({"ref":reference,"sha256":Digest256::of_bytes(raw).to_hex()}));
+    }
+    inputs[3]["media_type"] = json!("text/plain; charset=utf-8");
+    inputs[3]["content_disclosure"] = json!("public_content");
+    let output = entity_at(successor, &bound.successor_raw, "locator-only-successor");
+    let environment_entity = entity_at(&environment_ref, &environment_raw, "runtime-description");
+    let derivation = event_id.replacen("tos.event.", "tos.derivation.", 1);
+    let derivations = inputs.iter().enumerate().map(|(index, input)| json!({"derivation_id":format!("{derivation}.input-{index}"),"input_entity_ref":input["entity_ref"],"output_entity_ref":successor,"relation":"selection_from","influence_asserted":true,"description":"Exact dependency selected for locator-only serialization; source accuracy is not assessed."})).collect::<Vec<_>>();
+    let mut method_environment = environment;
+    method_environment["environment_profile_binding"] =
+        json!({"ref":environment_ref,"sha256":Digest256::of_bytes(&environment_raw).to_hex()});
+    let event = json!({
+        "$schema":"https://tree-of-sophia.local/ToS/contracts/provenance-event-v2.schema.json","schema_version":"tos_provenance_event_v2","event_id":event_id,"event_version":1,"supersedes_event_ref":null,
+        "record_binding":{"manifest_ref":receipt_ref,"digest_algorithm":"sha256","digest_scope":"exact_event_record_bytes"},
+        "activity":{"event_type":"correction","started_at":started_at,"ended_at":instant()?,"status":"completed_with_warnings","terminal_reason":null,"exit_code":0,"warnings":["Locator successor serialized in memory; atomic publication occurs afterward.","Source location accuracy, rights and human review are not established by this capture."]},
+        "entities":{"inputs":inputs,"outputs":[output],"byproducts":[environment_entity]},"derivations":derivations,
+        "responsibility":[{"agent_ref":"software:tos-native-source-commands","agent_kind":"software","role":"executor","responsibility_posture":"performed","evidence_binding":null,"human_evidence_status":"not_applicable"}],
+        "method":{"procedure":{"name":"retained-text-unit-locator-revision","version":"1","purpose":"Serialize a locator-only successor of one exact retained TextUnit packet."},"command_capture":{"disclosure":"withheld_digest_only","argv":null,"argv_sha256":argv_digest,"withholding_reason":"Process argv may contain private paths; the selected public plan is retained separately."},"configuration_binding":{"ref":plan_ref,"sha256":Digest256::of_bytes(&bound.plan_raw).to_hex()},"software_components":selected_software,"model_invocations":[],"environment":method_environment},
+        "manual_changes":{"status":"none_declared","change_receipts":[],"statement":"The caller supplied the locator plan; no manual edit occurred inside serialization."},
+        "measurements":[{"metric":"wall_duration_ms","status":"measured","value":started.elapsed().as_secs_f64()*1000.0,"unit":"ms","method":"Rust monotonic Instant during executable and software observation; excludes commit.","evidence_binding":null}],
+        "evidence_authentication":{"capture_posture":"tool_captured","signature_status":"unsigned","signature_bindings":[],"verification_status":"unverified","producer_control_boundary":"The same unsigned executing process observes and serializes; hashes do not authenticate execution truth."},
+        "rights_and_visibility":{"rights_record_bindings":rights,"intended_uses":["local_research","public_metadata"],"content_visibility":"tracked_public_metadata","publication_authorized":false,"publication_authority_bindings":[]},
+        "review_and_authority":{"mechanical_validation":"not_run","human_review_status":"not_performed","review_bindings":[],"accepted_uses":[],"promotion_authorized":false,"competence_evidence_bindings":[]},
+        "reproducibility":{"classification":"partially_specified","known_gaps":["Selected source bytes do not attest the build or source-to-executable relationship.","Source reading and locator correctness are outside this serialization.","Capture clocks and complete runtime environment are not deterministic."],"replay_scope":"Exact retained inputs, selected software and locator serialization; not semantic or historical correctness."},
+        "authority_boundary":{"validator_role":"mechanics_and_closure_only_not_truth","claims_not_established":["execution_truth","content_truth","source_fidelity","translation_quality","semantic_correctness","rights_clearance","human_review","publication_authority","canon_authority"]}
+    });
+    let issues = tos_validation::provenance_rules::semantic_issues(&event, 256, deadline)
+        .map_err(|_| SourceCommandError::Unsupported("locator provenance semantic coverage"))?;
+    if !issues.is_empty() {
+        return Err(SourceCommandError::Conflict(
+            "locator provenance semantic issues",
+        ));
+    }
+    let event_raw = encoded(event)?;
+    selected.verify_current(deadline, cancelled)?;
+    Ok(RetainedLocatorCapture {
+        event_raw,
+        environment_raw,
+        plan_ref,
+        event_ref,
+        environment_ref,
+        receipt_ref,
+    })
+}
+
 /// Exact process observation for the Work→Expression owner.  The returned
 /// event is a retained native capture, not a re-created Python event, source
 /// approval, or permission to publish a selected transaction.

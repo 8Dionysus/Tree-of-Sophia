@@ -593,6 +593,57 @@ impl RetainedLocatorSelection {
         )
     }
 
+    pub(crate) fn verify_capture_inputs(
+        &self,
+        bound: &BoundRetainedLocatorInputs,
+        layer_raw: &[u8],
+        deadline: Instant,
+        cancelled: &AtomicBool,
+    ) -> R<()> {
+        self.verify_current(deadline, cancelled)?;
+        if bound.source_revision != self.source_revision {
+            return Err(E::Conflict("locator capture revision changed"));
+        }
+        let packet = selected_inputs(
+            &self.config,
+            &bound.predecessor_raw,
+            &bound.plan_raw,
+            &bound.rights,
+        )?;
+        if !cmd::same(&packet, &bound.packet)? {
+            return Err(E::Conflict("locator capture predecessor changed"));
+        }
+        let old = cmd::text(cmd::field(&self.config, "predecessor")?, "ref")?;
+        let home = old
+            .rsplit_once('/')
+            .ok_or(E::Invalid("locator capture Item home"))?
+            .0;
+        if bound.manifest_ref != format!("{home}/item.manifest.json") {
+            return Err(E::Conflict("locator capture manifest path changed"));
+        }
+        let manifest = cmd::parse(&bound.manifest_raw)?;
+        retained_metadata(&self.config, &packet, &manifest, &bound.rights, layer_raw)?;
+        let returns = locator_plan(&bound.plan_raw)?;
+        let (expected, expected_raw) = crate::source_text_unit_proposal::build_locator_successor(
+            &packet,
+            cmd::text(cmd::field(&self.config, "successor")?, "packet_id")?,
+            &returns,
+        )?;
+        if !cmd::same(&expected, &bound.successor)? || expected_raw != bound.successor_raw {
+            return Err(E::Conflict(
+                "locator capture plan does not produce successor",
+            ));
+        }
+        crate::source_text_unit_proposal::verify_locator_successor(&packet, &bound.successor)?;
+        let mut canonical = cmd::canonical(&bound.successor)?;
+        canonical.push(b'\n');
+        if canonical != bound.successor_raw || Digest256::of_bytes(layer_raw) != bound.layer_sha256
+        {
+            return Err(E::Conflict("locator capture successor or layer changed"));
+        }
+        self.verify_current(deadline, cancelled)
+    }
+
     /// Recheck full physical membership and bytes; callers must hold the
     /// publication fence and repeat this at the appropriate transaction phase.
     pub(crate) fn verify_complete_source(
@@ -1046,7 +1097,10 @@ mod tests {
             FormatProfile, in_process::InputMode, source_cut::InProcessCutSchemaExecutor,
         };
 
-        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()
+            .unwrap();
         let home = "ToS/source-witnesses/works/plotinus/enneads/expressions/retained-enneads-en-guthrie1918-gutenberg/editions/retained-reading/items/retained-antiquity-20261027";
         let old_ref = format!("{home}/source-text-unit-packet.v1.json");
         let right_ref = format!("{home}/rights.json");
@@ -1157,7 +1211,7 @@ mod tests {
             std::fs::write(&destination, raw).unwrap();
             std::fs::set_permissions(destination, std::fs::Permissions::from_mode(0o644)).unwrap();
         }
-        let deadline = Instant::now() + Duration::from_secs(30);
+        let deadline = Instant::now() + Duration::from_secs(120);
         let cancelled = AtomicBool::new(false);
         let mut worker = InProcessCutSchemaExecutor::from_cut(
             &cut,
@@ -1191,6 +1245,79 @@ mod tests {
         assert_eq!(bound.layer_sha256, Digest256::of_bytes(&layer));
         assert_eq!(cmd::integer(&bound.successor, "packet_version").unwrap(), 2);
         check_cut_identities(&cut, &selected, &bound, deadline, &cancelled).unwrap();
+        let component = "rust/crates/tos-command/src/source_command.rs";
+        let component_files = BTreeMap::from([(
+            component.to_owned(),
+            std::fs::read(repo.join(component)).unwrap(),
+        )]);
+        let (software, components) =
+            crate::source_creation_store::native_owner_test_support::software(
+                &repo,
+                &component_files,
+                tmp.path(),
+                deadline,
+                &cancelled,
+            );
+        let capture = crate::source_serialization::capture_retained_locator(
+            &selected,
+            &bound,
+            &layer,
+            &software,
+            &components,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        crate::source_text_layer_entry::checked_schema(
+            &mut worker,
+            &capture.event_ref,
+            &capture.event_raw,
+            EVENT_SCHEMA,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let event: Value = serde_json::from_slice(&capture.event_raw).unwrap();
+        assert!(
+            tos_validation::provenance_rules::semantic_issues(&event, 256, deadline)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            event["entities"]["outputs"][0]["sha256"],
+            Digest256::of_bytes(&bound.successor_raw).to_hex()
+        );
+        assert_eq!(
+            event["rights_and_visibility"]["publication_authorized"],
+            false
+        );
+        assert_eq!(
+            event["method"]["configuration_binding"]["ref"],
+            capture.plan_ref
+        );
+        assert_eq!(event["record_binding"]["manifest_ref"], capture.receipt_ref);
+        assert_eq!(
+            event["method"]["environment"]["environment_profile_binding"]["ref"],
+            capture.environment_ref
+        );
+        assert_eq!(
+            event["method"]["environment"]["environment_profile_binding"]["sha256"],
+            Digest256::of_bytes(&capture.environment_raw).to_hex()
+        );
+        let mut altered_layer = layer.clone();
+        altered_layer[0] ^= 1;
+        assert!(
+            crate::source_serialization::capture_retained_locator(
+                &selected,
+                &bound,
+                &altered_layer,
+                &software,
+                &components,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
         let mut collision_files = files.clone();
         collision_files.insert(
             format!("{home}/duplicate/source-text-unit-packet.v1.json"),

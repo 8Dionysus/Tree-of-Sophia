@@ -3,8 +3,8 @@
 
 use super::work_transaction::{self, PublicationSnapshot};
 use super::{
-    CreationFilesystem, MAX_BYTES, MAX_FILES, ScanLimits, active, member_mode_matches, scan,
-    scan_with_limits, walk,
+    CreationFilesystem, MAX_BYTES, MAX_FILES, RETAINED_LOCATOR_SCAN_LIMITS, ScanLimits, active,
+    member_mode_matches, scan, scan_with_limits, walk,
 };
 use crate::source_command::{self as cmd, CommandContext, SourceCommandError, SourceCommandResult};
 use std::collections::{BTreeMap, BTreeSet};
@@ -2026,11 +2026,7 @@ pub(super) fn physical_current_for_retained_locator(
         None,
         prior,
         guard,
-        ScanLimits {
-            max_files: 8192,
-            max_bytes: 256 * 1024 * 1024,
-            max_member: 16 * 1024 * 1024,
-        },
+        RETAINED_LOCATOR_SCAN_LIMITS,
         deadline,
         cancelled,
     )

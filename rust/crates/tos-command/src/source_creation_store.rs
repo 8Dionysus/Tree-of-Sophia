@@ -278,11 +278,7 @@ pub(crate) fn verify_retained_locator_current_cut(
         root,
         uid,
         cut,
-        ScanLimits {
-            max_files: 8192,
-            max_bytes: 256 * 1024 * 1024,
-            max_member: 16 * 1024 * 1024,
-        },
+        RETAINED_LOCATOR_SCAN_LIMITS,
         deadline,
         cancelled,
     )
@@ -4830,6 +4826,11 @@ struct ScanLimits {
     max_bytes: usize,
     max_member: usize,
 }
+const RETAINED_LOCATOR_SCAN_LIMITS: ScanLimits = ScanLimits {
+    max_files: 8192,
+    max_bytes: 256 * 1024 * 1024,
+    max_member: 16 * 1024 * 1024,
+};
 impl Default for ScanLimits {
     fn default() -> Self {
         Self {
