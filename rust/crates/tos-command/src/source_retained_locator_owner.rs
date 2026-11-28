@@ -301,7 +301,12 @@ fn retained_metadata(
     Ok(())
 }
 
-fn checked_text_packet(packet_ref: &str, packet_raw: &[u8], layer_ref: &str, layer_raw: &[u8]) -> R<()> {
+fn checked_text_packet(
+    packet_ref: &str,
+    packet_raw: &[u8],
+    layer_ref: &str,
+    layer_raw: &[u8],
+) -> R<()> {
     use tos_validation::text_rules::{self as rules, TextRuleContext, TextRuleState};
     let digest = Digest256::of_bytes(packet_raw);
     let generation = digest.to_prefixed();
@@ -320,8 +325,14 @@ fn checked_text_packet(packet_ref: &str, packet_raw: &[u8], layer_ref: &str, lay
         return Err(E::Conflict("locator TextUnit rule binding"));
     }
     match report.state {
-        TextRuleState::Checked if report.issues.is_empty() && report.unsupported_profiles.is_empty() => Ok(()),
-        TextRuleState::BudgetExceeded | TextRuleState::Unsupported => Err(E::Unsupported("locator TextUnit rule coverage")),
+        TextRuleState::Checked
+            if report.issues.is_empty() && report.unsupported_profiles.is_empty() =>
+        {
+            Ok(())
+        }
+        TextRuleState::BudgetExceeded | TextRuleState::Unsupported => {
+            Err(E::Unsupported("locator TextUnit rule coverage"))
+        }
         _ => Err(E::Conflict("locator TextUnit rule issues")),
     }
 }
@@ -339,18 +350,28 @@ fn check_cut_identities(
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> R<()> {
-    use crate::source_text_identity::{is_candidate, text_identity_ids_for_member, MAX_BYTES as ID_MAX_BYTES, MAX_FILE as ID_MAX_FILE, MAX_FILES as ID_MAX_FILES};
-    if cut.current().revision() != bound.source_revision || bound.source_revision != selected.source_revision {
+    use crate::source_text_identity::{
+        MAX_BYTES as ID_MAX_BYTES, MAX_FILE as ID_MAX_FILE, MAX_FILES as ID_MAX_FILES,
+        is_candidate, text_identity_ids_for_member,
+    };
+    if cut.current().revision() != bound.source_revision
+        || bound.source_revision != selected.source_revision
+    {
         return Err(E::Conflict("locator identity cut revision changed"));
     }
     let old_ref = cmd::text(cmd::field(&selected.config, "predecessor")?, "ref")?;
     let new_ref = cmd::text(cmd::field(&selected.config, "successor")?, "ref")?;
     let new_id = cmd::text(cmd::field(&selected.config, "successor")?, "packet_id")?;
     let event_id = cmd::text(&selected.config, "provenance_event_id")?;
-    let old_ids = text_identity_ids_for_member("source-text-unit-packet.v1.json", &bound.predecessor_raw)?;
-    let new_ids = text_identity_ids_for_member("source-text-unit-packet.v2.json", &bound.successor_raw)?;
-    if old_ids.contains(new_id) || old_ids.contains(event_id) || new_ids.contains(event_id)
-        || !new_ids.contains(new_id) {
+    let old_ids =
+        text_identity_ids_for_member("source-text-unit-packet.v1.json", &bound.predecessor_raw)?;
+    let new_ids =
+        text_identity_ids_for_member("source-text-unit-packet.v2.json", &bound.successor_raw)?;
+    if old_ids.contains(new_id)
+        || old_ids.contains(event_id)
+        || new_ids.contains(event_id)
+        || !new_ids.contains(new_id)
+    {
         return Err(E::Conflict("locator new identity already occupied"));
     }
     let mut requested = new_ids;
@@ -361,13 +382,25 @@ fn check_cut_identities(
     let mut predecessor_seen = false;
     for member in cut.current().members() {
         let path = member.path.as_str();
-        if !path.starts_with("ToS/source-witnesses/") { continue; }
-        let name = path.rsplit('/').next().ok_or(E::Invalid("locator identity member"))?;
-        if path == new_ref { return Err(E::Conflict("locator successor already exists")); }
-        if !is_candidate(name) { continue; }
+        if !path.starts_with("ToS/source-witnesses/") {
+            continue;
+        }
+        let name = path
+            .rsplit('/')
+            .next()
+            .ok_or(E::Invalid("locator identity member"))?;
+        if path == new_ref {
+            return Err(E::Conflict("locator successor already exists"));
+        }
+        if !is_candidate(name) {
+            continue;
+        }
         count += 1;
-        if count > cmd::SELECTED_SOURCE_MAX_FILES { return Err(E::Unsupported("locator identity member budget")); }
-        let raw = read_selected(cut, path, &mut remaining, deadline, cancelled)?;
+        if count > ID_MAX_FILES {
+            return Err(E::Unsupported("locator identity member budget"));
+        }
+        let raw =
+            read_selected_capped(cut, path, &mut remaining, ID_MAX_FILE, deadline, cancelled)?;
         let owned = text_identity_ids_for_member(name, &raw)?;
         if path == old_ref {
             if raw != bound.predecessor_raw || owned != old_ids || predecessor_seen {
@@ -378,7 +411,9 @@ fn check_cut_identities(
             return Err(E::Conflict("locator identity occupied outside predecessor"));
         }
     }
-    if !predecessor_seen { return Err(E::Conflict("locator predecessor absent from identity cut")); }
+    if !predecessor_seen {
+        return Err(E::Conflict("locator predecessor absent from identity cut"));
+    }
     Ok(())
 }
 
@@ -417,7 +452,14 @@ fn read_selected(
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> R<Vec<u8>> {
-    read_selected_capped(cut, reference, remaining, cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES, deadline, cancelled)
+    read_selected_capped(
+        cut,
+        reference,
+        remaining,
+        cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES,
+        deadline,
+        cancelled,
+    )
 }
 
 fn read_selected_capped(
@@ -539,6 +581,28 @@ impl RetainedLocatorSelection {
         )
     }
 
+    /// Recheck full physical membership and bytes; callers must hold the
+    /// publication fence and repeat this at the appropriate transaction phase.
+    pub(crate) fn verify_complete_source(
+        &self,
+        cut: &CorpusCutReader,
+        deadline: Instant,
+        cancelled: &AtomicBool,
+    ) -> R<()> {
+        self.verify_current(deadline, cancelled)?;
+        if cut.current().revision() != self.source_revision {
+            return Err(E::Conflict("retained locator source revision changed"));
+        }
+        crate::source_creation_store::verify_retained_locator_current_cut(
+            self.filesystem.protected_root_file(),
+            self.filesystem.protected_uid(),
+            cut,
+            deadline,
+            cancelled,
+        )?;
+        self.verify_current(deadline, cancelled)
+    }
+
     pub(crate) fn bind_inputs(
         &self,
         cut: &CorpusCutReader,
@@ -646,7 +710,12 @@ impl RetainedLocatorSelection {
         )?;
         let layer_ref = cmd::text(cmd::field(&packet, "source_layer")?, "text_layer_ref")?;
         checked_text_packet(old, &predecessor_raw, layer_ref, layer_raw)?;
-        checked_text_packet(cmd::text(successor_config, "ref")?, &successor_raw, layer_ref, layer_raw)?;
+        checked_text_packet(
+            cmd::text(successor_config, "ref")?,
+            &successor_raw,
+            layer_ref,
+            layer_raw,
+        )?;
         self.verify_current(deadline, cancelled)?;
         Ok(BoundRetainedLocatorInputs {
             source_revision: self.source_revision,
@@ -980,11 +1049,20 @@ mod tests {
         packet["content_posture"] = json!("source_bound");
         fn replace_maker(value: &mut Value) {
             match value {
-                Value::Object(fields) => for (key, value) in fields {
-                    if key == "maker_kind" && *value == json!("synthetic_fixture") { *value = json!("software"); }
-                    else { replace_maker(value); }
-                },
-                Value::Array(items) => for item in items { replace_maker(item); },
+                Value::Object(fields) => {
+                    for (key, value) in fields {
+                        if key == "maker_kind" && *value == json!("synthetic_fixture") {
+                            *value = json!("software");
+                        } else {
+                            replace_maker(value);
+                        }
+                    }
+                }
+                Value::Array(items) => {
+                    for item in items {
+                        replace_maker(item);
+                    }
+                }
                 _ => (),
             }
         }
@@ -1061,6 +1139,12 @@ mod tests {
         files.insert(manifest_ref, manifest_raw);
         files.insert(right_ref, right_raw);
         let cut = test_cut(&files, &tmp.path().join("store"));
+        for (path, raw) in &files {
+            let destination = source_root.join(path);
+            std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+            std::fs::write(&destination, raw).unwrap();
+            std::fs::set_permissions(destination, std::fs::Permissions::from_mode(0o644)).unwrap();
+        }
         let deadline = Instant::now() + Duration::from_secs(30);
         let cancelled = AtomicBool::new(false);
         let mut worker = InProcessCutSchemaExecutor::from_cut(
@@ -1077,26 +1161,68 @@ mod tests {
         let bound = selected
             .bind_inputs(&cut, &plan, &layer, &mut worker, deadline, &cancelled)
             .unwrap();
+        selected
+            .verify_complete_source(&cut, deadline, &cancelled)
+            .unwrap();
+        let changed = source_root.join(&old_ref);
+        std::fs::write(&changed, b"changed").unwrap();
+        assert!(
+            selected
+                .verify_complete_source(&cut, deadline, &cancelled)
+                .is_err()
+        );
+        std::fs::write(&changed, &bound.predecessor_raw).unwrap();
+        selected
+            .verify_complete_source(&cut, deadline, &cancelled)
+            .unwrap();
         assert_eq!(bound.source_revision, cut.current().revision());
         assert_eq!(bound.layer_sha256, Digest256::of_bytes(&layer));
         assert_eq!(cmd::integer(&bound.successor, "packet_version").unwrap(), 2);
         check_cut_identities(&cut, &selected, &bound, deadline, &cancelled).unwrap();
         let mut collision_files = files.clone();
-        collision_files.insert(format!("{home}/duplicate/source-text-unit-packet.v1.json"), bound.predecessor_raw.clone());
+        collision_files.insert(
+            format!("{home}/duplicate/source-text-unit-packet.v1.json"),
+            bound.predecessor_raw.clone(),
+        );
         let collision = test_cut(&collision_files, &tmp.path().join("collision-store"));
         // A different revision is rejected before ownership can be assumed.
         assert!(check_cut_identities(&collision, &selected, &bound, deadline, &cancelled).is_err());
         let mut collision_worker = InProcessCutSchemaExecutor::from_cut(
-            &collision, FormatProfile::AssertedSourceCandidateV1, InputMode::SerdeNormalized,
-            deadline, &cancelled,
-        ).unwrap();
+            &collision,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
         let collision_selected = RetainedLocatorSelection::select(
-            &grant_path, &collision, &mut collision_worker, deadline, &cancelled,
-        ).unwrap();
-        let collision_bound = collision_selected.bind_inputs(
-            &collision, &plan, &layer, &mut collision_worker, deadline, &cancelled,
-        ).unwrap();
-        assert!(check_cut_identities(&collision, &collision_selected, &collision_bound, deadline, &cancelled).is_err());
+            &grant_path,
+            &collision,
+            &mut collision_worker,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let collision_bound = collision_selected
+            .bind_inputs(
+                &collision,
+                &plan,
+                &layer,
+                &mut collision_worker,
+                deadline,
+                &cancelled,
+            )
+            .unwrap();
+        assert!(
+            check_cut_identities(
+                &collision,
+                &collision_selected,
+                &collision_bound,
+                deadline,
+                &cancelled
+            )
+            .is_err()
+        );
         let mut incomplete: Value = serde_json::from_slice(&plan).unwrap();
         let first = packet["anchors"][0]["anchor_ref"].as_str().unwrap();
         incomplete["source_returns"]

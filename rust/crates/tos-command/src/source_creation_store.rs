@@ -261,11 +261,45 @@ pub(crate) fn verify_owner_text_current_cut(
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> SourceCommandResult<()> {
+    verify_current_cut_bounded(root, uid, cut, ScanLimits::default(), deadline, cancelled)
+}
+
+/// The retained locator owner needs the full current authored tree, including
+/// Text identity owners outside the selected Item. Existing owner routes keep
+/// their original lower limits; these finite bounds apply only to this route.
+pub(crate) fn verify_retained_locator_current_cut(
+    root: &File,
+    uid: u32,
+    cut: &CorpusCutReader,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<()> {
+    verify_current_cut_bounded(
+        root,
+        uid,
+        cut,
+        ScanLimits {
+            max_files: 8192,
+            max_bytes: 256 * 1024 * 1024,
+        },
+        deadline,
+        cancelled,
+    )
+}
+
+fn verify_current_cut_bounded(
+    root: &File,
+    uid: u32,
+    cut: &CorpusCutReader,
+    limits: ScanLimits,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<()> {
     let mut observed = BTreeMap::new();
     let mut total = 0usize;
     let mut directories = 0usize;
     let tos = walk(root, "ToS", uid)?;
-    scan(
+    scan_with_limits(
         &tos,
         "ToS",
         uid,
@@ -275,6 +309,7 @@ pub(crate) fn verify_owner_text_current_cut(
         &mut observed,
         &mut total,
         &mut directories,
+        limits,
         deadline,
         cancelled,
     )?;
@@ -4788,6 +4823,20 @@ impl CreationFilesystem {
     }
 }
 
+#[derive(Clone, Copy)]
+struct ScanLimits {
+    max_files: usize,
+    max_bytes: usize,
+}
+impl Default for ScanLimits {
+    fn default() -> Self {
+        Self {
+            max_files: MAX_FILES,
+            max_bytes: MAX_BYTES,
+        }
+    }
+}
+
 fn scan(
     directory: &File,
     prefix: &str,
@@ -4798,6 +4847,36 @@ fn scan(
     files: &mut BTreeMap<String, (Digest256, u64, u32)>,
     total: &mut usize,
     directories: &mut usize,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<()> {
+    scan_with_limits(
+        directory,
+        prefix,
+        uid,
+        staging,
+        operational_sidecars,
+        work_auxiliary,
+        files,
+        total,
+        directories,
+        ScanLimits::default(),
+        deadline,
+        cancelled,
+    )
+}
+
+fn scan_with_limits(
+    directory: &File,
+    prefix: &str,
+    uid: u32,
+    staging: Option<&str>,
+    operational_sidecars: Option<&BTreeSet<String>>,
+    work_auxiliary: Option<&BTreeSet<String>>,
+    files: &mut BTreeMap<String, (Digest256, u64, u32)>,
+    total: &mut usize,
+    directories: &mut usize,
+    limits: ScanLimits,
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> SourceCommandResult<()> {
@@ -4820,7 +4899,8 @@ fn scan(
     // The Work-only exact auxiliary names are checked and charged by their
     // owning journal/archive reader after this traversal. They must not use
     // up the ordinary authored-entry allowance in a shared parent directory.
-    let entry_limit = MAX_FILES
+    let entry_limit = limits
+        .max_files
         .checked_add(work_auxiliary.map_or(0, BTreeSet::len))
         .ok_or(SourceCommandError::Invalid(
             "creation directory entry budget overflow",
@@ -4904,7 +4984,7 @@ fn scan(
             if path.split('/').count() > 64 {
                 return Err(SourceCommandError::Invalid("creation source depth budget"));
             }
-            scan(
+            scan_with_limits(
                 &child,
                 &path,
                 uid,
@@ -4914,6 +4994,7 @@ fn scan(
                 files,
                 total,
                 directories,
+                limits,
                 deadline,
                 cancelled,
             )?;
@@ -4944,7 +5025,7 @@ fn scan(
             *total = total
                 .checked_add(bytes.len())
                 .ok_or(SourceCommandError::Invalid("creation total byte overflow"))?;
-            if *total > MAX_BYTES || files.len() >= MAX_FILES {
+            if *total > limits.max_bytes || files.len() >= limits.max_files {
                 return Err(SourceCommandError::Invalid(
                     "creation current source budget",
                 ));
