@@ -905,7 +905,7 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: FID PDF third version pages examined, but printing year, source-note display and rights remain unresolved",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
@@ -960,6 +960,10 @@
         {
           "url": "https://lobid.org/resources/990224959310206441",
           "observation": "German library catalog record identifies Benjamin, Gesammelte Schriften I/2, Frankfurt am Main: Suhrkamp, 1974, pp. 436–796, editor Rolf Tiedemann, ISBN 3518073184. This corroborates that a 1974 edition of the volume existed, but does not establish whether the 38-page FID Media/Wikisource scan came from it or a later reprint; those sources differ between 1974 and 1980."
+        },
+        {
+          "url": "https://publish.fid-media.de/server/api/core/bitstreams/1b632316-369e-4e27-9c32-eb241720857c/content",
+          "observation": "The FID-hosted PDF labels the essay Dritte Fassung; maker and second checked selected pages and several limited readings. Its reference to volume VII, published in 1989, conflicts with 1974/1980 catalog labels without proving the exact printing year. Footnote markers in a selected passage and rights remain open; editions must not be conflated."
         }
       ],
       "participants_incomplete": true,
@@ -1092,15 +1096,25 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Hackett 1976 preview pp.111, 120, 250, 251 visually inspected; edition identity, rights and other relevant pages remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://books.google.com/books?id=e4a5-ItuU1oC",
+          "observation": "In-app browser personally viewed printed pp.111 and 120 and separately pp.250–251. The Google Books record identifies Hackett 1976 ISBN 9780915144341 and 277 pages; the publisher https://hackettpublishing.com/languages-of-art lists the same ISBN with 291 pages, a discrepancy not reconciled. Pages 248–249 were not shown. Preview access does not grant reuse rights."
+        }
+      ],
       "searches": [
+        {
+          "service": "Google Books publisher preview, operator visual inspection in IAB",
+          "url": "https://books.google.com/books?id=e4a5-ItuU1oC",
+          "result": "Hackett Publishing illustrated reprint 1976, 277 pages, ISBN 9780915144341. Operator personally viewed printed pages 111 and 120; reading access is not a grant of reproduction rights. See empty-browser.md; other languages and applicable rights remain to be investigated."
+        },
         {
           "service": "OpenAlex title search",
           "query": "Languages of Art",
@@ -1814,6 +1828,10 @@
         {
           "url": "https://archive.org/details/sim_bird-lore_march-april-1938_40_2/page/n4/mode/1up",
           "observation": "Personally inspected n4=printed p.101, article title, author and issue date; n9=p.106 and n10=p.107. The issue renewal investigation remains bounded and does not prove US public domain."
+        },
+        {
+          "url": "https://publicrecords.copyright.gov/application-card/card_catalog_CC19381945B_374000-375999.0426",
+          "observation": "Official CPRS machine-readable record B 374425 identifies Bird-Lore vol. XL no. 2, March–April 1938, first published April 1, claimant National Assn. of Audubon Societies. The card image failed to load; this is issue-level registration, not independent proof of an article registration or renewal. A 1917 Chicago Tribune result carries the same displayed number, so issue identity matters."
         }
       ],
       "participants_incomplete": true,
@@ -1911,6 +1929,12 @@
           "born": 1924,
           "died": 2013,
           "dates_source": "https://www.wikidata.org/wiki/Special:EntityData/Q365129.json"
+        },
+        {
+          "role": "translator (Spanish edition)",
+          "name": "Jorge Roaro",
+          "dates": "unverified",
+          "source": "https://studiahumanitatis.eu/ojs/index.php/disputatio/es/article/view/danto-mundo"
         }
       ],
       "jurisdiction_basis": {
@@ -1923,7 +1947,7 @@
         "original": "unverified",
         "ru": "unverified",
         "en": "unverified",
-        "es": "unverified",
+        "es": "candidate: full Spanish translation by Jorge Roaro, Disputatio 2013, pp. 53–71; page-level alignment and rights assessment pending",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
@@ -1931,6 +1955,10 @@
         {
           "url": "https://www.helsinki.fi/assets/drupal/2024-03/Danto-Artworld-1964.pdf",
           "observation": "University-hosted PDF returned HTTP 200; 473,895 bytes; SHA-256 7fc793014704b7c84ed276fe364813ceb5ab09a213d06d899b681165602968b0. Its first page identifies the Journal of Philosophy, 1964, pp. 571–584; extraction contains text. Compare registered pp. 579–584 against page images; reuse permissions require separate assessment."
+        },
+        {
+          "url": "https://studiahumanitatis.eu/ojs/index.php/disputatio/article/download/danto-mundo/349",
+          "observation": "Publisher PDF returned HTTP 200; 361,625 bytes; SHA-256 3a8ae5c7a54520d145eb890ef9f10ed16eb37ead862e4029c7dcb2fc21995b98. Title identifies Jorge Roaro as translator, Disputatio 2013, pp. 53–71; the PDF abstract describes the translation as complete. The publisher article page links CC BY-NC-ND 4.0; PDF title mentions Creative Commons without version. Compare each selected place against page images and assess licence applicability and rights of author and translator separately."
         }
       ],
       "participants_incomplete": true,
@@ -2027,14 +2055,19 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Routledge 1993 collection pp. 288, 290, 292, 298, 299, 302 viewed; exact selected place and version reviewed, rights and other readings remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://books.google.com/books?vid=ISBN9780415903974",
+          "observation": "Google Books identifies Black American Cinema, editor Manthia Diawara, 1993. Personally viewed printed pp. 288, 290, 292, 298, 299, 302 and copyright leaf, which names Routledge and AFI copyright. It says a version appears in Black Looks with printed year 1982, contrary to library catalogues dating that book 1992; editions and passages are not assumed identical. Preview does not grant reproduction rights."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -2255,7 +2288,7 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "candidate: English CC BY 4.0 version of record identified; JYX version identity needs comparison and page-level review",
+        "original": "candidate: JYX published version, CC BY 4.0 on cover, pp. 4–6 read by maker and second; embedded third-party quotation rights remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
@@ -2591,12 +2624,12 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Clarendon 1938 and OUP 1958 pages examined; review and quotation rights remain separate",
         "ru": "unverified",
         "en": "unverified",
-        "es": "unverified",
+        "es": "candidate: Flores Sánchez translation excerpt in Diánoia 1962 pp.326–327 transcribed and aligned by maker; second review and rights pending",
         "de": "unverified",
-        "zh-Hans": "unverified"
+        "zh-Hans": "candidate: 1985 China Social Sciences Press edition attributed to 王至元 and 陈华中 in secondary sources; title and selected pages unverified"
       },
       "candidates": [
         {
@@ -2618,10 +2651,23 @@
         {
           "url": "https://books.google.co.uk/books?id=SXpMC9416y4C",
           "observation": "On 19 November 2026 Google Books displayed a publisher reprint, Oxford University Press 1958, ISBN 9780195002096, and a popular excerpt explicitly labelled p. 111 about expression as exploration of emotions. This is a nearby candidate for B:D-I034, whose registered locus is pp. 109–110; equivalence and scope of the reading need independent examination and comparison with the cited 1938 edition. No full access or reuse license is implied."
+        },
+        {
+          "url": "https://dianoia.filosoficas.unam.mx/index.php/dianoia/article/download/1269/1227",
+          "observation": "Maker personally read pages 326–327 of Miguel Bueno’s 1962 review and prepared a Spanish passage corresponding to VIII p.110; the review credits Horacio Flores Sánchez and FCE 1960. Independent page and alignment review and rights for the excerpt and translation remain open."
+        },
+        {
+          "url": "https://gecc.fudan.edu.cn/yszx/Data/View/213",
+          "observation": "University catalogue and secondary citations are leads to the 1985 Chinese translation. Exact title leaf, translators, pages corresponding to selected places and rights remain unverified."
         }
       ],
       "participants_incomplete": true,
       "searches": [
+        {
+          "service": "Google Books publisher preview, operator visual inspection in IAB",
+          "url": "https://books.google.co.uk/books?id=SXpMC9416y4C&pg=PA110",
+          "result": "Oxford University Press 1958 reprint, ISBN 9780195002096: operator personally viewed printed page 110, distinguishing expression of emotion from discharge. Page 128 displayed a page number but its image could not be captured. Reproduction basis remains to be established."
+        },
         {
           "service": "OpenAlex title search",
           "query": "The Principles of Art",
@@ -3215,6 +3261,10 @@
         {
           "url": "https://commons.pacificu.edu/downloads/m5w7f-bce79/saito_a9928ca7-f990-465d-b8c1-0dd36ec3e702.pdf",
           "observation": "Repository PDF, 21 leaves, SHA-256 a8ae67bc0bc156a4b71838dc8d71e805498aec9ae805f7c5e931b7dffc4f7758; visual check leaf 5 contains II.i Japan and opening of utamakura passage, leaf 6 continues it and starts II.ii United States. It is a web-page capture without verified printed pagination; old PDF numbering cannot be silently assumed. Leaf 21 visually states copyright 2002 Humboldt State University; this identifies a claimed rights holder and does not itself settle whether a CC licence was later granted."
+        },
+        {
+          "url": "https://commons.pacificu.edu/works/publication-article/m5w7f-bce79",
+          "observation": "2026-11-27 operator app-browser inspection: Pacific Repository identifies Essays in Philosophy 3(1), 2002, publisher Pacific University Libraries and copyright 2002 Humboldt State University. Its embedded 21-page PDF viewer loaded text on leaves 1–2; no specific open licence was stated in the displayed article metadata. This does not establish reuse rights or a reading of the target leaves."
         }
       ],
       "participants_incomplete": true,
@@ -3310,14 +3360,23 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Broadview 2004 reprint pp.68 and 71 viewed; cut provenance, independent review, rights and 1978/1979 edition remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://books.google.com/books?id=DXYnL8E1mf4C",
+          "observation": "The 2004 Broadview collection includes the essay. Maker personally read the publisher-preview images pp.68 and 71 and compared them with a university review-copy PDF. These are candidates for two readings; publisher preview does not grant redistribution, and original journal and reprint pagination are distinct."
+        },
+        {
+          "url": "https://www.nopss.gov.cn/n1/2018/1130/c409711-30434909.html",
+          "observation": "A 2018 research project report identifies the Broadview 2004 anthology as a planned Chinese translation by Zhang Chao (张超), titled 自然环境美学; translation and rights acquisition were then in progress. Publication, inclusion of this chapter, corresponding passages, translator participation and reuse rights remain unverified."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -3643,14 +3702,19 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: UCSD PDF and publisher-preview pp.90–92 examined; one limited reading reviewed, copy authority and rights remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://pages.ucsd.edu/~bgoldfarb/cocu108/data/texts/Duncan.pdf",
+          "observation": "Maker and independent second inspected pages 90–92 of the 1991 Smithsonian collection and reviewed one limited reading from p.91. The UCSD PDF’s hosting does not by itself establish distribution authority; rights, full transcription for other places and translations remain unresolved."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -4168,13 +4232,22 @@
       },
       "witnesses": {
         "original": "unverified",
-        "ru": "unverified",
+        "ru": "candidate: Semina translation, MYTH 2018 pp. 39–41; independent review confirms one alignment and finds the second partial due to changed referent; not accepted, rights pending",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://books.google.com/books?vid=ISBN9785001176510",
+          "observation": "Personally viewed the Russian copyright leaf and pp. 39–41. Copyright leaf credits Anastasia Semina, revised and expanded edition, ISBN 9785001176510, 384 pages; catalogue says 406. Maker aligned two places with English revised 2013 p.18; one English sentence is split in Russian and its subject changes, requiring independent review and rights assessment."
+        },
+        {
+          "url": "https://capitanswing.com/catalogo/el-diseno-de-las-cosas-cotidianas/",
+          "observation": "Publisher page personally viewed: 2024 first edition, 408 pages, ISBN 9788412779912, Spanish translation by Esther Cruz Santaella. The page gives a synopsis but no preview of the selected passages; relation to the 2013 revised edition and quotation rights remain unverified."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -4382,14 +4455,19 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Chicago 1979 preview pp.105,106,108 examined; p.107 and note 12 not established, rights and translations remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://catalogue.bnf.fr/ark:/12148/cb45719853j",
+          "observation": "BnF identifies University of Chicago Press 1979 edition. Operator viewed publisher-preview pp.105, 106 and 108; p.107 was unavailable. Spanish editions with named translators are catalogued, but the chosen passages, participants and rights remain unverified."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -5270,6 +5348,10 @@
         {
           "url": "https://catalog.hathitrust.org/Record/000307636",
           "observation": "HathiTrust Bibliographic API identifies the 1981 French edition by ISBN 2718602104, with University of Michigan copy mdp.39015001806663 marked Limited (search-only) for US rights. This is a holding and restriction for that particular copy, not a finding about other editions or a text witness."
+        },
+        {
+          "url": "https://books.google.com.mx/books/umichpress?id=9Z9biHaoLZIC&pg=PA1",
+          "observation": "2026-11-27 operator app-browser inspection: University of Michigan Press Google Books preview visibly displayed printed page 1, The Precession of Simulacra. Viewer says pages are displayed with publisher permission and not all pages are available. This establishes viewing of this English translation page, not a licence to reproduce it or French original pagination."
         }
       ],
       "searches": [
@@ -5602,7 +5684,7 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Stanford PDF pp. 519–520, 523, 528 examined by maker and second; provenance of distribution and quotation rights remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
@@ -6781,14 +6863,19 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Princeton copy pp. 222 and 226 read by maker and independent second; exact copy provenance and rights unresolved",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://ihum.princeton.edu/sites/g/files/toruqf6456/files/d-oa-hallstuart-culturalidentityanddiaspora.pdf",
+          "observation": "Maker and independent second reviewed two limited readings against registered renders of the Princeton PDF, printed pp. 222 and 226. Publication attribution and the provenance and authorization of this particular copy remain separate questions; no rights or translation acceptance is implied."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -7447,6 +7534,11 @@
       "participants_incomplete": true,
       "searches": [
         {
+          "service": "CIDOB official anthology and PDF; visual and file inspection",
+          "url": "https://www.cidob.org/publicaciones/habitar-frontera-sentir-pensar-descolonialidad-antologia-1999-2014",
+          "result": "The publisher's 2015 Habitar la frontera anthology includes Aesthesis descolonial, starting p. 399. Maker compared journal p. 14 with anthology pp. 400 and 402: first passage agrees, second differs in wording and tense. The original publisher PDF SHA-256 is 4ce3373c4a9128db3470f144d94116fd0894a842097b047a631ff22ea587d1c0. Neither access nor edition agreement settles translation rights or quotation conditions."
+        },
+        {
           "service": "OpenAlex title search",
           "query": "Aiesthesis decolonial",
           "url": "https://api.openalex.org/works?search=Aiesthesis+decolonial&per-page=3",
@@ -7572,10 +7664,19 @@
         {
           "url": "https://revistas.uma.es/index.php/contrastes/article/download/11567/11930",
           "observation": "Publisher PDF, SHA-256 80ab5b81a04ca1c94c11f007426a8a6f0337cce67f83719b75b2c89758ef2774; 20 leaves. Compared images: leaf 4 is printed p. 38 and leaf 16 p. 50, within the two register loci. Search for translations and independent reading remain."
+        },
+        {
+          "url": "https://revistas.uma.es/index.php/contrastes/article/view/11567",
+          "observation": "2026-11-27 operator app-browser inspection: journal issue 25(3), 2020, article pp. 35–54, online 2021-01-19; full-text link is explicitly labelled PDF (INGLÉS). The journal licence section specifies CC BY-NC-SA 4.0 for journal content and separately addresses image rights. Applicability of noncommercial and share-alike terms to the proposed use requires review; Spanish title and abstract do not establish a full Spanish translation."
         }
       ],
       "participants_incomplete": true,
       "searches": [
+        {
+          "service": "Contrastes publisher article page, operator inspection in IAB",
+          "url": "https://revistas.uma.es/index.php/contrastes/es/article/view/11567",
+          "result": "For DOI 10.24310/Contrastescontrastes.v25i3.11567 the publisher identifies volume 25(3), 2020, pages 35-54 and online publication 19 January 2021; the PDF is labelled English. The article page states CC BY-NC-SA 4.0 for published content and makes authors responsible for rights in protected images. Earlier 2012 edition, third-party material and the intended noncommercial and share-alike use need separate review."
+        },
         {
           "service": "OpenAlex title search",
           "query": "Everyday Aesthetics and World-Making",
@@ -8330,9 +8431,14 @@
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
-        "zh-Hans": "unverified"
+        "zh-Hans": "candidate: Yilin 2022 translation by 万冰 identified; chapter V outside free preview and not read"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://read.douban.com/ebook/380290773/",
+          "observation": "Douban identifies Yilin Press, February 2022, ISBN 9787544790369, translator 万冰. The chapter V reader explicitly reports that this chapter is outside the free preview; no translated passage or right to reproduce it was established."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -8666,14 +8772,19 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: UFF copy of Leonardo 2001 p.53 read; one limited reading reviewed, image provenance, translation and rights remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://www.professores.uff.br/ricardobasbaum/wp-content/uploads/sites/164/2023/05/Higgins_Intermedia.pdf",
+          "observation": "The institutional PDF contains the printed appendix by Hannah Higgins in Leonardo 34(1), 2001, p.53, separate from Dick Higgins’s essay. Maker and independent reader examined it, but the image provenance route, lawful public display, embedded figures and translations require further review."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -8885,14 +8996,19 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: ACM 1997 HTML read by maker and independent second; print-page provenance, language searches and quotation rights remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://chi1997.acm.org/proceedings/paper/nt.html",
+          "observation": "ACM proceedings 1997 pp.115–122, DOI 10.1145/258549.258626, single author Noam Tractinsky. Maker and second checked limited readings against the electronic source. The ACM copyright notice limits personal and educational copying; public reproduction and an independently supported page-image route remain open."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -9342,14 +9458,31 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Broadview 2004 reprint pp.45–46 reviewed by maker; PDF provenance, independent review, rights and languages remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://broadviewpress.com/product/the-aesthetics-of-natural-environments/",
+          "observation": "Publisher identifies the 2004 Broadview anthology. Maker and independent second read PDF-derived pp.45–46; second found one quotation boundary incomplete and one reading supported. Review-copy restrictions, rights and translations remain open; reprint pagination is distinct from the 1966 edition."
+        },
+        {
+          "url": "https://www.nopss.gov.cn/n1/2018/1130/c409711-30434909.html",
+          "observation": "A 2018 research project report identifies the Broadview 2004 anthology as a planned Chinese translation by Zhang Chao (张超), titled 自然环境美学; translation and rights acquisition were then in progress. Publication, inclusion of this chapter, corresponding passages, translator participation and reuse rights remain unverified."
+        },
+        {
+          "url": "https://xuebao.neu.edu.cn/social/article/html/2020-4-14.htm",
+          "observation": "Personally viewed reference 18 in a 2020 Northeastern University journal article: Chinese translation by 李莉 (Li Li), 当代美学与自然美的忽视, 山东社会科学 2016 no. 9, pp. 5–15. This is a secondary bibliographic citation: the 2016 journal, selected passages, underlying edition, translator rights and lawful reuse still need direct verification."
+        },
+        {
+          "url": "https://m.fx361.com/news/2016/0404/20384031.html",
+          "observation": "Personally viewed a third-party preview attributed to Shandong Social Sciences 2016 no. 9: credits Ronald Hepburn, translator 李莉 and reviser 程相占, and displays the beginning of section I. Full text requires app login; the selected section II passages, print pagination, source edition and rights were not verified. The page displays 2016-04-04; its relation to issue 9 is unclear."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -9766,11 +9899,16 @@
         "original": "unverified",
         "ru": "unverified",
         "en": "unverified",
-        "es": "unverified",
+        "es": "candidate: Pol·len 2014 Spanish preface pp.21–23 viewed in university PDF; alignment, translator and rights remain open",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://eva.fadu.edu.uy/pluginfile.php/8155/mod_folder/content/0/Bibliograf%C3%ADa%20complementaria/Papanek%2C%20V%20-%20Dise%C3%B1ar%20para%20el%20mundo%20real.pdf?forcedownload=1",
+          "observation": "Maker examined pp.21–23 of the Spanish 2014 preface in a university-hosted PDF; a sentence crosses pp.21–22. The selected complete passage has not been aligned to the original English, translator identity and lawful distribution and reproduction rights remain to be checked."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -9980,7 +10118,7 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: Broadview 2004 reprint pp.143–146 inspected and one limited reading independently reviewed; 1998 pagination, rights and translations remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
@@ -9991,6 +10129,10 @@
         {
           "url": "https://api.crossref.org/works/10.5840/enviroethics199820228",
           "observation": "Crossref reports title Appreciating Nature on Its Own Terms, author(s) Yuriko Saito and publication date 1998. This is a bibliographic candidate; verify edition, access and the registered passages. The Crossref record has no license field."
+        },
+        {
+          "url": "https://books.google.com/books?id=DXYnL8E1mf4C",
+          "observation": "In-app browser viewed Broadview The Aesthetics of Natural Environments (2004), ISBN 9781551114705, printed pp.143–146. Maker and independent second reviewed two places and a limited conditional thesis. This reprint is distinct from the 1998 Environmental Ethics issue; rights, remaining readings and translations remain open."
         }
       ],
       "participants_incomplete": true,
@@ -10107,6 +10249,10 @@
         {
           "url": "https://catalog.hathitrust.org/api/volumes/brief/oclc/2789096.json",
           "observation": "HathiTrust record 001595089 identifies Homo ludens, 1949; its returned item mdp.39015002996273 has US rights string Limited (search-only). This is an English-edition candidate, not the 1938 original; translator and rights still need verification."
+        },
+        {
+          "url": "https://www.delpher.nl/nl/boeken/view?coll=boeken&identifier=MMKB06:000005283",
+          "observation": "Personally viewed the Dutch title-page scan: Homo ludens, J. Huizinga, H. D. Tjeenk Willink & Zoon N.V., Haarlem, 1938. Delpher labels copyright unknown and warns parts may remain protected. The relevant pages, participants beyond the author and reuse rights remain to be examined; viewing is not permission to reproduce."
         }
       ],
       "searches": [
