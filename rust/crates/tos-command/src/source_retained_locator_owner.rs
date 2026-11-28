@@ -1245,11 +1245,10 @@ mod tests {
         assert_eq!(bound.layer_sha256, Digest256::of_bytes(&layer));
         assert_eq!(cmd::integer(&bound.successor, "packet_version").unwrap(), 2);
         check_cut_identities(&cut, &selected, &bound, deadline, &cancelled).unwrap();
-        let component = "rust/crates/tos-command/src/source_command.rs";
-        let component_files = BTreeMap::from([(
-            component.to_owned(),
-            std::fs::read(repo.join(component)).unwrap(),
-        )]);
+        let component_files = crate::source_serialization::RETAINED_LOCATOR_COMPONENTS
+            .iter()
+            .map(|path| (path.to_string(), std::fs::read(repo.join(path)).unwrap()))
+            .collect::<BTreeMap<_, _>>();
         let (software, components) =
             crate::source_creation_store::native_owner_test_support::software(
                 &repo,
@@ -1258,6 +1257,18 @@ mod tests {
                 deadline,
                 &cancelled,
             );
+        let partial = software
+            .select_components(&[RelativePath::parse(
+                crate::source_serialization::RETAINED_LOCATOR_COMPONENTS[0],
+            )
+            .unwrap()])
+            .unwrap();
+        assert!(
+            crate::source_serialization::capture_retained_locator(
+                &selected, &bound, &layer, &software, &partial, deadline, &cancelled,
+            )
+            .is_err()
+        );
         let capture = crate::source_serialization::capture_retained_locator(
             &selected,
             &bound,

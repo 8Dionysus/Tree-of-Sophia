@@ -801,6 +801,18 @@ fn entity_at(reference: &str, raw: &[u8], role: &str) -> Value {
     json!({"entity_ref":reference,"role":role,"media_type":if reference.ends_with(".jsonl"){"application/x-ndjson"}else if reference.ends_with(".md") || reference.ends_with("/fixity.sha256") {"text/plain; charset=utf-8"}else{"application/json"},"size_bytes":raw.len(),"sha256":Digest256::of_bytes(raw).to_hex(),"availability":"owner_local","content_disclosure":"public_metadata_only","fixity_verified":false,"fixity_verified_at":null})
 }
 
+pub(crate) const RETAINED_LOCATOR_COMPONENTS: &[&str] = &[
+    "rust/crates/tos-command/src/source_retained_locator_owner.rs",
+    "rust/crates/tos-command/src/source_text_unit_proposal.rs",
+    "rust/crates/tos-command/src/source_serialization.rs",
+    "rust/crates/tos-command/src/source_creation_store.rs",
+    "rust/crates/tos-command/src/source_work_expression.rs",
+    "rust/crates/tos-command/src/source_work_transaction.rs",
+    "rust/crates/tos-command/src/source_text_identity.rs",
+    "rust/crates/tos-validation/src/text_rules.rs",
+    "rust/crates/tos-validation/src/provenance_rules.rs",
+];
+
 /// Exact in-process observation for a locator-only retained TextUnit revision.
 /// This prepares bytes only; the owner must schema-check and atomically publish
 /// the resulting event, environment, plan, successor and receipt.
@@ -848,6 +860,18 @@ pub(crate) fn capture_retained_locator(
     let argv_raw = serde_json::to_vec(&argv)
         .map_err(|_| SourceCommandError::Invalid("locator argv capture"))?;
     let argv_digest = Digest256::of_bytes(&cmd::canonical(&cmd::parse(&argv_raw)?)?).to_hex();
+    let component_paths = components
+        .members()
+        .map(|member| member.path.as_str())
+        .collect::<std::collections::BTreeSet<_>>();
+    if RETAINED_LOCATOR_COMPONENTS
+        .iter()
+        .any(|path| !component_paths.contains(path))
+    {
+        return Err(SourceCommandError::Denied(
+            "locator required software component absent",
+        ));
+    }
     let mut selected_software = selected_components(software, components, deadline, cancelled)?;
     selected_software.push(json!({"name":"executing native process","version":env!("CARGO_PKG_VERSION"),"role":"serialization-runner","artifact_ref":"runtime:tos-native-executable","artifact_sha256":runtime,"verification_status":"verified"}));
     let environment = json!({"runtime":"native ELF process","runtime_version":env!("CARGO_PKG_VERSION"),"runtime_artifact_sha256":runtime,"backend":"tos-command retained locator serialization","hardware_target":std::env::consts::ARCH,"unicode_version":"16.0.0 source-command whitespace profile"});
