@@ -360,3 +360,27 @@ independent page comparison. A manually reordered string must not be treated
 as publisher bytes, and page access must not stand in for quotation rights. The
 packet is blocked; its original, translations and Mexico assessment remain
 unaccepted.
+
+## Quotation review must cover the actual reader presentation
+
+In the local Massumi *The Autonomy of Affect* packet, the maker assessed two
+English places (55 words in total), but an independent reader found that
+`fillPlace` can show the original alongside a reader-language witness and
+copy the displayed languages. The visible label uses author, title,
+`place.label` and `witness.short`; the latter is unset in this packet, while
+full edition data are in witness metadata and the link. The reader has not
+established that complete source attribution accompanies the actual rendered
+text and copied output. Please have the presentation and quotation owners
+verify attribution, neighbouring commentary, combined display and copy in the
+actual product, and assess the aggregate exact display before publication;
+adding translations or places requires a new assessment. The source's JSTOR
+notice is neither a project publication licence nor proof that a particular
+operator is bound by that historical notice.
+
+Separately, the independent reviewer could not approve Mexico quotation for
+this exact scope: the two short places contain central formulations, and
+qualitative significance, effect on exploitation and final presentation remain
+unresolved. The available second-review command would mark that requirement
+as complete without expressing this non-positive outcome, so it was not run.
+Please consider an explicit unresolved or negative review outcome that remains
+visible to the gate. No packet acceptance or legal conclusion is implied.
