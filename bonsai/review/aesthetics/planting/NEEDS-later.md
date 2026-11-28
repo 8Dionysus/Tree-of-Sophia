@@ -310,3 +310,14 @@ laid out. This is a hypothesis, not an established cause. Please investigate
 in the reader/test owner's lane, preserve the pagehide behavior check, and
 avoid treating a rerun alone as proof that the underlying race is fixed.
 The failed run has been retried separately while #535 awaits the merge window.
+
+## Failed-only CI retry cannot find same-attempt artifact
+
+For PR #535, run `46180009260`, an attempt to rerun only failed jobs produced
+attempt 2 job `141092040075`, which failed before the browser test: it looked
+for `tos-native-stage1-unqualified-46180009260-2`, while the successful stage
+preparation had run only in attempt 1. A full rerun has been started. Please
+have the workflow owner consider how a failed-only retry can obtain verified
+same-attempt inputs or clearly require a full rerun; do not weaken artifact
+provenance to make the retry pass. This failure does not decide whether the
+original reader-position assertion is flaky or defective.
