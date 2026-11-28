@@ -797,6 +797,43 @@ impl RetainedLocatorSelection {
     }
 }
 
+fn selected_locator_request(
+    selected: &RetainedLocatorSelection,
+    raw: &[u8],
+) -> R<(JsonValue, Vec<u8>)> {
+    let request = cmd::parse(raw)?;
+    cmd::exact_keys(
+        &request,
+        &[
+            "schema_version",
+            "operation",
+            "command_id",
+            "expected_source_revision",
+            "expected_configuration_sha256",
+            "expected_predecessor_sha256",
+            "expected_plan_sha256",
+        ],
+    )?;
+    let command_id = cmd::text(&request, "command_id")?;
+    let predecessor = cmd::field(&selected.config, "predecessor")?;
+    if cmd::text(&request, "schema_version")? != "tos_retained_text_locator_command_v1"
+        || cmd::text(&request, "operation")? != "text-unit.locators-revise"
+        || command_id.is_empty()
+        || command_id.len() > 256
+        || cmd::text(&request, "expected_source_revision")? != selected.source_revision.0.to_hex()
+        || cmd::text(&request, "expected_configuration_sha256")?
+            != Digest256::of_bytes(&selected.raw).to_hex()
+        || cmd::text(&request, "expected_predecessor_sha256")? != cmd::text(predecessor, "sha256")?
+        || cmd::text(&request, "expected_plan_sha256")?
+            != cmd::text(&selected.config, "locator_plan_sha256")?
+    {
+        return Err(E::Conflict("locator package exact request"));
+    }
+    let mut bytes = cmd::canonical(&request)?;
+    bytes.push(b'\n');
+    Ok((request, bytes))
+}
+
 /// Complete prepared bytes only. A caller must still hold the publication
 /// fence, recheck current dependencies and use retained bytes for replay.
 #[allow(dead_code)]
@@ -830,36 +867,9 @@ pub(crate) fn prepare_retained_locator_package(
             "locator package selected schema worker changed",
         ));
     }
-    let request = cmd::parse(request_raw)?;
-    cmd::exact_keys(
-        &request,
-        &[
-            "schema_version",
-            "operation",
-            "command_id",
-            "expected_source_revision",
-            "expected_configuration_sha256",
-            "expected_predecessor_sha256",
-            "expected_plan_sha256",
-        ],
-    )?;
+    let (request, request_bytes) = selected_locator_request(selected, request_raw)?;
     let command_id = cmd::text(&request, "command_id")?;
     let predecessor = cmd::field(&selected.config, "predecessor")?;
-    if cmd::text(&request, "schema_version")? != "tos_retained_text_locator_command_v1"
-        || cmd::text(&request, "operation")? != "text-unit.locators-revise"
-        || command_id.is_empty()
-        || command_id.len() > 256
-        || cmd::text(&request, "expected_source_revision")? != selected.source_revision.0.to_hex()
-        || cmd::text(&request, "expected_configuration_sha256")?
-            != Digest256::of_bytes(&selected.raw).to_hex()
-        || cmd::text(&request, "expected_predecessor_sha256")? != cmd::text(predecessor, "sha256")?
-        || cmd::text(&request, "expected_plan_sha256")?
-            != cmd::text(&selected.config, "locator_plan_sha256")?
-    {
-        return Err(E::Conflict("locator package exact request"));
-    }
-    let mut request_bytes = cmd::canonical(&request)?;
-    request_bytes.push(b'\n');
     let request_digest = Digest256::of_bytes(&request_bytes);
     let capture = crate::source_serialization::capture_retained_locator(
         selected, bound, layer_raw, software, components, deadline, cancelled,
@@ -931,6 +941,238 @@ pub(crate) fn prepare_retained_locator_package(
         files,
         request_sha256: request_digest,
     })
+}
+
+/// Recheck retained exact package bytes without rerunning the observed capture
+/// or replacing its timestamps. Journal authority and live source fencing
+/// belong to the caller; this verifies only the selected package closure.
+#[allow(dead_code)]
+pub(crate) fn verify_retained_locator_package(
+    selected: &RetainedLocatorSelection,
+    bound: &BoundRetainedLocatorInputs,
+    request_raw: &[u8],
+    layer_raw: &[u8],
+    files: &BTreeMap<String, Vec<u8>>,
+    software: &tos_source_store::SoftwareCaptureReader,
+    components: &tos_source_store::SoftwareComponentSelectionV1,
+    worker: &mut dyn CutSchemaExecutor,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> R<Digest256> {
+    selected.verify_capture_inputs(bound, layer_raw, deadline, cancelled)?;
+    if worker.selected_source_revision() != Some(selected.source_revision)
+        || selected.schemas.len() != SCHEMAS.len()
+        || selected
+            .schemas
+            .iter()
+            .any(|(reference, digest)| worker.selected_contract_digest(reference) != Some(*digest))
+    {
+        return Err(E::Conflict("locator retained schema worker changed"));
+    }
+    let (request, request_bytes) = selected_locator_request(selected, request_raw)?;
+    let old = cmd::field(&selected.config, "predecessor")?;
+    let successor = cmd::field(&selected.config, "successor")?;
+    let old_ref = cmd::text(old, "ref")?;
+    let successor_ref = cmd::text(successor, "ref")?;
+    let home = successor_ref
+        .rsplit_once('/')
+        .ok_or(E::Invalid("locator retained Item home"))?
+        .0;
+    let request_ref = format!("{home}/source-text-unit-packet.v2.request.json");
+    let plan_ref = format!("{home}/source-text-unit-packet.v2.locator-plan.json");
+    let event_ref = format!("{home}/source-text-unit-packet.v2.provenance.jsonl");
+    let environment_ref = format!("{home}/source-text-unit-packet.v2.environment.json");
+    let receipt_ref = format!("{home}/source-text-unit-packet.v2.receipt.json");
+    let names = [
+        successor_ref,
+        &request_ref,
+        &plan_ref,
+        &event_ref,
+        &environment_ref,
+        &receipt_ref,
+    ];
+    if files.len() != names.len() || names.iter().any(|name| !files.contains_key(*name)) {
+        return Err(E::Conflict("locator retained package members differ"));
+    }
+    let get = |name: &str| {
+        files
+            .get(name)
+            .map(Vec::as_slice)
+            .ok_or(E::Conflict("locator retained member absent"))
+    };
+    if get(successor_ref)? != bound.successor_raw
+        || get(&request_ref)? != request_bytes
+        || get(&plan_ref)? != bound.plan_raw
+    {
+        return Err(E::Conflict("locator retained selected bytes differ"));
+    }
+    let receipt_raw = get(&receipt_ref)?;
+    let event_raw = get(&event_ref)?;
+    crate::source_text_layer_entry::checked_schema(
+        worker,
+        &receipt_ref,
+        receipt_raw,
+        RECEIPT_SCHEMA,
+        deadline,
+        cancelled,
+    )?;
+    crate::source_text_layer_entry::checked_schema(
+        worker,
+        &event_ref,
+        event_raw,
+        EVENT_SCHEMA,
+        deadline,
+        cancelled,
+    )?;
+    let receipt: serde_json::Value = serde_json::from_slice(receipt_raw)
+        .map_err(|_| E::Invalid("locator retained receipt JSON"))?;
+    let event: serde_json::Value =
+        serde_json::from_slice(event_raw).map_err(|_| E::Invalid("locator retained event JSON"))?;
+    let canonical_line = |raw: &[u8]| -> R<bool> {
+        let mut canonical = cmd::canonical(&cmd::parse(raw)?)?;
+        canonical.push(b'\n');
+        Ok(canonical == raw)
+    };
+    if !canonical_line(receipt_raw)?
+        || !canonical_line(event_raw)?
+        || !canonical_line(get(&environment_ref)?)?
+    {
+        return Err(E::Conflict("locator retained canonical bytes differ"));
+    }
+    let environment: serde_json::Value = serde_json::from_slice(get(&environment_ref)?)
+        .map_err(|_| E::Invalid("locator retained environment JSON"))?;
+    let mut event_environment = event["method"]["environment"].clone();
+    event_environment
+        .as_object_mut()
+        .ok_or(E::Invalid("locator retained event environment"))?
+        .remove("environment_profile_binding");
+    if event_environment != environment {
+        return Err(E::Conflict(
+            "locator retained environment observation differs",
+        ));
+    }
+    let bind = |reference: &str, raw: &[u8]| serde_json::json!({"ref":reference,"sha256":Digest256::of_bytes(raw).to_hex()});
+    if receipt["command_id"] != cmd::text(&request, "command_id")?
+        || receipt["source_revision"] != selected.source_revision.0.to_hex()
+        || receipt["owner_configuration_sha256"] != Digest256::of_bytes(&selected.raw).to_hex()
+        || receipt["predecessor"]
+            != serde_json::json!({"ref":old_ref,"sha256":Digest256::of_bytes(&bound.predecessor_raw).to_hex(),"packet_id":cmd::text(old,"packet_id")?})
+        || receipt["successor"]
+            != serde_json::json!({"ref":successor_ref,"sha256":Digest256::of_bytes(&bound.successor_raw).to_hex(),"packet_id":cmd::text(successor,"packet_id")?})
+        || receipt["request"] != bind(&request_ref, &request_bytes)
+        || receipt["plan"] != bind(&plan_ref, &bound.plan_raw)
+        || receipt["provenance"] != bind(&event_ref, event_raw)
+        || receipt["environment"] != bind(&environment_ref, get(&environment_ref)?)
+    {
+        return Err(E::Conflict("locator retained receipt binding differs"));
+    }
+    if !tos_validation::provenance_rules::semantic_issues(&event, 256, deadline)
+        .map_err(|_| E::Unsupported("locator retained provenance semantic coverage"))?
+        .is_empty()
+        || event["event_id"] != cmd::text(&selected.config, "provenance_event_id")?
+        || event["activity"]["event_type"] != "correction"
+        || event["method"]["procedure"]["name"] != "retained-text-unit-locator-revision"
+        || event["rights_and_visibility"]["publication_authorized"] != false
+        || event["record_binding"]["manifest_ref"] != receipt_ref
+        || event["method"]["configuration_binding"] != bind(&plan_ref, &bound.plan_raw)
+        || event["method"]["environment"]["environment_profile_binding"]
+            != bind(&environment_ref, get(&environment_ref)?)
+    {
+        return Err(E::Conflict("locator retained provenance binding differs"));
+    }
+    let layer_ref = cmd::text(cmd::field(&bound.packet, "source_layer")?, "text_layer_ref")?;
+    let mut expected = BTreeMap::new();
+    let mut add_input = |reference: &str, raw: &[u8]| -> R<()> {
+        if expected
+            .insert(
+                reference.to_owned(),
+                (Digest256::of_bytes(raw).to_hex(), raw.len() as u64),
+            )
+            .is_some()
+        {
+            return Err(E::Conflict("locator retained duplicate input"));
+        }
+        Ok(())
+    };
+    add_input(old_ref, &bound.predecessor_raw)?;
+    add_input(&bound.manifest_ref, &bound.manifest_raw)?;
+    add_input(&plan_ref, &bound.plan_raw)?;
+    add_input(layer_ref, layer_raw)?;
+    for (reference, raw) in &bound.rights {
+        add_input(reference, raw)?;
+    }
+    let rights = bound
+        .rights
+        .iter()
+        .map(|(reference, raw)| bind(reference, raw))
+        .collect::<Vec<_>>();
+    if event["rights_and_visibility"]["rights_record_bindings"] != serde_json::json!(rights) {
+        return Err(E::Conflict("locator retained rights bindings differ"));
+    }
+    let inputs = event["entities"]["inputs"]
+        .as_array()
+        .ok_or(E::Invalid("locator retained input entities"))?;
+    if inputs.len() != expected.len()
+        || inputs.iter().any(|row| {
+            row["entity_ref"]
+                .as_str()
+                .and_then(|reference| expected.get(reference))
+                .is_none_or(|(digest, size)| {
+                    row["sha256"].as_str() != Some(digest.as_str())
+                        || row["size_bytes"].as_u64() != Some(*size)
+                })
+        })
+    {
+        return Err(E::Conflict("locator retained input entities differ"));
+    }
+    let outputs = event["entities"]["outputs"]
+        .as_array()
+        .ok_or(E::Invalid("locator retained output entities"))?;
+    let byproducts = event["entities"]["byproducts"]
+        .as_array()
+        .ok_or(E::Invalid("locator retained byproducts"))?;
+    if outputs.len() != 1
+        || outputs[0]["entity_ref"] != successor_ref
+        || outputs[0]["sha256"] != Digest256::of_bytes(&bound.successor_raw).to_hex()
+        || outputs[0]["size_bytes"].as_u64() != Some(bound.successor_raw.len() as u64)
+        || byproducts.len() != 1
+        || byproducts[0]["entity_ref"] != environment_ref
+        || byproducts[0]["sha256"] != Digest256::of_bytes(get(&environment_ref)?).to_hex()
+        || byproducts[0]["size_bytes"].as_u64() != Some(get(&environment_ref)?.len() as u64)
+    {
+        return Err(E::Conflict("locator retained output entities differ"));
+    }
+    let paths = components
+        .members()
+        .map(|member| member.path.as_str())
+        .collect::<BTreeSet<_>>();
+    if crate::source_serialization::RETAINED_LOCATOR_COMPONENTS
+        .iter()
+        .any(|path| !paths.contains(path))
+    {
+        return Err(E::Denied("locator retained software component absent"));
+    }
+    let selected_software = crate::source_serialization::selected_components(
+        software, components, deadline, cancelled,
+    )?;
+    let observed = event["method"]["software_components"]
+        .as_array()
+        .ok_or(E::Invalid("locator retained software observations"))?;
+    if observed.len() != selected_software.len() + 1
+        || observed[..selected_software.len()] != selected_software
+        || observed.last().is_none_or(|runtime| {
+            runtime["name"] != "executing native process"
+                || runtime["role"] != "serialization-runner"
+                || runtime["artifact_ref"] != "runtime:tos-native-executable"
+                || runtime["verification_status"] != "verified"
+                || runtime["artifact_sha256"]
+                    != event["method"]["environment"]["runtime_artifact_sha256"]
+        })
+    {
+        return Err(E::Conflict("locator retained software observations differ"));
+    }
+    selected.verify_capture_inputs(bound, layer_raw, deadline, cancelled)?;
+    Ok(Digest256::of_bytes(&request_bytes))
 }
 
 #[cfg(test)]
@@ -1503,6 +1745,114 @@ mod tests {
         assert_eq!(
             receipt["request"]["sha256"],
             package.request_sha256.to_hex()
+        );
+        let verified = verify_retained_locator_package(
+            &selected,
+            &bound,
+            &request,
+            &layer,
+            &package.files,
+            &software,
+            &components,
+            &mut worker,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        assert_eq!(verified, package.request_sha256);
+        let mut missing = package.files.clone();
+        missing.remove(&receipt_ref);
+        assert!(
+            verify_retained_locator_package(
+                &selected,
+                &bound,
+                &request,
+                &layer,
+                &missing,
+                &software,
+                &components,
+                &mut worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
+        let mut changed = package.files.clone();
+        let event_ref = receipt["provenance"]["ref"].as_str().unwrap();
+        let mut changed_event: Value = serde_json::from_slice(&changed[event_ref]).unwrap();
+        changed_event["rights_and_visibility"]["rights_record_bindings"][0]["sha256"] =
+            json!("0".repeat(64));
+        let mut changed_event_raw =
+            cmd::canonical(&cmd::parse(&serde_json::to_vec(&changed_event).unwrap()).unwrap())
+                .unwrap();
+        changed_event_raw.push(b'\n');
+        changed.insert(event_ref.to_owned(), changed_event_raw.clone());
+        let mut changed_receipt = receipt.clone();
+        changed_receipt["provenance"]["sha256"] =
+            json!(Digest256::of_bytes(&changed_event_raw).to_hex());
+        let mut changed_receipt_raw =
+            cmd::canonical(&cmd::parse(&serde_json::to_vec(&changed_receipt).unwrap()).unwrap())
+                .unwrap();
+        changed_receipt_raw.push(b'\n');
+        changed.insert(receipt_ref.clone(), changed_receipt_raw);
+        assert!(
+            verify_retained_locator_package(
+                &selected,
+                &bound,
+                &request,
+                &layer,
+                &changed,
+                &software,
+                &components,
+                &mut worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
+
+        let mut changed_environment_files = package.files.clone();
+        let env_ref = receipt["environment"]["ref"].as_str().unwrap();
+        let mut env: Value = serde_json::from_slice(&changed_environment_files[env_ref]).unwrap();
+        env["backend"] = json!("different backend");
+        let mut env_raw =
+            cmd::canonical(&cmd::parse(&serde_json::to_vec(&env).unwrap()).unwrap()).unwrap();
+        env_raw.push(b'\n');
+        changed_environment_files.insert(env_ref.to_owned(), env_raw.clone());
+        let mut environment_event: Value =
+            serde_json::from_slice(&package.files[event_ref]).unwrap();
+        environment_event["method"]["environment"]["environment_profile_binding"]["sha256"] =
+            json!(Digest256::of_bytes(&env_raw).to_hex());
+        let mut environment_event_raw =
+            cmd::canonical(&cmd::parse(&serde_json::to_vec(&environment_event).unwrap()).unwrap())
+                .unwrap();
+        environment_event_raw.push(b'\n');
+        changed_environment_files.insert(event_ref.to_owned(), environment_event_raw.clone());
+        let mut environment_receipt = receipt.clone();
+        environment_receipt["environment"]["sha256"] =
+            json!(Digest256::of_bytes(&env_raw).to_hex());
+        environment_receipt["provenance"]["sha256"] =
+            json!(Digest256::of_bytes(&environment_event_raw).to_hex());
+        let mut environment_receipt_raw = cmd::canonical(
+            &cmd::parse(&serde_json::to_vec(&environment_receipt).unwrap()).unwrap(),
+        )
+        .unwrap();
+        environment_receipt_raw.push(b'\n');
+        changed_environment_files.insert(receipt_ref.clone(), environment_receipt_raw);
+        assert!(
+            verify_retained_locator_package(
+                &selected,
+                &bound,
+                &request,
+                &layer,
+                &changed_environment_files,
+                &software,
+                &components,
+                &mut worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
         );
         let mut changed_request: Value = serde_json::from_slice(&request).unwrap();
         changed_request["expected_plan_sha256"] = json!("0".repeat(64));
