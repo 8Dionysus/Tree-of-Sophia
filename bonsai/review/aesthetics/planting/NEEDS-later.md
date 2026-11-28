@@ -321,3 +321,16 @@ have the workflow owner consider how a failed-only retry can obtain verified
 same-attempt inputs or clearly require a full rerun; do not weaken artifact
 provenance to make the retry pass. This failure does not decide whether the
 original reader-position assertion is flaky or defective.
+
+## Botvinick and Cohen: one-page article and author name
+
+`registry/B/works.jsonl` row `A-W020` and `readings.jsonl` row `A-I023` cite
+Nature 391 pp. 756–758 for *Rubber Hands “Feel” Touch That Eyes See*. The
+publisher DOI record https://doi.org/10.1038/35784 and PubMed
+https://pubmed.ncbi.nlm.nih.gov/9486643/ both give the article as p. 756 only;
+the university-hosted article image is also one page. The publisher identifies
+the authors as Matthew Botvinick and Jonathan Cohen, whereas the imported
+Russian name says John. Please verify and correct the imported locator and
+name through their owning correction process and refresh affected derivatives.
+Do not infer that either experiment lies on pp. 757–758. Translation and rights
+research is still open.
