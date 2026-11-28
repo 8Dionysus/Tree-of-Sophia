@@ -334,3 +334,13 @@ Russian name says John. Please verify and correct the imported locator and
 name through their owning correction process and refresh affected derivatives.
 Do not infer that either experiment lies on pp. 757–758. Translation and rights
 research is still open.
+
+## Massumi passage is not the article's conclusion
+
+`registry/B/readings.jsonl` row `B-I031` describes the passage on affect and
+emotion as the “closing discussion” while identifying the 1996 reprint
+pp. 228–229. An independent reader inspected the 1995 journal p. 96 and the
+1996 reprint p. 228: the selected sentence occurs before further argument
+and examples, not at the end of either article. Please verify the locus and
+correct the imported description through its owning process. The reading's
+substance and the separate rights/translation assessment remain under review.
