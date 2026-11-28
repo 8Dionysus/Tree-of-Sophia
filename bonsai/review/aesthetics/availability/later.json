@@ -4639,7 +4639,26 @@
       "requested_places": [
         "C:A-I054, novelty, complexity and hedonic value"
       ],
-      "remaining": "Independently inspect the full page and context, prepare source-bound evidence and review rights. Search translations in all required languages; no absence finding. The 1960 book is a separate work."
+      "remaining": "Independently inspect the full page and context, review quotation rights and complete the named-language searches. Many catalogue attempts were blocked or limited to search indexes; do not turn them into evidence of absence. The 1960 book and translated figures are separate works.",
+      "translation_candidates": [
+        {
+          "language": "ru",
+          "edition": "Robert Franken, Мотивация поведения, Piter 2003, p543, reproduces a chart attributed to Berlyne 1970 p283",
+          "status": "Researcher found a secondary translated figure from a different article page, not a translation of the selected p279 sentence. Search in the required named categories remains incomplete where catalogues were blocked or only indexed."
+        },
+        {
+          "language": "es",
+          "edition": "Mamani Oviedo and Salazar Chávez, Universidad Católica San Pablo, 2022, printed p15 and bibliography p70",
+          "url": "https://repositorio.ucsp.edu.pe/backend/api/core/bitstreams/bff2c06c-7fa7-43cf-b67e-d8af8ada14db/content",
+          "status": "Spanish discussion and a translated title in a bibliography, not an attributed translation of the selected sentence. Many required catalogue checks remain blocked or incomplete."
+        },
+        {
+          "language": "zh-Hans",
+          "edition": "Chinese bibliographic record translating the article title",
+          "url": "https://www.ablesci.com/assist/detail?id=EMWD4V",
+          "status": "Title translation only, no passage or translator. Institutional sources give secondary discussions; required catalogue checks remain incomplete."
+        }
+      ]
     },
     {
       "work": "david-comer-kidd.reading-literary-fiction-and-theory-of-mind",
