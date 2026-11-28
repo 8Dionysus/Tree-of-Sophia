@@ -958,3 +958,90 @@ fn native_work37_cli_creates_process_cold_replays_and_recovers_exact_pending() {
     drop(software);
     drop(software_scratch);
 }
+
+#[test]
+fn locator_guard_allows_only_selected_sides_and_rejects_unrelated_drift() {
+    let repo = repository();
+    let deadline = Instant::now() + Duration::from_secs(60);
+    let cancelled = AtomicBool::new(false);
+    let temporary = tempfile::tempdir().unwrap();
+    let isolated = IsolatedCreationRoot::create(temporary.path(), deadline, &cancelled).unwrap();
+    let fixture = crate::source_creation_store::source_native_test_fixtures::work_expression(
+        &repo,
+        isolated.path(),
+    );
+    let owner = isolated.path().join("compound-owner.json");
+    fs::set_permissions(&owner, fs::Permissions::from_mode(0o600)).unwrap();
+    let original = authored(isolated.path());
+    let (revision, cut) = cut(
+        &original,
+        &temporary.path().join("cut"),
+        deadline,
+        &cancelled,
+    );
+    let filesystem =
+        CreationFilesystem::select_isolated(&isolated, &owner, deadline, &cancelled).unwrap();
+    let context = CommandContext {
+        base_revision: revision,
+        configuration_raw: fs::read(&owner).unwrap(),
+        request_raw: serde_json::to_vec(&fixture["proposal"]).unwrap(),
+        recorded_at: "2026-01-01T12:34:56+00:00".to_owned(),
+        effective_uid: fs::metadata(isolated.path()).unwrap().uid().into(),
+        files: Vec::new(),
+    };
+    let target = "ToS/source-witnesses/locator-test.json";
+    let plan = work_transaction::WorkPlan {
+        transaction_id: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            .to_owned(),
+        authorization: cmd::object(vec![]),
+        item_path_profile: None,
+        files: vec![work_transaction::SelectedFile {
+            path: RelativePath::parse(target).unwrap(),
+            before: None,
+            after: Some(b"{}\n".to_vec()),
+        }],
+        new_directories: vec![],
+        source_readset: None,
+        source_successor: None,
+    };
+    let selected = selected_sides(&plan).unwrap();
+    let bindings = cmd::object(vec![
+        ("catalog_and_sources", cmd::object(vec![])),
+        ("contracts", cmd::object(vec![])),
+        ("implementation", cmd::object(vec![])),
+        ("retained_transactions", cmd::object(vec![])),
+    ]);
+    let snapshot = PublicationSnapshot::select(&filesystem, deadline, &cancelled).unwrap();
+    let journal = BTreeSet::new();
+    let guard = work_transaction::WorkGuard {
+        full_membership: true,
+        journal_members: &journal,
+        pending_state: None,
+        prior_completion_ready: false,
+    };
+    let check = || {
+        physical_current_for_retained_locator(
+            &filesystem,
+            &context,
+            &cut,
+            &selected,
+            &bindings,
+            Some(&snapshot),
+            None,
+            &guard,
+            deadline,
+            &cancelled,
+        )
+    };
+    check().unwrap();
+    fs::write(isolated.path().join(target), b"{}\n").unwrap();
+    check().unwrap();
+    fs::write(isolated.path().join(target), b"third state\n").unwrap();
+    assert!(check().is_err());
+    fs::write(isolated.path().join(target), b"{}\n").unwrap();
+    let (path, raw) = original.iter().next().unwrap();
+    fs::write(isolated.path().join(path), b"unrelated drift").unwrap();
+    assert!(check().is_err());
+    fs::write(isolated.path().join(path), raw).unwrap();
+    check().unwrap();
+}

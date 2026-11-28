@@ -2,7 +2,10 @@
 //! bytes; this module alone may construct its Work-specific authorization.
 
 use super::work_transaction::{self, PublicationSnapshot};
-use super::{CreationFilesystem, MAX_BYTES, MAX_FILES, active, member_mode_matches, scan, walk};
+use super::{
+    CreationFilesystem, MAX_BYTES, MAX_FILES, ScanLimits, active, member_mode_matches, scan,
+    scan_with_limits, walk,
+};
 use crate::source_command::{self as cmd, CommandContext, SourceCommandError, SourceCommandResult};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -1983,6 +1986,70 @@ pub(super) fn physical_current(
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> SourceCommandResult<()> {
+    physical_current_with_limits(
+        fs,
+        ctx,
+        cut,
+        selected,
+        bindings,
+        snapshot,
+        archive,
+        prior,
+        guard,
+        ScanLimits::default(),
+        deadline,
+        cancelled,
+    )
+}
+
+/// The locator owner supplies a separately selected protected grant and
+/// complete cut. The journal/third-state checks remain the Work guard's own.
+pub(super) fn physical_current_for_retained_locator(
+    fs: &CreationFilesystem,
+    ctx: &CommandContext,
+    cut: &CorpusCutReader,
+    selected: &BTreeMap<String, SelectedSides>,
+    bindings: &JsonValue,
+    snapshot: Option<&PublicationSnapshot>,
+    prior: Option<(&str, &str)>,
+    guard: &work_transaction::WorkGuard<'_>,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<()> {
+    physical_current_with_limits(
+        fs,
+        ctx,
+        cut,
+        selected,
+        bindings,
+        snapshot,
+        None,
+        prior,
+        guard,
+        ScanLimits {
+            max_files: 8192,
+            max_bytes: 256 * 1024 * 1024,
+            max_member: 16 * 1024 * 1024,
+        },
+        deadline,
+        cancelled,
+    )
+}
+
+fn physical_current_with_limits(
+    fs: &CreationFilesystem,
+    ctx: &CommandContext,
+    cut: &CorpusCutReader,
+    selected: &BTreeMap<String, SelectedSides>,
+    bindings: &JsonValue,
+    snapshot: Option<&PublicationSnapshot>,
+    archive: Option<&work_transaction::WorkArchive>,
+    prior: Option<(&str, &str)>,
+    guard: &work_transaction::WorkGuard<'_>,
+    limits: ScanLimits,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<()> {
     fs.current_context(ctx, deadline, cancelled)?;
     if cut.current().revision() != ctx.base_revision {
         return Err(SourceCommandError::Conflict(
@@ -2020,7 +2087,7 @@ pub(super) fn physical_current(
         let mut observed = BTreeMap::new();
         let mut total = 0usize;
         let mut directories = 0usize;
-        scan(
+        scan_with_limits(
             &tos,
             "ToS",
             fs.uid,
@@ -2030,6 +2097,7 @@ pub(super) fn physical_current(
             &mut observed,
             &mut total,
             &mut directories,
+            limits,
             deadline,
             cancelled,
         )?;
@@ -2074,8 +2142,8 @@ pub(super) fn physical_current(
                     if observed
                         .len()
                         .checked_add(auxiliary_count)
-                        .is_none_or(|count| count > MAX_FILES)
-                        || total > MAX_BYTES
+                        .is_none_or(|count| count > limits.max_files)
+                        || total > limits.max_bytes
                     {
                         return Err(SourceCommandError::Invalid(
                             "Work current complete cut budget",
@@ -2111,8 +2179,8 @@ pub(super) fn physical_current(
         if observed
             .len()
             .checked_add(auxiliary_count)
-            .is_none_or(|count| count > MAX_FILES)
-            || total > MAX_BYTES
+            .is_none_or(|count| count > limits.max_files)
+            || total > limits.max_bytes
         {
             return Err(SourceCommandError::Invalid(
                 "Work current complete cut budget",
