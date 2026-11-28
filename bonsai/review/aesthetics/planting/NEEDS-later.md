@@ -265,3 +265,17 @@ request the exact source URL for file-backed images, including an independent
 reader's matching provenance. A printed link or a hash alone does not establish
 source authority. The local packet remains unaccepted; its changed places
 need fresh independent review, a Mexico assessment and language searches.
+
+## David McNeill: unverified death year
+
+`registry/B/agents.jsonl` row `A-A024` gives David McNeill (the author of
+*Hand and Mind*) dates 1933–2022. The University of Chicago Press author page
+https://press.uchicago.edu/ucp/books/author/M/D/au5484581.html identifies the
+same author and lists him as professor emeritus without a death date; the
+university's https://psychology.uchicago.edu/people/emeriti also lists G. David
+McNeill as emeritus. These pages may be stale and do not prove that he is
+alive, but neither establishes a 2022 death. The layer's Q5237449 record has
+no death year. Please verify the imported date against an authoritative source
+and use the owning correction process if appropriate. Until then do not infer
+public-domain status from 2022 or present a death year as verified. The local
+packet and rights assessment remain incomplete.
