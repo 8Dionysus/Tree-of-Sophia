@@ -4444,7 +4444,35 @@
       "areas": [
         "AE14"
       ],
-      "status": "research-pending"
+      "status": "research-in-progress",
+      "original_language": "en",
+      "original_candidates": [
+        {
+          "edition": "The Autonomy of Affect, Cultural Critique 31, 83–109, 1995",
+          "doi": "https://doi.org/10.2307/1354446",
+          "research_scan": "https://xenopraxis.net/readings/massumi_autonomy.pdf",
+          "status": "Researcher personally inspected p96 in a third-party JSTOR scan; its redistribution authority is unverified. The passage distinguishes autonomy as openness and emotion as expression of capture that retains an escape. The corresponding 1996 reprint and 2002 book use different pagination; compare editions rather than conflating them."
+        }
+      ],
+      "translation_candidates": [
+        {
+          "language": "ru",
+          "edition": "Автономия аффекта, translated Глеб Г. Коломиец, Философский журнал",
+          "publisher": "https://pj.iphras.ru/article/download/5041/2988",
+          "status": "Researcher personally inspected printed p122 / PDF13; publication expressly states author and publisher permission, which does not automatically license a separate republication. Translation is from the Duke 2002 book; compare exact pages and review rights for the intended quotation."
+        },
+        {
+          "language": "zh-Hans",
+          "edition": "虚拟的寓言, translated 严蓓雯, 2012",
+          "catalogue": "https://opac.uibe.edu.cn/opac/book/7bb327ef357752c236c2aa5376c8af48",
+          "status": "University catalogue lead for the translated book; target pages and rights not checked."
+        }
+      ],
+      "requested_places": [
+        "B:D-I046 affect and intensity",
+        "B:D-I047 autonomy, emotion and capture"
+      ],
+      "remaining": "Confirm exact register IDs and page references against the relevant editions, independently review original and translation, rights and all target languages; no absence finding."
     },
     {
       "work": "c-thi-nguyen.autonomy-and-aesthetic-engagement",
