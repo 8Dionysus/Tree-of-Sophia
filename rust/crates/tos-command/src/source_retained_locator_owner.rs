@@ -1,0 +1,1048 @@
+//! Protected selection for one retained TextUnit locator revision.
+//! Selection does not read source content or authorize a publication by itself.
+
+use crate::source_command::{self as cmd, SourceCommandError as E, SourceCommandResult as R};
+use crate::source_creation_store::CreationFilesystem;
+use crate::source_public_text_owner::public_reference;
+use std::collections::{BTreeMap, BTreeSet};
+use std::os::unix::fs::MetadataExt;
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use std::time::Instant;
+use tos_foundation::{Digest256, JsonValue, RelativePath, SourceRevision};
+use tos_source_store::CorpusCutReader;
+use tos_validation::source_cut::CutSchemaExecutor;
+
+const SCHEMA: &str = "ToS/contracts/retained-text-locator-revision-owner.schema.json";
+const PACKET_SCHEMA: &str = "ToS/contracts/source-text-unit-packet-v1.schema.json";
+const EVENT_SCHEMA: &str = "ToS/contracts/provenance-event-v2.schema.json";
+const RIGHTS_SCHEMA: &str = "ToS/contracts/rights-record.schema.json";
+const ITEM_SCHEMA: &str = "ToS/contracts/source-item-manifest.schema.json";
+const PLAN_SCHEMA: &str = "ToS/contracts/retained-text-locator-plan.schema.json";
+const SCHEMAS: [&str; 6] = [
+    SCHEMA,
+    PACKET_SCHEMA,
+    EVENT_SCHEMA,
+    RIGHTS_SCHEMA,
+    ITEM_SCHEMA,
+    PLAN_SCHEMA,
+];
+
+fn selection(config: &JsonValue) -> R<()> {
+    if cmd::text(config, "schema_version")? != "tos_retained_text_locator_revision_owner_v1"
+        || cmd::array(config, "allowed_operations")? != [cmd::string("text-unit.locators-revise")]
+        || cmd::text(config, "principal_id")?.trim().is_empty()
+        || cmd::text(config, "authority_ref")?.trim().is_empty()
+        || cmd::text(config, "provenance_event_id")?.trim().is_empty()
+    {
+        return Err(E::Denied("retained locator revision delegation"));
+    }
+    let predecessor = cmd::field(config, "predecessor")?;
+    let successor = cmd::field(config, "successor")?;
+    let old = cmd::text(predecessor, "ref")?;
+    let new = cmd::text(successor, "ref")?;
+    public_reference(old, false)?;
+    public_reference(new, false)?;
+    let (old_home, old_name) = old
+        .rsplit_once('/')
+        .ok_or(E::Invalid("retained locator path"))?;
+    let (new_home, new_name) = new
+        .rsplit_once('/')
+        .ok_or(E::Invalid("retained locator path"))?;
+    if !old_home.starts_with("ToS/source-witnesses/works/")
+        || old_home != new_home
+        || old_name != "source-text-unit-packet.v1.json"
+        || new_name != "source-text-unit-packet.v2.json"
+        || cmd::text(predecessor, "packet_id")? == cmd::text(successor, "packet_id")?
+    {
+        return Err(E::Denied("retained locator exact adjacent successor"));
+    }
+    for digest in [
+        cmd::text(predecessor, "sha256")?,
+        cmd::text(config, "locator_plan_sha256")?,
+    ] {
+        Digest256::from_hex(digest).map_err(|_| E::Invalid("retained locator digest"))?;
+    }
+    let mut seen = BTreeSet::new();
+    let rights = cmd::array(config, "rights_records")?;
+    if rights.is_empty() {
+        return Err(E::Denied("retained locator rights selection"));
+    }
+    for right in rights {
+        let reference = cmd::text(right, "ref")?;
+        public_reference(reference, false)?;
+        if !reference.starts_with("ToS/source-witnesses/works/") || !seen.insert(reference) {
+            return Err(E::Denied("retained locator rights selection"));
+        }
+        Digest256::from_hex(cmd::text(right, "sha256")?)
+            .map_err(|_| E::Invalid("retained locator rights digest"))?;
+    }
+    Ok(())
+}
+
+fn locator_plan(raw: &[u8]) -> R<BTreeMap<String, Vec<String>>> {
+    let parsed = cmd::parse(raw)?;
+    cmd::exact_keys(&parsed, &["schema_version", "source_returns"])?;
+    if cmd::text(&parsed, "schema_version")? != "tos_retained_text_locator_plan_v1" {
+        return Err(E::Invalid("retained locator plan version"));
+    }
+    let value: serde_json::Value = serde_json::from_slice(&cmd::canonical(&parsed)?)
+        .map_err(|_| E::Invalid("retained locator plan JSON"))?;
+    value["source_returns"]
+        .as_object()
+        .ok_or(E::Invalid("retained locator plan returns"))?
+        .iter()
+        .map(|(anchor, locators)| {
+            let values = locators
+                .as_array()
+                .ok_or(E::Invalid("retained locator plan array"))?;
+            let values = values
+                .iter()
+                .map(|value| {
+                    value
+                        .as_str()
+                        .map(str::to_owned)
+                        .ok_or(E::Invalid("retained locator plan reference"))
+                })
+                .collect::<R<Vec<_>>>()?;
+            Ok((anchor.to_owned(), values))
+        })
+        .collect()
+}
+
+/// Bind exact selected bytes; schema, currentness and rights interpretation
+/// remain the caller's separately checked responsibilities.
+#[allow(dead_code)]
+fn selected_inputs(
+    config: &JsonValue,
+    predecessor_raw: &[u8],
+    plan_raw: &[u8],
+    rights: &BTreeMap<String, Vec<u8>>,
+) -> R<JsonValue> {
+    let selected = cmd::field(config, "predecessor")?;
+    if Digest256::of_bytes(predecessor_raw).to_hex() != cmd::text(selected, "sha256")?
+        || Digest256::of_bytes(plan_raw).to_hex() != cmd::text(config, "locator_plan_sha256")?
+    {
+        return Err(E::Conflict("retained locator selected bytes changed"));
+    }
+    let packet = cmd::parse(predecessor_raw)?;
+    if cmd::text(&packet, "schema_version")? != "tos_source_text_unit_packet_v1"
+        || cmd::text(&packet, "packet_id")? != cmd::text(selected, "packet_id")?
+        || cmd::integer(&packet, "packet_version")? != 1
+        || cmd::text(&packet, "content_posture")? != "source_bound"
+    {
+        return Err(E::Conflict("retained locator predecessor identity"));
+    }
+    let posture = cmd::field(&packet, "rights_and_visibility")?;
+    let layer = cmd::field(&packet, "source_layer")?;
+    if [
+        "source_visibility",
+        "packet_visibility",
+        "effective_visibility",
+    ]
+    .iter()
+    .any(|name| cmd::text(posture, name).ok() != Some("public"))
+        || cmd::field(posture, "publication_authorized")? != &JsonValue::Bool(true)
+        || cmd::field(posture, "private_source_used")? != &JsonValue::Bool(false)
+        || cmd::text(layer, "visibility")? != "public"
+        || cmd::field(layer, "publication_authorized")? != &JsonValue::Bool(true)
+    {
+        return Err(E::Denied("retained locator public posture"));
+    }
+    let packet_refs = cmd::array(posture, "rights_record_refs")?;
+    let packet_rights = packet_refs
+        .iter()
+        .map(|value| {
+            value
+                .as_str()
+                .ok_or(E::Invalid("retained locator rights reference"))
+        })
+        .collect::<R<BTreeSet<_>>>()?;
+    let records = cmd::array(config, "rights_records")?;
+    let selected_rights = records
+        .iter()
+        .map(|record| cmd::text(record, "ref"))
+        .collect::<R<BTreeSet<_>>>()?;
+    if packet_rights.len() != packet_refs.len()
+        || selected_rights.len() != records.len()
+        || packet_rights != selected_rights
+        || records.len() != rights.len()
+    {
+        return Err(E::Conflict("retained locator rights closure"));
+    }
+    for record in records {
+        let reference = cmd::text(record, "ref")?;
+        let bytes = rights
+            .get(reference)
+            .ok_or(E::Conflict("retained locator rights absent"))?;
+        if !packet_rights.contains(reference)
+            || Digest256::of_bytes(bytes).to_hex() != cmd::text(record, "sha256")?
+        {
+            return Err(E::Conflict("retained locator rights changed"));
+        }
+    }
+    Ok(packet)
+}
+
+/// The caller schema-checks these selected records and fences their current
+/// source cut. This establishes retained metadata closure, not legal review.
+#[allow(dead_code)]
+fn retained_metadata(
+    config: &JsonValue,
+    packet: &JsonValue,
+    manifest: &JsonValue,
+    rights: &BTreeMap<String, Vec<u8>>,
+    layer_raw: &[u8],
+) -> R<()> {
+    let home = cmd::text(cmd::field(config, "predecessor")?, "ref")?
+        .rsplit_once('/')
+        .ok_or(E::Invalid("retained locator Item home"))?
+        .0;
+    let scope = cmd::field(packet, "source_scope")?;
+    let layer = cmd::field(packet, "source_layer")?;
+    let item_id = cmd::text(scope, "item_ref")?;
+    let file_id = cmd::text(scope, "file_ref")?;
+    let file_sha = cmd::text(scope, "file_sha256")?;
+    let layer_sha = cmd::text(layer, "text_layer_sha256")?;
+    let layer_id = format!("tos.file.sha256.{layer_sha}");
+    if cmd::text(manifest, "schema_version")? != "tos_source_item_manifest_v1"
+        || cmd::text(manifest, "item_id")? != item_id
+        || cmd::field(manifest, "embodiment_ref")? != cmd::field(scope, "edition_ref")?
+        || file_id != format!("tos.file.sha256.{file_sha}")
+        || Digest256::of_bytes(layer_raw).to_hex() != layer_sha
+    {
+        return Err(E::Conflict("retained locator Item or layer binding"));
+    }
+    let mut original_count = 0usize;
+    let mut layer_count = 0usize;
+    for file in cmd::array(manifest, "payload_files")? {
+        let id = cmd::text(file, "file_id")?;
+        if id == file_id {
+            if cmd::text(file, "sha256")? != file_sha {
+                return Err(E::Conflict("retained locator original File fixity"));
+            }
+            original_count += 1;
+        }
+        if id == layer_id {
+            let relative = cmd::text(file, "relative_path")?;
+            RelativePath::parse(relative).map_err(|_| E::Denied("retained locator layer path"))?;
+            if cmd::text(file, "sha256")? != layer_sha
+                || cmd::text(layer, "text_layer_ref")? != format!("{home}/{relative}")
+            {
+                return Err(E::Conflict("retained locator layer fixity or path"));
+            }
+            layer_count += 1;
+        }
+    }
+    if original_count != 1 || layer_count != 1 {
+        return Err(E::Conflict("retained locator Item File closure"));
+    }
+    let manifest_right = cmd::text(manifest, "rights_ref")?;
+    if !rights.contains_key(manifest_right) {
+        return Err(E::Conflict("retained locator Item rights absent"));
+    }
+    let mut covered = BTreeSet::new();
+    for (reference, raw) in rights {
+        let record = cmd::parse(raw)?;
+        let status = cmd::text(&record, "assessment_status")?;
+        let review = cmd::text(&record, "review_status")?;
+        if !matches!(
+            status,
+            "licensed" | "permission_granted" | "public_domain_reviewed"
+        ) || !matches!(review, "unreviewed" | "human_reviewed")
+            || cmd::text(&record, "visibility")? != "public_payload"
+            || !matches!(
+                cmd::text(&record, "redistribution_posture")?,
+                "authorized" | "authorized_with_conditions"
+            )
+            || !matches!(
+                cmd::text(&record, "derivative_posture")?,
+                "allowed" | "allowed_with_conditions"
+            )
+            || cmd::array(&record, "source_refs")?.is_empty()
+        {
+            return Err(E::Denied("retained locator rights posture"));
+        }
+        if let Some(license) = record.object_get("license_uri").and_then(JsonValue::as_str) {
+            if !cmd::array(&record, "source_refs")?
+                .iter()
+                .any(|source| source.as_str() == Some(license))
+            {
+                return Err(E::Denied("retained locator license evidence"));
+            }
+        }
+        let refs = cmd::array(&record, "scope_refs")?
+            .iter()
+            .map(|v| {
+                v.as_str()
+                    .ok_or(E::Invalid("retained locator rights scope"))
+            })
+            .collect::<R<BTreeSet<_>>>()?;
+        if reference == manifest_right && (!refs.contains(item_id) || !refs.contains(file_id)) {
+            return Err(E::Denied("retained locator Item rights scope"));
+        }
+        let mut applicable = false;
+        for id in [item_id, file_id, layer_id.as_str()] {
+            if refs.contains(id) {
+                covered.insert(id.to_owned());
+                applicable = true;
+            }
+        }
+        if !applicable {
+            return Err(E::Denied("retained locator unrelated rights"));
+        }
+    }
+    if [item_id, file_id, layer_id.as_str()]
+        .iter()
+        .any(|id| !covered.contains(*id))
+    {
+        return Err(E::Denied("retained locator rights scope incomplete"));
+    }
+    Ok(())
+}
+
+fn checked_text_packet(packet_ref: &str, packet_raw: &[u8], layer_ref: &str, layer_raw: &[u8]) -> R<()> {
+    use tos_validation::text_rules::{self as rules, TextRuleContext, TextRuleState};
+    let digest = Digest256::of_bytes(packet_raw);
+    let generation = digest.to_prefixed();
+    let context = TextRuleContext {
+        packet_path: packet_ref.to_owned(),
+        frozen_text_locator: layer_ref.to_owned(),
+        schema_checked: true,
+        requested_profiles: vec![rules::TEXT_UNIT_PROFILE.to_owned()],
+        interval_generation: generation.clone(),
+        reverse_generation: generation,
+    };
+    let report = rules::inspect_source_text_unit_v1(packet_raw, layer_raw, &context);
+    if report.packet_digest.as_deref() != Some(digest.to_hex().as_str())
+        || report.rule_id != rules::TEXT_UNIT_RULE_ID
+    {
+        return Err(E::Conflict("locator TextUnit rule binding"));
+    }
+    match report.state {
+        TextRuleState::Checked if report.issues.is_empty() && report.unsupported_profiles.is_empty() => Ok(()),
+        TextRuleState::BudgetExceeded | TextRuleState::Unsupported => Err(E::Unsupported("locator TextUnit rule coverage")),
+        _ => Err(E::Conflict("locator TextUnit rule issues")),
+    }
+}
+
+/// This validates only the protected selector and exact schema cut. The caller
+/// must still prove source, plan, rights and identities and guard publication.
+#[allow(dead_code)]
+pub(crate) struct RetainedLocatorSelection {
+    pub(crate) filesystem: CreationFilesystem,
+    pub(crate) config: JsonValue,
+    pub(crate) raw: Vec<u8>,
+    schemas: BTreeMap<String, Digest256>,
+    source_revision: SourceRevision,
+}
+
+/// Exact immutable cut inputs for later identity and transaction checks. The
+/// layer digest describes these supplied bytes; its live custody and final
+/// publication recheck remain with the caller.
+#[allow(dead_code)]
+pub(crate) struct BoundRetainedLocatorInputs {
+    pub(crate) source_revision: SourceRevision,
+    pub(crate) packet: JsonValue,
+    pub(crate) successor: JsonValue,
+    pub(crate) successor_raw: Vec<u8>,
+    pub(crate) predecessor_raw: Vec<u8>,
+    pub(crate) plan_raw: Vec<u8>,
+    pub(crate) manifest_ref: String,
+    pub(crate) manifest_raw: Vec<u8>,
+    pub(crate) rights: BTreeMap<String, Vec<u8>>,
+    pub(crate) layer_sha256: Digest256,
+}
+
+fn read_selected(
+    cut: &CorpusCutReader,
+    reference: &str,
+    remaining: &mut usize,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> R<Vec<u8>> {
+    let path = RelativePath::parse(reference).map_err(|_| E::Invalid("locator source path"))?;
+    let cap = (*remaining).min(cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES);
+    if cap == 0 {
+        return Err(E::Unsupported("locator selected input budget"));
+    }
+    let bytes = cut
+        .read_member(
+            cut.current().revision(),
+            &path,
+            cap as u64,
+            deadline,
+            cancelled,
+        )
+        .map_err(|_| E::Conflict("locator selected source member"))?
+        .raw;
+    *remaining = remaining
+        .checked_sub(bytes.len())
+        .ok_or(E::Unsupported("locator selected input budget"))?;
+    Ok(bytes)
+}
+
+#[allow(dead_code)]
+impl RetainedLocatorSelection {
+    pub(crate) fn select(
+        path: &Path,
+        cut: &CorpusCutReader,
+        worker: &mut dyn CutSchemaExecutor,
+        deadline: Instant,
+        cancelled: &AtomicBool,
+    ) -> R<Self> {
+        let path = crate::source_text_owner::normalized_absolute(
+            path.to_str()
+                .ok_or(E::Invalid("locator grant path UTF-8"))?,
+        )?;
+        let (filesystem, raw) =
+            CreationFilesystem::select_protected_native_owner(&path, deadline, cancelled)?;
+        let source_revision = cut.current().revision();
+        if worker.selected_source_revision() != Some(source_revision) {
+            return Err(E::Conflict("locator schema worker source revision"));
+        }
+        let mut schemas = BTreeMap::new();
+        for reference in SCHEMAS {
+            let relative =
+                RelativePath::parse(reference).map_err(|_| E::Invalid("locator schema path"))?;
+            let schema = cut
+                .read_member(
+                    cut.current().revision(),
+                    &relative,
+                    1_048_576,
+                    deadline,
+                    cancelled,
+                )
+                .map_err(|_| E::Conflict("locator selected schema"))?
+                .raw;
+            if worker.selected_contract_digest(reference) != Some(Digest256::of_bytes(&schema))
+                || cmd::text(&cmd::parse(&schema)?, "$id")?
+                    != format!("https://tree-of-sophia.local/{reference}")
+            {
+                return Err(E::Conflict("locator selected schema differs from worker"));
+            }
+            schemas.insert(reference.to_owned(), Digest256::of_bytes(&schema));
+        }
+        match worker.check_reusing_scalar(
+            path.to_str()
+                .ok_or(E::Invalid("locator grant path UTF-8"))?,
+            &raw,
+            SCHEMA,
+            deadline,
+            cancelled,
+        ) {
+            Ok(true) => (),
+            Ok(false) => return Err(E::Invalid("locator grant schema")),
+            Err(reason) => {
+                return Err(E::SchemaExecution {
+                    path: path.to_string_lossy().into_owned(),
+                    root: SCHEMA.to_owned(),
+                    reason,
+                });
+            }
+        }
+        let config = cmd::parse(&raw)?;
+        selection(&config)?;
+        Ok(Self {
+            filesystem,
+            config,
+            raw,
+            schemas,
+            source_revision,
+        })
+    }
+
+    pub(crate) fn verify_current(&self, deadline: Instant, cancelled: &AtomicBool) -> R<()> {
+        self.filesystem
+            .verify_selected_configuration(deadline, cancelled)?;
+        if self
+            .filesystem
+            .protected_root_file()
+            .metadata()
+            .map_err(|_| E::Conflict("retained locator root metadata"))?
+            .mode()
+            & 0o7777
+            != 0o700
+        {
+            return Err(E::Denied("retained locator root protection changed"));
+        }
+        cmd::validate_expiry(
+            cmd::text(&self.config, "expires_at")?,
+            &crate::source_serialization::instant()?,
+        )
+    }
+
+    pub(crate) fn bind_inputs(
+        &self,
+        cut: &CorpusCutReader,
+        plan_raw: &[u8],
+        layer_raw: &[u8],
+        worker: &mut dyn CutSchemaExecutor,
+        deadline: Instant,
+        cancelled: &AtomicBool,
+    ) -> R<BoundRetainedLocatorInputs> {
+        self.verify_current(deadline, cancelled)?;
+        if cut.current().revision() != self.source_revision
+            || worker.selected_source_revision() != Some(self.source_revision)
+            || self.schemas.len() != SCHEMAS.len()
+            || self.schemas.iter().any(|(reference, digest)| {
+                worker.selected_contract_digest(reference) != Some(*digest)
+            })
+        {
+            return Err(E::Conflict("locator selected schema worker changed"));
+        }
+        let old = cmd::text(cmd::field(&self.config, "predecessor")?, "ref")?;
+        let home = old
+            .rsplit_once('/')
+            .ok_or(E::Invalid("locator Item home"))?
+            .0;
+        let manifest_ref = format!("{home}/item.manifest.json");
+        let selected_rights = cmd::array(&self.config, "rights_records")?;
+        if selected_rights
+            .len()
+            .checked_add(2)
+            .is_none_or(|n| n > cmd::SELECTED_SOURCE_MAX_FILES)
+        {
+            return Err(E::Unsupported("locator selected input count"));
+        }
+        if plan_raw.len() > cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES
+            || layer_raw.len() > crate::source_text_unit_proposal::MAX_TEXT
+        {
+            return Err(E::Unsupported("locator plan or layer byte budget"));
+        }
+        let mut remaining = cmd::SELECTED_SOURCE_MAX_BYTES
+            .checked_sub(plan_raw.len())
+            .and_then(|n| n.checked_sub(layer_raw.len()))
+            .ok_or(E::Unsupported("locator selected input budget"))?;
+        let predecessor_raw = read_selected(cut, old, &mut remaining, deadline, cancelled)?;
+        let manifest_raw = read_selected(cut, &manifest_ref, &mut remaining, deadline, cancelled)?;
+        let mut rights = BTreeMap::new();
+        for record in selected_rights {
+            let reference = cmd::text(record, "ref")?;
+            let raw = read_selected(cut, reference, &mut remaining, deadline, cancelled)?;
+            if rights.insert(reference.to_owned(), raw).is_some() {
+                return Err(E::Conflict("locator duplicate selected rights"));
+            }
+        }
+        let packet = selected_inputs(&self.config, &predecessor_raw, plan_raw, &rights)?;
+        crate::source_text_layer_entry::checked_schema(
+            worker,
+            old,
+            &predecessor_raw,
+            PACKET_SCHEMA,
+            deadline,
+            cancelled,
+        )?;
+        crate::source_text_layer_entry::checked_schema(
+            worker,
+            &manifest_ref,
+            &manifest_raw,
+            ITEM_SCHEMA,
+            deadline,
+            cancelled,
+        )?;
+        for (reference, raw) in &rights {
+            crate::source_text_layer_entry::checked_schema(
+                worker,
+                reference,
+                raw,
+                RIGHTS_SCHEMA,
+                deadline,
+                cancelled,
+            )?;
+        }
+        let manifest = cmd::parse(&manifest_raw)?;
+        retained_metadata(&self.config, &packet, &manifest, &rights, layer_raw)?;
+        crate::source_text_layer_entry::checked_schema(
+            worker,
+            "retained-locator-plan.json",
+            plan_raw,
+            PLAN_SCHEMA,
+            deadline,
+            cancelled,
+        )?;
+        let returns = locator_plan(plan_raw)?;
+        let successor_config = cmd::field(&self.config, "successor")?;
+        let (successor, successor_raw) = crate::source_text_unit_proposal::build_locator_successor(
+            &packet,
+            cmd::text(successor_config, "packet_id")?,
+            &returns,
+        )?;
+        crate::source_text_unit_proposal::verify_locator_successor(&packet, &successor)?;
+        crate::source_text_layer_entry::checked_schema(
+            worker,
+            cmd::text(successor_config, "ref")?,
+            &successor_raw,
+            PACKET_SCHEMA,
+            deadline,
+            cancelled,
+        )?;
+        let layer_ref = cmd::text(cmd::field(&packet, "source_layer")?, "text_layer_ref")?;
+        checked_text_packet(old, &predecessor_raw, layer_ref, layer_raw)?;
+        checked_text_packet(cmd::text(successor_config, "ref")?, &successor_raw, layer_ref, layer_raw)?;
+        self.verify_current(deadline, cancelled)?;
+        Ok(BoundRetainedLocatorInputs {
+            source_revision: self.source_revision,
+            packet,
+            successor,
+            successor_raw,
+            predecessor_raw,
+            plan_raw: plan_raw.to_vec(),
+            manifest_ref,
+            manifest_raw,
+            rights,
+            layer_sha256: Digest256::of_bytes(layer_raw),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Value, json};
+
+    fn test_cut(files: &BTreeMap<String, Vec<u8>>, root: &Path) -> CorpusCutReader {
+        use std::time::Duration;
+        use tos_foundation::{
+            CanonicalProfile, JsonLimits, JsonMode, canonical_bytes_v1, parse_json,
+        };
+        use tos_source_store::{CorpusReader, CutReadLimits, ReadLimits};
+
+        std::fs::create_dir_all(root.join("objects")).unwrap();
+        std::fs::create_dir_all(root.join("revisions")).unwrap();
+        let files = files
+            .iter()
+            .map(|(path, raw)| {
+                let sha = Digest256::of_bytes(raw).to_hex();
+                std::fs::write(root.join("objects").join(&sha), raw).unwrap();
+                json!({"path":path,"sha256":sha,"size_bytes":raw.len(),"mode":420})
+            })
+            .collect::<Vec<_>>();
+        let mut manifest = json!({"schema_version":"tos_corpus_snapshot_v1","base_revision":null,
+            "files":files,"identities":{},"dependencies":{},"retirements":[],
+            "validator_sha256":"a".repeat(64)});
+        let canonical = |value: &Value| {
+            let bytes = serde_json::to_vec(value).unwrap();
+            let parsed =
+                parse_json(&bytes, JsonMode::PublishedStrict, JsonLimits::default()).unwrap();
+            canonical_bytes_v1(
+                parsed.root(),
+                CanonicalProfile::CorpusSnapshotV1,
+                JsonLimits::default(),
+            )
+            .unwrap()
+        };
+        let revision = SourceRevision(Digest256::of_bytes(&canonical(&manifest)));
+        manifest["revision"] = json!(revision.0.to_hex());
+        let home = root.join("revisions").join(revision.0.to_hex());
+        std::fs::create_dir(&home).unwrap();
+        std::fs::write(home.join("snapshot.json"), canonical(&manifest)).unwrap();
+        let reader = CorpusReader::open_existing(
+            root,
+            ReadLimits {
+                max_manifest_bytes: 4_194_304,
+                max_manifest_entries: 2048,
+                max_selected_object_bytes: cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES as u64,
+                json: JsonLimits::default(),
+            },
+        )
+        .unwrap();
+        reader
+            .open_source_cut(
+                revision,
+                CutReadLimits {
+                    max_revisions: 4,
+                    max_members: 2048,
+                    max_total_bytes: cmd::SELECTED_SOURCE_MAX_BYTES as u64,
+                    max_member_bytes: cmd::SELECTED_SOURCE_MAX_MEMBER_BYTES as u64,
+                },
+                Instant::now() + Duration::from_secs(30),
+                &AtomicBool::new(false),
+            )
+            .unwrap()
+    }
+
+    fn config() -> Value {
+        let home = "ToS/source-witnesses/works/example/editions/example/items/example";
+        json!({
+            "schema_version":"tos_retained_text_locator_revision_owner_v1",
+            "uid":1000,
+            "principal_id":"agent.example",
+            "authority_ref":"owner.example",
+            "expires_at":"2099-01-01T00:00:00Z",
+            "source_root":"/owner/source",
+            "allowed_operations":["text-unit.locators-revise"],
+            "predecessor":{
+                "ref":format!("{home}/source-text-unit-packet.v1.json"),
+                "sha256":"0".repeat(64),
+                "packet_id":format!("tos.source-text-unit-packet.sid-{}", "1".repeat(32))
+            },
+            "successor":{
+                "ref":format!("{home}/source-text-unit-packet.v2.json"),
+                "packet_id":format!("tos.source-text-unit-packet.sid-{}", "2".repeat(32))
+            },
+            "locator_plan_sha256":"3".repeat(64),
+            "rights_records":[{"ref":format!("{home}/rights.json"),"sha256":"4".repeat(64)}],
+            "provenance_event_id":"tos.event.example"
+        })
+    }
+
+    fn selected(value: &Value) -> R<()> {
+        selection(&cmd::parse(&serde_json::to_vec(value).unwrap()).unwrap())
+    }
+
+    #[test]
+    fn locator_grant_selects_one_adjacent_successor_and_exact_rights() {
+        let schema = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../ToS/contracts/retained-text-locator-revision-owner.schema.json"
+        ));
+        let packet_schema = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../ToS/contracts/source-text-unit-packet-v1.schema.json"
+        ));
+        let event_schema = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../ToS/contracts/provenance-event-v2.schema.json"
+        ));
+        let probe = tos_validation::SchemaBackendProbe::new(
+            [
+                tos_validation::SchemaResource {
+                    uri: format!("https://tree-of-sophia.local/{SCHEMA}"),
+                    raw: schema.to_vec(),
+                },
+                tos_validation::SchemaResource {
+                    uri: format!("https://tree-of-sophia.local/{PACKET_SCHEMA}"),
+                    raw: packet_schema.to_vec(),
+                },
+                tos_validation::SchemaResource {
+                    uri: format!("https://tree-of-sophia.local/{EVENT_SCHEMA}"),
+                    raw: event_schema.to_vec(),
+                },
+            ],
+            tos_validation::FormatProfile::AssertedSourceCandidateV1,
+        )
+        .unwrap();
+        let original = config();
+        assert!(
+            probe
+                .is_valid_raw(
+                    &format!("https://tree-of-sophia.local/{SCHEMA}"),
+                    &serde_json::to_vec(&original).unwrap()
+                )
+                .unwrap()
+        );
+        let mut bad_event = original.clone();
+        bad_event["provenance_event_id"] = json!("not-an-event-id");
+        assert!(
+            !probe
+                .is_valid_raw(
+                    &format!("https://tree-of-sophia.local/{SCHEMA}"),
+                    &serde_json::to_vec(&bad_event).unwrap()
+                )
+                .unwrap()
+        );
+        selected(&original).unwrap();
+        for (pointer, replacement) in [
+            ("/allowed_operations", json!(["native-text.create"])),
+            (
+                "/successor/ref",
+                json!("ToS/source-witnesses/works/other/source-text-unit-packet.v2.json"),
+            ),
+            (
+                "/successor/packet_id",
+                original["predecessor"]["packet_id"].clone(),
+            ),
+            ("/predecessor/sha256", json!("bad")),
+            ("/rights_records", json!([])),
+            (
+                "/rights_records/0/ref",
+                json!("ToS/source-witnesses/works/example/../rights.json"),
+            ),
+        ] {
+            let mut changed = original.clone();
+            *changed.pointer_mut(pointer).unwrap() = replacement;
+            assert!(selected(&changed).is_err(), "{pointer}");
+        }
+        let mut duplicate = original.clone();
+        duplicate["rights_records"]
+            .as_array_mut()
+            .unwrap()
+            .push(original["rights_records"][0].clone());
+        assert!(selected(&duplicate).is_err());
+    }
+
+    #[test]
+    fn locator_inputs_bind_exact_packet_plan_and_rights_bytes() {
+        let mut grant = config();
+        let right_ref = grant["rights_records"][0]["ref"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let right_raw = b"selected rights bytes".to_vec();
+        let rights = BTreeMap::from([(right_ref.clone(), right_raw.clone())]);
+        let plan = b"selected locator plan";
+        let packet = json!({
+            "schema_version":"tos_source_text_unit_packet_v1",
+            "packet_id":grant["predecessor"]["packet_id"],
+            "packet_version":1,
+            "content_posture":"source_bound",
+            "rights_and_visibility":{
+                "source_visibility":"public","packet_visibility":"public",
+                "effective_visibility":"public","publication_authorized":true,
+                "private_source_used":false,"rights_record_refs":[right_ref]
+            },
+            "source_layer":{"visibility":"public","publication_authorized":true}
+        });
+        let packet_raw = serde_json::to_vec(&packet).unwrap();
+        grant["predecessor"]["sha256"] = json!(Digest256::of_bytes(&packet_raw).to_hex());
+        grant["locator_plan_sha256"] = json!(Digest256::of_bytes(plan).to_hex());
+        grant["rights_records"][0]["sha256"] = json!(Digest256::of_bytes(&right_raw).to_hex());
+        let grant = cmd::parse(&serde_json::to_vec(&grant).unwrap()).unwrap();
+        selected_inputs(&grant, &packet_raw, plan, &rights).unwrap();
+        assert!(selected_inputs(&grant, b"changed packet", plan, &rights).is_err());
+        assert!(selected_inputs(&grant, &packet_raw, b"changed plan", &rights).is_err());
+        let mut changed = rights.clone();
+        changed.values_mut().next().unwrap().push(b'!');
+        assert!(selected_inputs(&grant, &packet_raw, plan, &changed).is_err());
+        assert!(selected_inputs(&grant, &packet_raw, plan, &BTreeMap::new()).is_err());
+    }
+
+    #[test]
+    fn locator_metadata_requires_item_layer_and_affirmative_rights_scope() {
+        let grant = config();
+        let old = grant["predecessor"]["ref"].as_str().unwrap();
+        let home = old.rsplit_once('/').unwrap().0;
+        let right_ref = grant["rights_records"][0]["ref"].as_str().unwrap();
+        let layer = b"source layer";
+        let layer_sha = Digest256::of_bytes(layer).to_hex();
+        let layer_id = format!("tos.file.sha256.{layer_sha}");
+        let original_sha = "1".repeat(64);
+        let original_id = format!("tos.file.sha256.{original_sha}");
+        let item_id = "tos.item.example";
+        let packet = json!({
+            "source_scope":{"item_ref":item_id,"edition_ref":"tos.edition.example",
+                "file_ref":original_id,"file_sha256":original_sha},
+            "source_layer":{"text_layer_sha256":layer_sha,
+                "text_layer_ref":format!("{home}/payload/layer.txt")}
+        });
+        let manifest = json!({"schema_version":"tos_source_item_manifest_v1",
+        "item_id":item_id,"embodiment_ref":"tos.edition.example","rights_ref":right_ref,
+        "payload_files":[
+            {"file_id":original_id,"sha256":original_sha,"relative_path":"payload/original.txt"},
+            {"file_id":layer_id,"sha256":layer_sha,"relative_path":"payload/layer.txt"}
+        ]});
+        let right = json!({"assessment_status":"public_domain_reviewed","review_status":"unreviewed",
+            "visibility":"public_payload","redistribution_posture":"authorized_with_conditions",
+            "derivative_posture":"allowed_with_conditions","license_uri":"https://example.test/license",
+            "source_refs":["https://example.test/license"],
+            "scope_refs":[item_id,original_id,layer_id]});
+        let as_value = |v: &Value| cmd::parse(&serde_json::to_vec(v).unwrap()).unwrap();
+        let mut rights =
+            BTreeMap::from([(right_ref.to_owned(), serde_json::to_vec(&right).unwrap())]);
+        let grant = as_value(&grant);
+        let packet = as_value(&packet);
+        let manifest = as_value(&manifest);
+        retained_metadata(&grant, &packet, &manifest, &rights, layer).unwrap();
+        assert!(retained_metadata(&grant, &packet, &manifest, &rights, b"other layer").is_err());
+        let mut missing_license = right.clone();
+        missing_license["source_refs"] = json!(["https://example.test/other"]);
+        rights.insert(
+            right_ref.to_owned(),
+            serde_json::to_vec(&missing_license).unwrap(),
+        );
+        assert!(retained_metadata(&grant, &packet, &manifest, &rights, layer).is_err());
+        let mut denied = right;
+        denied["assessment_status"] = json!("permission_denied");
+        rights.insert(right_ref.to_owned(), serde_json::to_vec(&denied).unwrap());
+        assert!(retained_metadata(&grant, &packet, &manifest, &rights, layer).is_err());
+    }
+
+    #[test]
+    fn locator_grant_rechecks_private_root_mode() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::time::Duration;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("source");
+        std::fs::create_dir(&root).unwrap();
+        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let mut grant = config();
+        grant["uid"] = json!(rustix::process::geteuid().as_raw());
+        grant["source_root"] = json!(root.to_str().unwrap());
+        let raw = serde_json::to_vec(&grant).unwrap();
+        let path = tmp.path().join("owner.json");
+        std::fs::write(&path, &raw).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let cancelled = AtomicBool::new(false);
+        let (filesystem, selected_raw) =
+            CreationFilesystem::select_protected_native_owner(&path, deadline, &cancelled).unwrap();
+        let selected = RetainedLocatorSelection {
+            filesystem,
+            config: cmd::parse(&selected_raw).unwrap(),
+            raw: selected_raw,
+            schemas: BTreeMap::new(),
+            source_revision: SourceRevision(Digest256::of_bytes(b"test revision")),
+        };
+        selected.verify_current(deadline, &cancelled).unwrap();
+        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(selected.verify_current(deadline, &cancelled).is_err());
+    }
+
+    #[test]
+    fn locator_selection_reads_only_its_bound_source_cut() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::time::Duration;
+        use tos_validation::{
+            FormatProfile, in_process::InputMode, source_cut::InProcessCutSchemaExecutor,
+        };
+
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let home = "ToS/source-witnesses/works/plotinus/enneads/expressions/retained-enneads-en-guthrie1918-gutenberg/editions/retained-reading/items/retained-antiquity-20261027";
+        let old_ref = format!("{home}/source-text-unit-packet.v1.json");
+        let right_ref = format!("{home}/rights.json");
+        let manifest_ref = format!("{home}/item.manifest.json");
+        let original: Value =
+            serde_json::from_slice(&std::fs::read(repo.join(&old_ref)).unwrap()).unwrap();
+        let mut packet: Value = serde_json::from_slice(&std::fs::read(repo.join(
+            "tests/fixtures/native-text-binding/source-text-unit-v1-abc/variant-a-source-layout-observation.json"
+        )).unwrap()).unwrap();
+        packet["source_scope"] = original["source_scope"].clone();
+        packet["rights_and_visibility"] = original["rights_and_visibility"].clone();
+        packet["content_posture"] = json!("source_bound");
+        fn replace_maker(value: &mut Value) {
+            match value {
+                Value::Object(fields) => for (key, value) in fields {
+                    if key == "maker_kind" && *value == json!("synthetic_fixture") { *value = json!("software"); }
+                    else { replace_maker(value); }
+                },
+                Value::Array(items) => for item in items { replace_maker(item); },
+                _ => (),
+            }
+        }
+        replace_maker(&mut packet);
+        let mut manifest: Value =
+            serde_json::from_slice(&std::fs::read(repo.join(&manifest_ref)).unwrap()).unwrap();
+        let mut right: Value =
+            serde_json::from_slice(&std::fs::read(repo.join(&right_ref)).unwrap()).unwrap();
+        let old_layer = original["source_layer"]["text_layer_sha256"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let old_layer_id = format!("tos.file.sha256.{old_layer}");
+        let layer = std::fs::read(repo.join("ToS/research-packets/foundation-laboratory-2026-07/source-text-unit-v1-abc/public-synthetic-source.x-tos-unit.txt")).unwrap();
+        let layer_sha = Digest256::of_bytes(&layer).to_hex();
+        let layer_ref = format!("{home}/payload/reading-layer.txt");
+        packet["source_layer"]["text_layer_ref"] = json!(layer_ref);
+        let layer_id = format!("tos.file.sha256.{layer_sha}");
+        packet["source_layer"]["text_layer_sha256"] = json!(layer_sha);
+        for anchor in packet["anchors"].as_array_mut().unwrap() {
+            anchor["text_layer_sha256"] = json!(layer_sha);
+            anchor["text_layer_ref"] = json!(layer_ref);
+        }
+        for file in manifest["payload_files"].as_array_mut().unwrap() {
+            if file["file_id"] == old_layer_id {
+                file["file_id"] = json!(layer_id);
+                file["sha256"] = json!(layer_sha);
+                file["byte_size"] = json!(layer.len());
+            }
+        }
+        for scope in right["scope_refs"].as_array_mut().unwrap() {
+            if scope == &json!(old_layer_id) {
+                *scope = json!(layer_id);
+            }
+        }
+        let packet_raw = serde_json::to_vec(&packet).unwrap();
+        let manifest_raw = serde_json::to_vec(&manifest).unwrap();
+        let right_raw = serde_json::to_vec(&right).unwrap();
+        let returns: serde_json::Map<String, Value> = packet["anchors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|anchor| {
+                (
+                    anchor["anchor_ref"].as_str().unwrap().to_owned(),
+                    json!(["https://example.test/text#section"]),
+                )
+            })
+            .collect();
+        let plan = serde_json::to_vec(
+            &json!({"schema_version":"tos_retained_text_locator_plan_v1","source_returns":returns}),
+        )
+        .unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let source_root = tmp.path().join("source");
+        std::fs::create_dir(&source_root).unwrap();
+        std::fs::set_permissions(&source_root, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let mut grant = config();
+        grant["uid"] = json!(rustix::process::geteuid().as_raw());
+        grant["source_root"] = json!(source_root.to_str().unwrap());
+        grant["predecessor"] = json!({"ref":old_ref,"sha256":Digest256::of_bytes(&packet_raw).to_hex(),"packet_id":packet["packet_id"]});
+        grant["successor"]["ref"] = json!(format!("{home}/source-text-unit-packet.v2.json"));
+        grant["locator_plan_sha256"] = json!(Digest256::of_bytes(&plan).to_hex());
+        grant["rights_records"] =
+            json!([{"ref":right_ref,"sha256":Digest256::of_bytes(&right_raw).to_hex()}]);
+        let grant_path = tmp.path().join("owner.json");
+        std::fs::write(&grant_path, serde_json::to_vec(&grant).unwrap()).unwrap();
+        std::fs::set_permissions(&grant_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        let mut files = BTreeMap::new();
+        for name in SCHEMAS {
+            files.insert(name.to_owned(), std::fs::read(repo.join(name)).unwrap());
+        }
+        files.insert(old_ref.clone(), packet_raw);
+        files.insert(manifest_ref, manifest_raw);
+        files.insert(right_ref, right_raw);
+        let cut = test_cut(&files, &tmp.path().join("store"));
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let cancelled = AtomicBool::new(false);
+        let mut worker = InProcessCutSchemaExecutor::from_cut(
+            &cut,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let selected =
+            RetainedLocatorSelection::select(&grant_path, &cut, &mut worker, deadline, &cancelled)
+                .unwrap();
+        let bound = selected
+            .bind_inputs(&cut, &plan, &layer, &mut worker, deadline, &cancelled)
+            .unwrap();
+        assert_eq!(bound.source_revision, cut.current().revision());
+        assert_eq!(bound.layer_sha256, Digest256::of_bytes(&layer));
+        assert_eq!(cmd::integer(&bound.successor, "packet_version").unwrap(), 2);
+        let mut incomplete: Value = serde_json::from_slice(&plan).unwrap();
+        let first = packet["anchors"][0]["anchor_ref"].as_str().unwrap();
+        incomplete["source_returns"]
+            .as_object_mut()
+            .unwrap()
+            .remove(first);
+        let incomplete = serde_json::to_vec(&incomplete).unwrap();
+        grant["locator_plan_sha256"] = json!(Digest256::of_bytes(&incomplete).to_hex());
+        let incomplete_path = tmp.path().join("incomplete-owner.json");
+        std::fs::write(&incomplete_path, serde_json::to_vec(&grant).unwrap()).unwrap();
+        std::fs::set_permissions(&incomplete_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        let incomplete_owner = RetainedLocatorSelection::select(
+            &incomplete_path,
+            &cut,
+            &mut worker,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        assert!(
+            incomplete_owner
+                .bind_inputs(&cut, &incomplete, &layer, &mut worker, deadline, &cancelled)
+                .is_err()
+        );
+        files.insert("ToS/other.json".to_owned(), b"{}".to_vec());
+        let other = test_cut(&files, &tmp.path().join("other-store"));
+        assert!(
+            selected
+                .bind_inputs(&other, &plan, &layer, &mut worker, deadline, &cancelled)
+                .is_err()
+        );
+    }
+}

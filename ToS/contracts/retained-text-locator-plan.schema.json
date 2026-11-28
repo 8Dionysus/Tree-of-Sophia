@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tree-of-sophia.local/ToS/contracts/retained-text-locator-plan.schema.json",
+  "title": "Retained TextUnit locator-only correction plan",
+  "description": "Exact replacement source-return references by existing anchor. The protected owner selects and binds the complete plan bytes separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source_returns"],
+  "properties": {
+    "schema_version": {"const": "tos_retained_text_locator_plan_v1"},
+    "source_returns": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "source-text-unit-packet-v1.schema.json#/$defs/anchorId"},
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {"$ref": "source-text-unit-packet-v1.schema.json#/$defs/boundedRef"}
+      }
+    }
+  }
+}

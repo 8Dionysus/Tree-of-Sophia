@@ -11,7 +11,7 @@ use std::time::Instant;
 use tos_foundation::{Digest256, JsonValue};
 
 const MAX_PACKET: usize = 1_048_576;
-const MAX_TEXT: usize = 8_388_608;
+pub(crate) const MAX_TEXT: usize = 8_388_608;
 const SCHEMA: &str =
     "https://tree-of-sophia.local/ToS/contracts/source-text-unit-packet-v1.schema.json";
 const CONFIDENCE_MEANING: &str = "maker-declared-boundary-confidence-not-truth-probability";

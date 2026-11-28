@@ -118,6 +118,7 @@ mod source_claim_dependency_index;
 mod source_foundation_invocation_client;
 mod source_item_file_index;
 pub mod source_protected_foundation_invocation;
+mod source_retained_locator_owner;
 pub mod source_text_alignment_entry;
 mod source_text_identity;
 mod source_text_identity_index;
