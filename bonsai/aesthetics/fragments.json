@@ -3274,6 +3274,32 @@
     }
    },
    "oscar-wilde.preface-to-the-picture-of-dorian-gray": {
+    "de": {
+     "absent": null,
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.preface-to-the-picture-of-dorian-gray/witnesses/de.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.preface-to-the-picture-of-dorian-gray/witnesses/de.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "189df54fda669348cf6a21834099a7d2db83e2845f835ff2ba9211534a716ff2",
+        "non_substantial": "Two selected complete passages totaling 40 German words are used for comparison with the English original. They express important theses, but their full sentences are necessary for a faithful comparison; they do not reproduce the whole preface or novel. Further aggregation requires reassessment.",
+        "normal_exploitation": "An attributed source-linked comparative research display of these short passages does not replace the novel, preface in context, the translation as a whole or its normal market. Actual display and commercial context may change this assessment.",
+        "source_integrity": "The printed wording, punctuation and Fraktur-normalized letters are retained. Wilde, translator Richard Zoozmann, the 1922 printing and the University of Illinois scan are credited. Zoozmann died in 1934; Mexican transitional-term treatment has not been established, so no Mexican public-domain claim is made."
+       },
+       "review": {
+        "reader": "codex-2026-11-28-wilde-zoozmann-independent-second",
+        "date": "2026-11-28",
+        "sha256": "03fb008a2bff2675be63a2d2b5a4b8fe068879786afebb05530cac8ce83357b8",
+        "assessment": "Independent assessment under Mexican LFDA 148(I): the two complete selected passages total 40 German words and express significant theses, but their exact wording is needed for the actual comparative study; in that limited attributed display they do not substitute for normal exploitation of the preface, novel or translation. Different aggregation or commercial context requires renewed assessment. Personally verified the printed source, wording and punctuation, with Fraktur forms normalized; credit Wilde, Zoozmann, the 1922 edition and the scan. Zoozmann died 1934; the effect of historical transitional terms and foreign-work protection is not established, so this review does not assert Mexican public-domain status. The USA 1922 public-domain claim is distinct from the short-quotation field used to record Mexican review."
+       }
+      }
+     ]
+    },
     "es": {
      "absent": null,
      "unsearched": null,
@@ -12230,6 +12256,114 @@
       }
      ]
     },
+    "de": {
+     "edition": "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy.",
+     "year": 1922,
+     "url": "https://archive.org/details/dasbildnisdesdor00wilde",
+     "licence": "Public-domain 1922 printing in the USA and public-domain term in EU and Russia for author and translator. Mexico is separately assessed as a limited quotation; the effect of its historical transitional rules is not assumed.",
+     "attribution": "Oscar Wilde, Das Bildnis des Dorian Gray, translated by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered leaf n8; University of Illinois copy via Internet Archive.",
+     "maker": "codex-2026-11-28-wilde-zoozmann-maker",
+     "normalization": "Preserve printed words, historical spelling, accents and punctuation; normalize Fraktur letterforms, line-break hyphenation and whitespace.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q30875",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "born": 1854,
+       "died": 1900,
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "evidence": {
+        "file": "wikidata-Q30875.json",
+        "sha256": "d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q30875.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q2150985",
+       "name": {
+        "en": "Richard Zoozmann",
+        "ru": "Richard Zoozmann"
+       },
+       "born": 1863,
+       "died": 1934,
+       "source": "https://www.wikidata.org/wiki/Q2150985",
+       "evidence": {
+        "file": "wikidata-Q2150985.json",
+        "sha256": "ad98298d0b6f2726ddca0d8666162f7f5fd741653ea677c40dfe4b73151dc277",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2150985.json"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "The 1922 printing is public domain in the USA; this witness is nevertheless limited to short, attributed comparative quotations so that the Mexican citation assessment is explicitly recorded. 17 USC section 304: https://www.copyright.gov/title17/92chap3.html#304"
+      },
+      "eu": {
+       "basis": "public-domain",
+       "law": "Wilde died 1900 and Zoozmann 1934, both more than 70 years ago; Directive 2006/116/EC article 1, subject to implementation and edition-specific rights. https://eur-lex.europa.eu/eli/dir/2006/116/oj"
+      },
+      "russia": {
+       "basis": "public-domain",
+       "law": "Wilde died 1900 and Zoozmann 1934; the earlier Russian 50-year term expired before 1993 and the current term has elapsed. Russian Civil Code article 1281 and Federal Law 231-FZ article 6. https://www.consultant.ru/document/cons_doc_LAW_64629/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "189df54fda669348cf6a21834099a7d2db83e2845f835ff2ba9211534a716ff2",
+      "non_substantial": "Two selected complete passages totaling 40 German words are used for comparison with the English original. They express important theses, but their full sentences are necessary for a faithful comparison; they do not reproduce the whole preface or novel. Further aggregation requires reassessment.",
+      "normal_exploitation": "An attributed source-linked comparative research display of these short passages does not replace the novel, preface in context, the translation as a whole or its normal market. Actual display and commercial context may change this assessment.",
+      "source_integrity": "The printed wording, punctuation and Fraktur-normalized letters are retained. Wilde, translator Richard Zoozmann, the 1922 printing and the University of Illinois scan are credited. Zoozmann died in 1934; Mexican transitional-term treatment has not been established, so no Mexican public-domain claim is made."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "qid": "Q30875",
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "born": [
+        {
+         "time": "+1854-10-16T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1900-11-30T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Richard Zoozmann",
+        "ru": "Richard Zoozmann"
+       },
+       "qid": "Q2150985",
+       "source": "https://www.wikidata.org/wiki/Q2150985",
+       "born": [
+        {
+         "year": 1863
+        }
+       ],
+       "died": [
+        {
+         "year": 1934
+        }
+       ]
+      }
+     ]
+    },
     "es": {
      "edition": "Oscar Wilde, El retrato de Dorian Gray, translated by Ricardo Baeza (Madrid: Atenea, 1919), vol. I, p. 5, quoted in Andrés Soria Olmedo, Esta es mi cara y esta mi alma, Creneida 3 (2015), pp. 16–17 n. 39.",
      "year": 1919,
@@ -18464,10 +18598,12 @@
     },
     "texts": {
      "en": "There is no such thing as a moral or an immoral book. Books are well written, or badly written. That is all.",
+     "de": "Ein moralisches oder unmoralisches Buch gibt’s überhaupt nicht. Bücher sind gut oder schlecht geschrieben. Sonst nichts.",
      "es": "No hay libros morales ni inmorales. Los libros están bien o mal escritos. Simplemente."
     },
     "links": {
      "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up",
+     "de": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg",
      "es": "https://journals.uco.es/creneida/article/download/5298/4974/5654"
     },
     "refs": [
@@ -18476,10 +18612,21 @@
       "First book edition (London: Ward, Lock & Co., 1891), p. vi"
      ],
      [
+      "de",
+      "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy., chapter Vorbekenntnis"
+     ],
+     [
       "es",
       "Oscar Wilde, El retrato de Dorian Gray, translated by Ricardo Baeza (Madrid: Atenea, 1919), vol. I, p. 5, quoted in Andrés Soria Olmedo, Esta es mi cara y esta mi alma, Creneida 3 (2015), pp. 16–17 n. 39., p. 16, p. 17"
      ]
-    ]
+    ],
+    "addresses": {
+     "de": {
+      "kind": "chapter",
+      "value": "Vorbekenntnis",
+      "url": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
+     }
+    }
    },
    "Preface p6b": {
     "label": {
@@ -18487,17 +18634,30 @@
      "en": "Preface, p. vi"
     },
     "texts": {
-     "en": "The moral life of man forms part of the subject-matter of the artist, but the morality of art consists in the perfect use of an imperfect medium."
+     "en": "The moral life of man forms part of the subject-matter of the artist, but the morality of art consists in the perfect use of an imperfect medium.",
+     "de": "Das sittliche Dasein des Menschen liefert dem Künstler einen Teil des Stoffgebietes, aber die Sittlichkeit der Kunst besteht im vollkommenen Gebrauch eines unvollkommenen Mittels."
     },
     "links": {
-     "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up"
+     "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up",
+     "de": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
     },
     "refs": [
      [
       "en",
       "First book edition (London: Ward, Lock & Co., 1891), p. vi"
+     ],
+     [
+      "de",
+      "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy., chapter Vorbekenntnis"
      ]
-    ]
+    ],
+    "addresses": {
+     "de": {
+      "kind": "chapter",
+      "value": "Vorbekenntnis",
+      "url": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
+     }
+    }
    }
   },
   "otto-rank.der-doppelgaenger": {
