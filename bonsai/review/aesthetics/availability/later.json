@@ -2924,8 +2924,28 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1162/posc_a_00128",
-      "original_candidates": [{"url": "https://catherineelgin.com/undg/fictionte.pdf", "status": "Author manuscript read. Crossref gives journal pp221–241 whereas source layer says 55–75; verify publisher issue before correcting the source-owned locator."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Perspectives on Science 22(2), 2014, pp221–241, DOI 10.1162/posc_a_00128",
+          "url": "https://catherineelgin.com/undg/fictionte.pdf",
+          "publisher": "https://muse.jhu.edu/article/546461",
+          "crossref": "https://api.crossref.org/works/10.1162/posc_a_00128",
+          "status": "Researcher personally inspected author manuscript images pp5 and 16–17: exemplification is selective and depends on use; literary fiction can be construed as extended thought experiment, not a universal requirement on all literature. Manuscript is forthcoming and pagination differs from published journal; do not equate them. Crossref confirms 221–241, conflicting with source layer 55–75. Open author file does not establish a CC licence or rights to translate and republish."
+        }
+      ],
+      "remaining": "Correct source metadata through owner; inspect published journal pagination and assess reuse; continue ru/es/de/zh-Hans search, incomplete and not evidence of absence.",
+      "searches": [
+        {
+          "source": "Chinese scholarly article by Tao Dongfeng",
+          "url": "https://www.aisixiang.com/data/166450.html",
+          "result": "Contains a Chinese definition attributed to Elgin 2014 and a short fragment on thought experiments, but neither is a complete aligned translation of the selected manuscript sentences. Translator and reuse rights unestablished."
+        },
+        {
+          "source": "German scholarly review",
+          "url": "https://jltonline.de/reviews/2019/hauswald-angenommen.de.html",
+          "result": "Discusses later work and earlier articles; not a verified translation of the 2014 places."
+        }
+      ]
     },
     {
       "work": "clifford-geertz.religion-as-a-cultural-system",
@@ -6621,8 +6641,28 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/oso/9780198823735.003.0002",
-      "original_candidates": [{"url": "https://lapaul.org/papers/Who%20will%20I%20become.LA%20Paul.pdf", "status": "Author-hosted publisher-layout chapter read at pp17–18; copyright is stated and open redistribution licence not established."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Who Will I Become?, in Becoming Someone New, ed. Enoch Lambert and John Schwenkler, OUP 2020, pp16–36",
+          "url": "https://lapaul.org/papers/Who%20will%20I%20become.LA%20Paul.pdf",
+          "publisher": "https://academic.oup.com/book/41035/chapter-abstract/349329369",
+          "doi": "10.1093/oso/9780198823735.003.0002",
+          "status": "Researcher personally inspected printed pp17–18: transformative experience in the strict sense is both epistemically and personally transformative; standard decision theory appears on p18. P16 also allows experiences that are not chosen. Application to art is an interpretation of this general philosophical account. Author-hosted offprint states copyright L. A. Paul; no open licence for republication or translation established."
+        }
+      ],
+      "remaining": "Assess lawful quotation and translation rights; continue ru/es/de/zh-Hans searches. No absence inferred.",
+      "searches": [
+        {
+          "source": "Russian discussion",
+          "url": "https://econs.online/articles/coffee-break/kak-prinimat-resheniya-kogda-pravilnogo-vybora-ne-sushchestvuet/",
+          "result": "Discusses earlier Transformative Experience, not a verified translation of the 2020 chapter."
+        },
+        {
+          "source": "Chinese discussion",
+          "url": "https://nylivingwater.com/archives/43919",
+          "result": "Discusses an earlier book, not a verified translation of the chapter; contains an incorrect masculine pronoun for author."
+        }
+      ]
     },
     {
       "work": "lara-harb.arabic-poetics",
@@ -7661,8 +7701,22 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1111/papq.12375",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1111/papq.12375", "status": "Journal metadata and publisher abstract identified; Wiley and Academia returned 403, so full text and target §1 pages are not verified. No general open licence established."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Pacific Philosophical Quarterly 102(4), 2021, pp686–711, DOI 10.1111/papq.12375",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1111/papq.12375?af=R",
+          "manuscript": "https://www.academia.edu/49610501/Aesthetic_Autonomy_and_Norms_of_Exposure",
+          "status": "Researcher read publisher abstract and author-profile HTML transcription, marked forthcoming: within a Kantian account aesthetic exposure and education contribute to autonomous judgment. PDF download restricted; manuscript is not verified journal pagination and page images not read. Open licence and reuse rights not established."
+        }
+      ],
+      "remaining": "Inspect lawful original pages, assess rights and continue ru/es/de/zh-Hans translation search; no absence inferred.",
+      "searches": [
+        {
+          "source": "American Society for Aesthetics 2017 meeting abstracts",
+          "url": "https://cdn.ymaws.com/aesthetics-online.org/resource/resmgr/files/75th_meeting/NOLA17Abstracts.pdf",
+          "result": "Text layer pp6–7 contains a similarly titled author abstract, a separate earlier conference version rather than journal page evidence."
+        }
+      ]
     },
     {
       "work": "samuel-beckett.en-attendant-godot",
