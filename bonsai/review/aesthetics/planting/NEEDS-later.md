@@ -480,3 +480,31 @@ use a different formulation, while secondary sources attribute the familiar
 formulation to later editions. Please verify the edition behind the reading and
 keep the definitions and their page locators distinct; later edition pages have
 not yet been directly inspected. This request does not reject the reading.
+
+## Rosenkranz p.68 maker image binding
+
+The unplanted, historically accepted packet
+`karl-rosenkranz.aesthetik-des-haesslichen` binds its maker image for `I p68`
+to `aesthetikdeshass00rose-n86.jpg`; I personally opened that cached image and
+it shows printed p.69, not p.68. The second-reader image n85 shows p.68 and
+its complete sentence; the packet's whole-place note also names n85. Its
+`image_offset` is -1. The line currently reports `gate: open, owes`, but the
+maker image binding does not by itself prove that the maker checked the right
+page. Please provide an owner-approved correction/reopening route for this
+accepted but unplanted packet, bind maker and second checks to the correct
+image and obtain fresh review. Preserve the accepted history and existing
+language-search debts; do not infer that the sentence itself is wrong.
+
+## Licence evidence when the publisher embeds HTTP
+
+The Hills published PDF at
+https://ora.ox.ac.uk/objects/uuid%3A111a83ff-75f2-4e0c-8cb7-46119b5efd71/files/rnk322f032
+states Creative Commons Attribution and its embedded link is
+`http://creativecommons.org/licenses/by/4.0/`. The maker inspected the page
+and PDF link, but `kit.py licence` requires an HTTPS URL and rejects it when
+the exact HTTPS spelling is not in the source bytes. Please assess a bounded
+normalization for this known CC licence URI that preserves the actual embedded
+URI, exact source digest and independent rightsholder/version review. Do not
+substitute an unrelated source or infer rights for third-party quotations. The
+Hills packet remains unaccepted with language searches and other line issues
+still open.
