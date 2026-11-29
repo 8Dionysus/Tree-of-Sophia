@@ -5739,8 +5739,36 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://iep.utm.edu/value-of-art/", "status": "Full IEP HTML sections 1.a.i–ii; no publication date established. IEP copyright does not give blanket permission for online republication or translation."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Internet Encyclopedia of Philosophy, Value of Art",
+          "url": "https://iep.utm.edu/value-of-art/",
+          "status": "Researcher personally read §1.a.i–ii: aesthetic value as one of several determinants of artistic value is presented conditionally as one competing position; the next section favors a Hanson-style approach while recognizing the question whether a work is good as art. Electronic text has no print pages."
+        }
+      ],
+      "remaining": "Verify exact version, lawful reuse and translations ru, es, de and zh-Hans. Name/term web searches were partial; no absence inferred.",
+      "searches": [
+        {
+          "source": "IEP public post metadata",
+          "url": "https://iep.utm.edu/wp-json/wp/v2/posts/34886?_fields=id,date,date_gmt,modified,modified_gmt,slug,link,title",
+          "result": "Post date 2023-01-06, modified 2024-08-22 local time; modification metadata alone does not date an individual proposition. Registry describes a reference article checked in 2026, not necessarily first publication in 2026."
+        },
+        {
+          "source": "Daily Nous 2023-01-09",
+          "url": "https://dailynous.com/online-philosophy-resources-weekly-update-311/",
+          "result": "Independent notice documents availability by January 2023."
+        },
+        {
+          "source": "IEP copyright terms",
+          "url": "https://iep.utm.edu/home/copyright/",
+          "result": "The author and encyclopedia hold copyright; the allowance of up to 350 words is stated for printed books and articles and is not a universal web or translation licence."
+        },
+        {
+          "source": "Related work, not the same article",
+          "url": "https://link.springer.com/article/10.1007/s11229-025-05411-x",
+          "result": "Drummond 2025 online / 2026 volume is a separate CC BY 4.0 paper. Neither its language nor licence may be transferred to the IEP article."
+        }
+      ]
     },
     {
       "work": "harry-mcgurk.hearing-lips-and-seeing-voices",
