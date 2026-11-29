@@ -437,3 +437,46 @@ which cites the book's p.35 for the definition, but neither reader has seen the
 book page. Please verify the edition, pagination and source classification in
 their owning source, distinguish the exact quote from the teaching paraphrase,
 and refresh derivatives if needed. This request does not reject the thesis.
+
+## Dickie article copy and source availability
+
+`registry/B/sources.jsonl` A-S006 links a third-party hosted JSTOR scan and
+labels the full text available. Its host's authority to distribute that copy
+has not been established in this search; the JSTOR notice in the scan is not
+itself permission for that host. Please verify the source's availability and
+provenance in its owning record, or replace the link with an authorized source.
+Stanford's secondary account https://plato.stanford.edu/entries/aesthetic-experience/
+quotes disjoint phrases attributed to p.60; it does not verify the specific
+pp.58–59 locator of A-I008. This request does not reject the reading's thesis.
+
+## Staal ritual syntax locator
+
+`registry/D/readings.jsonl` B-I014 places embedding and modification at
+pp.19–21 of Staal 1979. The Heidelberg dissertation
+https://archiv.ub.uni-heidelberg.de/volltextserver/6570/1/Jens_Kreinath_Semiose_des_Rituals_2006_06_14.pdf
+p.89 lists four rules and cites Staal 1979 pp.16–19 together with Staal 1986;
+it cites pp.19–21 for a different discussion. This is secondary and cannot
+establish the exact original location. Please compare the original article and
+correct the owning locator if warranted; no substantive thesis is rejected.
+
+## Mäcklin scope of the necessity claim
+
+`registry/B/readings.jsonl` A-I016 says that self-forgetfulness is not
+necessary for aesthetic experience. In the published article
+https://tuhat.helsinki.fi/ws/portalfiles/portal/170551380/ayab019.pdf p.528,
+Mäcklin explicitly declines to claim it is necessary for every aesthetic
+experience; that is not itself a positive proof of non-necessity. He separately
+states it is not unique to aesthetic experience. Please review the owning
+interpretation against the full context and qualify the necessity claim if
+warranted. The article itself indicates CC BY 4.0; third-party quoted works
+and translation requirements must be considered separately.
+
+## Empson definition and edition
+
+`registry/C/readings.jsonl` A-I084 gives the alternative-reactions definition
+as a secondary reading. The inspected 1930 first edition title page and p.1
+https://archive.org/download/hseventypesofamb0000will/page/n12_w1800.jpg
+use a different formulation, while secondary sources attribute the familiar
+formulation to later editions. Please verify the edition behind the reading and
+keep the definitions and their page locators distinct; later edition pages have
+not yet been directly inspected. This request does not reject the reading.

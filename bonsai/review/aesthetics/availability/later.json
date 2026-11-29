@@ -1575,7 +1575,7 @@
           "language": "lt",
           "edition": "Lithuanian translation, 2001, trans. Vygandas Aleksandravičius",
           "catalogue": "https://journals.vu.lt/sociologija-mintis-ir-veiksmas/en/article/view/5901",
-          "status": "Some existing reading locators refer to Lithuanian translation rather than English original; edition alignment and rights remain unverified."
+          "status": "Researcher personally inspected Vilnius journal p107/PDF17: translation by Vygandas Aleksandravičius, editor Antanas Katalynas, credits the 1977 Dickie and Sclafani anthology pp816–837, not the 1959 journal directly. Textual alignment across editions and reuse rights remain open."
         }
       ],
       "requested_places": [
@@ -1598,6 +1598,11 @@
           "source": "Google Books Clarendon Press preview",
           "result": "Visually inspected pp.1, 7, 13 in the 2001 collection; appearance, taste and sufficient conditions. The preview is limited and not a blanket licence to republish.",
           "url": "https://books.google.com.mx/books?id=7XqMlgoBFV0C&pg=PA1"
+        },
+        {
+          "source": "Vilnius University translation colophon",
+          "url": "https://journals.vu.lt/sociologija-mintis-ir-veiksmas/en/article/download/5901/4809/5461",
+          "result": "Researcher personally read pp91 and 107: the printed source is A Contemporary Theory of Aesthetic Qualities: Aesthetic Concepts in 1977 anthology. It does not establish verbatim identity with 1959 or a licence to reproduce the translated text."
         }
       ],
       "remaining": "Obtain lawful English source at target pages; align original/translation editions, check US renewal and locate other requested languages, complete searches."
@@ -1633,6 +1638,11 @@
           "edition": "Quotation from p.58 in Cardiff University dissertation, p.24",
           "url": "https://orca.cardiff.ac.uk/id/eprint/55805/1/U584333.pdf",
           "status": "Researcher found a complete quotation about listening to music; independent page inspection, source comparison and rights assessment still required. A direct request in this run returned HTTP 403."
+        },
+        {
+          "edition": "Stanford Encyclopedia of Philosophy, Aesthetic Experience, section on disinterestedness",
+          "url": "https://plato.stanford.edu/entries/aesthetic-experience/",
+          "status": "Secondary account quotes discontinuous phrases attributed to Dickie 1964 p60 and interprets his objection as concerning motives and degrees of attention. It does not verify registry A-I008 locator pp58–59, or supply a complete original passage. The registry links a third-party JSTOR scan; authority for its distribution has not been established."
         }
       ],
       "remaining": "Verify original evidence for all three readings and the relation, evaluate quotation rights, and search the five interface languages. No conclusion of absence."
@@ -1663,6 +1673,10 @@
           "edition": "On Fairy-Stories, in Essays Presented to Charles Williams, Oxford University Press, 1947, pp.38–89",
           "catalogue": "https://tolkiengateway.net/wiki/Essays_Presented_to_Charles_Williams",
           "status": "first-publication lead; exact places and lawful page images still require verification; 1939 lecture differs from published essay."
+        },
+        {
+          "url": "https://edspace.american.edu/justinjacobs/wp-content/uploads/sites/986/2025/01/On-Fairy-Stories.pdf",
+          "status": "Researcher personally read later Christopher Tolkien edited text pp52, 59, 67 (PDF14, 17, 21): secondary belief, imagination and art, and recovery; the latter explicitly does not claim vision of things as they are. Edition note describes final edited text from The Monsters and the Critics, with added paragraph numbers. This is not a verified 1947 first printing. Hosting and reproduction rights remain unestablished."
         }
       ],
       "translation_candidates": [
@@ -1670,7 +1684,7 @@
           "language": "es",
           "edition": "Árbol y hoja, Minotauro, 2024, ISBN 9788445016862",
           "catalogue": "https://www.planetadelibros.com/libro-arbol-y-hoja/386145",
-          "status": "Publisher confirms inclusion and lists various translators; its excerpt link currently returns 404; essay translator and pages unknown."
+          "status": "Publisher preview https://pladlibroscl0.cdnstatics.com/libros_contenido_extra/59/58184_Arbol_y_hoja.pdf names Eduardo Segura as essay translator; target sections are in contents but outside preview. Translation pages and rights remain unverified."
         },
         {
           "language": "ru",
@@ -2983,6 +2997,16 @@
           "source": "OpenAlex",
           "url": "https://api.openalex.org/works/https://doi.org/10.1163/156852779X00244",
           "result": "Metadata marks the article closed and identifies no full-text repository; this does not establish absence of lawful copies."
+        },
+        {
+          "source": "SOAS dissertation, secondary quotation",
+          "url": "https://soas-repository.worktribe.com/OutputFile/409705",
+          "result": "Printed p126–127 quotes with an ellipsis a passage attributed to Staal 1979 p3 about performers attending to complex tasks and rules; its own ethical interpretation differs from Staal. A secondary source, not verification of a complete sentence or the primary page."
+        },
+        {
+          "source": "Heidelberg dissertation, secondary account",
+          "url": "https://archiv.ub.uni-heidelberg.de/volltextserver/6570/1/Jens_Kreinath_Semiose_des_Rituals_2006_06_14.pdf",
+          "result": "Printed p89 lists embeddedness, abbreviation, omission and modification, citing Staal 1979 pp16–19 together with Staal 1986; its discussion of semantic elements cites 1979 pp19–21. This gives a reason to verify the precise register locator, but is not the original page or a basis to transfer exact pagination across publications."
         }
       ],
       "remaining": "Find lawful primary pages on Vedic performers and syntax, evaluate quotation rights and independently verify them; search all five interface languages. Partial translated and cited material does not establish completeness."
@@ -4030,8 +4054,24 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.2307/2024942",
-      "original_candidates": [{"url": "https://philosophy.as.uky.edu/sites/default/files/The%20Absurd%20-%20Thomas%20Nagel.pdf", "status": "University-hosted journal scan 1971 pp716–727; independent researcher located target sections at pp716–719. Publisher licence and exact sentence alignment remain to check."}],
-      "translation_candidates": [{"language": "ru", "url": "https://philosophy.hse.ru/ru/article/view/11880", "status": "HSE publisher identifies Elena V. Kosilova as translator, introduction and notes; PDF p281 personally inspected, independent researcher located target sections at pp281–285. Site states CC BY-NC 4.0; scope for original rights and intended use needs review. Publisher HTML DOI repeats its prefix; verify DOI against Crossref and PDF."}],
+      "original_candidates": [
+        {
+          "url": "https://philosophy.as.uky.edu/sites/default/files/The%20Absurd%20-%20Thomas%20Nagel.pdf",
+          "status": "Researcher personally inspected journal images pp716–718: the million-year argument is one Nagel challenges, and the central collision sentence on p718 is conditional on his argument. University hosting and JSTOR notice do not establish republication rights."
+        }
+      ],
+      "translation_candidates": [
+        {
+          "language": "ru",
+          "url": "https://philosophy.hse.ru/ru/article/view/11880",
+          "status": "Publisher PDF https://philosophy.hse.ru/ru/article/download/11880/12642: researcher personally read pp281, 282, 284; p281 credits translator Elena V. Kosilova. On p282 the translation omits the original p717 qualification if life is absurd; p284 renders arbitrary, or open to doubt with an expanded explanatory connection. Site states CC BY-NC 4.0, but scope of original rights and intended use needs review. Publisher HTML DOI needs verification."
+        },
+        {
+          "language": "es",
+          "url": "https://aliosventos.com/index.php/aliosventos/catalog/download/75/492/1321?inline=1",
+          "status": "Researcher personally read Aguti p122/PDF4: a partial quotation of the p718 collision, citing Nagel FCE 2000 p38, embedded in the author’s own sentence. Not the full original sentence and not inspection of the FCE book; attribution of this precise translation remains to verify."
+        }
+      ],
       "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
     },
     {
@@ -5509,7 +5549,17 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/aesthj/ayab019",
-      "original_candidates": [{"url": "https://academic.oup.com/bjaesthetics/article/61/4/527/6338476", "status": "Crossref indicates CC BY 4.0 for version of record; publisher request met challenge and full text was not read in this pass."}],
+      "original_candidates": [
+        {
+          "url": "https://academic.oup.com/bjaesthetics/article/61/4/527/6338476",
+          "status": "Crossref indicates CC BY 4.0 for version of record; publisher request met challenge and full text was not read in this pass."
+        },
+        {
+          "edition": "British Journal of Aesthetics 61(4), 2021, pp527–541, published version",
+          "url": "https://tuhat.helsinki.fi/ws/portalfiles/portal/170551380/ayab019.pdf",
+          "status": "University repository hosts publisher version; researcher personally inspected pp527, 528 and 536. Article credits author and prints CC BY 4.0 on p527; third-party quotations are separate rights. On p528 author declines to claim self-forgetfulness is necessary in all aesthetic experiences and explicitly says it is not unique to aesthetic experience; this is weaker than asserting non-necessity as a proved result. On p536 minimal pre-reflective self-consciousness remains in immersion. Attribution, licence link, changes and translation requirements must be checked."
+        }
+      ],
       "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
     },
     {
@@ -6119,6 +6169,16 @@
           "source": "Publisher and university translation records",
           "url": "https://cup.columbia.edu/book/powers-of-horror/9780231214575/",
           "result": "Columbia identifies English translator Roudiez; Indiana https://iucat.iu.edu/iub/20346107 lists Spanish Nicolás Rosa and Viviana Ackerman; Nanjing University https://sfs.nju.edu.cn/szdw/fyx/20201016/i140005.html lists Chinese translation by 张新木. Russian Kostikova is a secondary bibliographic lead; actual target pages and rights remain open."
+        },
+        {
+          "source": "Tomsk State University secondary Russian quotation",
+          "url": "https://journals.tsu.ru/uploads/import/2028/files/458-016.pdf",
+          "result": "Researcher personally viewed article p17/PDF2, which quotes the complete target sentence and cites its bibliography no.15, Aletheia 2003 p39. Library catalogues attribute that edition to A. Kostikova; the book page itself was not inspected."
+        },
+        {
+          "source": "SciELO secondary Spanish quotation",
+          "url": "https://scielo.org.mx/pdf/crs/v4n7/v4n7a6.pdf",
+          "result": "Researcher personally viewed article p123/PDF6, citing Spanish 2006 p11. Its first sentence has an ellipsis; the following sentence on boundaries, places and rules is complete. Neither the translation book page nor exact remaining wording was checked."
         }
       ],
       "remaining": "Inspect original French page, compare exact translations and additional claims, assess aggregate rights and obtain independent review. Packet remains shut; no absence inferred."
@@ -6378,16 +6438,49 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "people": [{"name": "Max Black", "role": "author", "birth": 1909, "death": 1988, "evidence": ["https://ecommons.cornell.edu/entities/publication/e27e42dd-8c04-4ddb-9eb2-901ec58471b1"]}],
+      "people": [
+        {
+          "name": "Max Black",
+          "role": "author",
+          "birth": 1909,
+          "death": 1988,
+          "evidence": [
+            "https://ecommons.cornell.edu/entities/publication/e27e42dd-8c04-4ddb-9eb2-901ec58471b1"
+          ]
+        }
+      ],
       "original_candidates": [
-        {"edition": "XII.—Metaphor, Proceedings of the Aristotelian Society 55(1), 273–294, 1955; volume season 1954–1955", "doi": "https://doi.org/10.1093/aristotelian/55.1.273", "publisher": "https://academic.oup.com/aristotelian/article-abstract/55/1/273/1802110", "scholarly_quote": "https://arcjournal.library.mcgill.ca/article/download/733/748", "status": "Publisher lists the 1955 issue; the register year 1954 should not be treated as a verified publication date. A scientific article quotes the wolf metaphor through a book reprint, with spelling differing from the journal. The journal copy's distribution authority, actual page image, text alignment and rights remain to be verified."}
+        {
+          "edition": "XII.—Metaphor, Proceedings of the Aristotelian Society 55(1), 273–294, 1955; volume season 1954–1955",
+          "doi": "https://doi.org/10.1093/aristotelian/55.1.273",
+          "publisher": "https://academic.oup.com/aristotelian/article-abstract/55/1/273/1802110",
+          "scholarly_quote": "https://arcjournal.library.mcgill.ca/article/download/733/748",
+          "status": "Independent researcher personally inspected journal images pp287–289 in the Stanford-hosted JSTOR scan https://web.stanford.edu/~eckert/PDF/Black1954.pdf (PDF16–18). The wolf commonplaces may be false; the listener constructs corresponding implications about the principal subject, with traits highlighted or suppressed. The chess filter can also bring out previously unseen aspects. University hosting and JSTOR personal-use notice do not establish public reproduction rights; publisher gives 1955 for the 1954–1955 volume."
+        }
       ],
       "translation_candidates": [
-        {"language": "ru", "edition": "Метафора, translated M. A. Dmitrovskaya, in Теория метафоры, 1990, pp153–172", "catalogue": "https://www.iza.tj/sites/default/files/documents/Stati/muruvatiyon_sabrina_1.pdf", "status": "Bibliographic lead; target text and rights unverified."},
-        {"language": "es", "edition": "Modelos y metáforas, translated Víctor Sánchez de Zavala, Tecnos 1966, from the 1962 book", "catalogue": "https://diposit.ub.edu/dspace/bitstream/2445/35645/3/03.RGH_3de4.pdf", "status": "Bibliographic lead; a scholarly review criticizes translation errors, while the target page and rights are unverified."},
-        {"language": "de", "edition": "Die Metapher, translated Margit Smuda, in Theorie der Metapher, 1983, pp55–79", "catalogue": "https://www.academia.edu/100792835/Zentrum_und_Peripherie_Theologische_Perspektiven_auf_Kirche_und_Gesellschaft_Festschrift_f%C3%BCr_Otmar_Meuffels", "status": "Researcher found a bibliographic attribution in a scholarly volume; target text and rights unverified."}
+        {
+          "language": "ru",
+          "edition": "Метафора, translated M. A. Dmitrovskaya, in Теория метафоры, 1990, pp153–172",
+          "catalogue": "https://www.iza.tj/sites/default/files/documents/Stati/muruvatiyon_sabrina_1.pdf",
+          "status": "Bibliographic lead; target text and rights unverified."
+        },
+        {
+          "language": "es",
+          "edition": "Modelos y metáforas, translated Víctor Sánchez de Zavala, Tecnos 1966, from the 1962 book",
+          "catalogue": "https://diposit.ub.edu/dspace/bitstream/2445/35645/3/03.RGH_3de4.pdf",
+          "status": "Bibliographic lead for Víctor Sánchez de Zavala. Researcher personally read two secondary Spanish citations: https://dialnet.unirioja.es/descarga/articulo/2452943.pdf p65/PDF15 cites Black 1966 p51, while https://periodicos.ufpb.br/index.php/actas/pt_BR/article/download/23455/12900/46904 p92/PDF10 cites p87. The longer passage joins sentences with changed punctuation; actual Tecnos pages, translator attribution for these exact quotations and rights remain unverified."
+        },
+        {
+          "language": "de",
+          "edition": "Die Metapher, translated Margit Smuda, in Theorie der Metapher, 1983, pp55–79",
+          "catalogue": "https://www.academia.edu/100792835/Zentrum_und_Peripherie_Theologische_Perspektiven_auf_Kirche_und_Gesellschaft_Festschrift_f%C3%BCr_Otmar_Meuffels",
+          "status": "Researcher found a bibliographic attribution in a scholarly volume; target text and rights unverified."
+        }
       ],
-      "requested_places": ["C:A-I060 pp287–289, associated implications and metaphor"],
+      "requested_places": [
+        "C:A-I060 pp287–289, associated implications and metaphor"
+      ],
       "remaining": "Verify actual original and translated passages and all jurisdictional rights. The associated implications may be erroneous and may be specially constructed; do not reduce the argument to fixed stereotypes. Search remaining languages; no absence finding."
     },
     {
@@ -6405,7 +6498,7 @@
           "title": "Transportation into Narrative Worlds",
           "url": "https://doi.org/10.1007/978-3-030-63614-2_6",
           "publisher": "Springer International Publishing",
-          "status": "DOI metadata matched the register title; actual cited places and participants need verification",
+          "status": "Researcher personally read publisher PDF https://link.springer.com/content/pdf/10.1007/978-3-030-63614-2_6.pdf pp87 and 92–93: transportation combines attention, imagery and affect; the 15-item self-report scale and its short version are distinct from the four dimensions of a separate Busselle and Bilandzic scale. The self-control qualification is interpretation, not a direct scale result. Publisher gives CC BY-NC-ND 4.0; suitability for intended display, translations and third-party content requires separate review.",
           "publisher_page": "https://link.springer.com/chapter/10.1007/978-3-030-63614-2_6"
         }
       ],
@@ -6476,6 +6569,11 @@
           "source": "publisher article page",
           "url": "https://link.springer.com/chapter/10.1007/978-3-030-63614-2_6",
           "result": "Publisher identifies CC BY-NC-ND 4.0. Noncommercial and no-derivatives conditions require separate compatibility analysis."
+        },
+        {
+          "source": "Russian research article on scale",
+          "url": "https://psyjournals.ru/en/journals/chp/archive/2023_n4/Kubrak_Starostina",
+          "result": "Discusses Green and a Russian version of the scale; it is not a translation of the 2021 chapter. Published translations of selected sentences remain to be searched."
         }
       ],
       "remaining": "Verify full texts and exact cited places, translation witnesses and their contributors, applicable licences and all remaining required catalogues. No conclusion of absence has been made."
@@ -6670,6 +6768,16 @@
           "source": "Carola Berenguer, Armiliar 6, 2022",
           "url": "https://sedici.unlp.edu.ar/bitstream/handle/10915/138580/Documento_completo.pdf-PDFA.pdf?sequence=1",
           "result": "Research article paraphrases the definition and cites Estilo [1953] (1962), Ediciones 3. Rosario university catalogue https://libros.fapyd.unr.edu.ar/cgi-bin/koha/opac-detail.pl?biblionumber=4178 identifies translator Martha Scheinker; a bookseller spells Marta, and the book itself was not inspected. The article is a secondary paraphrase, not an attributed quotation; its CC licence does not establish rights to the underlying translation. Separately, an independent reader inspected UNLP conference PDF5 https://jornadassecyt.fba.unlp.edu.ar/Jidap_pdf/eje_6/Damelio-Sarragoicocheayotros.pdf#page=5: a Spanish quotation includes y a veces and cites the 1999 Tecnos collection pp7–8. Girona university catalogue https://static2.udg.edu/uploads/bou/2591/Desafectacio%20llibres.pdf names its translator Francisco Rodríguez Martín. Do not attribute that 1999 quotation to Scheinker; neither book was inspected and quotation boundaries require the actual edition."
+        },
+        {
+          "source": "Piero Polidoro, E/C, 2009",
+          "url": "https://www.ec-aiss.it/monografici/3_il_discorso_del_design/8_polidoro.pdf",
+          "result": "Researcher personally inspected p83/PDF1, quoting the definition and citing Schapiro 1953 p287. The quote retains sometimes before elements, qualities and expression, and does not contain usually; this remains a secondary quotation, not resolution of the conflict with Pinotti by inspection of the original."
+        },
+        {
+          "source": "Russian scholarly bibliographies",
+          "url": "https://www.gramota.net/article/mns20240046/pdf",
+          "result": "Bibliography lists a Russian translation by A. L. Rastorguev in Sovetskoe iskusstvoznanie 1988 no.24; university bibliography https://enpuirb.udu.edu.ua/server/api/core/bitstreams/c431f182-2526-4090-8494-e3952aa9d126/content gives pp385–425 but spells the surname differently. The issue, exact translator spelling, target sentence and rights remain unverified."
         }
       ],
       "remaining": "Inspect the 1953 primary page and context for A-I085, distinguish the revised 1994 edition, investigate required translations and their contributors, assess quotation rights and obtain independent review. No absence inferred."
@@ -6700,16 +6808,53 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "people": [{"name": "Nelson Goodman", "role": "author", "birth": 1906, "death": 1998, "evidence": ["https://hollisarchives.lib.harvard.edu/catalog/hua30020"]}],
+      "people": [
+        {
+          "name": "Nelson Goodman",
+          "role": "author",
+          "birth": 1906,
+          "death": 1998,
+          "evidence": [
+            "https://hollisarchives.lib.harvard.edu/catalog/hua30020"
+          ]
+        }
+      ],
       "original_candidates": [
-        {"edition": "Ways of Worldmaking, Hackett, 1978", "publisher": "https://hackettpublishing.com/literature/aesthetics/ways-of-worldmaking", "scholarly_quote": "https://www.pure.ed.ac.uk/ws/portalfiles/portal/186010194/FormilanASM2020StyleTypologies.pdf#page=6", "status": "The researcher read a complete quotation attributed to book p27 in a university manuscript; the selected register range pp32–40 and the book image itself are not verified. Chapter II also appeared as a distinct 1975 article; their page numbers must not be mixed."}
+        {
+          "edition": "Ways of Worldmaking, Hackett, 1978",
+          "publisher": "https://hackettpublishing.com/literature/aesthetics/ways-of-worldmaking",
+          "scholarly_quote": "https://www.pure.ed.ac.uk/ws/portalfiles/portal/186010194/FormilanASM2020StyleTypologies.pdf#page=6",
+          "status": "The researcher read a complete quotation attributed to book p27 in a university manuscript; the selected register range pp32–40 and the book image itself are not verified. Chapter II also appeared as a distinct 1975 article; their page numbers must not be mixed."
+        },
+        {
+          "edition": "The Status of Style, Critical Inquiry 1(4), June 1975, pp799–811",
+          "url": "https://criticalinquiry.uchicago.edu/past_issues/issue/june_1975_v1_n4/",
+          "doi": "https://doi.org/10.1086/447816",
+          "status": "Publisher issue page supplies the opening paragraph of this earlier article: Goodman rejects reducing style simply to how rather than what and says content can be involved in style. The separate publisher record gives article pp799–811. This is not inspection of Ways of Worldmaking pp32–40 or proof that book and article wording are identical; page access is not a republication licence."
+        }
       ],
       "translation_candidates": [
-        {"language": "ru", "edition": "Способы создания миров, translated M. V. Lebedev, 2001", "status": "Scholarly quotations found as text-layer candidates; actual book pages and rights not verified. A separate online text says it corrects editorial errors and cannot automatically be identified with print."},
-        {"language": "es", "edition": "Maneras de hacer mundos, translated Carlos Thiebaut, Visor 1990", "catalogue": "https://isegoria.revistas.csic.es/index.php/isegoria/article/download/303/304", "status": "Bibliographical evidence only; target pages and rights unverified."},
-        {"language": "de", "edition": "Weisen der Welterzeugung, translated Max Looser, Suhrkamp 1984", "catalogue": "https://gams.uni-graz.at/o:reko.good.1978", "status": "University record includes other chapters, not the target style passage; rights unverified."}
+        {
+          "language": "ru",
+          "edition": "Способы создания миров, translated M. V. Lebedev, 2001",
+          "status": "Scholarly quotations found as text-layer candidates; actual book pages and rights not verified. A separate online text says it corrects editorial errors and cannot automatically be identified with print."
+        },
+        {
+          "language": "es",
+          "edition": "Maneras de hacer mundos, translated Carlos Thiebaut, Visor 1990",
+          "catalogue": "https://isegoria.revistas.csic.es/index.php/isegoria/article/download/303/304",
+          "status": "Bibliographical evidence only; target pages and rights unverified."
+        },
+        {
+          "language": "de",
+          "edition": "Weisen der Welterzeugung, translated Max Looser, Suhrkamp 1984",
+          "catalogue": "https://gams.uni-graz.at/o:reko.good.1978",
+          "status": "University record includes other chapters, not the target style passage; rights unverified."
+        }
       ],
-      "requested_places": ["C:A-I057 style, book pp32–40; precise sentence and edition to be established"],
+      "requested_places": [
+        "C:A-I057 style, book pp32–40; precise sentence and edition to be established"
+      ],
       "remaining": "Verify original and translated pages, distinguish the 1975 and 1978 texts, assess rights and search remaining languages. No absence finding."
     },
     {
@@ -7406,8 +7551,25 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://public.gettysburg.edu/~dperry/Class%20Readings%20Scanned%20Documents/Theory%20Scans/Turner.PDF", "status": "Institution-hosted excerpt of Cornell 1967; independent researcher inspected pp27–30 for D:B-I009. Differentiate author text, quoted Sapir and the Ndembu participants; confirm exact sentence and quotation basis."}],
-      "remaining": "Verify exact sentences and all contributors, territorial quotation rights and lawful copy; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://public.gettysburg.edu/~dperry/Class%20Readings%20Scanned%20Documents/Theory%20Scans/Turner.PDF",
+          "status": "Independent researcher inspected pp26–31 (PDF5–7), especially p28 on condensation, unification of diverse significata and polarization; p30 relates norms and affect in the Ndembu ritual setting, with a qualified perhaps on exchange of pole qualities. Distinguish Turner from Sapir quoted on p29 and from participants. University hosting alone does not establish republication rights."
+        }
+      ],
+      "remaining": "Verify exact sentences and all contributors, territorial quotation rights and lawful copy; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "es",
+          "url": "https://tesiunamdocumentos.dgb.unam.mx/ppt2004/0328948/0328948.pdf",
+          "status": "Researcher personally inspected thesis p28/PDF31 note 35: Spanish quotation about two poles cites Siglo XXI 1980 p31; its first sentence has an omission, the next is complete. University catalogue https://absysnet.bbtk.ull.es/cgi-bin/abnetopac/OdauCNqTXwDyMvdKbqwu1wdsoMv/NT0?ACC=257&DI=3228 lists Ramón Valdés del Toro and Alberto Cardín Garay as translators, but division of chapters and the book page are not verified."
+        },
+        {
+          "language": "zh-Hans",
+          "url": "https://ddww.cbpt.cnki.net/portal/journal/portal/client/paper/32c79c0ef6ec1d535cbe9ba6f3adea14",
+          "status": "Bibliographic lead for 2006 Commercial Press edition, 赵玉燕 and others; target page and individual translator not checked."
+        }
+      ]
     },
     {
       "work": "viktor-v-bychkov.bezobraznoe",
@@ -7559,7 +7721,13 @@
           "language": "ru",
           "edition": "Границы архитектуры, 1971; translation attributed to В. Р. Аронов",
           "url": "https://archi.ru/elpub/91601/manifest-gosudarstvennogo-baukhauza-v-veimare",
-          "status": "Personally read second paragraph in Archi.ru browser: explicitly attributes translation to В. Р. Аронов and 1971 book; corresponding original p.[1] inspected. Verify translation nuances, identity/dates, exact book page and applicable quotation rights."
+          "status": "Archi.ru attributes translation to V. R. Aronov and the 1971 book. Independent comparison with Yale original p.[1] finds that Russian says art does not teach this, whereas the German says art cannot be taught; the impersonal call to return to workshops also changes the subject of the schools merging back into the workshop. Book page, identity, dates and quotation rights remain unverified."
+        },
+        {
+          "language": "es",
+          "edition": "Proclamas de modernidad, Reverté 2018, p165/PDF20",
+          "url": "https://www.reverte.com/media/reverte/files/sample-89227.pdf#page=20",
+          "status": "Publisher preview identifies translators María Santolo and Joaquín Medina Warmburg, with Carola Herr collaborating. Independent researcher inspected the full corresponding passage: first German sentence is split by punctuation into assertion and question; schools merging with workshop is retained. Translation reuse rights require separate assessment; preview is not a reproduction licence."
         }
       ],
       "requested_places": [
@@ -7612,7 +7780,7 @@
           "edition": "Seven Types of Ambiguity, London: Chatto and Windus, 1930",
           "scan": "https://archive.org/details/hseventypesofamb0000will",
           "page": "p1 image n12; p2 n13; p3 n14",
-          "status": "personally inspected pages 1–3; sentence boundaries, classification of seven types and independent reading remain to review; edition title page still to verify visually"
+          "status": "Researchers personally inspected title page n8 and pp1–3 n12–14: title page identifies Chatto and Windus, London 1930. The p1 definition refers to a linguistic consequence adding nuance to a plain prose statement; the familiar alternative reactions formula is absent on that page. Secondary sources attribute that later formula to 1947 and 1953 editions, but those book pages have not been inspected. Sentence boundaries, seven types and legal basis remain under review."
         }
       ],
       "translation_candidates": [
@@ -7643,6 +7811,11 @@
           "source": "Fondo de Cultura Económica",
           "result": "2006 Spanish translation candidate, target pages not viewed",
           "url": "https://www.fondodeculturaeconomica.com/Ficha/9789681672669/F"
+        },
+        {
+          "source": "Later-edition secondary quotations",
+          "url": "https://api.pageplace.de/preview/DT0400.9780567679024_A31909039/preview-9780567679024_A31909039.pdf",
+          "result": "Publisher preview attributes the alternative-reactions formula to New Directions 1947 p1; Stirling thesis https://storre.stir.ac.uk/bitstream/1893/2589/1/Ingram%20%281996%29%20-%20The%20Ambiguity%20of%20Qohelet.pdf attributes it to a 1953 edition. These are secondary sources, not inspection of either later edition. Spanish https://www.penguinlibros.com/ar/-/28356-ebook-me-hablas-a-mi-9788430601264/fragmento appears in another author’s work, not the FCE translation."
         }
       ],
       "remaining": "Verify title, complete source loci, translations and their participants, lawful access and rights; complete mandatory searches. No conclusion of absence has been made."
