@@ -265,3 +265,161 @@ request the exact source URL for file-backed images, including an independent
 reader's matching provenance. A printed link or a hash alone does not establish
 source authority. The local packet remains unaccepted; its changed places
 need fresh independent review, a Mexico assessment and language searches.
+
+## David McNeill: unverified death year
+
+`registry/B/agents.jsonl` row `A-A024` gives David McNeill (the author of
+*Hand and Mind*) dates 1933–2022. The University of Chicago Press author page
+https://press.uchicago.edu/ucp/books/author/M/D/au5484581.html identifies the
+same author and lists him as professor emeritus without a death date; the
+university's https://psychology.uchicago.edu/people/emeriti also lists G. David
+McNeill as emeritus. These pages may be stale and do not prove that he is
+alive, but neither establishes a 2022 death. The layer's Q5237449 record has
+no death year. Please verify the imported date against an authoritative source
+and use the owning correction process if appropriate. Until then do not infer
+public-domain status from 2022 or present a death year as verified. The local
+packet and rights assessment remain incomplete.
+
+## Source-bound OCR for an image-only PDF
+
+The local `david-mcneill.hand-and-mind` packet has the genuine chapter PDF from
+https://pages.ucsd.edu/~rnunez/COGS155_Readings/McNeill_CH3_PS.pdf, SHA-256
+`cc979c5a8f1d232df2c25961752922188850371bcccc5578b79e9b78fca3de66`.
+Two readers examined printed pp. 75–81; the PDF has no extractable text layer,
+so `pdf-text` cannot derive a transcription. A researcher generated provisional
+OCR from rendered page halves using the installed Tesseract library and English
+model; it contains recognition errors and has not been entered into the packet.
+Treating those bytes as `fetch --file` from the PDF URL would misstate their
+origin. Please consider a source-bound route that records the PDF digest,
+physical page and crop, OCR engine/model/version and output digest, then
+requires page-by-page human correction and independent review. It must not
+claim that OCR is downloaded publisher text or that a page image establishes
+rights. The Internet Archive OCR for a separate copy is private and was not
+accessed. The packet, its rights and translation searches remain incomplete.
+
+## Reader-position browser test failed before scrolling in CI
+
+PR #535, run `46180009260`, job `141090724130`, failed
+`test_reader_positions_survive_pagehide_before_debounce` at
+`access/e2e/test_webmcp.mjs:73` because `assert.ok(pos.top > 0)` saw zero.
+The same job's 171 web test files and typecheck passed, and the previous PR
+#531 ran this browser suite successfully. The test waits for `.cr-pane` then
+immediately computes `scrollHeight - clientHeight` and sets `scrollTop`; a
+possible readiness race is that the pane exists before scrollable content is
+laid out. This is a hypothesis, not an established cause. Please investigate
+in the reader/test owner's lane, preserve the pagehide behavior check, and
+avoid treating a rerun alone as proof that the underlying race is fixed.
+The failed run has been retried separately while #535 awaits the merge window.
+
+## Failed-only CI retry cannot find same-attempt artifact
+
+For PR #535, run `46180009260`, an attempt to rerun only failed jobs produced
+attempt 2 job `141092040075`, which failed before the browser test: it looked
+for `tos-native-stage1-unqualified-46180009260-2`, while the successful stage
+preparation had run only in attempt 1. A full rerun has been started. Please
+have the workflow owner consider how a failed-only retry can obtain verified
+same-attempt inputs or clearly require a full rerun; do not weaken artifact
+provenance to make the retry pass. This failure does not decide whether the
+original reader-position assertion is flaky or defective.
+
+## Botvinick and Cohen: one-page article and author name
+
+`registry/B/works.jsonl` row `A-W020` and `readings.jsonl` row `A-I023` cite
+Nature 391 pp. 756–758 for *Rubber Hands “Feel” Touch That Eyes See*. The
+publisher DOI record https://doi.org/10.1038/35784 and PubMed
+https://pubmed.ncbi.nlm.nih.gov/9486643/ both give the article as p. 756 only;
+the university-hosted article image is also one page. The publisher identifies
+the authors as Matthew Botvinick and Jonathan Cohen, whereas the imported
+Russian name says John. Please verify and correct the imported locator and
+name through their owning correction process and refresh affected derivatives.
+Do not infer that either experiment lies on pp. 757–758. Translation and rights
+research is still open.
+
+## Massumi passage is not the article's conclusion
+
+`registry/B/readings.jsonl` row `B-I031` describes the passage on affect and
+emotion as the “closing discussion” while identifying the 1996 reprint
+pp. 228–229. An independent reader inspected the 1995 journal p. 96 and the
+1996 reprint p. 228: the selected sentence occurs before further argument
+and examples, not at the end of either article. Please verify the locus and
+correct the imported description through its owning process. The reading's
+substance and the separate rights/translation assessment remain under review.
+
+## Source-bound transcription for a multicolumn PDF
+
+The local `matthew-botvinick.rubber-hands-feel-touch-that-eyes-see` packet
+contains the genuine one-page university PDF at
+https://petit.ucdavis.edu/sites/g/files/dgvnsk13046/files/inline-files/botvinik%20cohen%20rubber%20hand.pdf.
+The kit's PDF text extraction interleaves the three columns, so the needed
+complete sentences cannot be cut as continuous source text. The maker has
+not fabricated a transcription; alternatives tried were an empty-text teaching
+PDF and a scholarly PDF blocked by a TLS error. Please consider a reproducible
+source-bound way to derive text from a specified page and column region, with
+PDF digest, coordinates, extraction method and result digest, then require
+independent page comparison. A manually reordered string must not be treated
+as publisher bytes, and page access must not stand in for quotation rights. The
+packet is blocked; its original, translations and Mexico assessment remain
+unaccepted.
+
+## Quotation review must cover the actual reader presentation
+
+In the local Massumi *The Autonomy of Affect* packet, the maker assessed two
+English places (55 words in total), but an independent reader found that
+`fillPlace` can show the original alongside a reader-language witness and
+copy the displayed languages. The visible label uses author, title,
+`place.label` and `witness.short`; the latter is unset in this packet, while
+full edition data are in witness metadata and the link. The reader has not
+established that complete source attribution accompanies the actual rendered
+text and copied output. Please have the presentation and quotation owners
+verify attribution, neighbouring commentary, combined display and copy in the
+actual product, and assess the aggregate exact display before publication;
+adding translations or places requires a new assessment. The source's JSTOR
+notice is neither a project publication licence nor proof that a particular
+operator is bound by that historical notice.
+
+Separately, the independent reviewer could not approve Mexico quotation for
+this exact scope: the two short places contain central formulations, and
+qualitative significance, effect on exploitation and final presentation remain
+unresolved. The available second-review command would mark that requirement
+as complete without expressing this non-positive outcome, so it was not run.
+Please consider an explicit unresolved or negative review outcome that remains
+visible to the gate. No packet acceptance or legal conclusion is implied.
+
+## Pikulik book subtitle needs source-owner verification
+
+`registry/A/works.jsonl` W078 calls the 2014 book *Ästhetik des Interessanten:
+Zum Wandel der Kunstanschauung seit dem 18. Jahrhundert*. The university
+catalogue at https://ci.nii.ac.jp/ncid/BB17267298 instead lists Lothar Pikulik,
+*Ästhetik des Interessanten: zum Wandel der Kunst- und Lebensanschauung in der
+Moderne*, Olms 2014, 232 pages, ISBN 9783487151083. An independent reader also
+reported the DNB table of contents at https://d-nb.info/1047859785/34, which
+returned 502 to my browser tool. Please verify the actual book title and update
+its imported title and affected derivatives in the owning lane. The book's
+relevant pages and quotation rights are still unverified; the discrepancy
+alone is no evidence about the reading's substance.
+
+## PDF-derived transcription and source-address gate
+
+The local Lamarque packet fetched the institutional publisher PDF, recorded its
+SHA-256, derived text from that exact PDF with `kit.py pdf-text` (including tool,
+version and output digest), cut two places from the derived text, and bound each
+to a rendered PDF page personally checked by the maker. The second reader has
+independently inspected both pages and is reviewing the interpretation. The
+witness honestly names the one PDF URL. The current offline gate still asks
+for two source URLs: its `from_scan` exception appears to cover scan OCR cuts,
+while these PDF-derived text cuts have provenance under `derived_from` instead.
+Please assess whether the owner can recognize this specific verified PDF-derived
+case without inventing a second independent source or weakening page comparison,
+quotation, attribution and rights checks. The packet remains unaccepted; this
+request does not determine whether the quotation is lawful.
+
+## Belting presence claim and English page locator
+
+`registry/D/readings.jsonl` B-I015 identifies the English introduction pp.13–14
+for local memory, institutional setting and the claim of visible presence.
+A second reader inspected the linked Jephcott PDF: it begins partway through
+p.14, discusses local memory and place there, and locates the immediate divine
+presence claim on p.15. Please verify the exact source and update the imported
+locator if warranted; the German original and the missing p.13 have not been
+seen, and p.15 of a translation is not automatically p.15 of the original.
+The reading's broader meaning and publication rights remain under review.
