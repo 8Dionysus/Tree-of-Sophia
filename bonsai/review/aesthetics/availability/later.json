@@ -5880,7 +5880,24 @@
           "status": "University repository hosts publisher version; researcher personally inspected pp527, 528 and 536. Article credits author and prints CC BY 4.0 on p527; third-party quotations are separate rights. On p528 author declines to claim self-forgetfulness is necessary in all aesthetic experiences and explicitly says it is not unique to aesthetic experience; this is weaker than asserting non-necessity as a proved result. On p536 minimal pre-reflective self-consciousness remains in immersion. Attribution, licence link, changes and translation requirements must be checked."
         }
       ],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "Russian congress report, St Petersburg University repository",
+          "url": "https://pureportal.spbu.ru/files/53009590/O_XXI_Mezhd_est_kongresse.pdf",
+          "result": "P212 text layer reports a 2019 talk by Harri Mäcklin under Russian title Эстетическое самозабвение; this is a secondary summary of a talk, not a translation of the 2021 article. Its paraphrase characterizes self-forgetfulness as necessary, whereas the 2021 article p528 expressly declines to claim necessity. Do not transfer the report wording to that article."
+        },
+        {
+          "source": "Publisher HTML and Crossref",
+          "url": "https://academic.oup.com/bjaesthetics/article/61/4/527/6338476",
+          "result": "Search service can index publisher full HTML including p536 passage; direct HTTP request returned 403, so no downloaded transcription was added to the packet. https://api.crossref.org/works/10.1093/aesthj/ayab019 identifies CC BY 4.0 for version of record; quotation rights of third parties remain separate."
+        },
+        {
+          "source": "Wikisource API",
+          "url": "https://ru.wikisource.org/w/api.php?action=query&list=search&srsearch=%22M%C3%A4cklin%22&format=json&srlimit=10",
+          "result": "Exact author-string searches on ru/es/de/zh Wikisource returned zero; these limited searches do not establish absence. Continue national libraries, academic catalogues and other required sources."
+        }
+      ]
     },
     {
       "work": "harry-drummond.value-of-art",
