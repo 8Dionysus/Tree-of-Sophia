@@ -448,3 +448,13 @@ provenance in its owning record, or replace the link with an authorized source.
 Stanford's secondary account https://plato.stanford.edu/entries/aesthetic-experience/
 quotes disjoint phrases attributed to p.60; it does not verify the specific
 pp.58–59 locator of A-I008. This request does not reject the reading's thesis.
+
+## Staal ritual syntax locator
+
+`registry/D/readings.jsonl` B-I014 places embedding and modification at
+pp.19–21 of Staal 1979. The Heidelberg dissertation
+https://archiv.ub.uni-heidelberg.de/volltextserver/6570/1/Jens_Kreinath_Semiose_des_Rituals_2006_06_14.pdf
+p.89 lists four rules and cites Staal 1979 pp.16–19 together with Staal 1986;
+it cites pp.19–21 for a different discussion. This is secondary and cannot
+establish the exact original location. Please compare the original article and
+correct the owning locator if warranted; no substantive thesis is rejected.
