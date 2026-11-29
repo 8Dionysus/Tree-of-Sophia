@@ -7500,8 +7500,35 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1037/1528-3542.5.1.89",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1037/1528-3542.5.1.89", "status": "Article Emotion 5(1), 2005, pp89–102; institutional repository URL redirected to empty response, target abstract and lawful full text still unverified."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://api.crossref.org/works/10.1037/1528-3542.5.1.89",
+          "status": "Article Emotion 5(1), 2005, pp89–102; institutional repository URL redirected to empty response, target abstract and lawful full text still unverified."
+        },
+        {
+          "edition": "Emotion 5(1), 2005, pp89–102, DOI 10.1037/1528-3542.5.1.89",
+          "url": "https://libres.uncg.edu/ir/uncg/f/P_Silvia_What_2005.pdf",
+          "status": "Researcher read cached text of university version: model concerns novelty/complexity and perceived ability to understand, not objectively measured ability. Four studies use polygons, a poem and artworks; explanation to poem was randomly assigned in study 2, whereas perceived comprehension and interest in study 3 were correlational. Interest and pleasure differ. Repository text says courtesy APA and warns it may differ from version of record; current download redirects to an empty response, page images and journal pagination not checked. No CC licence or translation rights established."
+        }
+      ],
+      "remaining": "Inspect lawful journal page images, assess rights, and continue ru/es/de/zh-Hans translation search; no absence inferred.",
+      "searches": [
+        {
+          "source": "Curtin University dissertation",
+          "url": "https://espace.curtin.edu.au/bitstream/handle/20.500.11937/1130/238733_NewtonJohn%202015.pdf",
+          "result": "Secondary citation locates a short phrase at journal p90; it does not verify the original page."
+        },
+        {
+          "source": "Russian scholarly discussion",
+          "url": "https://sibfil.ru/index.php/sibfil/article/download/277/207",
+          "result": "Discusses model via Silvia 2006 book, not a verified translation of the 2005 article."
+        },
+        {
+          "source": "Vienna dissertation",
+          "url": "https://services.phaidra.univie.ac.at/api/object/o%3A1364661/get",
+          "result": "German-language discussion cites the 2005 model; not an attributed translation of the target place."
+        }
+      ]
     },
     {
       "work": "peter-lamarque.how-can-we-fear-and-pity-fictions",
