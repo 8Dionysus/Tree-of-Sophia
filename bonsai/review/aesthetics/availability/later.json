@@ -2977,8 +2977,51 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://faculty.washington.edu/ewebb/R504/Geertz.pdf", "status": "University-hosted scan of The Interpretation of Cultures 1973, p90 personally inspected for D:B-I011; independent research inspected pp113–114 for D:B-I012. These are 1973 reprint pages, not pagination of the 1966 first publication. Geertz is author; distinguish cited ethnographers and third-party material."}],
-      "remaining": "Verify exact sentences and all contributors, territorial quotation rights and lawful copy; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Religion as a Cultural System, 1966, in Anthropological Approaches to the Study of Religion, ed. Michael Banton, pp1–46",
+          "url": "https://www.routledge.com/Anthropological-Approaches-to-the-Study-of-Religion/Banton/p/book/9780415330213",
+          "status": "Publisher catalogue identifies the original collected volume; its pages were not inspected."
+        },
+        {
+          "edition": "The Interpretation of Cultures, 1973 reprint",
+          "url": "https://faculty.washington.edu/ewebb/R504/Geertz.pdf",
+          "status": "Researcher personally inspected printed pp90–91, 112–115. Definition and differentiation of symbol are on pp90–91; the sentence spanning pp113–114 distinguishes visitor and participant in religious performances and does not guarantee belief to every participant. Do not assign 1973 pagination to the 1966 chapter. University hosting does not establish a reuse licence."
+        }
+      ],
+      "remaining": "Check exact translated page images, attribution and quotation rights; complete required source searches. No absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "ru",
+          "translator": "Е. М. Лазарева",
+          "edition": "Интерпретация культур, РОССПЭН 2004, ed. А. Л. Елфимов",
+          "url": "https://www.gumer.info/bibliotek_Buks/Culture/girc/",
+          "status": "Table of contents attributes chapter translation; MSU text layer https://www.philol.msu.ru/~discours/images/stories/speckurs/geertz.pdf contains corresponding discussion. Images, exact pages and reuse rights unverified."
+        },
+        {
+          "language": "es",
+          "translator": "Alberto L. Bixio",
+          "edition": "La interpretación de las culturas, Gedisa 1987",
+          "url": "https://biblioteca.izt.uam.mx/vufind/Record/000039950/Details?sid=31518277",
+          "status": "University catalogue includes chapter; target pages and rights not inspected."
+        },
+        {
+          "language": "de",
+          "translators": [
+            "Brigitte Luchesi",
+            "Rolf Bindemann"
+          ],
+          "url": "https://api.pageplace.de/preview/DT0400.9783161569357_A37802998/preview-9783161569357_A37802998.pdf",
+          "status": "Researcher personally inspected publisher-preview image, printed p33 / PDF54: complete definition with footnote to German book p48. This is a secondary quotation, not a page of Geertz’s book; contribution attribution and rights remain unverified."
+        },
+        {
+          "language": "zh-Hans",
+          "translator": "纳日碧力戈 and others",
+          "edition": "文化的解释, Shanghai People’s Publishing, 1999",
+          "url": "https://books.google.com/books/about/文化的解释.html?id=_mfxAAAACAAJ",
+          "status": "Catalogue candidate. A Taiwanese thesis uses traditional characters without quotation marks for the five points, so its wording cannot be attributed verbatim to this edition; target pages, contributors and rights not verified."
+        }
+      ]
     },
     {
       "work": "colin-radford.how-can-we-be-moved-by-the-fate-of-anna-karenina",
@@ -5581,8 +5624,23 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1111/jaac.12170",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1111/jaac.12170", "status": "The third-party PDF seen is publisher typesetting with a library download mark; no evidence it was author-posted or lawfully hosted. Obtain legitimate source, confirm target and rights."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "The Journal of Aesthetics and Art Criticism 73(3), Summer 2015, pp235–246",
+          "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/jaac.12170",
+          "doi": "10.1111/jaac.12170",
+          "status": "Publisher abstract presents a non-empiricist account based on aesthetic reasons for experts’ actions; it does not deny aesthetic pleasure in general. Researcher has not inspected original journal page images. Copyright American Society for Aesthetics; free licence not established."
+        }
+      ],
+      "remaining": "Inspect lawful original and required ru/es/de/zh-Hans witnesses, identify all contributors and assess rights. No absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "fr",
+          "edition": "Les arts et les images: Dialogues avec Dominic McIver Lopes, Sorbonne, pp155–183",
+          "url": "https://sup.sorbonne-universite.fr/commerce-file/7237/download",
+          "status": "Researcher personally read printed p172: expertise involves varied aesthetic actions and satisfaction can be a by-product. Translator of this particular article and rights of reuse remain unverified; English journal pages not thereby verified."
+        }
+      ]
     },
     {
       "work": "dominic-mciver-lopes.the-myth-of-non-aesthetic-artistic-value",
@@ -5715,6 +5773,11 @@
           "source": "SEP terms",
           "url": "https://plato.stanford.edu/info.html#c",
           "result": "Author retains copyright and SEP exclusive online licence; public reading does not itself permit republication or translation."
+        },
+        {
+          "source": "Catalogue routes and scholarly discussions",
+          "url": "https://portal.dnb.de/opac/simpleSearch?query=Elisabeth+Schellekens",
+          "result": "DNB, BNE and WorldCat results were not returned by the tool; RSL displayed a general search form. These are access limitations, not zero-result evidence. Spanish Caldarola https://iris.unito.it/retrieve/64b9ec97-f4a1-44ab-8c1b-5476c743261e/3.pdf concerns related works, not a verified translation of SEP §3.3. Spring 2008 and Summer 2022 formulations differ in strength."
         }
       ]
     },
