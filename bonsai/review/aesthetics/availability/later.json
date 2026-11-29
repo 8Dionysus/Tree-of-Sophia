@@ -1050,6 +1050,11 @@
           "source": "Open Library",
           "result": "German and Chinese translation candidates; actual target pages and rights not established",
           "url": "https://openlibrary.org/works/OL351149W/editions.json?limit=100"
+        },
+        {
+          "source": "Nanjing University Chinese excerpt",
+          "url": "https://ptext.nju.edu.cn/info/1179/5373.htm",
+          "result": "Researcher personally compared the complete two Chinese sentences on significant form with the 1914 English p8; the second refers to the first, so both are needed for a self-contained place. University page does not name translator, book edition, printed page or redistribution authority. A different wording at https://www.trueart.com/news/213117.html attributes a translation to 薛华, but that attribution cannot automatically be transferred to the Nanjing text. Translation rights remain open."
         }
       ],
       "remaining": "Verify printing details, all language witnesses and matching passages, participants and national rights; complete required searches. No conclusion of absence has been made."
@@ -5629,8 +5634,20 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1007/s11406-020-00290-7",
-      "original_candidates": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8550780/", "status": "Publisher version available at PMC under CC BY 4.0. Existing corrections layer records attribution to Thonhauser. The author’s abstract and introduction personally checked in PMC HTML; publisher PDF images pp1248 and 1250 personally inspected, while an independent researcher also inspected pp1248–1250 and located candidate whole sentences for B:B-I024. Quoted Spitzer text is a separate source. Exact sentence selection and translated witnesses require review."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8550780/",
+          "status": "Publisher version available at PMC under CC BY 4.0. Existing corrections layer records attribution to Thonhauser. The author’s abstract and introduction personally checked in PMC HTML; publisher PDF images pp1248 and 1250 personally inspected, while an independent researcher also inspected pp1248–1250 and located candidate whole sentences for B:B-I024. Quoted Spitzer text is a separate source. Exact sentence selection and translated witnesses require review."
+        }
+      ],
+      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "Independent printed-page review",
+          "url": "https://tuprints.ulb.tu-darmstadt.de/server/api/core/bitstreams/97025a27-c573-4f1e-9c18-e41db4c3cdb4/content",
+          "result": "Researcher personally inspected pp1248–1250: the author distinguishes the older root Stimme from the abstract noun Stimmung originally used for tuning instruments, and traces its later application to persons and surrounding situations. The neighbouring Spitzer quotation is separately owned. The imported registry still preserves an incorrect author name, while existing layer corrections marked applied already attribute B:B-A015, B:B-I024 and B:B-R004/R006 to Thonhauser; verify downstream projections rather than duplicate that correction."
+        }
+      ]
     },
     {
       "work": "hans-ulrich-gumbrecht.production-of-presence",
@@ -6039,7 +6056,7 @@
           "title": "The Power of Kawaii: Viewing Cute Images Promotes a Careful Behavior and Narrows Attentional Focus",
           "url": "https://doi.org/10.1371/journal.pone.0046362",
           "publisher": "Public Library of Science (PLoS)",
-          "status": "DOI metadata matched the register title; actual cited places and participants need verification",
+          "status": "Researcher personally inspected publisher PDF https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0046362&type=printable pp1 and 6. Experiments address fine-motor accuracy, visual search and reduced global processing advantage; authors do not establish the mechanism, and proposed driving benefits are not tested results. Publisher PDF and JATS say Creative Commons Attribution without a version; Crossref’s BY 4.0 has unspecified content-version, so precise licence version requires independent evidence. Four authors must be attributed; third-party material is separate.",
           "publisher_page": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0046362"
         }
       ],
@@ -7227,7 +7244,7 @@
           "title": "The emotional connotations of major versus minor tonality: One or more origins?",
           "url": "https://doi.org/10.1177/1029864914542842",
           "publisher": "SAGE Publications",
-          "status": "DOI metadata matched the register title; actual cited places and participants need verification"
+          "status": "Researcher personally inspected publisher-layout PDF p324 at https://static.uni-graz.at/fileadmin/_Persoenliche_Webseite/parncutt_richard/Pdfs/Parncutt2014EmotionalConnotations.pdf: the major/minor and positive/negative association is reported psychologically robust but without a single accepted explanation; six partially related theories are compared. The discussion concerns Western tonal music, not a universal emotional law. PDF credits author 2014 and SAGE permissions; no open reuse licence established."
         }
       ],
       "people": [
@@ -7278,7 +7295,19 @@
           "result": "OA status and best location recorded as metadata; underlying source and licence must be checked"
         }
       ],
-      "remaining": "Verify full texts and exact cited places, translation witnesses and their contributors, applicable licences and all remaining required catalogues. No conclusion of absence has been made."
+      "remaining": "Verify full texts and exact cited places, translation witnesses and their contributors, applicable licences and all remaining required catalogues. No conclusion of absence has been made.",
+      "translation_candidates": [
+        {
+          "language": "es",
+          "url": "https://journals.sagepub.com/pb-assets/cmscontent/MSX/MSX-Volume18-Issue3-1471875406160.pdf#page=11",
+          "status": "Researcher personally read the publisher issue-abstract translation, PDF11. Complete first two sentences closely correspond, but no single accepted explanation is rendered more strongly as no accepted explanation. Translator and reuse rights not identified; independent linguistic and rights review remains."
+        },
+        {
+          "language": "zh-Hans",
+          "url": "https://journals.sagepub.com/pb-assets/cmscontent/MSX/MSX-Volume18-Issue3-1471875406160.pdf#page=23",
+          "status": "Researcher personally read publisher issue-abstract translation, PDF23. Psychological robustness is rendered as obviousness, and six partially related theories as six aspects of related theories. Translator and reproduction rights unknown; these shifts require explicit review before use."
+        }
+      ]
     },
     {
       "work": "richard-wollheim.painting-as-an-art",
@@ -7519,7 +7548,7 @@
           "scan": "https://archive.org/details/sacredwoodessays00eliorich/page/n115/mode/1up",
           "page": "p92, image n115",
           "transcription": "https://www.gutenberg.org/files/57795/57795-h/57795-h.htm#Page_92",
-          "status": "p92 scan personally inspected, objective correlative passage present; exact independent collation pending; 1919 first publication not established"
+          "status": "Researcher independently inspected printed p92: the objective-correlative definition is one complete sentence. Wuppertal university transcription https://www.lyriktheorie.uni-wuppertal.de/texte/1919_eliot2.html attributes the earlier version to The Athenaeum 26 September 1919 p941, signed T. S. E.; the original issue image was not inspected."
         }
       ],
       "translation_candidates": [
@@ -7550,6 +7579,11 @@
           "source": "Open Library",
           "result": "Spanish Selected Essays candidate, contents and target passage unverified",
           "url": "https://openlibrary.org/books/OL6025284M.json"
+        },
+        {
+          "source": "Chilean national digital archive, Uribe Arce",
+          "url": "https://www.memoriachilena.gob.cl/archivos2/pdfs/MC0014504.pdf#page=75",
+          "result": "Researcher personally inspected printed pp76–77/PDF75–76: a complete Spanish quotation closely corresponds to the English definition but retains objective correlative and adds a repetition. It names The Sacred Wood, but does not identify the translation source or translator; edition and reuse rights remain open."
         }
       ],
       "remaining": "Determine first publication, exact passage alignment, translation witnesses and rights and complete mandatory searches. No conclusion of absence has been made."
