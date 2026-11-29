@@ -535,3 +535,60 @@ https://catherineelgin.com/undg/fictionte.pdf is an author manuscript; its
 locators pp. 5 and 16–17 remain manuscript pages and must not be silently
 converted to journal page numbers. The journal pages themselves have not been
 visually inspected.
+
+## Bullot and Reber section locator
+
+`registry/D/readings.jsonl` B-I143 and the derived D:B-I143 reading locate
+§3.3.3, “The appreciation of look-alikes and forgeries”, on printed p.130.
+The publisher-version PDF at
+https://research-management.mq.edu.au/ws/portalfiles/portal/64124287/Publisher%20version%20%28open%20access%29.pdf
+was personally inspected independently by two researchers: §3.3.3 is printed
+p.132 (PDF page 11). Please correct the source-owned locator and derived reading via the owner
+route. The authors present some art-appreciation predictions as preliminary
+and note lack of direct evidence; the royal-object study cited there should not
+be described as an experiment directly on artworks.
+
+## Shusterman article publication year
+
+`registry/B/works.jsonl` A-W012 and its related readings date “Thinking Through
+the Body, Educating for the Humanities: A Plea for Somaesthetics” to 2012.
+Two researchers independently checked the author-hosted journal PDF,
+https://www.fau.edu/artsandletters/humanitieschair/thinking-through-the-body-webpdf.pdf:
+the title page states Journal of Aesthetic Education 40(1), Spring 2006, and
+copyright 2006. The issue is also documented at https://muse.jhu.edu/issue/10436
+and DOI 10.1353/jae.2006.0010. Please correct the source-owned work and
+associated reading dates and refresh their derived companions; the 2012 book is
+a separate work and must not be silently substituted for this article.
+
+## Grotesque author metadata conflict
+
+`registry/A/works.jsonl` W032 and reading E116 attribute the Spring 2018 ILA
+entry “Grotesque” to Claudio Rozzoni alone, following publisher card
+https://lexicon.mimesisjournals.com/international_lexicon_of_aesthetics_item_detail.php?item_id=30.
+That card’s PDF link and publisher card item 21 lead to the same DOI
+10.7413/18258630014 and the same PDF,
+https://lexicon.mimesisjournals.com/archive/2018/spring/Grotesque.pdf.
+Two researchers independently inspected its first page, which credits
+Maddalena Mazzocut-Mis **and** Claudio Rozzoni; item 21 and the University of
+Milan catalogue https://air.unimi.it/handle/2434/573711 also list both.
+Please resolve this publisher metadata conflict through the owning author and
+source correction route and refresh affected projections, preserving evidence
+of the single-author card. The opening etymological wording begins with a
+fragment, which also needs attention when selecting a whole sentence.
+
+## Independent witnesses in the same language
+
+For Lovecraft `supernatural-horror-in-literature`, the existing unaccepted
+Spanish Torres-Scott witness has its own source, candidate and rights history.
+A different complete translation of both I p24a and I p24b by Jorge Velazco
+appears in the UNAM journal facsimile
+https://www.revistadelauniversidad.mx/downloads/577ea1b6-73e4-4ca2-bab6-d8962e353864/rum-FEB.1975-art%C3%ADculos-el-miedo-a-lo-sobrenatural-en-la-literatura.pdf
+(PDF1 credits translator; PDF2 contains both places, independently seen by two
+readers). Its printed page and rights remain unverified, and `dovetailing of a
+plot` becomes `desenlace de una trama`, requiring explicit alignment review.
+The current `witness-open` refuses a second `es.json`, and `witness-candidate`
+changes the existing witness and clears its review; extension is for the same
+edition and non-overlapping places. Please provide an owner-approved route for
+multiple same-language witnesses with separate identity, source provenance,
+rights and reviews, or a history-preserving replacement route. Preserve the
+Torres-Scott witness and review history; neither candidate is accepted here.
