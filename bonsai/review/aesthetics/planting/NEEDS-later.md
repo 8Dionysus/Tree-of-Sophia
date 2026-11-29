@@ -628,3 +628,20 @@ requiring renewed comparison and independent review. We have retained the
 existing Nobel cuts and the newly derived report evidence without substituting
 one for the other. Translation research and rights, including Mexico, remain
 open; the packet is blocked and unaccepted.
+
+## Translator evidence from a university and the signed source
+
+The local Spanish witness for `gian-carlo-rota.the-phenomenology-of-mathematical-beauty`
+uses a translation signed on both PDF pages by A. Martín and A. Villaveces.
+Andrés Villaveces hosts the very PDF from his own page
+https://avillavecesn.net/about/philosophy-and-other-stuff/traducciones-de-articulos-de-filosofia-y-matematica/;
+the National University of Colombia identifies him as a mathematics professor
+at https://ciencias.bogota.unal.edu.co/docente/villaveces-nino-andres/.
+The signed source and university profile support identity and publication, but
+`witness-person-source` rejects these domains because the trusted-reference
+list contains neither. The other translator's identity and both people's dates
+still need independent evidence; no death or public-domain conclusion follows.
+Please consider an evidence-reviewed route for authoritative institutional or
+translator-provided sources when an appropriate authority record is unavailable,
+without weakening identity checks or substituting a generic domain allowlist for
+actual review. The witness remains unaccepted and its rights remain open.
