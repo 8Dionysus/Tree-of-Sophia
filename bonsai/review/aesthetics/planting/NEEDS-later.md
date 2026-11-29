@@ -470,3 +470,13 @@ states it is not unique to aesthetic experience. Please review the owning
 interpretation against the full context and qualify the necessity claim if
 warranted. The article itself indicates CC BY 4.0; third-party quoted works
 and translation requirements must be considered separately.
+
+## Empson definition and edition
+
+`registry/C/readings.jsonl` A-I084 gives the alternative-reactions definition
+as a secondary reading. The inspected 1930 first edition title page and p.1
+https://archive.org/download/hseventypesofamb0000will/page/n12_w1800.jpg
+use a different formulation, while secondary sources attribute the familiar
+formulation to later editions. Please verify the edition behind the reading and
+keep the definitions and their page locators distinct; later edition pages have
+not yet been directly inspected. This request does not reject the reading.
