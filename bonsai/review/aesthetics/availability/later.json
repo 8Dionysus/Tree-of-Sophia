@@ -5790,8 +5790,26 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://iep.utm.edu/ethical-criticism-of-art/", "status": "Full IEP HTML has named sections 1, 3b and 4a; publication date not established. IEP copyright does not give blanket permission for online republication or translation."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Internet Encyclopedia of Philosophy, Ethical Criticism of Art, author Ella Peek",
+          "url": "https://iep.utm.edu/ethical-criticism-of-art/",
+          "status": "Researcher personally read introduction and §§3–4: the review distinguishes legitimacy of ethical evaluation from its contribution to aesthetic evaluation, and contrasts moderate moralism with ethicism. The review also separates causal claims about effects on audiences; it is a bounded historical overview, not a complete map of all later positions."
+        }
+      ],
+      "remaining": "Find and align translations ru/es/de/zh-Hans; verify contributors and specific reuse rights. Search incomplete, no absence inferred.",
+      "searches": [
+        {
+          "source": "IEP WordPress post metadata",
+          "url": "https://iep.utm.edu/wp-json/wp/v2/posts?slug=ethical-criticism-of-art&_fields=id,date,modified,link,title",
+          "result": "Post record date 2005-07-25 and modified 2026-05-05. These are site metadata, not proof of first publication or of the date each proposition was revised; registry 2026 is a check date."
+        },
+        {
+          "source": "IEP copyright",
+          "url": "https://iep.utm.edu/home/copyright/",
+          "result": "Author and encyclopedia reserve rights; permission stated for certain printed quotations does not automatically license web republication or translation."
+        }
+      ]
     },
     {
       "work": "eugene-ionesco.la-cantatrice-chauve",
