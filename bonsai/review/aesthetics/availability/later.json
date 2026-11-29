@@ -1521,7 +1521,12 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://catherineelgin.com/undg/artcogapq.pdf", "status": "Author manuscript read; its 22 PDF pages do not automatically match journal pp1–12. DOI and licensing remain to establish."}],
+      "original_candidates": [
+        {
+          "url": "https://catherineelgin.com/undg/artcogapq.pdf",
+          "status": "Researcher personally inspected author PDF pages 1, 7 and 8: Elgin argues that art can reorganize a domain and reveal relations, gives the Stein portrait as a philosophical example, and discusses metaphor through bribery and cancer. These are arguments and examples, not experimental proof. Harvard repository https://dash.harvard.edu/entities/publication/bb5cdd6a-9f29-4e51-9139-189b6658631f identifies the work; 22 manuscript PDF pages cannot be equated with journal pp1–12. Open access is not itself a reuse or translation licence."
+        }
+      ],
       "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred.",
       "search_attempts": [
         {
@@ -1530,6 +1535,13 @@
           "url": "https://api.crossref.org/works?query.title=Art+in+the+Advancement+of+Understanding&rows=4",
           "http_status": 200,
           "result": "no sufficiently strong title match in first four records; not proof of absence"
+        }
+      ],
+      "searches": [
+        {
+          "source": "Russian scholarly article",
+          "url": "https://journals.rcsi.science/0869-5377/article/view/290185",
+          "result": "Quotes Elgin on versions of worlds from a different article, The Legacy of Nelson Goodman (2001), not a verified translation of this 2002 work. Language searches incomplete."
         }
       ]
     },
@@ -7039,8 +7051,19 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1163/22134808-00002529",
-      "original_candidates": [{"url": "https://pure-oai.bham.ac.uk/ws/files/31180866/IMRF_UN_2016_02_17_openAccess.pdf", "status": "Institutional manuscript selection read; manuscript pagination differs from journal pp585–606. Existing layer corrections record several author-name corrections; exact passages and rights require review."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1163/22134808-00002529", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
+      "original_candidates": [
+        {
+          "url": "https://pure-oai.bham.ac.uk/ws/files/31180866/IMRF_UN_2016_02_17_openAccess.pdf",
+          "status": "Researcher personally inspected Birmingham accepted manuscript pp6–7/PDF7–8: integration of redundant information need not be tied to multisensory awareness and can bias unisensory consciousness; the next sentence distinguishes crossmodal bias and unified awareness. This is a qualified possibility, not a universal dissociation. Repository labels the manuscript all rights reserved; journal pp585–606 must not be inferred from manuscript page numbering. Translation and quotation rights remain open."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1163/22134808-00002529",
+          "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."
+        }
+      ],
       "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
     },
     {
