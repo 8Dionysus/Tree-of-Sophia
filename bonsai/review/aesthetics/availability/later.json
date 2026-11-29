@@ -4962,8 +4962,32 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1093/oso/9780197691496.003.0010",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1093/oso/9780197691496.003.0010", "status": "Chapter Laughing at derogatory jokes pp123–130; Crossref abstract is accessible but full text and target page not verified."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Dangerous Jokes: How Racism and Sexism Weaponize Humor, Oxford University Press, 2024; chapter 10 pp123–130",
+          "url": "https://academic.oup.com/book/55938/chapter-abstract/439383039",
+          "doi": "10.1093/oso/9780197691496.003.0010",
+          "status": "Researcher personally read chapter abstract: audience laughter can intensify public humiliation; this is the author’s position, not a universal law. Full chapter and its page images restricted, precise page for sentence not verified."
+        }
+      ],
+      "remaining": "Inspect lawful original pages and exact passage, assess rights, and continue ru/es/de/zh-Hans translation searches; no absence inferred.",
+      "searches": [
+        {
+          "source": "Oxford University Press chapters 4 and 9",
+          "url": "https://academic.oup.com/book/55938/chapter-abstract/439382952",
+          "result": "Abstract distinguishes involuntary amusement from laughter; chapter 4 https://academic.oup.com/book/55938/chapter-abstract/439382566 cautions against a simple punching-up/down rule. These are abstracts, not full chapter checks."
+        },
+        {
+          "source": "Oxford University Press copyright",
+          "url": "https://academic.oup.com/book/55938/chapter-abstract/439382074",
+          "result": "Copyright OUP 2024, all rights reserved subject to applicable law and licence; no CC licence established."
+        },
+        {
+          "source": "Spanish-language storefront",
+          "url": "https://www.vitalsource.com/es/products/dangerous-jokes-claire-horisk-v9780197691502",
+          "result": "Spanish interface describes original English book; it does not establish a Spanish translation."
+        }
+      ]
     },
     {
       "work": "claudio-rozzoni.grotesque",
@@ -6635,8 +6659,37 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1111/1467-9213.12026",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1111/1467-9213.12026", "status": "Bibliographic metadata confirmed; full lawful text, target passages and permissions remain to verify."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "The Philosophical Quarterly 63(252), July 2013, pp492–508",
+          "url": "https://academic.oup.com/pq/article-abstract/63/252/492/1479227",
+          "doi": "10.1111/1467-9213.12026",
+          "status": "Publisher abstract confirms that Hanson responds to Lopes by distinguishing three objections; full original page images and open licence unverified. Wiley https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9213.12026 confirms publication details."
+        }
+      ],
+      "remaining": "Find lawful original page images, verify positions and licence, and continue ru/es/de/zh-Hans search; no absence inferred.",
+      "searches": [
+        {
+          "source": "Scribd text transcription",
+          "url": "https://www.scribd.com/document/910554463/The-Philosophical-Quarterly-2013-Hanson-492-508-1",
+          "result": "Researcher read sections on three positions and artistic value as goodness as art. Authorization of copy unknown, page images not checked and embedded page numbers unreliable; use as search lead only."
+        },
+        {
+          "source": "Uppsala University dissertation",
+          "url": "https://www.diva-portal.org/smash/get/diva2%3A2030986/FULLTEXT01.pdf",
+          "result": "Secondary source refers to Hanson pp498–502 on definition and distinction, pp503–506 on aestheticism; not verification of original pages."
+        },
+        {
+          "source": "Author profile",
+          "url": "https://oxford.academia.edu/LouiseHanson",
+          "result": "The Download free PDF button belongs to the preceding 2018 article, not the 2013 title. No direct file for the target article established."
+        },
+        {
+          "source": "IEP Value of Art",
+          "url": "https://iep.utm.edu/value-of-art/",
+          "result": "Paraphrases Hanson; apparently differing descriptions of aestheticism require checking the 2013 original, not treating the encyclopedia as its substitute."
+        }
+      ]
     },
     {
       "work": "lydia-l-moland.friedrich-schiller",
