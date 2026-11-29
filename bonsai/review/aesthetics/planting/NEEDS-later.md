@@ -508,3 +508,16 @@ URI, exact source digest and independent rightsholder/version review. Do not
 substitute an unrelated source or infer rights for third-party quotations. The
 Hills packet remains unaccepted with language searches and other line issues
 still open.
+
+## Parker dramatic development and unity
+
+`registry/C/readings.jsonl` A-I041 says that an excessively convoluted or fast
+plot destroys perceptible unity. The independently inspected 1920 printed p.92
+https://archive.org/download/principlesofaest00parkiala/page/n101_w1400.jpg
+distinguishes two dangers: a tortuous development loses the reader in detours,
+whereas an end reached too simply and quickly becomes boring for lack of
+incidents. The preceding discussion separately relates excessive contrast to
+loss of perceived unity. Please check and qualify the owning argument rather
+than assign the same mechanism to both cases. The local Parker packet already
+records the dramatic-unity thesis with `verdict: revise`; it remains withheld
+for incomplete language searches and other outstanding evidence.
