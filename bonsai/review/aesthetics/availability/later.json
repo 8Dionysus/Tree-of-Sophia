@@ -1928,9 +1928,33 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"edition": "Stanford Encyclopedia of Philosophy, first published 2012, substantive revision 2024", "url": "https://plato.stanford.edu/archives/fall2024/entries/humor/", "status": "Open online text; A:E101–103 correspond to sections 2, 3 and 5. Exact sentences, archival version alignment and rights for quotations require review."}],
-      "searches": [{"source": "SEP copyright and terms", "url": "https://plato.stanford.edu/info.html#c", "result": "Open access for reading; public redistribution is restricted. Evaluate quotation and translation separately."}],
-      "remaining": "Find and align ru, es, de and zh-Hans witnesses; verify participants and rights. Search is incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Stanford Encyclopedia of Philosophy, first published 2012, substantive revision 2024",
+          "url": "https://plato.stanford.edu/archives/fall2024/entries/humor/",
+          "status": "Open online text; A:E101–103 correspond to sections 2, 3 and 5. Exact sentences, archival version alignment and rights for quotations require review."
+        },
+        {
+          "edition": "Stanford Encyclopedia of Philosophy, Humor, Spring 2026 archive; revision 19 September 2024",
+          "url": "https://plato.stanford.edu/archives/spr2026/entries/humor/",
+          "status": "Researcher personally read §§2,3,5. Superiority and relief are distinct theories with explicit limitations; the hydraulic account is criticized, not asserted as a universal physiological law. Humor may suspend practical concern but does not replace action in immediate danger and may cause harm. Evolutionary explanation is a hypothesis."
+        }
+      ],
+      "searches": [
+        {
+          "source": "SEP terms",
+          "url": "https://plato.stanford.edu/info.html#c",
+          "result": "Copyright retained by author, exclusive online licence to SEP; open reading does not grant unrestricted redistribution or translation."
+        }
+      ],
+      "remaining": "Verify translated quotation and continue ru/es/de/zh-Hans search and rights assessment; no absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "es",
+          "url": "https://philarchive.org/archive/BANDTA-2",
+          "status": "Horacio Banega’s 2022 scholarly article note 17 apparently translates two complete sentences from §3 of Winter 2016 SEP edition; page image and alignment with 2024 revision not yet checked, rights unverified."
+        }
+      ]
     },
     {
       "work": "joseph-kosuth.art-after-philosophy",
@@ -2413,8 +2437,35 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1353/jae.2006.0010",
-      "original_candidates": [{"url": "https://www.fau.edu/artsandletters/documents/thinking-through-the-body-webpdf.pdf", "status": "Exact-title article is 2006 Journal of Aesthetic Education 40(1), pp1–21, rather than the distinct 2012 book; pp2 and 15 checked. Confirm lawful host and resolve queue year before correction."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://www.fau.edu/artsandletters/humanitieschair/thinking-through-the-body-webpdf.pdf",
+          "status": "Researcher personally inspected journal images pp2 and 15, and another researcher independently inspected the title page: Journal of Aesthetic Education 40(1), Spring 2006, pp1–21, DOI 10.1353/jae.2006.0010. Somaesthetics connects bodily perception, creative self-fashioning and practical study; outward appearance and lived experience are predominant emphases, not an absolute dichotomy. The 2012 book is a different work; registry A-W012 year 2012 needs owner correction. University-hosted PDF is not proof of unrestricted reuse."
+        }
+      ],
+      "remaining": "Correct source date, verify translations and permissions in all required languages, and complete search; no absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "ru",
+          "translator": "Д. Г. Лахути",
+          "edition": "Вопросы философии, 2006, no.6, pp52–67",
+          "url": "https://www.fau.edu/artsandletters/philosophy/pdf/richard-shusterman-cv.pdf",
+          "status": "Author CV identifies translator but gives issue no.3; independent library record reports no.6 https://library.samgups.ru/cgi-bin/irbis64r_plus/cgiirbis_64_ft.exe?C21COM=S&I21DBN=IBBD_FULLTEXT&LNG=&P21DBN=IBBD&S21CNR=&S21FMT=fullw_print&S21P01=0&S21P02=0&S21P03=K%3D&S21REF=&S21STN=1&S21STR=%D0%B3%D1%83%D0%BC%D0%B0%D0%BD%D0%B8%D1%82%D0%B0%D1%80%D0%BD%D1%8B%D0%B5+%D0%B8%D1%81%D1%81%D0%BB%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F&USES21ALL=1&Z21ID=1126U4S237T1E8G119. Resolve against printed issue; target pages and rights not checked."
+        },
+        {
+          "language": "zh-Hans",
+          "edition": "学术月刊 39(10), 2007, pp5–14",
+          "url": "https://www.fau.edu/artsandletters/humanitieschair/articles/rsarticles/",
+          "status": "Author bibliography lists Chinese publication; indexed text suggests translator 胡永华 and an abridged lecture version, but images and passage alignment are unverified. Another 2007 Chinese translation listed in CV is distinct."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Earlier FAU URL",
+          "url": "https://www.fau.edu/artsandletters/documents/thinking-through-the-body-webpdf.pdf",
+          "result": "Previous candidate; do not attribute current visual checks to this path without verification."
+        }
+      ]
     },
     {
       "work": "sianne-ngai.our-aesthetic-categories",

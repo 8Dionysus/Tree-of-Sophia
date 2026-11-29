@@ -547,3 +547,15 @@ p.132 (PDF page 11). Please correct the source-owned locator and derived reading
 route. The authors present some art-appreciation predictions as preliminary
 and note lack of direct evidence; the royal-object study cited there should not
 be described as an experiment directly on artworks.
+
+## Shusterman article publication year
+
+`registry/B/works.jsonl` A-W012 and its related readings date “Thinking Through
+the Body, Educating for the Humanities: A Plea for Somaesthetics” to 2012.
+Two researchers independently checked the author-hosted journal PDF,
+https://www.fau.edu/artsandletters/humanitieschair/thinking-through-the-body-webpdf.pdf:
+the title page states Journal of Aesthetic Education 40(1), Spring 2006, and
+copyright 2006. The issue is also documented at https://muse.jhu.edu/issue/10436
+and DOI 10.1353/jae.2006.0010. Please correct the source-owned work and
+associated reading dates and refresh their derived companions; the 2012 book is
+a separate work and must not be silently substituted for this article.
