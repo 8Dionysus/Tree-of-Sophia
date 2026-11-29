@@ -458,3 +458,15 @@ p.89 lists four rules and cites Staal 1979 pp.16–19 together with Staal 1986;
 it cites pp.19–21 for a different discussion. This is secondary and cannot
 establish the exact original location. Please compare the original article and
 correct the owning locator if warranted; no substantive thesis is rejected.
+
+## Mäcklin scope of the necessity claim
+
+`registry/B/readings.jsonl` A-I016 says that self-forgetfulness is not
+necessary for aesthetic experience. In the published article
+https://tuhat.helsinki.fi/ws/portalfiles/portal/170551380/ayab019.pdf p.528,
+Mäcklin explicitly declines to claim it is necessary for every aesthetic
+experience; that is not itself a positive proof of non-necessity. He separately
+states it is not unique to aesthetic experience. Please review the owning
+interpretation against the full context and qualify the necessity claim if
+warranted. The article itself indicates CC BY 4.0; third-party quoted works
+and translation requirements must be considered separately.
