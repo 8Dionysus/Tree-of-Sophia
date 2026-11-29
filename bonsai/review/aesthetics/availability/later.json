@@ -3185,8 +3185,45 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.64590/s2p",
-      "original_candidates": [{"url": "https://sites.duke.edu/criticaltheory/files/2020/01/Jameson-1984-Postmodernism-or-The-Cultural-Logic-of-Late-Capitalism-New-Left-Review-146-Jul-Aug-1984.pdf", "status": "Duke-hosted scan of New Left Review 1984 pp53–92: p64 personally inspected and p65 independently inspected for C:A-I065/I066. Original publisher preview does not expose these pages; 1991 book is a separate expanded edition. No general reuse licence established."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://sites.duke.edu/criticaltheory/files/2020/01/Jameson-1984-Postmodernism-or-The-Cultural-Logic-of-Late-Capitalism-New-Left-Review-146-Jul-Aug-1984.pdf",
+          "status": "Researcher personally inspected images of university PDF pp64–65: the author links pastiche to historical loss of individual style, contrasts it with parody by absence of satirical impulse, and notes parody need not be unfriendly. This is a historical diagnosis, not a universal definition of all parody. Paper-edition identity and reuse rights of this university-hosted version remain unverified; the 1991 book is a distinct expanded edition."
+        }
+      ],
+      "remaining": "Verify translation pages and rights in ru/es/de/zh-Hans and original journal edition; no absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "es",
+          "edition": "Ensayos sobre el posmodernismo, 1991",
+          "url": "https://www.uv.mx/blogs/tipmal/files/2016/09/F-JAMESON-ENSAYOS-SOBRE-EL-POSMODERNISMO.pdf",
+          "status": "University-hosted retypeset text asserts 1984 original and printed pagination, with relevant text pp35–36; printed-edition images and translator of this chapter among Esther Pérez, Christian Ferrer and Sonia Mazzeo remain unverified."
+        },
+        {
+          "language": "de",
+          "edition": "Postmoderne, Zeichen eines kulturellen Wandels, ed. Huyssen and Scherpe, 1986, pp45–102",
+          "translators": [
+            "Hildegard Föcking",
+            "Sylvia Klötzer"
+          ],
+          "url": "https://search.gesis.org/publication/gesis-solis-00105406",
+          "status": "Catalogue confirms translation; institutional secondary text https://wsa.ub.lmu.de/wsa-rb/article/download/924/584/1035 printed p225 cites complete sentences and points to book p62, but its image and translation rights not checked."
+        },
+        {
+          "language": "ru",
+          "edition": "Постмодернизм, или культурная логика позднего капитализма, 2019",
+          "translator": "Д. Кралечкин",
+          "url": "https://www.litres.ru/book/frederik-dzheymison/postmodernizm-ili-kulturnaya-logika-pozdnego-kapitaliz-71548837/",
+          "status": "Book translation candidate; relationship to 1984 article and exact places remain unverified."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Nanjing University",
+          "url": "https://ptextold.nju.edu.cn/8b/31/c13164a756529/page.htm",
+          "result": "Chinese translation of distinct essay Postmodernism and Consumer Society; do not substitute it for the 1984 article."
+        }
+      ]
     },
     {
       "work": "frits-staal.the-meaninglessness-of-ritual",
@@ -7740,8 +7777,32 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1002/9781118322925.ch20", "status": "DOI refers to a 2013 collection pp302–323, not proven as the 2003 original pp291–311. Compare editions before attributing exact passages."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://api.crossref.org/works/10.1002/9781118322925.ch20",
+          "status": "DOI refers to a 2013 collection pp302–323, not proven as the 2003 original pp291–311. Compare editions before attributing exact passages."
+        },
+        {
+          "edition": "The Grotesque Today: Preliminary Notes toward a Taxonomy, in Modern Art and the Grotesque, ed. Frances S. Connelly, Cambridge University Press, 2003",
+          "url": "https://assets.cambridge.org/97805218/18841/sample/9780521818841ws.pdf",
+          "status": "Publisher contents confirms chapter starts p291; sources disagree whether it ends p311 or p312. Original target page images not personally inspected. Wiley 2013 reprint pp302–323 is a distinct pagination."
+        }
+      ],
+      "remaining": "Inspect original 2003 images and all contributors; assess rights and complete ru/es/de/zh-Hans searches. No absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "es",
+          "edition": "Lo grotesco hoy en día: Notas preliminares para una taxonomía, in Grotesco y arte moderno, 2017, pp373–398",
+          "url": "https://dialnet.unirioja.es/servlet/autor?codigo=4461558",
+          "status": "Catalogue identifies Spanish chapter. Book catalogue https://www.documenta-bcn.com/products/216907-grotesco-y-arte-moderno.html names Amaya Bozal for the volume; attribution to this particular chapter, pages and rights not personally checked."
+        },
+        {
+          "language": "es",
+          "edition": "Secondary quotation and translation in López Cuenca and Simental, Imaginarios del grotesco",
+          "url": "https://riaa.uaem.mx/xmlui/bitstream/handle/20.500.12055/214/IMAGINARIOS%20DEL%20GROTESCO.pdf?isAllowed=y&sequence=1",
+          "status": "Researcher personally inspected printed pp193–194 / PDF192–193. P194 cites three complete English sentences attributed to Carroll 2003 pp296–297 and provides the chapter authors’ Spanish translation in notes 5–6. This is a secondary quotation, not an image of the 2003 original or Bozal translation; reuse rights need assessment."
+        }
+      ]
     },
     {
       "work": "ophelia-deroy.the-complex-interplay-between-multisensory",
