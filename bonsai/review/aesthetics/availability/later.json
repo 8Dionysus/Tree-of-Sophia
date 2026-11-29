@@ -3715,6 +3715,16 @@
           "source": "East China Normal University article",
           "url": "https://jps.ecnu.edu.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=9452",
           "result": "Text index describes model and outputs; a paraphrase, not a verified translation of the full original sentence; image not inspected."
+        },
+        {
+          "source": "PubMed record",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/15527534/",
+          "result": "Previously checked abstract and bibliography; publisher terms do not establish a CC licence."
+        },
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1348/0007126042369811",
+          "result": "Bibliography and licence metadata checked; missing fields or access errors do not establish permission."
         }
       ],
       "remaining": "Verify lawful original page source and permissions; search and align ru/es/de/zh-Hans. No absence inferred."
@@ -4068,6 +4078,11 @@
           "source": "Chinese discussion of a different work",
           "url": "https://www.ithome.com/0/650/341.htm",
           "result": "Discusses Ivanova on aesthetics of scientific experiments; not a verified translation of this 2020 chapter."
+        },
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.4324/9780429030284-5",
+          "result": "Bibliography and licence metadata checked; missing fields or access errors do not establish permission."
         }
       ],
       "remaining": "Assess lawful quotation, translator and ru/es/de/zh-Hans witnesses; search incomplete and no absence inferred."
@@ -4439,6 +4454,11 @@
           "source": "Spanish scholarly article",
           "url": "https://www.redalyc.org/journal/414/41468657006/41468657006.pdf",
           "result": "Discusses alief and cites a different paper Alief in Action, not a verified translation of the selected 2008 Alief and Belief sentences."
+        },
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.5840/jphil20081051025",
+          "result": "Bibliography and licence metadata checked; missing fields or access errors do not establish permission."
         }
       ],
       "remaining": "Inspect lawful published pages and assess quotation, third-party and translation rights; search ru/es/de/zh-Hans. No absence inferred."
@@ -5678,6 +5698,13 @@
           "url": "https://sup.sorbonne-universite.fr/commerce-file/7237/download",
           "status": "Researcher personally read printed p172: expertise involves varied aesthetic actions and satisfaction can be a by-product. Translator of this particular article and rights of reuse remain unverified; English journal pages not thereby verified."
         }
+      ],
+      "searches": [
+        {
+          "source": "Crossref and third-party journal PDF",
+          "url": "https://api.crossref.org/works/10.1111/jaac.12170",
+          "result": "Previously located publisher-typeset third-party PDF has library download mark; no evidence of author posting or authorization for its host."
+        }
       ]
     },
     {
@@ -6863,7 +6890,14 @@
           "status": "Researcher personally read extracted DOCX paragraphs, not page images; the English abstract matches the journal abstract. It is cultural-historical comparison of American cute and Japanese kawaii including racial stereotypes, not an experiment. OSF metadata public=true, licence=null; public access does not establish CC or translation rights."
         }
       ],
-      "remaining": "Inspect published page image, assess rights of both versions and search ru/es/de/zh-Hans translations; no absence inferred."
+      "remaining": "Inspect published page image, assess rights of both versions and search ru/es/de/zh-Hans translations; no absence inferred.",
+      "searches": [
+        {
+          "source": "OSF project metadata",
+          "url": "https://api.osf.io/v2/nodes/mqg6k/",
+          "result": "English manuscript project has licence null; project DOI differs from Japanese journal DOI."
+        }
+      ]
     },
     {
       "work": "julia-kristeva.pouvoirs-de-l-horreur",
@@ -7211,6 +7245,11 @@
           "source": "Chinese scholarly review",
           "url": "https://journal.psych.ac.cn/xlkxjz/EN/article/downloadArticleFile.do?attachType=PDF&id=4984",
           "result": "Secondary account, not a verified translation of original article."
+        },
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1037/pspa0000064",
+          "result": "Bibliography and licence metadata checked; missing fields or access errors do not establish permission."
         }
       ],
       "remaining": "Check primary article pages and source rights, then search ru/es/de/zh-Hans witnesses; no absence inferred."
