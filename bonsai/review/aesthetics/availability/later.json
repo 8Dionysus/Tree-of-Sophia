@@ -1266,8 +1266,22 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1080/0020174X.2016.1208917",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1080/0020174X.2016.1208917", "status": "Bibliography confirmed; previously referenced author PDF returned 404. Full lawful copy and source places require verification."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Inquiry 59(6), 2016, pp589–617, DOI 10.1080/0020174X.2016.1208917",
+          "url": "https://ucrisportal.univie.ac.at/en/publications/aesthetic-judge-dependence-and-expertise/",
+          "manuscript": "https://www.ub.edu/grc_logos/files/user126/1466690345-JudgeDependence%26ExpertiseInquiryFINALJune2016.pdf",
+          "status": "Researcher read search-cached author manuscript text: §5 distinguishes factual experts, reliable advisers with similar responses and social taste exemplars; social prescription can diverge from actual taste. Current PDF retrieval/screenshots timed out, original images not seen. Manuscript pp1–18 are not journal pp589–617; target journal alignment unverified. No open licence established."
+        }
+      ],
+      "remaining": "Find accessible lawful full source and verify target journal pages, rights and translations ru/es/de/zh-Hans; limited searches do not establish absence.",
+      "searches": [
+        {
+          "source": "Author institution LOGOS",
+          "url": "https://www.ub.edu/grc_logos/author/max-kolbel/",
+          "result": "Profile does not provide a verified file for this work; an adjacent German translation relates to another article."
+        }
+      ]
     },
     {
       "work": "mikhail-bakhtin.tvorchestvo-fransua-rable",
@@ -2391,8 +2405,37 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://aaww.org/our-aesthetic-categories-zany-cute-interesting/", "status": "Publisher-linked literary workshop excerpt of the introduction read; exact page alignment with the 2012 book and reuse permissions require review."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Our Aesthetic Categories: Zany, Cute, Interesting, Harvard University Press, 2012",
+          "url": "https://warwick.ac.uk/fac/arts/english/currentstudents/postgraduates/pgmodules/criticaltheorytoday/syllabus22-23/introduction_our_aesthetic_categories_ha.pdf",
+          "catalogue": "https://ci.nii.ac.jp/ncid/BB10814450?l=en",
+          "status": "Researcher personally inspected printed pp1,3,5 (PDF 2–4). P1 ties zany/production, interesting/circulation, cute/consumption with distinct affective qualifications; p3 treats tenderness and sometimes desire to diminish small, powerless things, not universal aggression; p5 connects interesting with variation, known/unknown and documentation, while seriality needs further context. Educational availability does not itself establish open licence."
+        }
+      ],
+      "remaining": "Verify lawful reuse and whole aligned translations ru/es/de/zh-Hans, participants and rights; searches incomplete, no absence inferred.",
+      "searches": [
+        {
+          "source": "Asian American Writers Workshop excerpt",
+          "url": "https://aaww.org/our-aesthetic-categories-zany-cute-interesting/",
+          "result": "Says reproduced with publisher permission, copyright Harvard College 2012; permission for this publication is not blanket permission for other uses or translations."
+        },
+        {
+          "source": "UNAM course syllabus",
+          "url": "https://servicios-galileo.filos.unam.mx/uploads/temarios/20252214032680004/Introducci%C3%B3n_a_la_Teor%C3%ADa_Literaria_Mill%C3%A1n.pdf",
+          "result": "Lists Spanish introductory free translation by Lucas Morgan Disalvo; translated text, target sentences and rights not inspected."
+        },
+        {
+          "source": "Chinese scholarly discussion",
+          "url": "https://www.zgwypl.com/content/details81_448331.html",
+          "result": "Partial Chinese rendering of the information/circulation clause, not the complete three-category sentence; translator and rights not established."
+        },
+        {
+          "source": "German listings",
+          "url": "https://discover.library.unt.edu/catalog/b7405712",
+          "result": "Listings with ISBN 9780674088122 refer to English 2015 paperback; translated German title alone does not establish a German edition."
+        }
+      ]
     },
     {
       "work": "susan-sontag.regarding-the-pain-of-others",
@@ -3767,8 +3810,32 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.4324/9781003060222-4", "status": "DOI identifies a Routledge 2020 edition of the chapter, not its 2003 first publication. A PDF was read but authorization of its hosting remains unverified."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Forbidden Knowledge: The Challenge of Immoralism, in Art and Morality, ed. Bermúdez and Gardner, Routledge 2003, pp56–73",
+          "catalogue": "https://impact.ref.ac.uk/casestudies/CaseStudy.aspx?Id=6401",
+          "scan": "https://static1.1.sqspcdn.com/static/f/816567/28576330/1676022359693/Ch%2B3%2BForbidden%2BKnowledge%2BThe%2BChallenge%2Bof%2BImmoralism.pdf",
+          "status": "Researcher personally inspected printed pp72–73: cognitive immoralism allows morally defective imagined responses to enhance artistic value through understanding, but understanding is not automatic; background abilities, reflection and experience matter. Author distinguishes epistemic benefit from moral justification. Scan host authorization and licence not established; not yet an admitted packet source. Later 2020 DOI registration is not original publication date."
+        }
+      ],
+      "remaining": "Confirm lawful copy, source reuse and ru/es/de/zh-Hans translations. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "Wiley scholarly excerpt",
+          "url": "https://catalogimages.wiley.com/images/db/pdf/9781119409854.excerpt.pdf",
+          "result": "Note 66 references the 2003 chapter and p72; secondary confirmation, not full primary source."
+        },
+        {
+          "source": "Universitat Autònoma de Barcelona article",
+          "url": "https://ddd.uab.cat/pub/disturbis/disturbis_a2008n3/disturbis_a2008n3a4/MA.html",
+          "result": "Spanish scholarly discussion cites Kieran 2003; not an identified translation of target sentences."
+        },
+        {
+          "source": "REF bibliography",
+          "url": "https://impact.ref.ac.uk/casestudies/CaseStudy.aspx?Id=6401",
+          "result": "Chinese translation of Revealing Art is a separate book and does not establish a translation of this chapter."
+        }
+      ]
     },
     {
       "work": "maxine-greene.the-aesthetic-and-the-artistic-in-aesthetic",
