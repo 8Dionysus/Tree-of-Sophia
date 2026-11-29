@@ -3978,9 +3978,27 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.4324/9780429030284-5",
-      "original_candidates": [{"url": "https://www.ugr.es/~zink/mono/Ivanova2020.pdf", "status": "Book chapter pp86–103, not a journal article; exact places, permission and independent alignment remain to verify."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.4324/9780429030284-5", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Beauty, Truth and Understanding, chapter 5 in The Aesthetics of Science, ed. Ivanova and French, Routledge 2020, pp86–103",
+          "url": "https://www.ugr.es/~zink/mono/Ivanova2020.pdf",
+          "publisher_contents": "https://api.pageplace.de/preview/DT0400.9780429641725_A38969048/preview-9780429641725_A38969048.pdf",
+          "status": "Researcher personally inspected page images pp95 and 98. Author argues historical examples of beautiful failed and unattractive successful theories do not establish a reliable beauty–truth relation; aesthetic values do not indicate truthlikeness but can regulate understanding. Permission for reuse of the university-hosted PDF not established."
+        },
+        {
+          "edition": "Author preprint, distinct from paginated book",
+          "url": "https://philsci-archive-dev.library.pitt.edu/19204/",
+          "status": "Repository describes author deposit; correspondence with published pagination not checked."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Chinese discussion of a different work",
+          "url": "https://www.ithome.com/0/650/341.htm",
+          "result": "Discusses Ivanova on aesthetics of scientific experiments; not a verified translation of this 2020 chapter."
+        }
+      ],
+      "remaining": "Assess lawful quotation, translator and ru/es/de/zh-Hans witnesses; search incomplete and no absence inferred."
     },
     {
       "work": "morris-weitz.the-role-of-theory-in-aesthetics",
@@ -6708,8 +6726,20 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.17605/osf.io/mqg6k",
-      "original_candidates": [{"url": "https://api.osf.io/v2/nodes/mqg6k/", "status": "DOI identifies OSF project containing English author manuscript, not the Japanese journal DOI. Japanese version translated by Hiroshi Nittono, journal p312 has English abstract; project license null, reuse rights unresolved."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Japanese Psychological Review 68(3), December 2025, pp312–325; Japanese translation Hiroshi Nittono",
+          "url": "https://hdl.handle.net/11094/103659",
+          "doi": "10.24602/sjpr.68.3_312",
+          "status": "University record identifies the journal publication. Indexed journal PDF https://ir.library.osaka-u.ac.jp/repo/ouka/all/103659/JPR_68_3_312.pdf includes English abstract on p312; researcher could not inspect its image."
+        },
+        {
+          "edition": "Author manuscript, OSF project 10.17605/osf.io/mqg6k",
+          "url": "https://osf.io/download/qgcb6/",
+          "status": "Researcher personally read extracted DOCX paragraphs, not page images; the English abstract matches the journal abstract. It is cultural-historical comparison of American cute and Japanese kawaii including racial stereotypes, not an experiment. OSF metadata public=true, licence=null; public access does not establish CC or translation rights."
+        }
+      ],
+      "remaining": "Inspect published page image, assess rights of both versions and search ru/es/de/zh-Hans translations; no absence inferred."
     },
     {
       "work": "julia-kristeva.pouvoirs-de-l-horreur",
