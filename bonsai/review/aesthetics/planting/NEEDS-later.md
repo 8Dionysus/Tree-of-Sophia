@@ -592,3 +592,19 @@ edition and non-overlapping places. Please provide an owner-approved route for
 multiple same-language witnesses with separate identity, source provenance,
 rights and reviews, or a history-preserving replacement route. Preserve the
 Torres-Scott witness and review history; neither candidate is accepted here.
+
+## Curwen et al.: subjective ratings and the performance comparison
+
+`registry/B/readings.jsonl` row `A-I051` attributes stronger sensorimotor
+responses in music-colour synaesthetes to expressive performance compared
+with neutral performance. In the publisher's final article,
+https://link.springer.com/article/10.1007/s00426-023-01856-2, the
+synaesthete-only analysis on p. 357 reports **ratings** and compares two human
+performances with a deadpan electronic performance; it does not isolate
+expressivity from whether a person performed. The authors acknowledge this
+limitation on p. 359. In the combined analysis, group and interaction effects
+were not significant. Please review the source claim and distinguish subjective
+ratings and the actual comparison from a separately established causal effect
+or measured motor activity. The association with embodied recognition is an
+interpretation, not a demonstrated unique mechanism. The 29 synaesthetes were
+self-reported; the authors note independent verification was not performed.
