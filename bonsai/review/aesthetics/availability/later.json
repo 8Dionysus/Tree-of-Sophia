@@ -6156,8 +6156,29 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1037/emo0000450",
-      "original_candidates": [{"url": "https://api.osf.io/v2/preprints/sr7e9/", "status": "Journal licence not established; separate 2018 preprint DOI 10.31234/osf.io/sr7e9 has CC BY 4.0. Verify its specific file and do not transfer that licence to the journal version."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1037/emo0000450", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
+      "original_candidates": [
+        {
+          "url": "https://api.osf.io/v2/preprints/sr7e9/",
+          "status": "Journal licence not established; separate 2018 preprint DOI 10.31234/osf.io/sr7e9 has CC BY 4.0. Verify its specific file and do not transfer that licence to the journal version."
+        },
+        {
+          "edition": "APA online-first, 11 June 2018, separate from 2019 journal pagination",
+          "url": "https://www.openu.ac.il/lists/mediaserver_documents/personalsites/drravitnussinson/Zickfeld%20et%20al.%20%282018%29%20KAVIAR%20Project.pdf",
+          "status": "Researcher personally inspected PDF3/online-first p2 abstract and PDF20/p19 limitations: 3,542 participants in 19 countries across 15 languages and five continents, frequent but not necessary physiological signs, predominantly student samples and video/self-report methods. Authors explicitly say studies cannot provide definitive evidence for a causal process. PDF carries APA personal-use and no broad dissemination notice; this is not the separately licensed OSF preprint, whose exact file remains to verify."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1037/emo0000450",
+          "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."
+        },
+        {
+          "source": "Authors’ laboratory measurement page",
+          "url": "https://kamamutalab.org/kama-muta/measures/",
+          "result": "KAMMUS scale is reported translated and validated in 15 languages; translated questionnaire items are not a translation of the article’s selected sentences or an automatic article reproduction licence."
+        }
+      ],
       "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
     },
     {
