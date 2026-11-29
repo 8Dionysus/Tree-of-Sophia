@@ -542,8 +542,8 @@ visually inspected.
 §3.3.3, “The appreciation of look-alikes and forgeries”, on printed p.130.
 The publisher-version PDF at
 https://research-management.mq.edu.au/ws/portalfiles/portal/64124287/Publisher%20version%20%28open%20access%29.pdf
-was personally inspected by a researcher: §3.3.3 is printed p.132 (PDF page
-11). Please correct the source-owned locator and derived reading via the owner
+was personally inspected independently by two researchers: §3.3.3 is printed
+p.132 (PDF page 11). Please correct the source-owned locator and derived reading via the owner
 route. The authors present some art-appreciation predictions as preliminary
 and note lack of direct evidence; the royal-object study cited there should not
 be described as an experiment directly on artworks.
