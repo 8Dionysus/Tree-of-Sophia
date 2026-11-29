@@ -3649,8 +3649,24 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/philmat/nku014",
-      "original_candidates": [{"url": "https://mjinglis.github.io/files/PersPf10.pdf", "status": "Author manuscript read; its pagination differs from the published article. Licence and target sentences need separate review."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1093/philmat/nku014", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
+      "original_candidates": [
+        {
+          "url": "https://mjinglis.github.io/files/PersPf10.pdf",
+          "status": "Researcher personally inspected author preprint dated 20 June 2014 pp9, 17–18: 255 mathematicians rated a proof each had recently read; results report no apparent relation between beauty and simplicity in this task and within-person, not demonstrated between-person, consistency. A following sentence crosses pp17–18. Publisher lists Philosophia Mathematica 23(1), 2015 pp87–109 https://academic.oup.com/philmat/article-abstract/23/1/87/1432455; journal pages were not inspected and manuscript pagination must not be transferred. Author-site access is not a CC BY or translation licence."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1093/philmat/nku014",
+          "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."
+        },
+        {
+          "source": "Spanish scientific article",
+          "url": "https://www.scielo.org.mx/scielo.php?pid=S0185-24502022000200039&script=sci_arttext",
+          "result": "Quotes another passage about classical views of simplicity, not the selected empirical conclusions; not a full verified translation of the target sentences. Language searches are incomplete."
+        }
+      ],
       "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
     },
     {
