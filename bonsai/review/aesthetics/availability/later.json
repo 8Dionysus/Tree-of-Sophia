@@ -1521,7 +1521,12 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://catherineelgin.com/undg/artcogapq.pdf", "status": "Author manuscript read; its 22 PDF pages do not automatically match journal pp1–12. DOI and licensing remain to establish."}],
+      "original_candidates": [
+        {
+          "url": "https://catherineelgin.com/undg/artcogapq.pdf",
+          "status": "Researcher personally inspected author PDF pages 1, 7 and 8: Elgin argues that art can reorganize a domain and reveal relations, gives the Stein portrait as a philosophical example, and discusses metaphor through bribery and cancer. These are arguments and examples, not experimental proof. Harvard repository https://dash.harvard.edu/entities/publication/bb5cdd6a-9f29-4e51-9139-189b6658631f identifies the work; 22 manuscript PDF pages cannot be equated with journal pp1–12. Open access is not itself a reuse or translation licence."
+        }
+      ],
       "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred.",
       "search_attempts": [
         {
@@ -1530,6 +1535,13 @@
           "url": "https://api.crossref.org/works?query.title=Art+in+the+Advancement+of+Understanding&rows=4",
           "http_status": 200,
           "result": "no sufficiently strong title match in first four records; not proof of absence"
+        }
+      ],
+      "searches": [
+        {
+          "source": "Russian scholarly article",
+          "url": "https://journals.rcsi.science/0869-5377/article/view/290185",
+          "result": "Quotes Elgin on versions of worlds from a different article, The Legacy of Nelson Goodman (2001), not a verified translation of this 2002 work. Language searches incomplete."
         }
       ]
     },
@@ -2815,8 +2827,35 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/aesthj/ayi032",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1093/aesthj/ayi032", "status": "Bibliographic metadata confirmed; full lawful text and exact passages not verified."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://api.crossref.org/works/10.1093/aesthj/ayi032",
+          "status": "Bibliographic metadata confirmed; full lawful text and exact passages not verified."
+        },
+        {
+          "url": "https://academic.oup.com/bjaesthetics/article/45/3/273/26893/The-Cluster-Account-of-Art-Defended",
+          "doi": "https://doi.org/10.1093/aesthj/ayi032",
+          "status": "Publisher metadata confirms British Journal of Aesthetics 45(3), July 2005, pp273–288; article page images and full lawful text not personally verified. Direct publisher request returned 403; metadata is also available through DOI and Crossref."
+        }
+      ],
+      "remaining": "Inspect 2005 source page images and determine scope of each version; verify rights and translations ru, es, de and zh-Hans. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "University of Waikato dissertation, printed pp116–117",
+          "url": "https://researchcommons.waikato.ac.nz/server/api/core/bitstreams/a676f6e8-3649-4fa0-ab8f-c540d4015a7c/content#page=117",
+          "result": "Researcher personally inspected images. Its quotation of the English cluster list points to p279 of Gaut 2005; another dissertation https://etheses.whiterose.ac.uk/id/eprint/30020/1/Harrison_203049481_CorrectedThesisClean.pdf points to p274. Source page remains unverified. Waikato discusses the action-product condition citing Gaut 2000 p29; do not generalize absence of necessary criteria across versions."
+        },
+        {
+          "source": "Radeev, Actual Problems of Theory and History of Art, printed p604",
+          "url": "https://publ.actual-art.org/aptha/en/article/download/10783/10783/10783#page=3",
+          "result": "Researcher personally checked Russian paraphrase and reference to Gaut 2000 p28. This is neither a verified translation of the 2005 paper nor a basis to transplant its pagination."
+        },
+        {
+          "source": "Shanghai Vision research article",
+          "url": "https://vision.siva.edu.cn/CN/abstract/abstract277.shtml",
+          "result": "Chinese research discusses cluster theory and cites Gaut 2000; a translation of the 2005 article has not been established."
+        }
+      ]
     },
     {
       "work": "catherine-z-elgin.epistemic-gatekeepers",
@@ -3578,6 +3617,11 @@
           "edition": "Homo ludens, first published 1938; DBNL Verzamelde werken 1950",
           "url": "https://www.dbnl.org/tekst/huiz003verz06_01/huiz003verz06_01_0003.php",
           "status": "Institutional transcription read: pp.35, 37–39, 41 cover free activity, play space, rules and definition; DBNL notes edition may be copyrighted. Exact first-edition pagination and reproduction rights need separate review."
+        },
+        {
+          "edition": "Homo ludens, second Dutch edition, 1940",
+          "url": "https://www.dbnl.org/arch/huiz003homo02_01/pag/huiz003homo02_01.pdf",
+          "status": "Researcher personally inspected PDF 30 = printed p11 (free activity), PDF 33–34 = pp14–15 (space, time and order), PDF 36 = p17 (rules and breaking the play world). Compare carefully with the later 1950 collected-works transcription: editions are not automatically identical. DBNL usage terms indicate possible copyright: https://www.dbnl.org/titels/gebruiksvoorwaarden.php?id=huiz003homo02. First edition, US rights and translations remain to be checked."
         }
       ],
       "translation_candidates": [
@@ -4918,8 +4962,32 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1093/oso/9780197691496.003.0010",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1093/oso/9780197691496.003.0010", "status": "Chapter Laughing at derogatory jokes pp123–130; Crossref abstract is accessible but full text and target page not verified."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Dangerous Jokes: How Racism and Sexism Weaponize Humor, Oxford University Press, 2024; chapter 10 pp123–130",
+          "url": "https://academic.oup.com/book/55938/chapter-abstract/439383039",
+          "doi": "10.1093/oso/9780197691496.003.0010",
+          "status": "Researcher personally read chapter abstract: audience laughter can intensify public humiliation; this is the author’s position, not a universal law. Full chapter and its page images restricted, precise page for sentence not verified."
+        }
+      ],
+      "remaining": "Inspect lawful original pages and exact passage, assess rights, and continue ru/es/de/zh-Hans translation searches; no absence inferred.",
+      "searches": [
+        {
+          "source": "Oxford University Press chapters 4 and 9",
+          "url": "https://academic.oup.com/book/55938/chapter-abstract/439382952",
+          "result": "Abstract distinguishes involuntary amusement from laughter; chapter 4 https://academic.oup.com/book/55938/chapter-abstract/439382566 cautions against a simple punching-up/down rule. These are abstracts, not full chapter checks."
+        },
+        {
+          "source": "Oxford University Press copyright",
+          "url": "https://academic.oup.com/book/55938/chapter-abstract/439382074",
+          "result": "Copyright OUP 2024, all rights reserved subject to applicable law and licence; no CC licence established."
+        },
+        {
+          "source": "Spanish-language storefront",
+          "url": "https://www.vitalsource.com/es/products/dangerous-jokes-claire-horisk-v9780197691502",
+          "result": "Spanish interface describes original English book; it does not establish a Spanish translation."
+        }
+      ]
     },
     {
       "work": "claudio-rozzoni.grotesque",
@@ -5298,8 +5366,32 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1111/j.1467-9213.2011.700.x",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1111/j.1467-9213.2011.700.x", "status": "Bibliographic metadata confirmed; full lawful text, target passages and permissions remain to verify."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "The Philosophical Quarterly 61(244), July 2011, pp518–536",
+          "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-9213.2011.700.x",
+          "doi": "10.1111/j.1467-9213.2011.700.x",
+          "status": "Researcher personally opened publisher abstract: version of record 6 April 2011, copyright author and editors; no CC licence shown. Full lawful source and page images remain unverified."
+        }
+      ],
+      "remaining": "Inspect lawful journal page images and assess reuse; continue ru/es/de/zh-Hans translation searches. No absence inferred.",
+      "searches": [
+        {
+          "source": "Scribd text transcription",
+          "url": "https://www.scribd.com/document/934568227/Lopes-Dominic-McIver-the-Miyth-of-Non-Aesthetic-Artistic-Value",
+          "result": "Researcher read a journal transcription with damaged OCR: it distinguishes values found in art from characteristic artistic value, and considers aesthetic value and moral/cognitive interaction. Posting authorization and original page images unverified; use only as a search lead."
+        },
+        {
+          "source": "SENA institutional catalogue",
+          "url": "https://iris.sena.edu.co/EdsRecord/hus,510069083/PDF",
+          "result": "Full PDF route requires institutional login; researcher did not bypass it or read the pages."
+        },
+        {
+          "source": "Oxford Academic, Beyond Art 2014",
+          "url": "https://academic.oup.com/book/4677/chapter-abstract/146855380",
+          "result": "The Myth of Artistic Value is a distinct book chapter; do not equate it with the 2011 article without comparison."
+        }
+      ]
     },
     {
       "work": "donald-davidson.what-metaphors-mean",
@@ -5695,8 +5787,36 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://iep.utm.edu/value-of-art/", "status": "Full IEP HTML sections 1.a.i–ii; no publication date established. IEP copyright does not give blanket permission for online republication or translation."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Internet Encyclopedia of Philosophy, Value of Art",
+          "url": "https://iep.utm.edu/value-of-art/",
+          "status": "Researcher personally read §1.a.i–ii: aesthetic value as one of several determinants of artistic value is presented conditionally as one competing position; the next section favors a Hanson-style approach while recognizing the question whether a work is good as art. Electronic text has no print pages."
+        }
+      ],
+      "remaining": "Verify exact version, lawful reuse and translations ru, es, de and zh-Hans. Name/term web searches were partial; no absence inferred.",
+      "searches": [
+        {
+          "source": "IEP public post metadata",
+          "url": "https://iep.utm.edu/wp-json/wp/v2/posts/34886?_fields=id,date,date_gmt,modified,modified_gmt,slug,link,title",
+          "result": "Post date 2023-01-06, modified 2024-08-22 local time; modification metadata alone does not date an individual proposition. Registry describes a reference article checked in 2026, not necessarily first publication in 2026."
+        },
+        {
+          "source": "Daily Nous 2023-01-09",
+          "url": "https://dailynous.com/online-philosophy-resources-weekly-update-311/",
+          "result": "Independent notice documents availability by January 2023."
+        },
+        {
+          "source": "IEP copyright terms",
+          "url": "https://iep.utm.edu/home/copyright/",
+          "result": "The author and encyclopedia hold copyright; the allowance of up to 350 words is stated for printed books and articles and is not a universal web or translation licence."
+        },
+        {
+          "source": "Related work, not the same article",
+          "url": "https://link.springer.com/article/10.1007/s11229-025-05411-x",
+          "result": "Drummond 2025 online / 2026 volume is a separate CC BY 4.0 paper. Neither its language nor licence may be transferred to the IEP article."
+        }
+      ]
     },
     {
       "work": "harry-mcgurk.hearing-lips-and-seeing-voices",
@@ -6178,8 +6298,31 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/aesthj/ayq051",
-      "original_candidates": [{"url": "https://philpapers.org/archive/HARAR-3.pdf", "status": "Manuscript locator returned 403; do not treat manuscript pagination as journal pagination."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "British Journal of Aesthetics 51(2), 2011, pp137–147, DOI 10.1093/aesthj/ayq051",
+          "url": "https://academic.oup.com/bjaesthetics/article-abstract/51/2/137/141090",
+          "status": "Publisher abstract confirms metadata and qualified position. Researcher read author-profile manuscript text https://www.academia.edu/7036289/Autonomism_Reconsidered: manuscript pp5–6 deny a rational obligation to adjust overall moral and aesthetic judgments to each other, not all indirect relations or voluntary alignment; pp10–11 consider Julia and Triumph of the Will and do not claim a conclusive argument. Manuscript pages are not journal pages; image of manuscript and journal scan remain unchecked. No open licence established."
+        }
+      ],
+      "remaining": "Inspect source page images and licence; locate and align translations ru, es, de and zh-Hans and assess rights. Searches are incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "Disertaciones 4, 2015, Diana Hoyos Valdés",
+          "url": "https://dialnet.unirioja.es/descarga/articulo/5891587.pdf",
+          "result": "Secondary English quotation on PDF p3 points to journal p140; neither verification of the journal page nor a full Spanish translation of the article."
+        },
+        {
+          "source": "PhilPapers",
+          "url": "https://philpapers.org/archive/HARAR-3.pdf",
+          "result": "Search index exposes text but direct PDF and screenshot returned 403; no bypass and no page-image review."
+        },
+        {
+          "source": "Later author article",
+          "url": "https://academic.oup.com/jaac/article-abstract/84/3/381/8722628",
+          "result": "2026 later reconsideration revises some arguments; it is distinct from the 2011 article."
+        }
+      ]
     },
     {
       "work": "james-shelley.the-concept-of-the-aesthetic",
@@ -6204,8 +6347,37 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1146/annurev-psych-113011-143840",
-      "original_candidates": [{"url": "https://pubmed.ncbi.nlm.nih.gov/22747246/", "status": "Bibliography and abstract; lawful full text and target sentences not verified."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Annual Review of Psychology 64 (2013), pp49–75; online 29 June 2012",
+          "doi": "10.1146/annurev-psych-113011-143840",
+          "url": "https://www.annualreviews.org/content/journals/10.1146/annurev-psych-113011-143840",
+          "status": "Researcher personally read publisher abstract on automaticity, elicitation, prevalence, consistency and perceptual/spatial phenomenology; full 2013 review requires subscription or purchase. Abstract alone does not establish a precise inducer/concurrent definition or detailed contrast with ordinary multisensory integration. Copyright Annual Reviews; open licence not established."
+        }
+      ],
+      "remaining": "Inspect lawful original full-text pages and rights, and locate and align ru, es, de and zh-Hans translations. Searches incomplete; no absence inferred. A separate 2019 Ward article has its own licence and does not establish 2013 rights.",
+      "searches": [
+        {
+          "source": "eScholarship repository",
+          "url": "https://escholarship.org/uc/item/6js7f89f",
+          "result": "Anti-bot challenge encountered; not bypassed, original page images not reviewed."
+        },
+        {
+          "source": "Yon and Press 2014",
+          "url": "https://eprints.bbk.ac.uk/id/eprint/10296/1/10296.pdf",
+          "result": "Secondary p1 defines inducer/concurrent and cites Ward 2013; useful navigation, not a substitute for original review."
+        },
+        {
+          "source": "Banissy et al. 2013",
+          "url": "https://www.royalholloway.ac.uk/media/14058/banissy-et-al-2013-synaesthesia.pdf",
+          "result": "Secondary p828 discusses elicitation, automaticity and perceptual character, cites the 2013 review; not the original article."
+        },
+        {
+          "source": "Spanish educational page",
+          "url": "https://www.cienciascognitivascorporizadas.com/temas-selectos/sinestesia-grafema-color",
+          "result": "Cites Ward 2013 but paraphrases, without established journal-page alignment; not a verified translation."
+        }
+      ]
     },
     {
       "work": "janis-h-zickfeld.kama-muta",
@@ -6511,8 +6683,37 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1111/1467-9213.12026",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1111/1467-9213.12026", "status": "Bibliographic metadata confirmed; full lawful text, target passages and permissions remain to verify."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "The Philosophical Quarterly 63(252), July 2013, pp492–508",
+          "url": "https://academic.oup.com/pq/article-abstract/63/252/492/1479227",
+          "doi": "10.1111/1467-9213.12026",
+          "status": "Publisher abstract confirms that Hanson responds to Lopes by distinguishing three objections; full original page images and open licence unverified. Wiley https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9213.12026 confirms publication details."
+        }
+      ],
+      "remaining": "Find lawful original page images, verify positions and licence, and continue ru/es/de/zh-Hans search; no absence inferred.",
+      "searches": [
+        {
+          "source": "Scribd text transcription",
+          "url": "https://www.scribd.com/document/910554463/The-Philosophical-Quarterly-2013-Hanson-492-508-1",
+          "result": "Researcher read sections on three positions and artistic value as goodness as art. Authorization of copy unknown, page images not checked and embedded page numbers unreliable; use as search lead only."
+        },
+        {
+          "source": "Uppsala University dissertation",
+          "url": "https://www.diva-portal.org/smash/get/diva2%3A2030986/FULLTEXT01.pdf",
+          "result": "Secondary source refers to Hanson pp498–502 on definition and distinction, pp503–506 on aestheticism; not verification of original pages."
+        },
+        {
+          "source": "Author profile",
+          "url": "https://oxford.academia.edu/LouiseHanson",
+          "result": "The Download free PDF button belongs to the preceding 2018 article, not the 2013 title. No direct file for the target article established."
+        },
+        {
+          "source": "IEP Value of Art",
+          "url": "https://iep.utm.edu/value-of-art/",
+          "result": "Paraphrases Hanson; apparently differing descriptions of aestheticism require checking the 2013 original, not treating the encyclopedia as its substitute."
+        }
+      ]
     },
     {
       "work": "lydia-l-moland.friedrich-schiller",
@@ -7039,8 +7240,19 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1163/22134808-00002529",
-      "original_candidates": [{"url": "https://pure-oai.bham.ac.uk/ws/files/31180866/IMRF_UN_2016_02_17_openAccess.pdf", "status": "Institutional manuscript selection read; manuscript pagination differs from journal pp585–606. Existing layer corrections record several author-name corrections; exact passages and rights require review."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1163/22134808-00002529", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
+      "original_candidates": [
+        {
+          "url": "https://pure-oai.bham.ac.uk/ws/files/31180866/IMRF_UN_2016_02_17_openAccess.pdf",
+          "status": "Researcher personally inspected Birmingham accepted manuscript pp6–7/PDF7–8: integration of redundant information need not be tied to multisensory awareness and can bias unisensory consciousness; the next sentence distinguishes crossmodal bias and unified awareness. This is a qualified possibility, not a universal dissociation. Repository labels the manuscript all rights reserved; journal pp585–606 must not be inferred from manuscript page numbering. Translation and quotation rights remain open."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1163/22134808-00002529",
+          "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."
+        }
+      ],
       "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
     },
     {
@@ -7511,8 +7723,66 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://archive.org/metadata/isbn_9780465007073", "status": "2001 edition identified in library metadata; target p49 and lawful available text not verified."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://archive.org/metadata/isbn_9780465007073",
+          "status": "2001 edition identified in library metadata; target p49 and lawful available text not verified."
+        },
+        {
+          "edition": "The Future of Nostalgia, New York: Basic Books, copyright 2001",
+          "catalogue": "https://catalogue.bnf.fr/ark:/12148/cb46507096q",
+          "status": "National library catalogue describes xix, 404 pages and chapters 4 and 5. Target original page image and lawful access remain to be inspected."
+        }
+      ],
+      "remaining": "Inspect original p49 and context from a lawful source; verify translator names, requested pages and territorial rights; search and align ru, es, de and zh-Hans. Search incomplete; no absence inferred.",
+      "people": [
+        {
+          "name": "Svetlana Boym",
+          "role": "author",
+          "birth": 1959,
+          "death": 2015,
+          "evidence": [
+            "https://www.cca.qc.ca/en/search/details/library/publication/45015533"
+          ]
+        }
+      ],
+      "translation_candidates": [
+        {
+          "language": "ru",
+          "edition": "Будущее ностальгии, Moscow: Новое литературное обозрение, 2nd edition, 2021",
+          "translator": "А. Стругач",
+          "catalogue": "https://search.rsl.ru/ru/record/01010757310",
+          "status": "Russian State Library catalogue identifies original and translator; target passage, translator identity and reuse rights remain unverified."
+        },
+        {
+          "language": "es",
+          "edition": "El futuro de la nostalgia, Madrid: Antonio Machado Libros, 2015",
+          "translator": "Blasco Castiñeira",
+          "catalogue": "https://rebiun.baratz.es/OpacDiscovery/public/catalog/detail/pdf?detailId=b2FpOmNlbGVicmF0aW9uOmVzLmJhcmF0ei5yZW4vMTc1MzU0MTQ",
+          "publisher": "https://editorialmachado.com/libros/el-futuro-de-la-nostalgia/",
+          "status": "REBIUN gives Jamie Blasco Castiñeyra; a scholarly bibliography gives Jaime Blasco Castiñeira (https://dialnet.unirioja.es/descarga/articulo/9758355.pdf). Verify spelling against the edition; target passage and rights are not verified."
+        },
+        {
+          "language": "zh-Hans",
+          "edition": "怀旧的未来, 南京: 译林出版社, 2010",
+          "translator": "杨德友",
+          "catalogue": "https://book.douban.com/subject/5354688/",
+          "additional_evidence": "https://m.dzplus.dzng.com/share/general/0/NEWS2182715WNSRVQMUQFWHR",
+          "status": "Book listing and citation identify edition and translator; target passage and rights remain unverified."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Manchester University research repository",
+          "url": "https://pure.manchester.ac.uk/ws/portalfiles/portal/127948370/FULL_TEXT.PDF",
+          "result": "Secondary quotation attributes separate passages on restorative and reflective nostalgia to English pp41 and 49; it is not a substitute for checking the original printed page and lawful witness."
+        },
+        {
+          "source": "German web search",
+          "query": "Svetlana Boym Zukunft der Nostalgie Übersetzung",
+          "result": "No verified edition identified in this limited search; not evidence of absence. Continue library and catalogue searches."
+        }
+      ]
     },
     {
       "work": "t-s-eliot.hamlet-and-his-problems",
