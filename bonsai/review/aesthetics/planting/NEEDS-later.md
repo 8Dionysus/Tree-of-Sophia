@@ -575,3 +575,20 @@ Please resolve this publisher metadata conflict through the owning author and
 source correction route and refresh affected projections, preserving evidence
 of the single-author card. The opening etymological wording begins with a
 fragment, which also needs attention when selecting a whole sentence.
+
+## Independent witnesses in the same language
+
+For Lovecraft `supernatural-horror-in-literature`, the existing unaccepted
+Spanish Torres-Scott witness has its own source, candidate and rights history.
+A different complete translation of both I p24a and I p24b by Jorge Velazco
+appears in the UNAM journal facsimile
+https://www.revistadelauniversidad.mx/downloads/577ea1b6-73e4-4ca2-bab6-d8962e353864/rum-FEB.1975-art%C3%ADculos-el-miedo-a-lo-sobrenatural-en-la-literatura.pdf
+(PDF1 credits translator; PDF2 contains both places, independently seen by two
+readers). Its printed page and rights remain unverified, and `dovetailing of a
+plot` becomes `desenlace de una trama`, requiring explicit alignment review.
+The current `witness-open` refuses a second `es.json`, and `witness-candidate`
+changes the existing witness and clears its review; extension is for the same
+edition and non-overlapping places. Please provide an owner-approved route for
+multiple same-language witnesses with separate identity, source provenance,
+rights and reviews, or a history-preserving replacement route. Preserve the
+Torres-Scott witness and review history; neither candidate is accepted here.
