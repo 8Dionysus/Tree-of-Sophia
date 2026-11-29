@@ -5366,8 +5366,32 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1111/j.1467-9213.2011.700.x",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1111/j.1467-9213.2011.700.x", "status": "Bibliographic metadata confirmed; full lawful text, target passages and permissions remain to verify."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "The Philosophical Quarterly 61(244), July 2011, pp518–536",
+          "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-9213.2011.700.x",
+          "doi": "10.1111/j.1467-9213.2011.700.x",
+          "status": "Researcher personally opened publisher abstract: version of record 6 April 2011, copyright author and editors; no CC licence shown. Full lawful source and page images remain unverified."
+        }
+      ],
+      "remaining": "Inspect lawful journal page images and assess reuse; continue ru/es/de/zh-Hans translation searches. No absence inferred.",
+      "searches": [
+        {
+          "source": "Scribd text transcription",
+          "url": "https://www.scribd.com/document/934568227/Lopes-Dominic-McIver-the-Miyth-of-Non-Aesthetic-Artistic-Value",
+          "result": "Researcher read a journal transcription with damaged OCR: it distinguishes values found in art from characteristic artistic value, and considers aesthetic value and moral/cognitive interaction. Posting authorization and original page images unverified; use only as a search lead."
+        },
+        {
+          "source": "SENA institutional catalogue",
+          "url": "https://iris.sena.edu.co/EdsRecord/hus,510069083/PDF",
+          "result": "Full PDF route requires institutional login; researcher did not bypass it or read the pages."
+        },
+        {
+          "source": "Oxford Academic, Beyond Art 2014",
+          "url": "https://academic.oup.com/book/4677/chapter-abstract/146855380",
+          "result": "The Myth of Artistic Value is a distinct book chapter; do not equate it with the 2011 article without comparison."
+        }
+      ]
     },
     {
       "work": "donald-davidson.what-metaphors-mean",
