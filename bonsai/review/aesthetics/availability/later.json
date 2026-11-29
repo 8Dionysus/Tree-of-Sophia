@@ -72,6 +72,11 @@
           "query": "Santayana sense of beauty, belleza, чувство красоты, gefühl schönheit, 美感; DNB title variants",
           "result": "one Spanish candidate (Tecnos 2002), other exact translation searches returned no useful records; not an absence conclusion",
           "url": "https://openlibrary.org/works/OL1862090W/editions.json?limit=20"
+        },
+        {
+          "source": "Independent original and Spanish secondary comparison",
+          "url": "https://archive.org/download/senseofbeautybei00sant/page/n62_w1800.jpg",
+          "result": "Researcher personally inspected 1896 pp49–50: the p49 beauty definition is distinct from the p50 qualification that ugliness may be positive evil in moral or practical, not aesthetic, terms. https://dia.austral.edu.ar/Belleza translates Sartwell’s SEP article and contains a complete Spanish counterpart to one sentence, but it is not an identified translation of Santayana’s book; the surrounding quotation block omits a sentence without ellipsis and renders objectified as concreto. Do not treat the block as a continuous exact book translation or transfer its page reference without checking the edition."
         }
       ],
       "remaining": "Identify requested places and translations, examine named hands and quotation rights, and complete required source search. No conclusion of absence has been made.",
@@ -1165,6 +1170,11 @@
           "query": "美学原理 帕克 张今",
           "url": "https://julac-network.primo.exlibrisgroup.com/discovery/search?vid=852JULAC_HKU:HKU&tab=LibraryCatalog&search_scope=DiscoveryNetwork&query=any,contains,%E7%BE%8E%E5%AD%A6%E5%8E%9F%E7%90%86%20%E5%B8%95%E5%85%8B%20%E5%BC%A0%E4%BB%8A",
           "result": "Six records returned; two identify the 2001 Guangxi Normal University Press Chinese edition, translator 张今, ISBN 7563331786, 331 pages. The record identifies the English title, not which English edition was translated. Physical holdings are listed; target text was not viewed."
+        },
+        {
+          "source": "Chinese secondary quotation and catalogue",
+          "url": "https://www.thepaper.cn/newsDetail_forward_10038017",
+          "result": "Researcher personally compared English 1920 pp203–204 with this Chinese secondary quotation: it conveys rhythm in words and thoughts but changes the opening, omits translator and page, and does not establish that it is Zhang Jin’s translation. Catalogue https://www.sinobook.com.cn/B2C/SCRP/bookdetail.cfm?iBookNo=53423 names Zhang Jin for a 2001 edition; the exact book page and translation rights remain unverified. The 1965 translation was made from a 1946 edition, so alignment and pagination require direct comparison."
         }
       ],
       "remaining": "Search mandatory catalogs and actual translations for ru, es, de and zh-Hans, verify rights and independent semantic review. C:A-I041 rapid plot claim is not established by pp.83–84; p92 does discuss a plot ending too simply and quickly and loss of interest. Determine the scope of this connection independently; no absence inferred.",
@@ -3644,8 +3654,24 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/philmat/nku014",
-      "original_candidates": [{"url": "https://mjinglis.github.io/files/PersPf10.pdf", "status": "Author manuscript read; its pagination differs from the published article. Licence and target sentences need separate review."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1093/philmat/nku014", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
+      "original_candidates": [
+        {
+          "url": "https://mjinglis.github.io/files/PersPf10.pdf",
+          "status": "Researcher personally inspected author preprint dated 20 June 2014 pp9, 17–18: 255 mathematicians rated a proof each had recently read; results report no apparent relation between beauty and simplicity in this task and within-person, not demonstrated between-person, consistency. A following sentence crosses pp17–18. Publisher lists Philosophia Mathematica 23(1), 2015 pp87–109 https://academic.oup.com/philmat/article-abstract/23/1/87/1432455; journal pages were not inspected and manuscript pagination must not be transferred. Author-site access is not a CC BY or translation licence."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1093/philmat/nku014",
+          "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."
+        },
+        {
+          "source": "Spanish scientific article",
+          "url": "https://www.scielo.org.mx/scielo.php?pid=S0185-24502022000200039&script=sci_arttext",
+          "result": "Quotes another passage about classical views of simplicity, not the selected empirical conclusions; not a full verified translation of the target sentences. Language searches are incomplete."
+        }
+      ],
       "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
     },
     {
@@ -4741,7 +4767,7 @@
           "title": "What is ‘Being There’? An ontology of the immersive experience",
           "url": "https://doi.org/10.1080/23808985.2024.2382752",
           "publisher": "Oxford University Press (OUP)",
-          "status": "DOI metadata matched the register title; actual cited places and participants need verification"
+          "status": "Researcher read an indexed text layer of the publisher PDF https://www.tandfonline.com/doi/pdf/10.1080/23808985.2024.2382752, but direct request returned 403 and page images were not inspected. Its printed p405 offers a preliminary theoretical account of alignment of attention, motivation and action, not an established universal mechanism. The indexed PDF states CC BY 4.0; the exact source and rights require direct page and independent review. OUP is the current Crossref metadata publisher, while the 2024 PDF names Taylor & Francis/Informa; distinguish publication history from present platform."
         }
       ],
       "people": [
@@ -4806,6 +4832,11 @@
           "url": "https://api.openalex.org/works/https://doi.org/10.1080/23808985.2024.2382752",
           "http_status": 200,
           "result": "OA status and best location recorded as metadata; underlying source and licence must be checked"
+        },
+        {
+          "source": "Chinese bibliographic metadata",
+          "url": "https://www.booksci.cn/literaturecn/141932628.htm",
+          "result": "Translated title and abstract metadata do not establish a translated article or a witness of target sentences. Searches in ru/es/de/zh-Hans are incomplete."
         }
       ],
       "remaining": "Verify full texts and exact cited places, translation witnesses and their contributors, applicable licences and all remaining required catalogues. No conclusion of absence has been made."
@@ -5801,7 +5832,7 @@
           "title": "Emotions outside the box—the new phenomenology of feeling and corporeality",
           "url": "https://doi.org/10.1007/s11097-011-9195-1",
           "publisher": "Springer Science and Business Media LLC",
-          "status": "DOI metadata matched the register title; actual cited places and participants need verification",
+          "status": "Researcher personally inspected Springer PDF https://link.springer.com/content/pdf/10.1007/s11097-011-9195-1.pdf pp241–247 and 256. Slaby and Müllan write the introduction; Schmitz’s own translated text begins p247 and is translated by Rudolf Owen Müllan as indicated by the abstract. It presents feelings as spatially diffused atmospheres affecting the felt body; on p256 emotions as semi-things can affect a subject while a neighbour does not notice them. It is Schmitz’s theory, not established consensus. Publisher states CC BY-NC 2.0 for this English article; compatibility with actual use and rights for the German original and translations remain separate.",
           "publisher_page": "https://link.springer.com/article/10.1007/s11097-011-9195-1"
         }
       ],
@@ -5816,7 +5847,7 @@
         },
         {
           "name": "Rudolf Owen Müllan",
-          "role": "author",
+          "role": "coauthor of introduction and translator of Schmitz text",
           "dates_status": "not established",
           "evidence": [
             "https://api.crossref.org/works/10.1007/s11097-011-9195-1"
@@ -5824,7 +5855,7 @@
         },
         {
           "name": "Jan Slaby",
-          "role": "author",
+          "role": "coauthor of introduction",
           "dates_status": "not established",
           "evidence": [
             "https://api.crossref.org/works/10.1007/s11097-011-9195-1"
@@ -5855,6 +5886,11 @@
           "source": "publisher article page",
           "url": "https://link.springer.com/article/10.1007/s11097-011-9195-1",
           "result": "Publisher identifies CC BY-NC 2.0. Noncommercial condition requires separate compatibility analysis."
+        },
+        {
+          "source": "German publisher preview, 2011 reprint",
+          "url": "https://api.pageplace.de/preview/DT0400.9783050061368_A21834133/preview-9783050061368_A21834133.pdf",
+          "result": "Researcher personally inspected PDF21, printed p21 of Entseelung der Gefühle in Andermann/Eberlein 2011. The German first sentence links atmospheres to an anthropological revolution; the 2011 English version p247 divides the thought into two sentences and adds the distinction between felt and material body. The 2010 original referenced by the article was not seen. The German reprint has separate publisher rights; English CC BY-NC does not automatically cover it."
         }
       ],
       "remaining": "Verify full texts and exact cited places, translation witnesses and their contributors, applicable licences and all remaining required catalogues. No conclusion of absence has been made."
@@ -5874,7 +5910,7 @@
           "title": "Cross-Cultural Comparisons of the Cute and Related Concepts in Japan, the United States, and Israel",
           "url": "https://doi.org/10.1177/2158244020988730",
           "publisher": "SAGE Publications",
-          "status": "DOI metadata matched the register title; actual cited places and participants need verification"
+          "status": "Researcher personally read publisher HTML https://journals.sagepub.com/doi/full/10.1177/2158244020988730 and its CC BY 4.0 notice; abstract identifies samples Japan 1000, USA 718, Israel 437. Conclusion qualifies generalization beyond three countries, differences in survey instruments/timing, absence of measurement invariance and response-quality controls. PDF request returned HTML, so the printed image was not inspected. A separate preprint has different wording and is not automatically the published version. Third-party material and translations require separate review."
         }
       ],
       "people": [
