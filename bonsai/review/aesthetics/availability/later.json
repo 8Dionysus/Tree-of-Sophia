@@ -7534,8 +7534,66 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://archive.org/metadata/isbn_9780465007073", "status": "2001 edition identified in library metadata; target p49 and lawful available text not verified."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://archive.org/metadata/isbn_9780465007073",
+          "status": "2001 edition identified in library metadata; target p49 and lawful available text not verified."
+        },
+        {
+          "edition": "The Future of Nostalgia, New York: Basic Books, copyright 2001",
+          "catalogue": "https://catalogue.bnf.fr/ark:/12148/cb46507096q",
+          "status": "National library catalogue describes xix, 404 pages and chapters 4 and 5. Target original page image and lawful access remain to be inspected."
+        }
+      ],
+      "remaining": "Inspect original p49 and context from a lawful source; verify translator names, requested pages and territorial rights; search and align ru, es, de and zh-Hans. Search incomplete; no absence inferred.",
+      "people": [
+        {
+          "name": "Svetlana Boym",
+          "role": "author",
+          "birth": 1959,
+          "death": 2015,
+          "evidence": [
+            "https://www.cca.qc.ca/en/search/details/library/publication/45015533"
+          ]
+        }
+      ],
+      "translation_candidates": [
+        {
+          "language": "ru",
+          "edition": "Будущее ностальгии, Moscow: Новое литературное обозрение, 2nd edition, 2021",
+          "translator": "А. Стругач",
+          "catalogue": "https://search.rsl.ru/ru/record/01010757310",
+          "status": "Russian State Library catalogue identifies original and translator; target passage, translator identity and reuse rights remain unverified."
+        },
+        {
+          "language": "es",
+          "edition": "El futuro de la nostalgia, Madrid: Antonio Machado Libros, 2015",
+          "translator": "Blasco Castiñeira",
+          "catalogue": "https://rebiun.baratz.es/OpacDiscovery/public/catalog/detail/pdf?detailId=b2FpOmNlbGVicmF0aW9uOmVzLmJhcmF0ei5yZW4vMTc1MzU0MTQ",
+          "publisher": "https://editorialmachado.com/libros/el-futuro-de-la-nostalgia/",
+          "status": "REBIUN gives Jamie Blasco Castiñeyra; a scholarly bibliography gives Jaime Blasco Castiñeira (https://dialnet.unirioja.es/descarga/articulo/9758355.pdf). Verify spelling against the edition; target passage and rights are not verified."
+        },
+        {
+          "language": "zh-Hans",
+          "edition": "怀旧的未来, 南京: 译林出版社, 2010",
+          "translator": "杨德友",
+          "catalogue": "https://book.douban.com/subject/5354688/",
+          "additional_evidence": "https://m.dzplus.dzng.com/share/general/0/NEWS2182715WNSRVQMUQFWHR",
+          "status": "Book listing and citation identify edition and translator; target passage and rights remain unverified."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Manchester University research repository",
+          "url": "https://pure.manchester.ac.uk/ws/portalfiles/portal/127948370/FULL_TEXT.PDF",
+          "result": "Secondary quotation attributes separate passages on restorative and reflective nostalgia to English pp41 and 49; it is not a substitute for checking the original printed page and lawful witness."
+        },
+        {
+          "source": "German web search",
+          "query": "Svetlana Boym Zukunft der Nostalgie Übersetzung",
+          "result": "No verified edition identified in this limited search; not evidence of absence. Continue library and catalogue searches."
+        }
+      ]
     },
     {
       "work": "t-s-eliot.hamlet-and-his-problems",
