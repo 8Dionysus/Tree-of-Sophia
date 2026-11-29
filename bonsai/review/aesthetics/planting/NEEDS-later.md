@@ -559,3 +559,19 @@ copyright 2006. The issue is also documented at https://muse.jhu.edu/issue/10436
 and DOI 10.1353/jae.2006.0010. Please correct the source-owned work and
 associated reading dates and refresh their derived companions; the 2012 book is
 a separate work and must not be silently substituted for this article.
+
+## Grotesque author metadata conflict
+
+`registry/A/works.jsonl` W032 and reading E116 attribute the Spring 2018 ILA
+entry “Grotesque” to Claudio Rozzoni alone, following publisher card
+https://lexicon.mimesisjournals.com/international_lexicon_of_aesthetics_item_detail.php?item_id=30.
+That card’s PDF link and publisher card item 21 lead to the same DOI
+10.7413/18258630014 and the same PDF,
+https://lexicon.mimesisjournals.com/archive/2018/spring/Grotesque.pdf.
+Two researchers independently inspected its first page, which credits
+Maddalena Mazzocut-Mis **and** Claudio Rozzoni; item 21 and the University of
+Milan catalogue https://air.unimi.it/handle/2434/573711 also list both.
+Please resolve this publisher metadata conflict through the owning author and
+source correction route and refresh affected projections, preserving evidence
+of the single-author card. The opening etymological wording begins with a
+fragment, which also needs attention when selecting a whole sentence.
