@@ -592,3 +592,39 @@ edition and non-overlapping places. Please provide an owner-approved route for
 multiple same-language witnesses with separate identity, source provenance,
 rights and reviews, or a history-preserving replacement route. Preserve the
 Torres-Scott witness and review history; neither candidate is accepted here.
+
+## Curwen et al.: subjective ratings and the performance comparison
+
+`registry/B/readings.jsonl` row `A-I051` attributes stronger sensorimotor
+responses in music-colour synaesthetes to expressive performance compared
+with neutral performance. In the publisher's final article,
+https://link.springer.com/article/10.1007/s00426-023-01856-2, the
+synaesthete-only analysis on p. 357 reports **ratings** and compares two human
+performances with a deadpan electronic performance; it does not isolate
+expressivity from whether a person performed. The authors acknowledge this
+limitation on p. 359. In the combined analysis, group and interaction effects
+were not significant. Please review the source claim and distinguish subjective
+ratings and the actual comparison from a separately established causal effect
+or measured motor activity. The association with embodied recognition is an
+interpretation, not a demonstrated unique mechanism. The 29 synaesthetes were
+self-reported; the authors note independent verification was not performed.
+
+## Preserve an earlier cut when changing the source of an unaccepted place
+
+The local `albert-camus.nobel-banquet-speech` packet has two French places cut
+from the official Nobel HTML. A later institutional republication, the 2018
+French ministry report https://www.enseignementsup-recherche.gouv.fr/sites/default/files/imported_files/documents/Rapport_885815.pdf,
+provides both sentences and context on pp. 37–38 and explicitly cites *Les Prix
+Nobel en 1957* (1958). Two readers inspected these images. The report is a
+later typeset republication, not a scan of the 1958 book, and uses straight
+apostrophes where the Nobel HTML uses typographic ones.
+
+The existing `cut` overwrites a place's text and transcription pointer without
+recording the previous cut as an event; `import places` replaces the file, and
+`reopen` applies only to accepted packets. Please provide a supported route to
+change the source of an unaccepted cut while preserving its prior places and
+evidence state, recording the new edition and source-bound transcription, and
+requiring renewed comparison and independent review. We have retained the
+existing Nobel cuts and the newly derived report evidence without substituting
+one for the other. Translation research and rights, including Mexico, remain
+open; the packet is blocked and unaccepted.
