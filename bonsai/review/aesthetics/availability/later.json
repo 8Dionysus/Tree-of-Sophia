@@ -4937,9 +4937,32 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/mind/fzz054",
-      "original_candidates": [{"url": "https://philpapers.org/archive/NGUAAA.pdf", "status": "Author manuscript locator returned 403 during this pass; exact passages and lawful access require renewed verification."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1093/mind/fzz054", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Mind 129(516), October 2020, pp1127–1156; online 24 September 2019",
+          "url": "https://academic.oup.com/mind/article-abstract/129/516/1127/5573251",
+          "doi": "10.1093/mind/fzz054",
+          "status": "Researcher personally read publisher abstract: the argument values accurate judgment and the process of exploration itself. Indexed author-manuscript text §§ on direct autonomy discusses guides as possible starting points, not a blanket ban on help or testimony; current PhilArchive PDF request returned 403, so manuscript and journal page images not checked. Copyright Nguyen 2019, OUP standard publication model; no free licence established."
+        }
+      ],
+      "searches": [
+        {
+          "source": "PhilPapers version history",
+          "url": "https://philpapers.org/versions/NGUAAA",
+          "result": "Lists 2019 author versions; their pagination must not be equated to journal pp1127–1156."
+        },
+        {
+          "source": "Stanford Encyclopedia of Philosophy, Aesthetic Testimony §3.2.2",
+          "url": "https://plato.stanford.edu/entries/aesthetic-testimony/",
+          "result": "Secondary discussion cites journal pp1129 and 1147; it is not original page-image evidence or a republication licence."
+        },
+        {
+          "source": "Chinese discussion",
+          "url": "https://self-as-an-end.net/papers/sae-aesthetics-ray-11.html",
+          "result": "Paraphrases the autonomy argument; no attribution as a full translation of target sentence or reuse rights established."
+        }
+      ],
+      "remaining": "Obtain lawful images of original, establish rights and continue ru/es/de/zh-Hans search; no absence inferred."
     },
     {
       "work": "caroline-curwen.action-emotion-and-music-colour-synaesthesia",
