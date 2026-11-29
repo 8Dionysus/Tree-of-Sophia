@@ -1,0 +1,176 @@
+{
+ "language": "es",
+ "witness": {
+  "edition": "Лев Толстой, ¿Qué es el arte?, перевод и введение Víctor Gallego Ballestero, Pamplona: EUNSA, 2007, ISBN 9788431325008; цитаты введения, с. 19.",
+  "year": 2007,
+  "url": "https://www.eunsa.es/media/universidad_navarra/files/sample-101297.pdf#page=11",
+  "licence": "Ограниченные цитаты опубликованного перевода для сравнения с русским оригиналом в контексте исследования; источник — предпросмотр самого издателя. Нужна независимая оценка объёма и применимого права.",
+  "attribution": "Лев Толстой, ¿Qué es el arte?, пер. Víctor Gallego Ballestero, EUNSA, 2007; цитаты во введении, с. 19.",
+  "maker": "codex-ru-week2-tolstoy-es",
+  "normalization": "Слова, акценты и пунктуация сохранены по предпросмотру издателя; переносы строк при наборе устранены.",
+  "persons": [
+   {
+    "role": "author",
+    "qid": "Q7243",
+    "name": {
+     "en": "Leo Tolstoy",
+     "ru": "Лев Николаевич Толстой"
+    },
+    "born": 1828,
+    "died": 1910,
+    "source": "https://www.wikidata.org/wiki/Q7243",
+    "evidence": {
+     "file": "wikidata-Q7243.json",
+     "sha256": "16708da252eb10b78f9c99ee0bd7d286a3934c729fe22cead5a2b2ef086ea847",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q7243.json"
+    }
+   },
+   {
+    "role": "translator",
+    "name": {
+     "en": "Víctor Gallego Ballestero",
+     "ru": "Víctor Gallego Ballestero"
+    },
+    "born": null,
+    "died": null,
+    "source": "https://www.wikidata.org/wiki/Q135209032",
+    "evidence": {
+     "kind": "reference",
+     "file": "person-254ddea6aa811959.html",
+     "sha256": "d18161b4e4f66857064b0b924276159ece13142b07e04bfa62a4450573f08b2f",
+     "url": "https://www.wikidata.org/wiki/Q135209032"
+    }
+   }
+  ],
+  "rights": {
+   "russia": {
+    "basis": "short-quotation",
+    "law": "ГК РФ ст. 1274 п. 1 подп. 1: цитирование правомерно обнародованного текста для исследования в оправданном целью объёме с именами и источником; требуется независимая оценка."
+   },
+   "usa": {
+    "basis": "short-quotation",
+    "law": "17 U.S.C. § 107: научное сравнение и ограниченный объём оцениваются вместе с природой перевода и возможным воздействием на рынок; требуется независимая оценка."
+   },
+   "eu": {
+    "basis": "short-quotation",
+    "law": "Директива 2001/29/EC ст. 5(3)(d): цитирование для критики или обзора с указанием источника и авторства, при соблюдении национального права; требуется независимая оценка."
+   }
+  },
+  "mexico_quotation": {
+   "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+   "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+   "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+   "scope_sha256": "a07d5ca723864d7ee7d573ab2fd0f48fbed0bade5c369a21118e0674fd33be6a",
+   "non_substantial": "Два законченных предложения о начале и определении искусства нужны для сравнения с русским оригиналом; это малая часть книги на 230 страниц. Закон не задаёт численного порога, оценка относится к текущим двум местам и потребует пересмотра при добавлении других.",
+   "normal_exploitation": "Предполагается сопоставление с русскими исходными фразами и исследовательской трактовкой, а не замена чтения книги. Родительский пакет сейчас заблокирован, фактический экран ещё не проверен; данных о рынке нет, и вывод условен до проверки показа.",
+   "source_integrity": "Тексты взяты с печатной страницы 19 официального издательского предпросмотра EUNSA 2007, перевод и введение Víctor Gallego Ballestero названы в библиотечном каталоге. В первой цитате точка вынесена после закрывающей кавычки издателя и переставлена в конец самостоятельного предложения; остальные слова и знаки сохранены. Нужны точные подписи автора, переводчика и страницы."
+  }
+ },
+ "sources": [
+  {
+   "file": "eunsa-2007-preview.pdf",
+   "url": "https://www.eunsa.es/media/universidad_navarra/files/sample-101297.pdf",
+   "sha256": "bb8422312f2e3d386d79c8ec5215b1c2c95884694879f4649a1343002631de3c",
+   "fetched": "2026-11-28"
+  }
+ ],
+ "images": [
+  {
+   "file": "pdf-page-501352f12b816f70-bb8422312f2e3d386d79c8ec5215b1c2c95884694879f4649a1343002631de3c-11-016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62-maker.png",
+   "url": "https://www.eunsa.es/media/universidad_navarra/files/sample-101297.pdf",
+   "sha256": "016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62",
+   "by": "maker",
+   "derived_from": {
+    "file": "eunsa-2007-preview.pdf",
+    "sha256": "bb8422312f2e3d386d79c8ec5215b1c2c95884694879f4649a1343002631de3c",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 11,
+    "dpi": 150
+   }
+  },
+  {
+   "file": "pdf-page-501352f12b816f70-bb8422312f2e3d386d79c8ec5215b1c2c95884694879f4649a1343002631de3c-11-016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62-second.png",
+   "url": "https://www.eunsa.es/media/universidad_navarra/files/sample-101297.pdf",
+   "sha256": "016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62",
+   "by": "second",
+   "derived_from": {
+    "file": "eunsa-2007-preview.pdf",
+    "sha256": "bb8422312f2e3d386d79c8ec5215b1c2c95884694879f4649a1343002631de3c",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 11,
+    "dpi": 150
+   }
+  }
+ ],
+ "places": {
+  "V p316": {
+   "text": "El arte surge cuando un hombre, con la intención de comunicar a otras personas un sentimiento experimentado por él, vuelve a rememorarlo y lo expresa mediante ciertas señales externas.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "Lectura directa del texto citado por el traductor en la página 19 del avance publicado por EUNSA.",
+    "original_text": "El arte surge cuando un hombre, con la intención de comunicar a otras personas un sentimiento experimentado por él, vuelve a rememorarlo y lo expresa mediante ciertas señales externas."
+   },
+   "page": "19",
+   "url": "https://www.eunsa.es/media/universidad_navarra/files/sample-101297.pdf",
+   "image_sha256": "016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62",
+   "alignment": "Corresponde al inicio del arte cuando una persona evoca nuevamente un sentimiento experimentado para comunicarlo mediante signos externos. El punto impreso después de la comilla se traslada al final de la oración extraída, sin cambiar las palabras.",
+   "lines": "Página 19, primer párrafo, líneas 1–4: desde El arte surge hasta señales externas.",
+   "justification": "La oración completa es necesaria para comparar la condición de inicio, el sentimiento y los signos exteriores."
+  },
+  "V p317": {
+   "text": "El arte es esa actividad humana que consiste en que un hombre, conscientemente, por medio de ciertas señales externas, transmite a otros sentimientos que él mismo ha experimentado, de suerte que esos otros se contagien de esos sentimientos y también los experimenten.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "Lectura directa de la definición citada por el traductor en la página 19 del avance publicado por EUNSA.",
+    "original_text": "El arte es esa actividad humana que consiste en que un hombre, conscientemente, por medio de ciertas señales externas, transmite a otros sentimientos que él mismo ha experimentado, de suerte que esos otros se contagien de esos sentimientos y también los experimenten."
+   },
+   "page": "19",
+   "url": "https://www.eunsa.es/media/universidad_navarra/files/sample-101297.pdf",
+   "image_sha256": "016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62",
+   "alignment": "La definición conserva actividad humana, transmisión consciente por señales externas, sentimientos propios, contagio y vivencia de los otros.",
+   "lines": "Página 19, cita en bloque, líneas 5–9: desde El arte es esa actividad humana hasta también los experimenten.",
+   "justification": "La definición completa es necesaria para comparar sus condiciones de transmisión y contagio."
+  }
+ },
+ "review": {
+  "reader": "terra-2026-11-28-tolstoy-eunsa-second",
+  "model": "gpt-6.1-terra",
+  "date": "2026-11-28",
+  "places": {
+   "V p316": {
+    "reads": "as the packet",
+    "alignment": "Лично прочитана печатная с. 19 издательского PDF, лист 11: слова и знаки совпадают; точка напечатана после закрывающей кавычки и перенесена в конец извлечённого предложения. Русское место: искусство начинается, когда человек для передачи другим снова вызывает пережитое чувство и выражает его внешними знаками. Испанское rememorarlo конкретизирует повторное вызывание как воспоминание; суть и порядок сохранены.",
+    "image_sha256": "016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62"
+   },
+   "V p317": {
+    "reads": "as the packet",
+    "alignment": "Лично прочитана печатная с. 19 издательского PDF, лист 11: слова и пунктуация совпадают. Определение сохраняет деятельность человека, сознательную передачу через внешние знаки и заражение других, которые переживают чувства. Русское испытываемые им чувства передано как sentimientos que él mismo ha experimentado, то есть им уже испытанные чувства; это временной сдвиг, а не буквальное совпадение.",
+    "image_sha256": "016546ed1c50e6dd23c4022acb5144a3e1cc87cb38cbb1563746ed859c34dd62"
+   }
+  }
+ },
+ "person_corrections": [
+  {
+   "removed": {
+    "role": "translator",
+    "qid": "Q135209032",
+    "name": {
+     "en": "Q135209032",
+     "ru": "Q135209032"
+    },
+    "born": null,
+    "died": null,
+    "source": "https://www.wikidata.org/wiki/Q135209032",
+    "evidence": {
+     "file": "wikidata-Q135209032.json",
+     "sha256": "1fca0e80711f12d5dc101815e83f6cd81d1ed25e993a8fd211bf2e05faaae37e",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q135209032.json"
+    }
+   },
+   "reason": "Entity has only mul label; kit rendered Q-number as person name. Re-recording same entity from the fetched authoritative record with the actual name.",
+   "date": "2026-11-28"
+  }
+ ]
+}
