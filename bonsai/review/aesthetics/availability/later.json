@@ -4253,9 +4253,25 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1017/S0140525X12000489",
-      "original_candidates": [{"url": "https://research-management.mq.edu.au/ws/portalfiles/portal/64124287/Publisher%20version%20%28open%20access%29.pdf", "status": "University-hosted publisher version read; section 3.3.3 appears on p132, rather than p130 in the source register. Copyright and quotation basis remain to review."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1017/S0140525X12000489", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://research-management.mq.edu.au/ws/portalfiles/portal/64124287/Publisher%20version%20%28open%20access%29.pdf",
+          "status": "Researchers personally inspected publisher-version images pp129–130 and 132. Section 3.3.3 The appreciation of look-alikes and forgeries is on printed p132 (PDF11), not p130 as register D:B-I143 says. Authors present a theoretical model and expressly note missing direct evidence for some hypotheses on art appreciation; the cited cup/spoon experiment concerns royal possessions, not artworks. University calls this open-access publisher version, but no CC licence or permission for our redistribution established."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1017/S0140525X12000489",
+          "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."
+        },
+        {
+          "source": "Macquarie repository record",
+          "url": "https://researchers.mq.edu.au/en/publications/the-artful-mind-meets-art-history-toward-a-psycho-historical-fram/",
+          "result": "Identifies open-access publisher version; Cambridge copyright 2013 and intended use require separate assessment."
+        }
+      ],
+      "remaining": "Correct owner locator, assess quotation rights and complete ru/es/de/zh-Hans search; no absence inferred."
     },
     {
       "work": "noel-carroll.moderate-moralism",
@@ -4500,9 +4516,30 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1353/nar.2006.0015",
-      "original_candidates": [{"url": "https://english.as.uky.edu/sites/default/files/zunshineTheory%20of%20Narrative%20Empathy.pdf", "status": "University-hosted journal-layout PDF read. Crossref has no licence field; hosting alone does not establish redistribution permission."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1353/nar.2006.0015", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://english.as.uky.edu/sites/default/files/zunshineTheory%20of%20Narrative%20Empathy.pdf",
+          "status": "Researcher personally inspected journal page images pp208–209 and 214–216, Narrative 14(3), 2006 pp207–236. The author distinguishes empathy, sympathy and personal distress and states the chain from novel-reading via empathy to altruism was not established. Reader responses vary; narrative techniques are hypotheses, not universal guarantees. Copyright Ohio State University 2006; university hosting does not itself permit republication or translation."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Crossref DOI metadata",
+          "url": "https://api.crossref.org/works/10.1353/nar.2006.0015",
+          "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."
+        },
+        {
+          "source": "Russian National Library catalogue",
+          "url": "https://korunb.nlr.ru/query_info.php?print=1&query_ID=14573",
+          "result": "Records 2007 INION referative journal item on Keen, not established as full translation of the 2006 article."
+        },
+        {
+          "source": "Chinese scholarly review",
+          "url": "https://journal.psych.ac.cn/xlkxjz/CN/10.3724/SP.J.1042.2023.02025",
+          "result": "Review and paraphrase, not an attributed translation of the target sentences."
+        }
+      ],
+      "remaining": "Inspect exact translation witnesses ru/es/de/zh-Hans and establish rights; searches incomplete, no absence inferred."
     },
     {
       "work": "tamar-szabo-gendler.alief-and-belief",
@@ -7875,8 +7912,20 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://plato.stanford.edu/archives/fall2026/entries/aesthetics-18th-german/", "status": "Independent researcher checked SEP archive §4.1 Mendelssohn and §8.1 Kant/Schiller for A:E052 and C-I068. Printed pages cited there belong to works discussed, not the SEP HTML. SEP terms and translation rights require review."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://plato.stanford.edu/archives/fall2026/entries/aesthetics-18th-german/",
+          "status": "Researcher personally read SEP Fall 2026, substantive revision 6 May 2026: §4.1 discusses Mendelssohn on magnitude and admiration of perfection and treats Kantian influence cautiously; §8.1 discusses Kant’s dependent beauty and moral value plus Schiller’s critique. Conclusions about art representation are interpretive, not automatically quotations of Kant or Schiller. SEP terms limit redistribution; quoted earlier works and translations have separate rights."
+        }
+      ],
+      "remaining": "Search ru/es/de/zh-Hans exact translations and determine rights. No absence inferred.",
+      "searches": [
+        {
+          "source": "Chinese book catalogue",
+          "url": "https://search.megbook.com.hk/mall/detail.jsp?proID=4177428",
+          "result": "Chinese translation of A History of Modern Aesthetics vol. I by 刘旭光 and 路程 is a different book, not a verified translation of the SEP entry."
+        }
+      ]
     },
     {
       "work": "paul-j-silvia.cognitive-appraisals-and-interest-in-visual-art",

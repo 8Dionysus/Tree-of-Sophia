@@ -535,3 +535,15 @@ https://catherineelgin.com/undg/fictionte.pdf is an author manuscript; its
 locators pp. 5 and 16–17 remain manuscript pages and must not be silently
 converted to journal page numbers. The journal pages themselves have not been
 visually inspected.
+
+## Bullot and Reber section locator
+
+`registry/D/readings.jsonl` B-I143 and the derived D:B-I143 reading locate
+§3.3.3, “The appreciation of look-alikes and forgeries”, on printed p.130.
+The publisher-version PDF at
+https://research-management.mq.edu.au/ws/portalfiles/portal/64124287/Publisher%20version%20%28open%20access%29.pdf
+was personally inspected by a researcher: §3.3.3 is printed p.132 (PDF page
+11). Please correct the source-owned locator and derived reading via the owner
+route. The authors present some art-appreciation predictions as preliminary
+and note lack of direct evidence; the royal-object study cited there should not
+be described as an experiment directly on artworks.
