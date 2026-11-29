@@ -1266,8 +1266,22 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1080/0020174X.2016.1208917",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1080/0020174X.2016.1208917", "status": "Bibliography confirmed; previously referenced author PDF returned 404. Full lawful copy and source places require verification."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Inquiry 59(6), 2016, pp589–617, DOI 10.1080/0020174X.2016.1208917",
+          "url": "https://ucrisportal.univie.ac.at/en/publications/aesthetic-judge-dependence-and-expertise/",
+          "manuscript": "https://www.ub.edu/grc_logos/files/user126/1466690345-JudgeDependence%26ExpertiseInquiryFINALJune2016.pdf",
+          "status": "Researcher read search-cached author manuscript text: §5 distinguishes factual experts, reliable advisers with similar responses and social taste exemplars; social prescription can diverge from actual taste. Current PDF retrieval/screenshots timed out, original images not seen. Manuscript pp1–18 are not journal pp589–617; target journal alignment unverified. No open licence established."
+        }
+      ],
+      "remaining": "Find accessible lawful full source and verify target journal pages, rights and translations ru/es/de/zh-Hans; limited searches do not establish absence.",
+      "searches": [
+        {
+          "source": "Author institution LOGOS",
+          "url": "https://www.ub.edu/grc_logos/author/max-kolbel/",
+          "result": "Profile does not provide a verified file for this work; an adjacent German translation relates to another article."
+        }
+      ]
     },
     {
       "work": "mikhail-bakhtin.tvorchestvo-fransua-rable",
@@ -2158,13 +2172,34 @@
       ],
       "original_candidates": [
         {
-          "edition": "The Journal of Philosophy 75(1), 1978, pp.5–27",
-          "doi": "https://doi.org/10.2307/2025831",
-          "scan": "https://web.mit.edu/bskow/www/130/walton_fearing-fictions.pdf",
-          "status": "Institutional PDF: printed p.6 (PDF p.3), p.11 (PDF p.8), and pp.17–18 (PDF pp.14–15) personally inspected. They respectively introduce quasi-fear, explain implicit game principles through an example, and distinguish public and personal games and their fictional worlds; exact formulas, rights and independent reading remain open. PDF access is not an open licence."
+          "edition": "The Journal of Philosophy 75(1), 1978, pp5–27, DOI 10.2307/2025831",
+          "url": "https://web.mit.edu/bskow/www/130/walton_fearing-fictions.pdf",
+          "status": "Researcher personally inspected printed pp6,11,13,17–18: quasi-fear includes real physical and psychological reactions while the author contests treating them as literal fear; rules of make-believe may remain implicit; the spectator’s personal game and fictional world differ from the public film game. MIT-hosted JSTOR facsimile is not itself permission for republication or translation."
         }
       ],
-      "remaining": "Check pp.6–7, 10–12 and 13–18 completely against the register; identify lawful quotations and all translations and rights. Do not infer a death date or absence of translations."
+      "remaining": "Assess lawful quotation and translation rights, locate and align ru/es/de/zh-Hans translations; search incomplete, no absence inferred.",
+      "searches": [
+        {
+          "source": "University of Lucerne essay",
+          "url": "https://www.unilu.ch/fileadmin/fakultaeten/ksf/institute/philsem/PDFs/essay-paradox-der-fiktionalitaet.pdf",
+          "result": "German discussion paraphrases quasi-fear with reference to p6, not a complete attributed translation of the selected sentence."
+        },
+        {
+          "source": "Spanish scholarly discussion",
+          "url": "https://es.scribd.com/document/655322764/Boletin-de-Estetica-Ano-XI-Primavera-2014-n-28",
+          "result": "Indexed essay discusses Walton; images, host authorization, accurate pagination and full translation are not established."
+        },
+        {
+          "source": "Chinese discussion",
+          "url": "https://zhu.tianhua.me/assets/morphogenesis.html",
+          "result": "Discussion, not verified translation of complete selected places."
+        },
+        {
+          "source": "University of Michigan CV",
+          "url": "https://sites.lsa.umich.edu/kendallwalton/wp-content/uploads/sites/225/2025/10/Kendall-Walton-CV.pdf",
+          "result": "Post-2013 positions contradict imported 1939–2013 date. Existing NEEDS-later request already addresses this; do not infer a death date or public-domain status."
+        }
+      ]
     },
     {
       "work": "mikhail-bakhtin.slovo-v-romane",
@@ -2391,8 +2426,37 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://aaww.org/our-aesthetic-categories-zany-cute-interesting/", "status": "Publisher-linked literary workshop excerpt of the introduction read; exact page alignment with the 2012 book and reuse permissions require review."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Our Aesthetic Categories: Zany, Cute, Interesting, Harvard University Press, 2012",
+          "url": "https://warwick.ac.uk/fac/arts/english/currentstudents/postgraduates/pgmodules/criticaltheorytoday/syllabus22-23/introduction_our_aesthetic_categories_ha.pdf",
+          "catalogue": "https://ci.nii.ac.jp/ncid/BB10814450?l=en",
+          "status": "Researcher personally inspected printed pp1,3,5 (PDF 2–4). P1 ties zany/production, interesting/circulation, cute/consumption with distinct affective qualifications; p3 treats tenderness and sometimes desire to diminish small, powerless things, not universal aggression; p5 connects interesting with variation, known/unknown and documentation, while seriality needs further context. Educational availability does not itself establish open licence."
+        }
+      ],
+      "remaining": "Verify lawful reuse and whole aligned translations ru/es/de/zh-Hans, participants and rights; searches incomplete, no absence inferred.",
+      "searches": [
+        {
+          "source": "Asian American Writers Workshop excerpt",
+          "url": "https://aaww.org/our-aesthetic-categories-zany-cute-interesting/",
+          "result": "Says reproduced with publisher permission, copyright Harvard College 2012; permission for this publication is not blanket permission for other uses or translations."
+        },
+        {
+          "source": "UNAM course syllabus",
+          "url": "https://servicios-galileo.filos.unam.mx/uploads/temarios/20252214032680004/Introducci%C3%B3n_a_la_Teor%C3%ADa_Literaria_Mill%C3%A1n.pdf",
+          "result": "Lists Spanish introductory free translation by Lucas Morgan Disalvo; translated text, target sentences and rights not inspected."
+        },
+        {
+          "source": "Chinese scholarly discussion",
+          "url": "https://www.zgwypl.com/content/details81_448331.html",
+          "result": "Partial Chinese rendering of the information/circulation clause, not the complete three-category sentence; translator and rights not established."
+        },
+        {
+          "source": "German listings",
+          "url": "https://discover.library.unt.edu/catalog/b7405712",
+          "result": "Listings with ISBN 9780674088122 refer to English 2015 paperback; translated German title alone does not establish a German edition."
+        }
+      ]
     },
     {
       "work": "susan-sontag.regarding-the-pain-of-others",
@@ -2881,8 +2945,28 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1162/posc_a_00128",
-      "original_candidates": [{"url": "https://catherineelgin.com/undg/fictionte.pdf", "status": "Author manuscript read. Crossref gives journal pp221–241 whereas source layer says 55–75; verify publisher issue before correcting the source-owned locator."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Perspectives on Science 22(2), 2014, pp221–241, DOI 10.1162/posc_a_00128",
+          "url": "https://catherineelgin.com/undg/fictionte.pdf",
+          "publisher": "https://muse.jhu.edu/article/546461",
+          "crossref": "https://api.crossref.org/works/10.1162/posc_a_00128",
+          "status": "Researcher personally inspected author manuscript images pp5 and 16–17: exemplification is selective and depends on use; literary fiction can be construed as extended thought experiment, not a universal requirement on all literature. Manuscript is forthcoming and pagination differs from published journal; do not equate them. Crossref confirms 221–241, conflicting with source layer 55–75. Open author file does not establish a CC licence or rights to translate and republish."
+        }
+      ],
+      "remaining": "Correct source metadata through owner; inspect published journal pagination and assess reuse; continue ru/es/de/zh-Hans search, incomplete and not evidence of absence.",
+      "searches": [
+        {
+          "source": "Chinese scholarly article by Tao Dongfeng",
+          "url": "https://www.aisixiang.com/data/166450.html",
+          "result": "Contains a Chinese definition attributed to Elgin 2014 and a short fragment on thought experiments, but neither is a complete aligned translation of the selected manuscript sentences. Translator and reuse rights unestablished."
+        },
+        {
+          "source": "German scholarly review",
+          "url": "https://jltonline.de/reviews/2019/hauswald-angenommen.de.html",
+          "result": "Discusses later work and earlier articles; not a verified translation of the 2014 places."
+        }
+      ]
     },
     {
       "work": "clifford-geertz.religion-as-a-cultural-system",
@@ -3767,8 +3851,32 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.4324/9781003060222-4", "status": "DOI identifies a Routledge 2020 edition of the chapter, not its 2003 first publication. A PDF was read but authorization of its hosting remains unverified."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Forbidden Knowledge: The Challenge of Immoralism, in Art and Morality, ed. Bermúdez and Gardner, Routledge 2003, pp56–73",
+          "catalogue": "https://impact.ref.ac.uk/casestudies/CaseStudy.aspx?Id=6401",
+          "scan": "https://static1.1.sqspcdn.com/static/f/816567/28576330/1676022359693/Ch%2B3%2BForbidden%2BKnowledge%2BThe%2BChallenge%2Bof%2BImmoralism.pdf",
+          "status": "Researcher personally inspected printed pp72–73: cognitive immoralism allows morally defective imagined responses to enhance artistic value through understanding, but understanding is not automatic; background abilities, reflection and experience matter. Author distinguishes epistemic benefit from moral justification. Scan host authorization and licence not established; not yet an admitted packet source. Later 2020 DOI registration is not original publication date."
+        }
+      ],
+      "remaining": "Confirm lawful copy, source reuse and ru/es/de/zh-Hans translations. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "Wiley scholarly excerpt",
+          "url": "https://catalogimages.wiley.com/images/db/pdf/9781119409854.excerpt.pdf",
+          "result": "Note 66 references the 2003 chapter and p72; secondary confirmation, not full primary source."
+        },
+        {
+          "source": "Universitat Autònoma de Barcelona article",
+          "url": "https://ddd.uab.cat/pub/disturbis/disturbis_a2008n3/disturbis_a2008n3a4/MA.html",
+          "result": "Spanish scholarly discussion cites Kieran 2003; not an identified translation of target sentences."
+        },
+        {
+          "source": "REF bibliography",
+          "url": "https://impact.ref.ac.uk/casestudies/CaseStudy.aspx?Id=6401",
+          "result": "Chinese translation of Revealing Art is a separate book and does not establish a translation of this chapter."
+        }
+      ]
     },
     {
       "work": "maxine-greene.the-aesthetic-and-the-artistic-in-aesthetic",
@@ -3779,8 +3887,21 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://maxinegreene.org/uploads/library/aesthetic_n_artistic_in_aesthetic_education.pdf", "status": "Three-page author foundation PDF read; it states copyright 2009 and all rights reserved, not an open licence. Exact sentences and publication history require review."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "The Aesthetic and the Artistic in Aesthetic Education, Maxine Greene Institute PDF, copyright 2009",
+          "url": "https://maxinegreene.org/uploads/library/aesthetic_n_artistic_in_aesthetic_education.pdf",
+          "status": "Researcher read PDF text layer pp1–3, not page images. P1 associates encounters with art and imagination/reflection and cautions against a universalized approach; pp2–3 describe imaginative entry into an artistic world. File begins with a fragment and has a break between pp1–2: do not reconstruct as a continuous quotation. Copyright 2009 is not established as initial publication date; all rights reserved, no open licence established."
+        }
+      ],
+      "remaining": "Inspect source images and lawful reuse, search ru/es/de/zh-Hans target translations. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "University catalogue",
+          "url": "https://opac.uibe.edu.cn/opac/book/6978ee052ecaeeb9e189674d1ba229b4",
+          "result": "Chinese translation of Releasing the Imagination is a different book; link to target three-page text and passages not established."
+        }
+      ]
     },
     {
       "work": "michel-foucault.technologies-of-the-self",
@@ -4000,8 +4121,22 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/aesthj/ayy043",
-      "original_candidates": [{"url": "https://eprints.bbk.ac.uk/id/eprint/26148/", "status": "Institutional accepted manuscript read: sections 2 and 3.3, manuscript pp3–5 and 14–18; journal pages and quotation rights assessed separately."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "British Journal of Aesthetics 59(1), January 2019, pp13–33",
+          "url": "https://academic.oup.com/bjaesthetics/article-abstract/59/1/13/5251973",
+          "manuscript": "https://eprints.bbk.ac.uk/26148/2/The%20Moralism%20in%20Immoralism%20%28Panos%20Paris%202019%29.pdf",
+          "status": "Researcher read cached text of author manuscript §§2 and 3.3: robust connection between moral defect and aesthetic merit can be indirect; mere coexistence is not the immoralist claim. Manuscript asks to cite published version; page images unavailable and journal locators remain unchecked. Publisher reports 2019 issue and 2018 copyright British Society of Aesthetics; no CC licence established."
+        }
+      ],
+      "remaining": "Inspect lawful journal images and exact places; assess rights and continue ru/es/de/zh-Hans searches. No absence inferred.",
+      "searches": [
+        {
+          "source": "Chinese scholarly discussion",
+          "url": "https://www.sohu.com/a/855261742_121119385",
+          "result": "Attributes discussion to Paris, but a translation of the target sentences and reuse rights are not established."
+        }
+      ]
     },
     {
       "work": "richard-shusterman.somaesthetics",
@@ -4802,9 +4937,32 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/mind/fzz054",
-      "original_candidates": [{"url": "https://philpapers.org/archive/NGUAAA.pdf", "status": "Author manuscript locator returned 403 during this pass; exact passages and lawful access require renewed verification."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1093/mind/fzz054", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Mind 129(516), October 2020, pp1127–1156; online 24 September 2019",
+          "url": "https://academic.oup.com/mind/article-abstract/129/516/1127/5573251",
+          "doi": "10.1093/mind/fzz054",
+          "status": "Researcher personally read publisher abstract: the argument values accurate judgment and the process of exploration itself. Indexed author-manuscript text §§ on direct autonomy discusses guides as possible starting points, not a blanket ban on help or testimony; current PhilArchive PDF request returned 403, so manuscript and journal page images not checked. Copyright Nguyen 2019, OUP standard publication model; no free licence established."
+        }
+      ],
+      "searches": [
+        {
+          "source": "PhilPapers version history",
+          "url": "https://philpapers.org/versions/NGUAAA",
+          "result": "Lists 2019 author versions; their pagination must not be equated to journal pp1127–1156."
+        },
+        {
+          "source": "Stanford Encyclopedia of Philosophy, Aesthetic Testimony §3.2.2",
+          "url": "https://plato.stanford.edu/entries/aesthetic-testimony/",
+          "result": "Secondary discussion cites journal pp1129 and 1147; it is not original page-image evidence or a republication licence."
+        },
+        {
+          "source": "Chinese discussion",
+          "url": "https://self-as-an-end.net/papers/sae-aesthetics-ray-11.html",
+          "result": "Paraphrases the autonomy argument; no attribution as a full translation of target sentence or reuse rights established."
+        }
+      ],
+      "remaining": "Obtain lawful images of original, establish rights and continue ru/es/de/zh-Hans search; no absence inferred."
     },
     {
       "work": "caroline-curwen.action-emotion-and-music-colour-synaesthesia",
@@ -5054,8 +5212,25 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1037/emo0000136",
-      "original_candidates": [{"url": "https://eprints.soton.ac.uk/383274/", "status": "Repository lists accepted manuscript but download met a challenge; publisher and manuscript rights and target text require verification."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://eprints.soton.ac.uk/383274/",
+          "status": "Repository lists accepted manuscript but download met a challenge; publisher and manuscript rights and target text require verification."
+        },
+        {
+          "edition": "Emotion 16(4), 2016, pp524–539, DOI 10.1037/emo0000136",
+          "url": "https://www.southampton.ac.uk/~crsi/Sedikides%20et%20al.%202016%20Emotion.pdf",
+          "status": "Researcher personally inspected journal images pp524 and 528. Abstract describes six experiments: social connectedness in studies 1–4, and subjective vitality as the operationalization of eudaimonic wellbeing in studies 5–6. P528 reports experiment 2 with 70 Chinese and 122 UK undergraduates and its measured effects; conclusions are bounded by study design and samples, not a universal claim. Journal PDF bears APA 2016 copyright and states personal use and no broad dissemination; licence for republication and translation not established."
+        }
+      ],
+      "remaining": "Assess lawful quotation in each jurisdiction, seek and align translations ru/es/de/zh-Hans; searches incomplete and no absence inferred.",
+      "searches": [
+        {
+          "source": "PubMed",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26751632/",
+          "result": "Confirms full ten-author list, bibliographic details and abstract; the specific studies measure connectedness, self-continuity and subjective vitality."
+        }
+      ]
     },
     {
       "work": "daniel-e-berlyne.conflict-arousal-and-curiosity",
@@ -5474,8 +5649,21 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://plato.stanford.edu/entries/conceptual-art/", "status": "Stanford Encyclopedia entry first published 2007, revised 2022; section 3.3 read. Public reading is not a blanket licence for redistribution; exact citation and translations require review."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Stanford Encyclopedia of Philosophy, Conceptual Art, Summer 2022 archive; first published 2007, substantive revision 23 March 2022",
+          "url": "https://plato.stanford.edu/archives/sum2022/entries/conceptual-art/#AesValArt",
+          "status": "Researcher personally read archived §3.3: direct perceptual encounter is presented as a debated requirement and imaginative engagement with the central idea as a possible alternative. The author does not infer that every conceptual work lacks aesthetic qualities. The Spring 2022 archive still says revision 2017 and should not be silently substituted for the 2022 revision."
+        }
+      ],
+      "remaining": "Search and align ru/es/de/zh-Hans translations; identify contributors and assess specific reuse. No absence inferred.",
+      "searches": [
+        {
+          "source": "SEP terms",
+          "url": "https://plato.stanford.edu/info.html#c",
+          "result": "Author retains copyright and SEP exclusive online licence; public reading does not itself permit republication or translation."
+        }
+      ]
     },
     {
       "work": "ella-peek.ethical-criticism-of-art",
@@ -5776,7 +5964,24 @@
           "status": "University repository hosts publisher version; researcher personally inspected pp527, 528 and 536. Article credits author and prints CC BY 4.0 on p527; third-party quotations are separate rights. On p528 author declines to claim self-forgetfulness is necessary in all aesthetic experiences and explicitly says it is not unique to aesthetic experience; this is weaker than asserting non-necessity as a proved result. On p536 minimal pre-reflective self-consciousness remains in immersion. Attribution, licence link, changes and translation requirements must be checked."
         }
       ],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "Russian congress report, St Petersburg University repository",
+          "url": "https://pureportal.spbu.ru/files/53009590/O_XXI_Mezhd_est_kongresse.pdf",
+          "result": "P212 text layer reports a 2019 talk by Harri Mäcklin under Russian title Эстетическое самозабвение; this is a secondary summary of a talk, not a translation of the 2021 article. Its paraphrase characterizes self-forgetfulness as necessary, whereas the 2021 article p528 expressly declines to claim necessity. Do not transfer the report wording to that article."
+        },
+        {
+          "source": "Publisher HTML and Crossref",
+          "url": "https://academic.oup.com/bjaesthetics/article/61/4/527/6338476",
+          "result": "Search service can index publisher full HTML including p536 passage; direct HTTP request returned 403, so no downloaded transcription was added to the packet. https://api.crossref.org/works/10.1093/aesthj/ayab019 identifies CC BY 4.0 for version of record; quotation rights of third parties remain separate."
+        },
+        {
+          "source": "Wikisource API",
+          "url": "https://ru.wikisource.org/w/api.php?action=query&list=search&srsearch=%22M%C3%A4cklin%22&format=json&srlimit=10",
+          "result": "Exact author-string searches on ru/es/de/zh Wikisource returned zero; these limited searches do not establish absence. Continue national libraries, academic catalogues and other required sources."
+        }
+      ]
     },
     {
       "work": "harry-drummond.value-of-art",
@@ -6537,8 +6742,28 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/oso/9780198823735.003.0002",
-      "original_candidates": [{"url": "https://lapaul.org/papers/Who%20will%20I%20become.LA%20Paul.pdf", "status": "Author-hosted publisher-layout chapter read at pp17–18; copyright is stated and open redistribution licence not established."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Who Will I Become?, in Becoming Someone New, ed. Enoch Lambert and John Schwenkler, OUP 2020, pp16–36",
+          "url": "https://lapaul.org/papers/Who%20will%20I%20become.LA%20Paul.pdf",
+          "publisher": "https://academic.oup.com/book/41035/chapter-abstract/349329369",
+          "doi": "10.1093/oso/9780198823735.003.0002",
+          "status": "Researcher personally inspected printed pp17–18: transformative experience in the strict sense is both epistemically and personally transformative; standard decision theory appears on p18. P16 also allows experiences that are not chosen. Application to art is an interpretation of this general philosophical account. Author-hosted offprint states copyright L. A. Paul; no open licence for republication or translation established."
+        }
+      ],
+      "remaining": "Assess lawful quotation and translation rights; continue ru/es/de/zh-Hans searches. No absence inferred.",
+      "searches": [
+        {
+          "source": "Russian discussion",
+          "url": "https://econs.online/articles/coffee-break/kak-prinimat-resheniya-kogda-pravilnogo-vybora-ne-sushchestvuet/",
+          "result": "Discusses earlier Transformative Experience, not a verified translation of the 2020 chapter."
+        },
+        {
+          "source": "Chinese discussion",
+          "url": "https://nylivingwater.com/archives/43919",
+          "result": "Discusses an earlier book, not a verified translation of the chapter; contains an incorrect masculine pronoun for author."
+        }
+      ]
     },
     {
       "work": "lara-harb.arabic-poetics",
@@ -6597,8 +6822,33 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://doi.org/10.26913/70102016.0111.0003", "status": "Kostka 2016 article is a secondary witness quoting Hutcheon 1985 p32 and references pp55–57; it is not the original book. OpenAlex locations report conflicting licences, requiring source/version review."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "A Theory of Parody, University of Illinois Press, 2000; first edition Methuen, New York, 1985",
+          "url": "https://eclass.asfa.gr/modules/document/file.php/AHT4126/Hutcheon%20-%20A%20Theory%20of%20Parody001-converted.pdf",
+          "status": "Researcher read chapter 2 text layer: parody is repetition with difference and ironic critical distance, which may be constructive or destructive, playful or belittling. Images not inspected; file too large for available screenshot tool. Edition specifies ©1985, 2000 Linda Hutcheon, all rights reserved; university hosting alone does not authorize reuse."
+        }
+      ],
+      "remaining": "Inspect primary and translation page images, establish reuse rights and complete ru/es/de/zh-Hans searches; no absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "es",
+          "edition": "Chapter 2, Una teoría de la parodia",
+          "translators": [
+            "María Rosa del Coto",
+            "Osvaldo Beker"
+          ],
+          "url": "https://absorcionesretomas.sociales.uba.ar/wp-content/uploads/sites/12/2013/06/Cap%C3%ADtulo-2-de-Una-teor%C3%ADa-de-la-parodia-de-Hutcheon.pdf",
+          "status": "Researcher compared indexed text layer; direct request returned HTML rather than verified PDF bytes. Exact pages, images, translator rights and permission to reproduce unverified; not the Portuguese Edições 70 translation."
+        }
+      ],
+      "searches": [
+        {
+          "source": "JSTOR",
+          "url": "https://www.jstor.org/stable/10.5406/jj.8763131",
+          "result": "Confirms distinct Illinois 2000 edition with a new introduction; do not substitute its pagination for Methuen 1985 without comparison."
+        }
+      ]
     },
     {
       "work": "lothar-pikulik.aesthetik-des-interessanten",
@@ -7345,8 +7595,35 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1037/1528-3542.5.1.89",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1037/1528-3542.5.1.89", "status": "Article Emotion 5(1), 2005, pp89–102; institutional repository URL redirected to empty response, target abstract and lawful full text still unverified."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://api.crossref.org/works/10.1037/1528-3542.5.1.89",
+          "status": "Article Emotion 5(1), 2005, pp89–102; institutional repository URL redirected to empty response, target abstract and lawful full text still unverified."
+        },
+        {
+          "edition": "Emotion 5(1), 2005, pp89–102, DOI 10.1037/1528-3542.5.1.89",
+          "url": "https://libres.uncg.edu/ir/uncg/f/P_Silvia_What_2005.pdf",
+          "status": "Researcher read cached text of university version: model concerns novelty/complexity and perceived ability to understand, not objectively measured ability. Four studies use polygons, a poem and artworks; explanation to poem was randomly assigned in study 2, whereas perceived comprehension and interest in study 3 were correlational. Interest and pleasure differ. Repository text says courtesy APA and warns it may differ from version of record; current download redirects to an empty response, page images and journal pagination not checked. No CC licence or translation rights established."
+        }
+      ],
+      "remaining": "Inspect lawful journal page images, assess rights, and continue ru/es/de/zh-Hans translation search; no absence inferred.",
+      "searches": [
+        {
+          "source": "Curtin University dissertation",
+          "url": "https://espace.curtin.edu.au/bitstream/handle/20.500.11937/1130/238733_NewtonJohn%202015.pdf",
+          "result": "Secondary citation locates a short phrase at journal p90; it does not verify the original page."
+        },
+        {
+          "source": "Russian scholarly discussion",
+          "url": "https://sibfil.ru/index.php/sibfil/article/download/277/207",
+          "result": "Discusses model via Silvia 2006 book, not a verified translation of the 2005 article."
+        },
+        {
+          "source": "Vienna dissertation",
+          "url": "https://services.phaidra.univie.ac.at/api/object/o%3A1364661/get",
+          "result": "German-language discussion cites the 2005 model; not an attributed translation of the target place."
+        }
+      ]
     },
     {
       "work": "peter-lamarque.how-can-we-fear-and-pity-fictions",
@@ -7416,8 +7693,32 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://plato.stanford.edu/archives/spr2024/entries/aristotle-aesthetics/#Trag", "status": "SEP archive section 3.2 addresses tragedy and competing katharsis interpretations; 2024 is archive date, article first published 2021. SEP copyright and translation rights require review."}],
-      "remaining": "Verify exact source, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Stanford Encyclopedia of Philosophy, Aristotle’s Aesthetics, Spring 2024 archive; first published 3 December 2021",
+          "url": "https://plato.stanford.edu/archives/spr2024/entries/aristotle-aesthetics/#Trag",
+          "metadata": "https://plato.stanford.edu/cgi-bin/encyclopedia/archinfo.cgi?archive=spr2024&entry=aristotle-aesthetics",
+          "status": "Researcher personally read §3.2. The author evaluates competing interpretations of catharsis and offers a cautious minimalist account; the religious and medical senses of the term are not automatically both endorsed as interpretations. Grouping readings into who/what/mechanism is a register-level synthesis, not an explicit three-part scheme by the author. HTML has no printed page."
+        }
+      ],
+      "remaining": "Continue searching and aligning translations ru/es/de/zh-Hans and assess exact reuse rights. Search incomplete, no absence inferred.",
+      "searches": [
+        {
+          "source": "SEP terms",
+          "url": "https://plato.stanford.edu/info.html#c",
+          "result": "Author holds copyright, SEP has an exclusive online licence; open reading does not itself grant republication or translation rights."
+        },
+        {
+          "source": "Spanish review of a different Destrée work",
+          "url": "https://www.academia.edu/106330738/BERTI_ENRICO_Y_CRUBELLIER_MICHEL_Lire_Aristote_Presses_Universitaires_de_France_Paris_2016_VIII_248_pp",
+          "result": "Concerns a different 2016 text, not a verified SEP translation."
+        },
+        {
+          "source": "Chinese reference list",
+          "url": "https://www.sohu.com/a/672999124_121124751",
+          "result": "Cites the English SEP entry; does not establish a Chinese translation."
+        }
+      ]
     },
     {
       "work": "pierre-hadot.philosophy-as-a-way-of-life",
@@ -7577,8 +7878,22 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi_candidate": "10.1111/papq.12375",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1111/papq.12375", "status": "Journal metadata and publisher abstract identified; Wiley and Academia returned 403, so full text and target §1 pages are not verified. No general open licence established."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Pacific Philosophical Quarterly 102(4), 2021, pp686–711, DOI 10.1111/papq.12375",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1111/papq.12375?af=R",
+          "manuscript": "https://www.academia.edu/49610501/Aesthetic_Autonomy_and_Norms_of_Exposure",
+          "status": "Researcher read publisher abstract and author-profile HTML transcription, marked forthcoming: within a Kantian account aesthetic exposure and education contribute to autonomous judgment. PDF download restricted; manuscript is not verified journal pagination and page images not read. Open licence and reuse rights not established."
+        }
+      ],
+      "remaining": "Inspect lawful original pages, assess rights and continue ru/es/de/zh-Hans translation search; no absence inferred.",
+      "searches": [
+        {
+          "source": "American Society for Aesthetics 2017 meeting abstracts",
+          "url": "https://cdn.ymaws.com/aesthetics-online.org/resource/resmgr/files/75th_meeting/NOLA17Abstracts.pdf",
+          "result": "Text layer pp6–7 contains a similarly titled author abstract, a separate earlier conference version rather than journal page evidence."
+        }
+      ]
     },
     {
       "work": "samuel-beckett.en-attendant-godot",

@@ -521,3 +521,17 @@ loss of perceived unity. Please check and qualify the owning argument rather
 than assign the same mechanism to both cases. The local Parker packet already
 records the dramatic-unity thesis with `verdict: revise`; it remains withheld
 for incomplete language searches and other outstanding evidence.
+
+## Elgin journal pagination in the source layer
+
+`registry/B/sources.jsonl` D-S006 describes *Fiction as Thought Experiment*
+as Perspectives on Science 22:55–75, propagated to the source and two reading
+edition fields in `layer`. The publisher DOI record at
+https://api.crossref.org/works/10.1162/posc_a_00128 identifies volume 22,
+issue 2, pp. 221–241 (2014); Project MUSE also lists that journal range at
+https://muse.jhu.edu/article/546461. Please correct the source-owned journal
+metadata and its derived companions through the owning route. The cited
+https://catherineelgin.com/undg/fictionte.pdf is an author manuscript; its
+locators pp. 5 and 16–17 remain manuscript pages and must not be silently
+converted to journal page numbers. The journal pages themselves have not been
+visually inspected.
