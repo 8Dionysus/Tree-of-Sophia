@@ -437,3 +437,14 @@ which cites the book's p.35 for the definition, but neither reader has seen the
 book page. Please verify the edition, pagination and source classification in
 their owning source, distinguish the exact quote from the teaching paraphrase,
 and refresh derivatives if needed. This request does not reject the thesis.
+
+## Dickie article copy and source availability
+
+`registry/B/sources.jsonl` A-S006 links a third-party hosted JSTOR scan and
+labels the full text available. Its host's authority to distribute that copy
+has not been established in this search; the JSTOR notice in the scan is not
+itself permission for that host. Please verify the source's availability and
+provenance in its owning record, or replace the link with an authorized source.
+Stanford's secondary account https://plato.stanford.edu/entries/aesthetic-experience/
+quotes disjoint phrases attributed to p.60; it does not verify the specific
+pp.58–59 locator of A-I008. This request does not reject the reading's thesis.
