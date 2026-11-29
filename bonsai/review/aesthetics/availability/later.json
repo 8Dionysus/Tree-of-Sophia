@@ -6799,8 +6799,33 @@
       ],
       "status": "research-in-progress",
       "original_language": "en",
-      "original_candidates": [{"url": "https://doi.org/10.26913/70102016.0111.0003", "status": "Kostka 2016 article is a secondary witness quoting Hutcheon 1985 p32 and references pp55–57; it is not the original book. OpenAlex locations report conflicting licences, requiring source/version review."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses in required catalogues. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "A Theory of Parody, University of Illinois Press, 2000; first edition Methuen, New York, 1985",
+          "url": "https://eclass.asfa.gr/modules/document/file.php/AHT4126/Hutcheon%20-%20A%20Theory%20of%20Parody001-converted.pdf",
+          "status": "Researcher read chapter 2 text layer: parody is repetition with difference and ironic critical distance, which may be constructive or destructive, playful or belittling. Images not inspected; file too large for available screenshot tool. Edition specifies ©1985, 2000 Linda Hutcheon, all rights reserved; university hosting alone does not authorize reuse."
+        }
+      ],
+      "remaining": "Inspect primary and translation page images, establish reuse rights and complete ru/es/de/zh-Hans searches; no absence inferred.",
+      "translation_candidates": [
+        {
+          "language": "es",
+          "edition": "Chapter 2, Una teoría de la parodia",
+          "translators": [
+            "María Rosa del Coto",
+            "Osvaldo Beker"
+          ],
+          "url": "https://absorcionesretomas.sociales.uba.ar/wp-content/uploads/sites/12/2013/06/Cap%C3%ADtulo-2-de-Una-teor%C3%ADa-de-la-parodia-de-Hutcheon.pdf",
+          "status": "Researcher compared indexed text layer; direct request returned HTML rather than verified PDF bytes. Exact pages, images, translator rights and permission to reproduce unverified; not the Portuguese Edições 70 translation."
+        }
+      ],
+      "searches": [
+        {
+          "source": "JSTOR",
+          "url": "https://www.jstor.org/stable/10.5406/jj.8763131",
+          "result": "Confirms distinct Illinois 2000 edition with a new introduction; do not substitute its pagination for Methuen 1985 without comparison."
+        }
+      ]
     },
     {
       "work": "lothar-pikulik.aesthetik-des-interessanten",
