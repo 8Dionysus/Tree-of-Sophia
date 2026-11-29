@@ -2827,8 +2827,35 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/aesthj/ayi032",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1093/aesthj/ayi032", "status": "Bibliographic metadata confirmed; full lawful text and exact passages not verified."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "url": "https://api.crossref.org/works/10.1093/aesthj/ayi032",
+          "status": "Bibliographic metadata confirmed; full lawful text and exact passages not verified."
+        },
+        {
+          "url": "https://academic.oup.com/bjaesthetics/article/45/3/273/26893/The-Cluster-Account-of-Art-Defended",
+          "doi": "https://doi.org/10.1093/aesthj/ayi032",
+          "status": "Publisher metadata confirms British Journal of Aesthetics 45(3), July 2005, pp273–288; article page images and full lawful text not personally verified. Direct publisher request returned 403; metadata is also available through DOI and Crossref."
+        }
+      ],
+      "remaining": "Inspect 2005 source page images and determine scope of each version; verify rights and translations ru, es, de and zh-Hans. Search incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "University of Waikato dissertation, printed pp116–117",
+          "url": "https://researchcommons.waikato.ac.nz/server/api/core/bitstreams/a676f6e8-3649-4fa0-ab8f-c540d4015a7c/content#page=117",
+          "result": "Researcher personally inspected images. Its quotation of the English cluster list points to p279 of Gaut 2005; another dissertation https://etheses.whiterose.ac.uk/id/eprint/30020/1/Harrison_203049481_CorrectedThesisClean.pdf points to p274. Source page remains unverified. Waikato discusses the action-product condition citing Gaut 2000 p29; do not generalize absence of necessary criteria across versions."
+        },
+        {
+          "source": "Radeev, Actual Problems of Theory and History of Art, printed p604",
+          "url": "https://publ.actual-art.org/aptha/en/article/download/10783/10783/10783#page=3",
+          "result": "Researcher personally checked Russian paraphrase and reference to Gaut 2000 p28. This is neither a verified translation of the 2005 paper nor a basis to transplant its pagination."
+        },
+        {
+          "source": "Shanghai Vision research article",
+          "url": "https://vision.siva.edu.cn/CN/abstract/abstract277.shtml",
+          "result": "Chinese research discusses cluster theory and cites Gaut 2000; a translation of the 2005 article has not been established."
+        }
+      ]
     },
     {
       "work": "catherine-z-elgin.epistemic-gatekeepers",
