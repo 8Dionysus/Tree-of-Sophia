@@ -645,3 +645,11 @@ Please consider an evidence-reviewed route for authoritative institutional or
 translator-provided sources when an appropriate authority record is unavailable,
 without weakening identity checks or substituting a generic domain allowlist for
 actual review. The witness remains unaccepted and its rights remain open.
+
+A further identity check found Wikidata Q102163132 associates this mathematician
+with GND 1173293833 and a 1978 birth year. His own university-hosted CV
+https://www.math.cmu.edu/users/villavec/anviespJuly2002.html records a 1996
+mathematics PhD; a same-name epidemiologist also exists. The chronology and
+record linkage warrant investigation, not an automatic conclusion that the
+birth date is correct or that the people are identical. Please preserve this
+conflict and avoid importing the date solely to satisfy the gate.
