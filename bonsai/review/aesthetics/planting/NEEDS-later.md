@@ -480,3 +480,17 @@ use a different formulation, while secondary sources attribute the familiar
 formulation to later editions. Please verify the edition behind the reading and
 keep the definitions and their page locators distinct; later edition pages have
 not yet been directly inspected. This request does not reject the reading.
+
+## Rosenkranz p.68 maker image binding
+
+The unplanted, historically accepted packet
+`karl-rosenkranz.aesthetik-des-haesslichen` binds its maker image for `I p68`
+to `aesthetikdeshass00rose-n86.jpg`; I personally opened that cached image and
+it shows printed p.69, not p.68. The second-reader image n85 shows p.68 and
+its complete sentence; the packet's whole-place note also names n85. Its
+`image_offset` is -1. The line currently reports `gate: open, owes`, but the
+maker image binding does not by itself prove that the maker checked the right
+page. Please provide an owner-approved correction/reopening route for this
+accepted but unplanted packet, bind maker and second checks to the correct
+image and obtain fresh review. Preserve the accepted history and existing
+language-search debts; do not infer that the sentence itself is wrong.
