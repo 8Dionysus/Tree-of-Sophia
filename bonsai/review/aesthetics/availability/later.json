@@ -3691,9 +3691,33 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1348/0007126042369811",
-      "original_candidates": [{"url": "https://pubmed.ncbi.nlm.nih.gov/15527534/", "status": "Abstract and bibliographic record; publisher terms are not a CC licence. Full lawful text and target pages remain to verify."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1348/0007126042369811", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "British Journal of Psychology 95(4), November 2004, pp489–508",
+          "doi": "10.1348/0007126042369811",
+          "url": "https://bpspsychub.onlinelibrary.wiley.com/doi/10.1348/0007126042369811",
+          "scan": "https://s8c01e30dca0bdb1d.jimcontent.com/download/version/1523616699/module/9794733798/name/British%20Journal%20of%20Psychology%202004%20Leder%20Kopie%20.pdf",
+          "status": "Researcher personally inspected journal page images pp491–493 on a third-party host whose authorization is unverified. The proposed model mainly concerns visual aesthetics and contemporary art; it has feedback rather than a strict sequence. P493 names aesthetic emotion and aesthetic judgment as two outputs, not proof they always diverge. Figure p492 places implicit memory integration before explicit classification, whereas publisher abstract lists explicit before implicit; do not silently resolve discrepancy. Copyright 2004 British Psychological Society; no open licence established."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Belke and Leder German scientific exposition",
+          "url": "https://refubium.fu-berlin.de/bitstream/handle/fub188/19286/belke_leder.pdf?isAllowed=y&sequence=1",
+          "result": "Separate German paper by coauthors discusses and reproduces the model, not an established translation of the 2004 article."
+        },
+        {
+          "source": "Leder and Nadal 2014",
+          "url": "https://cognitivescience.univie.ac.at/fileadmin/user_upload/p_cogsci/Literature/Leder_Nadal_2014_Ten_years_of_a_model.pdf",
+          "result": "Later reassessment, a separate work."
+        },
+        {
+          "source": "East China Normal University article",
+          "url": "https://jps.ecnu.edu.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=9452",
+          "result": "Text index describes model and outputs; a paraphrase, not a verified translation of the full original sentence; image not inspected."
+        }
+      ],
+      "remaining": "Verify lawful original page source and permissions; search and align ru/es/de/zh-Hans. No absence inferred."
     },
     {
       "work": "hiroshi-nittono.the-two-layer-model-of-kawaii",
@@ -4401,9 +4425,23 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.5840/jphil20081051025",
-      "original_candidates": [{"url": "https://pgrim.org/philosophersannual/pa28articles/gendleraliefbelief.pdf", "status": "PDF identifies itself as 2007 draft; do not equate its pagination or wording with the 2008 journal version."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.5840/jphil20081051025", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Journal of Philosophy 105(10), 2008, pp634–663",
+          "doi": "10.5840/jphil20081051025",
+          "url": "https://philpapers.org/versions/GENAAB",
+          "manuscript": "https://pgrim.org/philosophersannual/pa28articles/gendleraliefbelief.pdf",
+          "status": "Researcher personally inspected manuscript images pp4–5, dated 1 October 2007. Charles simultaneously knows he is safe and alieves danger; the case is adapted from Walton, whose words have separate rights. Author rejects intentional deception for these cases, not all possible relations between alief and make-believe. Journal pages differ from manuscript and are not personally checked. No open licence established."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Spanish scholarly article",
+          "url": "https://www.redalyc.org/journal/414/41468657006/41468657006.pdf",
+          "result": "Discusses alief and cites a different paper Alief in Action, not a verified translation of the selected 2008 Alief and Belief sentences."
+        }
+      ],
+      "remaining": "Inspect lawful published pages and assess quotation, third-party and translation rights; search ru/es/de/zh-Hans. No absence inferred."
     },
     {
       "work": "thomas-nagel.the-absurd",
@@ -7150,9 +7188,32 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1037/pspa0000064",
-      "original_candidates": [{"url": "https://api.crossref.org/works/10.1037/pspa0000064", "status": "Replication article metadata identified. Previously linked PDF returned HTML; full text and licence remain to verify."}],
-      "searches": [{"source": "Crossref DOI metadata", "url": "https://api.crossref.org/works/10.1037/pspa0000064", "result": "Bibliography and licence metadata checked; missing fields and access errors do not establish absence or permission."}],
-      "remaining": "Verify exact source sentences, all contributors and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "Journal of Personality and Social Psychology 111(5), 2016, e46–e54",
+          "doi": "10.1037/pspa0000064",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27642659/",
+          "status": "Researcher read author abstract: combined replication with three research groups and 792 participants found no significant advantage for a single literary passage on RMET; accumulated reading proxy ART correlated with RMET. Comparisons differ by group: literary vs nonfiction includes all three groups, literary vs popular only group 1, so not three independent tests of all comparisons. Null result is not proof that reading never affects social cognition; correlation is not causation. Journal page images and lawful reuse not verified."
+        }
+      ],
+      "searches": [
+        {
+          "source": "Published correction",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27762576/",
+          "result": "Three authors and one foil were omitted from group 1 ART list; table and mean comparison corrected, authors report main findings remain."
+        },
+        {
+          "source": "Authors’ 2017 reply",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28221090/",
+          "result": "Addresses objections including exclusions, randomization and ART, and clarifies that study did not aim to prove no reading benefit."
+        },
+        {
+          "source": "Chinese scholarly review",
+          "url": "https://journal.psych.ac.cn/xlkxjz/EN/article/downloadArticleFile.do?attachType=PDF&id=4984",
+          "result": "Secondary account, not a verified translation of original article."
+        }
+      ],
+      "remaining": "Check primary article pages and source rights, then search ru/es/de/zh-Hans witnesses; no absence inferred."
     },
     {
       "work": "martin-esslin.the-theatre-of-the-absurd",
