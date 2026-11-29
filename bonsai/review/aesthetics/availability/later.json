@@ -3590,6 +3590,11 @@
           "edition": "Homo ludens, first published 1938; DBNL Verzamelde werken 1950",
           "url": "https://www.dbnl.org/tekst/huiz003verz06_01/huiz003verz06_01_0003.php",
           "status": "Institutional transcription read: pp.35, 37–39, 41 cover free activity, play space, rules and definition; DBNL notes edition may be copyrighted. Exact first-edition pagination and reproduction rights need separate review."
+        },
+        {
+          "edition": "Homo ludens, second Dutch edition, 1940",
+          "url": "https://www.dbnl.org/arch/huiz003homo02_01/pag/huiz003homo02_01.pdf",
+          "status": "Researcher personally inspected PDF 30 = printed p11 (free activity), PDF 33–34 = pp14–15 (space, time and order), PDF 36 = p17 (rules and breaking the play world). Compare carefully with the later 1950 collected-works transcription: editions are not automatically identical. DBNL usage terms indicate possible copyright: https://www.dbnl.org/titels/gebruiksvoorwaarden.php?id=huiz003homo02. First edition, US rights and translations remain to be checked."
         }
       ],
       "translation_candidates": [
@@ -6190,8 +6195,31 @@
       "status": "research-in-progress",
       "original_language": "en",
       "doi": "10.1093/aesthj/ayq051",
-      "original_candidates": [{"url": "https://philpapers.org/archive/HARAR-3.pdf", "status": "Manuscript locator returned 403; do not treat manuscript pagination as journal pagination."}],
-      "remaining": "Verify exact source sentences, participants and territorial rights; search and align ru, es, de and zh-Hans witnesses. Search incomplete; no absence inferred."
+      "original_candidates": [
+        {
+          "edition": "British Journal of Aesthetics 51(2), 2011, pp137–147, DOI 10.1093/aesthj/ayq051",
+          "url": "https://academic.oup.com/bjaesthetics/article-abstract/51/2/137/141090",
+          "status": "Publisher abstract confirms metadata and qualified position. Researcher read author-profile manuscript text https://www.academia.edu/7036289/Autonomism_Reconsidered: manuscript pp5–6 deny a rational obligation to adjust overall moral and aesthetic judgments to each other, not all indirect relations or voluntary alignment; pp10–11 consider Julia and Triumph of the Will and do not claim a conclusive argument. Manuscript pages are not journal pages; image of manuscript and journal scan remain unchecked. No open licence established."
+        }
+      ],
+      "remaining": "Inspect source page images and licence; locate and align translations ru, es, de and zh-Hans and assess rights. Searches are incomplete; no absence inferred.",
+      "searches": [
+        {
+          "source": "Disertaciones 4, 2015, Diana Hoyos Valdés",
+          "url": "https://dialnet.unirioja.es/descarga/articulo/5891587.pdf",
+          "result": "Secondary English quotation on PDF p3 points to journal p140; neither verification of the journal page nor a full Spanish translation of the article."
+        },
+        {
+          "source": "PhilPapers",
+          "url": "https://philpapers.org/archive/HARAR-3.pdf",
+          "result": "Search index exposes text but direct PDF and screenshot returned 403; no bypass and no page-image review."
+        },
+        {
+          "source": "Later author article",
+          "url": "https://academic.oup.com/jaac/article-abstract/84/3/381/8722628",
+          "result": "2026 later reconsideration revises some arguments; it is distinct from the 2011 article."
+        }
+      ]
     },
     {
       "work": "james-shelley.the-concept-of-the-aesthetic",
