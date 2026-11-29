@@ -494,3 +494,17 @@ page. Please provide an owner-approved correction/reopening route for this
 accepted but unplanted packet, bind maker and second checks to the correct
 image and obtain fresh review. Preserve the accepted history and existing
 language-search debts; do not infer that the sentence itself is wrong.
+
+## Licence evidence when the publisher embeds HTTP
+
+The Hills published PDF at
+https://ora.ox.ac.uk/objects/uuid%3A111a83ff-75f2-4e0c-8cb7-46119b5efd71/files/rnk322f032
+states Creative Commons Attribution and its embedded link is
+`http://creativecommons.org/licenses/by/4.0/`. The maker inspected the page
+and PDF link, but `kit.py licence` requires an HTTPS URL and rejects it when
+the exact HTTPS spelling is not in the source bytes. Please assess a bounded
+normalization for this known CC licence URI that preserves the actual embedded
+URI, exact source digest and independent rightsholder/version review. Do not
+substitute an unrelated source or infer rights for third-party quotations. The
+Hills packet remains unaccepted with language searches and other line issues
+still open.
