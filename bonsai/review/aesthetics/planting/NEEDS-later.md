@@ -423,3 +423,17 @@ presence claim on p.15. Please verify the exact source and update the imported
 locator if warranted; the German original and the missing p.13 have not been
 seen, and p.15 of a translation is not automatically p.15 of the original.
 The reading's broader meaning and publication rights remain under review.
+
+## Stolnitz aesthetic-attitude locator and source status
+
+`registry/B/readings.jsonl` A-I007 describes pp.78–83 as a primary book
+fragment and says it was read. Its linked University of Houston page
+https://www.uh.edu/~cfreelan/courses/1361/Stolnitz.htm is a teaching page
+headed “Stolnitz ABQ Ch. 7” with numbered p.78–83, a quoted definition and
+unquoted summaries of its components; it does not itself identify those
+numbers as pagination of the original 1960 book. A reader inspected Chinese
+scholarly quotation https://www.xsyk021.com/fileXSYK/journal/article/xsyk/2021/2/PDF/202102chengxiangzhan.pdf#page=4
+which cites the book's p.35 for the definition, but neither reader has seen the
+book page. Please verify the edition, pagination and source classification in
+their owning source, distinguish the exact quote from the teaching paraphrase,
+and refresh derivatives if needed. This request does not reject the thesis.
