@@ -4835,7 +4835,7 @@ struct ScanLimits {
     max_member: usize,
 }
 const RETAINED_LOCATOR_SCAN_LIMITS: ScanLimits = ScanLimits {
-    max_files: 8192,
+    max_files: 16384,
     max_bytes: 256 * 1024 * 1024,
     max_member: 16 * 1024 * 1024,
 };

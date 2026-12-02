@@ -407,7 +407,7 @@ uses `owner_context` for the absolute mode-0600 locator-plan file and
 `locator_action` for `revise`, `replay`, `resume` or `rollback`. Supply the same
 `tos_retained_text_locator_command_v1` request for each journal action; replay
 and recovery use the retained event and request bytes. The selected full cut is
-bounded to 8192 files, 256 MiB total and 16 MiB per member, with a 300-second
+bounded to 16384 files, 256 MiB total and 16 MiB per member, with a 300-second
 whole-invocation deadline. The owner rechecks the physical source, layer,
 software, rights and scope under the journal fence. The resulting receipt and
 provenance record describe the operation; source accuracy, human review,

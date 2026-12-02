@@ -2259,7 +2259,7 @@ mod tests {
             },
             "software_components":crate::source_serialization::RETAINED_LOCATOR_COMPONENTS,
             "schema_worker":null,"assessment_schema_worker":null,"locator_action":"replay",
-            "budgets":{"max_revisions":4,"max_members":8192,"max_total_bytes":268435456,
+            "budgets":{"max_revisions":4,"max_members":16384,"max_total_bytes":268435456,
                 "max_member_bytes":16777216,"max_schema_receipts":128,"max_schema_receipt_bytes":1048576,
                 "worker_cpu_seconds":60,"worker_address_space_bytes":1073741824}
         });

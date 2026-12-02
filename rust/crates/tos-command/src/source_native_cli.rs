@@ -671,7 +671,7 @@ fn run_selected(
         initial_navigation_limits = Some((
             ReadLimits {
                 max_manifest_bytes,
-                max_manifest_entries: 8192,
+                max_manifest_entries: 16384,
                 max_selected_object_bytes: 16 * 1024 * 1024,
                 json: JsonLimits {
                     max_bytes: max_manifest_bytes,
@@ -681,7 +681,7 @@ fn run_selected(
             },
             CutReadLimits {
                 max_revisions: 4,
-                max_members: 8192,
+                max_members: 16384,
                 max_total_bytes: 256 * 1024 * 1024,
                 max_member_bytes: 16 * 1024 * 1024,
             },
