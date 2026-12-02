@@ -2883,7 +2883,7 @@ def cmd_witness_withdrawal_metadata_correction(args):
         die('; '.join(issues))
     print('launch metadata correction retained alongside the unchanged withdrawal and finding')
 
-def witness_withdrawal_problems(path,lang):
+def witness_withdrawal_problems(path,lang,legacy=False):
     root=Path(path)/'witness-history'/lang;problems=[]
     if root.exists() and not root.is_dir():return ['witness withdrawal history is not a directory']
     for history in root.iterdir() if root.exists() else []:
@@ -2906,7 +2906,10 @@ def witness_withdrawal_problems(path,lang):
             raw=(history/'witness.json').read_bytes();record=load(str(history/'retirement.json'));prior=json.loads(raw)
             if hashlib.sha256(raw).hexdigest()!=history.name or record.get('witness_sha256')!=history.name or record.get('maker')!=(prior.get('witness') or {}).get('maker') or not record.get('maker') or len(str(record.get('reason','')).strip())<40:raise ValueError()
             candidate=prior.get('candidate') or {};archive=record.get('candidate_archive')
-            if candidate and not archive:raise ValueError()
+            if candidate and not archive:
+                if legacy and not record.get('candidate_archive_required'):
+                    OWES.append(f'{lang}: preserve the exact candidate of retired witness {history.name} when its bytes are available')
+                else:raise ValueError()
             if archive:
                 if not isinstance(archive,dict) or archive.get('sha256')!=candidate.get('sha256') or archive.get('file')!='retired-candidate-'+str(archive.get('sha256'))+'.json' or hashlib.sha256(Path(witness_cache(path,lang,archive['file'])).read_bytes()).hexdigest()!=archive['sha256']:raise ValueError()
         except (OSError,ValueError,TypeError,AttributeError):problems.append(f'{lang}: retired witness history {history.name} is missing or changed')
@@ -2934,7 +2937,7 @@ def cmd_witness_retire(args):
         if target.exists() and target.read_bytes()!=candidate_raw:die('the candidate archive already holds different bytes')
         target.write_bytes(candidate_raw);archive={'file':name,'sha256':candidate['sha256']}
     history.mkdir(parents=True);(history/'witness.json').write_bytes(raw)
-    save(str(history/'retirement.json'),{'maker':maker,'reason':args.reason,'witness_sha256':digest,'date':today(),**({'candidate_archive':archive} if archive else {})})
+    save(str(history/'retirement.json'),{'maker':maker,'reason':args.reason,'witness_sha256':digest,'date':today(),**({'candidate_archive_required':True,'candidate_archive':archive} if archive else {})})
     if (history/'witness.json').read_bytes()!=raw or file.read_bytes()!=raw or marker.exists():die('the witness changed while preserving its retirement history')
     file.unlink();print('unaccepted witness retired with exact prior evidence; a different edition can now be opened')
 
@@ -4939,7 +4942,9 @@ def witness_problems(path,lang,data,second=False,offline=False):
     if any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) for item in data.get('institutional_identity_history') or []):add('institutional identity history needs its exact predecessor and review')
     if any(not isinstance(item,dict) or not isinstance(item.get('place'),dict) or item.get('place_sha256')!=page_number_digest(item['place']) or not item.get('loc') or len(str(item.get('reason','')).strip())<40 for item in data.get('alignment_note_history') or []):add('alignment note history needs its exact predecessor and reason')
     if any(not isinstance(item,dict) or not isinstance(item.get('review'),dict) or item.get('sha256')!=page_number_digest(item['review']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in data.get('review_withdrawals') or []):add('withdrawn witness review needs its exact predecessor and reason')
-    problems.extend(witness_withdrawal_problems(path,lang))
+    marker=witness_file(path,lang)+'.accepted';file=witness_file(path,lang)
+    legacy=os.path.isfile(file) and os.path.isfile(marker) and load(marker).get('sha256')==hashlib.sha256(Path(file).read_bytes()).hexdigest()
+    problems.extend(witness_withdrawal_problems(path,lang,legacy=legacy))
     problems.extend(witness_rights_withdrawal_problems(path,lang,data))
 
     problems.extend(witness_review_metadata_problems(path,lang,data))

@@ -100,7 +100,8 @@ class WitnessWithdrawalTest(unittest.TestCase):
                 metadata=Path(tmp)/'metadata.json';metadata.write_text(json.dumps({'maker':'new-maker'}));kit.cmd_witness_open(argparse.Namespace(packet=str(path),language='es',metadata=str(metadata)))
                 candidate=Path(tmp)/'candidate.json';candidate.write_text(json.dumps({'work':'work','places':{'p':{'text':'different candidate'}}}));kit.cmd_witness_candidate(argparse.Namespace(packet=str(path),language='es',file=str(candidate)))
                 self.assertEqual(Path(kit.witness_cache(str(path),'es','research-candidate.json')).read_bytes(),old);self.assertEqual(kit.witness_withdrawal_problems(str(path),'es'),[])
-                event_path=history/'retirement.json';event=json.loads(event_path.read_text());event.pop('candidate_archive');event_path.write_text(json.dumps(event));self.assertTrue(kit.witness_withdrawal_problems(str(path),'es'))
+                event_path=history/'retirement.json';event=json.loads(event_path.read_text());event.pop('candidate_archive');event_path.write_text(json.dumps(event));self.assertTrue(kit.witness_withdrawal_problems(str(path),'es'));self.assertTrue(kit.witness_withdrawal_problems(str(path),'es',legacy=True))
+                event.pop('candidate_archive_required');event_path.write_text(json.dumps(event));kit.OWES.clear();self.assertEqual(kit.witness_withdrawal_problems(str(path),'es',legacy=True),[]);self.assertTrue(any('preserve the exact candidate' in owe for owe in kit.OWES))
                 kit.cmd_witness_preserve_retired_candidate(argparse.Namespace(packet=str(path),language='es',witness_sha256=hashlib.sha256(raw).hexdigest(),maker='maker',file=None));self.assertEqual(kit.witness_withdrawal_problems(str(path),'es'),[])
                 Path(kit.witness_cache(str(path),'es',archive['file'])).write_bytes(b'changed');self.assertTrue(kit.witness_withdrawal_problems(str(path),'es'))
 
