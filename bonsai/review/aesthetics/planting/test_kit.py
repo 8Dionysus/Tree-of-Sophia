@@ -2412,6 +2412,24 @@ class QuotationBoundaryTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):kit.cmd_witness_sentence_boundary(args)
 
 
+    def test_boundary_can_name_an_independently_reviewed_additional_page(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/en.json'
+            raw_image=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');digest=hashlib.sha256(raw_image).hexdigest()
+            text='“A complete phrase”';suffix=' (our translation).';raw=(text+suffix).encode();url1='https://example.org/p1';url2='https://example.org/p2'
+            data={'witness':{'maker':'maker'},'sources':[{'file':'text.txt','url':'https://example.org/source','sha256':hashlib.sha256(raw).hexdigest()}],'images':[{'by':'maker','file':'p1.png','url':url1,'sha256':digest},{'by':'maker','file':'p2.png','url':url2,'sha256':digest}],'places':{'p':{'text':text,'source':'text.txt','page':'1','url':url1,'image_sha256':digest,'extra_pages':[{'page':'2','url':url2,'image_sha256':digest,'span':'phrase”'}]}},'review':{}}
+            file.write_text(json.dumps(data));args=argparse.Namespace(packet=str(path),language='en',loc='p',suffix=suffix,reason='The printed stop follows the attribution on the second page of the article.',page='2')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                for name,content in [('text.txt',raw),('p1.png',raw_image),('p2.png',raw_image)]:Path(kit.witness_cache(str(path),'en',name)).write_bytes(content)
+                kit.cmd_witness_sentence_boundary(args);data=json.loads(file.read_text());self.assertEqual(data['places']['p']['sentence_boundary']['url'],url2)
+                data['review']={'reader':'second','places':{'p':{'reads':'as the packet'}},'boundaries':{'p':{'reader':'second','sha256':kit.page_number_digest(data['places']['p']),'assessment':'The source page shows the period after the author attribution outside the quote.'}}}
+                self.assertTrue(kit.witness_boundary_problems(str(path),'en',data,'p',second=True))
+                data['images'].append({'by':'second','file':'second.png','url':url2,'sha256':digest});self.assertEqual(kit.witness_boundary_problems(str(path),'en',data,'p',second=True),[])
+                data['places']['p']['sentence_boundary']['url']='https://example.org/other';self.assertTrue(kit.witness_boundary_problems(str(path),'en',data,'p'))
+
+
 class OriginalHumanPageTest(unittest.TestCase):
     def test_successor_transcriber_is_not_the_independent_reader(self):
         import argparse,base64,json,tempfile

@@ -887,7 +887,9 @@ K witness-sentence-boundary . es 'I p24b' --suffix ' (traducción del autor).' -
 
 The suffix is source context, not part of the translation. The command checks
 that it immediately follows the quote in the fetched transcription and retains
-the source and page hashes. A distinct page reader must assess the boundary.
+the source and page hashes. When the attribution and stop are on an added page,
+pass `--page PAGE` for that registered page. A distinct reader must independently
+obtain and assess that exact page as well as the whole place.
 
 ### A lawful electronic edition without page images
 

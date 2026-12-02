@@ -4360,8 +4360,8 @@ def witness_boundary_problems(path,lang,data,loc,second=False,offline=False):
     if not isinstance(proof,dict):return ['invalid sentence boundary evidence']
     suffix=proof.get('suffix','')
     source=next((item for item in data.get('sources') or [] if item.get('file')==place.get('source')),None)
-    images=data.get('images') or [];maker_image=next((image for image in images if image.get('by')=='maker' and image.get('url')==proof.get('url') and image.get('sha256')==proof.get('image_sha256')),None)
-    if not isinstance(text,str) or not isinstance(suffix,str) or not re.search(r'[”»"]\s*$',text) or not re.fullmatch(r'\s+\([^()\n]{1,120}\)[.!?]',suffix) or len(str(proof.get('reason','')).strip())<40 or not source or proof.get('source_sha256')!=source.get('sha256') or proof.get('url')!=place.get('url') or proof.get('image_sha256')!=place.get('image_sha256') or not maker_image:return ['sentence boundary needs the exact quoted text, following attribution and page evidence']
+    images=data.get('images') or [];pages=witness_pages(place);eligible=pages if proof.get('page') else pages[:1];selected=[page for page in eligible if page.get('url')==proof.get('url') and page.get('image_sha256')==proof.get('image_sha256') and (not proof.get('page') or page.get('page')==proof.get('page')) and (not proof.get('image_file') or page.get('image_file')==proof.get('image_file'))];maker_image=next((image for image in images if image.get('by')=='maker' and image.get('url')==proof.get('url') and image.get('sha256')==proof.get('image_sha256') and (not proof.get('image_file') or image.get('file')==proof.get('image_file'))),None)
+    if not isinstance(text,str) or not isinstance(suffix,str) or not re.search(r'[”»"]\s*$',text) or not re.fullmatch(r'\s+\([^()\n]{1,120}\)[.!?]',suffix) or len(str(proof.get('reason','')).strip())<40 or not source or proof.get('source_sha256')!=source.get('sha256') or len(selected)!=1 or not maker_image:return ['sentence boundary needs the exact quoted text, following attribution and page evidence']
     if not offline:
         try:
             raw=Path(witness_cache(path,lang,source['file'])).read_bytes();image=Path(witness_cache(path,lang,maker_image['file'])).read_bytes();content=re.sub(r'\s+',' ',plain(raw,source['file']));run=re.sub(r'\s+',' ',text+suffix)
@@ -4370,6 +4370,7 @@ def witness_boundary_problems(path,lang,data,loc,second=False,offline=False):
     if second:
         review=data.get('review') or {};reader=review.get('reader');answer=(review.get('boundaries') or {}).get(loc) or {}
         if not reader or reader==(data.get('witness') or {}).get('maker') or answer.get('reader')!=reader or answer.get('sha256')!=page_number_digest(place) or len(str(answer.get('assessment','')).strip())<60:return ['sentence boundary requires the independent page reader assessment']
+        if proof.get('page') and not second_witness_image(data,selected[0],reader):return ['sentence boundary needs the independently obtained exact boundary page']
     return []
 
 def cmd_witness_sentence_boundary(args):
@@ -4378,7 +4379,9 @@ def cmd_witness_sentence_boundary(args):
     data=witness_data(path,args.language);place=(data.get('places') or {}).get(args.loc) or die('no such place in this witness')
     source=next((item for item in data.get('sources') or [] if item.get('file')==place.get('source')),None)
     if not source:die('record the exact source transcription first')
-    place['sentence_boundary']={'suffix':args.suffix,'reason':args.reason,'source_sha256':source.get('sha256'),'url':place.get('url'),'image_sha256':place.get('image_sha256')}
+    page_name=getattr(args,'page',None);pages=witness_pages(place);pages=[page for page in pages if page.get('page')==page_name] if page_name else pages[:1]
+    if len(pages)!=1:die('select exactly one boundary page with --page')
+    page=pages[0];place['sentence_boundary']={'suffix':args.suffix,'reason':args.reason,'source_sha256':source.get('sha256'),'url':page.get('url'),'image_sha256':page.get('image_sha256'),**({'page':page.get('page'),**({'image_file':page['image_file']} if page.get('image_file') else {})} if page_name else {})}
     issues=witness_boundary_problems(path,args.language,data,args.loc)
     if issues:die('; '.join(issues))
     data['review']={};save(file,data);print('source sentence boundary recorded separately from the quoted text; independent review required')
@@ -4391,7 +4394,9 @@ def cmd_witness_boundary_review(args):
     issues=witness_boundary_problems(path,args.language,data,args.loc)
     if issues:die('; '.join(issues))
     review.setdefault('boundaries',{})[args.loc]={'reader':reader,'sha256':page_number_digest(place),'assessment':args.assessment}
-    data['review']=review;save(file,data);print('independent sentence-boundary assessment recorded')
+    data['review']=review;issues=witness_boundary_problems(path,args.language,data,args.loc,second=True)
+    if issues:die('; '.join(issues))
+    save(file,data);print('independent sentence-boundary assessment recorded')
 
 def cmd_witness_review(args):
     path=packet(args.packet);data=editable_witness_data(path,args.language)
@@ -4875,7 +4880,7 @@ def main():
     sub('licence-review',cmd_licence_review,P,(('assessment',),{}),(('--language',),{}));
     sub('witness-browser-capture',cmd_witness_browser_capture,P,(('language',),{}),(('source',),{}),(('--file',),{'required':True}),(('--by',),{'choices':['maker','second'],'required':True}),(('--reader',),{'required':True}),(('--captured-at',),{'required':True}))
     sub('original-browser-capture',cmd_original_browser_capture,P,(('loc',),{}),(('source',),{}),(('--file',),{'required':True}),(('--by',),{'choices':['maker','second'],'required':True}),(('--reader',),{'required':True}),(('--captured-at',),{'required':True}),(('--n',),{'type':int,'required':True}),(('--address-kind',),{'choices':['section','chapter','paragraph'],'required':True}),(('--address-value',),{'required':True}))
-    sub('witness-sentence-boundary',cmd_witness_sentence_boundary,P,(('language',),{}),(('loc',),{}),(('--suffix',),{'required':True}),(('--reason',),{'required':True}))
+    sub('witness-sentence-boundary',cmd_witness_sentence_boundary,P,(('language',),{}),(('loc',),{}),(('--suffix',),{'required':True}),(('--reason',),{'required':True}),(('--page',),{}))
     sub('witness-boundary-review',cmd_witness_boundary_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-emphasis',cmd_witness_emphasis,P,(('language',),{}),(('loc',),{}),(('--text',),{'required':True}),(('--page',),{}),(('--reason',),{'required':True}))
     sub('witness-emphasis-review',cmd_witness_emphasis_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
