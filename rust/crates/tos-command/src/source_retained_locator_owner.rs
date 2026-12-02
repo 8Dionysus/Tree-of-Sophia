@@ -1591,7 +1591,7 @@ mod tests {
             std::fs::write(&destination, raw).unwrap();
             std::fs::set_permissions(destination, std::fs::Permissions::from_mode(0o644)).unwrap();
         }
-        let deadline = Instant::now() + Duration::from_secs(120);
+        let deadline = Instant::now() + Duration::from_secs(240);
         let cancelled = AtomicBool::new(false);
         let mut worker = InProcessCutSchemaExecutor::from_cut(
             &cut,
@@ -2024,16 +2024,41 @@ mod tests {
             &cancelled,
         )
         .unwrap();
-        let result = crate::source_creation_store::publish_fresh_retained_locator(
+        crate::source_creation_store::interrupt_pending_once_for_test();
+        assert!(
+            crate::source_creation_store::publish_fresh_retained_locator(
+                &selected,
+                &bound,
+                &package,
+                &request,
+                &layer,
+                &cut,
+                &software,
+                &components,
+                &mut final_worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
+        let mut recovery_worker = InProcessCutSchemaExecutor::from_cut(
+            &cut,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let result = crate::source_creation_store::recover_retained_locator(
             &selected,
             &bound,
-            &package,
             &request,
             &layer,
             &cut,
             &software,
             &components,
-            &mut final_worker,
+            &mut recovery_worker,
+            false,
             deadline,
             &cancelled,
         )
@@ -2045,6 +2070,184 @@ mod tests {
         );
         for (reference, raw) in &package.files {
             assert_eq!(std::fs::read(source_root.join(reference)).unwrap(), *raw);
+        }
+        let mut replay_worker = InProcessCutSchemaExecutor::from_cut(
+            &cut,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let replayed = crate::source_creation_store::replay_retained_locator(
+            &selected,
+            &bound,
+            &request,
+            &layer,
+            &cut,
+            &software,
+            &components,
+            &mut replay_worker,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        assert!(replayed.committed);
+        assert_eq!(replayed.transaction_id, result.transaction_id);
+        let published_event = source_root.join(event_ref);
+        let original_event = std::fs::read(&published_event).unwrap();
+        std::fs::write(&published_event, b"tampered event").unwrap();
+        let mut changed_replay_worker = InProcessCutSchemaExecutor::from_cut(
+            &cut,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        assert!(
+            crate::source_creation_store::replay_retained_locator(
+                &selected,
+                &bound,
+                &request,
+                &layer,
+                &cut,
+                &software,
+                &components,
+                &mut changed_replay_worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
+        std::fs::write(&published_event, original_event).unwrap();
+
+        let rollback_root = tmp.path().join("rollback-source");
+        std::fs::create_dir(&rollback_root).unwrap();
+        std::fs::set_permissions(&rollback_root, std::fs::Permissions::from_mode(0o700)).unwrap();
+        for (path, raw) in &files {
+            if path == "ToS/other.json" {
+                continue;
+            }
+            let destination = rollback_root.join(path);
+            std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+            std::fs::write(&destination, raw).unwrap();
+            std::fs::set_permissions(destination, std::fs::Permissions::from_mode(0o644)).unwrap();
+        }
+        let rollback_layer = rollback_root.join(&layer_ref);
+        std::fs::create_dir_all(rollback_layer.parent().unwrap()).unwrap();
+        std::fs::write(&rollback_layer, &layer).unwrap();
+        for component in components.members() {
+            let raw = software
+                .read_selected_component(
+                    &components,
+                    &component.path,
+                    8_388_608,
+                    deadline,
+                    &cancelled,
+                )
+                .unwrap();
+            let destination = rollback_root.join(component.path.as_str());
+            std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+            std::fs::write(destination, raw).unwrap();
+        }
+        let mut rollback_grant = grant.clone();
+        rollback_grant["source_root"] = json!(rollback_root.to_str().unwrap());
+        rollback_grant["locator_plan_sha256"] = json!(Digest256::of_bytes(&plan).to_hex());
+        let rollback_grant_raw = serde_json::to_vec(&rollback_grant).unwrap();
+        let rollback_grant_path = tmp.path().join("rollback-owner.json");
+        std::fs::write(&rollback_grant_path, &rollback_grant_raw).unwrap();
+        std::fs::set_permissions(&rollback_grant_path, std::fs::Permissions::from_mode(0o600))
+            .unwrap();
+        let mut rollback_worker = InProcessCutSchemaExecutor::from_cut(
+            &cut,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let rollback_selected = RetainedLocatorSelection::select(
+            &rollback_grant_path,
+            &cut,
+            &mut rollback_worker,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let rollback_bound = rollback_selected
+            .bind_inputs(
+                &cut,
+                &plan,
+                &layer,
+                &mut rollback_worker,
+                deadline,
+                &cancelled,
+            )
+            .unwrap();
+        let mut rollback_request: Value = serde_json::from_slice(&request).unwrap();
+        rollback_request["command_id"] = json!("test:locator-rollback");
+        rollback_request["expected_configuration_sha256"] =
+            json!(Digest256::of_bytes(&rollback_grant_raw).to_hex());
+        let rollback_request = serde_json::to_vec(&rollback_request).unwrap();
+        let rollback_package = prepare_retained_locator_package(
+            &rollback_selected,
+            &rollback_bound,
+            &rollback_request,
+            &layer,
+            &software,
+            &components,
+            &mut rollback_worker,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        crate::source_creation_store::interrupt_pending_once_for_test();
+        assert!(
+            crate::source_creation_store::publish_fresh_retained_locator(
+                &rollback_selected,
+                &rollback_bound,
+                &rollback_package,
+                &rollback_request,
+                &layer,
+                &cut,
+                &software,
+                &components,
+                &mut rollback_worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
+        let mut rollback_recovery_worker = InProcessCutSchemaExecutor::from_cut(
+            &cut,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let rolled_back = crate::source_creation_store::recover_retained_locator(
+            &rollback_selected,
+            &rollback_bound,
+            &rollback_request,
+            &layer,
+            &cut,
+            &software,
+            &components,
+            &mut rollback_recovery_worker,
+            true,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        assert!(!rolled_back.committed);
+        assert_eq!(
+            std::fs::read(rollback_root.join(&old_ref)).unwrap(),
+            rollback_bound.predecessor_raw
+        );
+        for reference in rollback_package.files.keys() {
+            assert!(!rollback_root.join(reference).exists());
         }
     }
 }

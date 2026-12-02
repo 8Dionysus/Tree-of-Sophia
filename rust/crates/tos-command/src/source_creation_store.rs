@@ -171,8 +171,11 @@ pub(crate) use pg_growth_inventory::{
     current_owner_contributions as current_pg_growth_owner_contributions,
     is_growth_claim_stream_path, owner_contributions as pg_growth_owner_contributions,
 };
+#[cfg(test)]
+pub(crate) use retained_locator_publication::interrupt_pending_once_for_test;
 pub(crate) use retained_locator_publication::{
-    publish_fresh_retained_locator, retained_locator_plan,
+    publish_fresh_retained_locator, recover_retained_locator, replay_retained_locator,
+    retained_locator_plan,
 };
 pub(crate) const MAX_FILES: usize = 4096;
 pub(crate) const MAX_BYTES: usize = 33_554_432;
