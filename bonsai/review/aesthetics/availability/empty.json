@@ -10051,7 +10051,14 @@
       "queue_wave": "later",
       "register_year": 1995,
       "research_status": "in_progress",
-      "participants": [],
+      "participants": [
+        {
+          "role": "author",
+          "name": "William Cronon",
+          "born": 1954,
+          "source": "https://www.wikidata.org/wiki/Special:EntityData/Q8007305.json"
+        }
+      ],
       "jurisdiction_basis": {
         "us": "unverified",
         "eu": "unverified",
@@ -10074,6 +10081,18 @@
         {
           "url": "https://www.williamcronon.net/writing/Cronon_Trouble_with_Wilderness_1995.htm",
           "observation": "In-app browser: author site displays the text and identifies Uncommon Ground, W. W. Norton, 1995, pp. 69–90; its footer states copyright 1995 William Cronon and reprinted by permission of the publisher. The HTML has no observed internal printed-page markers, so exact mapping of the registered pp. 69–75 still needs the print edition."
+        },
+        {
+          "url": "https://www.williamcronon.net/writing/Cronon_Trouble_with_Wilderness_1995.pdf",
+          "observation": "Author-hosted PDF personally read by maker and independent readers; SHA-256 55e950f99840993fb529ca057eeebba16768369530761d51359a2b714c921983. Physical PDF pages 1 and 9 contain three current English passages; the file creation date does not establish its publication year. Author permits links but requests no reprinting without permission. The exact five-sentence use and jurisdictional quotation bases remain to be assessed."
+        },
+        {
+          "url": "https://books.google.com/books?id=ydRJAAAAQBAJ&pg=PA69",
+          "observation": "In-app publisher-authorized Google Books preview of Norton 2013 ebook ISBN 9780393242522 shows the first passage on printed p.69, the second on p.70 and the later historical passage on p.79. The operator and a separate reader inspected page images. This confirms that edition only; no proof of 1995 edition pagination or permission for Tree reproduction. Exact sources, image SHA-256 and limitations are recorded in empty-browser.md."
+        },
+        {
+          "url": "https://archive.org/details/uncommongroundto00cronrich",
+          "observation": "Internet Archive identifies a 1995 first edition; access to the relevant page was restricted and it was not read. This is a catalog candidate, not confirmation of the 1995 page or reproduction rights."
         }
       ],
       "searches": [
