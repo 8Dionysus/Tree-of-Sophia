@@ -992,3 +992,67 @@ source digest identify the operation, but no image hash proves completeness.
 For a replacement from a different PDF, add `--replacement-file FILENAME`
 to `page-withdraw` to identify the exact already recorded image; matching
 physical page numbers alone do not identify a source.
+
+If an unplanted witness changed after its acceptance, do not overwrite the
+receipt or reconstruct the accepted bytes. The maker can use
+`witness-reconcile-stale . ru --accepted-file EXACT_PRIOR_JSON --maker ID
+--reason 'Explain the mismatch and the evidence to preserve.'` when the file
+matches the receipt. The command retains the exact accepted version, receipt,
+changed version and prior identities, then clears the current review. A new
+independent review and online acceptance are required. Planted or ambiguous
+provenance remains blocked.
+
+For an unaccepted witness whose alignment explanation has become stale, use
+`witness-alignment-note . ru 'LOC' --alignment 'Updated source-specific explanation.'
+--reason 'Explain why the previous note no longer describes the correction.'`.
+The predecessor place, corrections and review remain in history; obtain a new
+independent review.
+
+For an accepted but unplanted extension witness, the projected parent language
+is checked separately from that exact extension's provenance and places. If a
+new independent reader finds a specific error, `witness-withdraw . en --reader
+NEW_READER --independent-review --model MODEL --finding 'Describe the observed
+error and the page evidence in detail.'` records that reader and the prior
+reader separately. It preserves the accepted bytes and receipt; the changed
+extension still needs a fresh independent review. An extension that is planted
+or whose source provenance is ambiguous remains protected.
+
+For a human original-page transcription, `--reader` names the person who
+actually inspected and transcribed the page, even when a predecessor remains
+the packet maker. The independent second reader must be different from both.
+The prior reading remains in place; attribution does not establish source rights.
+
+When `revise-unaccepted` preserves a prior independent review, its partly/no
+conception and link findings and contrary `left` findings become reopen
+findings. The maker must answer each against the revised reading and a new
+independent reader must resolve it; the original review remains in revision
+history. Model or launch metadata corrections still require their own evidence.
+
+For an unaccepted review with demonstrably incorrect launch metadata,
+`review-metadata-correction . --file LAUNCH_LOG --session SESSION_UUID
+--model MODEL --effort EFFORT --reason 'Explain the discrepancy.'` retains
+the exact log locally and records its digest and the unchanged review digest.
+The session prefix must appear in the review reader ID and the launch header
+must state the exact session, model and effort. This is a correction event;
+it does not rewrite the original review or approve its findings.
+
+For an image-only original, first record a source-bound page image (for a PDF,
+use `pdf-page`). `original-ocr . IMAGE --model-dir DIR --model eng` derives
+raw local Tesseract text from that exact maker image and retains the model,
+runner, versions and hashes. OCR is not publisher transcription: compare and
+correct it on the page, bind the place to that image and obtain independent
+second reading. Source rights and any necessary crops remain separate.
+
+For a multicolumn original PDF, `pdf-text . SOURCE --page N --crop X Y W H`
+extracts a rectangle at 72 dpi on one physical page. The exact PDF, page,
+rectangle, extractor version and output digest are recorded. Bind the place to
+a maker image of that same PDF page and compare it independently; a crop may
+omit text or punctuation and cannot establish context or rights on its own.
+
+For a public `cloud.mail.ru/public/ID/ID` landing page registered as a PDF
+source, `pdf-page . SOURCE N --by second --resolve-cloud-mail` independently
+fetches the landing page, resolves its current public dispatcher, verifies the
+downloaded PDF against the maker digest and renders the requested page. The
+landing bytes stay in the local cache; the actual dispatcher URL and digest
+are recorded, and the original landing URL remains the citation. A matching file is not a page reading or a
+rights assessment. Other hosts and unexpected redirects are refused.
