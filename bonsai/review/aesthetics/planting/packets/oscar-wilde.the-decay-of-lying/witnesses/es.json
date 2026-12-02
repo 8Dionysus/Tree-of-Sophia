@@ -172,12 +172,14 @@
  },
  "review": {
   "reader": "codex-hegel-second-2026-12-02",
-  "model": "Terra",
+  "model": "gpt-6.1-terra",
   "date": "2026-12-02",
   "places": {
    "Dialogue p41": {
     "reads": "as the packet",
-    "alignment": "Independently fetched the PDF from the official canonical HTTPS address and opened the new second render, Logos p.159, and English 1905 p.41. All 27 words, accents and punctuation match; the causal contrast survives. The italic type marks the longer quotation in the article; Langre original book page and typography were not inspected.",
+    "alignment": "I reopened the exact independently fetched article second image p159 and the English original. The complete sentence preserves the causal contrast and the printed accents and punctuation match. This is a secondary article quoting Langre 2002 pp111–113; I have not seen the underlying book page, and italics mark the article’s quotation block rather than establishing book typography.",
+    "alignment_outcome": "yes",
+    "alignment_sha256": "61a83e8ce8667976bb98baae9788390c313e1a0b5ff1b2223a274fae6060d5b1",
     "image_sha256": "aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a"
    }
   },
@@ -185,7 +187,7 @@
    "reader": "codex-hegel-second-2026-12-02",
    "date": "2026-12-02",
    "sha256": "6465e5ede168d4ca3bd9337829c36733b26a6e307cab641b3416e38ffe1f30e3",
-   "assessment": "Independent reader codex-hegel-second approves under LFDA 148(I) for 27 words in the stated attributed comparative research display. The complete causal contrast is significant and necessary but does not replace normal exploitation of the translation. Preserve wording and cite Wilde, Martínez Victorio, Langre and the inspected article; aggregate or other uses require reassessment.",
+   "assessment": "I independently re-read the exact 27-word selection and the original. Its complete causal construction is needed for comparison, and the attributed research display does not replace the translation or its ordinary market. The source is a secondary article and the underlying book page was not inspected; translator and article are identified. A larger accumulation or different display needs fresh assessment.",
    "outcome": "approved"
   }
  },
