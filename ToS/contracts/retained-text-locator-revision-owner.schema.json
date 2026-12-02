@@ -5,53 +5,150 @@
   "description": "Selects one exact public retained predecessor and one locator-only successor. Selection does not itself establish source fidelity, rights, review or publication.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "uid", "principal_id", "authority_ref", "expires_at", "source_root", "allowed_operations", "predecessor", "successor", "locator_plan_sha256", "rights_records", "provenance_event_id"],
+  "required": [
+    "schema_version",
+    "uid",
+    "principal_id",
+    "authority_ref",
+    "expires_at",
+    "source_root",
+    "allowed_operations",
+    "predecessor",
+    "successor",
+    "locator_plan_sha256",
+    "rights_records",
+    "provenance_event_id",
+    "publication_authority"
+  ],
   "properties": {
-    "schema_version": {"const": "tos_retained_text_locator_revision_owner_v1"},
-    "uid": {"type": "integer", "minimum": 0},
-    "principal_id": {"type": "string", "minLength": 1},
-    "authority_ref": {"type": "string", "minLength": 1},
-    "expires_at": {"type": "string", "format": "date-time"},
-    "source_root": {"type": "string", "pattern": "^/"},
-    "allowed_operations": {"const": ["text-unit.locators-revise"]},
+    "schema_version": {
+      "const": "tos_retained_text_locator_revision_owner_v1"
+    },
+    "uid": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "principal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authority_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_root": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "allowed_operations": {
+      "const": [
+        "text-unit.locators-revise"
+      ]
+    },
+    "predecessor": {
+      "$ref": "#/$defs/predecessor"
+    },
+    "successor": {
+      "$ref": "#/$defs/successor"
+    },
+    "locator_plan_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "rights_records": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/selectedRecord"
+      }
+    },
+    "provenance_event_id": {
+      "$ref": "provenance-event-v2.schema.json#/$defs/eventId"
+    },
+    "publication_authority": {
+      "$ref": "#/$defs/authorityBinding"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceRef": {
+      "type": "string",
+      "pattern": "^ToS/source-witnesses/works/[^\\\\]+$"
+    },
+    "selectedRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "sha256"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/sourceRef"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
     "predecessor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ref", "sha256", "packet_id"],
+      "required": [
+        "ref",
+        "sha256",
+        "packet_id"
+      ],
       "properties": {
-        "ref": {"$ref": "#/$defs/sourceRef"},
-        "sha256": {"$ref": "#/$defs/sha256"},
-        "packet_id": {"$ref": "source-text-unit-packet-v1.schema.json#/$defs/packetId"}
+        "ref": {
+          "$ref": "#/$defs/sourceRef"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "packet_id": {
+          "$ref": "source-text-unit-packet-v1.schema.json#/$defs/packetId"
+        }
       }
     },
     "successor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ref", "packet_id"],
+      "required": [
+        "ref",
+        "packet_id"
+      ],
       "properties": {
-        "ref": {"$ref": "#/$defs/sourceRef"},
-        "packet_id": {"$ref": "source-text-unit-packet-v1.schema.json#/$defs/packetId"}
+        "ref": {
+          "$ref": "#/$defs/sourceRef"
+        },
+        "packet_id": {
+          "$ref": "source-text-unit-packet-v1.schema.json#/$defs/packetId"
+        }
       }
     },
-    "locator_plan_sha256": {"$ref": "#/$defs/sha256"},
-    "rights_records": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {"$ref": "#/$defs/selectedRecord"}
-    },
-    "provenance_event_id": {"$ref": "provenance-event-v2.schema.json#/$defs/eventId"}
-  },
-  "$defs": {
-    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "sourceRef": {"type": "string", "pattern": "^ToS/source-witnesses/works/[^\\\\]+$"},
-    "selectedRecord": {
+    "authorityBinding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ref", "sha256"],
+      "required": [
+        "ref",
+        "sha256"
+      ],
       "properties": {
-        "ref": {"$ref": "#/$defs/sourceRef"},
-        "sha256": {"$ref": "#/$defs/sha256"}
+        "ref": {
+          "type": "string",
+          "pattern": "^ToS/review-ledger/[^\\\\]+\\.json$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
       }
     }
   }

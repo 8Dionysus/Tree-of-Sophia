@@ -20,7 +20,8 @@ const RIGHTS_SCHEMA: &str = "ToS/contracts/rights-record.schema.json";
 const ITEM_SCHEMA: &str = "ToS/contracts/source-item-manifest.schema.json";
 const PLAN_SCHEMA: &str = "ToS/contracts/retained-text-locator-plan.schema.json";
 const RECEIPT_SCHEMA: &str = "ToS/contracts/retained-text-locator-receipt.schema.json";
-const SCHEMAS: [&str; 7] = [
+const AUTHORITY_SCHEMA: &str = "ToS/contracts/retained-text-locator-authority.schema.json";
+const SCHEMAS: [&str; 8] = [
     SCHEMA,
     PACKET_SCHEMA,
     EVENT_SCHEMA,
@@ -28,6 +29,7 @@ const SCHEMAS: [&str; 7] = [
     ITEM_SCHEMA,
     PLAN_SCHEMA,
     RECEIPT_SCHEMA,
+    AUTHORITY_SCHEMA,
 ];
 
 fn selection(config: &JsonValue) -> R<()> {
@@ -65,6 +67,14 @@ fn selection(config: &JsonValue) -> R<()> {
     ] {
         Digest256::from_hex(digest).map_err(|_| E::Invalid("retained locator digest"))?;
     }
+    let authority = cmd::field(config, "publication_authority")?;
+    let authority_ref = cmd::text(authority, "ref")?;
+    public_reference(authority_ref, true)?;
+    if !authority_ref.starts_with("ToS/review-ledger/") || !authority_ref.ends_with(".json") {
+        return Err(E::Denied("retained locator authority path"));
+    }
+    Digest256::from_hex(cmd::text(authority, "sha256")?)
+        .map_err(|_| E::Invalid("retained locator authority digest"))?;
     let mut seen = BTreeSet::new();
     let rights = cmd::array(config, "rights_records")?;
     if rights.is_empty() {
@@ -78,6 +88,55 @@ fn selection(config: &JsonValue) -> R<()> {
         }
         Digest256::from_hex(cmd::text(right, "sha256")?)
             .map_err(|_| E::Invalid("retained locator rights digest"))?;
+    }
+    Ok(())
+}
+
+fn verify_authority(config: &JsonValue, reference: &str, raw: &[u8]) -> R<()> {
+    let binding = cmd::field(config, "publication_authority")?;
+    if cmd::text(binding, "ref")? != reference
+        || Digest256::of_bytes(raw).to_hex() != cmd::text(binding, "sha256")?
+    {
+        return Err(E::Conflict("retained locator authority binding changed"));
+    }
+    let authority = cmd::parse(raw)?;
+    let now = crate::source_serialization::instant()?;
+    let order = |a: &str, b: &str| {
+        tos_validation::retirement_rules::observed_instant_order(a, b)
+            .map_err(|_| E::Invalid("retained locator authority time"))
+    };
+    cmd::validate_expiry(cmd::text(&authority, "expires_at")?, &now)?;
+    if cmd::text(&authority, "schema_version")? != "tos_retained_text_locator_authority_v1"
+        || cmd::field(&authority, "authority_id")? != cmd::field(config, "authority_ref")?
+        || cmd::field(&authority, "granted_to")? != cmd::field(config, "principal_id")?
+        || !cmd::same(
+            cmd::field(&authority, "predecessor")?,
+            cmd::field(config, "predecessor")?,
+        )?
+        || !cmd::same(
+            cmd::field(&authority, "successor")?,
+            cmd::field(config, "successor")?,
+        )?
+        || !cmd::same(
+            cmd::field(&authority, "rights_records")?,
+            cmd::field(config, "rights_records")?,
+        )?
+        || cmd::field(&authority, "locator_plan_sha256")?
+            != cmd::field(config, "locator_plan_sha256")?
+        || cmd::field(&authority, "provenance_event_id")?
+            != cmd::field(config, "provenance_event_id")?
+        || cmd::array(&authority, "permissions")? != [cmd::string("text-unit.locators-revise")]
+        || cmd::field(&authority, "external_publication_authorized")? != &JsonValue::Bool(true)
+        || cmd::field(&authority, "human_review_performed")? != &JsonValue::Bool(false)
+        || order(cmd::text(&authority, "issued_at")?, &now)? == std::cmp::Ordering::Greater
+        || order(
+            cmd::text(config, "expires_at")?,
+            cmd::text(&authority, "expires_at")?,
+        )? == std::cmp::Ordering::Greater
+    {
+        return Err(E::Denied(
+            "retained locator authority does not cover exact revision",
+        ));
     }
     Ok(())
 }
@@ -455,6 +514,8 @@ pub(crate) struct BoundRetainedLocatorInputs {
     pub(crate) plan_raw: Vec<u8>,
     pub(crate) manifest_ref: String,
     pub(crate) manifest_raw: Vec<u8>,
+    pub(crate) authority_ref: String,
+    pub(crate) authority_raw: Vec<u8>,
     pub(crate) rights: BTreeMap<String, Vec<u8>>,
     pub(crate) layer_sha256: Digest256,
 }
@@ -623,6 +684,7 @@ impl RetainedLocatorSelection {
         if bound.manifest_ref != format!("{home}/item.manifest.json") {
             return Err(E::Conflict("locator capture manifest path changed"));
         }
+        verify_authority(&self.config, &bound.authority_ref, &bound.authority_raw)?;
         let manifest = cmd::parse(&bound.manifest_raw)?;
         retained_metadata(&self.config, &packet, &manifest, &bound.rights, layer_raw)?;
         let returns = locator_plan(&bound.plan_raw)?;
@@ -696,7 +758,7 @@ impl RetainedLocatorSelection {
         let selected_rights = cmd::array(&self.config, "rights_records")?;
         if selected_rights
             .len()
-            .checked_add(2)
+            .checked_add(3)
             .is_none_or(|n| n > cmd::SELECTED_SOURCE_MAX_FILES)
         {
             return Err(E::Unsupported("locator selected input count"));
@@ -712,6 +774,19 @@ impl RetainedLocatorSelection {
             .ok_or(E::Unsupported("locator selected input budget"))?;
         let predecessor_raw = read_selected(cut, old, &mut remaining, deadline, cancelled)?;
         let manifest_raw = read_selected(cut, &manifest_ref, &mut remaining, deadline, cancelled)?;
+        let authority_ref =
+            cmd::text(cmd::field(&self.config, "publication_authority")?, "ref")?.to_owned();
+        let authority_raw =
+            read_selected(cut, &authority_ref, &mut remaining, deadline, cancelled)?;
+        crate::source_text_layer_entry::checked_schema(
+            worker,
+            &authority_ref,
+            &authority_raw,
+            AUTHORITY_SCHEMA,
+            deadline,
+            cancelled,
+        )?;
+        verify_authority(&self.config, &authority_ref, &authority_raw)?;
         let mut rights = BTreeMap::new();
         for record in selected_rights {
             let reference = cmd::text(record, "ref")?;
@@ -791,6 +866,8 @@ impl RetainedLocatorSelection {
             plan_raw: plan_raw.to_vec(),
             manifest_ref,
             manifest_raw,
+            authority_ref,
+            authority_raw,
             rights,
             layer_sha256: Digest256::of_bytes(layer_raw),
         })
@@ -902,6 +979,7 @@ pub(crate) fn prepare_retained_locator_package(
         "plan":binding(&capture.plan_ref,&bound.plan_raw),
         "provenance":binding(&capture.event_ref,&capture.event_raw),
         "environment":binding(&capture.environment_ref,&capture.environment_raw),
+        "publication_authority":binding(&bound.authority_ref,&bound.authority_raw),
         "grants_admission":false
     });
     let receipt_json =
@@ -1063,6 +1141,7 @@ pub(crate) fn verify_retained_locator_package(
         || receipt["plan"] != bind(&plan_ref, &bound.plan_raw)
         || receipt["provenance"] != bind(&event_ref, event_raw)
         || receipt["environment"] != bind(&environment_ref, get(&environment_ref)?)
+        || receipt["publication_authority"] != bind(&bound.authority_ref, &bound.authority_raw)
     {
         return Err(E::Conflict("locator retained receipt binding differs"));
     }
@@ -1072,7 +1151,9 @@ pub(crate) fn verify_retained_locator_package(
         || event["event_id"] != cmd::text(&selected.config, "provenance_event_id")?
         || event["activity"]["event_type"] != "correction"
         || event["method"]["procedure"]["name"] != "retained-text-unit-locator-revision"
-        || event["rights_and_visibility"]["publication_authorized"] != false
+        || event["rights_and_visibility"]["publication_authorized"] != true
+        || event["rights_and_visibility"]["publication_authority_bindings"]
+            != serde_json::json!([bind(&bound.authority_ref, &bound.authority_raw)])
         || event["record_binding"]["manifest_ref"] != receipt_ref
         || event["method"]["configuration_binding"] != bind(&plan_ref, &bound.plan_raw)
         || event["method"]["environment"]["environment_profile_binding"]
@@ -1098,6 +1179,7 @@ pub(crate) fn verify_retained_locator_package(
     add_input(&bound.manifest_ref, &bound.manifest_raw)?;
     add_input(&plan_ref, &bound.plan_raw)?;
     add_input(layer_ref, layer_raw)?;
+    add_input(&bound.authority_ref, &bound.authority_raw)?;
     for (reference, raw) in &bound.rights {
         add_input(reference, raw)?;
     }
@@ -1248,6 +1330,7 @@ mod tests {
             "uid":1000,
             "principal_id":"agent.example",
             "authority_ref":"owner.example",
+            "publication_authority":{"ref":"ToS/review-ledger/locator-test-authority.json","sha256":"5".repeat(64)},
             "expires_at":"2099-01-01T00:00:00Z",
             "source_root":"/owner/source",
             "allowed_operations":["text-unit.locators-revise"],
@@ -1574,6 +1657,21 @@ mod tests {
         grant["locator_plan_sha256"] = json!(Digest256::of_bytes(&plan).to_hex());
         grant["rights_records"] =
             json!([{"ref":right_ref,"sha256":Digest256::of_bytes(&right_raw).to_hex()}]);
+        let authority_ref = "ToS/review-ledger/locator-test-authority.json";
+        let authority = json!({
+            "schema_version":"tos_retained_text_locator_authority_v1",
+            "authority_id":grant["authority_ref"], "granted_to":grant["principal_id"],
+            "operator_scope":{"operator_ref":"test:operator","delegated_by":"test:delegator","holder_task_ref":"test:holder","goal_sha256":"6".repeat(64)},
+            "issued_at":"2026-01-01T00:00:00Z","expires_at":"2099-01-01T00:00:00Z",
+            "predecessor":grant["predecessor"],"successor":grant["successor"],
+            "locator_plan_sha256":grant["locator_plan_sha256"],"rights_records":grant["rights_records"],
+            "provenance_event_id":grant["provenance_event_id"],
+            "permissions":["text-unit.locators-revise"],"external_publication_authorized":true,
+            "human_review_performed":false,"scope_statement":"Synthetic test scope."
+        });
+        let authority_raw = serde_json::to_vec(&authority).unwrap();
+        grant["publication_authority"] =
+            json!({"ref":authority_ref,"sha256":Digest256::of_bytes(&authority_raw).to_hex()});
         let grant_path = tmp.path().join("owner.json");
         std::fs::write(&grant_path, serde_json::to_vec(&grant).unwrap()).unwrap();
         std::fs::set_permissions(&grant_path, std::fs::Permissions::from_mode(0o600)).unwrap();
@@ -1581,6 +1679,7 @@ mod tests {
         for name in SCHEMAS {
             files.insert(name.to_owned(), std::fs::read(repo.join(name)).unwrap());
         }
+        files.insert(authority_ref.to_owned(), authority_raw);
         files.insert(old_ref.clone(), packet_raw);
         files.insert(manifest_ref, manifest_raw);
         files.insert(right_ref, right_raw);
@@ -1680,7 +1779,7 @@ mod tests {
         );
         assert_eq!(
             event["rights_and_visibility"]["publication_authorized"],
-            false
+            true
         );
         assert_eq!(
             event["method"]["configuration_binding"]["ref"],

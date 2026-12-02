@@ -887,6 +887,11 @@ pub(crate) fn capture_retained_locator(
         entity_at(&plan_ref, &bound.plan_raw, "caller-supplied-locator-plan"),
         entity_at(layer, layer_raw, "selected-text-layer"),
     ];
+    inputs.push(entity_at(
+        &bound.authority_ref,
+        &bound.authority_raw,
+        "selected-publication-authority",
+    ));
     let mut rights = Vec::new();
     for (reference, raw) in &bound.rights {
         inputs.push(entity_at(reference, raw, "selected-rights-record"));
@@ -911,7 +916,7 @@ pub(crate) fn capture_retained_locator(
         "manual_changes":{"status":"none_declared","change_receipts":[],"statement":"The caller supplied the locator plan; no manual edit occurred inside serialization."},
         "measurements":[{"metric":"wall_duration_ms","status":"measured","value":started.elapsed().as_secs_f64()*1000.0,"unit":"ms","method":"Rust monotonic Instant during executable and software observation; excludes commit.","evidence_binding":null}],
         "evidence_authentication":{"capture_posture":"tool_captured","signature_status":"unsigned","signature_bindings":[],"verification_status":"unverified","producer_control_boundary":"The same unsigned executing process observes and serializes; hashes do not authenticate execution truth."},
-        "rights_and_visibility":{"rights_record_bindings":rights,"intended_uses":["local_research","public_metadata"],"content_visibility":"tracked_public_metadata","publication_authorized":false,"publication_authority_bindings":[]},
+        "rights_and_visibility":{"rights_record_bindings":rights,"intended_uses":["public_metadata","publication"],"content_visibility":"public_content","publication_authorized":true,"publication_authority_bindings":[{"ref":bound.authority_ref,"sha256":Digest256::of_bytes(&bound.authority_raw).to_hex()}]},
         "review_and_authority":{"mechanical_validation":"not_run","human_review_status":"not_performed","review_bindings":[],"accepted_uses":[],"promotion_authorized":false,"competence_evidence_bindings":[]},
         "reproducibility":{"classification":"partially_specified","known_gaps":["Selected source bytes do not attest the build or source-to-executable relationship.","Source reading and locator correctness are outside this serialization.","Capture clocks and complete runtime environment are not deterministic."],"replay_scope":"Exact retained inputs, selected software and locator serialization; not semantic or historical correctness."},
         "authority_boundary":{"validator_role":"mechanics_and_closure_only_not_truth","claims_not_established":["execution_truth","content_truth","source_fidelity","translation_quality","semantic_correctness","rights_clearance","human_review","publication_authority","canon_authority"]}
