@@ -3745,3 +3745,23 @@ class WitnessPublicationBoundTest(unittest.TestCase):
                 file.write_text(json.dumps(checked));withdraw=argparse.Namespace(packet=str(path),language='es',maker='maker',reason='The source may refer to a different copy, so the claimed bound is no longer supported.')
                 kit.cmd_witness_publication_bound_withdraw(withdraw);after=json.loads(file.read_text());self.assertIsNone(after['witness']['year']);self.assertNotIn('publication_bound',after['witness']);self.assertEqual(after['review'],{});self.assertEqual(after['publication_bound_withdrawals'][0]['predecessor']['bound']['latest_year'],1875)
                 self.assertIn('rights.usa is not established by dates',kit.witness_problems(str(path),'es',after,offline=True))
+
+
+class UnkeyedOriginalBoundReviewTest(unittest.TestCase):
+    def test_exact_source_named_bound_requires_independent_digest_bound_review(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();url='https://en.wikipedia.org/wiki/John_of_Damascus';raw=b'<html><body>John of Damascus died before the council of 787.</body></html>';digest=hashlib.sha256(raw).hexdigest()
+            person={'role':'author','name':{'en':'John of Damascus','ru':'Иоанн Дамаскин'},'died':None,'died_before':787,'source':url,'death_bound':{'year':787,'from':url,'note':'The council in 787 is described as decades after his death.'},'identity_evidence':{'file':f'person-{digest}.html','url':url,'sha256':digest}}
+            (path/'evidence.json').write_text(json.dumps({'persons':[person]}));(path/'reading.json').write_text(json.dumps({'reader':{'id':'maker'}}));(path/'review.json').write_text(json.dumps({'reader':{'id':'second'}}))
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                Path(kit.cache(str(path),person['identity_evidence']['file'])).write_bytes(raw)
+                self.assertEqual(kit.original_bound_problems(str(path),person),[]);self.assertTrue(kit.original_bound_problems(str(path),person,second=True))
+                args=argparse.Namespace(packet=str(path),role='author',qid=None,person_sha256=kit.page_number_digest(person),reader='second',assessment='I read the same source and assessed the named identity and its conservative upper death bound.')
+                kit.cmd_person_bound_review(args);self.assertEqual(kit.original_bound_problems(str(path),person,second=True),[])
+                changed=json.loads(json.dumps(person));changed['death_bound']['note']+=' Changed.';self.assertTrue(kit.original_bound_problems(str(path),changed,second=True))
+                changed=json.loads(json.dumps(person));changed.pop('identity_evidence');self.assertTrue(kit.original_bound_problems(str(path),changed,offline=True))
+                Path(kit.cache(str(path),person['identity_evidence']['file'])).write_bytes(raw+b' changed');self.assertTrue(kit.original_bound_problems(str(path),person,second=True))
+                args.reader='maker'
+                with self.assertRaises(SystemExit):kit.cmd_person_bound_review(args)

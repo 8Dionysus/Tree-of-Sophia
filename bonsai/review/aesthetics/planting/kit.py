@@ -1086,6 +1086,21 @@ def original_bound_problems(path,person,second=False,offline=False):
     proof=person.get('bound_reference')
     if not proof:
         bound=person.get('death_bound') or {}
+        if not person.get('qid') and person.get('died_before') is not None:
+            identity=person.get('identity_evidence') or {}
+            if not isinstance(identity,dict):return ['source-named person bound needs its exact source, identity and explained upper year']
+            url=identity.get('url');name=(person.get('name') or {}).get('en') if isinstance(person.get('name'),dict) else None;digest=identity.get('sha256')
+            if not isinstance(bound,dict) or type(person.get('died_before')) is not int or person['died_before']>BOUND_BEFORE or person.get('died') is not None or not isinstance(name,str) or not name.strip() or not trusted(url) or person.get('source')!=url or bound.get('from')!=url or bound.get('year')!=person['died_before'] or len(str(bound.get('note','')).strip())<30 or not re.fullmatch(r'[a-f0-9]{64}',str(digest or '')) or identity.get('file')!=f'person-{digest}.html':return ['source-named person bound needs its exact source, identity and explained upper year']
+            problems=[]
+            if not offline:
+                try:
+                    raw=Path(cache(path,identity['file'])).read_bytes()
+                    if hashlib.sha256(raw).hexdigest()!=digest or name.casefold() not in plain(raw,identity['file']).casefold():problems.append('source-named person bound source changed or does not name this person')
+                except (OSError,KeyError,ValueError,TypeError):problems.append('source-named person bound source is unavailable')
+            if second:
+                review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id');maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id');answer=(review.get('person_bounds') or {}).get(page_number_digest(person)) or {}
+                if not reader or reader==maker or answer.get('reader')!=reader or len(str(answer.get('assessment','')).strip())<60:problems.append('source-named person bound needs an independent identity and upper-year assessment')
+            return problems
         if person.get('qid') and person.get('died_before') is not None and isinstance(bound,dict) and bound.get('from')=='wikidata':
             entity=person.get('wikidata_evidence') or {};qid=person.get('qid');problems=[]
             if person.get('died') is not None or type(person.get('died_before')) is not int or person['died_before']>BOUND_BEFORE or bound.get('semantics')!='exclusive' or bound.get('year')!=person.get('died_before') or not re.fullmatch(r'Q[1-9]\d*',str(qid or '')) or entity.get('url')!=f'https://www.wikidata.org/wiki/Special:EntityData/{qid}.json' or not re.fullmatch(r'[a-f0-9]{64}',str(entity.get('sha256',''))) or entity.get('file')!=f"person-entity-{entity.get('sha256')}.json":return ['Wikidata bound needs exclusive-year semantics and its exact fetched entity; renew the review']
@@ -1119,12 +1134,19 @@ def original_bound_problems(path,person,second=False,offline=False):
 def cmd_person_bound_review(args):
     path=packet(args.packet);review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id');maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id')
     if part(path,'accepted.json') is not None:die('an accepted packet cannot change its person-bound review')
-    people=(part(path,'evidence.json') or {}).get('persons') or [];matches=[p for p in people if p.get('role')==args.role and p.get('qid')==args.qid and p.get('died_before') is not None]
+    person_hash=getattr(args,'person_sha256',None);qid=getattr(args,'qid',None)
+    if bool(qid)==bool(person_hash) or (person_hash and not re.fullmatch(r'[a-f0-9]{64}',person_hash)):die('select exactly one QID or exact person SHA-256')
+    people=(part(path,'evidence.json') or {}).get('persons') or [];matches=[p for p in people if isinstance(p,dict) and p.get('role')==args.role and p.get('died_before') is not None and (p.get('qid')==qid if qid else not p.get('qid') and page_number_digest(p)==person_hash)]
     if len(matches)!=1 or not reader or reader!=args.reader or reader==maker or len(args.assessment.strip())<60:die('the independent packet reader must assess exactly one source-bound person in at least 60 characters')
     issues=original_bound_problems(path,matches[0])
     if issues:die('; '.join(issues))
     review.setdefault('person_bounds',{})[page_number_digest(matches[0])]={'reader':reader,'assessment':args.assessment};save(os.path.join(path,'review.json'),review)
     print('independent person-bound assessment recorded')
+
+def cmd_person_bound_list(args):
+    path=packet(args.packet)
+    for person in (part(path,'evidence.json') or {}).get('persons') or []:
+        if isinstance(person,dict) and not person.get('qid') and person.get('died_before') is not None:print(json.dumps({'role':person.get('role'),'name':person.get('name'),'sha256':page_number_digest(person)},ensure_ascii=False))
 
 def cmd_person(args):
     """A hand in the text, by its Wikidata item: the kit reads the name and the year of death there, so that no date is typed."""
@@ -5257,7 +5279,8 @@ def main():
     sub('image',cmd_image,P,(('n',),{'type':int}),(('--loc',),{}),(('--width',),{'type':int,'default':1100}),(('--by',),{'choices':['maker','second'],'default':'maker'}),(('--file',),{}),(('--scan',),{'help':'the Archive item, where the packet reads several scans'}),(('--zoom',),{'help':'TOP-BOTTOM in percent of the page height: the lines of a correction, enlarged'}))
     sub('offset',cmd_offset,P,(('k',),{'type':int}),(('--scan',),{}))
     sub('person',cmd_person,P,(('role',),{'choices':list(ROLES)}),(('qid',),{'nargs':'?'}),(('--name',),{}),(('--ru',),{}),(('--died',),{'type':int}),(('--source',),{}),(('--wartime',),{'choices':['yes','no']}),(('--wartime-source',),{}),(('--rehabilitated',),{'type':int}),(('--rehabilitation-source',),{}),(('--remove',),{'action':'store_true','help':'take this hand out of the record again (another edition was chosen)'}),(('--bounded',),{'action':'store_true','help':'an ancient or medieval hand: the death is bounded by the Wikidata claims, the year is not invented'}),(('--died-before',),{'type':int,'help':'the upper bound of the death a trusted reference gives (with --name, --source, --bound-note)'}),(('--bound-note',),{}),(('--anonymous',),{'action':'store_true','help':'the author is unknown; --name is the name the work goes under'}));sub('printed',cmd_printed,P,(('year',),{'type':int}))
-    sub('person-bound-review',cmd_person_bound_review,P,(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('person-bound-list',cmd_person_bound_list,P)
+    sub('person-bound-review',cmd_person_bound_review,P,(('role',),{'choices':list(ROLES)}),(('qid',),{'nargs':'?'}),(('--person-sha256',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('person-reconcile-source',cmd_person_reconcile_source,P,(('qid',),{}),(('name',),{}),(('url',),{}),(('--reason',),{'required':True}))
     sub('person-identity-review',cmd_person_identity_review,P,(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('rights',cmd_rights,P,(('--jurisdiction',),{'choices':JURISDICTIONS}),(('--basis',),{'choices':sorted(BASES)}),(('--law',),{}));sub('why',cmd_why,P,(('file',),{}),(('reason',),{}));sub('stamp',cmd_stamp,P,(('role',),{'choices':['maker','second']}),(('model',),{}),(('effort',),{}))
