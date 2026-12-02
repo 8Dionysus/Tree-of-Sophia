@@ -1166,6 +1166,24 @@ class TranslationCorrectionTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):kit.cmd_pdf_text(argparse.Namespace(packet=str(path),language=None,source='book.pdf'))
                 with self.assertRaises(SystemExit):kit.cmd_pdf_page(argparse.Namespace(packet=str(path),language=None,source='book.pdf',loc='p',page=1,by='maker'))
 
+    def test_original_ocr_binds_recorded_page_and_model(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
+            image={'file':'page.png','url':'https://example.org/book.pdf','sha256':hashlib.sha256(raw).hexdigest(),'by':'maker','loc':'p','n':3};(path/'evidence.json').write_text(json.dumps({'sources':[],'images':[image],'places':{}}))
+            modeldir=Path(tmp)/'model';modeldir.mkdir();(modeldir/'eng.traineddata').write_bytes(b'model bytes')
+            args=argparse.Namespace(packet=str(path),image='page.png',model_dir=str(modeldir),model='eng')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')),patch.object(kit,'image_ocr',return_value=(b'The source text.','5.5.4','leptonica')):
+                Path(kit.cache(str(path),'page.png')).write_bytes(raw);kit.cmd_witness_ocr(args);ev=kit.evidence(str(path));source=ev['sources'][0]
+                self.assertEqual(source['role'],'scan-ocr');self.assertTrue(source['file'].endswith('.ocr.txt'));self.assertEqual(kit.transcription(str(path),ev,source['file'])[1],'The source text.');self.assertEqual(kit.derived_source_problems(ev['sources'],lambda name:kit.cache(str(path),name),images=ev['images']),[])
+                (path/'places.json').write_text(json.dumps({'work':'work','entry':{'original':'en'},'places':{}}))
+                kit.cmd_cut(argparse.Namespace(**{'packet':str(path),'file':source['file'],'open':'The source','close':'text.','loc':'p','nth':None,'drop':[],'lang':None}));ev=kit.evidence(str(path));self.assertTrue(ev['places']['p']['from_scan'])
+                ev['places']['p']['images']=[3];self.assertEqual(kit.original_ocr_binding_problems(ev),[])
+                ev['places']['p']['images']=[4];self.assertTrue(kit.original_ocr_binding_problems(ev))
+                (path/'accepted.json').write_text('{}')
+                with self.assertRaises(SystemExit):kit.cmd_witness_ocr(args)
+
     def test_image_ocr_preserves_page_model_and_local_origin(self):
         import argparse,base64,hashlib,json,tempfile
         from pathlib import Path
@@ -1973,6 +1991,86 @@ class PrintedParticipantTest(unittest.TestCase):
                 self.assertTrue(kit.image_identity_problems(str(path),'ru',current,person,second=True))
 
 class RevisionContinuityTest(unittest.TestCase):
+    def test_review_metadata_correction_preserves_review_and_binds_log(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();session='01a2353f-de21-7691-9595-486c4c2b9cd3';review={'reader':{'id':'reader-01a2353f','model':'GPT-6'},'conceptions':{}}
+            (path/'review.json').write_text(json.dumps(review));log=Path(tmp)/'launch.log';log.write_text('model: gpt-6.1-terra\nreasoning effort: high\nsession id: '+session+'\nuser\nbody\n')
+            args=argparse.Namespace(packet=str(path),file=str(log),session=session,model='gpt-6.1-terra',effort='high',reason='The original metadata differs from the recorded launch of this exact reader session.')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_review_metadata_correction(args);self.assertEqual(kit.part(str(path),'review.json'),review);self.assertEqual(kit.review_metadata_problems(str(path)),[])
+                correction=kit.part(str(path),'review-metadata-corrections.json')[0];self.assertEqual(correction['predecessor'],review)
+                kit.cmd_stamp(argparse.Namespace(packet=str(path),role='second',model='gpt-6.1-terra',effort='high'));self.assertEqual(kit.review_metadata_problems(str(path)),[])
+                self.assertEqual(kit.part(str(path),'review-metadata-corrections.json')[0]['predecessor'],review)
+                Path(kit.cache(str(path),correction['file'])).write_text('changed');self.assertTrue(kit.review_metadata_problems(str(path)))
+
+    def test_revision_carries_adverse_review_into_scoped_response(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir()
+            review={'reader':{'id':'first'},'conceptions':{'I074':{'says':'partly','note':'The quoted sentence omits a necessary condition stated in the original.'}}}
+            for name,value in {'reading.json':{'reader':{'id':'maker'}},'review.json':review,'places.json':{'places':{}},'evidence.json':{'sources':[]}}.items():(path/name).write_text(json.dumps(value))
+            args=argparse.Namespace(packet=str(path),maker='maker',reason='Preserve the independent finding while revising the unaccepted interpretation.')
+            with patch.object(kit,'world',return_value={'fragments':{'works':{}}}):kit.cmd_revise_unaccepted(args)
+            history=kit.part(str(path),'reopen-history.json');self.assertEqual(len(history),1);self.assertIn(review['conceptions']['I074']['note'],history[0]['finding']);self.assertTrue(kit.reopen_problems(str(path)))
+            kit.cmd_reopen_response(argparse.Namespace(packet=str(path),index=1,maker='maker',assessment='The interpretation now explicitly preserves the necessary condition in the cited source passage.'))
+            (path/'review.json').write_text(json.dumps({'reader':{'id':'first'}}))
+            response=argparse.Namespace(packet=str(path),index=1,reader='first',resolution='resolved',assessment='The revised interpretation retains the necessary condition of the quoted text.')
+            with self.assertRaises(SystemExit):kit.cmd_reopen_review(response)
+            (path/'review.json').write_text(json.dumps({'reader':{'id':'second'}}));response.reader='second';kit.cmd_reopen_review(response)
+            self.assertEqual(kit.reopen_problems(str(path),second=True),[])
+            history[0]['finding']='changed';(path/'reopen-history.json').write_text(json.dumps(history));self.assertTrue(kit.reopen_problems(str(path)))
+
+    def test_new_independent_reader_can_reopen_unplanted_extension(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            parent=Path(tmp)/'work';path=parent/'extensions'/'extra';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/en.json';marker=Path(str(file)+'.accepted')
+            data={'language':'en','witness':{'maker':'maker'},'places':{'new':{'text':'text'}},'review':{'reader':'old-second'}};raw=json.dumps(data).encode();file.write_bytes(raw);marker.write_text(json.dumps({'sha256':hashlib.sha256(raw).hexdigest()}))
+            root='bonsai/review/aesthetics/planting/packets/work/';fragments={'works':{'work':{'witnesses':{'en':{}}}},'places':{'work':{'old':{'texts':{'en':'planted'}}}},'provenance':{'translation_packets':{'work':{'en':{'record':root+'witnesses/en.json'}}}}}
+            args=argparse.Namespace(packet=str(path),language='en',reader='new-second',model='gpt-6.1-terra',independent_review=True,finding='The second printed page has not been bound to the accepted excerpt.',replace=False)
+            with patch.object(kit,'world',return_value={'fragments':fragments}):kit.cmd_witness_withdraw(args)
+            history=path/'witness-history'/'en'/hashlib.sha256(raw).hexdigest();record=json.loads((history/'withdrawal.json').read_text())
+            self.assertEqual(record['prior_reader'],'old-second');self.assertEqual(record['reader'],'new-second');self.assertEqual(record['reader_model'],'gpt-6.1-terra');self.assertEqual(kit.witness_withdrawal_problems(str(path),'en'),[])
+            self.assertFalse(marker.exists());self.assertEqual(json.loads(file.read_text())['review'],{})
+
+    def test_stale_witness_preserves_both_exact_versions_and_receipt(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/ru.json';marker=Path(str(file)+'.accepted');saved=Path(tmp)/'accepted.json'
+            old={'language':'ru','witness':{'maker':'maker'},'review':{'reader':'second'},'places':{'p':{'text':'old'}}};current={'language':'ru','witness':{'maker':'maker'},'review':{'reader':'new'},'places':{'p':{'text':'new'}}}
+            saved.write_text(json.dumps(old));file.write_text(json.dumps(current));oldraw=saved.read_bytes();currentraw=file.read_bytes();marker.write_text(json.dumps({'sha256':hashlib.sha256(oldraw).hexdigest()}))
+            args=argparse.Namespace(packet=str(path),language='ru',accepted_file=str(saved),maker='maker',reason='The receipt no longer matches the witness; preserve both versions before rereview.')
+            with patch.object(kit,'world',return_value={'fragments':{'works':{},'places':{},'provenance':{}}}):kit.cmd_witness_reconcile_stale(args)
+            history=path/'witness-history'/'ru'/hashlib.sha256(oldraw).hexdigest();self.assertEqual((history/'witness.json').read_bytes(),oldraw);self.assertEqual((history/'changed-witness.json').read_bytes(),currentraw);self.assertFalse(marker.exists());self.assertEqual(json.loads(file.read_text())['review'],{})
+            record=json.loads((history/'withdrawal.json').read_text());self.assertEqual(record['actor'],'maker');self.assertEqual(record['prior_reader'],'second');self.assertEqual(record['action'],'reconcile-stale')
+            self.assertEqual(kit.witness_withdrawal_problems(str(path),'ru'),[]);(history/'changed-witness.json').write_text('changed');self.assertTrue(kit.witness_withdrawal_problems(str(path),'ru'))
+
+    def test_unplanted_extension_is_distinct_from_planted_parent_witness(self):
+        parent='/tmp/work';extension='/tmp/work/extensions/extra';root='bonsai/review/aesthetics/planting/packets/work/'
+        fragments={'works':{'work':{'witnesses':{'en':{}}}},'places':{'work':{'p':{'texts':{'en':'text'}}}},'provenance':{'translation_packets':{'work':{'en':{'record':root+'witnesses/en.json'}}}}}
+        self.assertTrue(kit.witness_is_projected(parent,'en',fragments));self.assertFalse(kit.witness_is_projected(extension,'en',fragments))
+        self.assertTrue(kit.witness_is_projected(extension,'en',fragments,{'places':{'p':{}}}));self.assertFalse(kit.witness_is_projected(extension,'en',fragments,{'places':{'unplanted':{}}}))
+        fragments['provenance']['translation_packets']['work']['en']['records']=[root+'witnesses/en.json',root+'extensions/extra/witnesses/en.json']
+        self.assertTrue(kit.witness_is_projected(extension,'en',fragments))
+        fragments['provenance']['translation_packets']['work']['en']={'record':root+'witnesses/en.json','records':[None]};self.assertTrue(kit.witness_is_projected(extension,'en',fragments))
+        fragments['provenance']['translation_packets']['work']['en']={'record':'unrelated/witnesses/en.json'};self.assertTrue(kit.witness_is_projected(extension,'en',fragments))
+        fragments['provenance']['translation_packets']['work']['en']={};self.assertTrue(kit.witness_is_projected(extension,'en',fragments))
+
+    def test_alignment_note_change_retains_place_and_corrections(self):
+        import argparse, json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/ru.json'
+            place={'text':'Corrected text.','alignment':'Old note says typo retained.','corrections':[{'from':'typo','to':'correct'}]};review={'reader':'second'}
+            file.write_text(json.dumps({'witness':{'maker':'maker'},'places':{'p':place},'review':review}))
+            args=argparse.Namespace(packet=str(path),language='ru',loc='p',alignment='The printed typo has been corrected in this place.',reason='The earlier alignment note no longer describes the corrected text.')
+            kit.cmd_witness_alignment_note(args);data=json.loads(file.read_text())
+            self.assertEqual(data['places']['p']['corrections'],place['corrections']);self.assertEqual(data['alignment_note_history'][0]['place'],place);self.assertEqual(data['alignment_note_history'][0]['review'],review);self.assertEqual(data['review'],{})
+
     def test_replacement_page_does_not_equate_different_pdfs(self):
         image={'item':'external','loc':'p','n':4,'file':'old.png','by':'maker','derived_from':{'sha256':'a'*64}}
         other={'item':'external','loc':'p','n':3,'file':'other.png','by':'maker','derived_from':{'sha256':'b'*64}}
@@ -2160,6 +2258,24 @@ class QuotationBoundaryTest(unittest.TestCase):
 
 
 class OriginalHumanPageTest(unittest.TestCase):
+    def test_successor_transcriber_is_not_the_independent_reader(self):
+        import argparse,base64,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=Path(tmp)/'page.png';image.write_bytes(raw)
+            (path/'places.json').write_text(json.dumps({'work':'work','entry':{'original':'nl'},'places':{}}));(path/'reading.json').write_text(json.dumps({'reader':{'id':'old-maker'}}))
+            args=argparse.Namespace(packet=str(path),loc='p',url='https://example.org/page.png',n=20,text='Dit is een volledige zin.',reader='successor',label_ru='с. 20',label_en='p. 20',why='The existing whole-book OCR does not accurately transcribe the words on this page.',punctuation='Punctuation follows the actual printed page.',file=str(image))
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_transcribe_original_page(args);ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');reading=kit.part(str(path),'reading.json')
+                self.assertEqual(reading['reader']['id'],'old-maker');self.assertEqual(ev['sources'][0]['human_page']['transcriber'],'successor');self.assertEqual(ev['images'][0]['reader'],'successor');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places),[])
+                kit.cmd_page(argparse.Namespace(packet=str(path),url=args.url,n=20,loc='p',by='second',file=str(image)))
+                (path/'review.json').write_text(json.dumps({'reader':{'id':'successor'},'images':[{'loc':'p','n':20,'reads':'as the packet'}]}))
+                with self.assertRaises(SystemExit):kit.cmd_original_page_review(argparse.Namespace(packet=str(path),loc='p',reader='successor',assessment='I compared the words and punctuation against the entire source page directly.'))
+                self.assertTrue(kit.human_page_problems(str(path),kit.evidence(str(path)),reading,places,second=True))
+                (path/'review.json').write_text(json.dumps({'reader':{'id':'independent'},'images':[{'loc':'p','n':20,'reads':'as the packet'}]}))
+                kit.cmd_original_page_review(argparse.Namespace(packet=str(path),loc='p',reader='independent',assessment='I compared the words and punctuation against the entire source page directly.'))
+                self.assertEqual(kit.human_page_problems(str(path),kit.evidence(str(path)),reading,places,second=True),[])
+
     def test_original_page_requires_same_image_and_independent_scoped_reading(self):
         import argparse,base64,json,tempfile
         from pathlib import Path
@@ -2484,6 +2600,24 @@ class ReviewHistoryTest(unittest.TestCase):
 
 
 class DerivedPdfTest(unittest.TestCase):
+    def test_public_cloud_resolution_and_exact_independent_pdf(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        landing='https://cloud.mail.ru/public/Ab12/Cd34';html=b'{"weblink_get":{"count":"1","url":"https://cloclo53.cloud.mail.ru/public/token/g/no"}}'
+        target=kit.cloud_mail_download_url(landing,html);self.assertEqual(target,'https://cloclo53.cloud.mail.ru/public/token/g/no/Ab12/Cd34')
+        with self.assertRaises(SystemExit):kit.cloud_mail_download_url('https://evil.example/public/Ab12/Cd34',html)
+        with self.assertRaises(SystemExit):kit.cloud_mail_download_url(landing,html.replace(b'cloclo53.cloud.mail.ru',b'evil.example'))
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();pdf=b'%PDF-1.4 exact bytes';png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
+            source={'role':'other','file':'book.pdf','url':landing,'sha256':hashlib.sha256(pdf).hexdigest()};(path/'evidence.json').write_text(json.dumps({'sources':[source],'images':[],'places':{}}));(path/'places.json').write_text(json.dumps({'places':{'p':{}}}))
+            args=argparse.Namespace(packet=str(path),source='book.pdf',page=1,language=None,loc='p',by='second',renderer='pdftoppm',reader='second',resolve_cloud_mail=True)
+            resolution={'resolver':'cloud-mail-public-v1','landing_sha256':hashlib.sha256(html).hexdigest(),'download_url':target,'final_url':target,'final_url_sha256':hashlib.sha256(target.encode()).hexdigest()}
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')),patch.object(kit,'fetch_cloud_mail_pdf',return_value=(pdf,resolution.copy(),html)),patch.object(kit,'render_pdf_page',return_value=png):
+                Path(kit.cache(str(path),'book.pdf')).write_bytes(pdf);kit.cmd_pdf_page(args);ev=kit.evidence(str(path));proof=ev['images'][0]['independent_fetch'];self.assertEqual(proof['url'],landing);self.assertEqual(proof['sha256'],source['sha256']);self.assertEqual(kit.derived_image_problems(ev['sources'],ev['images'],lambda name:kit.cache(str(path),name)),[])
+                Path(kit.cache(str(path),proof['landing_file'])).write_bytes(b'changed');self.assertTrue(kit.derived_image_problems(ev['sources'],ev['images'],lambda name:kit.cache(str(path),name)))
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')),patch.object(kit,'fetch_cloud_mail_pdf',return_value=(b'%PDF-other',resolution,html)):
+                with self.assertRaises(SystemExit):kit.cmd_pdf_page(args)
+
     def test_pdf_transcription_keeps_its_fetched_predecessor(self):
         import argparse, hashlib, json, shutil, tempfile
         from pathlib import Path
@@ -2506,6 +2640,13 @@ class DerivedPdfTest(unittest.TestCase):
                 self.assertIn('A complete sentence.',Path(kit.cache(str(path),derived['file'])).read_text())
                 self.assertEqual(derived['derived_from']['sha256'],source['sha256'])
                 self.assertEqual(kit.derived_source_problems(sources,lambda n:kit.cache(str(path),n)),[])
+                crop=argparse.Namespace(packet=str(path),source='book.pdf',language=None,page=1,crop=[60,50,300,100]);kit.cmd_pdf_text(crop)
+                sources=json.loads((path/'evidence.json').read_text())['sources'];cropped=sources[-1]
+                self.assertIn('A complete sentence.',Path(kit.cache(str(path),cropped['file'])).read_text());self.assertEqual(kit.derived_source_problems(sources,lambda n:kit.cache(str(path),n)),[])
+                ev={'sources':sources,'places':{'p':{'transcription':cropped['file'],'images':[1]}},'images':[]};self.assertTrue(kit.original_pdf_crop_problems(ev))
+                ev['images']=[{'by':'maker','loc':'p','n':1,'url':source['url'],'derived_from':{'file':'book.pdf','sha256':source['sha256'],'page':1}}];self.assertEqual(kit.original_pdf_crop_problems(ev),[])
+                cropped['derived_from']['options'][4]='2';self.assertTrue(kit.derived_source_problems(sources,lambda n:kit.cache(str(path),n)))
+                ev=json.loads((path/'evidence.json').read_text());ev['sources']=[item for item in ev['sources'] if item['file']!=cropped['file']];(path/'evidence.json').write_text(json.dumps(ev))
                 # Identical PDF bytes from another registered source keep separate lineages.
                 ev=json.loads((path/'evidence.json').read_text());other=dict(source,file='copy.pdf',url='https://example.org/copy.pdf')
                 ev['sources'].append(other);(path/'evidence.json').write_text(json.dumps(ev))
