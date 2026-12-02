@@ -298,6 +298,21 @@ def cmd_fetch(args):
     record(path,args.role,args.url,name,raw,**more)
     print(f"{name}: {len(raw)} bytes"+(f"; running text in {cache(path,name+'.txt')} ({len(text)} characters)" if more else ''))
 
+def cmd_external_ocr(args):
+    path=packet(args.packet)
+    if part(path,'accepted.json') is not None:die('an accepted packet cannot change its sources')
+    if not lawful_url(args.url):die('OCR source must be a lawful https URL')
+    raw=Path(args.file).read_bytes() if args.file else get(args.url)
+    try:text=raw.decode('utf-8-sig')
+    except UnicodeDecodeError:die('whole-book OCR must be UTF-8 text')
+    if not text.strip() or raw.startswith(b'%PDF-') or re.match(r'\s*(?:<!doctype\s+html|<html\b)',text,re.I):die('whole-book OCR must be nonempty text, not a PDF or HTML response')
+    digest=hashlib.sha256(raw).hexdigest();name=f'external-{digest}.ocr.txt';ev=evidence(path)
+    if any(s.get('file')==name for s in ev.get('sources') or []):die('these OCR bytes are already recorded; preserve the existing source')
+    destination=Path(cache(path,name))
+    if destination.exists() and destination.read_bytes()!=raw:die('the OCR destination already contains different bytes')
+    record(path,'scan-ocr',args.url,name,raw,kind='external-whole-book-ocr')
+    print(f'{name}: whole-book OCR recorded without a page index; independently inspect and bind each page image')
+
 def pdf_text(raw):
     if not raw.startswith(b'%PDF-'):die('the fetched source is not a PDF')
     try:result=subprocess.run(['pdftotext','-layout','-','-'],input=raw,capture_output=True,check=True)
@@ -324,12 +339,43 @@ def cmd_pdf_text(args):
     else:save(os.path.join(path,'evidence.json'),data)
     print(f'{name}: derived from {source["file"]}; compare with the independently inspected page')
 
-def render_pdf_page(raw, page):
+def render_pdf_page(raw, page, renderer='pdftoppm'):
     if not raw.startswith(b'%PDF-') or type(page) is not int or page < 1:die('a PDF and a positive physical page number are required')
-    try:result=subprocess.run(['pdftoppm','-f',str(page),'-l',str(page),'-singlefile','-r','150','-png'],input=raw,capture_output=True,check=True)
+    command=['pdftoppm','-f',str(page),'-l',str(page),'-singlefile','-r','150','-png'] if renderer=='pdftoppm' else ['gs','-q','-dSAFER','-dBATCH','-dNOPAUSE','-sDEVICE=png16m','-r150',f'-dFirstPage={page}',f'-dLastPage={page}','-sOutputFile=-','-'] if renderer=='ghostscript' else None
+    if command is None:die('unsupported PDF page renderer')
+    try:result=subprocess.run(command,input=raw,capture_output=True,check=True)
     except (OSError,subprocess.CalledProcessError) as error:die(f'PDF page rendering failed: {error}')
     if not valid_page_image(result.stdout):die('PDF page was not rendered; check its physical page number')
     return result.stdout
+
+def cmd_note_page(args):
+    """Capture a PDF note page separately from the page of the quotation."""
+    path=packet(args.packet);ev=evidence(path)
+    if part(path,'accepted.json') is not None:die('an accepted packet cannot change its source note evidence')
+    if args.by=='maker' and args.reader:die('the maker note page does not take a second-reader identity')
+    source=next((s for s in ev.get('sources') or [] if s.get('file')==args.source and not s.get('derived_from')),None)
+    if not source or not lawful_url(source.get('url')):die('fetch the exact note PDF source first')
+    raw=Path(cache(path,source['file'])).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=source.get('sha256'):die('the note PDF has changed')
+    independent=None
+    if args.by=='second':
+        maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id')
+        if not maker or not args.reader or args.reader==maker:die('name the independent second reader of this note page')
+        raw=get(source['url'])
+        if hashlib.sha256(raw).hexdigest()!=source['sha256']:die('the independently fetched note PDF differs from the maker source')
+        independent={'url':source['url'],'sha256':source['sha256'],'date':today()}
+    image=render_pdf_page(raw,args.page);digest=hashlib.sha256(image).hexdigest();version=subprocess.run(['pdftoppm','-v'],capture_output=True,text=True).stderr.splitlines()[0]
+    key=hashlib.sha256((source['url']+'\0'+source['file']+'\0'+(args.reader or '')).encode()).hexdigest()[:16]
+    name=f'note-page-{key}-{source["sha256"]}-{args.page}-{digest}-{args.by}.png';Path(cache(path,name)).write_bytes(image)
+    record={'file':name,'url':source['url'],'sha256':digest,'by':args.by,'derived_from':{'file':source['file'],'sha256':source['sha256'],'tool':'pdftoppm','version':version,'page':args.page,'dpi':150},**({'reader':args.reader,'independent_fetch':independent} if independent else {})}
+    prior=next((item for item in ev.get('note_pages') or [] if item.get('file')==name),None)
+    if prior and prior!=record:ev.setdefault('note_page_history',[]).append({'page':prior,'review':part(path,'review.json') or {},'date':today()})
+    ev['note_pages']=[item for item in ev.get('note_pages') or [] if item.get('file')!=name]+[record]
+    if args.by=='maker':
+        review=part(path,'review.json')
+        if review is not None:
+            ev.setdefault('note_page_history',[]).append({'page':record,'review':review,'date':today()});save(os.path.join(path,'review.json'),{})
+    save(os.path.join(path,'evidence.json'),ev);print(f'{name}: note page retained separately from quotation page evidence')
 
 def cmd_pdf_page(args):
     path=packet(args.packet);data=witness_data(path,args.language) if args.language else evidence(path)
@@ -346,13 +392,19 @@ def cmd_pdf_page(args):
         raw=get(source['url'])
         if hashlib.sha256(raw).hexdigest()!=source['sha256']:die('the independently fetched PDF differs from the maker source')
         independent={'url':source['url'],'sha256':source['sha256'],'date':today()}
-    image=render_pdf_page(raw,args.page);digest=hashlib.sha256(image).hexdigest()
-    version=subprocess.run(['pdftoppm','-v'],capture_output=True,text=True).stderr.splitlines()[0]
-    provenance={'file':source['file'],'sha256':source['sha256'],'tool':'pdftoppm','version':version,'page':args.page,'dpi':150}
+    renderer=getattr(args,'renderer','pdftoppm');reader=getattr(args,'reader',None)
+    if renderer=='ghostscript' and args.by=='second':
+        maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id') if not args.language else (data.get('witness') or {}).get('maker')
+        if not reader or not maker or reader==maker:die('name the independent reader of the Ghostscript page')
+    image=render_pdf_page(raw,args.page,renderer);digest=hashlib.sha256(image).hexdigest()
+    version=(subprocess.run(['pdftoppm','-v'],capture_output=True,text=True).stderr if renderer=='pdftoppm' else subprocess.run(['gs','--version'],capture_output=True,text=True).stdout).splitlines()[0]
+    provenance={'file':source['file'],'sha256':source['sha256'],'tool':renderer,'version':version,'page':args.page,'dpi':150}
     key=hashlib.sha256((source['url']+'\0'+source['file']).encode()).hexdigest()[:16]
-    name=f'pdf-page-{key}-{source["sha256"]}-{args.page}-{digest}-{args.by}.png'
+    reader_key='-'+hashlib.sha256(reader.encode()).hexdigest()[:16] if renderer=='ghostscript' and args.by=='second' else ''
+    renderer_key='-ghostscript-'+hashlib.sha256(version.encode()).hexdigest()[:12] if renderer=='ghostscript' else ''
+    name=f'pdf-page-{key}-{source["sha256"]}-{args.page}-{digest}-{args.by}'+renderer_key+reader_key+'.png'
     Path(local(name)).write_bytes(image)
-    record={'file':name,'url':source['url'],'sha256':digest,'by':args.by,'derived_from':provenance,**({'independent_fetch':independent} if independent else {})}
+    record={'file':name,'url':source['url'],'sha256':digest,'by':args.by,'derived_from':provenance,**({'reader':reader} if reader else {}),**({'independent_fetch':independent} if independent else {})}
     if args.language:
         data['images']=[item for item in data.get('images',[]) if item.get('file')!=name]+[record]
         if args.by=='maker':data['review']={}
@@ -378,7 +430,7 @@ def derived_image_problems(sources,images,local,offline=False,legacy=False):
         if not derived:continue
         if not isinstance(derived,dict):problems.append('invalid rendered PDF page provenance');continue
         parent=next ( (s for s in sources if s.get('file')==derived.get('file') and s.get('sha256')==derived.get('sha256') and not s.get('derived_from')),None)
-        if not parent or image.get('url')!=parent.get('url') or derived.get('tool')!='pdftoppm' or not derived.get('version') or type(derived.get('page')) is not int or derived['page']<1 or derived.get('dpi')!=150:
+        if not parent or image.get('url')!=parent.get('url') or derived.get('tool') not in ('pdftoppm','ghostscript') or not derived.get('version') or type(derived.get('page')) is not int or derived['page']<1 or derived.get('dpi')!=150:
             problems.append('rendered PDF page needs its exact fetched predecessor and rendering operation');continue
         if image.get('by')=='second':
             proof=image.get('independent_fetch') or {}
@@ -391,13 +443,13 @@ def derived_image_problems(sources,images,local,offline=False,legacy=False):
             except (OSError,KeyError):problems.append('rendered PDF page or its predecessor is missing')
     return problems
 
-def pdf_page_review_problems(ev,locs,looked):
+def pdf_page_review_problems(ev,locs,looked,reader=None):
     problems=[];images=ev.get('images') or []
     for loc in locs:
         entry=(ev.get('places') or {}).get(loc) or {}
-        maker=[image for image in images if image.get('by')=='maker' and image.get('loc')==loc and (image.get('derived_from') or {}).get('tool')=='pdftoppm' and image.get('n') in (entry.get('images') or [])]
+        maker=[image for image in images if image.get('by')=='maker' and image.get('loc')==loc and (image.get('derived_from') or {}).get('tool') in ('pdftoppm','ghostscript') and image.get('n') in (entry.get('images') or [])]
         for image in maker:
-            same=lambda other: other.get('by')=='second' and other.get('loc')==loc and other.get('n')==image.get('n') and other.get('sha256')==image.get('sha256') and other.get('derived_from')==image.get('derived_from')
+            same=lambda other: other.get('by')=='second' and other.get('loc')==loc and other.get('n')==image.get('n') and other.get('sha256')==image.get('sha256') and other.get('derived_from')==image.get('derived_from') and ((image.get('derived_from') or {}).get('tool')!='ghostscript' or bool(reader) and other.get('reader')==reader)
             reviewed=any(item.get('loc')==loc and item.get('n')==image.get('n') and item.get('reads') in ('as the packet','differs') for item in looked)
             if not any(same(other) for other in images) or not reviewed:problems.append(f'review.images: {loc} needs the same rendered PDF page {image.get("n")} and its second reading')
     return problems
@@ -725,7 +777,7 @@ def page_text(raw):
 
 def transcription(path,ev,name=None):
     if name and name.endswith('.ocr.txt') and any(source['file']==name and source['role']=='scan-ocr' for source in ev['sources']):
-        return next(source for source in ev['sources'] if source['file']==name),page_text(open(cache(path,name),encoding='utf-8',errors='replace').read())
+        return next(source for source in ev['sources'] if source['file']==name),page_text(Path(cache(path,name)).read_text(encoding='utf-8',errors='replace'))
     sources=[source for source in ev['sources'] if source['role']=='transcription' and (name is None or name in(source['file'],source.get('text')))]
     if not sources:die('no fetched transcription'+(f' named {name}' if name else ''))
     return sources[0],Path(cache(path,sources[0]['text'])).read_text(encoding='utf-8')
@@ -843,6 +895,7 @@ def cmd_image(args):
     if part(path,'accepted.json') is not None:die('an accepted packet cannot change its page evidence')
     item=args.scan or (scan_of(ev,ev['places'].get(args.loc)).get('item') if args.loc and ev['places'].get(args.loc) else None) or (ev.get('scan') or {}).get('item') or die('name the scan first (kit.py ia)')
     if item not in scans(ev):die(f'{item} is not a scan of this packet (kit.py ia)')
+    if item=='external':die('external pages need their exact source URL: use kit.py page LOC N URL --file FILE --by maker|second')
     if args.zoom:
         try:top,bottom=(int(part_) for part_ in args.zoom.split('-'));assert 0<=top<bottom<=100 and bottom-top<=25
         except (ValueError,AssertionError):die('--zoom wants the band of the page height in percent that holds the lines, as 41-48 (25 at most)')
@@ -881,7 +934,7 @@ def cmd_image(args):
         if entry.get('method')!='ocr' and bound==item:entry['method']='image';entry['images']=sorted(set(entry.get('images',[]))|{args.n});entry.setdefault('scan',item)
     save(os.path.join(path,'evidence.json'),ev);print(f'{cache(path,name)}\nlook at this file; the page of the place opens at https://archive.org/details/{item}/page/n{args.n}/mode/1up')
 
-TRUSTED=('wikipedia.org','wikidata.org','d-nb.info','viaf.org','bnf.fr','plato.stanford.edu','britannica.com','deutsche-biographie.de','loc.gov','oxforddnb.com','treccani.it','rusneb.ru','rsl.ru','nlr.ru','bne.es','eha.ee','ci.nii.ac.jp','cardiffnaturalists.org.uk')
+TRUSTED=('wikipedia.org','wikidata.org','d-nb.info','viaf.org','bnf.fr','plato.stanford.edu','britannica.com','deutsche-biographie.de','loc.gov','oxforddnb.com','treccani.it','rusneb.ru','rsl.ru','nlr.ru','bne.es','eha.ee','ci.nii.ac.jp','cardiffnaturalists.org.uk','catalog.hathitrust.org')
 def trusted(url):
     host=urllib.parse.urlparse(str(url)).netloc.lower();return str(url).startswith('https://') and any(host==name or host.endswith('.'+name) for name in TRUSTED)
 
@@ -1072,6 +1125,51 @@ def cmd_person(args):
     ev['persons']=[other for other in ev['persons'] if isinstance(other.get('name'),dict) and not(other.get('role')==args.role and other['name']==person['name'])]+[person]   # a record of an older shape is entered again, not kept
     save(os.path.join(path,'evidence.json'),ev);write_rights(path,ev);print(f"{person['name']['en']} ({args.role}) died {person['died'] if person.get('died') is not None or person.get('died_before') is None else 'before '+str(person['died_before'])}")
 
+def cmd_person_reconcile_source(args):
+    """Replace one unresolved QID record with the name on this work's source."""
+    path=packet(args.packet);ev=evidence(path)
+    if part(path,'accepted.json') is not None:die('an accepted packet cannot change its participants')
+    people=ev.get('persons') or [];matches=[p for p in people if isinstance(p,dict) and p.get('role')=='author' and p.get('qid')==args.qid]
+    if len(matches)!=1 or len(args.reason.strip())<40:die('choose one exact author QID and explain the correction')
+    if any(matches[0].get(key) is not None for key in ('died','died_before','wartime','rehabilitated')):die('retain separately sourced death and legal facts; this correction is only for an unknown-dated identity')
+    w=world();work=work_of(path);authors=layer_authors(w,work)
+    expected=[author for author in authors if args.name==(author.get('name') or {}).get('en')]
+    if len(expected)!=1:die('name must exactly match one author of this work in the layer')
+    if expected[0].get('qid'):die('the layer already has a verified QID; retain or resolve that identity first')
+    recorded={source.get('url') for source in ev.get('sources') or []}
+    if not lawful_url(args.url) or args.url not in recorded:die('first record the exact published work source in this packet')
+    raw=get(args.url);content=plain(raw,'person.html').casefold();title=((w.get('works') or {}).get(work) or {}).get('title') or {}
+    titles=[value for value in title.values() if isinstance(value,str) and value.strip()]
+    if args.name.casefold() not in content or not any(value.casefold() in content for value in titles):die('the source must name both this author and this work')
+    digest=hashlib.sha256(raw).hexdigest();filename='person-'+digest+'.html';Path(cache(path,filename)).write_bytes(raw)
+    name=expected[0]['name'];person={'name':name,'role':'author','died':None,'source':args.url,'identity_evidence':{'file':filename,'url':args.url,'sha256':digest,'identity_review_required':True}}
+    review=part(path,'review.json') or {};places=part(path,'places.json') or {};entry=places.get('entry') or {};old_witness=(entry.get('witnesses') or {}).get(entry.get('original')) or {}
+    ev['persons']=[person if p is matches[0] else p for p in people]
+    ev.setdefault('person_corrections',[]).append({'removed':matches[0],'replacement':person,'review':review,'rights':old_witness.get('rights') or {},'reason':args.reason,'date':today()})
+    save(os.path.join(path,'evidence.json'),ev);write_rights(path,ev)
+    if part(path,'review.json') is not None:save(os.path.join(path,'review.json'),{})
+    print('source-named author recorded without inferring QID identity or death; renew the independent reading')
+
+def original_identity_problems(path,person,second=False):
+    if second and (person.get('identity_evidence') or {}).get('identity_review_required'):
+        review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id');maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id')
+        assessment=(review.get('person_identities') or {}).get(page_number_digest({'work':work_of(path),'person':person})) or {}
+        if not reader or not maker or reader==maker or assessment.get('reader')!=reader or len(str(assessment.get('assessment','')).strip())<60:return ['source-named author needs independent identity and work-source assessment']
+    return []
+
+def cmd_person_identity_review(args):
+    path=packet(args.packet)
+    if part(path,'accepted.json') is not None:die('an accepted packet cannot change its identity review')
+    people=(evidence(path).get('persons') or []);matches=[p for p in people if isinstance(p,dict) and p.get('role')=='author' and isinstance(p.get('name'),dict) and p['name'].get('en')==args.name and isinstance(p.get('identity_evidence'),dict) and p['identity_evidence'].get('identity_review_required')]
+    review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id');maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id')
+    if len(matches)!=1 or not reader or not maker or reader!=args.reader or reader==maker or len(args.assessment.strip())<60:die('the independent packet reader must assess exactly one source-named author in at least 60 characters')
+    person=matches[0];proof=person['identity_evidence']
+    try:raw=Path(cache(path,proof['file'])).read_bytes()
+    except (OSError,KeyError):die('author identity source is missing')
+    if hashlib.sha256(raw).hexdigest()!=proof.get('sha256') or args.name.casefold() not in plain(raw,proof['file']).casefold():die('author identity source changed or does not name the author')
+    review.setdefault('person_identities',{})[page_number_digest({'work':work_of(path),'person':person})]={'reader':reader,'assessment':args.assessment};save(os.path.join(path,'review.json'),review)
+    print('independent author identity assessment recorded')
+
 ROLES={'author':('автор','author'),'editor':('редактор текста','editor of the text'),'translator':('переводчик','translator')}
 def legacy_rights_lines(ev):
     """The three rights sentences of a first-wave witness, written from the dates alone."""
@@ -1180,6 +1278,131 @@ def cmd_compare(args):
 
 def original_of(places):
     return (places.get('entry') or {}).get('original') or world()['fragments']['works'].get(places['work'],{}).get('original') or die('places.json names no original language')
+
+def cmd_note_context(args):
+    path=packet(args.packet);ev=evidence(path);places=part(path,'places.json') or {};place=(places.get('places') or {}).get(args.loc)
+    if part(path,'accepted.json') is not None:die('an accepted packet cannot change its source notes')
+    if not isinstance(place,dict):die('choose an existing original place')
+    lang=original_of(places);text=(place.get('texts') or {}).get(lang) or ''
+    if not re.fullmatch(r'[0-9A-Za-z]{1,12}',args.marker) or not args.after.strip() or '\n' in args.after or len(args.after)>80 or text.count(args.after)!=1 or not args.printed.strip() or len(args.printed)>30 or any(len(label.strip())<3 or '\n' in label or len(label)>160 or args.marker not in label or args.printed not in label for label in (args.label_ru,args.label_en)):die('give a short marker, one exact text anchor, a printed page and bilingual labels containing both marker and page')
+    image=next((item for item in ev.get('note_pages') or [] if item.get('file')==args.image and item.get('by')=='maker'),None)
+    proof=(image or {}).get('derived_from') or {}
+    if not isinstance(proof,dict):die('note page provenance is invalid')
+    source=next((item for item in ev.get('sources') or [] if item.get('file')==proof.get('file') and item.get('sha256')==proof.get('sha256')),None)
+    if not image or not source or proof.get('tool')!='pdftoppm' or not lawful_url(source.get('url')):die('record the exact maker PDF note page first')
+    notes=place.setdefault('source_notes',{}).setdefault(lang,[])
+    if any(note.get('marker')==args.marker for note in notes):die('this note marker is already recorded; preserve it and seek a reviewed correction')
+    base=urllib.parse.urldefrag(source['url'])[0];url=f'{base}#page={proof["page"]}'
+    note={'marker':args.marker,'after':args.after,'printed':args.printed,'label':{'ru':args.label_ru,'en':args.label_en},'url':url,'source_sha256':source['sha256'],'leaf':proof['page']}
+    notes.append(note);previous=part(path,'review.json') or {}
+    ev.setdefault('note_contexts',[]).append({'loc':args.loc,'language':lang,'note':note,'maker_image':image['file'],'review':previous,'date':today()})
+    save(os.path.join(path,'places.json'),places);save(os.path.join(path,'evidence.json'),ev)
+    if part(path,'review.json') is not None:save(os.path.join(path,'review.json'),{})
+    print('source note reference recorded without changing quotation words; independent source and display review required')
+
+def note_context_problems(path,ev,places,second=False,offline=False):
+    problems=[];review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id');maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id')
+    sources=ev.get('sources') or [];images=ev.get('note_pages') or [];proofs=ev.get('note_contexts') or []
+    for historical in ev.get('note_page_history') or []:
+        page=historical.get('page') if isinstance(historical,dict) else None
+        if not isinstance(page,dict):problems.append('invalid historical note page');continue
+        problems.extend(f'historical note: {issue}' for issue in derived_image_problems(sources,[page],lambda name:cache(path,name),offline=offline))
+    for historical in ev.get('note_review_history') or []:
+        item=historical.get('review') if isinstance(historical,dict) else None;display=item.get('display') if isinstance(item,dict) else None
+        if not isinstance(item,dict) or not item.get('reader') or len(str(item.get('display_assessment','')).strip())<60:problems.append('historical note review needs its reader and display assessment');continue
+        if display is not None and (not isinstance(display,dict) or not display.get('file') or not re.fullmatch(r'[a-f0-9]{64}',str(display.get('sha256','')))):problems.append('historical note display evidence is invalid');continue
+        if display is not None and not offline:
+            try:
+                if hashlib.sha256(Path(cache(path,display['file'])).read_bytes()).hexdigest()!=display['sha256']:problems.append('historical note display evidence changed')
+            except OSError:problems.append('historical note display evidence is missing')
+    for proof in proofs:
+        if not isinstance(proof,dict):problems.append('invalid source note evidence');continue
+        place=(places.get('places') or {}).get(proof.get('loc')) or {};groups=place.get('source_notes') or {}
+        listed=groups.get(proof.get('language')) if isinstance(groups,dict) else None
+        if not isinstance(listed,list) or proof.get('note') not in listed:problems.append('recorded source note cannot be silently omitted')
+    for retired in ev.get('note_withdrawals') or []:
+        if not isinstance(retired,dict) or not isinstance(retired.get('note'),dict) or not isinstance(retired.get('proof'),dict) or retired['proof'].get('note')!=retired['note'] or len(str(retired.get('reason','')).strip())<40:problems.append('withdrawn source note needs its exact evidence and reason');continue
+        maker_image=next((image for image in images if image.get('file')==retired['proof'].get('maker_image')),None)
+        if not maker_image:problems.append('withdrawn source note page evidence is missing');continue
+        problems.extend(f'withdrawn note: {issue}' for issue in derived_image_problems(sources,[maker_image],lambda name:cache(path,name),offline=offline))
+        historical=(retired.get('review') or {}).get('source_notes') or {}
+        if isinstance(historical,dict) and not offline:
+            for item in historical.values():
+                display=item.get('display') if isinstance(item,dict) else None
+                if display:
+                    try:
+                        if hashlib.sha256(Path(cache(path,display['file'])).read_bytes()).hexdigest()!=display.get('sha256'):problems.append('withdrawn note display evidence changed')
+                    except (OSError,KeyError,TypeError):problems.append('withdrawn note display evidence is missing')
+    for loc,place in (places.get('places') or {}).items():
+        groups=place.get('source_notes') or {}
+        if not isinstance(groups,dict):problems.append(f'{loc}: source notes must be grouped by language');continue
+        for lang,notes in groups.items():
+            text=(place.get('texts') or {}).get(lang) or ''
+            if lang!=original_of(places) or not isinstance(notes,list) or len({note.get('marker') for note in notes if isinstance(note,dict)})!=len(notes):problems.append(f'{loc}: original source notes need distinct markers');continue
+            for note in notes:
+                if not isinstance(note,dict):problems.append(f'{loc}: invalid source note');continue
+                matches=[p for p in proofs if isinstance(p,dict) and p.get('loc')==loc and p.get('language')==lang and p.get('note')==note]
+                label=note.get('label') or {};printed=str(note.get('printed') or '')
+                if len(matches)!=1 or not re.fullmatch(r'[0-9A-Za-z]{1,12}',str(note.get('marker') or '')) or not isinstance(note.get('after'),str) or not note['after'] or '\n' in note['after'] or len(note['after'])>80 or text.count(note['after'])!=1 or not printed.strip() or len(printed)>30 or not isinstance(label,dict) or any(not isinstance(label.get(l),str) or len(label[l].strip())<3 or '\n' in label[l] or len(label[l])>160 or note['marker'] not in label[l] or printed not in label[l] for l in ('ru','en')):problems.append(f'{loc}: source note needs its unique text anchor, bilingual labels and maker evidence');continue
+                maker_image=next((i for i in images if i.get('file')==matches[0].get('maker_image') and i.get('by')=='maker'),None);derived=(maker_image or {}).get('derived_from') or {}
+                source=next((s for s in sources if s.get('file')==derived.get('file') and s.get('sha256')==note.get('source_sha256')),None)
+                if not source or not maker_image or not lawful_url(source.get('url')) or derived.get('sha256')!=note.get('source_sha256') or derived.get('tool')!='pdftoppm' or type(note.get('leaf')) is not int or derived.get('page')!=note.get('leaf') or note.get('url')!=urllib.parse.urldefrag(source.get('url',''))[0]+f'#page={note.get("leaf")}':problems.append(f'{loc}: note needs its exact source PDF and physical leaf');continue
+                second_image=next((i for i in images if i.get('by')=='second' and i.get('reader')==reader and (i.get('derived_from') or {}).get('file')==derived.get('file') and (i.get('derived_from') or {}).get('sha256')==derived.get('sha256') and (i.get('derived_from') or {}).get('page')==derived.get('page') and (i.get('independent_fetch') or {}).get('sha256')==derived.get('sha256') and (i.get('independent_fetch') or {}).get('url')==source.get('url') and (i.get('independent_fetch') or {}).get('date')),None)
+                problems.extend(f'{loc}: {issue}' for issue in derived_image_problems(sources,[maker_image]+([second_image] if second_image else []),lambda name:cache(path,name),offline=offline))
+                for image in (maker_image,second_image if second else None):
+                    if image and not offline:
+                        try:
+                            raw=Path(cache(path,image['file'])).read_bytes()
+                            if hashlib.sha256(raw).hexdigest()!=image.get('sha256') or not valid_page_image(raw):problems.append(f'{loc}: note page image changed')
+                        except (OSError,KeyError):problems.append(f'{loc}: note page image is missing')
+                if second:
+                    check=(review.get('source_notes') or {}).get(page_number_digest({'loc':loc,'language':lang,'note':note,'text':text,'maker':maker_image,'second':second_image})) or {}
+                    display=check.get('display')
+                    if not second_image or not reader or not maker or reader==maker or check.get('reader')!=reader or len(str(check.get('source_assessment','')).strip())<60 or len(str(check.get('display_assessment','')).strip())<60:problems.append(f'{loc}: note needs independent source-page and actual display assessments')
+                    elif display is not None and (not isinstance(display,dict) or not re.fullmatch(r'[a-f0-9]{64}',str(display.get('sha256',''))) or not display.get('file')):problems.append(f'{loc}: note display evidence is invalid')
+                    elif display is not None and not offline:
+                        try:
+                            raw=Path(cache(path,display['file'])).read_bytes()
+                            if hashlib.sha256(raw).hexdigest()!=display['sha256'] or not valid_page_image(raw):problems.append(f'{loc}: note display evidence changed')
+                        except (OSError,KeyError):problems.append(f'{loc}: note display evidence is missing')
+    return problems
+
+def cmd_note_review(args):
+    path=packet(args.packet);ev=evidence(path);places=part(path,'places.json') or {};review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id');maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id')
+    if part(path,'accepted.json') is not None:die('an accepted packet cannot change its source note review')
+    lang=original_of(places);notes=(((places.get('places') or {}).get(args.loc) or {}).get('source_notes') or {}).get(lang) or [];matches=[note for note in notes if note.get('marker')==args.marker]
+    if len(matches)!=1 or not reader or not maker or reader!=args.reader or reader==maker or len(args.source_assessment.strip())<60 or len(args.display_assessment.strip())<60:die('the independent reader must assess the exact source note and its actual display')
+    if note_context_problems(path,ev,places,second=False):die('the recorded source note evidence must be intact')
+    note=matches[0];proof=next(p for p in ev.get('note_contexts') or [] if p.get('loc')==args.loc and p.get('language')==lang and p.get('note')==note);maker_image=next(i for i in ev.get('note_pages') or [] if i.get('file')==proof['maker_image']);derived=maker_image['derived_from']
+    second_image=next((i for i in ev.get('note_pages') or [] if i.get('by')=='second' and i.get('reader')==reader and (i.get('derived_from') or {}).get('sha256')==derived['sha256'] and (i.get('derived_from') or {}).get('file')==derived['file'] and (i.get('derived_from') or {}).get('page')==derived['page'] and (i.get('independent_fetch') or {}).get('sha256')==derived['sha256'] and (i.get('independent_fetch') or {}).get('url')==maker_image.get('url') and (i.get('independent_fetch') or {}).get('date')),None)
+    if not second_image or derived_image_problems(ev.get('sources') or [],[second_image],lambda name:cache(path,name)):die('independently fetch the same intact PDF and note leaf first')
+    display=None
+    if args.display_file:
+        display_raw=Path(args.display_file).read_bytes()
+        if not valid_page_image(display_raw):die('the actual public-card display capture must be a readable image')
+        display_sha=hashlib.sha256(display_raw).hexdigest();display_file=f'note-display-{display_sha}.img';Path(cache(path,display_file)).write_bytes(display_raw);display={'file':display_file,'sha256':display_sha}
+    text=((places['places'][args.loc].get('texts') or {}).get(lang) or '')
+    key=page_number_digest({'loc':args.loc,'language':lang,'note':note,'text':text,'maker':maker_image,'second':second_image});previous=(review.get('source_notes') or {}).get(key)
+    if previous:ev.setdefault('note_review_history',[]).append({'loc':args.loc,'note':note,'review':previous,'date':today()});save(os.path.join(path,'evidence.json'),ev)
+    review.setdefault('source_notes',{})[key]={'reader':reader,'source_assessment':args.source_assessment,'display_assessment':args.display_assessment,**({'display':display} if display else {})};save(os.path.join(path,'review.json'),review)
+    print('independent note source and display assessments recorded')
+
+def cmd_note_withdraw(args):
+    path=packet(args.packet);ev=evidence(path);places=part(path,'places.json') or {};review=part(path,'review.json') or {}
+    if part(path,'accepted.json') is not None:die('an accepted packet cannot change its source notes')
+    lang=original_of(places);place=(places.get('places') or {}).get(args.loc) or {};groups=place.get('source_notes') or {};notes=groups.get(lang) or []
+    matches=[note for note in notes if note.get('marker')==args.marker]
+    if len(matches)!=1 or len(args.reason.strip())<40:die('choose one note and explain the withdrawal')
+    note=matches[0];proofs=[p for p in ev.get('note_contexts') or [] if p.get('loc')==args.loc and p.get('language')==lang and p.get('note')==note]
+    if len(proofs)!=1:die('retain the note until its exact evidence can be identified')
+    notes.remove(note)
+    if not notes:groups.pop(lang,None)
+    if not groups:place.pop('source_notes',None)
+    ev['note_contexts']=[proof for proof in ev['note_contexts'] if proof is not proofs[0]]
+    ev.setdefault('note_withdrawals',[]).append({'loc':args.loc,'language':lang,'note':note,'proof':proofs[0],'review':review,'reason':args.reason,'date':today()})
+    save(os.path.join(path,'places.json'),places);save(os.path.join(path,'evidence.json'),ev)
+    if part(path,'review.json') is not None:save(os.path.join(path,'review.json'),{})
+    print('source note withdrawn with prior evidence and review retained; independent review must be renewed')
 
 def cmd_judge(args):
     path=packet(args.packet);ev=evidence(path);entry=ev['places'].get(args.loc) or die(f'no compared place {args.loc} (kit.py compare)')
@@ -1424,13 +1647,15 @@ def cmd_page_withdraw(args):
     image=matches[0]
     replacement_n=args.replacement_page if args.replacement_page is not None else image.get('n')
     if type(replacement_n) is not int or replacement_n<1:die('give a positive replacement page index')
+    replacement_file=getattr(args,'replacement_file',None)
+    if replacement_file and not any(other.get('file')==replacement_file and other.get('file')!=image.get('file') and other.get('loc')==args.loc and other.get('n')==replacement_n and other.get('by','maker')==image.get('by','maker') for other in ev.get('images') or []):die('select an existing replacement image for this exact place, page and reader')
     try:raw=Path(cache(path,image['file'])).read_bytes()
     except (OSError,KeyError):die('the recorded page bytes are missing')
     if hashlib.sha256(raw).hexdigest()!=image.get('sha256') or not valid_page_image(raw):die('the recorded page image changed or is invalid')
     entry=(ev.get('places') or {}).get(args.loc) or {};previous=json.loads(json.dumps(entry))
     ev['images'].remove(image)
     if image.get('by','maker')=='maker' and not any(other.get('loc')==args.loc and other.get('n')==image.get('n') and other.get('by','maker')=='maker' for other in ev['images']):entry['images']=[n for n in entry.get('images') or [] if n!=image.get('n')]
-    ev.setdefault('withdrawn_page_images',[]).append({'image':image,'place':previous,'replacement_n':replacement_n,'reason':args.reason,'review':part(path,'review.json') or {},'date':today()})
+    ev.setdefault('withdrawn_page_images',[]).append({'image':image,'place':previous,'replacement_n':replacement_n,'source_bound':True,**({'replacement_file':replacement_file} if replacement_file else {}),'reason':args.reason,'review':part(path,'review.json') or {},'date':today()})
     save(os.path.join(path,'evidence.json'),ev)
     if part(path,'review.json') is not None:save(os.path.join(path,'review.json'),{})
     print('external page record withdrawn with its bytes and review retained; register the actual replacement and reread')
@@ -1447,7 +1672,12 @@ def withdrawn_page_problems(path,ev,locs,second=False,offline=False):
                 if hashlib.sha256(raw).hexdigest()!=image.get('sha256'):problems.append(f'{loc}: withdrawn page evidence changed')
             except OSError:problems.append(f'{loc}: withdrawn page evidence is missing')
         if image.get('by','maker')=='second' and not second:continue
-        if not any(other.get('loc')==loc and other.get('n')==retired['replacement_n'] and other.get('by','maker')==image.get('by','maker') and other.get('file')!=image.get('file') for other in ev.get('images') or []):problems.append(f'{loc}: withdrawn {image.get("by","maker")} page needs a replacement')
+        source=(image.get('derived_from') or {}) if retired.get('source_bound') else {};explicit=retired.get('replacement_file')
+        def replacement(other):
+            if other.get('loc')!=loc or other.get('n')!=retired['replacement_n'] or other.get('by','maker')!=image.get('by','maker') or other.get('file')==image.get('file'):return False
+            if explicit:return other.get('file')==explicit
+            return not source or (other.get('derived_from') or {}).get('sha256')==source.get('sha256')
+        if not any(replacement(other) for other in ev.get('images') or []):problems.append(f'{loc}: withdrawn {image.get("by","maker")} page needs a replacement from the same PDF or an explicitly selected image')
     return problems
 
 def cmd_transcribe_original_page(args):
@@ -1596,8 +1826,13 @@ def language_coverage(path,entry,original,legacy_work=False,held=False,second=Fa
             (debts if legacy_work else problems).extend(f'{lang}: {issue}' for issue in issues)
     return problems,debts
 
+def prior_review_reused(history,review):
+    return isinstance(history,list) and bool(review) and any(isinstance(item,dict) and isinstance(item.get('predecessor'),dict) and review==item['predecessor'].get('review.json') for item in history)
+
 def gate(path,second=False,offline=False):
     problems=[];work=work_of(path);add=problems.append
+    history=part(path,'revision-history.json',[])
+    if not isinstance(history,list) or any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in history):add('revision history needs its exact predecessor and reason')
     owe=OWES.append if part(path,'accepted.json') is not None else add
     blocked=part(path,'blocked.json')
     if blocked is not None:
@@ -1683,6 +1918,7 @@ def gate(path,second=False,offline=False):
         sound=True
         for person in persons:
             identity=person.get('identity_evidence') or {}
+            problems.extend(original_identity_problems(path,person,second))
             reference=(person.get('died') is None and lawful_url(person.get('source')) and (person.get('died_before') is None or trusted(person.get('source')) or person.get('qid')) and identity.get('url')==person.get('source') and bool(re.fullmatch(r'[a-f0-9]{64}',str(identity.get('sha256','')))))
             if reference and not offline:
                 try:
@@ -1711,6 +1947,7 @@ def gate(path,second=False,offline=False):
     legacy_work=part(path,'accepted.json') is not None or bool(held) or bool(scope)
     problems.extend(human_page_problems(path,ev,reading,places,second=second,offline=offline))
     problems.extend(original_browser_problems(path,ev,reading,places,second=second,offline=offline))
+    problems.extend(note_context_problems(path,ev,places,second=second,offline=offline))
     for loc,place_evidence in (ev.get('places') or {}).items():
         if place_evidence.get('scan_rebind_pending'):add(f'{loc}: scan binding changed; run kit.py compare and review the page again')
     coverage,debts=language_coverage(path,entry,original,legacy_work,bool(held),second,offline)
@@ -1911,6 +2148,8 @@ def gate(path,second=False,offline=False):
 def second_gate(path,reading,ev,locs,owe=None,locator_only=False):
     problems=[];add=problems.append;review=part(path,'review.json');owe=owe or add
     if review is None:return ['review.json is missing']
+    history=part(path,'revision-history.json',[])
+    if prior_review_reused(history,review):add('the old review belongs to a prior composition; obtain a fresh independent review')
     for loc,what in by_eye(part(path,'places.json') or {},ev):
         if loc in locs and loc not in enlarged(ev,'second'):owe(f'review: the correction {what} at {loc} rests on the eye alone. Read the line at the size of the scan — kit.py image . N --by second --loc "{loc}" --zoom TOP-BOTTOM — and say under review.images what the enlarged line reads')
     reader=review.get('reader') or {}
@@ -1933,7 +2172,7 @@ def second_gate(path,reading,ev,locs,owe=None,locator_only=False):
                 add(f'review.locators: {loc} needs the second reader’s account of reading the same book')
     else:
         seen=shots(ev,'second');looked=[item for item in review.get('images') or [] if item.get('loc') in locs]   # a page looked at for a place that has since left the packet asks nothing
-        problems.extend(pdf_page_review_problems(ev,locs,looked))
+        problems.extend(pdf_page_review_problems(ev,locs,looked,(review.get('reader') or {}).get('id')))
         need=min(len(locs),max(3,math.ceil(len(locs)*0.3)))
         whole=[loc for loc,entry in ev['places'].items() if entry.get('method')=='image' and loc in locs]     # a place that has left the packet stays in the evidence and asks nothing
         if len({item.get('loc') for item in looked})<need:add(f'review.images: the second reader looks at the pages of at least {need} places; {len(looked)} are recorded')
@@ -1996,6 +2235,57 @@ def cmd_settle(args):
         del places['places'][loc];ev['places'].pop(loc,None);places['corrections']=[c for c in places['corrections'] if c['place']!=f"{places['work']} {loc}"]
     for name,value in(('reading.json',reading),('places.json',places),('evidence.json',ev)):save(os.path.join(path,name),value)
     print(f"settled: {len(gone)} conceptions left the reading; {len(reading['conceptions'])} conceptions, {len(reading['links'])} links, {len(places['places'])} places stay")
+
+def prior_witness_receipts(path,language):
+    directory=Path(path);parent=directory.parent.parent if directory.parent.name=='extensions' else directory
+    current=Path(witness_file(path,language));files=[parent/'witnesses'/f'{language}.json']
+    extensions=parent/'extensions'
+    if extensions.is_dir():files.extend(ext/'witnesses'/f'{language}.json' for ext in sorted(extensions.iterdir()) if ext.is_dir())
+    found=[]
+    for file in files:
+        receipt=Path(str(file)+'.accepted')
+        if file==current or not receipt.is_file():continue
+        try:
+            raw=file.read_bytes();signed=load(receipt);digest=hashlib.sha256(raw).hexdigest();record=json.loads(raw)
+            if signed.get('sha256')!=digest:raise ValueError('receipt mismatch')
+        except (OSError,ValueError,TypeError):die('an earlier accepted witness or receipt is invalid')
+        found.append({'file':str(file.relative_to(parent)),'sha256':digest,'edition':(record.get('witness') or {}).get('edition'),'places':sorted((record.get('places') or {}).keys())})
+    return found
+
+def cumulative_scope_digest(data,prior):
+    return page_number_digest({'witness':data.get('witness') or {},'places':data.get('places') or {},'prior':prior})
+
+def cumulative_quotation_problems(path,lang,data,second=False,legacy=False):
+    witness=data.get('witness') or {};rights=witness.get('rights') or {}
+    if not isinstance(rights,dict):rights={}
+    quoted=bool(witness.get('mexico_quotation')) or any(isinstance(rights.get(c),dict) and rights[c].get('basis')=='short-quotation' for c in JURISDICTIONS)
+    if not quoted:return []
+    prior=prior_witness_receipts(path,lang);proof=data.get('cumulative_quotation') or {}
+    if not prior and not proof:return []
+    # An already accepted receipt is immutable; later accepted extensions must
+    # not retroactively invalidate the scope reviewed at its acceptance.
+    reviewed_prior=proof.get('prior') if legacy else prior
+    if not isinstance(reviewed_prior,list) or not reviewed_prior:return ['cumulative quotation needs an assessment of earlier accepted excerpts']
+    if legacy and any(item not in prior for item in reviewed_prior):return ['an earlier quotation receipt changed or is unavailable']
+    if proof.get('prior')!=reviewed_prior or proof.get('scope_sha256')!=cumulative_scope_digest(data,reviewed_prior) or len(str(proof.get('assessment','')).strip())<80:return ['cumulative quotation needs the exact earlier receipts, current places and a detailed assessment']
+    if second:
+        review=data.get('review') or {};reader=review.get('reader');check=review.get('cumulative_quotation') or {}
+        if not reader or reader==witness.get('maker') or check.get('reader')!=reader or check.get('sha256')!=page_number_digest(proof) or len(str(check.get('assessment','')).strip())<80:return ['cumulative quotation needs an independent assessment of the same scope']
+    return []
+
+def cmd_witness_quotation_scope(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);prior=prior_witness_receipts(path,args.language)
+    if not prior or not data.get('places') or len(args.assessment.strip())<80:die('record places and assess the earlier accepted excerpts in detail')
+    proof={'prior':prior,'scope_sha256':cumulative_scope_digest(data,prior),'assessment':args.assessment};old=data.get('cumulative_quotation')
+    if old:data.setdefault('cumulative_quotation_history',[]).append({'prior':old,'review':data.get('review') or {},'date':today()})
+    data['cumulative_quotation']=proof;data['review']={};save(witness_file(path,args.language),data)
+    print('cumulative quotation scope recorded against earlier receipts; independent assessment required')
+
+def cmd_witness_quotation_scope_review(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);review=data.get('review') or {};reader=review.get('reader');proof=data.get('cumulative_quotation') or {}
+    if not reader or reader!=args.reader or reader==(data.get('witness') or {}).get('maker') or not review.get('places') or len(args.assessment.strip())<80 or cumulative_quotation_problems(path,args.language,data):die('the independent witness reader must assess the current cumulative quotation scope')
+    review['cumulative_quotation']={'reader':reader,'sha256':page_number_digest(proof),'assessment':args.assessment};data['review']=review;save(witness_file(path,args.language),data)
+    print('independent cumulative quotation assessment recorded')
 
 def witness_conflict(path,language,data):
     """Only disjoint independently reviewed places may be combined."""
@@ -2412,6 +2702,19 @@ def cmd_import(args):
     save(os.path.join(path,args.part+'.json'),value)
     print(f'{args.part}.json imported; run the relevant gate')
 
+def cmd_revise_unaccepted(args):
+    path=packet(args.packet);reading=part(path,'reading.json') or {};review=part(path,'review.json') or {};maker=(reading.get('reader') or {}).get('id')
+    if part(path,'accepted.json') is not None or not maker or maker!=args.maker or not review or len(args.reason.strip())<40:die('the maker must select an unaccepted packet with review and explain the revision')
+    if work_of(path) in ((world().get('fragments') or {}).get('works') or {}):die('a planted work needs a separately reviewed revision route')
+    directory=Path(path)/'witnesses'
+    if directory.is_dir() and any(directory.glob('*.json.accepted')):die('preserve attached accepted witnesses and use a separately reviewed route')
+    snapshots={name:part(path,name) for name in ('places.json','reading.json','review.json','evidence.json','blocked.json')}
+    history=part(path,'revision-history.json',[])
+    if not isinstance(history,list):die('revision history is invalid')
+    history.append({'maker':maker,'reason':args.reason,'date':today(),'predecessor':snapshots,'sha256':page_number_digest(snapshots)})
+    save(os.path.join(path,'revision-history.json'),history);save(os.path.join(path,'review.json'),{})
+    print('unaccepted packet snapshot and block preserved; import revised places and reading, then obtain a new independent review')
+
 def cmd_unblock(args):
     path=packet(args.packet)
     if part(path,'accepted.json') is not None:die('accepted packet cannot be unblocked')
@@ -2628,6 +2931,24 @@ def cmd_witness_person_remove_legacy(args):
     data['review']={};save(file,data)
     print('legacy person removed with history; independent review must be renewed')
 
+def cmd_witness_person_list_unsupported(args):
+    data=witness_data(packet(args.packet),args.language)
+    for person in data['witness'].get('persons') or []:
+        if isinstance(person,dict) and not person.get('qid') and not person.get('evidence') and not person.get('identity_evidence'):
+            print(page_number_digest(person),json.dumps(person,ensure_ascii=False,sort_keys=True))
+
+def cmd_witness_person_remove_unsupported(args):
+    """Remove one exact unsupported record, without matching people by name."""
+    path=packet(args.packet);file=witness_file(path,args.language)
+    if os.path.isfile(file+'.accepted'):die('an accepted witness cannot be changed; retain its acceptance and seek a reviewed correction')
+    data=witness_data(path,args.language);people=data['witness'].get('persons') or []
+    matches=[i for i,p in enumerate(people) if isinstance(p,dict) and not p.get('qid') and not p.get('evidence') and not p.get('identity_evidence') and page_number_digest(p)==args.sha256]
+    if len(matches)!=1:die('exactly one unsupported participant must match that record digest; sourced and QID records cannot be removed here')
+    if len(args.reason.strip())<40:die('give the reason in a full sentence')
+    removed=people.pop(matches[0]);data.setdefault('person_corrections',[]).append({'removed':removed,'review':data.get('review') or {},'reason':args.reason,'date':today()})
+    data['review']={};save(file,data)
+    print('unsupported person removed with history; independent review must be renewed')
+
 def publisher_identity_problems(path,lang,data,person,second=False,offline=False):
     proof=person.get('evidence') or {};url=proof.get('url','');isbn=proof.get('isbn','');name=(person.get('name') or {}).get('en','')
     sources=data.get('sources') or [];witness=data.get('witness') or {}
@@ -2719,6 +3040,46 @@ def cmd_witness_image_identity_review(args):
     if image_identity_problems(path,args.language,data,person) or not second_witness_image(data,{'url':proof['url'],'image_sha256':proof['sha256']},reader):die('record and inspect the same participant page as second reader first')
     review.setdefault('image_identities',{})[page_number_digest(person)]={'reader':reader,'assessment':args.assessment};data['review']=review;save(file,data);print('independent printed participant assessment recorded')
 
+def edition_identity_problems(path,lang,data,person,second=False,offline=False):
+    proof=person.get('evidence') or {};witness=data.get('witness') or {};images=data.get('images') or []
+    if proof.get('kind')!='edition-identity' or person.get('role')!='translator' or person.get('qid') or any(person.get(k) is not None for k in ('born','died','died_before')) or not (person.get('name') or {}).get('en') or not witness.get('edition') or proof.get('edition')!=witness.get('edition') or not lawful_url(person.get('source')) or len(str(proof.get('wording','')).strip())<12 or len(str(proof.get('assessment','')).strip())<60:return ['edition translator identity needs its exact edition, unknown dates, wording and assessment']
+    selected=[]
+    for key in ('title_page','declaration_page'):
+        recorded=proof.get(key) or {};image=next((i for i in images if i==recorded and i.get('by')=='maker'),None)
+        if not image or (image.get('derived_from') or {}).get('tool')!='pdftoppm':return ['edition identity needs both exact maker PDF pages']
+        selected.append(image)
+    first,second_page=selected
+    if any((first.get('derived_from') or {}).get(k)!=(second_page.get('derived_from') or {}).get(k) for k in ('file','sha256')) or person.get('source')!=first.get('url') or second_page.get('url')!=first.get('url'):return ['edition identity pages must derive from the same source PDF']
+    issues=derived_image_problems(data.get('sources') or [],selected,lambda name:witness_cache(path,lang,name),offline=offline)
+    if second:
+        review=data.get('review') or {};reader=review.get('reader');check=(review.get('edition_identities') or {}).get(page_number_digest(person)) or {}
+        if not reader or reader==witness.get('maker') or check.get('reader')!=reader or len(str(check.get('assessment','')).strip())<60:issues.append('edition identity needs an independent reader assessment')
+        for image in selected:
+            other=second_witness_image(data,{'url':image['url'],'image_sha256':image['sha256'],'image_file':image['file']},reader)
+            if not other:issues.append('edition identity needs independently fetched title and declaration pages');continue
+            issues.extend(derived_image_problems(data.get('sources') or [],[other],lambda name:witness_cache(path,lang,name),offline=offline))
+    return issues
+
+def cmd_witness_person_edition(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);witness=data.get('witness') or {}
+    if any(p.get('role')=='translator' for p in witness.get('persons') or [] if isinstance(p,dict)):die('retain or correct the existing translator first')
+    def image(name):return next((i for i in data.get('images') or [] if i.get('file')==name and i.get('by')=='maker'),None)
+    title=image(args.title_page);declaration=image(args.declaration_page)
+    person={'role':'translator','name':{'en':args.name,'ru':args.name},'born':None,'died':None,'source':(title or {}).get('url'),'evidence':{'kind':'edition-identity','edition':witness.get('edition'),'title_page':title,'declaration_page':declaration,'wording':args.wording,'assessment':args.assessment}}
+    issues=edition_identity_problems(path,args.language,data,person)
+    if issues:die('; '.join(issues))
+    witness.setdefault('persons',[]).append(person);data['review']={};save(witness_file(path,args.language),data)
+    print('edition translator recorded with unknown dates; independent page and identity review required')
+
+def cmd_witness_edition_identity_review(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);review=data.get('review') or {};reader=review.get('reader');witness=data.get('witness') or {}
+    matches=[p for p in witness.get('persons') or [] if isinstance(p,dict) and (p.get('name') or {}).get('en')==args.name and (p.get('evidence') or {}).get('kind')=='edition-identity']
+    if len(matches)!=1 or not review.get('places') or not reader or reader!=args.reader or reader==witness.get('maker') or len(args.assessment.strip())<60:die('the independent witness reader must assess this exact edition and translator')
+    person=matches[0];review.setdefault('edition_identities',{})[page_number_digest(person)]={'reader':reader,'assessment':args.assessment};data['review']=review
+    issues=edition_identity_problems(path,args.language,data,person,second=True)
+    if issues:die('; '.join(issues))
+    save(witness_file(path,args.language),data);print('independent edition translator assessment recorded')
+
 def creator_identity_problems(path,lang,data,person,offline=False):
     proof=person.get('evidence') or {};witness=data.get('witness') or {};licence=witness.get('licence_evidence') or {};source=licence.get('source') or {};names=person.get('name');name=names.get('en') if isinstance(names,dict) else None
     if person.get('role')!='translator' or person.get('qid') or person.get('born') is not None or person.get('died') is not None or person.get('died_before') is not None or not name or not lawful_url(licence.get('licence_url')) or person.get('source')!=source.get('url') or not any(all(item.get(k)==source.get(k) for k in ('file','url','sha256')) for item in data.get('sources') or []) or any(proof.get(k)!=source.get(k) for k in ('file','url','sha256')):return ['creator identity needs the exact fetched licence declaration and an unknown date']
@@ -2755,7 +3116,7 @@ def cmd_witness_person_source(args):
     Path(witness_cache(path,args.language,filename)).write_bytes(raw)
     person={'role':args.role,'name':{'en':args.name,'ru':args.ru or args.name},'born':args.born,'died':args.died,'source':args.url,
             'evidence':{'kind':'reference','file':filename,'sha256':hashlib.sha256(raw).hexdigest(),'url':args.url}}
-    if any((urllib.parse.urlsplit(args.url).hostname or '').endswith('.'+host) or urllib.parse.urlsplit(args.url).hostname==host for host in ('ci.nii.ac.jp','cardiffnaturalists.org.uk')):
+    if any((urllib.parse.urlsplit(args.url).hostname or '').endswith('.'+host) or urllib.parse.urlsplit(args.url).hostname==host for host in ('ci.nii.ac.jp','cardiffnaturalists.org.uk','d-nb.info','catalog.hathitrust.org')):
         person['evidence']['identity_review_required']=True
     if bound is not None:
         person.update({'died_before':bound,'death_bound':{'year':bound,'from':args.url,'note':note}})
@@ -2988,6 +3349,10 @@ def cmd_witness_source_remove(args):
     data['review']={};save(file,data)
     print('unused source removed with history; independent review must be renewed')
 
+# Independently observed Google Books "image not available" response, 28 Nov
+# 2026 (empty-norman-ru-second). This exact digest does not detect all errors.
+KNOWN_ERROR_IMAGES={'92fb4888ef5135122990d60f318d927db503a63597dfe4797458319630115880':'image not available placeholder'}
+
 def cmd_witness_image(args):
     path=packet(args.packet);data=editable_witness_data(path,args.language)
     if not lawful_url(args.url):die('image must be from a lawful https URL')
@@ -3006,10 +3371,77 @@ def cmd_witness_image(args):
     destination=Path(witness_cache(path,args.language,name))
     if destination.exists() and destination.read_bytes()!=raw:die('image filename already holds different bytes; choose another name')
     destination.write_bytes(raw)
-    image={'file':name,'url':args.url,'sha256':hashlib.sha256(raw).hexdigest(),'by':args.by}
+    image={'file':name,'url':args.url,'sha256':hashlib.sha256(raw).hexdigest(),'by':args.by,**({'problem':KNOWN_ERROR_IMAGES[digest]} if digest in KNOWN_ERROR_IMAGES else {})}
     data['images']=[item for item in data['images'] if not (item['file']==name and item['by']==args.by)]+[image]
     if args.by=='maker':data['review']={}
     save(witness_file(path,args.language),data);print(json.dumps(image,ensure_ascii=False))
+
+def cmd_witness_image_withdraw(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);images=data.get('images') or []
+    matches=[image for image in images if image.get('file')==args.name]
+    if len(matches)!=1 or len(args.reason.strip())<40:die('choose exactly one image and explain the withdrawal')
+    image=matches[0]
+    if image.get('by','maker')=='maker' and any(page.get('url')==image.get('url') and page.get('image_sha256')==image.get('sha256') and (not page.get('image_file') or page.get('image_file')==image.get('file')) for place in (data.get('places') or {}).values() for page in witness_pages(place)):die('this maker image still supports a place; rebind the exact page first')
+    def referenced(value):
+        if isinstance(value,dict):return any(referenced(item) for item in value.values())
+        if isinstance(value,list):return any(referenced(item) for item in value)
+        return value==args.name
+    if referenced(data.get('sources') or []):die('a source still depends on this image; preserve it until that source is replaced')
+    try:raw=Path(witness_cache(path,args.language,image['file'])).read_bytes()
+    except (OSError,KeyError):die('the image bytes are missing; restore them before withdrawal')
+    if hashlib.sha256(raw).hexdigest()!=image.get('sha256'):die('the image bytes changed; preserve and investigate them')
+    data['images']=[other for other in images if other is not image]
+    data.setdefault('image_withdrawals',[]).append({'image':image,'review':data.get('review') or {},'reason':args.reason,'date':today()})
+    data['review']={};save(witness_file(path,args.language),data)
+    print('image withdrawn with its bytes and prior review retained; independent review must be renewed')
+
+def witness_image_withdrawal_problems(path,lang,data,offline=False):
+    problems=[]
+    for withdrawal in data.get('image_withdrawals') or []:
+        if not isinstance(withdrawal,dict) or not isinstance(withdrawal.get('image'),dict) or len(str(withdrawal.get('reason','')).strip())<40:
+            problems.append('withdrawn image needs its exact record and reason');continue
+        image=withdrawal['image'];name=image.get('file');digest=image.get('sha256')
+        if not name or not re.fullmatch(r'[a-f0-9]{64}',str(digest or '')) or not lawful_url(image.get('url')) or any(item.get('file')==name for item in data.get('images') or []):
+            problems.append('withdrawn image needs an intact, inactive evidence record');continue
+        if not offline:
+            try:
+                if hashlib.sha256(Path(witness_cache(path,lang,name)).read_bytes()).hexdigest()!=digest:problems.append('withdrawn image evidence changed')
+            except OSError:problems.append('withdrawn image evidence is missing')
+    return problems
+
+def cmd_witness_page_rebind(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);place=(data.get('places') or {}).get(args.loc)
+    if not isinstance(place,dict) or len(args.reason.strip())<40:die('choose a place and explain the page rebind')
+    pages=witness_pages(place);matches=[index for index,page in enumerate(pages) if page.get('page')==args.page]
+    if len(matches)!=1:die('choose exactly one printed page of this place')
+    index=matches[0];old=pages[index];images=data.get('images') or []
+    old_image=next((image for image in images if image.get('by')=='maker' and image.get('url')==old.get('url') and image.get('sha256')==old.get('image_sha256') and (not old.get('image_file') or image.get('file')==old.get('image_file'))),None)
+    new=next((image for image in images if image.get('file')==args.image and image.get('by')=='maker'),None);proof=(new or {}).get('derived_from') or {}
+    if not old_image or not isinstance(proof,dict) or proof.get('tool')!='pdftoppm' or proof.get('page')!=args.leaf or new.get('sha256') in KNOWN_ERROR_IMAGES:die('choose the exact old page and a maker PDF rendering for the specified physical leaf')
+    if any(all(correction.get(k)==old.get(k) for k in ('page','url','image_sha256')) for correction in place.get('corrections') or []) or place.get('transcription') or place.get('emphasis') or place.get('sentence_boundary'):die('preserve page-bound corrections separately; withdraw or resolve them before rebinding')
+    issues=derived_image_problems(data.get('sources') or [],[new],lambda name:witness_cache(path,args.language,name))
+    if issues:die('; '.join(issues))
+    previous=json.loads(json.dumps(place));review=data.get('review') or {}
+    target=place if index==0 else place['extra_pages'][index-1]
+    target.update({'url':new['url'],'image_sha256':new['sha256'],'image_file':new['file']})
+    if index==0 and isinstance(place.get('address'),dict):place['address']['url']=new['url']
+    data.setdefault('page_rebindings',[]).append({'loc':args.loc,'page':args.page,'from':previous,'old_image':old_image,'replacement':new,'reason':args.reason,'review':review,'date':today()})
+    data['review']={};save(witness_file(path,args.language),data)
+    print('page rebound to the exact PDF rendering with prior evidence retained; renew all independent review')
+
+def witness_page_rebinding_problems(path,lang,data,offline=False):
+    problems=[]
+    for record in data.get('page_rebindings') or []:
+        if not isinstance(record,dict) or not isinstance(record.get('from'),dict) or not record.get('loc') or not record.get('page') or len(str(record.get('reason','')).strip())<40:
+            problems.append('page rebind needs the predecessor, page and reason');continue
+        for key in ('old_image','replacement'):
+            image=record.get(key)
+            if not isinstance(image,dict) or not image.get('file') or not lawful_url(image.get('url')) or not re.fullmatch(r'[a-f0-9]{64}',str(image.get('sha256',''))):problems.append('page rebind needs both exact image records');continue
+            if not offline:
+                try:
+                    if hashlib.sha256(Path(witness_cache(path,lang,image['file'])).read_bytes()).hexdigest()!=image['sha256']:problems.append('page rebind evidence changed')
+                except OSError:problems.append('page rebind evidence is missing')
+    return problems
 
 def browser_capture_problems(path,lang,data,image,offline=False):
     proof=image.get('capture') or {};sources=data.get('sources') or [];witness=data.get('witness') or {}
@@ -3053,20 +3485,30 @@ def cmd_witness_browser_capture(args):
     if args.by=='maker':data['review']={}
     save(file,data);print(f'{name}: browser capture recorded as a human visual observation, not as downloaded page bytes')
 
-def second_witness_image(data,page,reader):
-    images=data.get('images') or []
-    maker=next((item for item in images if item.get('by','maker')=='maker' and item.get('url')==page.get('url') and item.get('sha256')==page.get('image_sha256')),None)
+def second_witness_image(data,page,reader,legacy=False):
+    images=[image for image in data.get('images') or [] if image.get('sha256') not in KNOWN_ERROR_IMAGES]
+    candidates=[item for item in images if item.get('by','maker')=='maker' and item.get('url')==page.get('url') and item.get('sha256')==page.get('image_sha256') and (not page.get('image_file') or item.get('file')==page.get('image_file'))]
+    if not candidates or len({page_number_digest(item.get('derived_from') or {}) for item in candidates})!=1:return None
+    maker=candidates[0]
     if not maker:return None
     capture=maker.get('capture')
     if capture and not isinstance(capture,dict):return None
     if capture:
         return next((item for item in images if item.get('by')=='second' and item.get('url')==page.get('url') and isinstance(item.get('capture'),dict) and item['capture'].get('reader')==reader and item['capture'].get('source_file')==capture.get('source_file') and item['capture'].get('source_sha256')==capture.get('source_sha256')),None)
-    exact=next((item for item in images if item.get('by')=='second' and item.get('url')==page.get('url') and item.get('sha256')==page.get('image_sha256')),None)
+    derived=maker.get('derived_from') or {}
+    if not isinstance(derived,dict):return None
+    def same_pdf(item):
+        if derived.get('tool') not in ('pdftoppm','ghostscript'):return True
+        proof=item.get('derived_from') or {};fetch=item.get('independent_fetch') or {}
+        if not isinstance(proof,dict) or not isinstance(fetch,dict):return False
+        same=proof.get('tool')==derived.get('tool') and all(proof.get(key)==derived.get(key) for key in ('file','sha256','page')) and (derived.get('tool')!='ghostscript' or item.get('reader')==reader)
+        return same and ((legacy and not fetch) or (fetch.get('url')==maker.get('url') and fetch.get('sha256')==derived.get('sha256') and bool(fetch.get('date'))))
+    exact=next((item for item in images if item.get('by')=='second' and item.get('url')==page.get('url') and item.get('sha256')==page.get('image_sha256') and same_pdf(item)),None)
     if exact:return exact
     for proof in ((data.get('review') or {}).get('page_identities') or []):
         if not isinstance(proof,dict) or proof.get('reader')!=reader or reader==(data.get('witness') or {}).get('maker') or not lawful_url(proof.get('reader_url')) or len(str(proof.get('assessment','')).strip())<80 or len(str(proof.get('method','')).strip())<20:continue
         second=next((i for i in images if i.get('by')=='second' and i.get('file')==proof.get('second_file')),None)
-        if second and lawful_url(second.get('url')) and proof.get('sha256')==page_number_digest({'page':page,'maker':maker,'second':second,'edition':(data.get('witness') or {}).get('edition')}):return second
+        if second and same_pdf(second) and lawful_url(second.get('url')) and proof.get('sha256')==page_number_digest({'page':page,'maker':maker,'second':second,'edition':(data.get('witness') or {}).get('edition')}):return second
     return None
 
 def cmd_witness_page_identity(args):
@@ -3076,7 +3518,7 @@ def cmd_witness_page_identity(args):
     pages=[p for p in witness_pages(place) if p.get('page')==args.page]
     if len(pages)!=1:die('select exactly one recorded printed page')
     page=pages[0];images=data.get('images') or []
-    maker=next((i for i in images if i.get('by')=='maker' and i.get('url')==page.get('url') and i.get('sha256')==page.get('image_sha256')),None)
+    maker=next((i for i in images if i.get('by')=='maker' and i.get('url')==page.get('url') and i.get('sha256')==page.get('image_sha256') and (not page.get('image_file') or i.get('file')==page.get('image_file'))),None)
     second=next((i for i in images if i.get('by')=='second' and i.get('file')==args.image),None)
     if not maker or not second or not lawful_url(second.get('url')) or not args.reader or args.reader==(data.get('witness') or {}).get('maker') or not lawful_url(args.reader_url) or len(args.method.strip())<20 or len(args.assessment.strip())<80:die('a distinct reader, both images, lawful reader URL, retrieval method and specific page identity assessment are required')
     if maker.get('capture') or second.get('capture'):die('browser captures use their own source-bound route')
@@ -3182,7 +3624,7 @@ def cmd_witness_cut(args):
     if address and not valid_address(address):die('structured address needs kind, value and the source URL')
     if not args.page and not address:die('give a printed page or an exact structured source address')
     page=args.page or f"{address['kind']} {address['value']}"
-    data['places'][args.loc]={'text':run,'source':args.source,'page':page,'url':image['url'],'image_sha256':image['sha256'],'alignment':args.alignment,**({'address':address} if address else {}),**({'lines':args.lines} if args.lines else {}),**({'justification':args.justification} if args.justification else {})}
+    data['places'][args.loc]={'text':run,'source':args.source,'page':page,'url':image['url'],'image_sha256':image['sha256'],'alignment':args.alignment,**({'image_file':image['file']} if (image.get('derived_from') or {}).get('tool')=='pdftoppm' else {}),**({'address':address} if address else {}),**({'lines':args.lines} if args.lines else {}),**({'justification':args.justification} if args.justification else {})}
     (data.get('missing_places') or {}).pop(args.loc,None)
     data['review']={} # the old second reading no longer describes this witness
     save(witness_file(path,args.language),data);print(run)
@@ -3197,7 +3639,7 @@ def cmd_witness_address_correct(args):
     section=getattr(args,'section',None)
     if section is not None and (not section.strip() or len(section.strip())>100):die('section must be a short explicit locator')
     if len(args.reason.strip())<40:die('explain the address correction in at least 40 characters')
-    image=next((i for i in data.get('images') or [] if i.get('by')=='maker' and i.get('url')==place.get('url') and i.get('sha256')==place.get('image_sha256')),None)
+    image=next((i for i in data.get('images') or [] if i.get('by')=='maker' and i.get('url')==place.get('url') and i.get('sha256')==place.get('image_sha256') and (not place.get('image_file') or i.get('file')==place.get('image_file'))),None)
     if not image:die('the original maker page image is required')
     try:raw=Path(witness_cache(path,args.language,image['file'])).read_bytes()
     except OSError:die('the maker page image is missing')
@@ -3233,12 +3675,15 @@ def cmd_witness_transcribe_page(args):
         if modern!=run:data['witness']['normalization']='Russian spelling modernized from the page by the 1918 reform rules in access/web/src/public-research/orthography.mjs, with ѵ rendered as и; wording unchanged.'
         run=modern
     page=args.page or f"{address['kind']} {address['value']}"
-    data['places'][args.loc]={'text':run,'transcription':{'kind':'human-page','reason':args.reason,'original_text':page_text},'page':page,'url':image['url'],'image_sha256':image['sha256'],'alignment':args.alignment,**({'address':address} if address else {}),**({'lines':args.lines} if args.lines else {}),**({'justification':args.justification} if args.justification else {})}
+    data['places'][args.loc]={'text':run,'transcription':{'kind':'human-page','reason':args.reason,'original_text':page_text},'page':page,'url':image['url'],'image_sha256':image['sha256'],'alignment':args.alignment,**({'image_file':image['file']} if (image.get('derived_from') or {}).get('tool')=='pdftoppm' else {}),**({'address':address} if address else {}),**({'lines':args.lines} if args.lines else {}),**({'justification':args.justification} if args.justification else {})}
     (data.get('missing_places') or {}).pop(args.loc,None)
     data['review']={};save(witness_file(path,args.language),data);print(run)
 
 def witness_pages(place):
-    return [{'page':place.get('page'),'url':place.get('url'),'image_sha256':place.get('image_sha256')},*(place.get('extra_pages') or [])]
+    return [{'page':place.get('page'),'url':place.get('url'),'image_sha256':place.get('image_sha256'),**({'image_file':place['image_file']} if place.get('image_file') else {})},*(place.get('extra_pages') or [])]
+
+def witness_page_reference(page):
+    return {key:page[key] for key in ('page','url','image_sha256','image_file') if key in page}
 
 def new_translation_problems(path,lang,data,loc,second=False,offline=False):
     problems=[];witness=data.get('witness') or {};place=(data.get('places') or {}).get(loc) or {};proof=place.get('transcription') or {};creation=witness.get('created_translation') or {};world_=world()['fragments'];work=(world_.get('works') or {}).get(work_of(path)) or {};original=(world_.get('places') or {}).get(work_of(path),{}).get(loc) or {};original_lang=work.get('original');original_text=(original.get('texts') or {}).get(original_lang);source=(work.get('witnesses') or {}).get((original.get('witness') or {}).get(original_lang,original_lang)) or {}
@@ -3275,7 +3720,7 @@ def cmd_witness_new_translation(args):
     if previous and previous!=creation:die('the witness already names a different translation creator')
     witness['created_translation']=creation
     proof={'kind':'new-translation','translation_text':args.text,'original_url':(original.get('links') or {}).get(original_lang) or original.get('url'),'original_language':original_lang,'original_sha256':hashlib.sha256(original_text.encode()).hexdigest(),'original_witness_sha256':page_number_digest(source),'source_assessment':args.source_assessment,'image_assessment':args.image_assessment}
-    place={'text':args.text,'transcription':proof,'page':args.page,'url':image['url'],'image_sha256':image['sha256'],'alignment':args.alignment}
+    place={'text':args.text,'transcription':proof,'page':args.page,'url':image['url'],'image_sha256':image['sha256'],'alignment':args.alignment,**({'image_file':image['file']} if (image.get('derived_from') or {}).get('tool')=='pdftoppm' else {})}
     data.setdefault('places',{})[args.loc]=place;issues=new_translation_problems(path,args.language,data,args.loc)
     if issues:die('; '.join(issues))
     (data.get('missing_places') or {}).pop(args.loc,None);data['review']={};save(witness_file(path,args.language),data);print('new translation recorded as locally authored text; independent linguistic, licence and source review required')
@@ -3301,7 +3746,7 @@ def cmd_witness_add_page(args):
     if not first or not place.get('text','').startswith(first):die('give the opening words on the first page with --first-span')
     if args.page==place.get('page'):die('the primary printed page is already recorded')
     if image['sha256']==place.get('image_sha256') and image['url']!=place.get('url'):die('a shared spread must retain the same source URL')
-    page={'page':args.page,'url':image['url'],'image_sha256':image['sha256'],'span':args.span}
+    page={'page':args.page,'url':image['url'],'image_sha256':image['sha256'],'span':args.span,**({'image_file':image['file']} if (image.get('derived_from') or {}).get('tool')=='pdftoppm' else {})}
     place['page_span']=first;extra=place.setdefault('extra_pages',[])
     index=next((i for i,item in enumerate(extra) if item.get('page')==args.page),None)
     if index is None:extra.append(page)
@@ -3317,12 +3762,12 @@ def cmd_witness_correct(args):
     if place.get('text','').count(old)!=1:die('the original run must occur exactly once in the place')
     if len(args.reason.strip())<30:die('explain the page reading in a full sentence')
     pages=witness_pages(place)
-    candidates=pages if not getattr(args,'image',None) else [page for page in pages if any(item.get('file')==args.image and item.get('by')=='maker' and item.get('sha256')==page.get('image_sha256') and item.get('url')==page.get('url') for item in data.get('images',[]))]
+    candidates=pages if not getattr(args,'image',None) else [page for page in pages if (not page.get('image_file') or page.get('image_file')==args.image) and any(item.get('file')==args.image and item.get('by')=='maker' and item.get('sha256')==page.get('image_sha256') and item.get('url')==page.get('url') for item in data.get('images',[]))]
     if getattr(args,'page',None):candidates=[page for page in candidates if page.get('page')==args.page]
     elif not getattr(args,'image',None):candidates=candidates[:1]
     if len(candidates)!=1:die('select exactly one bound page; for a shared spread give --page')
     selected=candidates[0]
-    image=next((item for item in data.get('images',[]) if item.get('by')=='maker' and item.get('sha256')==selected.get('image_sha256') and item.get('url')==selected.get('url')),None)
+    image=next((item for item in data.get('images',[]) if item.get('by')=='maker' and item.get('sha256')==selected.get('image_sha256') and item.get('url')==selected.get('url') and (not selected.get('image_file') or item.get('file')==selected.get('image_file'))),None)
     if not image:die('the maker page image for this place is required')
     try:raw=Path(witness_cache(path,args.language,image['file'])).read_bytes()
     except (OSError,KeyError):die('the maker page image is missing')
@@ -3335,7 +3780,7 @@ def cmd_witness_correct(args):
         else:selected['span']=updated
     offset=place['text'].index(old)
     place['text']=place['text'][:offset]+args.to+place['text'][offset+len(old):]
-    place.setdefault('corrections',[]).append({'from':old,'to':args.to,'offset':offset,'reason':args.reason,'url':selected['url'],'page':selected['page'],'image_sha256':selected['image_sha256']})
+    place.setdefault('corrections',[]).append({'from':old,'to':args.to,'offset':offset,'reason':args.reason,'url':selected['url'],'page':selected['page'],'image_sha256':selected['image_sha256'],**({'image_file':selected['image_file']} if selected.get('image_file') else {})})
     data['review']={};save(witness_file(path,args.language),data)
     print(f'{args.loc}: correction recorded; compare on the page and obtain a new second reading')
 
@@ -3442,8 +3887,17 @@ def cmd_witness_review(args):
     if any(not second_witness_image(data,page,args.reader) for page in pages):die('fetch or independently capture every same page as second reader first')
     review=data.setdefault('review',{})
     if review.get('reader') and review['reader']!=args.reader:die('a single second reader reviews this witness')
-    review['reader']=args.reader;review['model']=args.model;review['date']=today();review.setdefault('places',{})[args.loc]={'reads':'as the packet','alignment':args.alignment,'image_sha256':place['image_sha256'],**({'pages':[{k:p.get(k) for k in ('page','url','image_sha256')} for p in pages]} if len(pages)>1 else {})}
+    if args.outcome not in ('yes','partial','no'):die('record whether the translation alignment is yes, partial or no')
+    previous=(review.get('places') or {}).get(args.loc)
+    if previous: data.setdefault('review_history',[]).append({'loc':args.loc,'review':previous,'reader':review.get('reader'),'model':review.get('model'),'date':review.get('date'),'replaced_at':today()})
+    review['reader']=args.reader;review['model']=args.model;review['date']=today();review.setdefault('places',{})[args.loc]={'reads':'as the packet','alignment':args.alignment,'alignment_outcome':args.outcome,'alignment_sha256':page_number_digest({'loc':args.loc,'place':place}),'image_sha256':place['image_sha256'],**({'pages':[witness_page_reference(p) for p in pages]} if len(pages)>1 else {})}
     save(witness_file(path,args.language),data);print(f'{args.loc}: second reader recorded')
+
+def cmd_witness_review_withdraw(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);review=data.get('review') or {};maker=(data.get('witness') or {}).get('maker')
+    if not review or not maker or args.maker!=maker or len(args.reason.strip())<40:die('the witness maker must explain withdrawal of the existing review')
+    data.setdefault('review_withdrawals',[]).append({'review':review,'sha256':page_number_digest(review),'maker':maker,'reason':args.reason,'date':today()})
+    data['review']={};save(witness_file(path,args.language),data);print('prior witness review retained; a new independent reader must review all places and rights')
 
 def collective_translation_problems(path,lang,data,second=False,offline=False):
     witness=data.get('witness') or {};proof=witness.get('collective_translation') or {};members=proof.get('members') if isinstance(proof,dict) else None;places=proof.get('places') if isinstance(proof,dict) else None
@@ -3613,7 +4067,10 @@ def witness_public_domain_by_dates(people,year):
 
 def witness_problems(path,lang,data,second=False,offline=False):
     problems=[];add=problems.append;witness=data.get('witness') or {};places=data.get('places') or {}
+    if any(not isinstance(item,dict) or not isinstance(item.get('review'),dict) or item.get('sha256')!=page_number_digest(item['review']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in data.get('review_withdrawals') or []):add('withdrawn witness review needs its exact predecessor and reason')
     problems.extend(witness_withdrawal_problems(path,lang))
+    problems.extend(witness_image_withdrawal_problems(path,lang,data,offline))
+    problems.extend(witness_page_rebinding_problems(path,lang,data,offline))
     problems.extend(derived_source_problems(data.get('sources') or [],lambda name:witness_cache(path,lang,name),offline,images=data.get('images') or []))
     marker=witness_file(path,lang)+'.accepted';file=witness_file(path,lang)
     legacy=os.path.isfile(file) and os.path.isfile(marker) and load(marker).get('sha256')==hashlib.sha256(Path(file).read_bytes()).hexdigest()
@@ -3625,6 +4082,10 @@ def witness_problems(path,lang,data,second=False,offline=False):
     if not isinstance(rights,dict):add('witness.rights must be an object');rights={}
     basis=lambda country:rights[country].get('basis') if isinstance(rights.get(country),dict) else None
     quoted=any(basis(country)=='short-quotation' for country in JURISDICTIONS)
+    scope_issues=cumulative_quotation_problems(path,lang,data,second=second,legacy=legacy)
+    for issue in scope_issues:
+        if legacy and not data.get('cumulative_quotation'):OWES.append(f'{lang}: {issue}')
+        else:problems.append(issue)
     if quoted or witness.get('mexico_quotation'):
         issues=mexico_problems(witness,places,data.get('review') or {},witness.get('maker'),second,path=path,lang=lang,offline=offline)
         file=witness_file(path,lang);marker=file+'.accepted'
@@ -3660,9 +4121,10 @@ def witness_problems(path,lang,data,second=False,offline=False):
         if person.get('anonymous') and person.get('role')!='author':add('an anonymous original author cannot stand in for a named translator or editor')
         if person.get('wartime') is not None and (type(person['wartime']) is not bool or not trusted(person.get('wartime_source'))):add('wartime status requires a trusted source')
         if person.get('rehabilitated') is not None and (type(person['rehabilitated']) is not int or not trusted(person.get('rehabilitation_source'))):add('rehabilitation requires a year and a trusted source')
-        evidence_record=person.get('evidence') or {};qid=person.get('qid');reference=evidence_record.get('kind')=='reference';publisher=evidence_record.get('kind')=='publisher-identity';image_identity=evidence_record.get('kind')=='image-identity';creator_identity=evidence_record.get('kind')=='creator-declaration'
+        evidence_record=person.get('evidence') or {};qid=person.get('qid');reference=evidence_record.get('kind')=='reference';publisher=evidence_record.get('kind')=='publisher-identity';image_identity=evidence_record.get('kind')=='image-identity';edition_identity=evidence_record.get('kind')=='edition-identity';creator_identity=evidence_record.get('kind')=='creator-declaration'
         if publisher:problems.extend(publisher_identity_problems(path,lang,data,person,second=second,offline=offline))
         if image_identity:problems.extend(image_identity_problems(path,lang,data,person,second=second,offline=offline))
+        if edition_identity:problems.extend(edition_identity_problems(path,lang,data,person,second=second,offline=offline))
         if creator_identity:
             problems.extend(creator_identity_problems(path,lang,data,person,offline=offline))
             if not witness.get('created_translation'):add('a creator declaration is only for an explicitly new translation')
@@ -3674,12 +4136,13 @@ def witness_problems(path,lang,data,second=False,offline=False):
             if second:
                 assessment=((data.get('review') or {}).get('bounds') or {}).get(page_number_digest(person)) or {}
                 if assessment.get('reader')!=(data.get('review') or {}).get('reader') or not assessment.get('reader') or assessment.get('reader')==witness.get('maker') or len(str(assessment.get('assessment','')).strip())<60:add('sourced death bound requires independent reference assessment')
-        valid_digest=bool(re.fullmatch(r'[a-f0-9]{64}',str(evidence_record.get('sha256',''))))
-        valid_url=(lawful_url(person.get('source')) and evidence_record.get('url')==person.get('source')) if publisher or image_identity or creator_identity else (trusted(person.get('source')) and evidence_record.get('url')==person.get('source')) if reference else (bool(re.fullmatch(r'Q[1-9]\d*',str(qid or ''))) and evidence_record.get('url')==f'https://www.wikidata.org/wiki/Special:EntityData/{qid}.json')
+        valid_digest=bool(re.fullmatch(r'[a-f0-9]{64}',str((evidence_record.get('title_page') or {}).get('sha256','') if edition_identity else evidence_record.get('sha256',''))))
+        valid_url=lawful_url(person.get('source')) if edition_identity else (lawful_url(person.get('source')) and evidence_record.get('url')==person.get('source')) if publisher or image_identity or creator_identity else (trusted(person.get('source')) and evidence_record.get('url')==person.get('source')) if reference else (bool(re.fullmatch(r'Q[1-9]\d*',str(qid or ''))) and evidence_record.get('url')==f'https://www.wikidata.org/wiki/Special:EntityData/{qid}.json')
         if not valid_url or not valid_digest:
             add('each hand needs fetched evidence from witness-person or witness-person-source');continue
         if not offline:
             try:
+                if edition_identity:continue  # both exact PDF pages were checked above
                 raw=Path(witness_cache(path,lang,evidence_record['file'])).read_bytes()
                 if hashlib.sha256(raw).hexdigest()!=evidence_record['sha256']:add(f'{qid or person.get("name")}: person evidence changed');continue
                 if publisher or image_identity or creator_identity:pass  # checked against the exact source above
@@ -3755,12 +4218,13 @@ def witness_problems(path,lang,data,second=False,offline=False):
         for page in extra:
             if not page.get('page') or not lawful_url(page.get('url','')) or not page.get('span') or page['span'] not in text:add(f'{loc}: additional page needs its address and words from that page')
         if extra and (not place.get('page_span') or re.sub(r'\s+','',str(place.get('page_span') or '')+''.join(str(page.get('span') or '') for page in extra))!=re.sub(r'\s+','',text)):add(f'{loc}: page spans must cover the complete place in order')
-        images=[next((item for item in data.get('images') or [] if item.get('by')=='maker' and item.get('sha256')==page.get('image_sha256') and item.get('url')==page.get('url')),None) for page in pages]
+        images=[next((item for item in data.get('images') or [] if item.get('by')=='maker' and item.get('sha256')==page.get('image_sha256') and item.get('url')==page.get('url') and (not page.get('image_file') or item.get('file')==page.get('image_file'))),None) for page in pages]
         if any(image is None for image in images):add(f'{loc}: maker page image is missing')
+        if any(image and image.get('sha256') in KNOWN_ERROR_IMAGES for image in images):add(f'{loc}: maker page is a known image-unavailable placeholder')
         back=text
         for correction in reversed(place.get('corrections') or []):
             old,new=correction.get('from'),correction.get('to')
-            if not isinstance(old,str) or not old or not isinstance(new,str) or not new or old==new or len(str(correction.get('reason','')))<30 or not any(all(correction.get(k)==page.get(k) for k in ('url','page','image_sha256')) for page in pages):
+            if not isinstance(old,str) or not old or not isinstance(new,str) or not new or old==new or len(str(correction.get('reason','')))<30 or not any(all(correction.get(k)==page.get(k) for k in ('url','page','image_sha256')) and (not correction.get('image_file') or correction.get('image_file')==page.get('image_file')) for page in pages):
                 add(f'{loc}: correction needs both readings, a reason and the same page image');continue
             offset=correction.get('offset')
             if type(offset) is not int or offset<0 or back[offset:offset+len(new)]!=new:add(f'{loc}: correction offset no longer identifies the corrected run');continue
@@ -3792,9 +4256,16 @@ def witness_problems(path,lang,data,second=False,offline=False):
             review=data.get('review') or {};answer=(review.get('places') or {}).get(loc) or {}
             if not all(review.get(field) for field in ('reader','model','date')) or review.get('reader')==witness.get('maker'):add(f'{loc}: a different second reader with model and date is required')
             if answer.get('reads')!='as the packet' or answer.get('image_sha256')!=place.get('image_sha256') or len(str(answer.get('alignment','')))<20:add(f'{loc}: second reader must verify page and alignment')
-            if len(pages)>1 and answer.get('pages')!=[{k:p.get(k) for k in ('page','url','image_sha256')} for p in pages]:add(f'{loc}: second reader must review every page of this place')
+            outcome=answer.get('alignment_outcome')
+            if outcome!='yes':
+                if outcome is None and legacy:OWES.append(f'{lang} {loc}: legacy review needs an explicit alignment outcome')
+                else:add(f'{loc}: second reader alignment outcome must be yes before acceptance')
+            elif answer.get('alignment_sha256')!=page_number_digest({'loc':loc,'place':place}):
+                if not answer.get('alignment_sha256') and legacy:OWES.append(f'{lang} {loc}: legacy alignment needs a binding to the reviewed place')
+                else:add(f'{loc}: alignment review must bind the exact current place')
+            if len(pages)>1 and answer.get('pages')!=[witness_page_reference(p) for p in pages]:add(f'{loc}: second reader must review every page of this place')
             for page in pages:
-                second_image=second_witness_image(data,page,review.get('reader'))
+                second_image=second_witness_image(data,page,review.get('reader'),legacy=legacy)
                 if not second_image:add(f'{loc}: second reader page image is missing')
                 elif not offline:
                     try:
@@ -3829,8 +4300,11 @@ def main():
     P=(('packet',),{})
     sub('extension-open',cmd_extension_open,P,(('name',),{}),(('--keys',),{'required':True}));
     sub('witness-extension-open',cmd_witness_extension_open,P,(('name',),{}));
+    sub('witness-quotation-scope',cmd_witness_quotation_scope,P,(('language',),{}),(('--assessment',),{'required':True}));
+    sub('witness-quotation-scope-review',cmd_witness_quotation_scope_review,P,(('language',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}));
     sub('scan-rebind',cmd_scan_rebind,P,(('loc',),{}),(('item',),{}),(('--image',),{'required':True}),(('--reason',),{'required':True}));
     sub('import',cmd_import,P,(('part',),{'choices':['places','reading','review','blocked']}),(('file',),{}));sub('unblock',cmd_unblock,P)
+    sub('revise-unaccepted',cmd_revise_unaccepted,P,(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-parent',cmd_witness_parent,(('work',),{}));
     sub('language-search',cmd_language_search,P,(('language',),{}),(('file',),{}))
     sub('language-search-review',cmd_language_search_review,P,(('language',),{}),(('--reader',),{'required':True}),(('--model',),{'required':True}),(('--assessment',),{'required':True}))
@@ -3868,6 +4342,8 @@ def main():
     sub('witness-person-source',cmd_witness_person_source,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('url',),{}),(('--ru',),{}),(('--born',),{'type':int}),(('--died',),{'type':int}),(('--died-before',),{'type':int}),(('--bound-note',),{}),(('--anonymous',),{'action':'store_true'}),(('--file',),{}));sub('witness-person-remove',cmd_witness_person_remove,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--reason',),{'required':True}))
     sub('witness-reference-review',cmd_witness_reference_review,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-person-remove-legacy',cmd_witness_person_remove_legacy,P,(('language',),{}),(('name',),{}),(('--reason',),{'required':True}))
+    sub('witness-person-list-unsupported',cmd_witness_person_list_unsupported,P,(('language',),{}))
+    sub('witness-person-remove-unsupported',cmd_witness_person_remove_unsupported,P,(('language',),{}),(('sha256',),{'help':'digest of the exact participant record'}),(('--reason',),{'required':True}))
     sub('language-search-gate',cmd_language_search_gate,P,(('language',),{}),(('--second',),{'action':'store_true'}))
     sub('witness-person-remove-source',cmd_witness_person_remove_source,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('--reason',),{'required':True}))
     sub('witness-source-remove',cmd_witness_source_remove,P,(('language',),{}),(('name',),{}),(('--reason',),{'required':True}))
@@ -3877,6 +4353,8 @@ def main():
     sub('witness-publisher-review',cmd_witness_publisher_review,P,(('language',),{}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-person-image',cmd_witness_person_image,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('old_name',),{}),(('--name',),{'required':True}),(('--died',),{'type':int,'required':True}),(('--image',),{'required':True}),(('--page',),{'required':True}),(('--wording',),{'required':True}),(('--assessment',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-image-identity-review',cmd_witness_image_identity_review,P,(('language',),{}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('witness-person-edition',cmd_witness_person_edition,P,(('language',),{}),(('name',),{}),(('--title-page',),{'required':True}),(('--declaration-page',),{'required':True}),(('--wording',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('witness-edition-identity-review',cmd_witness_edition_identity_review,P,(('language',),{}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-person-bound',cmd_witness_person_bound,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--name',),{'required':True}),(('--source',),{'required':True}),(('--died-before',),{'type':int,'required':True}),(('--bound-note',),{'required':True}))
     sub('witness-bound-review',cmd_witness_bound_review,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-fetch',cmd_witness_fetch,P,(('language',),{}),(('url',),{}),(('--name',),{'required':True}),(('--file',),{}))
@@ -3884,6 +4362,8 @@ def main():
     sub('witness-ocr-join',cmd_witness_ocr_join,P,(('language',),{}),(('file',),{}))
     sub('witness-ocr-join-review',cmd_witness_ocr_join_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-image',cmd_witness_image,P,(('language',),{}),(('url',),{}),(('--name',),{'required':True}),(('--file',),{}),(('--by',),{'choices':['maker','second'],'default':'maker'}))
+    sub('witness-image-withdraw',cmd_witness_image_withdraw,P,(('language',),{}),(('name',),{}),(('--reason',),{'required':True}))
+    sub('witness-page-rebind',cmd_witness_page_rebind,P,(('language',),{}),(('loc',),{}),(('--page',),{'required':True}),(('--image',),{'required':True}),(('--leaf',),{'type':int,'required':True}),(('--reason',),{'required':True}))
     sub('witness-cut',cmd_witness_cut,P,(('language',),{}),(('source',),{}),(('open',),{}),(('close',),{}),(('--loc',),{'required':True}),(('--page',),{}),(('--address-kind',),{'choices':ADDRESS_KINDS}),(('--address-value',),{}),(('--image',),{'required':True}),(('--alignment',),{'required':True}),(('--lines',),{}),(('--justification',),{}))
     sub('witness-address-correct',cmd_witness_address_correct,P,(('language',),{}),(('loc',),{}),(('--page',),{'required':True}),(('--section',),{}),(('--line-start',),{'type':int,'required':True}),(('--line-end',),{'type':int,'required':True}),(('--reason',),{'required':True}))
     sub('witness-page-identity',cmd_witness_page_identity,P,(('language',),{}),(('loc',),{}),(('--page',),{'required':True}),(('--image',),{'required':True}),(('--reader',),{'required':True}),(('--reader-url',),{'required':True}),(('--method',),{'required':True}),(('--assessment',),{'required':True}))
@@ -3893,14 +4373,20 @@ def main():
     sub('witness-correct',cmd_witness_correct,P,(('language',),{}),(('loc',),{}),(('from',),{}),(('to',),{}),(('reason',),{}),(('--image',),{}),(('--page',),{}));
     sub('witness-withdraw',cmd_witness_withdraw,P,(('language',),{}),(('--reader',),{'required':True}),(('--finding',),{'required':True}),(('--replace',),{'action':'store_true'}))
     sub('witness-retire',cmd_witness_retire,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
-    sub('witness-review',cmd_witness_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--alignment',),{'required':True}),(('--model',),{'default':'gpt-6.1-terra'}))
+    sub('witness-review',cmd_witness_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--alignment',),{'required':True}),(('--outcome',),{'choices':['yes','partial','no'],'required':True}),(('--model',),{'default':'gpt-6.1-terra'}))
+    sub('witness-review-withdraw',cmd_witness_review_withdraw,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('page-number-correct',cmd_page_number_correct,P,(('--loc',),{'action':'append','required':True}),(('--leaf',),{'type':int,'required':True}),(('--old',),{'required':True}),(('--new',),{'required':True}),(('--url',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('accepted-text-correct',cmd_accepted_text_correct,P,(('loc',),{}),(('from',),{}),(('to',),{}),(('--n',),{'type':int,'required':True}),(('--url',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('accepted-text-index',cmd_accepted_text_index,P,(('loc',),{}),(('to',),{}))
     sub('witness-gate',cmd_witness_gate,P,(('language',),{}),(('--second',),{'action':'store_true'}),(('--offline',),{'action':'store_true'}),(('--accept',),{'action':'store_true'}))
     sub('queue',cmd_queue);sub('open',cmd_open,(('work',),{}));sub('task',cmd_task,P);sub('status',cmd_status);sub('ready',cmd_ready)
     sub('fetch',cmd_fetch,P,(('role',),{'choices':['transcription','other']}),(('url',),{}),(('--name',),{}),(('--file',),{'help':'take the bytes from a local file already fetched from URL'}))
-    sub('pdf-page',cmd_pdf_page,P,(('source',),{}),(('page',),{'type':int}),(('--language',),{}),(('--loc',),{}),(('--by',),{'choices':['maker','second'],'default':'maker'}))
+    sub('external-ocr',cmd_external_ocr,P,(('url',),{}),(('--file',),{'help':'exact source bytes already obtained from this URL'}))
+    sub('pdf-page',cmd_pdf_page,P,(('source',),{}),(('page',),{'type':int}),(('--language',),{}),(('--loc',),{}),(('--by',),{'choices':['maker','second'],'default':'maker'}),(('--renderer',),{'choices':['pdftoppm','ghostscript'],'default':'pdftoppm'}),(('--reader',),{}))
+    sub('note-page',cmd_note_page,P,(('source',),{}),(('page',),{'type':int}),(('--by',),{'choices':['maker','second'],'default':'maker'}),(('--reader',),{}))
+    sub('note-context',cmd_note_context,P,(('loc',),{}),(('--marker',),{'required':True}),(('--after',),{'required':True}),(('--printed',),{'required':True}),(('--image',),{'required':True}),(('--label-ru',),{'required':True}),(('--label-en',),{'required':True}))
+    sub('note-review',cmd_note_review,P,(('loc',),{}),(('--marker',),{'required':True}),(('--reader',),{'required':True}),(('--source-assessment',),{'required':True}),(('--display-assessment',),{'required':True}),(('--display-file',),{}))
+    sub('note-withdraw',cmd_note_withdraw,P,(('loc',),{}),(('--marker',),{'required':True}),(('--reason',),{'required':True}))
     sub('pdf-text',cmd_pdf_text,P,(('source',),{}),(('--language',),{'help':'derive from a translation witness source'}))
     sub('ia',cmd_ia,P,(('item',),{}),(('--long-s',),{'action':'store_true','help':'the print sets the long s, which the OCR reads as f'}),(('--dir',),{}),(('--files',),{}))
     sub('find',cmd_find,P,(('words',),{}),(('--in',),{'dest':'inside'}));sub('leaf',cmd_leaf,P,(('n',),{'type':int}));sub('scan',cmd_scan,P,(('item',),{'nargs':'?'}));sub('scan-withdraw',cmd_scan_withdraw,P,(('item',),{}),(('--reason',),{'required':True}))
@@ -3908,6 +4394,8 @@ def main():
     sub('offset',cmd_offset,P,(('k',),{'type':int}),(('--scan',),{}))
     sub('person',cmd_person,P,(('role',),{'choices':list(ROLES)}),(('qid',),{'nargs':'?'}),(('--name',),{}),(('--ru',),{}),(('--died',),{'type':int}),(('--source',),{}),(('--wartime',),{'choices':['yes','no']}),(('--wartime-source',),{}),(('--rehabilitated',),{'type':int}),(('--rehabilitation-source',),{}),(('--remove',),{'action':'store_true','help':'take this hand out of the record again (another edition was chosen)'}),(('--bounded',),{'action':'store_true','help':'an ancient or medieval hand: the death is bounded by the Wikidata claims, the year is not invented'}),(('--died-before',),{'type':int,'help':'the upper bound of the death a trusted reference gives (with --name, --source, --bound-note)'}),(('--bound-note',),{}),(('--anonymous',),{'action':'store_true','help':'the author is unknown; --name is the name the work goes under'}));sub('printed',cmd_printed,P,(('year',),{'type':int}))
     sub('person-bound-review',cmd_person_bound_review,P,(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('person-reconcile-source',cmd_person_reconcile_source,P,(('qid',),{}),(('name',),{}),(('url',),{}),(('--reason',),{'required':True}))
+    sub('person-identity-review',cmd_person_identity_review,P,(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('rights',cmd_rights,P,(('--jurisdiction',),{'choices':JURISDICTIONS}),(('--basis',),{'choices':sorted(BASES)}),(('--law',),{}));sub('why',cmd_why,P,(('file',),{}),(('reason',),{}));sub('stamp',cmd_stamp,P,(('role',),{'choices':['maker','second']}),(('model',),{}),(('effort',),{}))
     sub('cut',cmd_cut,P,(('file',),{}),(('open',),{}),(('close',),{}),(('--loc',),{'required':True}),(('--lang',),{}),(('--nth',),{'type':int}),(('--drop',),{'action':'append','help':'a regular expression of what the transcriber added inside the run (a figure mark, a page mark); may be given more than once'}))
     sub('address',cmd_address,P,(('loc',),{}),(('kind',),{'choices':ADDRESS_KINDS}),(('value',),{}),(('url',),{}));
@@ -3915,7 +4403,7 @@ def main():
     sub('transcribe-original-page',cmd_transcribe_original_page,P,(('loc',),{}),(('--url',),{'required':True}),(('--n',),{'type':int,'required':True}),(('--text',),{'required':True}),(('--reader',),{'required':True}),(('--label-ru',),{'required':True}),(('--label-en',),{'required':True}),(('--why',),{'required':True}),(('--punctuation',),{'required':True}),(('--file',),{}))
     sub('original-page-review',cmd_original_page_review,P,(('loc',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('page',cmd_page,P,(('loc',),{}),(('n',),{'type':int}),(('url',),{}),(('--file',),{}),(('--by',),{'choices':['maker','second'],'default':'maker'}));
-    sub('page-withdraw',cmd_page_withdraw,P,(('loc',),{}),(('file',),{}),(('--replacement-page',),{'type':int}),(('--reason',),{'required':True}))
+    sub('page-withdraw',cmd_page_withdraw,P,(('loc',),{}),(('file',),{}),(('--replacement-page',),{'type':int}),(('--replacement-file',),{}),(('--reason',),{'required':True}))
     sub('quotation',cmd_quotation,P,(('loc',),{}),(('source',),{}),(('page',),{}),(('lines',),{}),(('sha256',),{}),(('--justification',),{}));
     sub('compare',cmd_compare,P);sub('judge',cmd_judge,P,(('loc',),{}),(('which',),{}),(('stands',),{'choices':['transcription','print']}),(('note',),{'nargs':'?'}))
     sub('correct',cmd_correct,P,(('loc',),{}),(('from',),{}),(('to',),{}),(('evidence',),{}))

@@ -115,7 +115,11 @@ place requires a new assessment.
 For a new work, independently read every prepared language witness against its
 original place and the same page image. Fetch each page with
 `K witness-image . LANG URL --name FILE --by second`, then record the reading
-with `K witness-review . LANG 'LOC' --reader ID --alignment '…'`. The witness
+with `K witness-review . LANG 'LOC' --reader ID --outcome yes --alignment '…'`
+only when the full alignment is established. Record `--outcome partial` or
+`--outcome no` for a partial or wrong correspondence; either keeps the gate
+closed. Transcription agreement and semantic alignment are separate decisions.
+Earlier reviews remain in history when re-recorded. The witness
 and packet second gates must open. The acceptance binds the exact reviewed
 language files; a changed text, source, person, page or rights record requires a
 new review. Search records for missing languages are evidence to inspect, not
@@ -252,7 +256,7 @@ review:
 
 ```sh
 K witness-browser-capture . zh-Hans chapter.html --file /absolute/path/to/second.png --by second --reader READER_ID --captured-at '2026-11-28T05:30:00+00:00'
-K witness-review . zh-Hans 'LOC' --reader READER_ID --model MODEL --alignment 'How the translation corresponds to the original.'
+K witness-review . zh-Hans 'LOC' --reader READER_ID --model MODEL --outcome yes --alignment 'How the translation corresponds to the original.'
 ```
 
 The command independently fetches the HTML and refuses a changed source hash;

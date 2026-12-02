@@ -110,6 +110,14 @@ add `--check` to verify without writing. The full workbook rebuild applies
 them too. A removed or contradicted death
 year is unknown, not an inferred current status or public-domain finding.
 
+Source-backed qualifications of a work's language or translator are authored
+in `inputs/works.json`. The original wording remains in the registry and in
+the work's `register_languages`; the layer records the reason and source
+digest. Apply them to an existing layer with
+`python3 bonsai/review/aesthetics/unify.py --refresh-work-languages`, or add
+`--check` to verify. A full workbook rebuild applies them as well. An
+unconfirmed translator remains unknown until the specific edition is sourced.
+
 ## Planting
 
 ```sh
