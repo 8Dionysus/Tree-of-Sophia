@@ -345,7 +345,7 @@ fn checked_text_packet(
 /// that the cut completely covers the live owner; publication must separately
 /// fence and recheck complete current source membership.
 #[allow(dead_code)]
-fn check_cut_identities(
+pub(crate) fn check_cut_identities(
     cut: &CorpusCutReader,
     selected: &RetainedLocatorSelection,
     bound: &BoundRetainedLocatorInputs,
@@ -1958,5 +1958,93 @@ mod tests {
                 .bind_inputs(&other, &plan, &layer, &mut worker, deadline, &cancelled)
                 .is_err()
         );
+        let live_layer = source_root.join(&layer_ref);
+        std::fs::create_dir_all(live_layer.parent().unwrap()).unwrap();
+        std::fs::write(&live_layer, &layer).unwrap();
+        for component in components.members() {
+            let raw = software
+                .read_selected_component(
+                    &components,
+                    &component.path,
+                    8_388_608,
+                    deadline,
+                    &cancelled,
+                )
+                .unwrap();
+            let destination = source_root.join(component.path.as_str());
+            std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+            std::fs::write(destination, raw).unwrap();
+        }
+        let mut changed_live_layer = layer.clone();
+        changed_live_layer[0] ^= 1;
+        std::fs::write(&live_layer, changed_live_layer).unwrap();
+        assert!(
+            crate::source_creation_store::publish_fresh_retained_locator(
+                &selected,
+                &bound,
+                &package,
+                &request,
+                &layer,
+                &cut,
+                &software,
+                &components,
+                &mut worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
+        std::fs::write(&live_layer, &layer).unwrap();
+        let first_component = components.members().next().unwrap();
+        let component_path = source_root.join(first_component.path.as_str());
+        let original_component = std::fs::read(&component_path).unwrap();
+        std::fs::write(&component_path, b"changed implementation").unwrap();
+        assert!(
+            crate::source_creation_store::publish_fresh_retained_locator(
+                &selected,
+                &bound,
+                &package,
+                &request,
+                &layer,
+                &cut,
+                &software,
+                &components,
+                &mut worker,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
+        std::fs::write(&component_path, original_component).unwrap();
+        let mut final_worker = InProcessCutSchemaExecutor::from_cut(
+            &cut,
+            FormatProfile::AssertedSourceCandidateV1,
+            InputMode::SerdeNormalized,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        let result = crate::source_creation_store::publish_fresh_retained_locator(
+            &selected,
+            &bound,
+            &package,
+            &request,
+            &layer,
+            &cut,
+            &software,
+            &components,
+            &mut final_worker,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        assert!(result.committed);
+        assert_eq!(
+            std::fs::read(source_root.join(&old_ref)).unwrap(),
+            bound.predecessor_raw
+        );
+        for (reference, raw) in &package.files {
+            assert_eq!(std::fs::read(source_root.join(reference)).unwrap(), *raw);
+        }
     }
 }

@@ -2553,8 +2553,63 @@ pub(super) fn terminal_cut_current(
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> SourceCommandResult<()> {
-    archive.verify_current(fs, deadline, cancelled)?;
-    let mut auxiliary = archive.member_paths().collect::<BTreeSet<_>>();
+    terminal_cut_current_with_limits(
+        fs,
+        cut,
+        snapshot,
+        plan,
+        base_publication,
+        Some(archive),
+        rollback,
+        ScanLimits::default(),
+        deadline,
+        cancelled,
+    )
+}
+
+pub(super) fn terminal_cut_current_for_retained_locator(
+    fs: &CreationFilesystem,
+    cut: &CorpusCutReader,
+    snapshot: &PublicationSnapshot,
+    plan: &work_transaction::WorkPlan,
+    base_publication: &JsonValue,
+    rollback: bool,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<()> {
+    terminal_cut_current_with_limits(
+        fs,
+        cut,
+        snapshot,
+        plan,
+        base_publication,
+        None,
+        rollback,
+        RETAINED_LOCATOR_SCAN_LIMITS,
+        deadline,
+        cancelled,
+    )
+}
+
+fn terminal_cut_current_with_limits(
+    fs: &CreationFilesystem,
+    cut: &CorpusCutReader,
+    snapshot: &PublicationSnapshot,
+    plan: &work_transaction::WorkPlan,
+    base_publication: &JsonValue,
+    archive: Option<&work_transaction::WorkArchive>,
+    rollback: bool,
+    limits: ScanLimits,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+) -> SourceCommandResult<()> {
+    if let Some(archive) = archive {
+        archive.verify_current(fs, deadline, cancelled)?;
+    }
+    let mut auxiliary = archive
+        .into_iter()
+        .flat_map(|archive| archive.member_paths())
+        .collect::<BTreeSet<_>>();
     auxiliary.extend(work_transaction::committed_member_paths(plan)?);
     let prior_token = cmd::field(base_publication, "token")?.as_str();
     if let Some(prior_id) = original_prior_publication(cut, prior_token, deadline, cancelled)? {
@@ -2573,7 +2628,7 @@ pub(super) fn terminal_cut_current(
     let mut observed = BTreeMap::new();
     let mut total = 0usize;
     let mut directories = 0usize;
-    scan(
+    scan_with_limits(
         &tos,
         "ToS",
         fs.uid,
@@ -2583,6 +2638,7 @@ pub(super) fn terminal_cut_current(
         &mut observed,
         &mut total,
         &mut directories,
+        limits,
         deadline,
         cancelled,
     )?;
@@ -2597,7 +2653,7 @@ pub(super) fn terminal_cut_current(
         total = total
             .checked_add(raw.len())
             .ok_or(SourceCommandError::Invalid("Work result byte overflow"))?;
-        if !matches!(mode, 0o600 | 0o644) || total > MAX_BYTES {
+        if !matches!(mode, 0o600 | 0o644) || total > limits.max_bytes {
             return Err(SourceCommandError::Denied(
                 "Work result auxiliary mode or budget",
             ));
@@ -2606,7 +2662,7 @@ pub(super) fn terminal_cut_current(
     if observed
         .len()
         .checked_add(auxiliary.len())
-        .is_none_or(|n| n > MAX_FILES)
+        .is_none_or(|n| n > limits.max_files)
     {
         return Err(SourceCommandError::Invalid("Work result member budget"));
     }
@@ -2674,7 +2730,9 @@ pub(super) fn terminal_cut_current(
             "Work result unselected member appeared",
         ));
     }
-    archive.verify_current(fs, deadline, cancelled)?;
+    if let Some(archive) = archive {
+        archive.verify_current(fs, deadline, cancelled)?;
+    }
     snapshot.verify_current(fs, deadline, cancelled)?;
     Ok(())
 }

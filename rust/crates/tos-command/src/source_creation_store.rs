@@ -171,7 +171,9 @@ pub(crate) use pg_growth_inventory::{
     current_owner_contributions as current_pg_growth_owner_contributions,
     is_growth_claim_stream_path, owner_contributions as pg_growth_owner_contributions,
 };
-pub(crate) use retained_locator_publication::retained_locator_plan;
+pub(crate) use retained_locator_publication::{
+    publish_fresh_retained_locator, retained_locator_plan,
+};
 pub(crate) const MAX_FILES: usize = 4096;
 pub(crate) const MAX_BYTES: usize = 33_554_432;
 
