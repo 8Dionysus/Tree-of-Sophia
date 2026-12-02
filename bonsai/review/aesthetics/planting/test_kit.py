@@ -3503,3 +3503,25 @@ class HumanPageHandoffIntegrationTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):kit.cmd_page_review_handoff_check(check)
                 kit.cmd_original_page_review(argparse.Namespace(packet=str(p),loc='p',reader='new-second',assessment='I independently compared the exact text and punctuation against the entire source page.'))
                 kit.cmd_page_review_handoff_check(check);self.assertEqual(kit.page_review_handoff_problems(str(p)),[])
+
+class WitnessRightsWithdrawalTest(unittest.TestCase):
+    def test_withdrawal_keeps_exact_predecessor_and_invalidates_review(self):
+        import argparse, hashlib, json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/en.json'
+            data={'language':'en','witness':{'maker':'maker','rights':{'eu':{'basis':'public-domain','law':'translator died 1950'},'usa':{'basis':'short-quotation','law':'reviewed'}}},'review':{'reader':'second','places':{'p':{'reads':'differs'}}}}
+            raw=json.dumps(data,ensure_ascii=False,indent=2).encode();file.write_bytes(raw)
+            args=argparse.Namespace(packet=str(path),language='en',jurisdiction='eu',maker='maker',reason='The editor contributed changes and his role in these passages remains uncertain.')
+            kit.cmd_witness_rights_withdraw(args);current=json.loads(file.read_text());event=current['rights_withdrawals'][0]
+            predecessor=path/'witness-rights-history/en'/f"{hashlib.sha256(raw).hexdigest()}.json"
+            self.assertEqual(predecessor.read_bytes(),raw);self.assertNotIn('eu',current['witness']['rights']);self.assertEqual(current['witness']['rights']['usa'],data['witness']['rights']['usa']);self.assertEqual(current['review'],{})
+            self.assertEqual(kit.witness_rights_withdrawal_problems(str(path),'en',current),[])
+            with patch.object(kit,'world',return_value={'fragments':{'places':{}}}), patch.object(kit,'layer_authors',return_value=[]):
+                self.assertIn('rights.eu needs basis and law',kit.witness_problems(str(path),'en',current,offline=True))
+            self.assertEqual(event['maker'],'maker')
+            with self.assertRaises(SystemExit):kit.cmd_witness_rights_withdraw(args)
+            predecessor.write_bytes(raw+b' ');self.assertTrue(kit.witness_rights_withdrawal_problems(str(path),'en',current))
+            file.write_bytes(raw);Path(str(file)+'.accepted').write_text('{}')
+            with self.assertRaises(SystemExit):kit.cmd_witness_rights_withdraw(args)
+            self.assertEqual(file.read_bytes(),raw)

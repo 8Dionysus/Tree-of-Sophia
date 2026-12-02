@@ -3174,6 +3174,31 @@ def cmd_witness_rights(args):
     data['review']={};save(witness_file(path,args.language),data)
     print('jurisdictional rights updated; a new second reading is required')
 
+def cmd_witness_rights_withdraw(args):
+    path=packet(args.packet);file=Path(witness_file(path,args.language));data=editable_witness_data(path,args.language)
+    witness=data.get('witness') or {};rights=witness.get('rights') or {};prior=rights.get(args.jurisdiction)
+    if not isinstance(prior,dict) or not prior.get('basis') or args.maker!=witness.get('maker') or not args.maker or len(args.reason.strip())<40:
+        die('the witness maker must identify an existing territorial basis and explain its withdrawal')
+    raw=file.read_bytes();digest=hashlib.sha256(raw).hexdigest();history=Path(path)/'witness-rights-history'/args.language/(digest+'.json')
+    history.parent.mkdir(parents=True,exist_ok=True)
+    if history.exists() and history.read_bytes()!=raw:die('the prior witness history conflicts with its digest')
+    if not history.exists():history.write_bytes(raw)
+    if history.read_bytes()!=raw or file.read_bytes()!=raw:die('the witness changed while its predecessor was preserved')
+    rights.pop(args.jurisdiction);data.setdefault('rights_withdrawals',[]).append({'jurisdiction':args.jurisdiction,'witness_sha256':digest,'maker':args.maker,'reason':args.reason,'date':today()})
+    data['review']={};save(str(file),data)
+    print('territorial basis withdrawn with its exact prior witness and review; renewed evidence and independent review are required')
+
+def witness_rights_withdrawal_problems(path,lang,data):
+    problems=[];events=data.get('rights_withdrawals') or []
+    if not isinstance(events,list):return ['rights withdrawal history must be a list']
+    for event in events:
+        try:
+            if not isinstance(event,dict) or event.get('jurisdiction') not in JURISDICTIONS or not re.fullmatch(r'[a-f0-9]{64}',str(event.get('witness_sha256') or '')) or not event.get('maker') or len(str(event.get('reason','')).strip())<40:raise ValueError()
+            raw=(Path(path)/'witness-rights-history'/lang/(event['witness_sha256']+'.json')).read_bytes();prior=json.loads(raw)
+            if hashlib.sha256(raw).hexdigest()!=event['witness_sha256'] or (prior.get('witness') or {}).get('maker')!=event['maker'] or not isinstance(((prior.get('witness') or {}).get('rights') or {}).get(event['jurisdiction']),dict):raise ValueError()
+        except (OSError,ValueError,TypeError,AttributeError):problems.append('rights withdrawal needs its unchanged predecessor witness and reason')
+    return problems
+
 LICENCE_NAMES={'creativecommons.org/licenses/by/4.0':'CC BY 4.0','creativecommons.org/licenses/by-sa/4.0':'CC BY-SA 4.0','creativecommons.org/licenses/by-nc/4.0':'CC BY-NC 4.0',
                'creativecommons.org/licenses/by-nc-sa/4.0':'CC BY-NC-SA 4.0','creativecommons.org/licenses/by-nd/4.0':'CC BY-ND 4.0','creativecommons.org/licenses/by-nc-nd/4.0':'CC BY-NC-ND 4.0',
                'creativecommons.org/publicdomain/zero/1.0':'CC0 1.0'}
@@ -4508,6 +4533,7 @@ def witness_problems(path,lang,data,second=False,offline=False):
     if any(not isinstance(item,dict) or not isinstance(item.get('place'),dict) or item.get('place_sha256')!=page_number_digest(item['place']) or not item.get('loc') or len(str(item.get('reason','')).strip())<40 for item in data.get('alignment_note_history') or []):add('alignment note history needs its exact predecessor and reason')
     if any(not isinstance(item,dict) or not isinstance(item.get('review'),dict) or item.get('sha256')!=page_number_digest(item['review']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in data.get('review_withdrawals') or []):add('withdrawn witness review needs its exact predecessor and reason')
     problems.extend(witness_withdrawal_problems(path,lang))
+    problems.extend(witness_rights_withdrawal_problems(path,lang,data))
     problems.extend(witness_image_withdrawal_problems(path,lang,data,offline))
     problems.extend(witness_page_rebinding_problems(path,lang,data,offline))
     problems.extend(derived_source_problems(data.get('sources') or [],lambda name:witness_cache(path,lang,name),offline,images=data.get('images') or []))
@@ -4758,6 +4784,7 @@ def main():
     sub('witness-open',cmd_witness_open,P,(('language',),{}),(('metadata',),{}))
     sub('witness-info',cmd_witness_info,P,(('language',),{}),(('file',),{}));
     sub('witness-rights',cmd_witness_rights,P,(('language',),{}),(('jurisdiction',),{'choices':JURISDICTIONS}),(('basis',),{'choices':sorted(BASES)}),(('law',),{}));
+    sub('witness-rights-withdraw',cmd_witness_rights_withdraw,P,(('language',),{}),(('jurisdiction',),{'choices':JURISDICTIONS}),(('--maker',),{'required':True}),(('--reason',),{'required':True}));
     sub('licence',cmd_licence,P,(('source',),{}),(('url',),{}),(('explanation',),{}),(('--language',),{}));
     sub('licence-review',cmd_licence_review,P,(('assessment',),{}),(('--language',),{}));
     sub('witness-browser-capture',cmd_witness_browser_capture,P,(('language',),{}),(('source',),{}),(('--file',),{'required':True}),(('--by',),{'choices':['maker','second'],'required':True}),(('--reader',),{'required':True}),(('--captured-at',),{'required':True}))

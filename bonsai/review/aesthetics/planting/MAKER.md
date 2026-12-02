@@ -1112,3 +1112,12 @@ The corrections JSON has `witness` and `places` objects, for example:
 `{"witness":{"edition":{"from":"Edition 1980","to":"Edition, year unknown"}},"places":{"p":{"refs":{"0":{"from":"1980, p. 4","to":"year unknown, p. 4"}}}}}`.
 A `label` change uses language keys; reference indices are zero-based. If a
 rights explanation repeats the withdrawn year it is cleared for reassessment.
+
+When a previously recorded territorial basis becomes unsupported, the actual
+witness maker may use `witness-rights-withdraw . LANG JURISDICTION --maker ID
+--reason '…'`. This saves the exact prior witness bytes and review under
+`witness-rights-history/LANG/` by SHA-256, removes only that jurisdiction's
+basis, and clears the current independent review. Keep the history with the
+packet. The missing basis keeps the witness gate closed until a supported
+basis is recorded and independently reviewed; withdrawal does not decide the
+legal status. Accepted witnesses must first use their reviewed withdrawal route.
