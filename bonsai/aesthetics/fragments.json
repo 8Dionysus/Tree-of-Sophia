@@ -3153,6 +3153,17 @@
      ]
     }
    },
+   "immanuel-kant.kritik-der-urteilskraft": {
+    "ru": {
+     "absent": null,
+     "unsearched": {
+      "language": "ru",
+      "reason": "No Russian text was taken. МЭСБЕ (art. «Кант») lists a translation by N. Sokolov, 1898; Russian Wikisource holds no text of it and a search of the Internet Archive found no scan (2026-11-09). The rights of the later Russian translations were not examined, and none was used. To add Sokolov, transcribe the cited places from a scan of the 1898 book and check the translator’s dates."
+     },
+     "record": "bonsai/review/aesthetics/planting/packets/immanuel-kant.kritik-der-urteilskraft/witnesses/ru.json",
+     "corrections": []
+    }
+   },
    "joseph-addison.the-pleasures-of-the-imagination": {
     "es": {
      "absent": null,
@@ -3652,15 +3663,108 @@
        ]
       }
      ]
+    },
+    "ru": {
+     "edition": "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки.",
+     "year": 1898,
+     "url": "https://viewer.rsl.ru/ru/rsl01003683011",
+     "licence": "Русский перевод Соколова 1898 года является общественным достоянием по сроку охраны; титул и каталог РГБ подтверждают переводчика. Для Мексики LFDA ст. 29(I), 100 лет после смерти: Соколов умер в 1908 году, консервативный срок истёк с 1 января 2009 года; источник https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf. Состав участников и оценка требуют независимой проверки.",
+     "attribution": "Иммануил Кант · перевод Н. М. Соколова",
+     "maker": "codex-ru-week2-01a2201e",
+     "normalization": "Дореформенная орфография приведена к современной по правилам 1918 года с использованием orthography.mjs (ѣ→е, і→и, ѳ→ф, ѵ→и, конечный ъ, окончания и приставки); дополнительно отдельно привязанные к скану исправления фиксируют современную слитность, дефисы и окончания возвратных причастий. Печатные предлоги въ/съ сохраняются как в/с без добавления гласных; слова издания не заменяются.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q9312",
+       "name": {
+        "en": "Immanuel Kant",
+        "ru": "Иммануил Кант"
+       },
+       "born": 1724,
+       "died": 1804,
+       "source": "https://www.wikidata.org/wiki/Q9312",
+       "evidence": {
+        "file": "wikidata-Q9312.json",
+        "sha256": "5d489cd98d910151140a3cffd7cf6c2e19c4ffcd86fbc1997dd1fbcd7aabbf43",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q9312.json"
+       }
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Соколов, Николай Матвеевич",
+        "ru": "Николай Матвеевич Соколов"
+       },
+       "born": 1860,
+       "died": 1908,
+       "source": "https://search.rsl.ru/ru/record/01003683011",
+       "evidence": {
+        "kind": "reference",
+        "file": "person-a0626b427c8815f8d04616e286d79e98d7bca598cb81eb91ad84b649c673776e.html",
+        "sha256": "a0626b427c8815f8d04616e286d79e98d7bca598cb81eb91ad84b649c673776e",
+        "url": "https://search.rsl.ru/ru/record/01003683011"
+       }
+      }
+     ],
+     "rights": {
+      "russia": {
+       "basis": "public-domain",
+       "law": "ГК РФ ст. 1281 и ст. 6 Федерального закона № 231-ФЗ: Кант умер в 1804, переводчик Соколов в 1908, до временной границы 1943; каталог и титул 1898 атрибутируют перевод ему."
+      },
+      "usa": {
+       "basis": "public-domain",
+       "law": "The translation was published in Saint Petersburg in 1898. U.S. Copyright Office Circular 38B (https://www.copyright.gov/circs/circ38b.pdf) explains that restored foreign works receive the remaining U.S. term and pre-1978 published works generally have a 95-year term from first publication; even a restored term for this 1898 edition expired before 2026. Verify publication and contributors independently."
+      },
+      "eu": {
+       "basis": "public-domain",
+       "law": "Directive 2006/116/EC, Article 1: срок 70 лет после смерти автора; Кант умер в 1804, переводчик Соколов в 1908, оба срока давно истекли."
+      }
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Immanuel Kant",
+        "ru": "Иммануил Кант"
+       },
+       "qid": "Q9312",
+       "source": "https://www.wikidata.org/wiki/Q9312",
+       "born": [
+        {
+         "time": "+1724-04-22T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1804-02-12T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Соколов, Николай Матвеевич",
+        "ru": "Николай Матвеевич Соколов"
+       },
+       "source": "https://search.rsl.ru/ru/record/01003683011",
+       "born": [
+        {
+         "year": 1860
+        }
+       ],
+       "died": [
+        {
+         "year": 1908
+        }
+       ]
+      }
+     ]
     }
    },
    "absent": [],
-   "unsearched": [
-    {
-     "language": "ru",
-     "reason": "No Russian text was taken. МЭСБЕ (art. «Кант») lists a translation by N. Sokolov, 1898; Russian Wikisource holds no text of it and a search of the Internet Archive found no scan (2026-11-09). The rights of the later Russian translations were not examined, and none was used. To add Sokolov, transcribe the cited places from a scan of the 1898 book and check the translator’s dates."
-    }
-   ]
+   "unsearched": []
   },
   "edmund-burke.a-philosophical-enquiry-into-the-origin-of-our": {
    "author": {
@@ -12422,11 +12526,13 @@
     },
     "texts": {
      "de": "Das Wohlgefallen, welches das Geschmacksurtheil bestimmt, ist ohne alles Interesse.",
-     "en": "The satisfaction which determines the judgement of taste is disinterested"
+     "en": "The satisfaction which determines the judgement of taste is disinterested",
+     "ru": "Наслаждение, которое определяет суждение вкуса, свободно от всякого интереса."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n219/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_46"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_46",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23"
     },
     "refs": [
      [
@@ -12436,6 +12542,10 @@
      [
       "en",
       "Bernard 1914, p. 46"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 43"
      ]
     ],
     "note": "The title of the section. Bernard’s title carries no full stop."
@@ -12447,11 +12557,13 @@
     },
     "texts": {
      "de": "Interesse wird das Wohlgefallen genannt, was wir mit der Vorstellung der Existenz eines Gegenstandes verbinden.",
-     "en": "The satisfaction which we combine with the representation of the existence of an object is called interest."
+     "en": "The satisfaction which we combine with the representation of the existence of an object is called interest.",
+     "ru": "Интересом мы называем наслаждение, которое мы соединяем с представлением о существовании предмета."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n219/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_46"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_46",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23"
     },
     "refs": [
      [
@@ -12461,6 +12573,10 @@
      [
       "en",
       "Bernard 1914, pp. 46–47"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 43"
      ]
     ]
    },
@@ -12471,11 +12587,13 @@
     },
     "texts": {
      "de": "Man will nur wissen, ob die bloße Vorstellung des Gegenstandes in mir mit Wohlgefallen begleitet sei, so gleichgültig ich auch immer in Ansehung der Existenz des Gegenstandes dieser Vorstellung sein mag.",
-     "en": "We wish only to know if this mere representation of the object is accompanied in me with satisfaction, however indifferent I may be as regards the existence of the object of this representation."
+     "en": "We wish only to know if this mere representation of the object is accompanied in me with satisfaction, however indifferent I may be as regards the existence of the object of this representation.",
+     "ru": "Здесь хотят только знать, сопровождается ли во мне это простое представление о предмете чувством удовольствия, как бы я ни был вообще равнодушен к существованию предмета этого представления."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n220/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_47"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_47",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23"
     },
     "refs": [
      [
@@ -12485,6 +12603,10 @@
      [
       "en",
       "Bernard 1914, p. 47"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 43"
      ]
     ]
    },
@@ -12495,11 +12617,13 @@
     },
     "texts": {
      "de": "Das Angenehme, das Schöne, das Gute bezeichnen also drei verschiedene Verhältnisse der Vorstellungen zum Gefühl der Lust und Unlust, in Beziehung auf welches wir Gegenstände oder Vorstellungsarten von einander unterscheiden. Auch sind die jedem angemessenen Ausdrücke, womit man die Complacenz in denselben bezeichnet, nicht einerlei. Angenehm heißt Jemandem das, was ihn vergnügt; schön, was ihm blos gefällt; gut, was geschätzt, gebilligt, d. i. worin von ihm ein objectiver Werth gesetzt wird.",
-     "en": "The Pleasant, the Beautiful, and the Good, designate then, three different relations of representations to the feeling of pleasure and pain, in reference to which we distinguish from each other objects or methods of representing them. And the expressions corresponding to each, by which we mark our complacency in them, are not the same. That which GRATIFIES a man is called pleasant; that which merely PLEASES him is beautiful; that which is ESTEEMED [or approved] by him, i.e. that to which he accords an objective worth, is good."
+     "en": "The Pleasant, the Beautiful, and the Good, designate then, three different relations of representations to the feeling of pleasure and pain, in reference to which we distinguish from each other objects or methods of representing them. And the expressions corresponding to each, by which we mark our complacency in them, are not the same. That which GRATIFIES a man is called pleasant; that which merely PLEASES him is beautiful; that which is ESTEEMED [or approved] by him, i.e. that to which he accords an objective worth, is good.",
+     "ru": "Приятное, прекрасное, и доброе обозначают, следовательно, три различных отношения представлений к чувству удовольствия и неудовольствия, по отношению к которому мы можем отличать друг от друга предметы или способы их представления; и выражения, соответствующие каждому из них, в которых обозначается то, что именно здесь нравится, не одинаковы. Приятным каждый называет то, что ему доставляет удовольствие; прекрасным, что ему только нравится; добрым, что он ценит, одобряет, т. е. в чем он полагает объективное значение."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n224/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_53"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_53",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27"
     },
     "refs": [
      [
@@ -12509,6 +12633,10 @@
      [
       "en",
       "Bernard 1914, pp. 53–54"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 50"
      ]
     ],
     "note": "German: the Bonn transcription reads „jemandem“; the printed page (S. 210, Z. 4) has „Jemandem“. English: the capitals of GRATIFIES, PLEASES and ESTEEMED are Gutenberg’s rendering of the book’s small capitals; the square brackets are Bernard’s."
@@ -12544,11 +12672,13 @@
     },
     "texts": {
      "de": "Geschmack ist das Beurtheilungsvermögen eines Gegenstandes oder einer Vorstellungsart durch ein Wohlgefallen oder Mißfallen ohne alles Interesse. Der Gegenstand eines solchen Wohlgefallens heißt schön.",
-     "en": "Taste is the faculty of judging of an object or a method of representing it by an entirely disinterested satisfaction or dissatisfaction. The object of such satisfaction is called beautiful."
+     "en": "Taste is the faculty of judging of an object or a method of representing it by an entirely disinterested satisfaction or dissatisfaction. The object of such satisfaction is called beautiful.",
+     "ru": "Вкус есть способность суждения о предмете или о способе его представления применительно удовольствию или неудовольствию без всякого интереса к этому предмету. Предмет такого удовольствия называется прекрасным."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n226/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_55"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_55",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27"
     },
     "refs": [
      [
@@ -12558,6 +12688,10 @@
      [
       "en",
       "Bernard 1914, p. 55"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 51"
      ]
     ]
    },
@@ -12568,11 +12702,13 @@
     },
     "texts": {
      "de": "Das Schöne ist das, was ohne Begriffe als Object eines allgemeinen Wohlgefallens vorgestellt wird.",
-     "en": "The beautiful is that which apart from concepts is represented as the object of a universal satisfaction"
+     "en": "The beautiful is that which apart from concepts is represented as the object of a universal satisfaction",
+     "ru": "Прекрасное есть то, что без понятия представляется, как объект общего наслаждения."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n226/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_55"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_55",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28"
     },
     "refs": [
      [
@@ -12582,6 +12718,10 @@
      [
       "en",
       "Bernard 1914, p. 55"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 52"
      ]
     ],
     "note": "The title of the section. Bernard’s title carries no full stop."
@@ -12593,11 +12733,13 @@
     },
     "texts": {
      "de": "Folglich muß dem Geschmacksurtheile mit dem Bewußtsein der Absonderung in demselben von allem Interesse ein Anspruch auf Gültigkeit für jedermann ohne auf Objecte gestellte Allgemeinheit anhängen, d. i. es muß damit ein Anspruch auf subjective Allgemeinheit verbunden sein.",
-     "en": "Consequently the judgement of taste, accompanied with the consciousness of separation from all interest, must claim validity for every one, without this universality depending on Objects. That is, there must be bound up with it a title to subjective universality."
+     "en": "Consequently the judgement of taste, accompanied with the consciousness of separation from all interest, must claim validity for every one, without this universality depending on Objects. That is, there must be bound up with it a title to subjective universality.",
+     "ru": "Следовательно, суждению вкуса, при сознании отрешения в нем от всякого интереса, присуще притязание на значимость для каждого, но без всеобщности, основанной на объекте; т. е. с ним должно быть соединяемо притязание на субъективную всеобщность."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n227/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_56"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_56",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28"
     },
     "refs": [
      [
@@ -12607,6 +12749,10 @@
      [
       "en",
       "Bernard 1914, p. 56"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 53"
      ]
     ]
    },
@@ -12617,11 +12763,13 @@
     },
     "texts": {
      "de": "Darüber in der Absicht zu streiten, um das Urtheil anderer, welches von dem unsrigen verschieden ist, gleich als ob es diesem logisch entgegen gesetzt wäre, für unrichtig zu schelten, wäre Thorheit; in Ansehung des Angenehmen gilt also der Grundsatz: ein jeder hat seinen eigenen Geschmack (der Sinne).",
-     "en": "To strive here with the design of reproving as incorrect another man’s judgement which is different from our own, as if the judgements were logically opposed, would be folly. As regards the pleasant therefore the fundamental proposition is valid, every one has his own taste (the taste of Sense)."
+     "en": "To strive here with the design of reproving as incorrect another man’s judgement which is different from our own, as if the judgements were logically opposed, would be folly. As regards the pleasant therefore the fundamental proposition is valid, every one has his own taste (the taste of Sense).",
+     "ru": "Поэтому было бы нелепостью спорить и поносить, как неверное, чужое суждение, которое отличается от нашего суждения, как будто бы оно было противоположно ему; следовательно, по отношению к приятному имеет полное значение то основоположение, что Каждый имеет свой собственный вкус (внешних чувств)."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n227/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_57"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_57",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/29"
     },
     "refs": [
      [
@@ -12631,6 +12779,10 @@
      [
       "en",
       "Bernard 1914, p. 57"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 54"
      ]
     ]
    },
@@ -12737,11 +12889,13 @@
     },
     "texts": {
      "de": "Schön ist das, was ohne Begriff allgemein gefällt.",
-     "en": "The beautiful is that which pleases universally, without a concept."
+     "en": "The beautiful is that which pleases universally, without a concept.",
+     "ru": "Прекрасно то, что всем нравится без понятия."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n234/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_67"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_67",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/33"
     },
     "refs": [
      [
@@ -12751,6 +12905,10 @@
      [
       "en",
       "Bernard 1914, p. 67"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 63"
      ]
     ]
    },
@@ -12761,11 +12919,13 @@
     },
     "texts": {
      "de": "Das Geschmacksurtheil ist von dem Begriffe der Vollkommenheit gänzlich unabhängig.",
-     "en": "The judgement of taste is quite independent of the concept of perfection"
+     "en": "The judgement of taste is quite independent of the concept of perfection",
+     "ru": "Суждение вкуса совершенно не зависит от понятия о совершенстве."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n241/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_77"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_77",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39"
     },
     "refs": [
      [
@@ -12775,6 +12935,10 @@
      [
       "en",
       "Bernard 1914, p. 77"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 74"
      ]
     ],
     "note": "The title of the section. Bernard’s title carries no full stop."
@@ -12810,11 +12974,13 @@
     },
     "texts": {
      "de": "Nun ist das Geschmacksurtheil ein ästhetisches Urtheil, d. i. ein solches, was auf subjectiven Gründen beruht, und dessen Bestimmungsgrund kein Begriff, mithin auch nicht der eines bestimmten Zwecks sein kann.",
-     "en": "Now the judgement of taste is an aesthetical judgement, i.e. such as rests on subjective grounds, the determining ground of which cannot be a concept, and consequently cannot be the concept of a definite purpose."
+     "en": "Now the judgement of taste is an aesthetical judgement, i.e. such as rests on subjective grounds, the determining ground of which cannot be a concept, and consequently cannot be the concept of a definite purpose.",
+     "ru": "А суждение вкуса есть эстетическое суждение, т. е. такое, которое покоится на субъективных основах, основа определения которого не может быть понятием, а, значит, и понятием определенной цели."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n243/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_79"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_79",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39"
     },
     "refs": [
      [
@@ -12824,6 +12990,10 @@
      [
       "en",
       "Bernard 1914, p. 79"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 75"
      ]
     ]
    },
@@ -12834,11 +13004,13 @@
     },
     "texts": {
      "de": "Es giebt zweierlei Arten von Schönheit: freie Schönheit (pulchritudo vaga), oder die bloß anhängende Schönheit (pulchritudo adhaerens). Die erstere setzt keinen Begriff von dem voraus, was der Gegenstand sein soll; die zweite setzt einen solchen und die Vollkommenheit des Gegenstandes nach demselben voraus.",
-     "en": "There are two kinds of beauty; free beauty (pulchritudo vaga) or merely dependent beauty (pulchritudo adhaerens). The first presupposes no concept of what the object ought to be; the second does presuppose such a concept and the perfection of the object in accordance therewith."
+     "en": "There are two kinds of beauty; free beauty (pulchritudo vaga) or merely dependent beauty (pulchritudo adhaerens). The first presupposes no concept of what the object ought to be; the second does presuppose such a concept and the perfection of the object in accordance therewith.",
+     "ru": "Есть два вида красоты: свободная красота (pulchritudo vaga) и только привходящая красота (pulchritudo adhaerens). Первая не предполагает никакого понятия о том, чем должен быть предмет; вторая предполагает такое понятие и совершенство предмета соответственно этому понятию."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n244/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_81"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_81",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40"
     },
     "refs": [
      [
@@ -12848,6 +13020,10 @@
      [
       "en",
       "Bernard 1914, p. 81"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 77"
      ]
     ]
    },
@@ -12858,11 +13034,13 @@
     },
     "texts": {
      "de": "In der Beurtheilung einer freien Schönheit (der bloßen Form nach) ist das Geschmacksurtheil rein.",
-     "en": "In the judging of a free beauty (according to the mere form) the judgement of taste is pure."
+     "en": "In the judging of a free beauty (according to the mere form) the judgement of taste is pure.",
+     "ru": "В оценке свободной красоты (только по форме) суждение вкуса чисто."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n244/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_82"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_82",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40"
     },
     "refs": [
      [
@@ -12872,6 +13050,10 @@
      [
       "en",
       "Bernard 1914, p. 82"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 77"
      ]
     ]
    },
@@ -12930,11 +13112,13 @@
     },
     "texts": {
      "de": "Die Bedingung der Nothwendigkeit, die ein Geschmacksurtheil vorgiebt, ist die Idee eines Gemeinsinnes.",
-     "en": "The condition of necessity which a judgement of taste asserts is the Idea of a common sense"
+     "en": "The condition of necessity which a judgement of taste asserts is the Idea of a common sense",
+     "ru": "Условие необходимости, которое указывает суждение вкуса, есть идея общего чувства (Gemeinsinn)."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n252/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_92"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_92",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46"
     },
     "refs": [
      [
@@ -12944,6 +13128,10 @@
      [
       "en",
       "Bernard 1914, p. 92"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 88"
      ]
     ],
     "note": "The title of the section. Bernard’s title carries no full stop."
@@ -12955,11 +13143,13 @@
     },
     "texts": {
      "de": "Also nur unter der Voraussetzung, daß es einen Gemeinsinn gebe (wodurch wir aber keinen äußern Sinn, sondern die Wirkung aus dem freien Spiel unserer Erkenntnißkräfte verstehen), nur unter Voraussetzung, sage ich, eines solchen Gemeinsinns kann das Geschmacksurtheil gefällt werden.",
-     "en": "Hence it is only under the presupposition that there is a common sense (by which we do not understand an external sense, but the effect resulting from the free play of our cognitive powers)—it is only under this presupposition, I say, that the judgement of taste can be laid down."
+     "en": "Hence it is only under the presupposition that there is a common sense (by which we do not understand an external sense, but the effect resulting from the free play of our cognitive powers)—it is only under this presupposition, I say, that the judgement of taste can be laid down.",
+     "ru": "Следовательно, только под предположением того, что есть общее чувство (а под этим мы понимаем не внешнее чувство, а только то действие, которое возникает из свободной игры наших познавательных сил), только под предположением, говорю я, такого общего чувства и может быть составлено суждение вкуса."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n253/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_93"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_93",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46"
     },
     "refs": [
      [
@@ -12969,6 +13159,10 @@
      [
       "en",
       "Bernard 1914, p. 93"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 88"
      ]
     ]
    },
@@ -12979,11 +13173,13 @@
     },
     "texts": {
      "de": "In allen Urtheilen, wodurch wir etwas für schön erklären, verstatten wir keinem anderer Meinung zu sein; ohne gleichwohl unser Urtheil auf Begriffe, sondern nur auf unser Gefühl zu gründen: welches wir also nicht als Privatgefühl, sondern als ein gemeinschaftliches zum Grunde legen.",
-     "en": "In all judgements by which we describe anything as beautiful, we allow no one to be of another opinion; without however grounding our judgement on concepts but only on our feeling, which we therefore place at its basis not as a private, but as a communal feeling."
+     "en": "In all judgements by which we describe anything as beautiful, we allow no one to be of another opinion; without however grounding our judgement on concepts but only on our feeling, which we therefore place at its basis not as a private, but as a communal feeling.",
+     "ru": "Во всех суждениях, где мы признаем что-либо прекрасным, мы никому не позволяем быть другого мнения, хотя при этом мы основываем свое суждение не на понятии, а только на нашем чувстве, которое мы, следовательно, полагаем в его основу не как частное чувство, но как общее."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n254/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_94"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_94",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47"
     },
     "refs": [
      [
@@ -12993,6 +13189,10 @@
      [
       "en",
       "Bernard 1914, p. 94"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 91"
      ]
     ]
    },
@@ -13003,11 +13203,13 @@
     },
     "texts": {
      "de": "Diese unbestimmte Norm eines Gemeinsinns wird von uns wirklich vorausgesetzt: das beweiset unsere Anmaßung Geschmacksurtheile zu fällen.",
-     "en": "This indeterminate norm of a common sense is actually presupposed by us; as is shown by our claim to lay down judgements of taste."
+     "en": "This indeterminate norm of a common sense is actually presupposed by us; as is shown by our claim to lay down judgements of taste.",
+     "ru": "И действительно мы предполагаем эту неопределенную норму общего чувства; это доказывает уже наше притязание давать суждения вкуса."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n254/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_95"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_95",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47"
     },
     "refs": [
      [
@@ -13017,6 +13219,10 @@
      [
       "en",
       "Bernard 1914, p. 95"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 91"
      ]
     ]
    },
@@ -13027,11 +13233,13 @@
     },
     "texts": {
      "de": "Schön ist, was ohne Begriff als Gegenstand eines nothwendigen Wohlgefallens erkannt wird.",
-     "en": "The beautiful is that which without any concept is cognised as the object of a necessary satisfaction."
+     "en": "The beautiful is that which without any concept is cognised as the object of a necessary satisfaction.",
+     "ru": "Прекрасно то, что познается без понятия, как предмет необходимого удовольствия."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n255/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_96"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_96",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/48"
     },
     "refs": [
      [
@@ -13041,6 +13249,10 @@
      [
       "en",
       "Bernard 1914, p. 96"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 92"
      ]
     ]
    },
@@ -13147,11 +13359,13 @@
     },
     "texts": {
      "de": "Erhaben nennen wir das, was schlechthin groß ist.",
-     "en": "We call that sublime which is absolutely great."
+     "en": "We call that sublime which is absolutely great.",
+     "ru": "Высоким мы называем то, что безусловно велико."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n263/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_106"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_106",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/53"
     },
     "refs": [
      [
@@ -13161,6 +13375,10 @@
      [
       "en",
       "Bernard 1914, p. 106"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 103"
      ]
     ]
    },
@@ -13171,11 +13389,13 @@
     },
     "texts": {
      "de": "Die obige Erklärung kann auch so ausgedrückt werden: Erhaben ist das, mit welchem in Vergleichung alles andere klein ist.",
-     "en": "The foregoing explanation can be thus expressed: the sublime is that in comparison with which everything else is small."
+     "en": "The foregoing explanation can be thus expressed: the sublime is that in comparison with which everything else is small.",
+     "ru": "Вышеуказанное объяснение может быть выражено и так: высокое есть то, в сравнении с чем все другое мало."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n265/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_109"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_109",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/54"
     },
     "refs": [
      [
@@ -13185,6 +13405,10 @@
      [
       "en",
       "Bernard 1914, p. 109"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 105"
      ]
     ]
    },
@@ -13195,11 +13419,13 @@
     },
     "texts": {
      "de": "Mithin ist die Geistesstimmung durch eine gewisse die reflectirende Urtheilskraft beschäftigende Vorstellung, nicht aber das Object erhaben zu nennen.",
-     "en": "Consequently it is the state of mind produced by a certain representation with which the reflective Judgement is occupied, and not the Object, that is to be called sublime."
+     "en": "Consequently it is the state of mind produced by a certain representation with which the reflective Judgement is occupied, and not the Object, that is to be called sublime.",
+     "ru": "Значит, высоким надо называть настроение духа под влиянием известного представления, занимающего рефлективную способность суждения, а не объект."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n265/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_110"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_110",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/55"
     },
     "refs": [
      [
@@ -13209,6 +13435,10 @@
      [
       "en",
       "Bernard 1914, p. 110"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 106"
      ]
     ]
    },
@@ -13291,11 +13521,13 @@
     },
     "texts": {
      "de": "Erhaben ist also die Natur in derjenigen ihrer Erscheinungen, deren Anschauung die Idee ihrer Unendlichkeit bei sich führt.",
-     "en": "Nature is therefore sublime in those of its phenomena, whose intuition brings with it the Idea of their infinity."
+     "en": "Nature is therefore sublime in those of its phenomena, whose intuition brings with it the Idea of their infinity.",
+     "ru": "Следовательно, природа высока в тех её явлениях, созерцание которых возбуждает идею об её бесконечности."
     },
     "links": {
      "de": "https://archive.org/details/kantsgesammeltes05imma/page/n270/mode/1up",
-     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_116"
+     "en": "https://www.gutenberg.org/cache/epub/48433/pg48433-images.html#Page_116",
+     "ru": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57"
     },
     "refs": [
      [
@@ -13305,6 +13537,10 @@
      [
       "en",
       "Bernard 1914, p. 116"
+     ],
+     [
+      "ru",
+      "«Критика способности суждения». Санкт-Петербург: М. В. Попов, 1898; экземпляр Российской государственной библиотеки., p. 111"
      ]
     ]
    },

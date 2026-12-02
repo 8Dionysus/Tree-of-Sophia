@@ -1,0 +1,1530 @@
+{
+ "language": "ru",
+ "witness": {
+  "edition": "Иммануил Кант. Критика способности суждения. Перевод Н. М. Соколова. Санкт-Петербург: М. В. Попов, 1898.",
+  "year": 1898,
+  "url": "https://viewer.rsl.ru/ru/rsl01003683011",
+  "licence": "Русский перевод Соколова 1898 года является общественным достоянием по сроку охраны; титул и каталог РГБ подтверждают переводчика. Для Мексики LFDA ст. 29(I), 100 лет после смерти: Соколов умер в 1908 году, консервативный срок истёк с 1 января 2009 года; источник https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf. Состав участников и оценка требуют независимой проверки.",
+  "attribution": "Иммануил Кант, «Критика способности суждения», перевод Н. М. Соколова. Санкт-Петербург: М. В. Попов, 1898; скан Российской государственной библиотеки.",
+  "maker": "codex-ru-week2-01a2201e",
+  "normalization": "Дореформенная орфография приведена к современной по правилам 1918 года с использованием orthography.mjs (ѣ→е, і→и, ѳ→ф, ѵ→и, конечный ъ, окончания и приставки); дополнительно отдельно привязанные к скану исправления фиксируют современную слитность, дефисы и окончания возвратных причастий. Печатные предлоги въ/съ сохраняются как в/с без добавления гласных; слова издания не заменяются.",
+  "persons": [
+   {
+    "role": "author",
+    "qid": "Q9312",
+    "name": {
+     "en": "Immanuel Kant",
+     "ru": "Иммануил Кант"
+    },
+    "born": 1724,
+    "died": 1804,
+    "source": "https://www.wikidata.org/wiki/Q9312",
+    "evidence": {
+     "file": "wikidata-Q9312.json",
+     "sha256": "5d489cd98d910151140a3cffd7cf6c2e19c4ffcd86fbc1997dd1fbcd7aabbf43",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q9312.json"
+    }
+   },
+   {
+    "role": "translator",
+    "name": {
+     "en": "Соколов, Николай Матвеевич",
+     "ru": "Николай Матвеевич Соколов"
+    },
+    "born": 1860,
+    "died": 1908,
+    "source": "https://search.rsl.ru/ru/record/01003683011",
+    "evidence": {
+     "kind": "reference",
+     "file": "person-a0626b427c8815f8d04616e286d79e98d7bca598cb81eb91ad84b649c673776e.html",
+     "sha256": "a0626b427c8815f8d04616e286d79e98d7bca598cb81eb91ad84b649c673776e",
+     "url": "https://search.rsl.ru/ru/record/01003683011"
+    }
+   }
+  ],
+  "rights": {
+   "russia": {
+    "basis": "public-domain",
+    "law": "ГК РФ ст. 1281 и ст. 6 Федерального закона № 231-ФЗ: Кант умер в 1804, переводчик Соколов в 1908, до временной границы 1943; каталог и титул 1898 атрибутируют перевод ему."
+   },
+   "usa": {
+    "basis": "public-domain",
+    "law": "The translation was published in Saint Petersburg in 1898. U.S. Copyright Office Circular 38B (https://www.copyright.gov/circs/circ38b.pdf) explains that restored foreign works receive the remaining U.S. term and pre-1978 published works generally have a 95-year term from first publication; even a restored term for this 1898 edition expired before 2026. Verify publication and contributors independently."
+   },
+   "eu": {
+    "basis": "public-domain",
+    "law": "Directive 2006/116/EC, Article 1: срок 70 лет после смерти автора; Кант умер в 1804, переводчик Соколов в 1908, оба срока давно истекли."
+   }
+  }
+ },
+ "sources": [],
+ "images": [
+  {
+   "file": "rsl-leaf23.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf24.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/24",
+   "sha256": "e17c8ef4ce1f89f72b173a89c2a74dbe4ff2c5259afc7b874fe2d027945c5451",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-title.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/2",
+   "sha256": "efb3fb4ea59813a4cf716f495bb5d1046b85329d0d0790a7f70ca46950bf3333",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf27.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+   "sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-title1.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/1",
+   "sha256": "50be5c1d34669ec1868134f61f80db5cc108537d90b14cecc6a658ed88d0f12f",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf28.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28",
+   "sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf29.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/29",
+   "sha256": "c39ae96fc59a9320786685d534c139237964f79069cdef0db05651b792dc0509",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-second-leaf23.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "by": "second"
+  },
+  {
+   "file": "rsl-second-leaf27.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+   "sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+   "by": "second"
+  },
+  {
+   "file": "rsl-second-leaf28.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28",
+   "sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa",
+   "by": "second"
+  },
+  {
+   "file": "rsl-second-leaf29.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/29",
+   "sha256": "c39ae96fc59a9320786685d534c139237964f79069cdef0db05651b792dc0509",
+   "by": "second"
+  },
+  {
+   "file": "rsl-leaf22.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/22",
+   "sha256": "33d121440da32809984c547a6ced3f4577a6487af9427bc01fdd2c1f85eda280",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf32.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/32",
+   "sha256": "f4611f72d55ebbe15aff44616e2b6e6fb3818ed7dae83b463ba3b29d3196cc7f",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf33.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/33",
+   "sha256": "bbe0ecdb9397acdfd5efc9d04ac6bae7110a0474718919973c9c0ef1b64e989d",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf39.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39",
+   "sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf40.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40",
+   "sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf46.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46",
+   "sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf47.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47",
+   "sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf48.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/48",
+   "sha256": "01580a0582f00f3fe0b060121d4d58df824d3edca8fdbe02f7301c0a984ee9b4",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf52.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/52",
+   "sha256": "b79498818492ddb094e86d9b2d4a2e2d4df0916295109a44a6192fa6e03e7aa2",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf53.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/53",
+   "sha256": "0efaa766326c11f0a216e02300dfbb9d879ab941f0c3e86e18d07a4547ca8d64",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf54.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/54",
+   "sha256": "edfc0b9227a2e6bfe465a5dfdd1311265d6c77cc16dde939ebb69d47996d6a30",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf55.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/55",
+   "sha256": "d1fde98b74b7ddf2cd81ac20312a73bd4fc6b663760421c2850ad02a3352ce4c",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf56.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/56",
+   "sha256": "572bfac38293db0b69328f4cb7694c93f160a2229420bdbae33027b2d6616285",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf57.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57",
+   "sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf59.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/59",
+   "sha256": "b60bc4acfb61ff7ce8534b281300a40f0961f4aa1621350ee135cebc1534b49a",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf61.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+   "sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf43.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/43",
+   "sha256": "4202dfcfd4b7e218e6883cc3003b63da1c280acbfdc04186e77ca8f110c2e19c",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf44.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/44",
+   "sha256": "abaeef889256acb14f89bc7d1763666718f59312c1e286b5cc5296f814f87d62",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf50.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+   "sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf93.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/93",
+   "sha256": "ac30c5741e07085a678598c1f7796b4f8903e840643a34037dec24f603fa158a",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-leaf31.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/31",
+   "sha256": "0b003b68c85187d2db143d64de95b304474fa09663c4a34d6304587d9f44da66",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-review-independent-leaf23.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf27.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+   "sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf28.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28",
+   "sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf29.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/29",
+   "sha256": "c39ae96fc59a9320786685d534c139237964f79069cdef0db05651b792dc0509",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf33.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/33",
+   "sha256": "bbe0ecdb9397acdfd5efc9d04ac6bae7110a0474718919973c9c0ef1b64e989d",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf39.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39",
+   "sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf40.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40",
+   "sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf44.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/44",
+   "sha256": "abaeef889256acb14f89bc7d1763666718f59312c1e286b5cc5296f814f87d62",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf46.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46",
+   "sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf47.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47",
+   "sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf48.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/48",
+   "sha256": "01580a0582f00f3fe0b060121d4d58df824d3edca8fdbe02f7301c0a984ee9b4",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf50.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+   "sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf52.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/52",
+   "sha256": "b79498818492ddb094e86d9b2d4a2e2d4df0916295109a44a6192fa6e03e7aa2",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf53.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/53",
+   "sha256": "0efaa766326c11f0a216e02300dfbb9d879ab941f0c3e86e18d07a4547ca8d64",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf54.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/54",
+   "sha256": "edfc0b9227a2e6bfe465a5dfdd1311265d6c77cc16dde939ebb69d47996d6a30",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf55.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/55",
+   "sha256": "d1fde98b74b7ddf2cd81ac20312a73bd4fc6b663760421c2850ad02a3352ce4c",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf57.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57",
+   "sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf59.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/59",
+   "sha256": "b60bc4acfb61ff7ce8534b281300a40f0961f4aa1621350ee135cebc1534b49a",
+   "by": "second"
+  },
+  {
+   "file": "rsl-review-independent-leaf61.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+   "sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7",
+   "by": "second"
+  },
+  {
+   "file": "rsl-leaf51.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/51",
+   "sha256": "72924aafb012a99317645722fb2fb4aab8f253e2acc2bf0108c6a4d0691cc949",
+   "by": "maker"
+  },
+  {
+   "file": "rsl-independent-final-leaf50.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+   "sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855",
+   "by": "second"
+  },
+  {
+   "file": "rsl-independent-final-leaf51.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/51",
+   "sha256": "72924aafb012a99317645722fb2fb4aab8f253e2acc2bf0108c6a4d0691cc949",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf23.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf27.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+   "sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf28.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28",
+   "sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf33.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/33",
+   "sha256": "bbe0ecdb9397acdfd5efc9d04ac6bae7110a0474718919973c9c0ef1b64e989d",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf39.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39",
+   "sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf40.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40",
+   "sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf46.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46",
+   "sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf47.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47",
+   "sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf48.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/48",
+   "sha256": "01580a0582f00f3fe0b060121d4d58df824d3edca8fdbe02f7301c0a984ee9b4",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf50.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+   "sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf51.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/51",
+   "sha256": "72924aafb012a99317645722fb2fb4aab8f253e2acc2bf0108c6a4d0691cc949",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf53.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/53",
+   "sha256": "0efaa766326c11f0a216e02300dfbb9d879ab941f0c3e86e18d07a4547ca8d64",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf54.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/54",
+   "sha256": "edfc0b9227a2e6bfe465a5dfdd1311265d6c77cc16dde939ebb69d47996d6a30",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf55.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/55",
+   "sha256": "d1fde98b74b7ddf2cd81ac20312a73bd4fc6b663760421c2850ad02a3352ce4c",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf57.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57",
+   "sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf61.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+   "sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf29.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/29",
+   "sha256": "c39ae96fc59a9320786685d534c139237964f79069cdef0db05651b792dc0509",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf59.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/59",
+   "sha256": "b60bc4acfb61ff7ce8534b281300a40f0961f4aa1621350ee135cebc1534b49a",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf44.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/44",
+   "sha256": "abaeef889256acb14f89bc7d1763666718f59312c1e286b5cc5296f814f87d62",
+   "by": "second"
+  },
+  {
+   "file": "terra-verified-leaf56.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/56",
+   "sha256": "572bfac38293db0b69328f4cb7694c93f160a2229420bdbae33027b2d6616285",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf23.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf27.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+   "sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf28.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28",
+   "sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf29.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/29",
+   "sha256": "c39ae96fc59a9320786685d534c139237964f79069cdef0db05651b792dc0509",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf33.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/33",
+   "sha256": "bbe0ecdb9397acdfd5efc9d04ac6bae7110a0474718919973c9c0ef1b64e989d",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf39.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39",
+   "sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf40.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40",
+   "sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf46.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46",
+   "sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf47.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47",
+   "sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf48.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/48",
+   "sha256": "01580a0582f00f3fe0b060121d4d58df824d3edca8fdbe02f7301c0a984ee9b4",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf53.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/53",
+   "sha256": "0efaa766326c11f0a216e02300dfbb9d879ab941f0c3e86e18d07a4547ca8d64",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf54.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/54",
+   "sha256": "edfc0b9227a2e6bfe465a5dfdd1311265d6c77cc16dde939ebb69d47996d6a30",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf55.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/55",
+   "sha256": "d1fde98b74b7ddf2cd81ac20312a73bd4fc6b663760421c2850ad02a3352ce4c",
+   "by": "second"
+  },
+  {
+   "file": "codex-second-20261202-leaf57.jpg",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57",
+   "sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774",
+   "by": "second"
+  }
+ ],
+ "places": {
+  "§2 204.20-21": {
+   "text": "Наслаждение, которое определяет суждение вкуса, свободно от всякого интереса.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Наслажденіе, которое опредѣляетъ сужденіе вкуса, свободно отъ всякаго интереса."
+   },
+   "page": "p. 43",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "image_sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "alignment": "Заголовок § 2 издания Соколова передаёт немецкое предложение об отсутствии интереса в наслаждении, определяющем суждение вкуса."
+  },
+  "§2 204.22-23": {
+   "text": "Интересом мы называем наслаждение, которое мы соединяем с представлением о существовании предмета.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Интересомъ мы называемъ наслажденіе, которое мы соединяемъ съ представленіемъ о существованіи предмета."
+   },
+   "page": "p. 43",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "image_sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "alignment": "Первая фраза § 2 определяет интерес через наслаждение, соединяемое с представлением о существовании предмета, как и немецкий оригинал."
+  },
+  "§2 205.07-09": {
+   "text": "Здесь хотят только знать, сопровождается ли во мне это простое представление о предмете чувством удовольствия, как бы я ни был вообще равнодушен к существованию предмета этого представления.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Здѣсь хотятъ только знать, сопровождается ли во мнѣ это простое представленіе о предметѣ чувствомъ удовольствія, какъ бы я ни былъ вообще равнодушенъ къ существованію предмета этого представленія."
+   },
+   "page": "p. 43",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/23",
+   "image_sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9",
+   "alignment": "Фраза передаёт вопрос об удовольствии от простого представления и безразличии к существованию предмета, как немецкое место."
+  },
+  "§5 211.02-04": {
+   "text": "Вкус есть способность суждения о предмете или о способе его представления применительно удовольствию или неудовольствию без всякого интереса к этому предмету. Предмет такого удовольствия называется прекрасным.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet. Second reader found an added preposition; the page reads without it.",
+    "original_text": "Вкусъ есть способность сужденія о предметѣ или о способѣ его представленія примѣнительно удовольствію или неудовольствію безъ всякаго интереса къ этому предмету. Предметъ такого удовольствія называется прекраснымъ."
+   },
+   "page": "p. 51",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+   "image_sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+   "alignment": "Оба предложения определяют вкус как суждение без интереса и называют предмет такого удовольствия прекрасным, как соответствующие немецкие предложения."
+  },
+  "§5 209.29-210.06": {
+   "text": "Приятное, прекрасное, и доброе обозначают, следовательно, три различных отношения представлений к чувству удовольствия и неудовольствия, по отношению к которому мы можем отличать друг от друга предметы или способы их представления; и выражения, соответствующие каждому из них, в которых обозначается то, что именно здесь нравится, не одинаковы. Приятным каждый называет то, что ему доставляет удовольствие; прекрасным, что ему только нравится; добрым, что он ценит, одобряет, т. е. в чем он полагает объективное значение.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Пріятное, прекрасное, и доброе обозначаютъ, слѣдовательно, три различныхъ отношенія представленій къ чувству удовольствія и неудовольствія, по отношенію къ которому мы можемъ отличать другъ отъ друга предметы или способы ихъ представленія; и выраженія, соотвѣтствующія каждому изъ нихъ, въ которыхъ обозначается то, что именно здѣсь нравится, не одинаковы. Пріятнымъ каждый называетъ то, что ему доставляетъ удовольствіе; прекраснымъ, что ему только нравится; добрымъ, что онъ цѣнитъ, одобряетъ, т. е. въ чемъ онъ полагаетъ объективное значеніе."
+   },
+   "page": "p. 50",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+   "image_sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+   "alignment": "Два предложения различают приятное, прекрасное и доброе и сопоставляют их с удовольствием, простым нравлением и одобрением, как и немецкий оригинал."
+  },
+  "§6 211.08-09": {
+   "text": "Прекрасное есть то, что без понятия представляется, как объект общего наслаждения.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Прекрасное есть то, что безъ понятія представляется, какъ объектъ общаго наслажденія."
+   },
+   "page": "p. 52",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28",
+   "image_sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa",
+   "alignment": "Заголовок § 6 определяет прекрасное как предмет общего наслаждения без понятия, соответствуя немецкому месту."
+  },
+  "§6 212.01-05": {
+   "text": "Следовательно, суждению вкуса, при сознании отрешения в нем от всякого интереса, присуще притязание на значимость для каждого, но без всеобщности, основанной на объекте; т. е. с ним должно быть соединяемо притязание на субъективную всеобщность.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Слѣдовательно, сужденію вкуса, при сознаніи отрѣшенія въ немъ отъ всякаго интереса, присуще притязаніе на значимость для каждаго, но безъ всеобщности, основанной на объектѣ; т. е. съ нимъ должно быть соединяемо притязаніе на субъективную всеобщность."
+   },
+   "page": "p. 53",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/28",
+   "image_sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa",
+   "alignment": "Предложение передаёт притязание суждения вкуса на значимость для каждого и субъективную всеобщность без объективного основания, как немецкий текст."
+  },
+  "§7 212.19-23": {
+   "text": "Поэтому было бы нелепостью спорить и поносить, как неверное, чужое суждение, которое отличается от нашего суждения, как будто бы оно было противоположно ему; следовательно, по отношению к приятному имеет полное значение то основоположение, что Каждый имеет свой собственный вкус (внешних чувств).",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet. The spaced printed text begins with a capital letter.",
+    "original_text": "Поэтому было бы нелѣпостью спорить и поносить, какъ невѣрное, чужое сужденіе, которое отличается отъ нашего сужденія, какъ будто бы оно было противоположно ему; слѣдовательно, по отношенію къ пріятному имѣетъ полное значеніе то основоположеніе, что Каждый имѣетъ свой собственный вкусъ (внѣшнихъ чувствъ)."
+   },
+   "page": "p. 54",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/29",
+   "image_sha256": "c39ae96fc59a9320786685d534c139237964f79069cdef0db05651b792dc0509",
+   "alignment": "Фраза об индивидуальном вкусе внешних чувств и бессмысленности спора о приятном соответствует немецкому месту; русская фраза опускает немецкое логическое противопоставление."
+  },
+  "§9 219.25": {
+   "text": "Прекрасно то, что всем нравится без понятия.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Прекрасно то, что всѣмъ нравится безъ понятія."
+   },
+   "page": "p. 63",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/33",
+   "image_sha256": "bbe0ecdb9397acdfd5efc9d04ac6bae7110a0474718919973c9c0ef1b64e989d",
+   "alignment": "Формула второго момента говорит о всеобщем нравлении без понятия, как немецкий оригинал."
+  },
+  "§15 226.22-23": {
+   "text": "Суждение вкуса совершенно не зависит от понятия о совершенстве.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Сужденіе вкуса совершенно не зависитъ отъ понятія о совершенствѣ."
+   },
+   "page": "p. 74",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39",
+   "image_sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005",
+   "alignment": "Заголовок § 15 утверждает независимость суждения вкуса от понятия совершенства, как и немецкий оригинал."
+  },
+  "§15 228.06-08": {
+   "text": "А суждение вкуса есть эстетическое суждение, т. е. такое, которое покоится на субъективных основах, основа определения которого не может быть понятием, а, значит, и понятием определенной цели.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "А сужденіе вкуса есть эстетическое сужденіе, т. е. такое, которое покоится на субъективныхъ основахъ, основа опредѣленія котораго не можетъ быть понятіемъ, а, значитъ, и понятіемъ опредѣленной цѣли."
+   },
+   "page": "p. 75",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/39",
+   "image_sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005",
+   "alignment": "Фраза говорит о субъективной основе эстетического суждения и исключении понятия определённой цели, как немецкий оригинал."
+  },
+  "§16 229.10-14": {
+   "text": "Есть два вида красоты: свободная красота (pulchritudo vaga) и только привходящая красота (pulchritudo adhaerens). Первая не предполагает никакого понятия о том, чем должен быть предмет; вторая предполагает такое понятие и совершенство предмета соответственно этому понятию.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Есть два вида красоты: свободная красота (pulchritudo vaga) и только привходящая красота (pulchritudo adhaerens). Первая не предполагаетъ никакого понятія о томъ, чѣмъ долженъ быть предметъ; вторая предполагаетъ такое понятіе и совершенство предмета соотвѣтственно этому понятію."
+   },
+   "page": "p. 77",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40",
+   "image_sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4",
+   "alignment": "Фразы различают свободную и привходящую красоту по наличию понятия о том, чем должен быть предмет, как в немецком месте."
+  },
+  "§16 229.33-34": {
+   "text": "В оценке свободной красоты (только по форме) суждение вкуса чисто.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Въ оцѣнкѣ свободной красоты (только по формѣ) сужденіе вкуса чисто."
+   },
+   "page": "p. 77",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/40",
+   "image_sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4",
+   "alignment": "Фраза утверждает чистоту суждения вкуса об оценке свободной красоты по форме, как немецкий оригинал."
+  },
+  "§20 237.32-33": {
+   "text": "Условие необходимости, которое указывает суждение вкуса, есть идея общего чувства (Gemeinsinn).",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Условіе необходимости, которое указываетъ сужденіе вкуса, есть идея общаго чувства (Gemeinsinn)."
+   },
+   "page": "p. 88",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46",
+   "image_sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7",
+   "alignment": "Заголовок § 20 называет общее чувство условием необходимости суждения вкуса, как немецкое место."
+  },
+  "§20 238.12-16": {
+   "text": "Следовательно, только под предположением того, что есть общее чувство (а под этим мы понимаем не внешнее чувство, а только то действие, которое возникает из свободной игры наших познавательных сил), только под предположением, говорю я, такого общего чувства и может быть составлено суждение вкуса.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Слѣдовательно, только подъ предположеніемъ того, что есть общее чувство (а подъ этимъ мы понимаемъ не внѣшнее чувство, а только то дѣйствіе, которое возникаетъ изъ свободной игры нашихъ познавательныхъ силъ), только подъ предположеніемъ, говорю я, такого общаго чувства и можетъ быть составлено сужденіе вкуса."
+   },
+   "page": "p. 88",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/46",
+   "image_sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7",
+   "alignment": "Предложение связывает возможность суждения вкуса с предположением общего чувства как действия свободной игры познавательных сил, как немецкий текст."
+  },
+  "§22 239.16-19": {
+   "text": "Во всех суждениях, где мы признаем что-либо прекрасным, мы никому не позволяем быть другого мнения, хотя при этом мы основываем свое суждение не на понятии, а только на нашем чувстве, которое мы, следовательно, полагаем в его основу не как частное чувство, но как общее.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Во всѣхъ сужденіяхъ, гдѣ мы признаемъ что-либо прекраснымъ, мы никому не позволяемъ быть другого мнѣнія, хотя при этомъ мы основываемъ свое сужденіе не на понятіи, а только на нашемъ чувствѣ, которое мы, слѣдовательно, полагаемъ въ его основу не какъ частное чувство, но какъ общее."
+   },
+   "page": "p. 91",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47",
+   "image_sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166",
+   "alignment": "Предложение говорит о притязании на согласие и общем чувстве вместо понятия как основе суждения, как немецкое место."
+  },
+  "§22 239.34-35": {
+   "text": "И действительно мы предполагаем эту неопределенную норму общего чувства; это доказывает уже наше притязание давать суждения вкуса.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "И дѣйствительно мы предполагаемъ эту неопредѣленную норму общаго чувства; это доказываетъ уже наше притязаніе давать сужденія вкуса."
+   },
+   "page": "p. 91",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/47",
+   "image_sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166",
+   "alignment": "Предложение связывает предположение неопределённой нормы общего чувства с притязанием выносить суждения вкуса, как оригинал."
+  },
+  "§22 240.18-19": {
+   "text": "Прекрасно то, что познается без понятия, как предмет необходимого удовольствия.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Прекрасно то, что познается безъ понятія, какъ предметъ необходимаго удовольствія."
+   },
+   "page": "p. 92",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/48",
+   "image_sha256": "01580a0582f00f3fe0b060121d4d58df824d3edca8fdbe02f7301c0a984ee9b4",
+   "alignment": "Формула четвёртого момента называет прекрасное предметом необходимого удовольствия без понятия, как немецкий оригинал."
+  },
+  "§25 248.05": {
+   "text": "Высоким мы называем то, что безусловно велико.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Высокимъ мы называемъ то, что безусловно велико."
+   },
+   "page": "p. 103",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/53",
+   "image_sha256": "0efaa766326c11f0a216e02300dfbb9d879ab941f0c3e86e18d07a4547ca8d64",
+   "alignment": "Определение высокого как безусловно великого соответствует немецкому определению § 25."
+  },
+  "§25 250.12-13": {
+   "text": "Вышеуказанное объяснение может быть выражено и так: высокое есть то, в сравнении с чем все другое мало.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Вышеуказанное объясненіе можетъ быть выражено и такъ: высокое есть то, въ сравненіи съ чѣмъ все другое мало."
+   },
+   "page": "p. 105",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/54",
+   "image_sha256": "edfc0b9227a2e6bfe465a5dfdd1311265d6c77cc16dde939ebb69d47996d6a30",
+   "alignment": "Формула определяет высокое как то, в сравнении с чем всё остальное мало, как в немецком тексте."
+  },
+  "§25 250.30-32": {
+   "text": "Значит, высоким надо называть настроение духа под влиянием известного представления, занимающего рефлективную способность суждения, а не объект.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Значитъ, высокимъ надо называть настроеніе духа подъ вліяніемъ извѣстнаго представленія, занимающаго рефлективную способность сужденія, а не объектъ."
+   },
+   "page": "p. 106",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/55",
+   "image_sha256": "d1fde98b74b7ddf2cd81ac20312a73bd4fc6b663760421c2850ad02a3352ce4c",
+   "alignment": "Высоким называется состояние духа при представлении, а не объект; это соответствует немецкому месту."
+  },
+  "§26 255.14-15": {
+   "text": "Следовательно, природа высока в тех её явлениях, созерцание которых возбуждает идею об её бесконечности.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+    "original_text": "Слѣдовательно, природа высока въ тѣхъ ея явленіяхъ, созерцаніе которыхъ возбуждаетъ идею объ ея безконечности."
+   },
+   "page": "p. 111",
+   "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57",
+   "image_sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774",
+   "alignment": "Природа высока в явлениях, вызывающих идею её бесконечности, как в немецком месте."
+  }
+ },
+ "review": {
+  "reader": "codex-kant-second-2026-12-02",
+  "model": "gpt-6.1-terra",
+  "date": "2026-12-02",
+  "places": {
+   "§2 204.20-21": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Заголовок полный; отсутствие интереса у определяющего суждение вкуса наслаждения соответствует AA 204.20–21. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9"
+   },
+   "§2 204.22-23": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное первое предложение абзаца; интерес есть наслаждение, связанное с представлением существования предмета (AA 204.22–23). Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9"
+   },
+   "§2 205.07-09": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное предложение внизу страницы; удовольствие от одного представления и безразличие к существованию соответствуют AA 205.07–09. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "d0c43286ac5f9225abf200ca1086b83446476934672b1129b909635cea6098f9"
+   },
+   "§5 211.02-04": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Два полных предложения; перевод добавляет «к этому предмету» к общему ohne alles Interesse; «применительно удовольствию» без предлога напечатано именно так. Основное определение вкуса и красоты сохранено, однако добавление способно ограничить смысл. Только с оговоркой; редакционно слово не добавлять. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f"
+   },
+   "§5 209.29-210.06": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Два предложения на с. 50; у немца (AA 209.29–210.05) перед определениями есть отдельная фраза об отличии выражений, у Соколова она присоединена точкой с запятой к первой. Три отношения приятного, прекрасного и доброго и их определения сохранены. Подтверждаю с указанием различия членения. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f"
+   },
+   "§6 211.08-09": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полный заголовок §6 с. 52: предмет общего наслаждения без понятия соответствует AA 211.08–09; пунктуация печати сохранена. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa"
+   },
+   "§6 212.01-05": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полная завершающая фраза §6 с. 53; притязание на значимость для каждого без объективной всеобщности и субъективная всеобщность соответствуют AA 212.01–05. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "be2e7f005d0462028d9c98c3f551b7d14a4722eaac706fa0d56779c2c211e6aa"
+   },
+   "§7 212.19-23": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное предложение с. 54; индивидуальный вкус и бессмысленность спора о приятном сохранены. AA 212.20 говорит о логической противоположности, «логически» у Соколова пропущено, к чувствам добавлено «внешних». Только с обеими оговорками. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "c39ae96fc59a9320786685d534c139237964f79069cdef0db05651b792dc0509"
+   },
+   "§9 219.25": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Изолированная завершающая формула второго момента с. 63; AA 219.25 — всеобщее нравление без понятия. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "bbe0ecdb9397acdfd5efc9d04ac6bae7110a0474718919973c9c0ef1b64e989d"
+   },
+   "§15 226.22-23": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Заголовок §15 с. 74: полная независимость от понятия совершенства соответствует AA 226.22–23. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005"
+   },
+   "§15 228.06-08": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное предложение на с. 75; «а, значит, и понятием определенной цели» — эллиптическое отрицание, AA 228.06–08 прямо исключает и понятие вообще, и понятие определённой цели. Не интерпретировать как утверждение о цели; подтверждение только с оговоркой. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "c05b920887382df5e84da8353a9942d36b8e2ff97d26d8e0fb7c24db23d20005"
+   },
+   "§16 229.10-14": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Два полных предложения с. 77; свободная и привходящая красота, отличие по понятию и совершенству совпадают с AA 229.10–14; латинские выражения присутствуют. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4"
+   },
+   "§16 229.33-34": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное предложение внизу с. 77, за ним начинается новое; оценка свободной красоты по одной форме и чистота вкуса соответствуют AA 229.33–34. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "4c16bc49d6b2db8eefc168fb1facb4a2ea40807158b44bb10a11ebdfb2ba3dd4"
+   },
+   "§20 237.32-33": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Заголовок §20 на с. 88. Немецкое vorgiebt выражает притязание суждения на необходимость; «указывает» ослабляет этот аспект. Только с оговоркой. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7"
+   },
+   "§20 238.12-16": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Заключительное полное предложение §20: общее чувство как действие свободной игры познавательных сил и условие суждения совпадает с AA 238.12–16. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "bc986c3f1cdf55c8b14a8f06dff6d23639e5a6265c12cc5623b59da0a9fcf5c7"
+   },
+   "§22 239.16-19": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Первое полное предложение основного абзаца с. 91: чувство как общее, а не частное, и непризнание другого мнения соответствуют AA 239.16–19. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166"
+   },
+   "§22 239.34-35": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное первое предложение заключительного абзаца с. 91: неопределённая норма предполагается, наше притязание выносить суждения её показывает (AA 239.34–35). Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "7fb6c9b08fba95e674f8fc817b5d992cd7a797551574799ddbccf5c8fa44e166"
+   },
+   "§22 240.18-19": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полная завершающая формула четвёртого момента с. 92: прекрасное познаётся без понятия как предмет необходимого удовольствия, AA 240.18–19. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "01580a0582f00f3fe0b060121d4d58df824d3edca8fdbe02f7301c0a984ee9b4"
+   },
+   "§25 248.05": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Первое предложение §25 с. 103: высокое как безусловно великое соответствует schlechthin groß AA 248.05. Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "0efaa766326c11f0a216e02300dfbb9d879ab941f0c3e86e18d07a4547ca8d64"
+   },
+   "§25 250.12-13": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное предложение с. 105: высокое как то, в сравнении с чем всё другое мало, соответствует AA 250.12–13. «все» в скане не снабжено точками, контекст — «всё»; подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "edfc0b9227a2e6bfe465a5dfdd1311265d6c77cc16dde939ebb69d47996d6a30"
+   },
+   "§25 250.30-32": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное предложение с. 106: высокое относится к настроению духа от представления, занимающего рефлективную способность суждения, а не к объекту (AA 250.30–32). Подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "d1fde98b74b7ddf2cd81ac20312a73bd4fc6b663760421c2850ad02a3352ce4c"
+   },
+   "§26 255.14-15": {
+    "reads": "as the packet",
+    "alignment": "02.12.2026 лично сверил страницу Соколова 1898 и немецкую академическую транскрипцию AA V. Полное предложение с. 111 о природе, явления которой вызывают идею её бесконечности (AA 255.14–15). На скане обе формы «ея», в тексте «её», форма функции нормализации; подтверждаю. Подробно: out/ru-week2/kant-25-second-a-dec2.md. Права и принятие не оцениваю.",
+    "image_sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774"
+   }
+  }
+ },
+ "candidate": {
+  "file": "research-candidate.json",
+  "sha256": "9b1456256966274eca10cc6c8a4e0f0381d3d6c8a2e850cc228df37107977181",
+  "status": "candidate-partial-needs-translator-identity-rights-and-review"
+ },
+ "withdrawn_places": [
+  {
+   "loc": "§5 210.11-17",
+   "place": {
+    "text": "Можно сказать, что из всех этих трех видов приятного, только приятное в прекрасном, и только оно одно, есть бескорыстное и свободное наслаждение, ибо здесь никакой интерес,—ни интерес внешних чувств, ни разума,—не вынуждает в нас одобрения. Поэтому о приятном можно было бы сказать, что в трех названных случаях оно относится или к склонности, или к наслаждению, или к уважению. Наслаждение есть единственное свободное удовольствие.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Можно сказать, что изъ всѣхъ этихъ трехъ видовъ пріятнаго, только пріятное въ прекрасномъ, и только оно одно, есть безкорыстное и свободное наслажденіе, ибо здѣсь никакой интересъ,—ни интересъ внѣшнихъ чувствъ, ни разума,—не вынуждаетъ въ насъ одобренія. Поэтому о пріятномъ можно было бы сказать, что въ трехъ названныхъ случаяхъ оно относится или къ склонности, или къ наслажденію, или къ уваженію. Наслажденіе есть единственное свободное удовольствіе."
+    },
+    "page": "p. 51",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/27",
+    "image_sha256": "b73488c259649eab6e2dfefb610e0f93be55acb2bc9a512d2fa66f6cf0d7308f",
+    "alignment": "Немецкое das des Geschmacks am Schönen называет удовольствие вкуса от прекрасного; Соколов пишет приятное в прекрасном без слова вкус. Немецкое Gunst в перечислении передано наслаждением, что стирает различие терминов."
+   },
+   "review": {},
+   "reason": "Соколов смешивает виды Wohlgefallen и Gunst, называет Gunst наслаждением и опускает вкус; сверка скана и немецкого текста в out/ru-week2/kant-three-boundaries-terra.md.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§9 218.08-14",
+   "place": {
+    "text": "Эта чисто субъективная (эстетическая) оценка предмета или представления, через которое этот предмет дается, предшествует чувству удовольствия от этого предмета и служит основою этого удовольствия в гармонии познавательных способностей; только на этой всеобщности субъективных условий в оценке предметов основывается та всеобщая субъективная значимость наслаждения, которую мы соединяем с представлением о предмете, если мы называем его прекрасным.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Эта чисто субъективная (эстетическая) оцѣнка предмета или представленія, черезъ которое этотъ предметъ дается, предшествуетъ чувству удовольствія отъ этого предмета и служитъ основою этого удовольствія въ гармонии познавательныхъ способностей; только на этой всеобщности субъективныхъ условій въ оцѣнкѣ предметовъ основывается та всеобщая субъективная значимость наслажденія, которую мы соединяемъ съ представленіемъ о предметѣ, если мы называемъ его прекраснымъ."
+    },
+    "page": "p. 61",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/32",
+    "image_sha256": "f4611f72d55ebbe15aff44616e2b6e6fb3818ed7dae83b463ba3b29d3196cc7f",
+    "alignment": "Немецкое Grund dieser Lust an der Harmonie der Erkenntnißvermögen говорит об удовольствии от гармонии познавательных способностей; у Соколова оборот основою этого удовольствия в гармонии менее ясен."
+   },
+   "review": {},
+   "reason": "Соколов говорит об удовольствии в гармонии вместо удовольствия от гармонии, затемняя отношение; сверка out/ru-week2/kant-alternative-independent.md.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§24 247.20-22",
+   "place": {
+    "text": "Но для деления нужен анализ высокого, в котором не было нужды при делении прекрасного, а именно для деления на математически-высокое и на динамически-высокое.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Но для дѣленія нуженъ анализъ высокаго, въ которомъ не было нужды при дѣленіи прекраснаго, а именно для дѣленія на математически-высокое и на динамически-высокое"
+    },
+    "page": "p. 101",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/52",
+    "image_sha256": "b79498818492ddb094e86d9b2d4a2e2d4df0916295109a44a6192fa6e03e7aa2",
+    "alignment": "Предложение различает математически и динамически высокое как два раздела анализа, соответствуя немецкому месту.",
+    "corrections": [
+     {
+      "from": "динамически-высокое",
+      "to": "динамически-высокое.",
+      "offset": 138,
+      "reason": "Печатный скан в конце абзаца не показывает точки; точка добавлена редакционно по границе предложения и следующего абзаца с прописной буквы.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/52",
+      "page": "p. 101",
+      "image_sha256": "b79498818492ddb094e86d9b2d4a2e2d4df0916295109a44a6192fa6e03e7aa2"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Русский перевод обращает направление зависимости: по-немецки анализ возвышенного нуждается в делении, а не деление в анализе; точка на скане не подтверждена.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§25 250.33-36",
+   "place": {
+    "text": "Следовательно, к предыдущим формулам объяснения высокого мы можем присоединить и эту: высоко то, одна мысль о чем уже доказывает ту способность духа, которая превышает всякий масштаб внешних чувств.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Слѣдовательно, къ предыдущимъ формуламъ объясненія высокаго мы можемъ присоединить и эту: высоко то, одна мысль о чемъ уже доказываетъ ту способность духа, которая превышаетъ всякій масштабъ внѣшнихъ чувствъ."
+    },
+    "page": "p. 106",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/55",
+    "image_sha256": "d1fde98b74b7ddf2cd81ac20312a73bd4fc6b663760421c2850ad02a3352ce4c",
+    "alignment": "Немецкое was auch nur denken zu können говорит о способности хотя бы мыслить; Соколов пишет одна мысль о чем уже доказывает, смещая акцент с возможности мысли на мысль."
+   },
+   "review": {},
+   "reason": "Одна мысль подменяет возможность хотя бы мыслить, а добавление внешних сужает чувства; независимая сверка в out/ru-week2/kant-alternative-independent.md.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§26 254.28-32",
+   "place": {
+    "text": "А бесконечное—безусловно (не только сравнительно) велико. В сравнении с ним все другое (в том же роде величин) мало. Но для того,—и это самое главное,—чтобы иметь возможность мыслить его, как целое, оно указывает в нас способность души, которая превосходит всякий масштаб внешних чувств.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "А безконечное—безусловно (не только сравнительно) велико. Въ сравненіи съ нимъ все другое (въ томъ-же родѣ величинъ) мало. Но для того,—и это самое главное,—чтобы имѣть возможность мыслить его, какъ цѣлое, оно указываетъ въ насъ способность души, которая превосходитъ всякій масштабъ внѣшнихъ чувствъ."
+    },
+    "page": "p. 111",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57",
+    "image_sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774",
+    "alignment": "Предложения о безусловной величине бесконечного и способности мыслить его как целое соответствуют немецкому месту.",
+    "corrections": [
+     {
+      "from": "том-же",
+      "to": "том же",
+      "offset": 90,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/57",
+      "page": "p. 111",
+      "image_sha256": "ccf4d90cbe06d38a15b07f914a4fe201cd6bb3ef06c1c7a405e596faa8c45774"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Грамматика Соколова относит утверждение способности духа к бесконечному вместо возможности помыслить его целым; out/ru-week2/kant-sublime-two-terra.md.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§27 257.27-32",
+   "place": {
+    "text": "Чувство высокого, следовательно, есть чувство неудовольствия от несоразмеренности в эстетической оценке величины воображения с его определением через разум и в то же время чувство удовольствия от соответствия именно этого суждения о несоразмеренности сильнейшей способности чувственности с идеями разума, поскольку стремление к последним все-таки для нас закон.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Чувство высокаго, слѣдовательно, есть чувство неудовольствія отъ несоразмѣренности въ эстетической оцѣнкѣ величины воображенія съ его опредѣленіемъ черезъ разумъ и въ то-же время чувство удовольствія отъ соотвѣтствія именно этого сужденія о несоразмѣренности сильнѣйшей способности чувственности съ идеями разума, поскольку стремленіе къ послѣднимъ все таки для насъ законъ."
+    },
+    "page": "p. 114",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/59",
+    "image_sha256": "b60bc4acfb61ff7ce8534b281300a40f0961f4aa1621350ee135cebc1534b49a",
+    "alignment": "Чувство высокого сочетает неудовольствие от несоразмерности воображения и удовольствие от соответствия этого суждения идеям разума; в русском переводе оборот о величине и определении отличается от немецкого и подлежит независимой оценке.",
+    "corrections": [
+     {
+      "from": "то-же",
+      "to": "то же",
+      "offset": 160,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/59",
+      "page": "p. 114",
+      "image_sha256": "b60bc4acfb61ff7ce8534b281300a40f0961f4aa1621350ee135cebc1534b49a"
+     },
+     {
+      "from": "все таки",
+      "to": "все-таки",
+      "offset": 338,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/59",
+      "page": "p. 114",
+      "image_sha256": "b60bc4acfb61ff7ce8534b281300a40f0961f4aa1621350ee135cebc1534b49a"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Русская грамматика затемняет существенную связь воображения, оценки величины и разумной оценки; полная граница не снимает расхождения.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§17 233.19-25",
+   "place": {
+    "text": "Сюда относятся еще два обстоятельства: во-первых, эстетическая нормальная идея, которая представляет из себя единичное созерцание (воображения), а это созерцание дает мерило для его оценки, как вещи, относящейся к особому виду животных; во-вторых, идея разума; цели человечества, поскольку они могут быть представляемы не чувственно, она делает принципом суждения о фигуре, в которой эти цели открываются, как их действия в явлении.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Сюда относятся еще два обстоятельства: во первыхъ, эстетическая нормальная идея, которая представляетъ изъ себя единичное созерцаніе (воображенія), а это созерцаніе даетъ мѣрило для его оцѣнки, какъ вещи, относящейся къ особому виду животныхъ; во вторыхъ, идея разума; цѣли человѣчества, по сколько онѣ могутъ быть представляемы не чувственно, она дѣлаетъ принципомъ сужденія о фигурѣ, въ которой эти цѣли открываются, какъ ихъ дѣйствія въ явленіи."
+    },
+    "page": "p. 82",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/43",
+    "image_sha256": "4202dfcfd4b7e218e6883cc3003b63da1c280acbfdc04186e77ca8f110c2e19c",
+    "alignment": "Различены эстетическая нормальная идея и идея разума, связанная с целями человечества, как в немецком месте. Слитность «поскольку» и написание порядковых наречий требуют проверки нормализации.",
+    "corrections": [
+     {
+      "from": "во первых",
+      "to": "во-первых",
+      "offset": 39,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/43",
+      "page": "p. 82",
+      "image_sha256": "4202dfcfd4b7e218e6883cc3003b63da1c280acbfdc04186e77ca8f110c2e19c"
+     },
+     {
+      "from": "во вторых",
+      "to": "во-вторых",
+      "offset": 237,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/43",
+      "page": "p. 82",
+      "image_sha256": "4202dfcfd4b7e218e6883cc3003b63da1c280acbfdc04186e77ca8f110c2e19c"
+     },
+     {
+      "from": "по сколько",
+      "to": "поскольку",
+      "offset": 280,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/43",
+      "page": "p. 82",
+      "image_sha256": "4202dfcfd4b7e218e6883cc3003b63da1c280acbfdc04186e77ca8f110c2e19c"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Русское могут быть представляемы не чувственно меняет модальность немецкого не могут быть представлены чувственно; out/ru-week2/kant-ideal-modal-terra.md.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§48 311.14-29",
+   "place": {
+    "text": "Красота в природе это прекрасная вещь, а красота в искусстве — это прекрасное представление о вещи. Чтобы судить о красоте природы, как такой, мне нет нужды заранее иметь понятие о том, какою вещью должен быть этот предмет; т. е. мне не нужно знать материальную целесообразность (цель); только форма, без познания цели, нравится при художественной оценке и сама собою. Но, если данный предмет выдается за продукт искусства и, как такой, должен быть признан прекрасным, то, в виду того, что искусство всегда предполагает цель в причине (и её причинности), в основу того, чем должна быть эта вещь, надо положить понятие. И, так как соответствие разнообразного в вещи до внутреннего определения её, как цели, есть совершенство вещи, то в оценке художественной красоты надо принимать в счет вместе с тем и совершенство вещи, о чем в суждении о красоте природы (как такой) нет и вопроса.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Красота въ природѣ это прекрасная вещь, а красота въ искусствѣ — это прекрасное представленіе о вещи. Чтобы судить о красотѣ природы, какъ такой, мнѣ нѣтъ нужды заранѣе имѣть понятіе о томъ, какою вещью долженъ быть этотъ предметъ; т. е. мнѣ не нужно знать матеріальную цѣлесообразность (цѣль); только форма, безъ познанія цѣли, нравится при художественной оцѣнкѣ и сама собою. Но, если данный предметъ выдается за продуктъ искусства и, какъ такой, долженъ быть признанъ прекраснымъ, то, въ виду того, что искусство всегда предполагаетъ цѣль въ причинѣ (и ея причинности), въ основу того, чѣмъ должна быть эта вещь, надо положить понятіе. И, такъ какъ соотвѣтствіе разнообразнаго въ вещи до внутренняго опредѣленія ея, какъ цѣли, есть совершенство вещи, то въ оцѣнкѣ художественной красоты надо принимать въ счетъ вмѣстѣ съ тѣмъ и совершенство вещи, о чемъ въ сужденіи о красотѣ природы (какъ такой) нѣтъ и вопроса."
+    },
+    "page": "p. 183",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/93",
+    "image_sha256": "ac30c5741e07085a678598c1f7796b4f8903e840643a34037dec24f603fa158a",
+    "alignment": "The two printed paragraphs correspond to the German fragment. Sokolov has до внутренняго опредѣленія where the German reads zu einer innern Bestimmung; preserve the printed translation for independent assessment."
+   },
+   "review": {},
+   "reason": "Выражение до внутреннего определения проблематично для немецкого zu einer innern Bestimmung; длинное место требует отдельной полной сверки.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§26 251.32-252.03",
+   "place": {
+    "text": "Для того, чтобы наглядно воспринять нечто количественное в воображении, дабы иметь возможность пользоваться им, как мерою или как единицею при определении величины посредством чисел, нужны два акта этой способности: восприятие (apprehensio) и соединение (comprehensio aestetica). С восприятием затруднений нет, ибо с ним можно идти и в бесконечность; но с соединением дело всегда тем труднее, чем дальше уходит вперед восприятие, чем ближе подходит к максимуму, а именно к эстетически-наибольшей основной мере определения величины.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Для того, чтобы наглядно воспринять нѣчто количественное въ воображеніи, дабы имѣть возможность пользоваться имъ, какъ мѣрою или какъ единицею при опредѣленіи величины посредствомъ чиселъ, нужны два акта этой способности: воспріятіе (apprehensio) и соединеніе (comprehensio aestetica). Съ воспріятіемъ затрудненій нѣтъ, ибо съ нимъ можно идти и въ безконечность; но съ соединеніемъ дѣло всегда тѣмъ труднѣе, чѣмъ дальше уходитъ впередъ воспріятіе, чѣмъ ближе подходитъ къ максимуму, а именно къ эстетически-наибольшей основной мѣрѣ опредѣленія величины."
+    },
+    "page": "p. 108",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/56",
+    "image_sha256": "572bfac38293db0b69328f4cb7694c93f160a2229420bdbae33027b2d6616285",
+    "alignment": "Немецкое Zusammenfassung gelangt bald zu ihrem Maximum говорит, что соединение вскоре достигает максимума; Соколов пишет чем ближе подходит к максимуму и ослабляет утверждение достижения."
+   },
+   "review": {},
+   "reason": "Достижение максимума вскоре в немецком месте сведено Соколовым к приближению; out/ru-week2/kant-final-candidate-audit.md.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§17 235.12-17",
+   "place": {
+    "text": "От нормальной идеи прекрасного все-таки надо отличать тот идеал, которого, в силу вышеуказанных оснований, можно ожидать исключительно от человеческой фигуры. А в ней идеал состоит в выражении начала нравственного, без которого предмет не мог бы нравиться вообще, и притом положительно (а не только отрицательно в педантическом изображении).",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Отъ нормальной идеи прекраснаго все таки надо отличать тотъ идеалъ, котораго, въ силу выше указанныхъ основаній, можно ожидать исключительно отъ человѣческой фигуры. А въ ней идеалъ состоитъ въ выраженіи начала нравственнаго, безъ котораго предметъ не могъ бы нравиться вообще, и притомъ положительно (а не только отрицательно въ педантическомъ изображеніи)."
+    },
+    "page": "p. 84",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/44",
+    "image_sha256": "abaeef889256acb14f89bc7d1763666718f59312c1e286b5cc5296f814f87d62",
+    "alignment": "The passage corresponds to the German distinction between the normal idea and the ideal of beauty as the expression of moral ideas. Historic все таки and выше указанныхъ require independent assessment of modern spelling.",
+    "corrections": [
+     {
+      "from": "все таки",
+      "to": "все-таки",
+      "offset": 31,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/44",
+      "page": "p. 84",
+      "image_sha256": "abaeef889256acb14f89bc7d1763666718f59312c1e286b5cc5296f814f87d62"
+     },
+     {
+      "from": "выше указанных",
+      "to": "вышеуказанных",
+      "offset": 82,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/44",
+      "page": "p. 84",
+      "image_sha256": "abaeef889256acb14f89bc7d1763666718f59312c1e286b5cc5296f814f87d62"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Не мог бы нравиться вообще двусмысленно меняет отсутствие всеобщности на отсутствие удовольствия; педагогическое дополнение усиливает сдвиг.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§28 261.19-24",
+   "place": {
+    "text": "Смело повисшие, как бы грозящие скалы, громоздящиеся по небу грозные облака, надвигающиеся с громом и молниею, вулканы в всей их разрушительной силе, ураганы, оставляющие за собою пустыню, безграничный возмущенный океан, могучий водопад на многоводной реке и т. п. явления, в сравнении с своею силою, показывают нам полное бессилие и ничтожество нашей способности к сопротивлению им. Но тем приятнее на них смотреть, чем они страшнее, если только сами мы находимся в безопасности; и тогда эти явления мы охотно называем высокими, потому что они поднимают наши душевные силы над обычным уровнем и дают нам возможность заметить в себе совершенно особую силу противодействия, которая дает нам смелость померяться силами с кажущимся всемогуществом природы.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Смѣло повисшія, какъ-бы грозящія скалы, громоздящіяся по небу грозныя облака, надвигающіяся съ громомъ и молніею, вулканы въ всей ихъ разрушительной силѣ, ураганы, оставляющіе за собою пустыню, безграничный возмущенный океанъ, могучій водопадъ на многоводной рѣкѣ и т. п. явленія, въ сравненіи съ своею силою, показываютъ намъ полное безсиліе и ничтожество нашей способности къ сопротивленію имъ. Но тѣмъ пріятнѣе на нихъ смотрѣть, чѣмъ они страшнѣе, если только сами мы находимся въ безопасности; и тогда эти явленія мы охотно называемъ высокими, потому что они поднимаютъ наши душевныя силы надъ обычнымъ уровнемъ и даютъ намъ возможность замѣтить въ себѣ совершенно особую силу противодѣйствія, которая даетъ намъ смѣлость помѣряться силами съ кажущимся всемогуществомъ природы."
+    },
+    "page": "p. 119",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+    "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7",
+    "alignment": "The target sentence starts Но тем приятнее; the preceding printed sentence enumerating the natural phenomena has been added because на них and они otherwise have no identifiable referent. The extra sentence is context outside the target German location. Historic какъ-бы requires modern-spelling assessment.",
+    "corrections": [
+     {
+      "from": "как-бы",
+      "to": "как бы",
+      "offset": 16,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+      "page": "p. 119",
+      "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7"
+     },
+     {
+      "from": "громоздящияся",
+      "to": "громоздящиеся",
+      "offset": 39,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+      "page": "p. 119",
+      "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7"
+     },
+     {
+      "from": "надвигающияся",
+      "to": "надвигающиеся",
+      "offset": 77,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+      "page": "p. 119",
+      "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7"
+     },
+     {
+      "from": "в всей",
+      "to": "во всей",
+      "offset": 119,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+      "page": "p. 119",
+      "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7"
+     },
+     {
+      "from": "с своею",
+      "to": "со своею",
+      "offset": 287,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+      "page": "p. 119",
+      "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7"
+     },
+     {
+      "from": "вулканы во всей",
+      "to": "вулканы в всей",
+      "offset": 111,
+      "reason": "На странице напечатано «въ всей»; возвращается печатный предлог с удалением конечного ъ, прежнее добавление о выходило за утверждённую орфографическую нормализацию.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+      "page": "p. 119",
+      "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7"
+     },
+     {
+      "from": "в сравнении со своею",
+      "to": "в сравнении с своею",
+      "offset": 274,
+      "reason": "На странице напечатано «съ своею»; возвращается печатный предлог с удалением конечного ъ, прежнее добавление о выходило за утверждённую орфографическую нормализацию.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/61",
+      "page": "p. 119",
+      "image_sha256": "4ae5624d5645d70759433f0174be4630bb9528e2e28b284e5b3c84f9c56d13e7"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Добавленное для референта предыдущее предложение усиливает сравнительную малость сопротивления до полного бессилия; контекст нельзя просто убрать.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§27 257.09-10",
+   "place": {
+    "text": "Чувство несоразмеренности нашей способности представления для достижения идеи, которая для нас закон, есть уважение.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Чувство несоразмѣренности нашей способности представленія для достиженія идеи, которая для насъ законъ, есть уваженіе."
+    },
+    "page": "p. 114",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/59",
+    "image_sha256": "b60bc4acfb61ff7ce8534b281300a40f0961f4aa1621350ee135cebc1534b49a",
+    "alignment": "Чувство несоразмеренности способности представления для достижения идеи как закона названо уважением, как в немецком месте. Второй читатель заметил лишнюю букву е в напечатанном несоразмѣренности; она подтверждена увеличением строки и сохранена."
+   },
+   "review": {},
+   "reason": "Соколов добавляет ограничение способности представлением к немецкому unsers Vermögens; это сужение понятия, а не буквальное соответствие; см. независимые чтения kant-25-second-a-dec2.md и kant-25-second-b-dec2.md.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§23 244.08-09",
+   "place": {
+    "text": "Прекрасное сходится с высоким в том, что как то, так и другое нравится само по себе; далее в том, что оба они предполагают не чувственное и не логически-определяющее, но рефлективное суждение; следовательно, наслаждение присуще здесь не ощущению, как при приятном, и не определенному понятию, как наслаждение в добром, но все-таки относится к понятию, хотя и неопределенно к какому; следовательно, наслаждение соединяется здесь с чистым изображением или с его способностью, через что способность изображения, или воображение, при данном созерцании рассматривается в соответствии с способностью понятий рассудка или разума, как нечто, содействующее последним.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "The RSL scan is image-only for this passage; no usable fetched transcription of the 1898 edition is available in this packet.",
+     "original_text": "Прекрасное сходится съ высокимъ въ томъ, что какъ то, такъ и другое нравится само по себѣ; далѣе въ томъ, что оба они предполагаютъ не чувственное и не логически-опредѣляющее, но рефлективное сужденіе; слѣдовательно, наслажденіе присуще здѣсь не ощущенію, какъ при пріятномъ, и не опредѣленному понятію, какъ наслажденіе въ добромъ, но все таки относится къ понятію, хотя и неопредѣленно къ какому; слѣдовательно, наслажденіе соединяется здѣсь съ чистымъ изображеніемъ или съ его способностью, черезъ что способность изображенія, или воображеніе, при данномъ созерцаніи рассматривается въ соотвѣтствіи съ способностью понятій разсудка или разума, какъ нѣчто, содѣйствующее послѣднимъ."
+    },
+    "page": "p. 97",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+    "image_sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855",
+    "alignment": "The German fragment ends after the first clause, but Sokolov continues the same printed sentence after a semicolon. To preserve complete sentences the Russian passage contains the additional clauses through the full stop; the additional propositions are outside the German fragment. Historic все таки requires modern-spelling review.",
+    "corrections": [
+     {
+      "from": "все таки",
+      "to": "все-таки",
+      "offset": 322,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+      "page": "p. 97",
+      "image_sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855"
+     },
+     {
+      "from": "с способностью",
+      "to": "со способностью",
+      "offset": 579,
+      "reason": "Дореформенная форма подтверждена на скане; приведена к современной орфографии без изменения смысла.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+      "page": "p. 97",
+      "image_sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855"
+     },
+     {
+      "from": "в соответствии со способностью",
+      "to": "в соответствии с способностью",
+      "offset": 564,
+      "reason": "На странице напечатано «съ способностью»; возвращается печатный предлог с удалением конечного ъ, прежнее добавление о выходило за утверждённую орфографическую нормализацию.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+      "page": "p. 97",
+      "image_sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Одно русское предложение передаёт и следующее немецкое предложение до AA 244.18, отсутствующее у выбранного оригинального места, а чистое изображение свободно передаёт bloße Darstellung; границу нельзя молча сократить.",
+   "date": "2026-12-02"
+  },
+  {
+   "loc": "§23 244.23-29",
+   "place": {
+    "text": "Прекрасное в природе касается формы предмета, которая состоит в ограничении; высокое можно находить и в бесформенном предмете, поскольку в нем или по его поводу представляется его безграничность, причем мыслится и целокупность его; таким образом прекрасное, по-видимому, берется для изображения неопределенного рассудочного понятия, а высокое для изображения такого же понятия разума.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "Предложение разделено между страницами 97 и 98, обе страницы сверены по сканам РГБ; перенос внутри слова восстановлен.",
+     "original_text": "Прекрасное въ природѣ касается формы предмета, которая состоитъ въ ограниченіи; высокое можно находить и въ безформенномъ предметѣ, поскольку въ немъ или по его поводу представляется его безграничность, при чемъ мыслится и цѣлокупность его; такимъ образомъ прекрасное, повидимому, берется для изображенія неопредѣленнаго разсудочнаго понятія, а высокое для изображенія такого-же понятія разума."
+    },
+    "page": "p. 97",
+    "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+    "image_sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855",
+    "alignment": "Различие прекрасного как ограниченной формы и высокого как безграничности, мыслимой в целокупности, соответствует месту немецкого оригинала.",
+    "page_span": "Прекрасное в природе касается формы предмета, которая состоит в ограничении; высокое можно находить и в бесформенном предмете, поскольку в нем или по его поводу представляется его безграничность, причем мыслится и целокупность его; таким образом прекрасное, по-видимому, берется для изображения не",
+    "extra_pages": [
+     {
+      "page": "p. 98",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/51",
+      "image_sha256": "72924aafb012a99317645722fb2fb4aab8f253e2acc2bf0108c6a4d0691cc949",
+      "span": "определенного рассудочного понятия, а высокое для изображения такого же понятия разума."
+     }
+    ],
+    "corrections": [
+     {
+      "from": "при чем мыслится",
+      "to": "причем мыслится",
+      "offset": 196,
+      "reason": "Союз «при чем» в издании написан раздельно; современная орфография требует слитного написания.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+      "page": "p. 97",
+      "image_sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855"
+     },
+     {
+      "from": "повидимому",
+      "to": "по-видимому",
+      "offset": 258,
+      "reason": "В издании вводное слово написано слитно; современная орфография требует дефиса.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/50",
+      "page": "p. 97",
+      "image_sha256": "fa72ee329e73e7235b122fc005cd2c3abcee66c0c9e2e8ce8d39a3f6b796d855"
+     },
+     {
+      "from": "такого-же",
+      "to": "такого же",
+      "offset": 359,
+      "reason": "На странице 98 частица же присоединена дефисом; современное написание раздельное.",
+      "url": "https://viewer.rsl.ru/api/v1/document/rsl01003683011/page/51",
+      "page": "p. 98",
+      "image_sha256": "72924aafb012a99317645722fb2fb4aab8f253e2acc2bf0108c6a4d0691cc949"
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Немецкое Totalität derselben относится к безграничности, русская целокупность его грамматически указывает на предмет; оба независимых читателя отметили существенный сдвиг, двухстраничная транскрипция сохранена.",
+   "date": "2026-12-02"
+  }
+ ],
+ "person_corrections": [
+  {
+   "removed": {
+    "role": "translator",
+    "name": {
+     "en": "Соколов, Николай Матвеевич",
+     "ru": "Николай Матвеевич Соколов"
+    },
+    "born": 1860,
+    "died": 1908,
+    "source": "https://search.rsl.ru/ru/record/01003683011",
+    "evidence": {
+     "kind": "reference",
+     "file": "person-29a5dd1736ade476.html",
+     "sha256": "a0626b427c8815f8d04616e286d79e98d7bca598cb81eb91ad84b649c673776e",
+     "url": "https://search.rsl.ru/ru/record/01003683011"
+    }
+   },
+   "replacement": {
+    "role": "translator",
+    "name": {
+     "en": "Соколов, Николай Матвеевич",
+     "ru": "Николай Матвеевич Соколов"
+    },
+    "born": 1860,
+    "died": 1908,
+    "source": "https://search.rsl.ru/ru/record/01003749105",
+    "evidence": {
+     "kind": "reference",
+     "file": "person-933928ae3a50aa29d7395790c79d2c3a317dc74244655821f0b1117a3800782b.html",
+     "sha256": "933928ae3a50aa29d7395790c79d2c3a317dc74244655821f0b1117a3800782b",
+     "url": "https://search.rsl.ru/ru/record/01003749105"
+    }
+   },
+   "reason": "Updated the source for this same named participant; the prior source and record remain available.",
+   "date": "2026-12-02"
+  },
+  {
+   "removed": {
+    "role": "translator",
+    "name": {
+     "en": "Соколов, Николай Матвеевич",
+     "ru": "Николай Матвеевич Соколов"
+    },
+    "born": 1860,
+    "died": 1908,
+    "source": "https://search.rsl.ru/ru/record/01003749105",
+    "evidence": {
+     "kind": "reference",
+     "file": "person-933928ae3a50aa29d7395790c79d2c3a317dc74244655821f0b1117a3800782b.html",
+     "sha256": "933928ae3a50aa29d7395790c79d2c3a317dc74244655821f0b1117a3800782b",
+     "url": "https://search.rsl.ru/ru/record/01003749105"
+    }
+   },
+   "replacement": {
+    "role": "translator",
+    "name": {
+     "en": "Соколов, Николай Матвеевич",
+     "ru": "Николай Матвеевич Соколов"
+    },
+    "born": 1860,
+    "died": 1908,
+    "source": "https://search.rsl.ru/ru/record/01003683011",
+    "evidence": {
+     "kind": "reference",
+     "file": "person-a0626b427c8815f8d04616e286d79e98d7bca598cb81eb91ad84b649c673776e.html",
+     "sha256": "a0626b427c8815f8d04616e286d79e98d7bca598cb81eb91ad84b649c673776e",
+     "url": "https://search.rsl.ru/ru/record/01003683011"
+    }
+   },
+   "reason": "Updated the source for this same named participant; the prior source and record remain available.",
+   "date": "2026-12-02"
+  }
+ ]
+}
