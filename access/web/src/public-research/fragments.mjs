@@ -128,6 +128,15 @@ function clip(nodes){
   return {nodes:kept,clipped:false};
 }
 
+// Keep attribution and edition wording; avoid repeating an identical terminal page.
+function withoutRepeatedAttributionPage(attribution,reference){
+  const page=/^(.*?),\s*(p{1,2}\.?\s*\d+(?:\s*[–-]\s*\d+)?)\.?\s*$/iu.exec(attribution);
+  if(!page||!page[1].trim())return attribution;
+  const canonical=value=>value.replace(/\s+/g,'').replace(/\.$/,'').toLocaleLowerCase();
+  const final=/(p{1,2}\.?\s*\d+(?:\s*[–-]\s*\d+)?)\.?\s*$/iu.exec(reference);
+  return final&&canonical(final[1])===canonical(page[2])?page[1]:attribution;
+}
+
 // The packet supplies exact, uniquely located words; never interpret them as HTML.
 function showEmphasis(nodes,marks,fullText){
   const paragraphs=fullText.split(/\n{2,}/).map(part=>part.trim()).filter(Boolean);
@@ -405,13 +414,20 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         const caption=el('figcaption','ps-fragment-cite');
         const attribution=profile==='aesthetics'&&language!==work.original?local(witness?.attribution)||local(witness?.short)||local(witness?.edition):local(witness?.short);
         const translatedRefs=profile==='aesthetics'&&language!==work.original?(Array.isArray(place.refs)?place.refs:[]).filter(ref=>Array.isArray(ref)&&ref[0]===language&&typeof ref[1]==='string').map(ref=>ref[1]).join('; '):'';
+        const displayAttribution=profile==='aesthetics'&&translatedRefs?withoutRepeatedAttributionPage(attribution,translatedRefs):attribution;
         const alreadyNamed=profile==='aesthetics'&&language!==work.original?`${attribution} ${translatedRefs}`.toLocaleLowerCase():'';
         const author=local(work.author),title=local(work.title);
-        caption.append(el('span','ps-fragment-source',[author&&!alreadyNamed.includes(author.toLocaleLowerCase())?author:'',title&&!alreadyNamed.includes(title.toLocaleLowerCase())?title:'',translatedRefs?'':local(place.label),attribution,translatedRefs,language==='ru'&&isPreReform(text)?words('modernSpelling'):''].filter(Boolean).join(' · ')));
+        caption.append(el('span','ps-fragment-source',[author&&!alreadyNamed.includes(author.toLocaleLowerCase())?author:'',title&&!alreadyNamed.includes(title.toLocaleLowerCase())?title:'',translatedRefs?'':local(place.label),displayAttribution,translatedRefs,language==='ru'&&isPreReform(text)?words('modernSpelling'):''].filter(Boolean).join(' · ')));
         const noteContexts=[];
         if(profile==='aesthetics'){
           const [url,opens]=place.links?.[language]?[place.links[language],'quotation']:language===work.original&&place.url?[place.url,place.opens??'book']:[witness?.url,witness?.opens??'work'];
           if(typeof url==='string'&&/^https:\/\//.test(url)){const link=el('a','text-button ps-fragment-whole',`↗ ${words({quotation:'fragmentQuoted',book:'fragmentBook'}[opens]??'fragmentWhole')}`);link.href=url;link.target='_blank';link.rel='noopener noreferrer';caption.append(el('span','',' · '),link);}
+          const pages=data.provenance?.translation_packets?.[cite.w]?.[language]?.page_sources?.[cite.loc];
+          const seenPageUrls=new Set(typeof url==='string'?[url]:[]);
+          for(const page of Array.isArray(pages)?pages:[]){
+            if(typeof page?.page!=='string'||!page.page.trim()||typeof page.url!=='string'||!/^https:\/\//.test(page.url)||seenPageUrls.has(page.url))continue;
+            seenPageUrls.add(page.url);const link=el('a','text-button ps-fragment-whole',`↗ ${page.page}`);link.href=page.url;link.target='_blank';link.rel='noopener noreferrer';caption.append(el('span','',' · '),link);
+          }
           for(const note of place.source_notes?.[language]??[]){
             if(typeof note?.after!=='string'||!quote.textContent.includes(note.after)||text.indexOf(note.after)!==text.lastIndexOf(note.after)||!/^https:\/\//.test(note.url??''))continue;
             const ui=resolveLocale(locale()),position=ui==='zh-Hans'?`«${note.after}»之后`:`${{ru:'После',en:'After',es:'Después de',de:'Nach'}[ui]??'After'} «${note.after}»`;

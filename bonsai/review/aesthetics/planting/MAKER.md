@@ -887,7 +887,9 @@ K witness-sentence-boundary . es 'I p24b' --suffix ' (traducción del autor).' -
 
 The suffix is source context, not part of the translation. The command checks
 that it immediately follows the quote in the fetched transcription and retains
-the source and page hashes. A distinct page reader must assess the boundary.
+the source and page hashes. When the attribution and stop are on an added page,
+pass `--page PAGE` for that registered page. A distinct reader must independently
+obtain and assess that exact page as well as the whole place.
 
 ### A lawful electronic edition without page images
 
@@ -1078,3 +1080,149 @@ independently reviewed original emphasis. A changed text, label, link or
 unverified emphasis still requires its own review. An acceptance with a
 full-place reopening finding or Mexico quotation assessment needs a separately
 reviewed update; this command refuses it before changing the packet.
+
+
+`revise-unaccepted` also preserves a maker's existing cut and source evidence
+when no independent review exists yet. After the snapshot, bind the revised
+cut to the actual edition and page, compare it anew and obtain an independent
+review; the snapshot does not claim that the editions are the same.
+
+For a successor, pass the actual new maker ID to `revise-unaccepted --maker`;
+the snapshot retains the prior maker, reading, review and block. Import the
+new maker’s own revised reading, use `revision-handoff-assess` to record their
+assessment of the exact inherited and revised evidence, address retained adverse
+findings, and obtain a fresh independent review. A handoff alone does not verify inherited page reads.
+
+To replace a place in an unaccepted, unplanted original with a human reading
+of a different edition, `original-place-withdraw . LOC --maker ID --reason
+REASON` first snapshots the exact prior places, evidence, reading, review and
+block. It removes the old place binding and clears page checks, preserving the
+original evidence in the revision history. Then use `transcribe-original-page`
+with the same LOC and the actual new page; compare the new words and obtain an
+independent review of the page, interpretation and rights. The old and new
+editions are not thereby asserted identical.
+
+For an unaccepted reviewed original whose recorded impression year is unsupported,
+`withdraw-publication-year` snapshots the places, evidence, prior review and
+block before setting the year unknown. Supply the already fetched source URLs,
+the actual maker and a detailed reason, plus a JSON file containing exact
+`from`/`to` replacements for the witness edition, attribution or licence and
+place labels or references that contain the old year. The words of the places
+are not changed. Date-based rights are recalculated; an unknown year keeps the
+existing publication-year gate shut pending a supported route and fresh review.
+The corrections JSON has `witness` and `places` objects, for example:
+`{"witness":{"edition":{"from":"Edition 1980","to":"Edition, year unknown"}},"places":{"p":{"refs":{"0":{"from":"1980, p. 4","to":"year unknown, p. 4"}}}}}`.
+A `label` change uses language keys; reference indices are zero-based. If a
+rights explanation repeats the withdrawn year it is cleared for reassessment.
+
+When a previously recorded territorial basis becomes unsupported, the actual
+witness maker may use `witness-rights-withdraw . LANG JURISDICTION --maker ID
+--reason '…'`. This saves the exact prior witness bytes and review under
+`witness-rights-history/LANG/` by SHA-256, removes only that jurisdiction's
+basis, and clears the current independent review. Keep the history with the
+packet. The missing basis keeps the witness gate closed until a supported
+basis is recorded and independently reviewed; withdrawal does not decide the
+legal status. Accepted witnesses must first use their reviewed withdrawal route.
+
+For an unaccepted witness whose independent reader's launch metadata was
+recorded incorrectly, `witness-review-metadata-correction . LANG --file
+SESSION.jsonl --session SESSION-ID --model MODEL --effort EFFORT --reason '…'`
+retains a digest-bound copy of the complete predecessor review and adds only a
+metadata annotation. The session ID must identify that reader and every recorded
+turn context must agree with the claimed model and effort. The original session
+bytes remain in the local witness cache outside Git; keep them private and
+available for validation. The annotation is not a new semantic or rights review.
+
+For an accepted but unplanted semantic extension with a new independent
+finding, `reopen-extension . --reader ID --model MODEL --finding '…'` preserves
+the extension acceptance, reading, review, source evidence and available
+parent review before clearing acceptance. It refuses projected reading IDs,
+projected reader records, extension places already projected, attached accepted
+witnesses and correction receipts. Address the finding and obtain a fresh
+independent review through `reopen-response` and `reopen-review`; this command
+never alters the parent or decides the disputed interpretation.
+
+For a disputed original author, `witness-person-source . LANG author NAME URL
+--uncertain-attribution ASSESSMENT` records a conventional source-backed label
+and an explicit uncertainty account, without calling the first publication
+anonymous or supplying a death date. The independent reader must assess that
+reference and edition. Date-based public-domain calculation remains closed in
+all jurisdictions for that uncertain original; an actual quotation or other
+rights basis requires its own evidence and review, as do named translators and
+editors.
+
+If an unaccepted witness incorrectly uses a new-creator declaration for an
+already published translation, `witness-person-remove-creator . LANG SHA256
+--maker ID --reason 'Explain the edition mismatch and the next source.'`
+retains the exact participant, prior review and creation flag. Use the digest
+of the participant record from `witness-person-list-creators . LANG`, then
+establish the published-edition identity and
+obtain a fresh independent review; no licence or translation is accepted.
+
+For an undated translator whose signed edition and named institutional profile
+must be compared, `witness-person-institution` binds both exact sources and a
+maker assessment without assigning a QID or dates. The independent reader
+retrieves the same profile and page and records `witness-institution-review`
+using the exact participant digest from `witness-institution-list`;
+explicitly evaluate institutional authority and possible namesakes. This
+records evidence for review, not a conclusion of identity or public domain.
+
+When a journal states its general licence separately from the article, fetch
+both sources and use `licence-policy . ARTICLE_FILE POLICY_FILE LICENCE_URL
+COVERAGE_ASSESSMENT EXCEPTION_SEARCH` (add `--language LANG` for a witness).
+The dated policy and article remain distinct, and the independent reader must
+assess the exact policy, its applicability, exceptions and licence conditions.
+Do not infer that noncommercial terms permit a particular use or that the
+policy clears third-party material.
+
+A known Creative Commons licence embedded as a PDF link annotation may use
+HTTP while the canonical licence URL uses HTTPS. `licence` records the exact
+annotation URI, page and `pdfinfo` operation against the PDF digest; the second
+reader must verify that annotation and its applicability. This normalization
+does not establish rights in third-party material.
+
+To replace an unaccepted, unplanted translation with a different edition in
+the same language, `witness-retire . LANG --maker ID --reason REASON` retains
+the exact prior witness and review. If it has a research candidate, the command
+verifies and archives those bytes by digest in the local witness cache before
+retiring it; a new `witness-candidate` also uses a digest-specific cache name.
+Then open the replacement witness with its own sources, rights and independent
+review. This is a sequential replacement, not simultaneous admission of two
+witnesses, and the local candidate cache must remain available for its history.
+For a legacy retirement whose exact candidate remains available, the original
+maker can run `witness-preserve-retired-candidate . LANG WITNESS_SHA256 --maker
+ID` (or pass `--file` for recovered exact bytes); it refuses mismatched or
+missing bytes. An older retirement with an
+unpreserved candidate is reported until that exact evidence is recovered.
+
+For an independently recorded witness withdrawal whose launch metadata is
+wrong, `witness-withdrawal-metadata-correction . LANG WITNESS_SHA256 --file
+SESSION_JSONL --session SESSION_ID --model MODEL --effort EFFORT --reason
+REASON` adds evidence bound to that exact withdrawal. The session must identify
+the named reader and its recorded contexts must agree with the stated launch;
+the source JSONL remains in the local witness cache, outside Git. The original
+withdrawal and its substantive finding are not rewritten or newly accepted.
+
+When the exact publication year of a witness is unknown, a maker may use
+`witness-publication-bound . LANG --maker ID --source CATALOG-FILE
+--latest-year YEAR --excerpt 'exact dated source words' --assessment '…'`.
+The source must already be fetched and must identify the exact selected edition;
+explain any uncertainty or conflicting catalogues. The exact `witness.year`
+remains null. A different witness reader refetches the same source and records
+`witness-publication-bound-review . LANG --reader ID --assessment '…'` after
+checking the bound against the actual edition. A valid bound can stand in for
+an upper year only in the existing date calculation; it does not settle edition
+identity, other contributors or territorial law on its own. If the evidence no
+longer supports the bound, use `witness-publication-bound-withdraw` with the
+maker and reason; predecessor and review remain available and the gate must be
+satisfied again. Never use a catalogue for another copy as proof of this copy.
+
+If a second reader has already independently fetched the exact PDF and
+recorded a `pdf-page --by second --reader ID` render, the same reader may render
+another page without another network request using `pdf-page . SOURCE PAGE
+--language LANG --by second --reader ID --reuse-second PREVIOUS-IMAGE-FILE`.
+The earlier direct-fetch receipt, reader, PDF digest and rendered page remain
+bound; each new page is rendered afresh from the unchanged PDF and must still be
+personally read and independently reviewed. The gate refuses an altered or
+missing original receipt and refuses a reused page attributed to another reader.
+An older receipt without a named reader cannot be assigned one retroactively.
