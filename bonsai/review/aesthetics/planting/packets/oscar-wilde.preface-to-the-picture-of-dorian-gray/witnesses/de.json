@@ -127,17 +127,21 @@
  },
  "review": {
   "reader": "codex-hegel-second-2026-12-02",
-  "model": "Terra",
+  "model": "gpt-6.1-terra",
   "date": "2026-12-02",
   "places": {
    "Preface p6a": {
     "reads": "as the packet",
-    "alignment": "Personally inspected the German second n8 page and English 1891 p. vi; all three sentences, punctuation and the moral versus well or badly written contrast match. The edition credits Zoozmann on n7.",
+    "alignment": "I reopened the exact Zoozmann second image n8 and the original. The three complete sentences and punctuation preserve the rejection of moral classification, the contrast of good and bad writing and the final Sonst nichts. The original preface is italic throughout as a typographic treatment, not separate emphasis on these words.",
+    "alignment_outcome": "yes",
+    "alignment_sha256": "5e033abb64fd772d9d8458816fa9400ce351dcf607ae147587a492a7e660313c",
     "image_sha256": "d6c891aa806d8177120f22f5a8da080ade486683fb917b5174fa5d60eb62510c"
    },
    "Preface p6b": {
     "reads": "as the packet",
-    "alignment": "Personally inspected the German second n8 page and English 1891 p. vi; complete sentence and punctuation match with Fraktur letterforms normalized. Sittliches Dasein, Sittlichkeit, Stoffgebiet and Mittel preserve the contrast and imperfect medium. The edition credits Zoozmann on n7.",
+    "alignment": "I reopened the exact Zoozmann second image n8 and the original; the complete sentence preserves moral life as part of the artist’s subject matter and artistic morality as perfect use of an imperfect medium. The title verso n7 identifies Richard Zoozmann.",
+    "alignment_outcome": "yes",
+    "alignment_sha256": "260b3d07b85780c30ee6a324b562c4b477f0fda316af5098f1708c4dbc7153bd",
     "image_sha256": "d6c891aa806d8177120f22f5a8da080ade486683fb917b5174fa5d60eb62510c"
    }
   },
@@ -145,7 +149,7 @@
    "reader": "codex-hegel-second-2026-12-02",
    "date": "2026-12-02",
    "sha256": "e0b996455b2656a32d0ad174dfa97d47975d2c45e87c12e328156a523eb953eb",
-   "assessment": "Independent reader codex-hegel-second approves under LFDA 148(I) for the stated attributed comparative display of both passages, 40 words in all. The complete theses are significant but necessary to compare and do not replace the preface or novel. Preserve text and credit Wilde, Zoozmann and the scan; changed or aggregated use requires reassessment. Mexican transitional public-domain status is not asserted.",
+   "assessment": "I independently re-read the exact 40 words in two places and their originals. These significant but short selections are needed to compare distinct arguments, with Wilde, Zoozmann and the edition identified. This limited attributed research display does not substitute for the translation; a larger accumulation or different display requires a new assessment. No automatic expiry of the Mexican transition is assumed.",
    "outcome": "approved"
   }
  }
