@@ -43,7 +43,7 @@ jobs:
         run: node --test .github/scripts/verified-pr-tree.test.mjs
       - name: Test bonsai review and public-corpus tools
         run: |
-          node --test bonsai/lib/aesthetics-review.test.mjs access/public-corpus/prepare-reader-companions.test.mjs
+          node --test bonsai/lib/aesthetics-review.test.mjs bonsai/lib/layers-immutable-source.test.mjs access/public-corpus/prepare-reader-companions.test.mjs
           node access/public-corpus/prepare-reader-companions.mjs
       - name: Verify prior PR source CI for the landed tree
         id: main_ci

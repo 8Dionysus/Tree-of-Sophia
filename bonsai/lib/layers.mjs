@@ -28,6 +28,7 @@ export const LAYERS_SCHEMA='tos.bonsai.layers.v1';
 export const TRANSFER_BRANCH='layers/transfer';
 export const DEFAULT_MIRROR='https://treeofsophia.com/__research/layers';
 const HEX=/^[0-9a-f]{64}$/;
+const GIT_COMMIT=/^[0-9a-f]{40}$/;
 
 export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 export const objectKey=hex=>`sha256/${hex}`;
@@ -48,6 +49,7 @@ export const isLayerPath=(layers,path)=>Boolean(layers?.paths?.some(item=>path==
 export function layersIssues(layers){
   if(layers?.schema!==LAYERS_SCHEMA)return ['schema'];
   const issues=[];
+  if(layers.gitObjectCommit!==undefined&&(typeof layers.gitObjectCommit!=='string'||!GIT_COMMIT.test(layers.gitObjectCommit)))issues.push('gitObjectCommit');
   if(layers.root!==undefined&&(typeof layers.root!=='string'||!layers.root||layers.root.startsWith('/')))issues.push('root');
   if(!Array.isArray(layers.paths)||!layers.paths.length)issues.push('paths');
   if(!Array.isArray(layers.entries))return [...issues,'entries'];
@@ -241,10 +243,16 @@ export function layerHomes(repo){
     .filter(home=>readLayers(home)?.schema===LAYERS_SCHEMA).sort();
 }
 
-/** The stores a checkout brings layer files from, in order: R2 when its credentials are set, the site's copy, the transfer branch. */
-export function layerSources(repo,env=process.env){
+function immutableGitSources(layers){
+  const commit=layers?.gitObjectCommit;
+  if(commit!==undefined&&(typeof commit!=='string'||!GIT_COMMIT.test(commit)))throw new Error('invalid gitObjectCommit');
+  return commit?[{...mirrorSource(`https://raw.githubusercontent.com/8Dionysus/Tree-of-Sophia/${commit}`),name:'immutable-git'}]:[];
+}
+
+/** R2, the site's copy, an optional pinned Git object source, then the transfer branch. */
+export function layerSources(repo,env=process.env,layers=null){
   const client=r2FromEnv(env);
-  return [...(client?[{name:'R2',get:hex=>client.get(hex)}]:[]),mirrorSource(env.TOS_LAYERS_MIRROR||DEFAULT_MIRROR),transferSource(repo)];
+  return [...(client?[{name:'R2',get:hex=>client.get(hex)}]:[]),mirrorSource(env.TOS_LAYERS_MIRROR||DEFAULT_MIRROR),...immutableGitSources(layers),transferSource(repo)];
 }
 
 /**
@@ -256,8 +264,9 @@ export function layerSources(repo,env=process.env){
 export async function placeLayers(repo,dir,{sources=null,log=()=>{}}={}){
   const homes=layerHomes(repo),unresolved=new Map();
   for(const attempt of [0,1]){
-    const stores=sources??layerSources(repo);
+    const shared=sources??layerSources(repo);
     for(const home of homes){
+      const stores=sources??[...shared.slice(0,-1),...immutableGitSources(readLayers(home)),shared.at(-1)];
       if(attempt&&!unresolved.has(home))continue;
       if(!layerStatus(home).some(entry=>entry.state!=='present')){unresolved.delete(home);continue;}
       const {unresolved:left}=await fetchLayers(home,{sources:stores,log});
@@ -337,7 +346,7 @@ async function main([command,...args]){
       return counts.present===states.length?0:1;
     }
     case 'fetch':{
-      const {fetched,unresolved}=await fetchLayers(home,{sources:layerSources(repo),log});
+      const {fetched,unresolved}=await fetchLayers(home,{sources:layerSources(repo,process.env,readLayers(home)),log});
       console.log(`${fetched} files fetched`);
       if(unresolved.length){console.error(`not found in any store:\n${unresolved.join('\n')}`);return 1;}
       return 0;

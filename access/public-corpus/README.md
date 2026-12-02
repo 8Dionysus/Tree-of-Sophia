@@ -54,7 +54,10 @@ Review the fresh output, then replace `access/web/public/public-corpus/` as a
 whole and build the public Worker assets. Its pages, indexes, document
 manifests and analyses live in R2 and stay out of git; `layers.json` here is
 their digest manifest, and the snapshot's own `manifest.json`, `retained.json`,
-`revisions/` and `mappings/` stay tracked. After replacing the snapshot:
+`revisions/` and `mappings/` stay tracked. `gitObjectCommit`, when present in
+`layers.json`, selects an immutable commit in this repository whose
+`sha256/<digest>` objects provide an additional read-only fallback. Every
+object still passes the manifest's size and SHA-256 checks. After replacing the snapshot:
 
 ```sh
 node bonsai/lib/layers.mjs manifest access/public-corpus   # the new digests
