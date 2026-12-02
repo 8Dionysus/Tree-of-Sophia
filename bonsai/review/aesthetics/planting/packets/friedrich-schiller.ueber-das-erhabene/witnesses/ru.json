@@ -1,13 +1,13 @@
 {
  "language": "ru",
  "witness": {
-  "edition": "Ф. Шиллер, Собрание сочинений в переводе русских писателей, т. IV (С.-Петербург: Брокгауз — Ефрон, 1902), перевод Э. Л. Радлова.",
-  "year": 1902,
-  "url": "https://archive.org/details/sobranesochinen03venggoog",
-  "licence": "Public domain historical text; scan digitized by Google, hosted by Internet Archive; transcription from Russian Wikisource.",
-  "attribution": "Фридрих Шиллер, О возвышенном, перевод Э. Л. Радлова, т. IV, СПб., 1902, с. 362, 367; транскрипция Викитеки сверена со сканом.",
-  "maker": "codex-01a1f689",
-  "normalization": "Russian spelling modernized from the source by the 1918 reform rules in access/web/src/public-research/orthography.mjs, with ѵ rendered as и; wording unchanged.",
+  "edition": "Ф. Шиллер, «Шиллерово разсужденіе о Высокомъ», Санктпетербургский вестник, ч. III, № 8 (Санктпетербург: Морская типография, 1812), с. 170–171; экземпляр РНБ 1/366а. Перевод атрибутирован А. Х. Востокову Ю. М. Лотманом.",
+  "year": 1812,
+  "url": "https://kp.rusneb.ru/item/material/65265e5c8586c2169e048e40",
+  "licence": "Исторический текст общественного достояния; условия использования цифровых изображений РНБ отдельно не установлены.",
+  "attribution": "Фридрих Шиллер · перевод А. Х. Востокова (атрибуция Ю. М. Лотмана)",
+  "maker": "codex-vostokov-maker-2026-12-02",
+  "normalization": "Russian spelling modernized from the page by the 1918 reform rules in access/web/src/public-research/orthography.mjs, with ѵ rendered as и; wording unchanged.",
   "persons": [
    {
     "role": "author",
@@ -20,271 +20,182 @@
     "died": 1805,
     "source": "https://www.wikidata.org/wiki/Q22670",
     "evidence": {
-     "file": "wikidata-Q22670.json",
-     "sha256": "411217477eb2f036bdc8e53fc856e1ab9aa807e4b806e184dadbb456a5176d47",
+     "file": "wikidata-Q22670-9e333c4292d89a61a12920139fccff88e85a747899eb8b55b62886a8b68dc6e7.json",
+     "sha256": "9e333c4292d89a61a12920139fccff88e85a747899eb8b55b62886a8b68dc6e7",
      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q22670.json"
     }
    },
    {
-    "role": "editor",
-    "qid": "Q2623051",
-    "name": {
-     "en": "Semyon Vengerov",
-     "ru": "Венгеров, Семён Афанасьевич"
-    },
-    "born": 1855,
-    "died": 1920,
-    "source": "https://www.wikidata.org/wiki/Q2623051",
-    "evidence": {
-     "file": "wikidata-Q2623051.json",
-     "sha256": "3207edbafb9025b145a2aa7ce3d02b0d09a2b7e5b0600a7f40fbf43141e64c4c",
-     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2623051.json"
-    }
-   },
-   {
     "role": "translator",
+    "qid": "Q749883",
     "name": {
-     "en": "Radlov, Ė. L. (Ėrnest Lʹvovich)",
-     "ru": "Эрнест Леопольдович Радлов"
+     "en": "Alexander Vostokov",
+     "ru": "Александр Христофорович Востоков"
     },
-    "born": 1854,
-    "died": 1928,
-    "source": "https://id.loc.gov/authorities/names/n85364704.madsrdf.json",
+    "born": 1781,
+    "died": 1864,
+    "source": "https://www.wikidata.org/wiki/Q749883",
     "evidence": {
-     "kind": "reference",
-     "file": "person-2bf35d009b708e68.html",
-     "sha256": "619747d1746f1b6fc74e3e59670506c5c962bb44b99ddbc68a76984098c6d726",
-     "url": "https://id.loc.gov/authorities/names/n85364704.madsrdf.json"
+     "file": "wikidata-Q749883-5288b7b207d3fa60bfd58ab47f7b9ea3436d991cf68b741504563912130e8dc5.json",
+     "sha256": "5288b7b207d3fa60bfd58ab47f7b9ea3436d991cf68b741504563912130e8dc5",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q749883.json"
     }
    }
   ],
   "rights": {
-   "usa": {
-    "basis": "public-domain",
-    "law": "U.S. Copyright Office Circular 38B explains restoration and the 95-year term for qualifying foreign works published before 1978; even that maximum term expired for this translation published in 1902."
-   },
    "russia": {
     "basis": "public-domain",
-    "law": "ГК РФ статья 1281 и статья 6 закона 231-ФЗ: Шиллер умер в 1805, редактор Венгеров в 1920, переводчик Радлов в 1928 (Библиотека Конгресса, архив РАН и БНФ); прежний срок охраны истёк до 1 января 1993 года."
+    "law": "ГК РФ статьи 1281–1282 и статья 6 закона 231-ФЗ: автор Шиллер умер в 1805 году, атрибутированный переводчик Востоков в 1864 году; срок охраны истёк до 1993 года."
+   },
+   "usa": {
+    "basis": "public-domain",
+    "law": "17 U.S.C. §§ 104A, 304: перевод опубликован в 1812 году; даже 95-летний срок для восстановленного произведения истёк."
    },
    "eu": {
     "basis": "public-domain",
-    "law": "Directive 2006/116/EC article 1: the 70-year term after death expired for Schiller (1805), Vengerov (1920), and Radlov (1928, Library of Congress authority record)."
+    "law": "Directive 2006/116/EC article 1: 70 лет после смерти автора и переводчика (1805 и 1864) истекли."
    }
   }
  },
  "sources": [
   {
-   "file": "wikisource.xml",
-   "url": "https://ru.wikisource.org/wiki/Special:Export/%D0%9E_%D0%B2%D0%BE%D0%B7%D0%B2%D1%8B%D1%88%D0%B5%D0%BD%D0%BD%D0%BE%D0%BC_(%D0%A8%D0%B8%D0%BB%D0%BB%D0%B5%D1%80)/%D0%94%D0%9E",
-   "sha256": "d6e5e8359629405ab7a57bdffe17a31da1263112c093fe7c9f21a653275c522f",
-   "fetched": "2026-11-19"
+   "file": "lotman.html",
+   "url": "https://www.ruthenia.ru/document/476565.html",
+   "sha256": "f25bf358da8d0f6e1383dbed4c30b36bb39e9f98b3ca9d52fabaf095bd4a7c87",
+   "fetched": "2026-12-02"
   }
  ],
  "images": [
   {
-   "file": "p362.jpg",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n385.jpg",
-   "sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4",
+   "file": "vostokov-170.jpg",
+   "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+   "sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c",
    "by": "maker"
   },
   {
-   "file": "p367.jpg",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n390.jpg",
-   "sha256": "b92c6d6f2c3ed52413ac88836b4782dc46fa40548dbdf2c8125ad06cd6d6f7e6",
+   "file": "vostokov-171.jpg",
+   "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-54.jpg",
+   "sha256": "225f6f16a5d89135a57ad5ef53c126fa0c99095bce002cca07f9205fb041854f",
    "by": "maker"
   },
   {
-   "file": "title.jpg",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n7.jpg",
-   "sha256": "5989b2d395d7923e1f3dab3a255e96bd1c32b83e1a259a00ca0e3744016b5bd0",
+   "file": "vostokov-161.jpg",
+   "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-44.jpg",
+   "sha256": "8d947d639615168bd9e06230f9dbac37bc1946d837a4387e34d097831e44a5b6",
    "by": "maker"
   },
   {
-   "file": "terra-independent-n385.jpg",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n385.jpg",
-   "sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4",
+   "file": "second-vostokov-170.jpg",
+   "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+   "sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c",
    "by": "second"
   },
   {
-   "file": "terra-independent-n390.jpg",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n390.jpg",
-   "sha256": "b92c6d6f2c3ed52413ac88836b4782dc46fa40548dbdf2c8125ad06cd6d6f7e6",
+   "file": "second-vostokov-171.jpg",
+   "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-54.jpg",
+   "sha256": "225f6f16a5d89135a57ad5ef53c126fa0c99095bce002cca07f9205fb041854f",
    "by": "second"
   }
  ],
  "places": {
-  "Essay p286a": {
-   "text": "Чувство возвышенного — смешанное чувство. Это сочетание страдания, выражающееся на высшей своей степени ужасом, с радостным настроением, которое может достигнуть восторга и, не будучи в настоящем смысле наслаждением, далеко предпочитается чуткими душами всякому наслаждению. Это сочетание двух противоречивых ощущений в одном чувстве бесспорно доказывает нашу нравственную самостоятельность.",
-   "source": "wikisource.xml",
-   "page": "p. 362",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n385.jpg",
-   "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4",
-   "alignment": "Три предложения соответствуют немецкому определению смешанного чувства, соединению страдания с радостью и выводу о нравственной самостоятельности."
-  },
-  "Essay p299": {
-   "text": "Не будь возвышенного, и красота заставила бы забыть нас о своем достоинстве.",
-   "source": "wikisource.xml",
-   "page": "p. 367",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n390.jpg",
-   "image_sha256": "b92c6d6f2c3ed52413ac88836b4782dc46fa40548dbdf2c8125ad06cd6d6f7e6",
-   "alignment": "Полное предложение соответствует немецкому Ohne das Erhabene würde uns die Schönheit unsrer Würde vergessen machen."
-  },
   "Essay p286b": {
-   "text": "Мы чувствуем себя свободными в красоте, ибо чувственные стремления соответствуют законам разума; мы чувствуем себя свободными в возвышенном, ибо чувственные стремления не имеют влияния на законодательство разума, ибо дух здесь действует так, как будто бы он не подчинен иным законам, кроме своих собственных.",
-   "source": "wikisource.xml",
-   "page": "p. 362",
-   "url": "https://archive.org/download/sobranesochinen03venggoog/page/n385.jpg",
-   "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4",
-   "alignment": "Противопоставление свободы в красоте и возвышенном соответствует немецкому месту; печатное «мы чувствуетъ» далее исправляется с указанием опечатки и источника.",
-   "corrections": [
+   "text": "Мы чувствуем себя свободными при изящном, потому что тут чувственные склонности наши согласуются с законами разума; мы чувствуем себя свободными при высоком, потому что тут чувственные склонности не имеют ни власти ни влияния на законодательство разума; потому что тут душа так действует как будто бы ни от кого, кроме от себя самой не принимала законы.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "Доступны изображения РНБ без пригодной полной транскрипции этого издания; чтение выполнено по печатной странице.",
+    "original_text": "Мы чувствуемъ себя свободными при изящномъ, потому что тутъ чувственныя склонности наши согласуются съ законами разума; мы чувствуемъ себя свободными при высокомъ, потому что тутъ чувственныя склонности не имѣютъ ни власти ни вліянія на законодательство разума; потому что тутъ душа такъ дѣйствуетъ какъ будто бы ни отъ кого, кромѣ отъ себя самой не принимала законы."
+   },
+   "page": "p. 170",
+   "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+   "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c",
+   "alignment": "Полное предложение соответствует противопоставлению свободы при Schönheit и Erhabene; Geist передан душой, Gesetz — множественным числом законов, добавлено слово власть.",
+   "emphasis": [
     {
-     "from": "мы чувствует себя",
-     "to": "мы чувствуем себя",
-     "offset": 97,
-     "reason": "Печать 1902, с. 362: «мы чувствуетъ»; очевидная ошибка согласования подлежащего и сказуемого исправлена на «мы чувствуем», печатный вариант и причина сохранены.",
-     "url": "https://archive.org/download/sobranesochinen03venggoog/page/n385.jpg",
-     "page": "p. 362",
-     "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4"
+     "text": "изящном",
+     "page": "p. 170",
+     "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+     "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c",
+     "reason": "Курсив печатного издания выделяет термин противопоставления."
+    },
+    {
+     "text": "высоком",
+     "page": "p. 170",
+     "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+     "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c",
+     "reason": "Курсив печатного издания выделяет термин противопоставления."
+    }
+   ]
+  },
+  "Essay p286a": {
+   "text": "Чувство высокого есть смешенное чувство. Смесь горести, коей высшая степень есть трепетный ужас, и радости, которая достичь может до восхищения, и хотя не есть в собственном смысле удовольствие или услаждение, однако же для душ тонко чувствующих несравненно предпочтительнее всякого услаждения. Сие совмещение двух несогласных ощущений в одном чувстве, доказывает моральную нашу самосущность неопровержимым образом.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "Доступны изображения РНБ без пригодной полной транскрипции этого издания; чтение выполнено по обеим печатным страницам 170 и 171.",
+    "original_text": "Чувство высокаго есть смѣшенное чувство. Смѣсь горести, коей высшая степень есть трепетный ужасъ, и радости, которая достичь можетъ до восхищенія, и хотя не есть въ собственномъ смыслѣ удовольствіе или услажденіе, однако же для душъ тонко чувствующихъ несравненно предпочтительнѣе всякаго услажденія. Сіе совмѣщеніе двухъ несогласныхъ ощущеній въ одномъ чувствѣ, доказываетъ моральную нашу самосущность неопровержимымъ образомъ."
+   },
+   "page": "p. 170",
+   "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+   "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c",
+   "alignment": "Три предложения соответствуют смешанному чувству, горести и радости и моральной самостоятельности; Schauer усилен как трепетный ужас, Selbstständigkeit передана самосущностью. Необычная грамматика русского текста сохранена.",
+   "page_span": "Чувство высокого есть смешенное чувство. Смесь горести, коей высшая",
+   "extra_pages": [
+    {
+     "page": "p. 171",
+     "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-54.jpg",
+     "image_sha256": "225f6f16a5d89135a57ad5ef53c126fa0c99095bce002cca07f9205fb041854f",
+     "span": "степень есть трепетный ужас, и радости, которая достичь может до восхищения, и хотя не есть в собственном смысле удовольствие или услаждение, однако же для душ тонко чувствующих несравненно предпочтительнее всякого услаждения. Сие совмещение двух несогласных ощущений в одном чувстве, доказывает моральную нашу самосущность неопровержимым образом."
+    }
+   ],
+   "emphasis": [
+    {
+     "text": "удовольствие",
+     "page": "p. 171",
+     "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-54.jpg",
+     "image_sha256": "225f6f16a5d89135a57ad5ef53c126fa0c99095bce002cca07f9205fb041854f",
+     "reason": "Курсив печатного издания выделяет термин в определении чувства."
     }
    ]
   }
  },
  "review": {
-  "reader": "codex-erhabene-terra-second-2026-12-02",
+  "reader": "terra-vostokov-independent-2026-12-02",
   "model": "gpt-6.1-terra",
   "date": "2026-12-02",
   "places": {
-   "Essay p286a": {
-    "reads": "as the packet",
-    "alignment": "Лично прочитаны русская с. 362 (n385) и немецкая с. 286 (n291): после модернизации орфографии три полных предложения соответствуют печати; смешанное чувство, страдание и радостное настроение, предпочтение наслаждению и нравственная самостоятельность соответствуют оригиналу.",
-    "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4"
-   },
    "Essay p286b": {
     "reads": "as the packet",
-    "alignment": "Лично прочитаны русская с. 362 (n385) и немецкая с. 286 (n291): печать во второй части дает «мы чувствуетъ»; учтенное исправление на «мы чувствуем» устраняет ошибку согласования и соответствует повторному wir fühlen, но это редакторское исправление, а не буквальная печать. Противопоставление свободы соответствует; немецкое Gesetz в единственном числе передано «законам».",
-    "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4"
+    "alignment": "Повторно лично сверены немецкая с. 286 и русская с. 170: противопоставление свободы при Schönheit и Erhabene передано. Изящное передаёт Schönheit, душа — Geist; множественное законами вместо Gesetz, ни власти ни влияния расширяет keinen Einfluss. Дипломатическая запись, нормализация и пунктуация соответствуют печати.",
+    "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c"
    },
-   "Essay p299": {
+   "Essay p286a": {
     "reads": "as the packet",
-    "alignment": "Лично прочитаны русская с. 367 (n390) и немецкие с. 299–300 (n304–n305): печатный порядок «красота заставила бы забыть нас о своем достоинстве» сохранен после модернизации; русская связь и референция «своем» неоднозначны. Немецкое unsrer Würde и последующий контекст определяют смысл как наше достоинство; при этом прочтении соответствие есть, русский текст менее однозначен.",
-    "image_sha256": "b92c6d6f2c3ed52413ac88836b4782dc46fa40548dbdf2c8125ad06cd6d6f7e6"
-   }
-  }
- },
- "candidate": {
-  "file": "research-candidate.json",
-  "sha256": "b5bd6faaa7e600ba492640559835b92cb2637cdc133a97e0a236de5822b84038",
-  "status": "candidate-needs-edition-and-page-review"
- },
- "person_corrections": [
-  {
-   "removed": {
-    "role": "author",
-    "qid": "Q1042",
-    "name": {
-     "en": "Seychelles",
-     "ru": "Сейшельские Острова"
-    },
-    "born": null,
-    "died": null,
-    "source": "https://www.wikidata.org/wiki/Q1042",
-    "evidence": {
-     "file": "wikidata-Q1042.json",
-     "sha256": "26ce49300e75c4812ac9255add19e932a159878ecad7b3faecab2b90d4e61947",
-     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q1042.json"
-    }
-   },
-   "reason": "Incorrect identifier: Q1042 denotes Seychelles, not the author Friedrich Schiller; Q22670 is retained.",
-   "date": "2026-11-27"
-  },
-  {
-   "removed": {
-    "role": "author",
-    "qid": "Q5682",
-    "name": {
-     "en": "Miguel de Cervantes",
-     "ru": "Мигель де Сервантес"
-    },
-    "born": null,
-    "died": 1616,
-    "source": "https://www.wikidata.org/wiki/Q5682",
-    "evidence": {
-     "file": "wikidata-Q5682.json",
-     "sha256": "0eb8438efcd2262455465c03cd783c135dd1b22e79c72cdb3e7f36bfb5ab18ac",
-     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q5682.json"
-    }
-   },
-   "reason": "Incorrect identifier: Q5682 denotes Cervantes, not the author Friedrich Schiller; Q22670 is retained.",
-   "date": "2026-11-27"
-  },
-  {
-   "removed": {
-    "role": "translator",
-    "qid": "Q4387760",
-    "name": {
-     "en": "Ernest Radlov",
-     "ru": "Эрнест Леопольдович Радлов"
-    },
-    "born": 1854,
-    "died": null,
-    "source": "https://www.wikidata.org/wiki/Q4387760",
-    "evidence": {
-     "file": "wikidata-Q4387760.json",
-     "sha256": "b528b819630a130607c41db43fb1948868633b345c3ee114094075b0546ca561",
-     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q4387760.json"
-    }
-   },
-   "reason": "Wikidata gives conflicting death years 1928 and 1929; the same translator is retained with a Library of Congress authority record stating 1928, corroborated by the Russian Academy of Sciences archival record and Bibliothèque nationale de France.",
-   "date": "2026-11-27"
-  }
- ],
- "withdrawn_places": [
-  {
-   "loc": "Essay p286b",
-   "place": {
-    "text": "Мы чувствуем себя свободными в красоте, ибо чувственные стремления соответствуют законам разума; мы чувствуем себя свободными в возвышенном, ибо чувственные стремления не имеют влияния на законодательство разума, ибо дух здесь действует так, как будто бы он не подчинен иным законам, кроме своих собственных.",
-    "source": "wikisource.xml",
-    "page": "p. 362",
-    "url": "https://archive.org/download/sobranesochinen03venggoog/page/n385.jpg",
-    "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4",
-    "alignment": "Одно предложение соответствует немецкому противопоставлению свободы в красоте и возвышенном; печатное «мы чувствуетъ» сохранено как типографическая ошибка.",
-    "corrections": [
+    "alignment": "Повторно лично сверены немецкая с. 286 и русские с. 170–171: смешение горести и радости и вывод о моральной самостоятельности переданы; Schauer усилен как трепетный ужас, Selbstständigkeit — самосущность. Печатное смѣшенное и необычный синтаксис сохранены, слова и пунктуация сверены по обеим страницам. Первое услаждение на с. 171 также курсивное, но отсутствует в зарегистрированном emphasis.",
+    "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c",
+    "pages": [
      {
-      "from": "мы чувствует себя",
-      "to": "мы чувствуем себя",
-      "offset": 97,
-      "reason": "Печать 1902, с. 362: «мы чувствуетъ»; очевидная ошибка согласования подлежащего и сказуемого исправлена на «мы чувствуем», печатный вариант и причина сохраняются в истории.",
-      "url": "https://archive.org/download/sobranesochinen03venggoog/page/n385.jpg",
-      "page": "p. 362",
-      "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4"
+      "page": "p. 170",
+      "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+      "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c"
+     },
+     {
+      "page": "p. 171",
+      "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-54.jpg",
+      "image_sha256": "225f6f16a5d89135a57ad5ef53c126fa0c99095bce002cca07f9205fb041854f"
      }
     ]
+   }
+  },
+  "emphasis": {
+   "Essay p286b": {
+    "reader": "terra-vostokov-independent-2026-12-02",
+    "sha256": "dcbafe5754ea25ed600af9e3ca1d29fb1c67e5bb320293596a6c389670fc02cd",
+    "assessment": "Повторно лично на с. 170 прочёл курсивные изящномъ и высокомъ: обе зарегистрированные формы и их контраст соответствуют странице и нормализованному тексту."
    },
-   "review": {
-    "reader": "codex-erhabene-refresh-2026-12-01",
-    "model": "gpt-6",
-    "date": "2026-12-01",
-    "places": {
-     "Essay p286a": {
-      "reads": "as the packet",
-      "alignment": "Лично прочитаны русская с. 362 и немецкая с. 286: смешанное чувство, страдание и радостное настроение, предпочтение наслаждению и нравственная самостоятельность соответствуют; слова и пунктуация русской страницы сохранены после модернизации.",
-      "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4"
-     },
-     "Essay p286b": {
-      "reads": "as the packet",
-      "alignment": "Лично прочитаны русская с. 362 и немецкая с. 286. На печатной странице второе сказуемое — «мы чувствуетъ»; зарегистрированное исправление на «мы чувствуем» устраняет очевидную ошибку согласования и соответствует второму wir fühlen. В остальном печатный текст и противопоставление сохранены; немецкое Gesetz в единственном числе переведено как «законам».",
-      "image_sha256": "f65574c933e318a5f852f2ce3c470af9d3e229aeccc65d2ff72e50c3eaf9a6a4"
-     },
-     "Essay p299": {
-      "reads": "as the packet",
-      "alignment": "Лично прочитаны русская с. 367 и немецкие с. 299–300. Печатный порядок «красота заставила бы забыть нас о своем достоинстве» сохранён; синтаксис по-русски неоднозначен. Немецкое unsrer Würde и следующее предложение определяют смысл как наше достоинство; интерпретация соответствует, но выражение не столь однозначно, как оригинал.",
-      "image_sha256": "b92c6d6f2c3ed52413ac88836b4782dc46fa40548dbdf2c8125ad06cd6d6f7e6"
-     }
-    }
-   },
-   "reason": "Прежняя запись alignment ошибочно говорит, что печатная опечатка сохранена, хотя текст исправлен на чувствуем; место снимается для повторного вырезания с сохранением всего старого места, исправления и отзывов в истории.",
-   "date": "2026-12-02"
+   "Essay p286a": {
+    "reader": "terra-vostokov-independent-2026-12-02",
+    "sha256": "c730fc0b45621fa917a726a5c50f998fc1413773c799ded5dbee05e800f11b8b",
+    "assessment": "Повторно лично на с. 171 прочёл курсивное удовольствіе: зарегистрированное выделение верно. Первое услажденіе тоже курсивное, но не зарегистрировано; последующее услажденія прямое. Отзыв подтверждает записанное выделение, не полноту выделений."
+   }
   }
- ]
+ }
 }

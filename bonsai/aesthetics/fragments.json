@@ -2677,6 +2677,29 @@
        "image_sha256": "472b8e5d8298e1306bb1203d86bc69d29f0098429753c4397da15b6b033f925b"
       }
      ]
+    },
+    "ru": {
+     "absent": {
+      "language": "ru",
+      "reason": "No Russian text is taken in this pass: the line plants the original first."
+     },
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/friedrich-schiller.ueber-das-erhabene/witnesses/ru.json",
+     "corrections": [],
+     "page_sources": {
+      "Essay p286a": [
+       {
+        "page": "p. 170",
+        "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+        "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c"
+       },
+       {
+        "page": "p. 171",
+        "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-54.jpg",
+        "image_sha256": "225f6f16a5d89135a57ad5ef53c126fa0c99095bce002cca07f9205fb041854f"
+       }
+      ]
+     }
     }
    },
    "friedrich-schiller.ueber-das-pathetische": {
@@ -4338,15 +4361,108 @@
        ]
       }
      ]
+    },
+    "ru": {
+     "edition": "Ф. Шиллер, «Шиллерово разсужденіе о Высокомъ», Санктпетербургский вестник, ч. III, № 8 (Санктпетербург: Морская типография, 1812), с. 170–171; экземпляр РНБ 1/366а. Перевод атрибутирован А. Х. Востокову Ю. М. Лотманом.",
+     "year": 1812,
+     "url": "https://kp.rusneb.ru/item/material/65265e5c8586c2169e048e40",
+     "licence": "Исторический текст общественного достояния; условия использования цифровых изображений РНБ отдельно не установлены.",
+     "attribution": "Фридрих Шиллер · перевод А. Х. Востокова (атрибуция Ю. М. Лотмана)",
+     "maker": "codex-vostokov-maker-2026-12-02",
+     "normalization": "Russian spelling modernized from the page by the 1918 reform rules in access/web/src/public-research/orthography.mjs, with ѵ rendered as и; wording unchanged.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q22670",
+       "name": {
+        "en": "Friedrich Schiller",
+        "ru": "Фридрих Шиллер"
+       },
+       "born": 1759,
+       "died": 1805,
+       "source": "https://www.wikidata.org/wiki/Q22670",
+       "evidence": {
+        "file": "wikidata-Q22670-9e333c4292d89a61a12920139fccff88e85a747899eb8b55b62886a8b68dc6e7.json",
+        "sha256": "9e333c4292d89a61a12920139fccff88e85a747899eb8b55b62886a8b68dc6e7",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q22670.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q749883",
+       "name": {
+        "en": "Alexander Vostokov",
+        "ru": "Александр Христофорович Востоков"
+       },
+       "born": 1781,
+       "died": 1864,
+       "source": "https://www.wikidata.org/wiki/Q749883",
+       "evidence": {
+        "file": "wikidata-Q749883-5288b7b207d3fa60bfd58ab47f7b9ea3436d991cf68b741504563912130e8dc5.json",
+        "sha256": "5288b7b207d3fa60bfd58ab47f7b9ea3436d991cf68b741504563912130e8dc5",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q749883.json"
+       }
+      }
+     ],
+     "rights": {
+      "russia": {
+       "basis": "public-domain",
+       "law": "ГК РФ статьи 1281–1282 и статья 6 закона 231-ФЗ: автор Шиллер умер в 1805 году, атрибутированный переводчик Востоков в 1864 году; срок охраны истёк до 1993 года."
+      },
+      "usa": {
+       "basis": "public-domain",
+       "law": "17 U.S.C. §§ 104A, 304: перевод опубликован в 1812 году; даже 95-летний срок для восстановленного произведения истёк."
+      },
+      "eu": {
+       "basis": "public-domain",
+       "law": "Directive 2006/116/EC article 1: 70 лет после смерти автора и переводчика (1805 и 1864) истекли."
+      }
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Friedrich Schiller",
+        "ru": "Фридрих Шиллер"
+       },
+       "qid": "Q22670",
+       "source": "https://www.wikidata.org/wiki/Q22670",
+       "born": [
+        {
+         "time": "+1759-11-10T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1805-05-09T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Alexander Vostokov",
+        "ru": "Александр Христофорович Востоков"
+       },
+       "qid": "Q749883",
+       "source": "https://www.wikidata.org/wiki/Q749883",
+       "born": [
+        {
+         "year": 1781
+        }
+       ],
+       "died": [
+        {
+         "year": 1864
+        }
+       ]
+      }
+     ]
     }
    },
-   "absent": [],
-   "unsearched": [
-    {
-     "language": "ru",
-     "reason": "No Russian text is taken in this pass: the line plants the original first."
-    }
-   ]
+   "absent": []
   },
   "friedrich-schiller.ueber-die-aesthetische-erziehung-des-menschen": {
    "author": {
@@ -14703,11 +14819,13 @@
     },
     "texts": {
      "de": "Das Gefühl des Erhabenen ist ein gemischtes Gefühl. Es ist eine Zusammensetzung von Wehseyn, das sich in seinem höchsten Grad als ein Schauer äußert, und von Frohseyn, das bis zum Entzücken steigen kann und, ob es gleich nicht eigentlich Lust ist, von feinen Seelen aller Lust doch weit vorgezogen wird. Diese Verbindung zweier widersprechender Empfindungen in einem einzigen Gefühl beweist unsere moralische Selbstständigkeit auf eine unwiderlegliche Weise.",
-     "en": "The feeling of sublimity is a mingled feeling. It is a composition of wofulness, which in its highest degree appears as horror, and of joyfulness, which can amount to transport, and although it is not strictly pleasure, is still far preferred to all pleasure by spirits of refinement. This union of two diverse perceptions in a single feeling, proves incontestably our moral independence."
+     "en": "The feeling of sublimity is a mingled feeling. It is a composition of wofulness, which in its highest degree appears as horror, and of joyfulness, which can amount to transport, and although it is not strictly pleasure, is still far preferred to all pleasure by spirits of refinement. This union of two diverse perceptions in a single feeling, proves incontestably our moral independence.",
+     "ru": "Чувство высокого есть смешенное чувство. Смесь горести, коей высшая степень есть трепетный ужас, и радости, которая достичь может до восхищения, и хотя не есть в собственном смысле удовольствие или услаждение, однако же для душ тонко чувствующих несравненно предпочтительнее всякого услаждения. Сие совмещение двух несогласных ощущений в одном чувстве, доказывает моральную нашу самосущность неопровержимым образом."
     },
     "links": {
      "de": "https://archive.org/details/11000676bsb/page/n291/mode/1up",
-     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg"
+     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg",
+     "ru": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg"
     },
     "refs": [
      [
@@ -14717,8 +14835,17 @@
      [
       "en",
       "Friedrich Schiller, The Æsthetic Letters, Essays, and the Philosophical Letters of Schiller, translated with an introduction by John Weiss (Boston: Charles C. Little and James Brown, 1845), Duke University Libraries copy, p. 246"
+     ],
+     [
+      "ru",
+      "Ф. Шиллер, «Шиллерово разсужденіе о Высокомъ», Санктпетербургский вестник, ч. III, № 8 (Санктпетербург: Морская типография, 1812), с. 170–171; экземпляр РНБ 1/366а. Перевод атрибутирован А. Х. Востокову Ю. М. Лотманом., p. 170, p. 171"
      ]
-    ]
+    ],
+    "emphasis": {
+     "ru": [
+      "удовольствие"
+     ]
+    }
    },
    "Essay p286b": {
     "label": {
@@ -14727,11 +14854,13 @@
     },
     "texts": {
      "de": "Wir fühlen uns frei bei der Schönheit, weil die sinnlichen Triebe mit dem Gesetz der Vernunft harmoniren; wir fühlen uns frei beim Erhabenen, weil die sinnlichen Triebe auf die Gesetzgebung der Vernunft keinen Einfluß haben, weil der Geist hier handelt, als ob er unter keinen andern als seinen eigenen Gesetzen stünde.",
-     "en": "We feel ourselves free through Beauty, since the sensuous impulses harmonize with the law of reason; we feel ourselves free through Sublimity, since the sensuous impulses have no influence upon the legislation of the reason, since the spirit acts here, as if it existed under no other laws than its own."
+     "en": "We feel ourselves free through Beauty, since the sensuous impulses harmonize with the law of reason; we feel ourselves free through Sublimity, since the sensuous impulses have no influence upon the legislation of the reason, since the spirit acts here, as if it existed under no other laws than its own.",
+     "ru": "Мы чувствуем себя свободными при изящном, потому что тут чувственные склонности наши согласуются с законами разума; мы чувствуем себя свободными при высоком, потому что тут чувственные склонности не имеют ни власти ни влияния на законодательство разума; потому что тут душа так действует как будто бы ни от кого, кроме от себя самой не принимала законы."
     },
     "links": {
      "de": "https://archive.org/details/11000676bsb/page/n291/mode/1up",
-     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg"
+     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg",
+     "ru": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg"
     },
     "refs": [
      [
@@ -14741,8 +14870,18 @@
      [
       "en",
       "Friedrich Schiller, The Æsthetic Letters, Essays, and the Philosophical Letters of Schiller, translated with an introduction by John Weiss (Boston: Charles C. Little and James Brown, 1845), Duke University Libraries copy, p. 246"
+     ],
+     [
+      "ru",
+      "Ф. Шиллер, «Шиллерово разсужденіе о Высокомъ», Санктпетербургский вестник, ч. III, № 8 (Санктпетербург: Морская типография, 1812), с. 170–171; экземпляр РНБ 1/366а. Перевод атрибутирован А. Х. Востокову Ю. М. Лотманом., p. 170"
      ]
-    ]
+    ],
+    "emphasis": {
+     "ru": [
+      "изящном",
+      "высоком"
+     ]
+    }
    },
    "Essay p299": {
     "label": {
