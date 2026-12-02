@@ -2012,11 +2012,31 @@ def language_coverage(path,entry,original,legacy_work=False,held=False,second=Fa
 def prior_review_reused(history,review):
     return isinstance(history,list) and bool(review) and any(isinstance(item,dict) and isinstance(item.get('predecessor'),dict) and review==item['predecessor'].get('review.json') for item in history)
 
+def publication_year_history_problems(ev,history):
+    records=ev.get('publication_year_withdrawals') or []
+    if not isinstance(records,list) or not isinstance(history,list):return ['invalid publication-year withdrawal history']
+    problems=[]
+    for item in records:
+        if not isinstance(item,dict):problems.append('invalid publication-year withdrawal');continue
+        revision=next((r for r in history if isinstance(r,dict) and page_number_digest(r)==item.get('revision_sha256')),None);predecessor=(revision or {}).get('predecessor');predecessor=predecessor if isinstance(predecessor,dict) else {};old=predecessor.get('evidence.json');old=old if isinstance(old,dict) else {};urls=item.get('source_urls')
+        if not revision or type(item.get('was')) is not int or old.get('published')!=item['was'] or revision.get('maker')!=item.get('maker') or revision.get('reason')!=item.get('reason') or not isinstance(urls,list) or not urls or any(not lawful_url(url) or not any(isinstance(s,dict) and s.get('url')==url and s.get('sha256') for s in old.get('sources') or []) for url in urls) or len(str(item.get('reason','')).strip())<80:problems.append('publication-year withdrawal must retain its exact predecessor and searched sources')
+    return problems
+
 def gate(path,second=False,offline=False):
     problems=[];work=work_of(path);add=problems.append
     history=part(path,'revision-history.json',[])
     if not isinstance(history,list) or any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in history):add('revision history needs its exact predecessor and reason')
-    problems.extend(review_metadata_problems(path))
+    if isinstance(history,list) and history:
+        for item in history:
+            if not isinstance(item,dict) or not item.get('previous_maker'):continue
+            predecessor=item.get('predecessor');reading_before=predecessor.get('reading.json') if isinstance(predecessor,dict) else None;reader_before=reading_before.get('reader') if isinstance(reading_before,dict) else None
+            if not isinstance(reader_before,dict) or reader_before.get('id')!=item['previous_maker']:add('revision handoff must retain the exact previous maker')
+        latest=history[-1]
+        if isinstance(latest,dict) and latest.get('previous_maker'):
+            if ((part(path,'reading.json') or {}).get('reader') or {}).get('id')!=latest.get('maker'):add('revision handoff needs a reading by the named successor maker')
+            handoff=part(path,'revision-handoff.json') or {};scope=revision_handoff_scope(path,latest)
+            if handoff.get('maker')!=latest.get('maker') or handoff.get('scope_sha256')!=page_number_digest(scope) or len(str(handoff.get('assessment','')).strip())<80:add('revision handoff needs successor assessment of the exact inherited and revised evidence')
+    problems.extend(review_metadata_problems(path));problems.extend(original_place_withdrawal_problems(path,part(path,'evidence.json') or {},part(path,'places.json') or {},history));problems.extend(publication_year_history_problems(part(path,'evidence.json') or {},history))
     owe=OWES.append if part(path,'accepted.json') is not None else add
     blocked=part(path,'blocked.json')
     if blocked is not None:
@@ -2966,9 +2986,19 @@ def cmd_review_metadata_correction(args):
         die('; '.join(issues))
     print('launch metadata evidence recorded; original review remains unchanged')
 
+def revision_handoff_scope(path,revision):
+    return {'revision_sha256':page_number_digest(revision),'places':part(path,'places.json'),'reading':part(path,'reading.json'),'evidence':part(path,'evidence.json')}
+
+def cmd_revision_handoff_assess(args):
+    path=packet(args.packet);history=part(path,'revision-history.json',[]);latest=history[-1] if isinstance(history,list) and history else {}
+    maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id')
+    if part(path,'accepted.json') is not None or not latest.get('previous_maker') or not maker or maker!=args.maker or maker!=latest.get('maker') or len(args.assessment.strip())<80:die('the named successor must assess the current reading and exact inherited evidence')
+    save(os.path.join(path,'revision-handoff.json'),{'maker':maker,'scope_sha256':page_number_digest(revision_handoff_scope(path,latest)),'assessment':args.assessment,'date':today()})
+    print('successor evidence assessment recorded for this exact revision; independent review is still required')
+
 def cmd_revise_unaccepted(args):
     path=packet(args.packet);reading=part(path,'reading.json') or {};review=part(path,'review.json') or {};maker=(reading.get('reader') or {}).get('id')
-    if part(path,'accepted.json') is not None or not maker or maker!=args.maker or not review or len(args.reason.strip())<40:die('the maker must select an unaccepted packet with review and explain the revision')
+    if part(path,'accepted.json') is not None or not maker or not args.maker or not part(path,'places.json') or len(args.reason.strip())<40:die('name the actual maker of the unaccepted revision and explain it')
     if work_of(path) in ((world().get('fragments') or {}).get('works') or {}):die('a planted work needs a separately reviewed revision route')
     directory=Path(path)/'witnesses'
     if directory.is_dir() and any(directory.glob('*.json.accepted')):die('preserve attached accepted witnesses and use a separately reviewed route')
@@ -2986,11 +3016,81 @@ def cmd_revise_unaccepted(args):
                 findings.append({'date':today(),'reader':prior_reader,'finding':f'{kind} {key}: {answer["note"]}','revision_finding':{'kind':kind,'key':key,'review_sha256':page_number_digest(review)}})
     reopen_history=part(path,'reopen-history.json',[])
     if not isinstance(reopen_history,list):die('reopen history is invalid')
-    history.append({'maker':maker,'reason':args.reason,'date':today(),'predecessor':snapshots,'sha256':page_number_digest(snapshots)})
+    history.append({'maker':args.maker,**({'previous_maker':maker} if args.maker!=maker else {}),'reason':args.reason,'date':today(),'predecessor':snapshots,'sha256':page_number_digest(snapshots)})
     save(os.path.join(path,'revision-history.json'),history)
     if findings:save(os.path.join(path,'reopen-history.json'),reopen_history+findings)
     save(os.path.join(path,'review.json'),{})
-    print('unaccepted packet snapshot and block preserved; import revised places and reading, then obtain a new independent review')
+    print('unaccepted packet snapshot and block preserved; import the actual revision maker’s reading and obtain a new independent review')
+
+def original_place_withdrawal_problems(path,ev,places,history):
+    withdrawals=ev.get('original_place_withdrawals') or []
+    if not isinstance(withdrawals,list):return ['invalid original place withdrawal history']
+    problems=[]
+    for item in withdrawals:
+        if not isinstance(item,dict):problems.append('invalid original place withdrawal');continue
+        loc=item.get('loc');revision=next((r for r in history if isinstance(r,dict) and page_number_digest(r)==item.get('revision_sha256')),None) if isinstance(history,list) else None
+        predecessor=(revision or {}).get('predecessor');predecessor=predecessor if isinstance(predecessor,dict) else {};old_places=predecessor.get('places.json');old_places=old_places if isinstance(old_places,dict) else {};old_ev=predecessor.get('evidence.json');old_ev=old_ev if isinstance(old_ev,dict) else {};old_place=(old_places.get('places') or {}).get(loc);old_entry=(old_ev.get('places') or {}).get(loc)
+        if not revision or not loc or not isinstance(old_place,dict) or not isinstance(old_entry,dict) or item.get('place_sha256')!=page_number_digest(old_place) or item.get('evidence_sha256')!=page_number_digest(old_entry) or item.get('maker')!=revision.get('maker') or item.get('reason')!=revision.get('reason'):problems.append('original place withdrawal must retain its exact predecessor');continue
+        place=(places.get('places') or {}).get(loc);entry=(ev.get('places') or {}).get(loc) or {};entry=entry if isinstance(entry,dict) else {};source=next((s for s in ev.get('sources') or [] if isinstance(s,dict) and s.get('file')==entry.get('transcription')),None);human=(source or {}).get('human_page')
+        if not isinstance(place,dict) or not isinstance(source,dict) or source.get('kind')!='human-page' or not isinstance(human,dict) or human.get('loc')!=loc or (place==old_place and entry==old_entry):problems.append(f'{loc}: replace the withdrawn original with a separately transcribed page before review')
+    return problems
+
+def cmd_original_place_withdraw(args):
+    path=packet(args.packet);places=part(path,'places.json') or {};ev=evidence(path);loc=args.loc;old_place=(places.get('places') or {}).get(loc);old_entry=(ev.get('places') or {}).get(loc)
+    if not isinstance(old_place,dict) or not isinstance(old_entry,dict):die('select one existing original place and its evidence')
+    if any(not isinstance(c,dict) or not isinstance(c.get('place'),str) for c in places.get('corrections') or []):die('inspect the existing correction records before withdrawing a place')
+    cmd_revise_unaccepted(args);revision=part(path,'revision-history.json',[])[-1]
+    del places['places'][loc];del ev['places'][loc]
+    places['corrections']=[c for c in places.get('corrections') or [] if c.get('place')!=f"{places['work']} {loc}"]
+    places['checked_on_the_page_image']=[]
+    ev['images']=[image for image in ev.get('images') or [] if image.get('loc')!=loc]
+    ev['sources']=[source for source in ev.get('sources') or [] if not (source.get('kind')=='human-page' and (source.get('human_page') or {}).get('loc')==loc)]
+    ev.setdefault('original_place_withdrawals',[]).append({'loc':loc,'place_sha256':page_number_digest(old_place),'evidence_sha256':page_number_digest(old_entry),'revision_sha256':page_number_digest(revision),'maker':args.maker,'reason':args.reason,'date':today()})
+    save(os.path.join(path,'places.json'),places);save(os.path.join(path,'evidence.json'),ev)
+    print('previous place and source binding retained in revision history; transcribe the replacement and reread it independently')
+
+def cmd_withdraw_publication_year(args):
+    """Withdraw an unsupported edition year while retaining the complete predecessor."""
+    path=packet(args.packet);places=part(path,'places.json') or {};ev=evidence(path);entry=places.get('entry') or {};witness=(entry.get('witnesses') or {}).get(entry.get('original')) or {};reading=part(path,'reading.json') or {};maker=(reading.get('reader') or {}).get('id')
+    if part(path,'accepted.json') is not None or not maker or not args.maker or type(ev.get('published')) is not int or witness.get('year')!=ev['published'] or len(args.reason.strip())<80:die('the maker must identify an unaccepted edition with one recorded year and explain its uncertainty')
+    searched=ev.get('sources') or [];urls=args.source or []
+    if not urls:die('record the exact fetched source URLs used to assess the edition')
+    for url in urls:
+        matches=[source for source in searched if isinstance(source,dict) and source.get('url')==url]
+        if not lawful_url(url) or len(matches)!=1 or not re.fullmatch(r'[a-f0-9]{64}',str(matches[0].get('sha256',''))):die('each edition source must identify one exact fetched source')
+        try:raw=Path(cache(path,matches[0]['file'])).read_bytes()
+        except (OSError,KeyError,TypeError):die('edition source evidence is unavailable')
+        if hashlib.sha256(raw).hexdigest()!=matches[0]['sha256']:die('edition source evidence changed')
+    changes=load(args.changes)
+    if not isinstance(changes,dict) or set(changes)!={'witness','places'} or not isinstance(changes['witness'],dict) or not isinstance(changes['places'],dict) or set(changes['witness'])-{'edition','attribution','licence'}:die('edition corrections may change only witness edition, attribution, licence and specified place labels or references')
+    before=str(ev['published']);changes_count=0
+    def replace(value,spec):
+        nonlocal changes_count
+        if not isinstance(spec,dict) or set(spec)!={'from','to'} or not isinstance(value,str) or value!=spec['from'] or not isinstance(spec['to'],str) or not spec['to'].strip() or before not in value or before in spec['to']:die('each caption correction needs an exact predecessor and must remove the unsupported year')
+        changes_count+=1;return spec['to']
+    for field,spec in changes['witness'].items():witness[field]=replace(witness.get(field),spec)
+    for loc,change in changes['places'].items():
+        place=(places.get('places') or {}).get(loc)
+        if not isinstance(place,dict) or not isinstance(change,dict) or set(change)-{'label','refs'} or any(not isinstance(change.get(key,{}),dict) for key in ('label','refs')):die('select an existing place and only its label or reference captions')
+        for language,spec in (change.get('label') or {}).items():
+            if language not in (place.get('label') or {}):die('select an existing label')
+            place['label'][language]=replace(place['label'][language],spec)
+        for index,spec in (change.get('refs') or {}).items():
+            refs=place.get('refs') or []
+            if not isinstance(index,str) or not index.isdigit() or int(index)>=len(refs) or not isinstance(refs[int(index)],list) or len(refs[int(index)])!=2:die('select an existing reference index')
+            refs[int(index)][1]=replace(refs[int(index)][1],spec)
+    visible=[witness.get('edition',''),witness.get('attribution',''),witness.get('licence','')]
+    for place in (places.get('places') or {}).values():visible+=list((place.get('label') or {}).values())+[ref[1] for ref in (place.get('refs') or []) if isinstance(ref,list) and len(ref)==2]
+    if any(before in str(value) for value in visible):die('remove the unsupported year from all edition and place captions')
+    # The revision route archives the current pages, evidence, block and all review answers before any change.
+    cmd_revise_unaccepted(args)
+    ev['published']=None;witness['year']=None
+    rights=witness.get('rights') or {}
+    if before in str(rights.get('reasoning','')):rights['reasoning']=''
+    revision=part(path,'revision-history.json',[])[-1]
+    ev.setdefault('publication_year_withdrawals',[]).append({'was':int(before),'source_urls':urls,'reason':args.reason,'maker':args.maker,'revision_sha256':page_number_digest(revision),'date':today()})
+    save(os.path.join(path,'places.json'),places);save(os.path.join(path,'evidence.json'),ev);write_rights(path,ev)
+    print('unsupported publication year withdrawn; date-based rights and independent review must be established anew')
 
 def cmd_unblock(args):
     path=packet(args.packet)
@@ -4598,6 +4698,9 @@ def main():
     sub('import',cmd_import,P,(('part',),{'choices':['places','reading','review','blocked']}),(('file',),{}));sub('unblock',cmd_unblock,P)
     sub('review-metadata-correction',cmd_review_metadata_correction,P,(('--file',),{'required':True}),(('--session',),{'required':True}),(('--model',),{'required':True}),(('--effort',),{'required':True}),(('--reason',),{'required':True}))
     sub('revise-unaccepted',cmd_revise_unaccepted,P,(('--maker',),{'required':True}),(('--reason',),{'required':True}))
+    sub('withdraw-publication-year',cmd_withdraw_publication_year,P,(('--maker',),{'required':True}),(('--reason',),{'required':True}),(('--source',),{'action':'append','required':True}),(('--changes',),{'required':True}))
+    sub('original-place-withdraw',cmd_original_place_withdraw,P,(('loc',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
+    sub('revision-handoff-assess',cmd_revision_handoff_assess,P,(('--maker',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-parent',cmd_witness_parent,(('work',),{}));
     sub('language-search',cmd_language_search,P,(('language',),{}),(('file',),{}))
     sub('language-search-review',cmd_language_search_review,P,(('language',),{}),(('--reader',),{'required':True}),(('--model',),{'required':True}),(('--assessment',),{'required':True}))

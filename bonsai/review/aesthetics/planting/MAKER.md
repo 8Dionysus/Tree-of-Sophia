@@ -1078,3 +1078,37 @@ independently reviewed original emphasis. A changed text, label, link or
 unverified emphasis still requires its own review. An acceptance with a
 full-place reopening finding or Mexico quotation assessment needs a separately
 reviewed update; this command refuses it before changing the packet.
+
+
+`revise-unaccepted` also preserves a maker's existing cut and source evidence
+when no independent review exists yet. After the snapshot, bind the revised
+cut to the actual edition and page, compare it anew and obtain an independent
+review; the snapshot does not claim that the editions are the same.
+
+For a successor, pass the actual new maker ID to `revise-unaccepted --maker`;
+the snapshot retains the prior maker, reading, review and block. Import the
+new maker’s own revised reading, use `revision-handoff-assess` to record their
+assessment of the exact inherited and revised evidence, address retained adverse
+findings, and obtain a fresh independent review. A handoff alone does not verify inherited page reads.
+
+To replace a place in an unaccepted, unplanted original with a human reading
+of a different edition, `original-place-withdraw . LOC --maker ID --reason
+REASON` first snapshots the exact prior places, evidence, reading, review and
+block. It removes the old place binding and clears page checks, preserving the
+original evidence in the revision history. Then use `transcribe-original-page`
+with the same LOC and the actual new page; compare the new words and obtain an
+independent review of the page, interpretation and rights. The old and new
+editions are not thereby asserted identical.
+
+For an unaccepted reviewed original whose recorded impression year is unsupported,
+`withdraw-publication-year` snapshots the places, evidence, prior review and
+block before setting the year unknown. Supply the already fetched source URLs,
+the actual maker and a detailed reason, plus a JSON file containing exact
+`from`/`to` replacements for the witness edition, attribution or licence and
+place labels or references that contain the old year. The words of the places
+are not changed. Date-based rights are recalculated; an unknown year keeps the
+existing publication-year gate shut pending a supported route and fresh review.
+The corrections JSON has `witness` and `places` objects, for example:
+`{"witness":{"edition":{"from":"Edition 1980","to":"Edition, year unknown"}},"places":{"p":{"refs":{"0":{"from":"1980, p. 4","to":"year unknown, p. 4"}}}}}`.
+A `label` change uses language keys; reference indices are zero-based. If a
+rights explanation repeats the withdrawn year it is cleared for reassessment.

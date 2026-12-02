@@ -2078,6 +2078,74 @@ class PrintedParticipantTest(unittest.TestCase):
                 self.assertTrue(kit.image_identity_problems(str(path),'ru',current,person,second=True))
 
 class RevisionContinuityTest(unittest.TestCase):
+    def test_unreviewed_source_change_preserves_old_cut(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();places={'places':{'p':{'texts':{'fr':'Original wording.'}}}};evidence={'sources':[{'file':'old.html'}],'places':{'p':{'transcription':'old.html'}}}
+            for name,value in {'reading.json':{'reader':{'id':'maker'}},'places.json':places,'evidence.json':evidence}.items():(path/name).write_text(json.dumps(value))
+            args=argparse.Namespace(packet=str(path),maker='maker',reason='Preserve the existing Nobel text and evidence before comparing the later republication.')
+            with patch.object(kit,'world',return_value={'fragments':{'works':{}}}):kit.cmd_revise_unaccepted(args)
+            history=kit.part(str(path),'revision-history.json');self.assertEqual(history[0]['predecessor']['places.json'],places);self.assertEqual(history[0]['predecessor']['evidence.json'],evidence);self.assertIsNone(history[0]['predecessor']['review.json']);self.assertEqual(kit.part(str(path),'review.json'),{})
+
+    def test_successor_revision_preserves_previous_maker_and_review(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();review={'reader':{'id':'first'},'conceptions':{'I1':{'says':'partly','note':'The prior reviewer noticed an omitted condition in the actual source passage.'}}}
+            for name,value in {'reading.json':{'reader':{'id':'old-maker'}},'places.json':{'places':{}},'review.json':review,'evidence.json':{'sources':[]},'blocked.json':{'ground':'reading','reason':'The earlier reading needs revision against the exact source page before review.','tried':['source']}}.items():(path/name).write_text(json.dumps(value))
+            with patch.object(kit,'world',return_value={'fragments':{'works':{}}}):kit.cmd_revise_unaccepted(argparse.Namespace(packet=str(path),maker='successor',reason='A different named maker will revise this packet after reading its source pages.'))
+            h=kit.part(str(path),'revision-history.json')[0];self.assertEqual(h['previous_maker'],'old-maker');self.assertEqual(h['maker'],'successor');self.assertEqual(h['predecessor']['review.json'],review)
+            self.assertTrue(any('successor' in x for x in kit.gate(str(path),offline=True)[0]));(path/'reading.json').write_text(json.dumps({'reader':{'id':'successor'}}))
+            self.assertTrue(any('successor assessment' in x for x in kit.gate(str(path),offline=True)[0]));kit.cmd_revision_handoff_assess(argparse.Namespace(packet=str(path),maker='successor',assessment='I inspected the inherited source and page evidence and revised the current reading to preserve its conditions.'))
+            self.assertFalse(any('successor' in x for x in kit.gate(str(path),offline=True)[0]));self.assertEqual(len(kit.part(str(path),'reopen-history.json')),1)
+            (path/'evidence.json').write_text(json.dumps({'sources':[{'file':'changed'}]}));self.assertTrue(any('successor assessment' in x for x in kit.gate(str(path),offline=True)[0]))
+
+    def test_replacing_original_page_preserves_prior_text_and_requires_new_page(self):
+        import argparse,base64,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();loc='II p39';old_place={'label':{'en':'Old page'},'texts':{'zh':'旧句。'}};old_ev={'transcription':'old.txt','scan':'old','images':[1]};review={'reader':{'id':'second'},'conceptions':{'I1':{'says':'partly','note':'The old interpretation omits a condition in the visible text.'}}}
+            places={'work':'work','entry':{'original':'zh'},'places':{loc:old_place},'corrections':[],'checked_on_the_page_image':['old source']};ev={'sources':[{'file':'old.txt','role':'transcription','url':'https://example.org/old'}],'images':[{'loc':loc,'file':'old.png','n':1,'by':'maker'}],'places':{loc:old_ev}}
+            for name,value in {'places.json':places,'evidence.json':ev,'reading.json':{'reader':{'id':'maker'}},'review.json':review}.items():(path/name).write_text(json.dumps(value,ensure_ascii=False))
+            args=argparse.Namespace(packet=str(path),loc=loc,maker='maker',reason='The existing source uses another edition and must be replaced by a separately transcribed page.')
+            with patch.object(kit,'world',return_value={'fragments':{'works':{}}}),patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_original_place_withdraw(args);history=kit.part(str(path),'revision-history.json');after=kit.evidence(str(path));self.assertEqual(history[0]['predecessor']['places.json']['places'][loc],old_place);self.assertEqual(history[0]['predecessor']['review.json'],review);self.assertTrue(kit.original_place_withdrawal_problems(str(path),after,kit.part(str(path),'places.json'),history))
+                image=Path(tmp)/'page.png';image.write_bytes(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='))
+                kit.cmd_transcribe_original_page(argparse.Namespace(packet=str(path),loc=loc,url='https://example.org/new.png',n=2,text='新句。',reader='maker',label_ru='Новая страница',label_en='New page',why='The separately inspected source page is the selected edition for this replacement.',punctuation='The printed sentence ends with a full stop.',file=str(image)))
+                after=kit.evidence(str(path));self.assertEqual(kit.original_place_withdrawal_problems(str(path),after,kit.part(str(path),'places.json'),history),[]);self.assertEqual(kit.part(str(path),'review.json'),{});self.assertEqual(len(kit.part(str(path),'reopen-history.json')),1)
+
+    def test_withdraw_publication_year_preserves_reviews_and_captions(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();url='https://example.org/catalog';review={'reader':{'id':'second'},'conceptions':{'I1':{'says':'partly','note':'The source gives a condition missing from this interpretation.'}}}
+            places={'work':'work','entry':{'original':'de','witnesses':{'de':{'year':1980,'edition':'Edition 1980, publisher text','attribution':'Author, edition 1980','rights':{'usa':{'basis':'public-domain','law':'old'}}}}},'places':{'p':{'label':{'en':'Page 4 (1980)'},'refs':[['de','Edition 1980, p.4']],'texts':{'de':'Unchanged words.'}}}}
+            evidence={'published':1980,'sources':[{'url':url,'file':'catalog.html','sha256':hashlib.sha256(b'catalog').hexdigest()}],'persons':[]}
+            for name,value in {'places.json':places,'evidence.json':evidence,'reading.json':{'reader':{'id':'maker'}},'review.json':review}.items():(path/name).write_text(json.dumps(value))
+            changes={'witness':{'edition':{'from':'Edition 1980, publisher text','to':'Edition, year unknown, publisher text'},'attribution':{'from':'Author, edition 1980','to':'Author, edition year unknown'}},'places':{'p':{'label':{'en':{'from':'Page 4 (1980)','to':'Page 4 (year unknown)'}},'refs':{'0':{'from':'Edition 1980, p.4','to':'Edition year unknown, p.4'}}}}};changes_file=Path(tmp)/'changes.json';changes_file.write_text(json.dumps(changes))
+            args=argparse.Namespace(packet=str(path),maker='maker',reason='The catalogue and exact scanned pages do not establish the impression year and the captions must not invent one.',source=[url],changes=str(changes_file))
+            with patch.object(kit,'world',return_value={'fragments':{'works':{}}}),patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                source_path=Path(kit.cache(str(path),'catalog.html'));source_path.write_bytes(b'changed')
+                with self.assertRaises(SystemExit):kit.cmd_withdraw_publication_year(args)
+                self.assertEqual(kit.part(str(path),'review.json'),review);source_path.write_bytes(b'catalog');kit.cmd_withdraw_publication_year(args)
+            result=kit.part(str(path),'places.json');ev=kit.part(str(path),'evidence.json');history=kit.part(str(path),'revision-history.json')
+            self.assertIsNone(ev['published']);self.assertIsNone(result['entry']['witnesses']['de']['year']);self.assertEqual(result['places']['p']['texts']['de'],'Unchanged words.');self.assertEqual(history[0]['predecessor']['review.json'],review);self.assertEqual(kit.part(str(path),'review.json'),{});self.assertEqual(kit.publication_year_history_problems(ev,history),[])
+            self.assertNotIn('usa',result['entry']['witnesses']['de']['rights']);ev['publication_year_withdrawals'][0]['was']=1974;self.assertTrue(kit.publication_year_history_problems(ev,history))
+
+    def test_successor_withdraws_year_without_impersonating_prior_maker(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();url='https://example.org/edition';raw=b'catalogue';places={'work':'work','entry':{'original':'de','witnesses':{'de':{'year':1980,'edition':'Edition 1980','attribution':'Author, year unknown','rights':{}}}},'places':{}}
+            for name,value in {'places.json':places,'evidence.json':{'published':1980,'sources':[{'url':url,'file':'source','sha256':hashlib.sha256(raw).hexdigest()}]},'reading.json':{'reader':{'id':'old-maker'}}}.items():(path/name).write_text(json.dumps(value))
+            changes=Path(tmp)/'changes.json';changes.write_text(json.dumps({'witness':{'edition':{'from':'Edition 1980','to':'Edition, year unknown'}},'places':{}}))
+            args=argparse.Namespace(packet=str(path),maker='successor',reason='The newly inspected catalogue and edition pages do not establish the specific impression year.',source=[url],changes=str(changes))
+            with patch.object(kit,'world',return_value={'fragments':{'works':{}}}),patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                Path(kit.cache(str(path),'source')).write_bytes(raw);kit.cmd_withdraw_publication_year(args)
+            history=kit.part(str(path),'revision-history.json');event=kit.evidence(str(path))['publication_year_withdrawals'][0]
+            self.assertEqual(history[0]['previous_maker'],'old-maker');self.assertEqual(event['maker'],'successor');self.assertEqual(kit.publication_year_history_problems(kit.evidence(str(path)),history),[]);self.assertTrue(any('successor' in issue for issue in kit.gate(str(path),offline=True)[0]))
+
     def test_review_metadata_correction_preserves_review_and_binds_log(self):
         import argparse,json,tempfile
         from pathlib import Path
