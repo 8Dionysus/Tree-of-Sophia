@@ -1924,6 +1924,52 @@ def human_page_problems(path,ev,reading,places,second=False,offline=False):
                 except (OSError,KeyError):problems.append(f'{loc}: second reader page image is missing')
     return problems
 
+def page_review_handoff_scope(path):
+    ev=json.loads(json.dumps(evidence(path),ensure_ascii=False))
+    ev['images']=[image for image in ev.get('images') or [] if image.get('by','maker')!='second']
+    return {'places':part(path,'places.json') or {},'evidence':ev}
+
+def page_review_handoff_problems(path):
+    events=part(path,'page-review-handoffs.json',[]);problems=[]
+    if not isinstance(events,list):return ['page review handoff history must be a list']
+    for event in events:
+        try:
+            prior=event['review'];scope=event['scope'];prior_evidence=event['prior_evidence'];old=(prior.get('reader') or {}).get('id');maker=event['maker'];reader=event['reader']
+            if not isinstance(prior,dict) or not isinstance(scope,dict) or event.get('review_sha256')!=page_number_digest(prior) or event.get('scope_sha256')!=page_number_digest(scope) or not isinstance(prior_evidence,dict) or event.get('prior_evidence_sha256')!=page_number_digest(prior_evidence) or not old or not maker or not reader or len({old,maker,reader})!=3 or not event.get('model') or len(str(event.get('reason','')).strip())<40:raise ValueError()
+        except (ValueError,TypeError,AttributeError,KeyError):problems.append('page review handoff needs its exact prior review, source scope and independent readers')
+    checks=part(path,'page-review-handoff-checks.json',[])
+    if not isinstance(checks,list):return problems+['page review handoff checks must be a list']
+    for event in events:
+        if not isinstance(event,dict):continue
+        digest=page_number_digest(event)
+        matches=[check for check in checks if isinstance(check,dict) and check.get('handoff_sha256')==digest and check.get('reader')==event.get('reader') and len(str(check.get('assessment','')).strip())>=60]
+        if len(matches)!=1:problems.append('page review handoff needs the new reader to assess the preserved review and pages')
+    if any(not isinstance(check,dict) or not any(check.get('handoff_sha256')==page_number_digest(event) for event in events if isinstance(event,dict)) for check in checks):problems.append('page review handoff check has no matching handoff')
+    return problems
+
+def cmd_page_review_handoff_check(args):
+    path=packet(args.packet);events=part(path,'page-review-handoffs.json',[]);review=part(path,'review.json') or {};reading=part(path,'reading.json') or {};ev=evidence(path);places=part(path,'places.json') or {}
+    if not events or part(path,'accepted.json') is not None or len(args.assessment.strip())<60:die('a pending handoff and independent assessment are required')
+    event=events[-1];digest=page_number_digest(event)
+    if args.reader!=event.get('reader') or args.reader!=(review.get('reader') or {}).get('id') or event.get('scope_sha256')!=page_number_digest(page_review_handoff_scope(path)):die('the new reader must assess the same source scope')
+    old_locs={item.get('loc') for item in (event.get('review') or {}).get('images') or []}
+    new_locs={item.get('loc') for item in review.get('images') or [] if item.get('reads')=='as the packet'}
+    if not old_locs or not old_locs<=new_locs or human_page_problems(path,ev,reading,places,second=True,offline=True):die('independently inspect and assess every earlier page before recording the handoff')
+    checks=part(path,'page-review-handoff-checks.json',[])
+    if not isinstance(checks,list) or any(isinstance(c,dict) and c.get('handoff_sha256')==digest for c in checks):die('this handoff already has a check or invalid history')
+    checks.append({'handoff_sha256':digest,'reader':args.reader,'assessment':args.assessment,'date':today()});save(os.path.join(path,'page-review-handoff-checks.json'),checks)
+    print('new reader assessed the preserved page review and independently inspected pages')
+
+def cmd_page_review_handoff(args):
+    path=packet(args.packet);reading=part(path,'reading.json') or {};prior=part(path,'review.json') or {};maker=(reading.get('reader') or {}).get('id');old=(prior.get('reader') or {}).get('id')
+    if part(path,'accepted.json') is not None or not maker or not old or not args.reader or len({maker,old,args.reader})!=3 or not args.model or len(args.reason.strip())<40:die('an unaccepted partial review, its maker, a distinct new reader and a reason are required')
+    if reading.get('conceptions') or reading.get('links') or reading.get('left') or any(prior.get(key) for key in ('conceptions','links','left')) or any(item.get('reads')=='differs' for item in prior.get('images') or []):die('use a semantic review reconciliation route when the reading or an adverse finding exists')
+    history=part(path,'page-review-handoffs.json',[])
+    if not isinstance(history,list):die('page review handoff history is invalid')
+    scope=page_review_handoff_scope(path);prior_evidence=evidence(path);event={'review':prior,'review_sha256':page_number_digest(prior),'scope':scope,'scope_sha256':page_number_digest(scope),'prior_evidence':prior_evidence,'prior_evidence_sha256':page_number_digest(prior_evidence),'maker':maker,'reader':args.reader,'model':args.model,'reason':args.reason,'date':today()}
+    save(os.path.join(path,'page-review-handoffs.json'),history+[event]);save(os.path.join(path,'review.json'),{'reader':{'id':args.reader,'model':args.model,'date':today()},'images':[],'accept':False})
+    print('prior page review retained; the new reader must independently inspect and assess the pages')
+
 def cmd_original_page_review(args):
     path=packet(args.packet);ev=evidence(path);review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id');reading=part(path,'reading.json') or {};maker=(reading.get('reader') or {}).get('id')
     if part(path,'accepted.json') is not None:die('an accepted packet cannot change its review')
@@ -2037,6 +2083,7 @@ def gate(path,second=False,offline=False):
             handoff=part(path,'revision-handoff.json') or {};scope=revision_handoff_scope(path,latest)
             if handoff.get('maker')!=latest.get('maker') or handoff.get('scope_sha256')!=page_number_digest(scope) or len(str(handoff.get('assessment','')).strip())<80:add('revision handoff needs successor assessment of the exact inherited and revised evidence')
     problems.extend(review_metadata_problems(path));problems.extend(original_place_withdrawal_problems(path,part(path,'evidence.json') or {},part(path,'places.json') or {},history));problems.extend(publication_year_history_problems(part(path,'evidence.json') or {},history))
+    problems.extend(page_review_handoff_problems(path))
     owe=OWES.append if part(path,'accepted.json') is not None else add
     blocked=part(path,'blocked.json')
     if blocked is not None:
@@ -2400,7 +2447,7 @@ def second_gate(path,reading,ev,locs,owe=None,locator_only=False):
             scan=scan_of(ev,ev['places'].get(item.get('loc')))
             if item.get('loc') not in locs or item.get('n') not in seen.get(scan.get('item'),set()) or item.get('reads') not in('as the packet','differs') or (item.get('reads')=='differs' and len(str(item.get('note','')))<20):add(f"review.images {item.get('loc')}: loc, n (fetched with image N --by second), reads ('as the packet' or 'differs' with a note)")
     # The review answers for the packet as its reader saw it: what was settled out of the reading since still counts against accept.
-    clean=all(answer.get('says')=='yes' for kind in('conceptions','links') for answer in (review.get(kind) or {}).values()) and all(item.get('reads')=='as the packet' for item in review.get('images') or []) and all((answers.get(key_) or {}).get('holds') is True for key_ in waits) and not reopen_unresolved(path)
+    clean=bool(reading.get('conceptions')) and all(((review.get(kind) or {}).get(record['id']) or {}).get('says')=='yes' for kind in ('conceptions','links') for record in reading.get(kind) or []) and all(answer.get('says')=='yes' for kind in('conceptions','links') for answer in (review.get(kind) or {}).values()) and all(item.get('reads')=='as the packet' for item in review.get('images') or []) and all((answers.get(key_) or {}).get('holds') is True for key_ in waits) and not reopen_unresolved(path)
     if review.get('accept') is not clean:add(f'review.accept must be {str(clean).lower()}: it is true only when every conception and link is a yes, every page reads as the packet and every left reading is rightly left')
     return problems
 
@@ -4803,6 +4850,8 @@ def main():
     sub('locator',cmd_locator,P,(('loc',),{}),(('url',),{}),(('--ru',),{'required':True}),(('--en',),{'required':True}),(('--reference',),{'required':True}),(('--searches',),{'required':True}),(('--maker-read',),{'required':True}));
     sub('transcribe-original-page',cmd_transcribe_original_page,P,(('loc',),{}),(('--url',),{'required':True}),(('--n',),{'type':int,'required':True}),(('--text',),{'required':True}),(('--reader',),{'required':True}),(('--label-ru',),{'required':True}),(('--label-en',),{'required':True}),(('--why',),{'required':True}),(('--punctuation',),{'required':True}),(('--file',),{}))
     sub('original-page-review',cmd_original_page_review,P,(('loc',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('page-review-handoff',cmd_page_review_handoff,P,(('--reader',),{'required':True}),(('--model',),{'required':True}),(('--reason',),{'required':True}))
+    sub('page-review-handoff-check',cmd_page_review_handoff_check,P,(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('page',cmd_page,P,(('loc',),{}),(('n',),{'type':int}),(('url',),{}),(('--file',),{}),(('--by',),{'choices':['maker','second'],'default':'maker'}));
     sub('page-withdraw',cmd_page_withdraw,P,(('loc',),{}),(('file',),{}),(('--replacement-page',),{'type':int}),(('--replacement-file',),{}),(('--reason',),{'required':True}))
     sub('quotation',cmd_quotation,P,(('loc',),{}),(('source',),{}),(('page',),{}),(('lines',),{}),(('sha256',),{}),(('--justification',),{}));

@@ -273,3 +273,20 @@ K original-browser-capture . 'Discussion' article.html --file /absolute/path/to/
 Record the independent reading in `review.images` as usual; `n` identifies
 the capture and does not assert a printed page. The HTML digest, address and
 reader are checked separately from the screenshot bytes and page judgement.
+
+A page-only review can record the reader's actual page observations while the
+maker's reading is empty or incomplete. Use `accept: false`: an empty set of
+conceptions is not an affirmative semantic review, and missing answers do not
+become yes. The full packet gate still requires a complete reading and fresh
+independent semantic review before acceptance.
+
+For an unaccepted page-only review with no semantic reading or adverse page
+finding, `page-review-handoff . --reader NEW-ID --model MODEL --reason '…'`
+preserves the complete earlier review and source scope by digest, then starts a
+non-accepting review for a distinct reader. The new reader must personally
+inspect and assess the pages. Semantic or adverse findings require their own
+reconciliation; this handoff does not resolve or reproduce them.
+After recording the new page inspections and independent human-page assessments,
+use `page-review-handoff-check . --reader NEW-ID --assessment '…'` to bind the
+new reader's assessment to the preserved review and unchanged source scope. A
+pending handoff keeps the packet gate closed.

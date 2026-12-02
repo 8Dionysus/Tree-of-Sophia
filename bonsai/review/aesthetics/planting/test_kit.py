@@ -154,9 +154,9 @@ class LanguageSearchPrecedenceTest(unittest.TestCase):
 
 class SecondReaderScanTest(unittest.TestCase):
     def test_same_page_number_in_another_volume_does_not_count(self):
-        reading = {'reader': {'id': 'maker'}, 'conceptions': [], 'links': [], 'left': []}
+        reading = {'reader': {'id': 'maker'}, 'conceptions': [{'id': 'c'}], 'links': [], 'left': []}
         review = {'reader': {'id': 'second', 'model': 'model', 'date': '2026-11-10'},
-                  'images': [{'loc': 'p', 'n': 5, 'reads': 'as the packet'}], 'accept': True}
+                  'conceptions': {'c': {'says': 'yes'}}, 'images': [{'loc': 'p', 'n': 5, 'reads': 'as the packet'}], 'accept': True}
         ev = {'scan': {'item': 'volume-a', 'image_offset': 0},
               'scans': {'volume-a': {'item': 'volume-a', 'image_offset': 0},
                         'volume-b': {'item': 'volume-b', 'image_offset': 0}},
@@ -2035,7 +2035,7 @@ class OriginalBrowserCaptureTest(unittest.TestCase):
                 self.assertTrue(kit.original_browser_problems(str(path),ev,reading,places,second=True))
                 image.write_bytes(image.read_bytes()+b'second capture')
                 args.by='second';args.reader='second';kit.cmd_original_browser_capture(args)
-                review=kit.part(str(path),'review.json');review['images']=[{'loc':'p','n':1,'reads':'as the packet'}];review['accept']=True;kit.save(str(path/'review.json'),review)
+                review=kit.part(str(path),'review.json');review['images']=[{'loc':'p','n':1,'reads':'as the packet'}];review['accept']=False;kit.save(str(path/'review.json'),review)
                 ev=kit.evidence(str(path));self.assertEqual(kit.original_browser_problems(str(path),ev,reading,places,second=True),[])
                 maker_image=next(i for i in ev['images'] if i['by']=='maker');second_image=next(i for i in ev['images'] if i['by']=='second');self.assertNotEqual(maker_image['sha256'],second_image['sha256'])
                 quote={'source':url,'page':'Discussion','lines':'section','sha256':maker_image['sha256']}
@@ -3447,3 +3447,59 @@ class PdfAndDriverTest(unittest.TestCase):
         self.assertEqual(got, 'open')
         self.assertEqual(sum(1 for c in calls if c[0] == 'gate'), 3)
         self.assertEqual(sum(1 for c in calls if c[0] == 'stamp'), 1)
+
+
+class PageOnlyReviewTest(unittest.TestCase):
+    def test_empty_reading_cannot_be_an_affirmative_semantic_review(self):
+        import json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);review={'reader':{'id':'second','model':'gpt-6.1-terra','date':'2026-12-02'},'accept':False};(p/'review.json').write_text(json.dumps(review))
+            reading={'reader':{'id':'maker'},'conceptions':[],'links':[],'left':[]};ev={'places':{}}
+            with patch.object(kit,'by_eye',return_value=[]):
+                self.assertEqual(kit.second_gate(tmp,reading,ev,{},locator_only=True),[])
+                review['accept']=True;(p/'review.json').write_text(json.dumps(review))
+                self.assertTrue(any('accept must be false' in x for x in kit.second_gate(tmp,reading,ev,{},locator_only=True)))
+                reading['conceptions']=[{'id':'c'}];review['accept']=False;(p/'review.json').write_text(json.dumps(review))
+                problems=kit.second_gate(tmp,reading,ev,{},locator_only=True)
+                self.assertTrue(any('review.conceptions.c' in x for x in problems));self.assertFalse(any('accept must be true' in x for x in problems))
+
+
+class PageReviewHandoffTest(unittest.TestCase):
+    def test_successor_must_recheck_and_acknowledge_preserved_review(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);put=lambda name,value:(p/name).write_text(json.dumps(value))
+            prior={'reader':{'id':'old-second','model':'terra-max','date':'2026-12-02'},'images':[{'loc':'p','n':1,'reads':'as the packet'}],'human_pages':{'p':{'assessment':'Original observation.'}},'accept':False}
+            put('reading.json',{'reader':{'id':'maker'},'conceptions':[],'links':[],'left':[]});put('places.json',{'places':{'p':{'texts':{'en':'A sentence.'}}}});put('evidence.json',{'images':[],'places':{}});put('review.json',prior)
+            args=argparse.Namespace(packet=tmp,reader='new-second',model='gpt-6.1-terra',reason='The new independent reader repeats the page inspection under the required configuration.')
+            kit.cmd_page_review_handoff(args);self.assertTrue(kit.page_review_handoff_problems(tmp));current=kit.part(tmp,'review.json');self.assertFalse(current['accept']);self.assertEqual(current['images'],[])
+            self.assertEqual(kit.part(tmp,'page-review-handoffs.json')[0]['review'],prior);self.assertEqual(kit.part(tmp,'page-review-handoffs.json')[0]['prior_evidence'],{'images':[],'places':{}})
+            check=argparse.Namespace(packet=tmp,reader='new-second',assessment='I reread the original page and the earlier assessment and independently checked the same transcription.')
+            with patch.object(kit,'human_page_problems',return_value=[]):
+                with self.assertRaises(SystemExit):kit.cmd_page_review_handoff_check(check)
+                current['images']=[{'loc':'p','n':1,'reads':'as the packet'}];put('review.json',current);kit.cmd_page_review_handoff_check(check)
+            self.assertEqual(kit.page_review_handoff_problems(tmp),[])
+            events=kit.part(tmp,'page-review-handoffs.json');events[0]['review']['images'][0]['reads']='differs';put('page-review-handoffs.json',events);self.assertTrue(kit.page_review_handoff_problems(tmp))
+
+
+class HumanPageHandoffIntegrationTest(unittest.TestCase):
+    def test_new_second_rechecks_actual_human_page_before_handoff(self):
+        import argparse,base64,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'work';p.mkdir();image=Path(tmp)/'page.png';image.write_bytes(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='))
+            (p/'places.json').write_text(json.dumps({'work':'work','entry':{'original':'nl'},'places':{}}));(p/'reading.json').write_text(json.dumps({'reader':{'id':'maker'},'conceptions':[],'links':[],'left':[]}))
+            args=argparse.Namespace(packet=str(p),loc='p',url='https://example.org/page.png',n=20,text='Dit is een volledige zin.',reader='maker',label_ru='с. 20',label_en='p. 20',why='The existing OCR does not accurately transcribe the words on the source page.',punctuation='Punctuation follows the actual printed page.',file=str(image))
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_transcribe_original_page(args);page=argparse.Namespace(packet=str(p),url=args.url,n=20,loc='p',by='second',file=str(image));kit.cmd_page(page)
+                (p/'review.json').write_text(json.dumps({'reader':{'id':'old-second','model':'model','date':'2026-12-02'},'images':[{'loc':'p','n':20,'reads':'as the packet'}],'accept':False}))
+                kit.cmd_original_page_review(argparse.Namespace(packet=str(p),loc='p',reader='old-second',assessment='I compared the words and punctuation against the entire source page directly.'))
+                old=kit.part(str(p),'review.json');kit.cmd_page_review_handoff(argparse.Namespace(packet=str(p),reader='new-second',model='model',reason='The new independent reader repeats the same page inspection with a different launch.'))
+                self.assertEqual(kit.part(str(p),'page-review-handoffs.json')[0]['review'],old);kit.cmd_page(page)
+                review=kit.part(str(p),'review.json');review['images']=[{'loc':'p','n':20,'reads':'as the packet'}];(p/'review.json').write_text(json.dumps(review))
+                check=argparse.Namespace(packet=str(p),reader='new-second',assessment='I compared the earlier assessment with the same page and personally reread the complete transcription.')
+                with self.assertRaises(SystemExit):kit.cmd_page_review_handoff_check(check)
+                kit.cmd_original_page_review(argparse.Namespace(packet=str(p),loc='p',reader='new-second',assessment='I independently compared the exact text and punctuation against the entire source page.'))
+                kit.cmd_page_review_handoff_check(check);self.assertEqual(kit.page_review_handoff_problems(str(p)),[])
