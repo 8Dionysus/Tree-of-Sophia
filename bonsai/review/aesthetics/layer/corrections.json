@@ -518,5 +518,69 @@
   "statement": "Crossref identifies the journal publication as volume 22, issue 2, pages 221–241, 2014. The linked PDF is an author manuscript; its page locators remain manuscript pages.",
   "by": "aesthetics line, 2026-12-02",
   "applied": true
+ },
+ {
+  "target": "B:A-A022",
+  "kind": "author",
+  "field": "Имя по-русски",
+  "was": "Джон Коэн",
+  "now": "Джонатан Коэн",
+  "verified_at": [
+   "https://api.crossref.org/works/10.1038/35784",
+   "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+  ],
+  "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+  "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+  "by": "aesthetics line, 2026-12-02",
+  "record_correction_type": "agent-name-ru",
+  "applied": true
+ },
+ {
+  "target": "B:A-W020",
+  "kind": "work",
+  "field": "Библиографическое примечание",
+  "was": "Nature 391, pp. 756–758.",
+  "now": "Nature 391, p. 756.",
+  "verified_at": [
+   "https://api.crossref.org/works/10.1038/35784",
+   "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+  ],
+  "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+  "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+  "by": "aesthetics line, 2026-12-02",
+  "record_correction_type": "work-note",
+  "applied": true
+ },
+ {
+  "target": "B:A-S020",
+  "kind": "source",
+  "field": "Проверенные места",
+  "was": "Experiments 1–2, pp. 756–758",
+  "now": "Experiments 1–2, p. 756",
+  "verified_at": [
+   "https://api.crossref.org/works/10.1038/35784",
+   "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+  ],
+  "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+  "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+  "by": "aesthetics line, 2026-12-02",
+  "record_correction_type": "source-read",
+  "applied": true
+ },
+ {
+  "target": "B:A-I023",
+  "kind": "reading",
+  "field": "Конкретное место",
+  "was": "Experiments 1–2, pp. 756–758",
+  "now": "Experiments 1–2, p. 756",
+  "verified_at": [
+   "https://api.crossref.org/works/10.1038/35784",
+   "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+  ],
+  "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+  "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+  "by": "aesthetics line, 2026-12-02",
+  "record_correction_type": "reading-locus",
+  "applied": true
  }
 ]

@@ -160,5 +160,59 @@
    "statement": "Авторский PDF и список статей FAU указывают Journal of Aesthetic Education 40(1), Spring 2006; книга Thinking through the Body 2012 года является отдельной публикацией.",
    "by": "aesthetics line, 2026-12-02"
   }
+ ],
+ "record_corrections": [
+  {
+   "verified_at": [
+    "https://api.crossref.org/works/10.1038/35784",
+    "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+   ],
+   "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+   "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+   "by": "aesthetics line, 2026-12-02",
+   "type": "agent-name-ru",
+   "target": "B:A-A022",
+   "was": "Джон Коэн",
+   "now": "Джонатан Коэн"
+  },
+  {
+   "verified_at": [
+    "https://api.crossref.org/works/10.1038/35784",
+    "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+   ],
+   "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+   "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+   "by": "aesthetics line, 2026-12-02",
+   "type": "work-note",
+   "target": "B:A-W020",
+   "was": "Nature 391, pp. 756–758.",
+   "now": "Nature 391, p. 756."
+  },
+  {
+   "verified_at": [
+    "https://api.crossref.org/works/10.1038/35784",
+    "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+   ],
+   "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+   "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+   "by": "aesthetics line, 2026-12-02",
+   "type": "source-read",
+   "target": "B:A-S020",
+   "was": "Experiments 1–2, pp. 756–758",
+   "now": "Experiments 1–2, p. 756"
+  },
+  {
+   "verified_at": [
+    "https://api.crossref.org/works/10.1038/35784",
+    "https://pubmed.ncbi.nlm.nih.gov/9486643/"
+   ],
+   "source_sha256": "f81b973fff59f5f7a7eb4af2122649563bda09b51c3de4959ece469c94aedff7",
+   "statement": "Crossref names Jonathan Cohen and identifies the Nature article as volume 391, issue 6669, page 756; PubMed independently lists page 756.",
+   "by": "aesthetics line, 2026-12-02",
+   "type": "reading-locus",
+   "target": "B:A-I023",
+   "was": "Experiments 1–2, pp. 756–758",
+   "now": "Experiments 1–2, p. 756"
+  }
  ]
 }
