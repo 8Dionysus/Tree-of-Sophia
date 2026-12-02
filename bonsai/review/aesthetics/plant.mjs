@@ -307,14 +307,15 @@ const field={schema:FIELD_SCHEMA,spec:'bonsai/CORE.md',title:{ru:'Эстетик
   conceptions:[],links:[]};
 
 const layerWork=id=>works.find(work=>work.id===id)??fail(`no work ${id} in the layer`),layerAgent=id=>agents.find(agent=>agent.id===id)??fail(`no author ${id} in the layer`);
+const sourceAuthors=work=>{const order=work.source_author_order??work.agents;if(!Array.isArray(order)||order.length!==work.agents.length||new Set(order).size!==order.length||order.some(id=>!work.agents.includes(id)))fail(`work ${work.id}: source author order differs from its contributors`);return order;};
 for(const record of records){
   for(const [id,entry] of Object.entries(record.library?.works??{})){
     const known=layerWork(id);
-    library.works[id]={title:{...entry.title,...(known.title.original&&known.title.original!==entry.title.en?{original:known.title.original}:{})},agents:known.agents,original:entry.original,grew_from:known.keys};
+    library.works[id]={title:{...entry.title,...(known.title.original&&known.title.original!==entry.title.en?{original:known.title.original}:{})},agents:sourceAuthors(known),original:entry.original,grew_from:known.keys};
     identities.works[id]={tree:entry.tree,status:existsSync(join(root,'ToS/source-witnesses/works',...treePath(entry.tree)))?'resolved':'to-mint'};
     for(const agent of known.agents){
       const person=layerAgent(agent);
-      library.agents[agent]={name:person.name,grew_from:person.keys};
+      library.agents[agent]={name:person.name,grew_from:person.keys,...(person.source_correction?{source_correction:person.source_correction}:{})};
       const tree=record.library?.agents?.[agent]?.tree??`tos.agent.${agent}`;
       identities.agents[agent]={tree,status:existsSync(join(root,'ToS/source-witnesses/agents',tree.replace(/^tos\.agent\./,''),'agent.json'))?'resolved':'to-mint'};
     }
@@ -322,7 +323,7 @@ for(const record of records){
   for(const conception of record.conceptions??[]){
     const libraryWork={...record.library.works[conception.work]};
     field.conceptions.push({id:conception.id,type:'tos.entity.conception',of:conception.of.map(key=>conceptId[key]??fail(`${conception.id}: unknown concept ${key}`)),
-      areas:conception.areas.map(area=>areaId[area]),work:conception.work,agents:layerWork(conception.work).agents,
+      areas:conception.areas.map(area=>areaId[area]),work:conception.work,agents:sourceAuthors(layerWork(conception.work)),
       ...(conception.voice?{voice:conception.voice}:{}),locus:conception.locus,
       formula:{cite:conception.formula.map(formula=>cite(record,conception,formula,libraryWork))},
       thesis:conception.thesis,...(conception.distinction?{distinction:conception.distinction}:{}),
