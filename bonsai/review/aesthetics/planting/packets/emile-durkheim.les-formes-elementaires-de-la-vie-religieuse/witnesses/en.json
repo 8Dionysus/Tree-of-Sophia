@@ -141,12 +141,14 @@
  },
  "review": {
   "reader": "codex-hegel-second-2026-12-02",
-  "model": "Terra",
+  "model": "GPT-6 (exact variant unverified)",
   "date": "2026-12-02",
   "places": {
    "I.1 p56a": {
     "reads": "as the packet",
-    "alignment": "Independently retrieved the original PDF, opened the newly rendered second page and French 1912 page 56. The sentence boundaries, semicolon and period match the secondary quotation; both halves of the definition and contrast survive. What is sacred renders des premières collectively; the referent remains clear. The secondary citation identifies Fields p. 38, which was not inspected.",
+    "alignment": "Reread French p. 56 and the independently fetched Goldsmiths PDF page 24. The sacred things protected and isolated by prohibitions, the application of prohibitions to profane things, and their required distance from the former are retained. What is sacred explicates the referent of des premieres. The 31-word full sentence and punctuation match the secondary quotation; Fields p. 38 itself was not inspected.",
+    "alignment_outcome": "yes",
+    "alignment_sha256": "d4ec255199ee0fb5ed98e3eff0cf76b30a6643c49fc9e0bd0502d3eaf3a7ee6d",
     "image_sha256": "5359f1ec9dd4da4bca8ba4a55ddb7509f4bcd90d117bf63bed41182efb4ffba4"
    }
   },
@@ -154,7 +156,7 @@
    "reader": "codex-hegel-second-2026-12-02",
    "date": "2026-12-02",
    "sha256": "9225ab5318a8c5947e3c4bea88e9e97fdc7b327ebb172fd0d2e058407a8a8d0c",
-   "assessment": "Independent reader codex-hegel-second (Terra) reviewed LFDA article 148(I): this complete 31-word definition is important but is a small fraction of the book and needed for comparison. Attribution to Durkheim, Fields and the secondary dissertation, unchanged text, actual research context and aggregate volume are conditions; this does not guarantee every display or replace normal exploitation.",
+   "assessment": "The independent reader reread the exact 31-word sentence and LFDA article 148(I). This limited complete definition is a small fraction of Fields 1995 and supports comparative research without replacing normal exploitation, conditional on the actual display and aggregate use. Preserve text and punctuation and identify Durkheim, Fields, the 1995 edition, and Hingwan p. 24 as the secondary source; Fields p. 38 was not inspected.",
    "outcome": "approved"
   }
  }
