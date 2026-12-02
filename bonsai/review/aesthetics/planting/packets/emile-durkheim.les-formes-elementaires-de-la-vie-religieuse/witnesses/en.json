@@ -116,6 +116,11 @@
     "version": "pdftoppm version 26.05.0",
     "page": 24,
     "dpi": 150
+   },
+   "independent_fetch": {
+    "url": "https://research.gold.ac.uk/11584/1/SOC_Hingwan2002.pdf",
+    "sha256": "f9e4379af7ab23e849d8d19611c43ae735f0b4e52ff0c95d87f74d31596f7250",
+    "date": "2026-12-02"
    }
   }
  ],
@@ -141,7 +146,7 @@
   "places": {
    "I.1 p56a": {
     "reads": "as the packet",
-    "alignment": "Independently inspected the exact source-bound second PDF render and French 1912 page 56. The sentence boundaries, semicolon and period match the printed secondary quotation; both halves of the definition and contrast survive. What is sacred renders des premières collectively; the referent remains clear. The secondary citation identifies Fields p. 38, which was not inspected.",
+    "alignment": "Independently retrieved the original PDF, opened the newly rendered second page and French 1912 page 56. The sentence boundaries, semicolon and period match the secondary quotation; both halves of the definition and contrast survive. What is sacred renders des premières collectively; the referent remains clear. The secondary citation identifies Fields p. 38, which was not inspected.",
     "image_sha256": "5359f1ec9dd4da4bca8ba4a55ddb7509f4bcd90d117bf63bed41182efb4ffba4"
    }
   },
@@ -149,7 +154,8 @@
    "reader": "codex-hegel-second-2026-12-02",
    "date": "2026-12-02",
    "sha256": "9225ab5318a8c5947e3c4bea88e9e97fdc7b327ebb172fd0d2e058407a8a8d0c",
-   "assessment": "Independent reader codex-hegel-second (Terra) reviewed LFDA article 148(I): this complete 31-word definition is important but is a small fraction of the book and needed for comparison. Attribution to Durkheim, Fields and the secondary dissertation, unchanged text, actual research context and aggregate volume are conditions; this does not guarantee every display or replace normal exploitation."
+   "assessment": "Independent reader codex-hegel-second (Terra) reviewed LFDA article 148(I): this complete 31-word definition is important but is a small fraction of the book and needed for comparison. Attribution to Durkheim, Fields and the secondary dissertation, unchanged text, actual research context and aggregate volume are conditions; this does not guarantee every display or replace normal exploitation.",
+   "outcome": "approved"
   }
  }
 }
