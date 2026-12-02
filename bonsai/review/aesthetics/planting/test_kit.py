@@ -526,6 +526,45 @@ class TranslationWitnessTest(unittest.TestCase):
                 self.assertTrue(any('changed' in p for p in kit.witness_problems(str(path),'en',data,second=True)))
 
 class LicensedOriginalTest(unittest.TestCase):
+    def test_separate_journal_policy_is_bound_to_article_and_review(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();folder=Path(tmp)/'cache'/'work';folder.mkdir(parents=True);url='https://creativecommons.org/licenses/by-nc/3.0/us/'
+            article=b'<html>Exact scholarly article and author</html>';policy=b'<html><body>All journal articles unless otherwise indicated are licensed under a Creative Commons Attribution-Noncommercial 3.0 United States License.</body></html>'
+            self.assertTrue(kit.policy_names_licence(policy,url));self.assertFalse(kit.policy_names_licence(policy,'https://creativecommons.org/licenses/by-nc/4.0/'));self.assertFalse(kit.policy_names_licence(b'<script>Creative Commons Attribution-Noncommercial 3.0 United States License</script>',url))
+            source={'file':'article.html','url':'https://journal.example/article','sha256':hashlib.sha256(article).hexdigest(),'fetched':'2026-12-02'};terms={'file':'about.html','url':'https://journal.example/about','sha256':hashlib.sha256(policy).hexdigest(),'fetched':'2026-12-02'}
+            (folder/'article.html').write_bytes(article);(folder/'about.html').write_bytes(policy)
+            entry={'original':'en','witnesses':{'en':{'edition':'2024 journal article','rights':{'eu':{'basis':'licensed'}}}}};(path/'places.json').write_text(json.dumps({'entry':entry}));(path/'evidence.json').write_text(json.dumps({'sources':[source,terms]}));(path/'reading.json').write_text(json.dumps({'reader':{'id':'maker'}}));(path/'review.json').write_text(json.dumps({'reader':{'id':'second'}}))
+            args=argparse.Namespace(packet=str(path),language=None,source='article.html',policy='about.html',url=url,explanation='The journal policy describes its general licence and the exact article is part of this journal edition.',exception_search='The article text, footer and publisher page were checked for a specific exception to the journal policy.')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_licence_policy(args);kit.cmd_licence_review(argparse.Namespace(packet=str(path),language=None,assessment='I checked the exact article and journal policy, considered exceptions and the stated noncommercial condition.'))
+                witness=json.loads((path/'places.json').read_text())['entry']['witnesses']['en'];review=json.loads((path/'review.json').read_text());self.assertEqual(kit.license_problems(witness,[source,terms],lambda name:folder/name,review,'maker',True),[])
+                saved=witness['licence_evidence_history'][0]['predecessor']['review'];self.assertEqual(saved['reader']['id'],'second');saved['reader']['id']='altered';self.assertTrue(any('history' in issue for issue in kit.license_problems(witness,[source,terms],lambda name:folder/name,review,'maker',True)))
+                saved['reader']['id']='second';witness['licence_evidence']['exception_search']+=' changed';self.assertTrue(kit.license_problems(witness,[source,terms],lambda name:folder/name,review,'maker',True))
+                (folder/'about.html').write_bytes(b'changed');self.assertTrue(kit.license_problems(witness,[source,terms],lambda name:folder/name,review,'maker',True))
+
+    def test_pdf_annotation_preserves_actual_http_uri_and_review(self):
+        import argparse,hashlib,json,shutil,tempfile
+        from pathlib import Path
+        if not shutil.which('pdfinfo') or not shutil.which('pdftotext'):self.skipTest('Poppler is not installed')
+        uri='http://creativecommons.org/licenses/by/4.0/'
+        objects=[b'<< /Type /Catalog /Pages 2 0 R >>',b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Annots [4 0 R] >>',('<< /Type /Annot /Subtype /Link /Rect [10 10 40 40] /A << /S /URI /URI ('+uri+') >> >>').encode()]
+        pdf=bytearray(b'%PDF-1.4\n');offsets=[]
+        for i,obj in enumerate(objects,1):offsets.append(len(pdf));pdf.extend(f'{i} 0 obj\n'.encode()+obj+b'\nendobj\n')
+        xref=len(pdf);pdf.extend(b'xref\n0 5\n0000000000 65535 f \n')
+        for offset in offsets:pdf.extend(f'{offset:010d} 00000 n \n'.encode())
+        pdf.extend(f'trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode())
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();folder=Path(tmp)/'cache/work';folder.mkdir(parents=True);(folder/'article.pdf').write_bytes(pdf)
+            source={'file':'article.pdf','url':'https://publisher.example/article.pdf','sha256':hashlib.sha256(pdf).hexdigest()};entry={'original':'en','witnesses':{'en':{'edition':'Journal article','rights':{'eu':{'basis':'licensed'}}}}}
+            for name,value in {'places.json':{'entry':entry},'evidence.json':{'sources':[source]},'reading.json':{'reader':{'id':'maker'}},'review.json':{'reader':{'id':'second'}}}.items():(path/name).write_text(json.dumps(value))
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_licence(argparse.Namespace(packet=str(path),language=None,source='article.pdf',url='https://creativecommons.org/licenses/by/4.0/',explanation='The PDF annotation identifies the licence for this journal edition.'))
+                kit.cmd_licence_review(argparse.Namespace(packet=str(path),language=None,assessment='The independent reader checked the article, annotation and rightsholder.'))
+                witness=json.loads((path/'places.json').read_text())['entry']['witnesses']['en'];review=json.loads((path/'review.json').read_text());annotation=witness['licence_evidence']['pdf_annotation'];self.assertEqual(annotation['uri'],uri);self.assertEqual(annotation['pages'],[1]);self.assertEqual(kit.license_problems(witness,[source],lambda name:folder/name,review,'maker',True),[])
+                witness['licence_evidence']['pdf_annotation']['uri']='https://creativecommons.org/licenses/by/4.0/';self.assertTrue(kit.license_problems(witness,[source],lambda name:folder/name,review,'maker',True))
+
     def test_licence_commands_bind_source_and_independent_reader(self):
         import argparse, hashlib, json, tempfile
         from pathlib import Path
@@ -551,15 +590,15 @@ class AcceptedLicenceEvidenceTest(unittest.TestCase):
         from pathlib import Path
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'work';path.mkdir()
-            entry={'original':'en','witnesses':{'en':{'licence_evidence':{'source':{'file':'publisher.xml'}}}}}
+            entry={'original':'en','witnesses':{'en':{'licence_evidence':{'source':{'file':'publisher.xml'},'policy_source':{'file':'policy.html'}}}}}
             (path/'places.json').write_text(json.dumps({'entry':entry}))
-            (path/'evidence.json').write_text(json.dumps({'sources':[{'file':'text.txt','role':'transcription'},{'file':'publisher.xml','role':'transcription'}],'places':{'p':{'transcription':'text.txt'}}}))
+            (path/'evidence.json').write_text(json.dumps({'sources':[{'file':'text.txt','role':'transcription'},{'file':'publisher.xml','role':'transcription'},{'file':'policy.html','role':'transcription'}],'places':{'p':{'transcription':'text.txt'}}}))
             (path/'reading.json').write_text(json.dumps({'reader':{'id':'maker'},'conceptions':[],'links':[],'left':[]}))
             (path/'review.json').write_text(json.dumps({'reader':{'id':'second'}}))
             args=argparse.Namespace(packet=str(path),offline=False,basis=None,by='test')
             with patch.object(kit,'gate',return_value=([],'open')):kit.cmd_accept(args)
             evidence=json.loads((path/'evidence.json').read_text())
-            self.assertEqual({source['file'] for source in evidence['sources']},{'text.txt','publisher.xml'})
+            self.assertEqual({source['file'] for source in evidence['sources']},{'text.txt','publisher.xml','policy.html'})
 
 class DuplicateWitnessAcceptanceTest(unittest.TestCase):
     def test_restore_missing_accepted_evidence_requires_exact_recorded_bytes(self):

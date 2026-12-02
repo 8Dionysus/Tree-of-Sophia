@@ -1166,3 +1166,17 @@ retrieves the same profile and page and records `witness-institution-review`
 using the exact participant digest from `witness-institution-list`;
 explicitly evaluate institutional authority and possible namesakes. This
 records evidence for review, not a conclusion of identity or public domain.
+
+When a journal states its general licence separately from the article, fetch
+both sources and use `licence-policy . ARTICLE_FILE POLICY_FILE LICENCE_URL
+COVERAGE_ASSESSMENT EXCEPTION_SEARCH` (add `--language LANG` for a witness).
+The dated policy and article remain distinct, and the independent reader must
+assess the exact policy, its applicability, exceptions and licence conditions.
+Do not infer that noncommercial terms permit a particular use or that the
+policy clears third-party material.
+
+A known Creative Commons licence embedded as a PDF link annotation may use
+HTTP while the canonical licence URL uses HTTPS. `licence` records the exact
+annotation URI, page and `pdfinfo` operation against the PDF digest; the second
+reader must verify that annotation and its applicability. This normalization
+does not establish rights in third-party material.

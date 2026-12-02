@@ -2588,6 +2588,8 @@ def cmd_accept(args):
     places=part(path,'places.json') or {};entry=places.get('entry') or {};original=(entry.get('witnesses') or {}).get(entry.get('original')) or {}
     licence_source=((original.get('licence_evidence') or {}).get('source') or {}).get('file')
     if licence_source:used.add(licence_source)
+    policy_source=((original.get('licence_evidence') or {}).get('policy_source') or {}).get('file')
+    if policy_source:used.add(policy_source)
     first=next((source['file'] for source in ev['sources'] if source['role']=='transcription'),None)
     ev['sources']=[source for source in ev['sources'] if source['role']!='transcription' or source['file'] in used or (None in used and source['file']==first)];save(os.path.join(path,'evidence.json'),ev)   # a place that names no transcription was cut from the first
     basis=args.basis or f"Made by {reading['reader']['id']}; every conception and link read a second time by {review['reader']['id']}, who confirms each; the gate recomputed the comparison with the scan."
@@ -3258,27 +3260,69 @@ def pdf_layer(raw,first=1,last=3):
     try:return subprocess.run(['pdftotext','-f',str(first),'-l',str(last),'-layout','-','-'],input=raw,capture_output=True,timeout=60).stdout.decode('utf-8',errors='replace')
     except (OSError,subprocess.SubprocessError):return ''
 
+def pdf_licence_annotation(raw,url):
+    """Read exact known CC link annotations; preserve their HTTP or HTTPS spelling."""
+    key=re.sub(r'^https?://|/+$','',url.casefold())
+    if not raw.startswith(b'%PDF-') or key not in LICENCE_NAMES:return None
+    try:
+        result=subprocess.run(['pdfinfo','-url','-'],input=raw,capture_output=True,check=True,timeout=60)
+        lines=result.stdout.decode('utf-8').splitlines();found=[]
+        for line in lines:
+            match=re.fullmatch(r'\s*(\d+)\s+Annotation\s+(https?://\S+)\s*',line)
+            if match and re.sub(r'^https?://|/+$','',match.group(2).casefold())==key:found.append((int(match.group(1)),match.group(2)))
+        if not found:return None
+        uris={uri for _,uri in found}
+        if len(uris)!=1:return None
+        version=subprocess.run(['pdfinfo','-v'],capture_output=True,text=True,check=False,timeout=10).stderr.splitlines()[0]
+        return {'uri':next(iter(uris)),'pages':sorted({page for page,_ in found}),'tool':'pdfinfo -url','version':version}
+    except (OSError,subprocess.SubprocessError,UnicodeError,IndexError):return None
+
 def source_names_licence(raw,url):
     if url.encode() in raw or url.replace('https://','http://',1).encode() in raw:return True
     if not raw.startswith(b'%PDF'):return False
     text=re.sub(r'\s+',' ',pdf_layer(raw)).casefold();key=re.sub(r'^https?://|/+$','',url.casefold())
     name=LICENCE_NAMES.get(key)
-    return key in text or bool(name and re.search(re.escape(name.casefold()).replace(r'\ ',r'[\s-]*'),text))
+    return key in text or bool(name and re.search(re.escape(name.casefold()).replace(r'\ ',r'[\s-]*'),text)) or bool(pdf_licence_annotation(raw,url))
+
+def policy_names_licence(raw,url):
+    if source_names_licence(raw,url):return True
+    key=re.sub(r'^https?://|/+$','',url.casefold())
+    if key!='creativecommons.org/licenses/by-nc/3.0/us' or raw.startswith(b'%PDF'):return False
+    text=re.sub(r'\s+',' ',plain(raw,'policy.html')).casefold()
+    return bool(re.search(r'creative commons attribution[\s-]+noncommercial 3\.0 united states licen[cs]e',text))
 
 def license_problems(witness,sources,local_file,review,maker,second=False,offline=False):
     rights=witness.get('rights') or {}
     if not isinstance(rights,dict):return ['licensed basis requires a rights object']
-    if not any(isinstance(rights.get(country),dict) and rights[country].get('basis')=='licensed' for country in JURISDICTIONS):return []
-    problems=[];proof=witness.get('licence_evidence') or {};url=proof.get('licence_url','');source=proof.get('source') or {}
+    problems=[];history=witness.get('licence_evidence_history') or []
+    if not isinstance(history,list) or any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) for item in history):problems.append('licence evidence history needs its exact predecessor and review')
+    if not any(isinstance(rights.get(country),dict) and rights[country].get('basis')=='licensed' for country in JURISDICTIONS):return problems
+    proof=witness.get('licence_evidence') or {};url=proof.get('licence_url','');source=proof.get('source') or {}
     if not lawful_url(url) or len(str(proof.get('explanation','')).strip())<40 or proof.get('edition')!=witness.get('edition'):
         problems.append('licensed basis needs its licence URL, exact edition and an explanation of coverage')
+    annotation=proof.get('pdf_annotation')
+    if annotation and (not isinstance(annotation,dict) or annotation.get('tool')!='pdfinfo -url' or not annotation.get('version') or not isinstance(annotation.get('pages'),list) or not annotation['pages'] or any(type(page) is not int or page<1 for page in annotation['pages']) or re.sub(r'^https?://|/+$','',str(annotation.get('uri','')).casefold())!=re.sub(r'^https?://|/+$','',str(url).casefold())):problems.append('invalid PDF licence annotation evidence')
     known=next((item for item in sources if item.get('file')==source.get('file') and item.get('url')==source.get('url') and item.get('sha256')==source.get('sha256')),None)
     if not known or not lawful_url(source.get('url','')) or not re.fullmatch(r'[a-f0-9]{64}',str(source.get('sha256',''))):problems.append('licensed basis needs the fetched source and its SHA-256')
     elif not offline:
         try:
             raw=Path(local_file(source['file'])).read_bytes()
-            if hashlib.sha256(raw).hexdigest()!=source['sha256'] or not source_names_licence(raw,url):problems.append('licensed source changed or does not name that licence URL')
+            if hashlib.sha256(raw).hexdigest()!=source['sha256'] or (not proof.get('policy_source') and not source_names_licence(raw,url)):problems.append('licensed source changed or does not name that licence URL')
+            if isinstance(annotation,dict) and annotation:
+                observed=pdf_licence_annotation(raw,url) or {}
+                if any(observed.get(k)!=annotation.get(k) for k in ('uri','pages','tool')):problems.append('PDF licence annotation or its extractor evidence changed')
         except (OSError,KeyError,TypeError):problems.append('licensed source is unavailable')
+    policy=proof.get('policy_source')
+    if policy:
+        policy_record=policy if isinstance(policy,dict) else {}
+        known_policy=next((item for item in sources if all(item.get(k)==policy_record.get(k) for k in ('file','url','sha256'))),None) if policy_record else None
+        article_host=urllib.parse.urlsplit(str(source.get('url',''))).hostname;policy_host=urllib.parse.urlsplit(str(policy_record.get('url',''))).hostname
+        if not known_policy or policy_record.get('fetched')!=known_policy.get('fetched') or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(policy_record.get('fetched',''))) or not lawful_url(policy_record.get('url')) or not article_host or not policy_host or article_host.removeprefix('www.')!=policy_host.removeprefix('www.') or not re.fullmatch(r'[a-f0-9]{64}',str(policy_record.get('sha256',''))) or len(str(proof.get('exception_search','')).strip())<80:problems.append('journal policy needs the exact same-publisher article, policy source and exception search')
+        elif not offline:
+            try:
+                raw=Path(local_file(policy['file'])).read_bytes()
+                if hashlib.sha256(raw).hexdigest()!=policy['sha256'] or not policy_names_licence(raw,url):problems.append('journal policy changed or does not state the licence')
+            except (OSError,KeyError,TypeError):problems.append('journal policy source is unavailable')
     if second:
         checked=review.get('licence') or {}
         if checked.get('source_sha256')!=source.get('sha256') or checked.get('licence_url')!=url or len(str(checked.get('assessment','')).strip())<40 or not checked.get('reader') or checked.get('reader')==maker:
@@ -3286,6 +3330,8 @@ def license_problems(witness,sources,local_file,review,maker,second=False,offlin
         reader=review.get('reader') or {}
         reader_id=reader.get('id') if isinstance(reader,dict) else reader
         if checked.get('reader')!=reader_id:problems.append('licence reviewer must be the packet second reader')
+        if policy and (not isinstance(policy,dict) or checked.get('policy_sha256')!=policy.get('sha256') or checked.get('scope_sha256')!=page_number_digest(proof)):problems.append('journal policy needs independent review of the exact article, policy and exception assessment')
+        if proof.get('pdf_annotation') and checked.get('annotation_sha256')!=page_number_digest(proof['pdf_annotation']):problems.append('PDF licence annotation needs independent review of its exact URI and page')
     return problems
 
 def cmd_licence(args):
@@ -3300,7 +3346,8 @@ def cmd_licence(args):
     raw=Path(local(args.source)).read_bytes()
     if hashlib.sha256(raw).hexdigest()!=source.get('sha256') or not source_names_licence(raw,args.url):die('source changed or does not contain the licence URL')
     if len(args.explanation.strip())<40:die('explain how this licence covers this exact edition')
-    witness['licence_evidence']={'edition':witness.get('edition'),'licence_url':args.url,'source':{key:source[key] for key in ('file','url','sha256')},'explanation':args.explanation}
+    annotation=pdf_licence_annotation(raw,args.url)
+    witness['licence_evidence']={'edition':witness.get('edition'),'licence_url':args.url,'source':{key:source[key] for key in ('file','url','sha256')},'explanation':args.explanation,**({'pdf_annotation':annotation} if annotation else {})}
     if args.language:
         data['review']={};save(witness_file(path,args.language),data)
     else:
@@ -3308,6 +3355,31 @@ def cmd_licence(args):
         review=part(path,'review.json')
         if review is not None:review.pop('licence',None);save(os.path.join(path,'review.json'),review)
     print('licence evidence recorded; an independent review is required')
+
+def cmd_licence_policy(args):
+    path=packet(args.packet)
+    if args.language:
+        data=editable_witness_data(path,args.language);witness=data['witness'];sources=data.get('sources') or [];local=lambda name:witness_cache(path,args.language,name)
+    else:
+        if part(path,'accepted.json') is not None:die('an accepted packet cannot change its licence evidence')
+        places=part(path,'places.json') or {};entry=places.get('entry') or {};witness=(entry.get('witnesses') or {}).get(entry.get('original')) or die('no original witness');sources=evidence(path).get('sources') or [];local=lambda name:cache(path,name)
+    source=next((item for item in sources if item.get('file')==args.source),None);policy=next((item for item in sources if item.get('file')==args.policy),None)
+    if not source or not policy or source==policy or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(policy.get('fetched',''))) or not lawful_url(args.url) or len(args.explanation.strip())<80 or len(args.exception_search.strip())<80:die('record distinct article and policy sources, licence URL, coverage and exception search')
+    article_host=urllib.parse.urlsplit(str(source.get('url',''))).hostname;policy_host=urllib.parse.urlsplit(str(policy.get('url',''))).hostname
+    if not article_host or not policy_host or article_host.removeprefix('www.')!=policy_host.removeprefix('www.'):die('the journal policy and article must be on the same publisher host')
+    try:
+        article_raw=Path(local(source['file'])).read_bytes();policy_raw=Path(local(policy['file'])).read_bytes()
+        if hashlib.sha256(article_raw).hexdigest()!=source.get('sha256') or hashlib.sha256(policy_raw).hexdigest()!=policy.get('sha256') or not policy_names_licence(policy_raw,args.url):die('article or policy source changed or the policy does not name the licence')
+    except (OSError,KeyError,TypeError):die('article or policy source is unavailable')
+    old=witness.get('licence_evidence');previous_review=(data.get('review') or {}) if args.language else (part(path,'review.json') or {})
+    witness['licence_evidence']={'edition':witness.get('edition'),'licence_url':args.url,'source':{k:source[k] for k in ('file','url','sha256')},'policy_source':{k:policy[k] for k in ('file','url','sha256','fetched')},'explanation':args.explanation,'exception_search':args.exception_search,'observed':today()}
+    if old!=witness['licence_evidence'] and (old or previous_review):
+        predecessor={'proof':old,'review':previous_review};witness.setdefault('licence_evidence_history',[]).append({'predecessor':predecessor,'sha256':page_number_digest(predecessor),'date':today()})
+    if args.language:data['review']={};save(witness_file(path,args.language),data)
+    else:
+        save(os.path.join(path,'places.json'),places);review=part(path,'review.json')
+        if review is not None:review.pop('licence',None);save(os.path.join(path,'review.json'),review)
+    print('journal policy linked to the exact article; an independent applicability and exception assessment is required')
 
 def cmd_licence_review(args):
     path=packet(args.packet)
@@ -3320,7 +3392,8 @@ def cmd_licence_review(args):
     if not reader or reader==maker:die('first record a different second reader')
     proof=witness.get('licence_evidence') or {};source=proof.get('source') or {}
     if not source.get('sha256') or not proof.get('licence_url'):die('record licence evidence first')
-    review['licence']={'reader':reader,'source_sha256':source['sha256'],'licence_url':proof['licence_url'],'assessment':args.assessment}
+    if proof.get('policy_source') and len(args.assessment.strip())<80:die('explain independent policy applicability and any exceptions in at least 80 characters')
+    review['licence']={'reader':reader,'source_sha256':source['sha256'],'licence_url':proof['licence_url'],'assessment':args.assessment,**({'policy_sha256':proof['policy_source']['sha256'],'scope_sha256':page_number_digest(proof)} if proof.get('policy_source') else {}),**({'annotation_sha256':page_number_digest(proof['pdf_annotation'])} if proof.get('pdf_annotation') else {})}
     if args.language:save(witness_file(path,args.language),data)
     else:save(os.path.join(path,'review.json'),review)
     print('independent licence assessment recorded')
@@ -4970,6 +5043,7 @@ def main():
     sub('witness-rights',cmd_witness_rights,P,(('language',),{}),(('jurisdiction',),{'choices':JURISDICTIONS}),(('basis',),{'choices':sorted(BASES)}),(('law',),{}));
     sub('witness-rights-withdraw',cmd_witness_rights_withdraw,P,(('language',),{}),(('jurisdiction',),{'choices':JURISDICTIONS}),(('--maker',),{'required':True}),(('--reason',),{'required':True}));
     sub('licence',cmd_licence,P,(('source',),{}),(('url',),{}),(('explanation',),{}),(('--language',),{}));
+    sub('licence-policy',cmd_licence_policy,P,(('source',),{}),(('policy',),{}),(('url',),{}),(('explanation',),{}),(('exception_search',),{}),(('--language',),{}))
     sub('licence-review',cmd_licence_review,P,(('assessment',),{}),(('--language',),{}));
     sub('witness-browser-capture',cmd_witness_browser_capture,P,(('language',),{}),(('source',),{}),(('--file',),{'required':True}),(('--by',),{'choices':['maker','second'],'required':True}),(('--reader',),{'required':True}),(('--captured-at',),{'required':True}))
     sub('original-browser-capture',cmd_original_browser_capture,P,(('loc',),{}),(('source',),{}),(('--file',),{'required':True}),(('--by',),{'choices':['maker','second'],'required':True}),(('--reader',),{'required':True}),(('--captured-at',),{'required':True}),(('--n',),{'type':int,'required':True}),(('--address-kind',),{'choices':['section','chapter','paragraph'],'required':True}),(('--address-value',),{'required':True}))
