@@ -504,8 +504,12 @@ node bonsai/lib/layers.mjs status bonsai/zarathustra    # present, missing or di
 
 `fetch` takes each file from R2 when `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and
 `R2_SECRET_ACCESS_KEY` are set, else from the site's copy
-(`https://treeofsophia.com/__research/layers/sha256/<hex>`), else from the
-`layers/transfer` branch, and writes only bytes that match their digest.
+(`https://treeofsophia.com/__research/layers/sha256/<hex>`), then from the
+optional immutable project commit named by `gitObjectCommit` in the layer
+manifest, else from the `layers/transfer` branch. The pinned Git source carries
+objects at `sha256/<hex>`; every source still must match the declared size and
+digest. The pinned source is a temporary transport until main publishes the
+objects to R2.
 `layers.mjs homes` lists the homes of a checkout: every directory whose
 `layers.json` is a layers manifest, tracked or new. The site's build
 (`vite build --mode public-research`) writes the site's copy of every home into
