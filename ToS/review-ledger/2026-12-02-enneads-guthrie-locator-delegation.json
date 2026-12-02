@@ -1,0 +1,36 @@
+{
+  "schema_version": "tos_retained_text_locator_authority_v1",
+  "authority_id": "tos.authority.locator-revision.enneads-guthrie.20261202",
+  "granted_to": "codex.session.01a22045-25db-70f3-809d-ec45894052e5",
+  "operator_scope": {
+    "operator_ref": "project-owner:Dionysus",
+    "delegated_by": "https://claude.ai/code/session_01Rm8i3meSsQWwsqT6v7RVjU",
+    "holder_task_ref": "codex:01a22045-25db-70f3-809d-ec45894052e5",
+    "goal_sha256": "3f5a31ec5733cbcce87e40e4d5eb509df01431a88e99dedbef49bb3bcf878ce4"
+  },
+  "issued_at": "2026-12-02T07:14:18Z",
+  "expires_at": "2026-12-09T07:14:18Z",
+  "predecessor": {
+    "ref": "ToS/source-witnesses/works/plotinus/enneads/expressions/retained-enneads-en-guthrie1918-gutenberg/editions/retained-reading/items/retained-antiquity-20261027/source-text-unit-packet.v1.json",
+    "sha256": "27458c045d7733c99bbba6a944d38fff14cd87ccddf8b5291a820d20fb4cef35",
+    "packet_id": "tos.source-text-unit-packet.sid-f9103bcb541042e1be73b56f835c792d"
+  },
+  "successor": {
+    "ref": "ToS/source-witnesses/works/plotinus/enneads/expressions/retained-enneads-en-guthrie1918-gutenberg/editions/retained-reading/items/retained-antiquity-20261027/source-text-unit-packet.v2.json",
+    "packet_id": "tos.source-text-unit-packet.sid-6b51472cd9b74e64a755424d7c3c5728"
+  },
+  "locator_plan_sha256": "8d43e77eef0eec4270878a75e223da0035f117eb6469ec4108e805355e1114a1",
+  "rights_records": [
+    {
+      "ref": "ToS/source-witnesses/works/plotinus/enneads/expressions/retained-enneads-en-guthrie1918-gutenberg/editions/retained-reading/items/retained-antiquity-20261027/rights.json",
+      "sha256": "07202ecc8a6c2e0e1a73e903a55a6afbea9982babf92cc8327a50bd76f0d3e49"
+    }
+  ],
+  "provenance_event_id": "tos.event.locator-correction.enneads-guthrie-20261127",
+  "permissions": [
+    "text-unit.locators-revise"
+  ],
+  "external_publication_authorized": true,
+  "human_review_performed": false,
+  "scope_statement": "Records the project owner task delegated through the named Claude session for this exact locator-only successor and its publication through the repository review and merge workflow. The brief hash identifies the local delegation text. This unsigned record does not assert human review, rights adjudication, source accuracy, admission or deployment."
+}
