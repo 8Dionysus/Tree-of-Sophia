@@ -1121,3 +1121,12 @@ basis, and clears the current independent review. Keep the history with the
 packet. The missing basis keeps the witness gate closed until a supported
 basis is recorded and independently reviewed; withdrawal does not decide the
 legal status. Accepted witnesses must first use their reviewed withdrawal route.
+
+For an unaccepted witness whose independent reader's launch metadata was
+recorded incorrectly, `witness-review-metadata-correction . LANG --file
+SESSION.jsonl --session SESSION-ID --model MODEL --effort EFFORT --reason '…'`
+retains a digest-bound copy of the complete predecessor review and adds only a
+metadata annotation. The session ID must identify that reader and every recorded
+turn context must agree with the claimed model and effort. The original session
+bytes remain in the local witness cache outside Git; keep them private and
+available for validation. The annotation is not a new semantic or rights review.

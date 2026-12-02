@@ -4362,6 +4362,38 @@ def cmd_witness_review_withdraw(args):
     data.setdefault('review_withdrawals',[]).append({'review':review,'sha256':page_number_digest(review),'maker':maker,'reason':args.reason,'date':today()})
     data['review']={};save(witness_file(path,args.language),data);print('prior witness review retained; a new independent reader must review all places and rights')
 
+def witness_review_metadata_problems(path,lang,data):
+    events=data.get('review_metadata_corrections') or [];problems=[]
+    if not isinstance(events,list):return ['witness review metadata corrections must be a list']
+    for event in events:
+        try:
+            review=event['review'];session=event['session'];reader=review.get('reader');digest=event['log_sha256']
+            if not isinstance(review,dict) or event.get('review_sha256')!=page_number_digest(review) or not isinstance(reader,str) or not isinstance(session,str) or not re.fullmatch(r'[0-9a-f-]{36}',session) or session not in reader or not re.fullmatch(r'[a-f0-9]{64}',digest) or event.get('file')!='review-launch-'+digest+'.jsonl' or len(str(event.get('reason','')).strip())<40:raise ValueError()
+            raw=Path(witness_cache(path,lang,event['file'])).read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError()
+            rows=[json.loads(line) for line in raw.splitlines() if line.strip()];sessions=[r.get('payload',{}).get('id') for r in rows if r.get('type')=='session_meta'];contexts=[r.get('payload',{}) for r in rows if r.get('type')=='turn_context']
+            if sessions!=[session] or not contexts or any(c.get('model')!=event.get('model') or c.get('effort')!=event.get('effort') for c in contexts):raise ValueError()
+        except (OSError,ValueError,TypeError,AttributeError,KeyError):problems.append('witness review metadata correction needs the exact review and matching session evidence')
+    return problems
+
+def cmd_witness_review_metadata_correction(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);review=data.get('review') or {}
+    if not isinstance(review,dict) or not review.get('reader') or len(args.reason.strip())<40:die('select an attributed witness review and explain the correction')
+    raw=Path(args.file).read_bytes();digest=hashlib.sha256(raw).hexdigest();name='review-launch-'+digest+'.jsonl'
+    try:
+        rows=[json.loads(line) for line in raw.splitlines() if line.strip()];sessions=[r.get('payload',{}).get('id') for r in rows if r.get('type')=='session_meta'];contexts=[r.get('payload',{}) for r in rows if r.get('type')=='turn_context']
+        if not re.fullmatch(r'[0-9a-f-]{36}',args.session) or args.session not in review['reader'] or sessions!=[args.session] or not contexts or any(c.get('model')!=args.model or c.get('effort')!=args.effort for c in contexts):raise ValueError()
+    except (ValueError,TypeError,AttributeError,KeyError):die('session and all turn contexts must match the actual review reader and claimed launch')
+    event={'review':review,'review_sha256':page_number_digest(review),'session':args.session,'model':args.model,'effort':args.effort,'log_sha256':digest,'file':name,'reason':args.reason,'date':today()}
+    previous=data.get('review_metadata_corrections') or []
+    if not isinstance(previous,list) or event in previous:die('invalid or duplicate metadata correction')
+    cachefile=Path(witness_cache(path,args.language,name))
+    if cachefile.exists() and cachefile.read_bytes()!=raw:die('the launch cache conflicts with its digest')
+    cachefile.write_bytes(raw);data['review_metadata_corrections']=previous+[event]
+    issues=witness_review_metadata_problems(path,args.language,data)
+    if issues:die('; '.join(issues))
+    save(witness_file(path,args.language),data);print('metadata correction recorded beside the unchanged independent review')
+
 def collective_translation_problems(path,lang,data,second=False,offline=False):
     witness=data.get('witness') or {};proof=witness.get('collective_translation') or {};members=proof.get('members') if isinstance(proof,dict) else None;places=proof.get('places') if isinstance(proof,dict) else None
     if not isinstance(members,list) or len(members)<2 or any(not isinstance(name,str) or len(name.strip())<3 for name in members) or len(set(name.casefold() for name in members))!=len(members) or not isinstance(places,dict) or set(places)!=set((data.get('places') or {}).keys()):return ['collective translation needs distinct named source authors and evidence for every place']
@@ -4534,6 +4566,8 @@ def witness_problems(path,lang,data,second=False,offline=False):
     if any(not isinstance(item,dict) or not isinstance(item.get('review'),dict) or item.get('sha256')!=page_number_digest(item['review']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in data.get('review_withdrawals') or []):add('withdrawn witness review needs its exact predecessor and reason')
     problems.extend(witness_withdrawal_problems(path,lang))
     problems.extend(witness_rights_withdrawal_problems(path,lang,data))
+
+    problems.extend(witness_review_metadata_problems(path,lang,data))
     problems.extend(witness_image_withdrawal_problems(path,lang,data,offline))
     problems.extend(witness_page_rebinding_problems(path,lang,data,offline))
     problems.extend(derived_source_problems(data.get('sources') or [],lambda name:witness_cache(path,lang,name),offline,images=data.get('images') or []))
@@ -4848,6 +4882,7 @@ def main():
     sub('witness-retire',cmd_witness_retire,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-review',cmd_witness_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--alignment',),{'required':True}),(('--outcome',),{'choices':['yes','partial','no'],'required':True}),(('--model',),{'default':'gpt-6.1-terra'}))
     sub('witness-review-withdraw',cmd_witness_review_withdraw,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
+    sub('witness-review-metadata-correction',cmd_witness_review_metadata_correction,P,(('language',),{}),(('--file',),{'required':True}),(('--session',),{'required':True}),(('--model',),{'required':True}),(('--effort',),{'required':True}),(('--reason',),{'required':True}))
     sub('page-number-correct',cmd_page_number_correct,P,(('--loc',),{'action':'append','required':True}),(('--leaf',),{'type':int,'required':True}),(('--old',),{'required':True}),(('--new',),{'required':True}),(('--url',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('accepted-original-emphasis',cmd_accepted_original_emphasis,P,(('loc',),{}),(('--words',),{'required':True}),(('--n',),{'type':int,'required':True}),(('--url',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('accepted-original-emphasis-withdraw',cmd_accepted_original_emphasis_withdraw,P,(('loc',),{}),(('--words',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))

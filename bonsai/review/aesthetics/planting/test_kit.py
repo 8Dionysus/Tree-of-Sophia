@@ -3525,3 +3525,22 @@ class WitnessRightsWithdrawalTest(unittest.TestCase):
             file.write_bytes(raw);Path(str(file)+'.accepted').write_text('{}')
             with self.assertRaises(SystemExit):kit.cmd_witness_rights_withdraw(args)
             self.assertEqual(file.read_bytes(),raw)
+
+class WitnessReviewMetadataCorrectionTest(unittest.TestCase):
+    def test_source_bound_correction_keeps_review_and_rejects_wrong_evidence(self):
+        import argparse, json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/es.json'
+            session='01a23659-21fd-7830-9452-3fa25eccfbcd';review={'reader':'codex-'+session,'model':'unverified','places':{'p':{'alignment_outcome':'partial'}},'mexico':{'outcome':'pending'}}
+            data={'language':'es','witness':{'maker':'maker'},'review':review};file.write_text(json.dumps(data));log=Path(tmp)/'launch.jsonl'
+            log.write_text('\n'.join(json.dumps(x) for x in [{'type':'session_meta','payload':{'id':session}},{'type':'turn_context','payload':{'model':'gpt-6.1-terra','effort':'high'}}]))
+            args=argparse.Namespace(packet=str(path),language='es',file=str(log),session=session,model='gpt-6.1-terra',effort='high',reason='The launch context identifies the actual model and reasoning effort for this independent reader.')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                before=file.read_bytes();args.effort='max'
+                with self.assertRaises(SystemExit):kit.cmd_witness_review_metadata_correction(args)
+                self.assertEqual(file.read_bytes(),before);args.effort='high';kit.cmd_witness_review_metadata_correction(args)
+                after=json.loads(file.read_text());self.assertEqual(after['review'],review);event=after['review_metadata_corrections'][0]
+                self.assertEqual(kit.witness_review_metadata_problems(str(path),'es',after),[])
+                event['review']['places']['p']['alignment_outcome']='yes';self.assertTrue(kit.witness_review_metadata_problems(str(path),'es',after))
+                Path(kit.witness_cache(str(path),'es',event['file'])).write_text('changed');self.assertTrue(kit.witness_review_metadata_problems(str(path),'es',after))
