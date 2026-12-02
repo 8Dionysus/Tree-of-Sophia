@@ -2176,6 +2176,22 @@ class RevisionContinuityTest(unittest.TestCase):
             blocked.pop('places');file.write_text(json.dumps(blocked));kit.cmd_witness_person_remove_creator(args);data=json.loads(file.read_text());self.assertEqual(data['witness']['persons'],[]);self.assertNotIn('created_translation',data['witness']);self.assertEqual(data['creator_removals'][0]['predecessor']['person'],person);self.assertEqual(data['creator_removals'][0]['predecessor']['review'],review);self.assertEqual(kit.creator_removal_problems(data),[])
             data['creator_removals'][0]['predecessor']['person']['role']='author';self.assertTrue(kit.creator_removal_problems(data))
 
+    def test_institutional_translator_requires_page_profile_and_independent_review(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/es.json';folder=Path(tmp)/'cache/work/witnesses/es';folder.mkdir(parents=True)
+            raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');profile='<html><body>Villaveces Niño Andrés — Professor of Mathematics</body></html>'.encode();(folder/'profile.html').write_bytes(profile);(folder/'maker.png').write_bytes(raw);(folder/'second.png').write_bytes(raw);independent=Path(tmp)/'independent.html';independent.write_bytes(profile)
+            source={'file':'profile.html','url':'https://university.example/profile','sha256':hashlib.sha256(profile).hexdigest()};image={'file':'maker.png','url':'https://example.org/page','sha256':hashlib.sha256(raw).hexdigest(),'by':'maker'};second={**image,'file':'second.png','by':'second'}
+            old={'role':'translator','name':{'en':'A. Villaveces'}};review={'reader':'old-second'};data={'witness':{'maker':'maker','persons':[old]},'sources':[source],'images':[image,second],'review':review};file.write_text(json.dumps(data))
+            args=argparse.Namespace(packet=str(path),language='es',name='Andrés Villaveces',maker='maker',source='profile.html',image='maker.png',wording='A. Villaveces',assessment='The signed translation and institutional profile must be compared, including possible namesakes and uncertainty.',replace=kit.page_number_digest(old))
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_witness_person_institution(args);data=json.loads(file.read_text());person=data['witness']['persons'][0];self.assertEqual(data['institutional_identity_history'][0]['predecessor']['person'],old);self.assertEqual(data['institutional_identity_history'][0]['predecessor']['review'],review);self.assertEqual(kit.institutional_identity_problems(str(path),'es',data,person),[]);self.assertTrue(kit.institutional_identity_problems(str(path),'es',data,person,second=True))
+                data['review']={'reader':'second'};file.write_text(json.dumps(data));kit.cmd_witness_institution_review(argparse.Namespace(packet=str(path),language='es',sha256=kit.page_number_digest(person),reader='second',assessment='I checked the exact signature and independently retrieved profile, including the risk of a different same-name person.',file=str(independent)))
+                data=json.loads(file.read_text());self.assertEqual(kit.institutional_identity_problems(str(path),'es',data,person,second=True),[])
+                issues=kit.witness_problems(str(path),'es',data,second=True,offline=True);self.assertFalse(any('each hand needs fetched evidence' in issue or 'institutional identity' in issue for issue in issues))
+                (folder/'profile.html').write_bytes(b'changed');self.assertTrue(kit.institutional_identity_problems(str(path),'es',data,person,second=True))
+
     def test_review_metadata_correction_preserves_review_and_binds_log(self):
         import argparse,json,tempfile
         from pathlib import Path

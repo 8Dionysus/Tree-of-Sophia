@@ -1158,3 +1158,11 @@ retains the exact participant, prior review and creation flag. Use the digest
 of the participant record from `witness-person-list-creators . LANG`, then
 establish the published-edition identity and
 obtain a fresh independent review; no licence or translation is accepted.
+
+For an undated translator whose signed edition and named institutional profile
+must be compared, `witness-person-institution` binds both exact sources and a
+maker assessment without assigning a QID or dates. The independent reader
+retrieves the same profile and page and records `witness-institution-review`
+using the exact participant digest from `witness-institution-list`;
+explicitly evaluate institutional authority and possible namesakes. This
+records evidence for review, not a conclusion of identity or public domain.

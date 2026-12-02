@@ -3603,6 +3603,66 @@ def cmd_witness_edition_identity_review(args):
     if issues:die('; '.join(issues))
     save(witness_file(path,args.language),data);print('independent edition translator assessment recorded')
 
+def institutional_identity_problems(path,lang,data,person,second=False,offline=False):
+    proof=person.get('evidence') or {};witness=data.get('witness') or {};names=person.get('name');name=names.get('en','') if isinstance(names,dict) else '';page=proof.get('signed_page') or {};tokens=re.findall(r'[^\W_]+',name.casefold(),re.UNICODE)
+    source=next((item for item in data.get('sources') or [] if all(item.get(k)==proof.get(k) for k in ('file','url','sha256'))),None)
+    image=next((item for item in data.get('images') or [] if item==page and item.get('by')=='maker'),None)
+    if person.get('role')!='translator' or person.get('qid') or any(person.get(k) is not None for k in ('born','died','died_before')) or len(tokens)<2 or not lawful_url(person.get('source')) or proof.get('url')!=person.get('source') or not source or not image or len(str(proof.get('wording','')).strip())<3 or len(str(proof.get('assessment','')).strip())<80:return ['institutional identity needs the exact signed page, named profile and a detailed identity assessment']
+    issues=derived_image_problems(data.get('sources') or [],[image],lambda n:witness_cache(path,lang,n),offline=offline)
+    if not offline:
+        try:
+            raw=Path(witness_cache(path,lang,source['file'])).read_bytes();content=plain(raw,source['file']).casefold();words=set(re.findall(r'[^\W_]+',content,re.UNICODE))
+            if hashlib.sha256(raw).hexdigest()!=source.get('sha256') or not set(tokens)<=words:issues.append('institutional profile changed or does not contain the name')
+            page_raw=Path(witness_cache(path,lang,image['file'])).read_bytes()
+            if hashlib.sha256(page_raw).hexdigest()!=image.get('sha256') or not valid_page_image(page_raw):issues.append('signed maker page changed or is not an image')
+        except (OSError,KeyError,TypeError):issues.append('institutional profile or signed maker page is unavailable')
+    if second:
+        review=data.get('review') or {};reader=review.get('reader');check=(review.get('institutional_identities') or {}).get(page_number_digest(person)) or {};other=second_witness_image(data,{'url':page.get('url'),'image_sha256':page.get('sha256'),'image_file':page.get('file')},reader)
+        if not reader or reader==witness.get('maker') or not other or check.get('reader')!=reader or check.get('source_sha256')!=source.get('sha256') or not check.get('fetched') or len(str(check.get('assessment','')).strip())<80:issues.append('institutional identity requires a different reader, the same signed page and independent profile retrieval')
+        elif other:
+            issues.extend(derived_image_problems(data.get('sources') or [],[other],lambda n:witness_cache(path,lang,n),offline=offline))
+            if not offline:
+                try:
+                    raw=Path(witness_cache(path,lang,other['file'])).read_bytes()
+                    if hashlib.sha256(raw).hexdigest()!=other.get('sha256') or not valid_page_image(raw):issues.append('independent signed page changed')
+                except (OSError,KeyError,TypeError):issues.append('independent signed page is unavailable')
+    return issues
+
+def cmd_witness_person_institution(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);witness=data.get('witness') or {};people=witness.get('persons') or []
+    if args.maker!=witness.get('maker'):die('the witness maker must record the institutional identity')
+    source=next((item for item in data.get('sources') or [] if item.get('file')==args.source),None);page=next((item for item in data.get('images') or [] if item.get('file')==args.image and item.get('by')=='maker'),None)
+    person={'role':'translator','name':{'en':args.name,'ru':args.name},'born':None,'died':None,'source':(source or {}).get('url'),'evidence':{'kind':'institutional-identity',**{k:(source or {}).get(k) for k in ('file','url','sha256')},'signed_page':page,'wording':args.wording,'assessment':args.assessment}}
+    issues=institutional_identity_problems(path,args.language,data,person)
+    if issues:die('; '.join(issues))
+    matches=[item for item in people if isinstance(item,dict) and page_number_digest(item)==args.replace] if args.replace else []
+    if args.replace and (len(matches)!=1 or matches[0].get('role')!='translator' or matches[0].get('qid') or matches[0].get('evidence') or any(matches[0].get(k) is not None for k in ('born','died','died_before','wartime','wartime_source','rehabilitated','rehabilitation_source'))):die('replace only the exact unsupported, undated translator')
+    if not args.replace and any(isinstance(item,dict) and item.get('role')=='translator' and isinstance(item.get('name'),dict) and item['name'].get('en')==args.name for item in people):die('the translator is already present; preserve it or select the exact unsupported predecessor')
+    previous_review=data.get('review') or {}
+    if matches or previous_review:
+        snapshot={'person':matches[0] if matches else None,'review':previous_review};data.setdefault('institutional_identity_history',[]).append({'predecessor':snapshot,'sha256':page_number_digest(snapshot),'reason':args.assessment,'date':today()})
+    witness['persons']=[item for item in people if not matches or item is not matches[0]]+[person];data['review']={};save(witness_file(path,args.language),data)
+    print('profile and signed edition linked without inferred dates; independent identity review required')
+
+def cmd_witness_institution_list(args):
+    data=witness_data(packet(args.packet),args.language)
+    for person in (data.get('witness') or {}).get('persons') or []:
+        if isinstance(person,dict) and (person.get('evidence') or {}).get('kind')=='institutional-identity':print(json.dumps({'name':person.get('name'),'sha256':page_number_digest(person)},ensure_ascii=False))
+
+def cmd_witness_institution_review(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);review=data.get('review') or {};reader=review.get('reader');people=(data.get('witness') or {}).get('persons') or []
+    matches=[person for person in people if isinstance(person,dict) and page_number_digest(person)==args.sha256 and (person.get('evidence') or {}).get('kind')=='institutional-identity']
+    if len(matches)!=1 or not reader or reader!=args.reader or reader==(data.get('witness') or {}).get('maker') or len(args.assessment.strip())<80:die('the independent witness reader must assess this exact institutional identity')
+    person=matches[0];proof=person['evidence'];page=proof['signed_page']
+    if institutional_identity_problems(path,args.language,data,person) or not second_witness_image(data,{'url':page.get('url'),'image_sha256':page.get('sha256'),'image_file':page.get('file')},reader):die('the same signed page must be independently retrieved first')
+    raw=Path(args.file).read_bytes() if args.file else get(proof['url'])
+    if hashlib.sha256(raw).hexdigest()!=proof['sha256']:die('the independently retrieved institutional profile differs')
+    review.setdefault('institutional_identities',{})[page_number_digest(person)]={'reader':reader,'source_sha256':proof['sha256'],'fetched':today(),'assessment':args.assessment};data['review']=review
+    issues=institutional_identity_problems(path,args.language,data,person,second=True)
+    if issues:die('; '.join(issues))
+    save(witness_file(path,args.language),data)
+    print('independent identity assessment recorded for the same page and profile')
+
 def creator_identity_problems(path,lang,data,person,offline=False):
     proof=person.get('evidence') or {};witness=data.get('witness') or {};licence=witness.get('licence_evidence') or {};source=licence.get('source') or {};names=person.get('name');name=names.get('en') if isinstance(names,dict) else None
     if person.get('role')!='translator' or person.get('qid') or person.get('born') is not None or person.get('died') is not None or person.get('died_before') is not None or not name or not lawful_url(licence.get('licence_url')) or person.get('source')!=source.get('url') or not any(all(item.get(k)==source.get(k) for k in ('file','url','sha256')) for item in data.get('sources') or []) or any(proof.get(k)!=source.get(k) for k in ('file','url','sha256')):return ['creator identity needs the exact fetched licence declaration and an unknown date']
@@ -4648,6 +4708,8 @@ def witness_public_domain_by_dates(people,year):
 def witness_problems(path,lang,data,second=False,offline=False):
     problems=[];add=problems.append;witness=data.get('witness') or {};places=data.get('places') or {}
     problems.extend(creator_removal_problems(data))
+
+    if any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) for item in data.get('institutional_identity_history') or []):add('institutional identity history needs its exact predecessor and review')
     if any(not isinstance(item,dict) or not isinstance(item.get('place'),dict) or item.get('place_sha256')!=page_number_digest(item['place']) or not item.get('loc') or len(str(item.get('reason','')).strip())<40 for item in data.get('alignment_note_history') or []):add('alignment note history needs its exact predecessor and reason')
     if any(not isinstance(item,dict) or not isinstance(item.get('review'),dict) or item.get('sha256')!=page_number_digest(item['review']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in data.get('review_withdrawals') or []):add('withdrawn witness review needs its exact predecessor and reason')
     problems.extend(witness_withdrawal_problems(path,lang))
@@ -4706,7 +4768,8 @@ def witness_problems(path,lang,data,second=False,offline=False):
         if person.get('anonymous') and person.get('role')!='author':add('an anonymous original author cannot stand in for a named translator or editor')
         if person.get('wartime') is not None and (type(person['wartime']) is not bool or not trusted(person.get('wartime_source'))):add('wartime status requires a trusted source')
         if person.get('rehabilitated') is not None and (type(person['rehabilitated']) is not int or not trusted(person.get('rehabilitation_source'))):add('rehabilitation requires a year and a trusted source')
-        evidence_record=person.get('evidence') or {};qid=person.get('qid');reference=evidence_record.get('kind')=='reference';publisher=evidence_record.get('kind')=='publisher-identity';image_identity=evidence_record.get('kind')=='image-identity';edition_identity=evidence_record.get('kind')=='edition-identity';creator_identity=evidence_record.get('kind')=='creator-declaration'
+        evidence_record=person.get('evidence') or {};qid=person.get('qid');reference=evidence_record.get('kind')=='reference';publisher=evidence_record.get('kind')=='publisher-identity';image_identity=evidence_record.get('kind')=='image-identity';edition_identity=evidence_record.get('kind')=='edition-identity';creator_identity=evidence_record.get('kind')=='creator-declaration';institutional=evidence_record.get('kind')=='institutional-identity'
+        if institutional:problems.extend(institutional_identity_problems(path,lang,data,person,second=second,offline=offline))
         if publisher:problems.extend(publisher_identity_problems(path,lang,data,person,second=second,offline=offline))
         if image_identity:problems.extend(image_identity_problems(path,lang,data,person,second=second,offline=offline))
         if edition_identity:problems.extend(edition_identity_problems(path,lang,data,person,second=second,offline=offline))
@@ -4722,7 +4785,7 @@ def witness_problems(path,lang,data,second=False,offline=False):
                 assessment=((data.get('review') or {}).get('bounds') or {}).get(page_number_digest(person)) or {}
                 if assessment.get('reader')!=(data.get('review') or {}).get('reader') or not assessment.get('reader') or assessment.get('reader')==witness.get('maker') or len(str(assessment.get('assessment','')).strip())<60:add('sourced death bound requires independent reference assessment')
         valid_digest=bool(re.fullmatch(r'[a-f0-9]{64}',str((evidence_record.get('title_page') or {}).get('sha256','') if edition_identity else evidence_record.get('sha256',''))))
-        valid_url=lawful_url(person.get('source')) if edition_identity else (lawful_url(person.get('source')) and evidence_record.get('url')==person.get('source')) if publisher or image_identity or creator_identity else (trusted(person.get('source')) and evidence_record.get('url')==person.get('source')) if reference else (bool(re.fullmatch(r'Q[1-9]\d*',str(qid or ''))) and evidence_record.get('url')==f'https://www.wikidata.org/wiki/Special:EntityData/{qid}.json')
+        valid_url=lawful_url(person.get('source')) if edition_identity else (lawful_url(person.get('source')) and evidence_record.get('url')==person.get('source')) if publisher or image_identity or creator_identity or institutional else (trusted(person.get('source')) and evidence_record.get('url')==person.get('source')) if reference else (bool(re.fullmatch(r'Q[1-9]\d*',str(qid or ''))) and evidence_record.get('url')==f'https://www.wikidata.org/wiki/Special:EntityData/{qid}.json')
         if not valid_url or not valid_digest:
             add('each hand needs fetched evidence from witness-person or witness-person-source');continue
         if not offline:
@@ -4730,7 +4793,7 @@ def witness_problems(path,lang,data,second=False,offline=False):
                 if edition_identity:continue  # both exact PDF pages were checked above
                 raw=Path(witness_cache(path,lang,evidence_record['file'])).read_bytes()
                 if hashlib.sha256(raw).hexdigest()!=evidence_record['sha256']:add(f'{qid or person.get("name")}: person evidence changed');continue
-                if publisher or image_identity or creator_identity:pass  # checked against the exact source above
+                if publisher or image_identity or creator_identity or institutional:pass  # checked against the exact source above
                 elif reference:
                     content=plain(raw,evidence_record['file']).casefold();name=(person.get('name') or {}).get('en','')
                     if not name or name.casefold() not in content or any(year is not None and str(year) not in content for year in (person.get('born'),person.get('died'))):add(f'{name}: stated name or dates are absent from the fetched reference')
@@ -4946,6 +5009,9 @@ def main():
     sub('witness-publisher-review',cmd_witness_publisher_review,P,(('language',),{}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-person-image',cmd_witness_person_image,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('old_name',),{}),(('--name',),{'required':True}),(('--died',),{'type':int,'required':True}),(('--image',),{'required':True}),(('--page',),{'required':True}),(('--wording',),{'required':True}),(('--assessment',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-image-identity-review',cmd_witness_image_identity_review,P,(('language',),{}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('witness-person-institution',cmd_witness_person_institution,P,(('language',),{}),(('--name',),{'required':True}),(('--maker',),{'required':True}),(('--source',),{'required':True}),(('--image',),{'required':True}),(('--wording',),{'required':True}),(('--assessment',),{'required':True}),(('--replace',),{}))
+    sub('witness-institution-list',cmd_witness_institution_list,P,(('language',),{}))
+    sub('witness-institution-review',cmd_witness_institution_review,P,(('language',),{}),(('sha256',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('witness-person-edition',cmd_witness_person_edition,P,(('language',),{}),(('name',),{}),(('--title-page',),{'required':True}),(('--declaration-page',),{'required':True}),(('--wording',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-edition-identity-review',cmd_witness_edition_identity_review,P,(('language',),{}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-person-bound',cmd_witness_person_bound,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--name',),{'required':True}),(('--source',),{'required':True}),(('--died-before',),{'type':int,'required':True}),(('--bound-note',),{'required':True}))
