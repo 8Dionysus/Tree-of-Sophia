@@ -399,6 +399,20 @@ Discover the packaged implementation grammar without source or owner access:
 /absolute/prefix/bin/tos-native-owner-command source-commands --discover --handler native-work-expression
 ```
 
+Retained TextUnit locator revision uses the local owner process and the
+`tos_retained_text_locator_revision_owner_v1` protected configuration. Its
+independent source-owned authority binds the exact predecessor, successor,
+plan, rights records, event ID and publication scope. The protected invocation
+uses `owner_context` for the absolute mode-0600 locator-plan file and
+`locator_action` for `revise`, `replay`, `resume` or `rollback`. Supply the same
+`tos_retained_text_locator_command_v1` request for each journal action; replay
+and recovery use the retained event and request bytes. The selected full cut is
+bounded to 8192 files, 256 MiB total and 16 MiB per member, with a 300-second
+whole-invocation deadline. The owner rechecks the physical source, layer,
+software, rights and scope under the journal fence. The resulting receipt and
+provenance record describe the operation; source accuracy, human review,
+admission and deployment remain separate decisions.
+
 CLI discovery and HTTP `GET /commands/catalog` use the same packaged descriptor.
 Discovery grants no authority; the HTTP route retains its existing authentication.
 
