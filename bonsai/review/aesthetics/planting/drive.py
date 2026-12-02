@@ -145,14 +145,18 @@ def protected_language_data(data,kind):
 def review_history_appended(before,after):
     old=before.get('review_history',[]);new=after.get('review_history',[])
     if not isinstance(old,list) or not isinstance(new,list) or new[:len(old)]!=old:return False
-    initial=before.get('review') or {};places=initial.get('places') or {};seen=set()
+    initial=before.get('review') or {};current=after.get('review') or {}
+    if not isinstance(initial,dict) or not isinstance(current,dict):return False
+    places=initial.get('places') or {};current_places=current.get('places') or {}
+    if not isinstance(places,dict) or not isinstance(current_places,dict):return False
+    seen=set()
     for item in new[len(old):]:
         if not isinstance(item,dict) or not isinstance(item.get('review'),dict) or not item.get('loc') or not item.get('replaced_at'):return False
         loc=item['loc']
         if loc not in seen:
             if loc in places:
                 if item['review']!=places[loc] or any(item.get(key)!=initial.get(key) for key in ('reader','model','date')):return False
-            elif not item.get('reader') or item['reader']!=(after.get('review') or {}).get('reader'):return False
+            elif loc not in current_places or not item.get('reader') or item['reader']!=current.get('reader'):return False
             seen.add(loc)
     return True
 

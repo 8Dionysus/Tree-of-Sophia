@@ -1597,6 +1597,7 @@ class PreparedLanguageHandoffTest(unittest.TestCase):
         self.assertEqual(drive.protected_language_data(before,'witness'),drive.protected_language_data(after,'witness'));self.assertTrue(drive.review_history_appended(before,after))
         changed=copy.deepcopy(after);changed['review_history'][0]={'old':'changed'};self.assertFalse(drive.review_history_appended(before,changed))
         changed=copy.deepcopy(after);changed['review_history'][-1]['review']={'alignment_outcome':'yes'};self.assertFalse(drive.review_history_appended(before,changed))
+        changed=copy.deepcopy(after);changed['review_history'][-1]['loc']='absent';self.assertFalse(drive.review_history_appended(before,changed))
 
     def test_only_independently_reviewed_unchanged_witness_is_accepted(self):
         import json,tempfile
