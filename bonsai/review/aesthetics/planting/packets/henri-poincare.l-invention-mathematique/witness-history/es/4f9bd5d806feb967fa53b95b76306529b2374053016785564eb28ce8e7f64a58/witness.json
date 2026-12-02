@@ -1,0 +1,189 @@
+{
+ "language": "es",
+ "witness": {
+  "edition": "Henri Poincaré, La creación matemática, in Morris Kline (ed.), Matemáticas en el mundo moderno, Spanish version by Miguel de Guzmán Ozámiz (Blume, 1974), p. 17 as quoted by Miguel Ariza, Hacia una interpretación semiótica de los signos matemáticos, p. 6. The 1974 printed page was not inspected.",
+  "year": 1974,
+  "url": "https://www.unav.es/gep/InterpretacionSemiotica.pdf",
+  "licence": "The university hosts a scholarly article that quotes the passage; this does not establish a general licence for the translation. The limited extract is separately assessed for quotation.",
+  "attribution": "Henri Poincaré; Spanish version of Matemáticas en el mundo moderno by Miguel de Guzmán Ozámiz (Blume, 1974), p. 17 as cited by Miguel Ariza, Hacia una interpretación semiótica de los signos matemáticos, p. 6. Attribution follows Ariza’s edition reference and the university library catalogue.",
+  "maker": "codex-2026-12-02-poincare-ariza-maker",
+  "normalization": "Preserve the secondary quotation wording and punctuation while normalizing line-break hyphenation and whitespace. Ariza italicizes the entire block as a quotation; original 1974 page and typography were not seen.",
+  "persons": [
+   {
+    "role": "translator",
+    "qid": "Q9032911",
+    "name": {
+     "en": "Miguel de Guzmán",
+     "ru": "Miguel de Guzmán"
+    },
+    "born": 1936,
+    "died": 2004,
+    "source": "https://www.wikidata.org/wiki/Q9032911",
+    "evidence": {
+     "file": "wikidata-Q9032911-d5b5b2d8bf2891f9b99fb16e88ea0b573e78955ef506949eb51b38e6d9e025e1.json",
+     "sha256": "d5b5b2d8bf2891f9b99fb16e88ea0b573e78955ef506949eb51b38e6d9e025e1",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q9032911.json"
+    }
+   },
+   {
+    "role": "author",
+    "qid": "Q81082",
+    "name": {
+     "en": "Henri Poincaré",
+     "ru": "Анри Пуанкаре"
+    },
+    "born": 1854,
+    "died": 1912,
+    "source": "https://www.wikidata.org/wiki/Q81082",
+    "evidence": {
+     "file": "wikidata-Q81082-7e3729580d37c2fbf824b11bdcf7fff789948bb27c33ea3f0bd93b03d5494459.json",
+     "sha256": "7e3729580d37c2fbf824b11bdcf7fff789948bb27c33ea3f0bd93b03d5494459",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q81082.json"
+    }
+   }
+  ],
+  "rights": {
+   "usa": {
+    "basis": "short-quotation",
+    "law": "17 USC section 107: a short attributed passage is used for comparative research and criticism. Fair use depends on actual display, aggregation and commercial context. https://www.copyright.gov/title17/92chap1.html#107"
+   },
+   "eu": {
+    "basis": "short-quotation",
+    "law": "Directive 2001/29/EC article 5(3)(d) concerns attributed quotation for criticism or review to the extent justified, subject to applicable national law and context. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+   },
+   "russia": {
+    "basis": "short-quotation",
+    "law": "Russian Civil Code article 1274(1)(1) allows attributed quotation of lawfully published works for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+   }
+  },
+  "mexico_quotation": {
+   "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+   "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+   "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+   "scope_sha256": "063ccbdb6e5e3485b989328f4aa080e296700f84f64451d2e876047b3e6f57c6",
+   "non_substantial": "The three sentences are a significant account of mathematical beauty and harmony, but the whole question, answer and explanation are necessary for this comparison; 77 words are a small fraction of the work and translated volume.",
+   "normal_exploitation": "In the specified attributed comparative research display this isolated extract does not substitute for the translation or its normal exploitation. Changed display, accumulated excerpts or commercial context require a fresh assessment.",
+   "source_integrity": "Preserve the Spanish wording and punctuation; attribute Poincaré, de Guzmán, the cited 1974 volume and inspected secondary article by Ariza. The 1974 printed page and its typography were not inspected."
+  }
+ },
+ "sources": [
+  {
+   "file": "ariza.pdf",
+   "url": "https://www.unav.es/gep/InterpretacionSemiotica.pdf",
+   "sha256": "15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3",
+   "fetched": "2026-12-02"
+  },
+  {
+   "file": "pdf-text-8dd6f5481ffab37f-15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3-6547d5e024a8ab1e7d73c301b343dfe88b4e2e8f872378015350fb27fd6fa9c4.txt",
+   "url": "https://www.unav.es/gep/InterpretacionSemiotica.pdf",
+   "sha256": "6547d5e024a8ab1e7d73c301b343dfe88b4e2e8f872378015350fb27fd6fa9c4",
+   "fetched": "2026-12-02",
+   "derived_from": {
+    "file": "ariza.pdf",
+    "sha256": "15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3",
+    "tool": "pdftotext",
+    "version": "pdftotext version 26.08.0",
+    "options": [
+     "-layout"
+    ]
+   }
+  },
+  {
+   "file": "uader-catalogue.html",
+   "url": "https://bibliotecafcyt.uader.edu.ar/cgi-bin/opacmarc/wxis?IsisScript=opac/xis/opac.xis&task=BIB-RECORD&db=oroverde&curr=3079&cid=",
+   "sha256": "e661d9623f48def16e735009c2eb93153340d422ec5344b66c4db888c0be6327",
+   "fetched": "2026-12-02"
+  }
+ ],
+ "images": [
+  {
+   "file": "pdf-page-8dd6f5481ffab37f-15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3-6-ff8933caa70fb41d7f2e095a3c73de6aa8c1835db8dd72e2b46d5cf55d4e09e5-maker.png",
+   "url": "https://www.unav.es/gep/InterpretacionSemiotica.pdf",
+   "sha256": "ff8933caa70fb41d7f2e095a3c73de6aa8c1835db8dd72e2b46d5cf55d4e09e5",
+   "by": "maker",
+   "derived_from": {
+    "file": "ariza.pdf",
+    "sha256": "15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 6,
+    "dpi": 150
+   }
+  },
+  {
+   "file": "pdf-page-8dd6f5481ffab37f-15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3-6-ff8933caa70fb41d7f2e095a3c73de6aa8c1835db8dd72e2b46d5cf55d4e09e5-second.png",
+   "url": "https://www.unav.es/gep/InterpretacionSemiotica.pdf",
+   "sha256": "ff8933caa70fb41d7f2e095a3c73de6aa8c1835db8dd72e2b46d5cf55d4e09e5",
+   "by": "second",
+   "derived_from": {
+    "file": "ariza.pdf",
+    "sha256": "15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 6,
+    "dpi": 150
+   },
+   "independent_fetch": {
+    "url": "https://www.unav.es/gep/InterpretacionSemiotica.pdf",
+    "sha256": "15fbdcb4cd2cd69a08ac85a54c6a42e6a97546505ba0e1da1d6f86bfb10282e3",
+    "date": "2026-12-02"
+   }
+  }
+ ],
+ "places": {
+  "Conférence p12a": {
+   "text": "Ahora bien, ¿cuáles son los entes matemáticos a los que atribuimos estas características de belleza y elegancia y que son susceptibles de desarrollar en nosotros un sentimiento de emoción estética? Son aquellos cuyos elementos están dispuestos armoniosamente, de forma que la mente pueda sin esfuerzo abrazar todo el conjunto penetrando en sus detalles. Esta armonía es a la vez una satisfacción para nuestras necesidades estéticas y una ayuda para la mente, a la que sostiene y guía.",
+   "transcription": {
+    "kind": "human-page",
+    "reason": "The extracted PDF text has broken internal spacing that prevents a faithful cut; maker transcribed the complete sentences directly from the source-bound printed page.",
+    "original_text": "Ahora bien, ¿cuáles son los entes matemáticos a los que atribuimos estas características de belleza y elegancia y que son susceptibles de desarrollar en nosotros un sentimiento de emoción estética? Son aquellos cuyos elementos están dispuestos armoniosamente, de forma que la mente pueda sin esfuerzo abrazar todo el conjunto penetrando en sus detalles. Esta armonía es a la vez una satisfacción para nuestras necesidades estéticas y una ayuda para la mente, a la que sostiene y guía."
+   },
+   "page": "p. 6",
+   "url": "https://www.unav.es/gep/InterpretacionSemiotica.pdf",
+   "image_sha256": "ff8933caa70fb41d7f2e095a3c73de6aa8c1835db8dd72e2b46d5cf55d4e09e5",
+   "alignment": "Three full sentences correspond to the French 1908 p. 12: beauty and elegance apply to mathematical entities, harmony allows the mind to grasp the whole while penetrating details, and supports aesthetic needs and thought. The secondary article italicizes its entire quotation; the original 1974 page and typography were not inspected. Ariza cites the 1974 Blume page 17 and a university catalogue attributes the volume’s Spanish version to de Guzmán.",
+   "lines": "8"
+  }
+ },
+ "review": {
+  "reader": "codex-hegel-second-2026-12-02",
+  "model": "Terra",
+  "date": "2026-12-02",
+  "places": {
+   "Conférence p12a": {
+    "reads": "as the packet",
+    "alignment": "Personally inspected the independently fetched second render of Ariza p.6, bibliography p.25, the bound UADER catalogue record and French 1908 p.12. All 77 words and sentence boundaries match; the entities remain subject of susceptibles and whole and details are grasped together. The quotation is italic throughout in the article. Ariza cites Blume 1974 p.17; UADER identifies de Guzmán as the Spanish translator of that volume. The original book page and typography were not inspected.",
+    "image_sha256": "ff8933caa70fb41d7f2e095a3c73de6aa8c1835db8dd72e2b46d5cf55d4e09e5"
+   }
+  },
+  "mexico_quotation": {
+   "reader": "codex-hegel-second-2026-12-02",
+   "date": "2026-12-02",
+   "sha256": "9664fe757caa177789aeace83332e28985fb2f196fbae856d00ca59be8c6ba15",
+   "assessment": "Independent reader codex-hegel-second approves the exact 77-word scope under LFDA 148(I) for the described attributed comparative research display: the complete question, answer and explanation are necessary although conceptually significant, and do not replace normal exploitation. Preserve text and credit Poincaré, de Guzmán, the 1974 volume and inspected Ariza article. Aggregate, commercial or different display requires a new assessment.",
+   "outcome": "approved"
+  }
+ },
+ "person_corrections": [
+  {
+   "removed": {
+    "role": "author",
+    "qid": "Q11024",
+    "name": {
+     "en": "communication",
+     "ru": "общение"
+    },
+    "born": null,
+    "died": null,
+    "source": "https://www.wikidata.org/wiki/Q11024",
+    "evidence": {
+     "file": "wikidata-Q11024-1009fb9b34b52911b8452dd9352c8df5608907b66d859abfcdb8c68ce1c0a28b.json",
+     "sha256": "1009fb9b34b52911b8452dd9352c8df5608907b66d859abfcdb8c68ce1c0a28b",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q11024.json"
+    }
+   },
+   "reason": "The Wikidata identifier was mistakenly entered and denotes communication rather than Henri Poincaré; remove it and record the original packet author identifier.",
+   "date": "2026-12-02"
+  }
+ ]
+}
