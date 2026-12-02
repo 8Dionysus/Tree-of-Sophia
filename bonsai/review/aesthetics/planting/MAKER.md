@@ -1194,3 +1194,11 @@ maker can run `witness-preserve-retired-candidate . LANG WITNESS_SHA256 --maker
 ID` (or pass `--file` for recovered exact bytes); it refuses mismatched or
 missing bytes. An older retirement with an
 unpreserved candidate is reported until that exact evidence is recovered.
+
+For an independently recorded witness withdrawal whose launch metadata is
+wrong, `witness-withdrawal-metadata-correction . LANG WITNESS_SHA256 --file
+SESSION_JSONL --session SESSION_ID --model MODEL --effort EFFORT --reason
+REASON` adds evidence bound to that exact withdrawal. The session must identify
+the named reader and its recorded contexts must agree with the stated launch;
+the source JSONL remains in the local witness cache, outside Git. The original
+withdrawal and its substantive finding are not rewritten or newly accepted.

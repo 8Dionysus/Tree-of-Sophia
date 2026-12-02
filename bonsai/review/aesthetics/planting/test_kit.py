@@ -2249,6 +2249,19 @@ class RevisionContinuityTest(unittest.TestCase):
                 issues=kit.witness_problems(str(path),'es',data,second=True,offline=True);self.assertFalse(any('each hand needs fetched evidence' in issue or 'institutional identity' in issue for issue in issues))
                 (folder/'profile.html').write_bytes(b'changed');self.assertTrue(kit.institutional_identity_problems(str(path),'es',data,person,second=True))
 
+    def test_withdrawal_launch_correction_retains_exact_finding(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';digest='b'*64;history=path/'witness-history/en'/digest;history.mkdir(parents=True)
+            session='01a23625-e1f6-7443-bcf5-adbf5c05d5e5';record={'reader':'codex-'+session+'-second','reader_model':'GPT-6','finding':'The accepted page lacked a binding to the actual second page of this witness.'};(history/'withdrawal.json').write_text(json.dumps(record))
+            transcript=Path(tmp)/'launch.jsonl';transcript.write_text('\n'.join(json.dumps(x) for x in [{'type':'session_meta','payload':{'id':session}},{'type':'turn_context','payload':{'model':'gpt-6.1-terra','effort':'high'}}])+'\n')
+            args=argparse.Namespace(packet=str(path),language='en',witness_sha256=digest,file=str(transcript),session=session,model='gpt-6.1-terra',effort='high',reason='The recorded launch shows the actual model used by this exact independent reader.')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_witness_withdrawal_metadata_correction(args);self.assertEqual(json.loads((history/'withdrawal.json').read_text()),record);self.assertEqual(kit.withdrawal_metadata_problems(str(path),'en',history,record),[])
+                changed=dict(record,finding='Altered finding');self.assertTrue(kit.withdrawal_metadata_problems(str(path),'en',history,changed))
+                correction=json.loads((history/'metadata-corrections.json').read_text())[0];Path(kit.witness_cache(str(path),'en',correction['file'])).write_text('changed');self.assertTrue(kit.withdrawal_metadata_problems(str(path),'en',history,record))
+
     def test_review_metadata_correction_preserves_review_and_binds_log(self):
         import argparse,json,tempfile
         from pathlib import Path

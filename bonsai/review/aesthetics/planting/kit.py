@@ -2810,6 +2810,44 @@ def cmd_witness_reconcile_stale(args):
     marker.unlink();current['review']={};save(str(file),current)
     print('stale acceptance and both witness versions retained; renew independent review before acceptance')
 
+def withdrawal_metadata_problems(path,lang,history,record):
+    file=history/'metadata-corrections.json'
+    if not file.exists():return []
+    try:corrections=load(str(file))
+    except (OSError,ValueError,TypeError):return ['invalid withdrawal metadata correction history']
+    if not isinstance(corrections,list):return ['invalid withdrawal metadata correction history']
+    problems=[]
+    for item in corrections:
+        try:
+            if not isinstance(item,dict) or item.get('withdrawal_sha256')!=page_number_digest(record) or not re.fullmatch(r'[a-f0-9]{64}',item.get('log_sha256','')) or item.get('file')!='withdrawal-launch-'+item['log_sha256']+'.jsonl' or len(str(item.get('reason','')).strip())<40:raise ValueError()
+            session=item.get('session');reader=record.get('reader','')
+            if not isinstance(session,str) or not re.fullmatch(r'[0-9a-f-]{36}',session) or session not in reader:raise ValueError()
+            raw=Path(witness_cache(path,lang,item['file'])).read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=item['log_sha256']:raise ValueError()
+            rows=[json.loads(line) for line in raw.splitlines() if line.strip()];sessions=[r.get('payload',{}).get('id') for r in rows if r.get('type')=='session_meta'];contexts=[r.get('payload',{}) for r in rows if r.get('type')=='turn_context']
+            if sessions!=[session] or not contexts or any(c.get('model')!=item.get('model') or c.get('effort')!=item.get('effort') for c in contexts):raise ValueError()
+        except (OSError,ValueError,TypeError,AttributeError,KeyError):problems.append('withdrawal metadata correction needs the exact event and matching session launch evidence')
+    return problems
+
+def cmd_witness_withdrawal_metadata_correction(args):
+    path=packet(args.packet);witness_file(path,args.language)
+    if not re.fullmatch(r'[a-f0-9]{64}',args.witness_sha256):die('select an exact prior witness digest')
+    history=Path(path)/'witness-history'/args.language/args.witness_sha256
+    try:record=load(str(history/'withdrawal.json'));raw=Path(args.file).read_bytes()
+    except (OSError,ValueError):die('the withdrawal or launch evidence is unavailable')
+    if not record.get('reader_model') or len(args.reason.strip())<40:die('select an independently attributed withdrawal and explain the correction')
+    digest=hashlib.sha256(raw).hexdigest();filename='withdrawal-launch-'+digest+'.jsonl';corrections_file=history/'metadata-corrections.json';previous=corrections_file.read_bytes() if corrections_file.exists() else None
+    corrections=load(str(corrections_file)) if previous is not None else []
+    if not isinstance(corrections,list):die('invalid withdrawal metadata correction history')
+    item={'withdrawal_sha256':page_number_digest(record),'log_sha256':digest,'file':filename,'session':args.session,'model':args.model,'effort':args.effort,'reason':args.reason,'date':today()}
+    if item in corrections:die('this correction is already recorded')
+    Path(witness_cache(path,args.language,filename)).write_bytes(raw);save(str(corrections_file),corrections+[item]);issues=withdrawal_metadata_problems(path,args.language,history,record)
+    if issues:
+        if previous is None:corrections_file.unlink()
+        else:corrections_file.write_bytes(previous)
+        die('; '.join(issues))
+    print('launch metadata correction retained alongside the unchanged withdrawal and finding')
+
 def witness_withdrawal_problems(path,lang):
     root=Path(path)/'witness-history'/lang;problems=[]
     if root.exists() and not root.is_dir():return ['witness withdrawal history is not a directory']
@@ -2823,6 +2861,7 @@ def witness_withdrawal_problems(path,lang):
                 if record.get('actor')!=(json.loads(raw).get('witness') or {}).get('maker') or not record.get('changed_witness_sha256'):raise ValueError()
             elif record.get('prior_reader') and not record.get('reader_model'):raise ValueError()
             if record.get('changed_witness_sha256') and hashlib.sha256((history/'changed-witness.json').read_bytes()).hexdigest()!=record['changed_witness_sha256']:raise ValueError()
+            problems.extend(withdrawal_metadata_problems(path,lang,history,record))
         except (OSError,ValueError,TypeError,AttributeError):problems.append(f'{lang}: witness withdrawal history {history.name} is missing or changed')
     retired=Path(path)/'retired-witnesses'/lang
     if retired.exists() and not retired.is_dir():return problems+['retired witness history is not a directory']
@@ -5138,6 +5177,7 @@ def main():
     sub('witness-correct',cmd_witness_correct,P,(('language',),{}),(('loc',),{}),(('from',),{}),(('to',),{}),(('reason',),{}),(('--image',),{}),(('--page',),{}));
     sub('witness-alignment-note',cmd_witness_alignment_note,P,(('language',),{}),(('loc',),{}),(('--alignment',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-withdraw',cmd_witness_withdraw,P,(('language',),{}),(('--reader',),{'required':True}),(('--finding',),{'required':True}),(('--replace',),{'action':'store_true'}),(('--independent-review',),{'action':'store_true'}),(('--model',),{}))
+    sub('witness-withdrawal-metadata-correction',cmd_witness_withdrawal_metadata_correction,P,(('language',),{}),(('witness_sha256',),{}),(('--file',),{'required':True}),(('--session',),{'required':True}),(('--model',),{'required':True}),(('--effort',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-reconcile-stale',cmd_witness_reconcile_stale,P,(('language',),{}),(('--accepted-file',),{'required':True}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-retire',cmd_witness_retire,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-preserve-retired-candidate',cmd_witness_preserve_retired_candidate,P,(('language',),{}),(('witness_sha256',),{}),(('--maker',),{'required':True}),(('--file',),{}))
