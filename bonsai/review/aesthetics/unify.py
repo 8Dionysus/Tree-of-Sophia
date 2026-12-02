@@ -177,6 +177,9 @@ RECORD_CORRECTION_FIELDS={
     'work-note':('works','work','Библиографическое примечание'),
     'source-read':('sources','source','Проверенные места'),
     'reading-locus':('readings','reading','Конкретное место'),
+    'reading-thesis-ru':('readings','reading','Тезис источника'),
+    'reading-argument-ru':('readings','reading','Основание / аргумент'),
+    'reading-distinction-ru':('readings','reading','Что важно различать'),
 }
 
 def apply_record_corrections(layer, decisions):
@@ -189,7 +192,7 @@ def apply_record_corrections(layer, decisions):
         collection,kind,field=RECORD_CORRECTION_FIELDS[d['type']]
         matches=[x for x in layer[collection] if d['target'] in x.get('keys',[]) or x.get('key')==d['target']]
         if len(matches)!=1:raise ValueError('record correction must identify one source-linked row')
-        item=matches[0];current=item.get('name',{}).get('ru') if d['type']=='agent-name-ru' else item.get('notes') if d['type']=='work-note' else item.get('read') if d['type']=='source-read' else item.get('locus')
+        item=matches[0];current=item.get('name',{}).get('ru') if d['type']=='agent-name-ru' else item.get('notes') if d['type']=='work-note' else item.get('read') if d['type']=='source-read' else item.get('argument',{}).get('ru') if d['type']=='reading-argument-ru' else item.get('thesis',{}).get('ru') if d['type']=='reading-thesis-ru' else item.get('distinction',{}).get('ru') if d['type']=='reading-distinction-ru' else item.get('locus')
         record={'target':d['target'],'kind':kind,'field':field,'was':d['was'],'now':d['now'],'verified_at':d['verified_at'],'source_sha256':d['source_sha256'],'statement':d['statement'],'by':d['by'],'record_correction_type':d['type'],'applied':True}
         prior=[x for x in corrections if x.get('target')==d['target'] and x.get('record_correction_type')==d['type']];old={'field':field,'value':d['was']}
         expected=[d['now']] if d['type']=='work-note' else d['now'];before=[d['was']] if d['type']=='work-note' else d['was']
@@ -200,6 +203,9 @@ def apply_record_corrections(layer, decisions):
         if d['type']=='agent-name-ru':item['name']['ru']=d['now']
         elif d['type']=='work-note':item['notes']=[d['now']]
         elif d['type']=='source-read':item['read']=d['now']
+        elif d['type']=='reading-argument-ru':item['argument']['ru']=d['now']
+        elif d['type']=='reading-thesis-ru':item['thesis']['ru']=d['now']
+        elif d['type']=='reading-distinction-ru':item['distinction']['ru']=d['now']
         else:item['locus']=d['now']
         item.setdefault('register_predecessors',[]).append(old);corrections.append(record)
 
