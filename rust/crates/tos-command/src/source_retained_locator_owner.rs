@@ -2244,18 +2244,18 @@ mod tests {
                 .unwrap()
                 .current_digest(deadline, &cancelled)
                 .unwrap()
-                .to_hex();
+                .to_prefixed();
         let full_invocation = json!({
             "schema_version":"tos_local_native_source_invocation_v1",
             "owner_config":grant_path, "owner_context":plan_path,
             "native_executable":executable, "native_executable_sha256":executable_digest,
-            "corpus_store":tmp.path().join("store"), "source_revision":revision,
-            "original_source_revision":revision,
+            "corpus_store":tmp.path().join("store"), "source_revision":format!("sha256:{revision}"),
+            "original_source_revision":format!("sha256:{revision}"),
             "software_capture":capture_path,"software_restored_root":tmp.path().join("software-restored"),
             "software_selection":{
                 "source_git_commit":capture_manifest["source_git_commit"],
                 "source_git_tree":capture_manifest["source_git_tree"],
-                "capture_manifest_sha256":Digest256::of_bytes(&capture_raw).to_hex()
+                "capture_manifest_sha256":Digest256::of_bytes(&capture_raw).to_prefixed()
             },
             "software_components":crate::source_serialization::RETAINED_LOCATOR_COMPONENTS,
             "schema_worker":null,"assessment_schema_worker":null,"locator_action":"replay",
