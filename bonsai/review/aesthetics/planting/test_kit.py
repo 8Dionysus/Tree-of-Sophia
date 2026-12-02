@@ -2439,6 +2439,7 @@ class EditionTranslatorTest(unittest.TestCase):
                     item={'file':f'{by}-{leaf}.png','url':url,'sha256':sha,'by':by,'derived_from':derived}
                     if by=='second':item['independent_fetch']={'url':url,'sha256':pdfsha,'date':'2026-11-28'}
                     images.append(item)
+            prior=images[1];prior['reader']='independent';reused=images[3];reused['reader']='independent';reused['independent_fetch']['reused_from']={'file':prior['file'],'sha256':kit.page_number_digest(prior)}
             data={'language':'es','witness':{'maker':'maker','edition':'The published article 2024','persons':[]},'sources':[source],'images':images,'places':{},'review':{}}
             file.write_text(json.dumps(data));args=argparse.Namespace(packet=str(path),language='es',name='Santiago Hamelau',title_page='maker-1.png',declaration_page='maker-7.png',wording='Translations are mine unless otherwise stated.',assessment='The title page names the author and the declaration on page seven identifies the translator.')
             with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
@@ -3057,6 +3058,7 @@ class UnknownParticipantTest(unittest.TestCase):
                 page.by='second';page.reader='maker'
                 with self.assertRaises(SystemExit):kit.cmd_note_page(page)
                 page.reader='second';kit.cmd_note_page(page);reviewfile.write_text(json.dumps({'reader':{'id':'second'}}))
+                ev=json.loads(kitfile.read_text());reused=next(i for i in ev['note_pages'] if i['by']=='second');prior=json.loads(json.dumps(reused));prior['file']='prior-note.png';prior['derived_from']['page']=35;Path(kit.cache(str(path),prior['file'])).write_bytes(image);reused['independent_fetch']['reused_from']={'file':prior['file'],'sha256':kit.page_number_digest(prior)};ev['note_pages'].append(prior);kitfile.write_text(json.dumps(ev))
                 args=argparse.Namespace(packet=str(path),loc='p',marker='10',reader='second',source_assessment='I checked the source note and its relationship to the exact original sentence on both pages.',display_assessment='I inspected the public card and checked its note marker, position and source-page link.',display_file=str(display))
                 reviewfile.write_text(json.dumps({'reader':{'id':'maker'}}));args.reader='maker'
                 with self.assertRaises(SystemExit):kit.cmd_note_review(args)
@@ -3796,6 +3798,10 @@ class ReuseIndependentPdfFetchTest(unittest.TestCase):
                 kit.cmd_pdf_page(args);self.assertEqual(fetch.call_count,1);prior=json.loads(file.read_text())['images'][0];args.page=20;args.reuse_second=prior['file'];kit.cmd_pdf_page(args);self.assertEqual(fetch.call_count,1)
                 data=json.loads(file.read_text());self.assertEqual(kit.derived_image_problems(data['sources'],data['images'],lambda name:kit.witness_cache(str(path),'de',name)),[])
                 reused=data['images'][1];self.assertEqual(reused['independent_fetch']['reused_from']['sha256'],kit.page_number_digest(prior));self.assertEqual(reused['reader'],'second')
+                local=lambda name:kit.witness_cache(str(path),'de',name)
+                self.assertTrue(kit.derived_image_problems(data['sources'],[reused],local))
+                self.assertEqual(kit.derived_image_problems(data['sources'],[reused],local,receipt_context=data['images']),[])
+                corrupted=[{**prior,'reader':'other'},reused];self.assertTrue(kit.derived_image_problems(data['sources'],[reused],local,receipt_context=corrupted))
                 maker={**reused,'by':'maker','file':'maker.png'};maker.pop('independent_fetch');maker.pop('reader');page={'url':source['url'],'image_sha256':reused['sha256'],'image_file':'maker.png'};data['images'].append(maker)
                 self.assertIsNotNone(kit.second_witness_image(data,page,'second'));self.assertIsNone(kit.second_witness_image(data,page,'other'))
                 data['images'][0]['reader']='other';self.assertTrue(any('unchanged original' in x for x in kit.derived_image_problems(data['sources'],data['images'][:2],lambda name:kit.witness_cache(str(path),'de',name),offline=True)))

@@ -466,7 +466,7 @@ def cmd_pdf_page(args):
         save(os.path.join(path,'evidence.json'),data)
     print(f'{local(name)}\nsha256 {digest}: read the rendered PDF page')
 
-def derived_image_problems(sources,images,local,offline=False,legacy=False):
+def derived_image_problems(sources,images,local,offline=False,legacy=False,receipt_context=None):
     problems=[]
     for image in images:
         derived=image.get('derived_from')
@@ -481,7 +481,7 @@ def derived_image_problems(sources,images,local,offline=False,legacy=False):
                 (OWES if legacy else problems).append('second rendered PDF page needs an independent fetch of the same source bytes')
             reused=proof.get('reused_from') if isinstance(proof,dict) else None
             if reused is not None:
-                prior=next((other for other in images if isinstance(other,dict) and isinstance(reused,dict) and other.get('file')==reused.get('file') and other.get('by')=='second'),None)
+                prior=next((other for other in (receipt_context if receipt_context is not None else images) if isinstance(other,dict) and isinstance(reused,dict) and other.get('file')==reused.get('file') and other.get('by')=='second'),None)
                 old_proof=(prior or {}).get('independent_fetch') or {};old_derived=(prior or {}).get('derived_from') or {}
                 if not prior or prior is image or not isinstance(old_proof,dict) or not isinstance(old_derived,dict) or reused.get('sha256')!=page_number_digest(prior) or not image.get('reader') or prior.get('reader')!=image.get('reader') or old_proof.get('reused_from') or old_proof!={k:v for k,v in proof.items() if k!='reused_from'} or old_derived.get('file')!=derived.get('file') or old_derived.get('sha256')!=derived.get('sha256') or old_derived.get('page')==derived.get('page'):problems.append('reused PDF fetch needs the unchanged original independent receipt and reader')
             if isinstance(proof,dict) and proof.get('resolver'):
@@ -1405,7 +1405,7 @@ def note_context_problems(path,ev,places,second=False,offline=False):
     for historical in ev.get('note_page_history') or []:
         page=historical.get('page') if isinstance(historical,dict) else None
         if not isinstance(page,dict):problems.append('invalid historical note page');continue
-        problems.extend(f'historical note: {issue}' for issue in derived_image_problems(sources,[page],lambda name:cache(path,name),offline=offline))
+        problems.extend(f'historical note: {issue}' for issue in derived_image_problems(sources,[page],lambda name:cache(path,name),offline=offline,receipt_context=images+(ev.get('images') or [])))
     for historical in ev.get('note_review_history') or []:
         item=historical.get('review') if isinstance(historical,dict) else None;display=item.get('display') if isinstance(item,dict) else None
         if not isinstance(item,dict) or not item.get('reader') or len(str(item.get('display_assessment','')).strip())<60:problems.append('historical note review needs its reader and display assessment');continue
@@ -1423,7 +1423,7 @@ def note_context_problems(path,ev,places,second=False,offline=False):
         if not isinstance(retired,dict) or not isinstance(retired.get('note'),dict) or not isinstance(retired.get('proof'),dict) or retired['proof'].get('note')!=retired['note'] or len(str(retired.get('reason','')).strip())<40:problems.append('withdrawn source note needs its exact evidence and reason');continue
         maker_image=next((image for image in images if image.get('file')==retired['proof'].get('maker_image')),None)
         if not maker_image:problems.append('withdrawn source note page evidence is missing');continue
-        problems.extend(f'withdrawn note: {issue}' for issue in derived_image_problems(sources,[maker_image],lambda name:cache(path,name),offline=offline))
+        problems.extend(f'withdrawn note: {issue}' for issue in derived_image_problems(sources,[maker_image],lambda name:cache(path,name),offline=offline,receipt_context=images+(ev.get('images') or [])))
         historical=(retired.get('review') or {}).get('source_notes') or {}
         if isinstance(historical,dict) and not offline:
             for item in historical.values():
@@ -1447,7 +1447,7 @@ def note_context_problems(path,ev,places,second=False,offline=False):
                 source=next((s for s in sources if s.get('file')==derived.get('file') and s.get('sha256')==note.get('source_sha256')),None)
                 if not source or not maker_image or not lawful_url(source.get('url')) or derived.get('sha256')!=note.get('source_sha256') or derived.get('tool')!='pdftoppm' or type(note.get('leaf')) is not int or derived.get('page')!=note.get('leaf') or note.get('url')!=urllib.parse.urldefrag(source.get('url',''))[0]+f'#page={note.get("leaf")}':problems.append(f'{loc}: note needs its exact source PDF and physical leaf');continue
                 second_image=next((i for i in images if i.get('by')=='second' and i.get('reader')==reader and (i.get('derived_from') or {}).get('file')==derived.get('file') and (i.get('derived_from') or {}).get('sha256')==derived.get('sha256') and (i.get('derived_from') or {}).get('page')==derived.get('page') and (i.get('independent_fetch') or {}).get('sha256')==derived.get('sha256') and (i.get('independent_fetch') or {}).get('url')==source.get('url') and (i.get('independent_fetch') or {}).get('date')),None)
-                problems.extend(f'{loc}: {issue}' for issue in derived_image_problems(sources,[maker_image]+([second_image] if second_image else []),lambda name:cache(path,name),offline=offline))
+                problems.extend(f'{loc}: {issue}' for issue in derived_image_problems(sources,[maker_image]+([second_image] if second_image else []),lambda name:cache(path,name),offline=offline,receipt_context=images+(ev.get('images') or [])))
                 for image in (maker_image,second_image if second else None):
                     if image and not offline:
                         try:
@@ -1474,7 +1474,7 @@ def cmd_note_review(args):
     if note_context_problems(path,ev,places,second=False):die('the recorded source note evidence must be intact')
     note=matches[0];proof=next(p for p in ev.get('note_contexts') or [] if p.get('loc')==args.loc and p.get('language')==lang and p.get('note')==note);maker_image=next(i for i in ev.get('note_pages') or [] if i.get('file')==proof['maker_image']);derived=maker_image['derived_from']
     second_image=next((i for i in ev.get('note_pages') or [] if i.get('by')=='second' and i.get('reader')==reader and (i.get('derived_from') or {}).get('sha256')==derived['sha256'] and (i.get('derived_from') or {}).get('file')==derived['file'] and (i.get('derived_from') or {}).get('page')==derived['page'] and (i.get('independent_fetch') or {}).get('sha256')==derived['sha256'] and (i.get('independent_fetch') or {}).get('url')==maker_image.get('url') and (i.get('independent_fetch') or {}).get('date')),None)
-    if not second_image or derived_image_problems(ev.get('sources') or [],[second_image],lambda name:cache(path,name)):die('independently fetch the same intact PDF and note leaf first')
+    if not second_image or derived_image_problems(ev.get('sources') or [],[second_image],lambda name:cache(path,name),receipt_context=(ev.get('note_pages') or [])+(ev.get('images') or [])):die('independently fetch the same intact PDF and note leaf first')
     display=None
     if args.display_file:
         display_raw=Path(args.display_file).read_bytes()
@@ -3800,14 +3800,14 @@ def edition_identity_problems(path,lang,data,person,second=False,offline=False):
         selected.append(image)
     first,second_page=selected
     if any((first.get('derived_from') or {}).get(k)!=(second_page.get('derived_from') or {}).get(k) for k in ('file','sha256')) or person.get('source')!=first.get('url') or second_page.get('url')!=first.get('url'):return ['edition identity pages must derive from the same source PDF']
-    issues=derived_image_problems(data.get('sources') or [],selected,lambda name:witness_cache(path,lang,name),offline=offline)
+    issues=derived_image_problems(data.get('sources') or [],selected,lambda name:witness_cache(path,lang,name),offline=offline,receipt_context=data.get('images') or [])
     if second:
         review=data.get('review') or {};reader=review.get('reader');check=(review.get('edition_identities') or {}).get(page_number_digest(person)) or {}
         if not reader or reader==witness.get('maker') or check.get('reader')!=reader or len(str(check.get('assessment','')).strip())<60:issues.append('edition identity needs an independent reader assessment')
         for image in selected:
             other=second_witness_image(data,{'url':image['url'],'image_sha256':image['sha256'],'image_file':image['file']},reader)
             if not other:issues.append('edition identity needs independently fetched title and declaration pages');continue
-            issues.extend(derived_image_problems(data.get('sources') or [],[other],lambda name:witness_cache(path,lang,name),offline=offline))
+            issues.extend(derived_image_problems(data.get('sources') or [],[other],lambda name:witness_cache(path,lang,name),offline=offline,receipt_context=data.get('images') or []))
     return issues
 
 def cmd_witness_person_edition(args):
@@ -3847,7 +3847,7 @@ def institutional_identity_problems(path,lang,data,person,second=False,offline=F
         review=data.get('review') or {};reader=review.get('reader');check=(review.get('institutional_identities') or {}).get(page_number_digest(person)) or {};other=second_witness_image(data,{'url':page.get('url'),'image_sha256':page.get('sha256'),'image_file':page.get('file')},reader)
         if not reader or reader==witness.get('maker') or not other or check.get('reader')!=reader or check.get('source_sha256')!=source.get('sha256') or not check.get('fetched') or len(str(check.get('assessment','')).strip())<80:issues.append('institutional identity requires a different reader, the same signed page and independent profile retrieval')
         elif other:
-            issues.extend(derived_image_problems(data.get('sources') or [],[other],lambda n:witness_cache(path,lang,n),offline=offline))
+            issues.extend(derived_image_problems(data.get('sources') or [],[other],lambda n:witness_cache(path,lang,n),offline=offline,receipt_context=data.get('images') or []))
             if not offline:
                 try:
                     raw=Path(witness_cache(path,lang,other['file'])).read_bytes()
