@@ -3602,7 +3602,8 @@ def cmd_witness_person_source(args):
     path=packet(args.packet);data=witness_data(path,args.language)
     if os.path.isfile(witness_file(path,args.language)+'.accepted'):die('an accepted witness cannot be changed')
     if not trusted(args.url):die('person reference must be on a trusted catalogue or reference site')
-    bound=getattr(args,'died_before',None);note=getattr(args,'bound_note',None)
+    bound=getattr(args,'died_before',None);note=getattr(args,'bound_note',None);uncertain=getattr(args,'uncertain_attribution',None)
+    if uncertain and (args.role!='author' or args.born is not None or args.died is not None or bound is not None or getattr(args,'anonymous',False) or len(uncertain.strip())<80):die('a disputed original attribution needs an author, no inferred dates or anonymous-publication claim, and a detailed account')
     if getattr(args,'anonymous',False) and args.role!='author':die('--anonymous here identifies an unknown original author, not a translator or editor')
     if bound is not None:
         if args.died is not None or bound>BOUND_BEFORE or len(str(note or '').strip())<30:die('a sourced ancient death bound needs --died-before at most 1800, a detailed --bound-note, and no exact death year')
@@ -3618,6 +3619,8 @@ def cmd_witness_person_source(args):
             'evidence':{'kind':'reference','file':filename,'sha256':hashlib.sha256(raw).hexdigest(),'url':args.url}}
     if any((urllib.parse.urlsplit(args.url).hostname or '').endswith('.'+host) or urllib.parse.urlsplit(args.url).hostname==host for host in ('ci.nii.ac.jp','cardiffnaturalists.org.uk','d-nb.info','catalog.hathitrust.org')):
         person['evidence']['identity_review_required']=True
+    if uncertain:
+        person['authorship_uncertain']={'kind':'historical-attribution','assessment':uncertain};person['evidence']['identity_review_required']=True
     if bound is not None:
         person.update({'died_before':bound,'death_bound':{'year':bound,'from':args.url,'note':note}})
         if getattr(args,'anonymous',False):person['anonymous']=True
@@ -3634,6 +3637,8 @@ def cmd_witness_person_source(args):
 
 def reference_identity_problems(data,person,second=False):
     witness=data.get('witness') or {};proof=person.get('evidence') or {}
+    uncertain=person.get('authorship_uncertain')
+    if 'authorship_uncertain' in person and (not isinstance(uncertain,dict) or uncertain.get('kind')!='historical-attribution' or len(str(uncertain.get('assessment','')).strip())<80 or person.get('role')!='author' or person.get('anonymous') or person.get('qid') or any(person.get(k) is not None for k in ('born','died','died_before')) or not proof.get('identity_review_required')):return ['disputed original authorship needs its sourced uncertainty and independent review without inferred dates or anonymous publication']
     if second and proof.get('identity_review_required'):
         assessment=((data.get('review') or {}).get('reference_identities') or {}).get(page_number_digest({'person':person,'edition':witness.get('edition')})) or {}
         if assessment.get('reader')!=(data.get('review') or {}).get('reader') or not assessment.get('reader') or assessment.get('reader')==witness.get('maker') or len(str(assessment.get('assessment','')).strip())<60:return ['reference participant requires independent source and edition identity assessment']
@@ -4614,6 +4619,7 @@ def witness_public_domain_by_dates(people,year):
     # An anonymous original's first lawful publication and any posthumous term
     # are separate evidence; a historical death bound alone cannot establish them.
     if any(p.get('role')=='author' and p.get('anonymous') for p in people):dates.update({'russia':False,'eu':False})
+    if any(p.get('role')=='author' and 'authorship_uncertain' in p for p in people):dates.update({country:False for country in JURISDICTIONS})
     return dates
 
 def witness_problems(path,lang,data,second=False,offline=False):
@@ -4900,7 +4906,7 @@ def main():
     sub('witness-new-translation-review',cmd_witness_new_translation_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}));
     sub('witness-candidate',cmd_witness_candidate,P,(('language',),{}),(('file',),{}));
     sub('witness-person',cmd_witness_person,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--bounded',),{'action':'store_true'}));
-    sub('witness-person-source',cmd_witness_person_source,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('url',),{}),(('--ru',),{}),(('--born',),{'type':int}),(('--died',),{'type':int}),(('--died-before',),{'type':int}),(('--bound-note',),{}),(('--anonymous',),{'action':'store_true'}),(('--file',),{}));sub('witness-person-remove',cmd_witness_person_remove,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--reason',),{'required':True}))
+    sub('witness-person-source',cmd_witness_person_source,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('url',),{}),(('--ru',),{}),(('--born',),{'type':int}),(('--died',),{'type':int}),(('--died-before',),{'type':int}),(('--bound-note',),{}),(('--anonymous',),{'action':'store_true'}),(('--uncertain-attribution',),{}),(('--file',),{}));sub('witness-person-remove',cmd_witness_person_remove,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('qid',),{}),(('--reason',),{'required':True}))
     sub('witness-reference-review',cmd_witness_reference_review,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
     sub('witness-person-remove-legacy',cmd_witness_person_remove_legacy,P,(('language',),{}),(('name',),{}),(('--reason',),{'required':True}))
     sub('witness-person-list-unsupported',cmd_witness_person_list_unsupported,P,(('language',),{}))

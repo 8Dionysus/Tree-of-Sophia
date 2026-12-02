@@ -1141,3 +1141,12 @@ projected reader records, extension places already projected, attached accepted
 witnesses and correction receipts. Address the finding and obtain a fresh
 independent review through `reopen-response` and `reopen-review`; this command
 never alters the parent or decides the disputed interpretation.
+
+For a disputed original author, `witness-person-source . LANG author NAME URL
+--uncertain-attribution ASSESSMENT` records a conventional source-backed label
+and an explicit uncertainty account, without calling the first publication
+anonymous or supplying a death date. The independent reader must assess that
+reference and edition. Date-based public-domain calculation remains closed in
+all jurisdictions for that uncertain original; an actual quotation or other
+rights basis requires its own evidence and review, as do named translators and
+editors.

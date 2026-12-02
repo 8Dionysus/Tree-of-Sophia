@@ -1822,6 +1822,22 @@ class PreparedLanguageHandoffTest(unittest.TestCase):
             snapshot=next((Path(tmp)/'out/work').glob('witness-en-before-*.json'));self.assertEqual(json.loads(snapshot.read_text())['places']['p']['text'],'original')
             self.assertFalse(any('--accept' in call for call in calls))
 
+class DisputedOriginalAttributionTest(unittest.TestCase):
+    def test_uncertain_original_requires_independent_review_and_no_date_inference(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/en.json';file.write_text(json.dumps({'language':'en','witness':{'maker':'maker','edition':'Named translation edition','persons':[]},'review':{}}))
+            source=Path(tmp)/'source.html';source.write_text('<p>Pseudo-Longinus is a conventional label; the original author is disputed.</p>')
+            args=argparse.Namespace(packet=str(path),language='en',role='author',name='Pseudo-Longinus',url='https://en.wikipedia.org/wiki/Longinus',ru=None,born=None,died=None,died_before=None,bound_note=None,anonymous=False,uncertain_attribution='The old attribution names a historical figure but scholarship treats the original author as unidentified.',file=str(source))
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_witness_person_source(args);data=json.loads(file.read_text());person=data['witness']['persons'][0]
+                self.assertTrue(person['evidence']['identity_review_required']);self.assertNotIn('anonymous',person);self.assertEqual(kit.witness_public_domain_by_dates([person],1554),{'russia':False,'usa':False,'eu':False});self.assertTrue(kit.reference_identity_problems(data,person,second=True))
+                data['review']={'reader':'second','places':{'p':{'reads':'as the packet'}}};file.write_text(json.dumps(data));kit.cmd_witness_reference_review(argparse.Namespace(packet=str(path),language='en',role='author',name='Pseudo-Longinus',reader='second',assessment='The source treats this as a conventional label and does not establish the historical author.'))
+                data=json.loads(file.read_text());self.assertEqual(kit.reference_identity_problems(data,person,second=True),[])
+                args.died=123
+                with self.assertRaises(SystemExit):kit.cmd_witness_person_source(args)
+
 class OriginalPersonBoundTest(unittest.TestCase):
     def test_qid_reference_and_independent_reader_are_bound_to_source(self):
         import argparse,json,tempfile
