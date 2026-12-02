@@ -1031,7 +1031,8 @@ history. Model or launch metadata corrections still require their own evidence.
 For an unaccepted review with demonstrably incorrect launch metadata,
 `review-metadata-correction . --file LAUNCH_LOG --session SESSION_UUID
 --model MODEL --effort EFFORT --reason 'Explain the discrepancy.'` retains
-the exact log locally and records its digest and the unchanged review digest.
+the exact log locally and records its digest and a full, digest-bound snapshot
+of the unchanged review, even when the line later stamps current metadata.
 The session prefix must appear in the review reader ID and the launch header
 must state the exact session, model and effort. This is a correction event;
 it does not rewrite the original review or approve its findings.

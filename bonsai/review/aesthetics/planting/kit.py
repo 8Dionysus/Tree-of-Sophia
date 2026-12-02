@@ -2816,12 +2816,12 @@ def cmd_import(args):
 def review_metadata_problems(path):
     history=part(path,'review-metadata-corrections.json',[])
     if not isinstance(history,list):return ['review metadata correction history is invalid']
-    revisions=part(path,'revision-history.json',[]);reviews=[part(path,'review.json')]+[(item.get('predecessor') or {}).get('review.json') for item in revisions if isinstance(item,dict)] if isinstance(revisions,list) else []
     problems=[]
     for item in history:
         try:
             if not isinstance(item,dict) or not re.fullmatch(r'[a-f0-9]{64}',item.get('log_sha256','')) or item.get('file')!='review-launch-'+item['log_sha256']+'.log':raise ValueError()
-            review=next(value for value in reviews if isinstance(value,dict) and page_number_digest(value)==item.get('review_sha256'))
+            review=item.get('predecessor')
+            if not isinstance(review,dict) or page_number_digest(review)!=item.get('review_sha256'):raise ValueError()
             raw=Path(cache(path,item['file'])).read_bytes();header=raw.decode('utf-8').split('\nuser\n',1)[0]
             if hashlib.sha256(raw).hexdigest()!=item['log_sha256'] or not re.fullmatch(r'[0-9a-f-]{36}',item.get('session','')) or item['session'][:8] not in str((review.get('reader') or {}).get('id','')):raise ValueError()
             if not all(re.search(r'^'+re.escape(key)+r': '+re.escape(item[field])+r'\s*$',header,re.MULTILINE) for key,field in (('session id','session'),('model','model'),('reasoning effort','effort'))):raise ValueError()
@@ -2835,7 +2835,7 @@ def cmd_review_metadata_correction(args):
     raw=Path(args.file).read_bytes();digest=hashlib.sha256(raw).hexdigest();filename='review-launch-'+digest+'.log'
     history=part(path,'review-metadata-corrections.json',[])
     if not isinstance(history,list):die('review metadata correction history is invalid')
-    record={'review_sha256':page_number_digest(review),'log_sha256':digest,'file':filename,'session':args.session,'model':args.model,'effort':args.effort,'reason':args.reason,'date':today()}
+    record={'predecessor':review,'review_sha256':page_number_digest(review),'log_sha256':digest,'file':filename,'session':args.session,'model':args.model,'effort':args.effort,'reason':args.reason,'date':today()}
     if record in history:die('this correction is already recorded')
     Path(cache(path,filename)).write_bytes(raw)
     # Validate before publishing the additive record; the predecessor review is never overwritten.

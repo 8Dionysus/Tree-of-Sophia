@@ -2000,7 +2000,10 @@ class RevisionContinuityTest(unittest.TestCase):
             args=argparse.Namespace(packet=str(path),file=str(log),session=session,model='gpt-6.1-terra',effort='high',reason='The original metadata differs from the recorded launch of this exact reader session.')
             with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
                 kit.cmd_review_metadata_correction(args);self.assertEqual(kit.part(str(path),'review.json'),review);self.assertEqual(kit.review_metadata_problems(str(path)),[])
-                correction=kit.part(str(path),'review-metadata-corrections.json')[0];Path(kit.cache(str(path),correction['file'])).write_text('changed');self.assertTrue(kit.review_metadata_problems(str(path)))
+                correction=kit.part(str(path),'review-metadata-corrections.json')[0];self.assertEqual(correction['predecessor'],review)
+                kit.cmd_stamp(argparse.Namespace(packet=str(path),role='second',model='gpt-6.1-terra',effort='high'));self.assertEqual(kit.review_metadata_problems(str(path)),[])
+                self.assertEqual(kit.part(str(path),'review-metadata-corrections.json')[0]['predecessor'],review)
+                Path(kit.cache(str(path),correction['file'])).write_text('changed');self.assertTrue(kit.review_metadata_problems(str(path)))
 
     def test_revision_carries_adverse_review_into_scoped_response(self):
         import argparse,json,tempfile
