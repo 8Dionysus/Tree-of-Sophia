@@ -3079,6 +3079,39 @@
         "image_sha256": "2dfa81623a4796964000eaac2a73723d845be2f591dce823e5ca91398744746c"
        }
       ]
+     },
+     "records": [
+      "bonsai/review/aesthetics/planting/packets/georg-wilhelm-friedrich-hegel.vorlesungen-ueber-die-aesthetik/witnesses/en.json",
+      "bonsai/review/aesthetics/planting/packets/georg-wilhelm-friedrich-hegel.vorlesungen-ueber-die-aesthetik/extensions/knox-en/witnesses/en.json"
+     ],
+     "witness_keys": [
+      "en",
+      "en-40d5964dcf8954c73e3573c19804d3f2df4dd270910ae18057013ac4de1d41e2"
+     ],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/georg-wilhelm-friedrich-hegel.vorlesungen-ueber-die-aesthetik/extensions/knox-en/witnesses/en.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "110bd3dc0da5a394d1950e518bfa3072a40627dbf936d41f155b7a2f116a23a0",
+        "non_substantial": "Four complete sentences totaling 94 words from the much longer translation describe one example of a conflict of ethical powers. The example is important and is included whole so its reciprocal claims can be compared with the original; further accumulation requires renewed assessment.",
+        "normal_exploitation": "The attributed source-linked display is limited to criticism and comparative research and does not substitute for the two-volume translation, its exposition or ordinary market. Other display contexts, commercial uses or added quotations require reassessment.",
+        "source_integrity": "The journal wording and punctuation are preserved with line breaks normalized. Hegel, Knox, edition, cited book pages and the secondary article are named; the original Knox pages and their typography were not inspected, and this limit is disclosed."
+       },
+       "review": {
+        "reader": "terra-2026-12-02-hegel-knox-second",
+        "date": "2026-12-02",
+        "sha256": "f3393b81809e7045997b7408fe3aa6b5bf6e282ae14234f8d38bcb30ac1ff48c",
+        "assessment": "I independently checked the exact four-sentence, 94-word selection and its justification. The complete example is needed to compare the two ethical grounds and their collision; its qualitative significance is considered. In the attributed source-linked research display it does not substitute for the much longer two-volume translation or its normal use. The secondary source and unread original Knox pages are disclosed. Additional aggregation or other uses require a fresh assessment.",
+        "outcome": "approved"
+       }
+      }
+     ],
+     "place_sources": {
+      "Einleitung p92a": "bonsai/review/aesthetics/planting/packets/georg-wilhelm-friedrich-hegel.vorlesungen-ueber-die-aesthetik/witnesses/en.json",
+      "I.III p283": "bonsai/review/aesthetics/planting/packets/georg-wilhelm-friedrich-hegel.vorlesungen-ueber-die-aesthetik/extensions/knox-en/witnesses/en.json"
      }
     }
    },
@@ -8245,6 +8278,113 @@
        "died": [
         {
          "year": 1923
+        }
+       ]
+      }
+     ]
+    },
+    "en-40d5964dcf8954c73e3573c19804d3f2df4dd270910ae18057013ac4de1d41e2": {
+     "edition": "G. W. F. Hegel, Aesthetics: Lectures on Fine Art, translated T. M. Knox (Oxford: Clarendon Press, 1975), pp. 220–221, as reproduced in Fabio Tononi, “Sophocles’ Antigone,” Journal of Comparative Literature and Aesthetics 46.2 (2023), pp. 127–128. The source Knox pages and their typography have not been inspected; the German edition used by Knox is not established here.",
+     "year": 1975,
+     "url": "https://jcla.in/wp-content/uploads/2023/07/JCLA-46.2_Summer-2023_Fabio-Tononi.pdf",
+     "licence": "The journal quotes the translation, but no open licence for Knox is asserted. A specific, source-attributed short quotation is assessed for comparison.",
+     "attribution": "G. W. F. Hegel, Aesthetics: Lectures on Fine Art, trans. T. M. Knox (Oxford: Clarendon Press, 1975), pp. 220–221, as quoted in Fabio Tononi, Journal of Comparative Literature and Aesthetics 46.2 (2023), pp. 127–128; the original Knox pages were not inspected.",
+     "maker": "codex-2026-12-02-hegel-knox-maker",
+     "normalization": "Preserve printed wording and punctuation; normalize line breaks and hyphenation. A block quotation in a journal article is the examined source.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q9235",
+       "name": {
+        "en": "Georg Wilhelm Friedrich Hegel",
+        "ru": "Георг Вильгельм Фридрих Гегель"
+       },
+       "born": 1770,
+       "died": 1831,
+       "source": "https://www.wikidata.org/wiki/Q9235",
+       "evidence": {
+        "file": "wikidata-Q9235-e39e21b8b99aa3a0eae60626fafc191cbf88193e4d8b32c155b94c8d4ddeae68.json",
+        "sha256": "e39e21b8b99aa3a0eae60626fafc191cbf88193e4d8b32c155b94c8d4ddeae68",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q9235.json"
+       }
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Knox, T. M. (Thomas Malcolm), 1900-1980",
+        "ru": "Knox, T. M. (Thomas Malcolm), 1900-1980"
+       },
+       "born": 1900,
+       "died": 1980,
+       "source": "https://id.loc.gov/authorities/names/suggest/?q=Knox%2C%20T.%20M.&count=20",
+       "evidence": {
+        "kind": "reference",
+        "file": "person-7ac19858a3582969287ac954e82838f10b189fcd0bc98c768fa3a2eebb3f9f1a.html",
+        "sha256": "7ac19858a3582969287ac954e82838f10b189fcd0bc98c768fa3a2eebb3f9f1a",
+        "url": "https://id.loc.gov/authorities/names/suggest/?q=Knox%2C%20T.%20M.&count=20"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 USC section 107: the exact attributed selection is used for research and criticism comparing the German and English; qualitative importance, length and normal market for the translated book are assessed for this specific display. https://www.copyright.gov/title17/92chap1.html#107"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d) permits attributed quotation for criticism or review to the extent justified and subject to national implementation. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1) provides for attributed quotation for research and education within the justified purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "110bd3dc0da5a394d1950e518bfa3072a40627dbf936d41f155b7a2f116a23a0",
+      "non_substantial": "Four complete sentences totaling 94 words from the much longer translation describe one example of a conflict of ethical powers. The example is important and is included whole so its reciprocal claims can be compared with the original; further accumulation requires renewed assessment.",
+      "normal_exploitation": "The attributed source-linked display is limited to criticism and comparative research and does not substitute for the two-volume translation, its exposition or ordinary market. Other display contexts, commercial uses or added quotations require reassessment.",
+      "source_integrity": "The journal wording and punctuation are preserved with line breaks normalized. Hegel, Knox, edition, cited book pages and the secondary article are named; the original Knox pages and their typography were not inspected, and this limit is disclosed."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Georg Wilhelm Friedrich Hegel",
+        "ru": "Георг Вильгельм Фридрих Гегель"
+       },
+       "qid": "Q9235",
+       "source": "https://www.wikidata.org/wiki/Q9235",
+       "born": [
+        {
+         "time": "+1770-08-27T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1831-11-14T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Knox, T. M. (Thomas Malcolm), 1900-1980",
+        "ru": "Knox, T. M. (Thomas Malcolm), 1900-1980"
+       },
+       "source": "https://id.loc.gov/authorities/names/suggest/?q=Knox%2C%20T.%20M.&count=20",
+       "born": [
+        {
+         "year": 1900
+        }
+       ],
+       "died": [
+        {
+         "year": 1980
         }
        ]
       }
@@ -17186,17 +17326,29 @@
      "en": "Part I, Ch. III, p. 283"
     },
     "texts": {
-     "de": "Kreon, der König, hat als Oberhaupt der Stadt das strenge Gebot erlassen, der Sohn des Oedipus, der als Feind des Vaterlandes gegen Theben herangezogen war, solle die Ehre des Begräbnisses nicht haben. In diesem Befehl liegt eine wesentliche Berechtigung, die Sorge für das Wohl der ganzen Stadt. Aber Antigone ist von einer gleich sittlichen Macht beseelt, von der heiligen Liebe zum Bruder, den sie nicht unbegraben den Vögeln zur Beute kann liegen lassen. Die Pflicht des Begräbnisses nicht zu erfüllen, wäre gegen die Familienpietät und deshalb verletzt sie Kreons Gebot."
+     "de": "Kreon, der König, hat als Oberhaupt der Stadt das strenge Gebot erlassen, der Sohn des Oedipus, der als Feind des Vaterlandes gegen Theben herangezogen war, solle die Ehre des Begräbnisses nicht haben. In diesem Befehl liegt eine wesentliche Berechtigung, die Sorge für das Wohl der ganzen Stadt. Aber Antigone ist von einer gleich sittlichen Macht beseelt, von der heiligen Liebe zum Bruder, den sie nicht unbegraben den Vögeln zur Beute kann liegen lassen. Die Pflicht des Begräbnisses nicht zu erfüllen, wäre gegen die Familienpietät und deshalb verletzt sie Kreons Gebot.",
+     "en": "Creon, the King, had issued, as head of the state, the strict command that the son of Oedipus, who had risen against Thebes as an enemy of his country, was to be refused the honour of burial. This command contains an essential justification, provision for the welfare of the entire city. But Antigone is animated by an equally ethical power, her holy love for her brother, whom she cannot leave unburied, a prey of the birds. Not to fulfil the duty of burial would be against family piety, and therefore she transgresses Creon’s command."
     },
     "links": {
-     "de": "https://archive.org/details/10045986/page/n304/mode/1up"
+     "de": "https://archive.org/details/10045986/page/n304/mode/1up",
+     "en": "https://jcla.in/wp-content/uploads/2023/07/JCLA-46.2_Summer-2023_Fabio-Tononi.pdf"
     },
     "refs": [
      [
       "de",
       "Hotho edition (Berlin 1835), p. 283"
+     ],
+     [
+      "en",
+      "G. W. F. Hegel, Aesthetics: Lectures on Fine Art, translated T. M. Knox (Oxford: Clarendon Press, 1975), pp. 220–221, as reproduced in Fabio Tononi, “Sophocles’ Antigone,” Journal of Comparative Literature and Aesthetics 46.2 (2023), pp. 127–128. The source Knox pages and their typography have not been inspected; the German edition used by Knox is not established here., 128"
      ]
-    ]
+    ],
+    "witness": {
+     "en": "en-40d5964dcf8954c73e3573c19804d3f2df4dd270910ae18057013ac4de1d41e2"
+    },
+    "quotation_justification": {
+     "en": "All four sentences are necessary to compare the complete example: the command, its civic justification, the opposing family obligation, and the resulting violation. Omitting any would distort the paired claims."
+    }
    },
    "I.III p197": {
     "label": {
