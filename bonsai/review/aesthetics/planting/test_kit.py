@@ -86,6 +86,24 @@ class WitnessWithdrawalTest(unittest.TestCase):
             self.assertEqual((history/'witness.json').read_bytes(),raw);self.assertFalse(file.exists());self.assertEqual(kit.witness_withdrawal_problems(str(path),'ru'),[])
             (history/'witness.json').write_bytes(raw+b' ');self.assertTrue(kit.witness_withdrawal_problems(str(path),'ru'))
 
+    def test_retiring_witness_preserves_legacy_candidate_when_new_edition_opens(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/es.json'
+            old=json.dumps({'work':'work','places':{'p':{'text':'earlier candidate'}}}).encode();old_sha=hashlib.sha256(old).hexdigest();data={'language':'es','witness':{'maker':'maker'},'candidate':{'file':'research-candidate.json','sha256':old_sha},'review':{'reader':'reader','finding':'alignment concern'}};raw=json.dumps(data).encode();file.write_bytes(raw)
+            world={'fragments':{'works':{'work':{'witnesses':{}}},'places':{'work':{}}}}
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')),patch.object(kit,'world',return_value=world):
+                Path(kit.witness_cache(str(path),'es','research-candidate.json')).write_bytes(old)
+                kit.cmd_witness_retire(argparse.Namespace(packet=str(path),language='es',maker='maker',reason='The earlier edition is retained before comparing a separately sourced new translation.'))
+                history=path/'retired-witnesses/es'/hashlib.sha256(raw).hexdigest();archive=json.loads((history/'retirement.json').read_text())['candidate_archive'];self.assertEqual(Path(kit.witness_cache(str(path),'es',archive['file'])).read_bytes(),old)
+                metadata=Path(tmp)/'metadata.json';metadata.write_text(json.dumps({'maker':'new-maker'}));kit.cmd_witness_open(argparse.Namespace(packet=str(path),language='es',metadata=str(metadata)))
+                candidate=Path(tmp)/'candidate.json';candidate.write_text(json.dumps({'work':'work','places':{'p':{'text':'different candidate'}}}));kit.cmd_witness_candidate(argparse.Namespace(packet=str(path),language='es',file=str(candidate)))
+                self.assertEqual(Path(kit.witness_cache(str(path),'es','research-candidate.json')).read_bytes(),old);self.assertEqual(kit.witness_withdrawal_problems(str(path),'es'),[])
+                event_path=history/'retirement.json';event=json.loads(event_path.read_text());event.pop('candidate_archive');event_path.write_text(json.dumps(event));self.assertTrue(kit.witness_withdrawal_problems(str(path),'es'))
+                kit.cmd_witness_preserve_retired_candidate(argparse.Namespace(packet=str(path),language='es',witness_sha256=hashlib.sha256(raw).hexdigest(),maker='maker',file=None));self.assertEqual(kit.witness_withdrawal_problems(str(path),'es'),[])
+                Path(kit.witness_cache(str(path),'es',archive['file'])).write_bytes(b'changed');self.assertTrue(kit.witness_withdrawal_problems(str(path),'es'))
+
     def test_reopen_preserves_original_and_requires_new_reader_review(self):
         import argparse, hashlib, json, tempfile
         from pathlib import Path
@@ -1219,7 +1237,7 @@ class CandidatePrivacyTest(unittest.TestCase):
                 kit.cmd_witness_candidate(argparse.Namespace(packet=str(path),language='en',file=str(candidate)))
                 stored=(path/'witnesses/en.json').read_text()
                 self.assertNotIn('Unreviewed source words.',stored)
-                self.assertTrue((Path(tmp)/'cache/work/witnesses/en/research-candidate.json').exists())
+                ref=json.loads(stored)['candidate'];self.assertTrue((Path(tmp)/'cache/work/witnesses/en'/ref['file']).exists());self.assertTrue(ref['file'].startswith('research-candidate-'))
 
 class LivingAuthorChronologyTest(unittest.TestCase):
     def test_known_birth_without_death_remains_an_unknown_lifetime(self):

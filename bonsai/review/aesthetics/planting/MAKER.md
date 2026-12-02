@@ -1180,3 +1180,17 @@ HTTP while the canonical licence URL uses HTTPS. `licence` records the exact
 annotation URI, page and `pdfinfo` operation against the PDF digest; the second
 reader must verify that annotation and its applicability. This normalization
 does not establish rights in third-party material.
+
+To replace an unaccepted, unplanted translation with a different edition in
+the same language, `witness-retire . LANG --maker ID --reason REASON` retains
+the exact prior witness and review. If it has a research candidate, the command
+verifies and archives those bytes by digest in the local witness cache before
+retiring it; a new `witness-candidate` also uses a digest-specific cache name.
+Then open the replacement witness with its own sources, rights and independent
+review. This is a sequential replacement, not simultaneous admission of two
+witnesses, and the local candidate cache must remain available for its history.
+For a legacy retirement whose exact candidate remains available, the original
+maker can run `witness-preserve-retired-candidate . LANG WITNESS_SHA256 --maker
+ID` (or pass `--file` for recovered exact bytes); it refuses mismatched or
+missing bytes. An older retirement with an
+unpreserved candidate is reported until that exact evidence is recovered.

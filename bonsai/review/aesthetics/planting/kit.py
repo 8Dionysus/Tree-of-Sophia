@@ -2831,6 +2831,10 @@ def witness_withdrawal_problems(path,lang):
             if not history.is_dir() or not re.fullmatch(r'[a-f0-9]{64}',history.name):raise ValueError()
             raw=(history/'witness.json').read_bytes();record=load(str(history/'retirement.json'));prior=json.loads(raw)
             if hashlib.sha256(raw).hexdigest()!=history.name or record.get('witness_sha256')!=history.name or record.get('maker')!=(prior.get('witness') or {}).get('maker') or not record.get('maker') or len(str(record.get('reason','')).strip())<40:raise ValueError()
+            candidate=prior.get('candidate') or {};archive=record.get('candidate_archive')
+            if candidate and not archive:raise ValueError()
+            if archive:
+                if not isinstance(archive,dict) or archive.get('sha256')!=candidate.get('sha256') or archive.get('file')!='retired-candidate-'+str(archive.get('sha256'))+'.json' or hashlib.sha256(Path(witness_cache(path,lang,archive['file'])).read_bytes()).hexdigest()!=archive['sha256']:raise ValueError()
         except (OSError,ValueError,TypeError,AttributeError):problems.append(f'{lang}: retired witness history {history.name} is missing or changed')
     return problems
 
@@ -2846,10 +2850,35 @@ def cmd_witness_retire(args):
     if any(lang in (place.get('texts') or {}) for place in (((fragments.get('places') or {}).get(work) or {}).values())):die('this language is already planted; use a separately reviewed correction')
     digest=hashlib.sha256(raw).hexdigest();history=Path(path)/'retired-witnesses'/lang/digest
     if history.exists():die('this witness already has retirement history; preserve and inspect it')
+    candidate=data.get('candidate');archive=None
+    if candidate:
+        if not isinstance(candidate,dict) or not re.fullmatch(r'[a-f0-9]{64}',str(candidate.get('sha256',''))):die('the research candidate reference is invalid')
+        try:candidate_raw=Path(witness_cache(path,lang,candidate['file'])).read_bytes()
+        except (OSError,KeyError,TypeError):die('preserve the research candidate bytes before retiring the witness')
+        if hashlib.sha256(candidate_raw).hexdigest()!=candidate['sha256']:die('the research candidate differs from the witness record')
+        name='retired-candidate-'+candidate['sha256']+'.json';target=Path(witness_cache(path,lang,name))
+        if target.exists() and target.read_bytes()!=candidate_raw:die('the candidate archive already holds different bytes')
+        target.write_bytes(candidate_raw);archive={'file':name,'sha256':candidate['sha256']}
     history.mkdir(parents=True);(history/'witness.json').write_bytes(raw)
-    save(str(history/'retirement.json'),{'maker':maker,'reason':args.reason,'witness_sha256':digest,'date':today()})
+    save(str(history/'retirement.json'),{'maker':maker,'reason':args.reason,'witness_sha256':digest,'date':today(),**({'candidate_archive':archive} if archive else {})})
     if (history/'witness.json').read_bytes()!=raw or file.read_bytes()!=raw or marker.exists():die('the witness changed while preserving its retirement history')
     file.unlink();print('unaccepted witness retired with exact prior evidence; a different edition can now be opened')
+
+def cmd_witness_preserve_retired_candidate(args):
+    path=packet(args.packet);witness_file(path,args.language)
+    if not re.fullmatch(r'[a-f0-9]{64}',args.witness_sha256):die('select the exact retired witness digest')
+    history=Path(path)/'retired-witnesses'/args.language/args.witness_sha256
+    try:raw=(history/'witness.json').read_bytes();prior=json.loads(raw);record=load(str(history/'retirement.json'))
+    except (OSError,ValueError,TypeError):die('the retired witness or its event is unavailable')
+    candidate=prior.get('candidate') or {}
+    if hashlib.sha256(raw).hexdigest()!=args.witness_sha256 or record.get('witness_sha256')!=args.witness_sha256 or not args.maker or record.get('maker')!=args.maker or record.get('candidate_archive') or not isinstance(candidate,dict) or not re.fullmatch(r'[a-f0-9]{64}',str(candidate.get('sha256',''))):die('the original maker must select a retired witness with an unarchived candidate')
+    try:raw_candidate=Path(args.file if args.file else witness_cache(path,args.language,candidate['file'])).read_bytes()
+    except (OSError,KeyError,TypeError):die('the exact previous candidate bytes are unavailable')
+    if hashlib.sha256(raw_candidate).hexdigest()!=candidate['sha256']:die('the previous candidate no longer matches its digest')
+    name='retired-candidate-'+candidate['sha256']+'.json';target=Path(witness_cache(path,args.language,name))
+    if target.exists() and target.read_bytes()!=raw_candidate:die('the candidate archive already holds different bytes')
+    target.write_bytes(raw_candidate);record['candidate_archive']={'file':name,'sha256':candidate['sha256']};save(str(history/'retirement.json'),record)
+    print('legacy retired research candidate preserved by its exact digest')
 
 def language_search_file(path,lang):
     witness_file(path,lang)  # apply the same language validation
@@ -3424,8 +3453,10 @@ def cmd_witness_candidate(args):
     path=packet(args.packet);data=editable_witness_data(path,args.language);raw=Path(args.file).read_bytes();candidate=json.loads(raw)
     if not isinstance(candidate,dict) or candidate.get('work')!=work_of(path):die('candidate names another work')
     if candidate.get('language') not in (None,args.language):die('candidate names another language')
-    name='research-candidate.json';Path(witness_cache(path,args.language,name)).write_bytes(raw)
-    data['candidate']={'file':name,'sha256':hashlib.sha256(raw).hexdigest(),'status':candidate.get('status')};data['review']={};save(witness_file(path,args.language),data)
+    digest=hashlib.sha256(raw).hexdigest();name='research-candidate-'+digest+'.json';target=Path(witness_cache(path,args.language,name))
+    if target.exists() and target.read_bytes()!=raw:die('candidate cache already holds different bytes')
+    target.write_bytes(raw)
+    data['candidate']={'file':name,'sha256':digest,'status':candidate.get('status')};data['review']={};save(witness_file(path,args.language),data)
     print('research candidate recorded; source and page evidence must still pass the gate')
 
 def cmd_witness_cut_candidate(args):
@@ -5109,6 +5140,7 @@ def main():
     sub('witness-withdraw',cmd_witness_withdraw,P,(('language',),{}),(('--reader',),{'required':True}),(('--finding',),{'required':True}),(('--replace',),{'action':'store_true'}),(('--independent-review',),{'action':'store_true'}),(('--model',),{}))
     sub('witness-reconcile-stale',cmd_witness_reconcile_stale,P,(('language',),{}),(('--accepted-file',),{'required':True}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-retire',cmd_witness_retire,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
+    sub('witness-preserve-retired-candidate',cmd_witness_preserve_retired_candidate,P,(('language',),{}),(('witness_sha256',),{}),(('--maker',),{'required':True}),(('--file',),{}))
     sub('witness-review',cmd_witness_review,P,(('language',),{}),(('loc',),{}),(('--reader',),{'required':True}),(('--alignment',),{'required':True}),(('--outcome',),{'choices':['yes','partial','no'],'required':True}),(('--model',),{'default':'gpt-6.1-terra'}))
     sub('witness-review-withdraw',cmd_witness_review_withdraw,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-review-metadata-correction',cmd_witness_review_metadata_correction,P,(('language',),{}),(('--file',),{'required':True}),(('--session',),{'required':True}),(('--model',),{'required':True}),(('--effort',),{'required':True}),(('--reason',),{'required':True}))
