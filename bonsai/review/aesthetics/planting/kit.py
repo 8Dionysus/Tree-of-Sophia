@@ -3408,6 +3408,29 @@ def cmd_witness_person_remove(args):
     data['review']={};save(file,data)
     print('person removed with history; independent review must be renewed')
 
+def creator_removal_problems(data):
+    history=data.get('creator_removals') or []
+    if not isinstance(history,list) or any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in history):return ['creator removal needs its exact participant, prior review and reason']
+    return []
+
+def cmd_witness_person_list_creators(args):
+    data=witness_data(packet(args.packet),args.language)
+    for person in (data.get('witness') or {}).get('persons') or []:
+        if isinstance(person,dict) and person.get('role')=='translator' and (person.get('evidence') or {}).get('kind')=='creator-declaration':print(json.dumps({'name':person.get('name'),'sha256':page_number_digest(person)},ensure_ascii=False))
+
+def cmd_witness_person_remove_creator(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);witness=data.get('witness') or {};people=witness.get('persons') or []
+    matches=[person for person in people if isinstance(person,dict) and person.get('role')=='translator' and (person.get('evidence') or {}).get('kind')=='creator-declaration' and page_number_digest(person)==args.sha256]
+    if len(matches)!=1 or args.maker!=witness.get('maker') or len(args.reason.strip())<40:die('the maker must select one exact creator declaration and explain why it is unsuitable')
+    if any(person is not matches[0] and isinstance(person,dict) and person.get('role')=='translator' and (person.get('evidence') or {}).get('kind')=='creator-declaration' for person in people):die('multiple creator declarations require a separately reviewed attribution change')
+    if any((place.get('transcription') or {}).get('kind')=='new-translation' for place in (data.get('places') or {}).values() if isinstance(place,dict)):die('withdraw separately recorded newly created passages before changing their attribution')
+    previous={'person':matches[0],'review':data.get('review') or {},'created_translation_present':'created_translation' in witness,'created_translation':witness.get('created_translation')}
+    data.setdefault('creator_removals',[]).append({'predecessor':previous,'sha256':page_number_digest(previous),'maker':args.maker,'reason':args.reason,'date':today()})
+    witness['persons']=[person for person in people if person is not matches[0]]
+    witness.pop('created_translation',None)
+    data['review']={};save(witness_file(path,args.language),data)
+    print('creator declaration and prior review retained; record the published-edition translator and obtain a fresh review')
+
 def cmd_witness_person_remove_source(args):
     path=packet(args.packet);file=witness_file(path,args.language)
     if os.path.isfile(file+'.accepted'):die('an accepted witness cannot be changed; retain its acceptance and seek a reviewed correction')
@@ -4624,6 +4647,7 @@ def witness_public_domain_by_dates(people,year):
 
 def witness_problems(path,lang,data,second=False,offline=False):
     problems=[];add=problems.append;witness=data.get('witness') or {};places=data.get('places') or {}
+    problems.extend(creator_removal_problems(data))
     if any(not isinstance(item,dict) or not isinstance(item.get('place'),dict) or item.get('place_sha256')!=page_number_digest(item['place']) or not item.get('loc') or len(str(item.get('reason','')).strip())<40 for item in data.get('alignment_note_history') or []):add('alignment note history needs its exact predecessor and reason')
     if any(not isinstance(item,dict) or not isinstance(item.get('review'),dict) or item.get('sha256')!=page_number_digest(item['review']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in data.get('review_withdrawals') or []):add('withdrawn witness review needs its exact predecessor and reason')
     problems.extend(witness_withdrawal_problems(path,lang))
@@ -4912,6 +4936,8 @@ def main():
     sub('witness-person-list-unsupported',cmd_witness_person_list_unsupported,P,(('language',),{}))
     sub('witness-person-remove-unsupported',cmd_witness_person_remove_unsupported,P,(('language',),{}),(('sha256',),{'help':'digest of the exact participant record'}),(('--reason',),{'required':True}))
     sub('language-search-gate',cmd_language_search_gate,P,(('language',),{}),(('--second',),{'action':'store_true'}))
+    sub('witness-person-list-creators',cmd_witness_person_list_creators,P,(('language',),{}))
+    sub('witness-person-remove-creator',cmd_witness_person_remove_creator,P,(('language',),{}),(('sha256',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-person-remove-source',cmd_witness_person_remove_source,P,(('language',),{}),(('role',),{'choices':list(ROLES)}),(('name',),{}),(('--reason',),{'required':True}))
     sub('witness-source-remove',cmd_witness_source_remove,P,(('language',),{}),(('name',),{}),(('--reason',),{'required':True}))
     sub('witness-restore-evidence',cmd_witness_restore_evidence,P,(('language',),{}),(('name',),{}),(('--file',),{}))

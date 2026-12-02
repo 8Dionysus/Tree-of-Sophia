@@ -1150,3 +1150,11 @@ reference and edition. Date-based public-domain calculation remains closed in
 all jurisdictions for that uncertain original; an actual quotation or other
 rights basis requires its own evidence and review, as do named translators and
 editors.
+
+If an unaccepted witness incorrectly uses a new-creator declaration for an
+already published translation, `witness-person-remove-creator . LANG SHA256
+--maker ID --reason 'Explain the edition mismatch and the next source.'`
+retains the exact participant, prior review and creation flag. Use the digest
+of the participant record from `witness-person-list-creators . LANG`, then
+establish the published-edition identity and
+obtain a fresh independent review; no licence or translation is accepted.

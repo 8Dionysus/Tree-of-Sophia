@@ -2162,6 +2162,20 @@ class RevisionContinuityTest(unittest.TestCase):
             history=kit.part(str(path),'revision-history.json');event=kit.evidence(str(path))['publication_year_withdrawals'][0]
             self.assertEqual(history[0]['previous_maker'],'old-maker');self.assertEqual(event['maker'],'successor');self.assertEqual(kit.publication_year_history_problems(kit.evidence(str(path)),history),[]);self.assertTrue(any('successor' in issue for issue in kit.gate(str(path),offline=True)[0]))
 
+    def test_creator_removal_preserves_prior_identity_and_review(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/es.json'
+            person={'role':'translator','name':{'en':'Translator'},'evidence':{'kind':'creator-declaration','sha256':'a'*64}};review={'reader':'second','places':{'p':{'reads':'as the packet'}}}
+            file.write_text(json.dumps({'witness':{'maker':'maker','created_translation':{'creator':'maker','source':'original'},'persons':[person]},'review':review}))
+            args=argparse.Namespace(packet=str(path),language='es',sha256=kit.page_number_digest(person),maker='other',reason='This previously published translation needs an edition-based identity rather than a new creator declaration.')
+            with self.assertRaises(SystemExit):kit.cmd_witness_person_remove_creator(args)
+            args.maker='maker';blocked=json.loads(file.read_text());blocked['places']={'p':{'transcription':{'kind':'new-translation'}}};file.write_text(json.dumps(blocked))
+            with self.assertRaises(SystemExit):kit.cmd_witness_person_remove_creator(args)
+            blocked.pop('places');file.write_text(json.dumps(blocked));kit.cmd_witness_person_remove_creator(args);data=json.loads(file.read_text());self.assertEqual(data['witness']['persons'],[]);self.assertNotIn('created_translation',data['witness']);self.assertEqual(data['creator_removals'][0]['predecessor']['person'],person);self.assertEqual(data['creator_removals'][0]['predecessor']['review'],review);self.assertEqual(kit.creator_removal_problems(data),[])
+            data['creator_removals'][0]['predecessor']['person']['role']='author';self.assertTrue(kit.creator_removal_problems(data))
+
     def test_review_metadata_correction_preserves_review_and_binds_log(self):
         import argparse,json,tempfile
         from pathlib import Path
