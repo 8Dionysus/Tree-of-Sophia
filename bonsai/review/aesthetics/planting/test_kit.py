@@ -3800,3 +3800,9 @@ class ReuseIndependentPdfFetchTest(unittest.TestCase):
                 data['images'][0]['reader']='other';self.assertTrue(any('unchanged original' in x for x in kit.derived_image_problems(data['sources'],data['images'][:2],lambda name:kit.witness_cache(str(path),'de',name),offline=True)))
                 args.reader='other';args.page=21
                 with self.assertRaises(SystemExit):kit.cmd_pdf_page(args)
+                args.reader='second';args.page=19
+                with self.assertRaises(SystemExit):kit.cmd_pdf_page(args)
+                args.page=21;prior_file=folder/prior['file'];prior_file.unlink()
+                with self.assertRaises(SystemExit):kit.cmd_pdf_page(args)
+                prior_file.write_bytes(png);(folder/'book.pdf').write_bytes(pdf+b' changed')
+                with self.assertRaises(SystemExit):kit.cmd_pdf_page(args)
