@@ -51,6 +51,34 @@ const staleWikidataBound=(person,original=false)=>person?.died_before!=null&&per
 const packets=(existsSync(packetsDir)?readdirSync(packetsDir,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort():[])
   .filter(name=>existsSync(join(packetsDir,name,'accepted.json'))||name===tried||(fragments.works[name]&&!(fragments.provenance.packets??[]).includes(name)&&(['witnesses','language-searches'].some(part=>{const dir=join(packetsDir,name,part);return existsSync(dir)&&readdirSync(dir).some(file=>file.endsWith('.json.accepted'));})||(()=>{const dir=join(packetsDir,name,'extensions');return existsSync(dir)&&readdirSync(dir,{withFileTypes:true}).some(entry=>entry.isDirectory()&&witnessOnlyExtension(join(dir,entry.name))&&acceptedWitness(join(dir,entry.name)));})())));
 const seconds=[],whole=[];
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+const proofDigest=value=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+function checkOriginalEmphasis(directory,places,lang){
+  const acceptedFile=join(directory,'accepted.json');if(!existsSync(acceptedFile))return;
+  const accepted=json(acceptedFile),evidenceFile=join(directory,'evidence.json'),evidence=existsSync(evidenceFile)?json(evidenceFile):{},proofs=evidence.accepted_original_emphasis??[],receipts=accepted.original_emphasis_reviews??[];
+  if(!Array.isArray(proofs)||!Array.isArray(receipts))fail(`packet ${directory}: invalid original emphasis history`);
+  const withdrawals=evidence.original_emphasis_withdrawals??[],withdrawalReceipts=accepted.original_emphasis_withdrawal_reviews??[];
+  if(!Array.isArray(withdrawals)||!Array.isArray(withdrawalReceipts)||withdrawals.length!==withdrawalReceipts.length)fail(`packet ${directory}: invalid original emphasis withdrawal history`);
+  for(const event of withdrawals){
+    const proof=event?.proof,text=event?.text,receipt=event?.receipt,words=proof?.words;
+    if(!proof||!receipt||typeof text!=='string'||typeof words!=='string'||!words||text.indexOf(words)<0||text.indexOf(words)!==text.lastIndexOf(words)||proof.text_sha256!==createHash('sha256').update(text).digest('hex')||receipt.sha256!==proofDigest(proof)||!proof.by||!proof.second||proof.by===proof.second||!proof.second_model||typeof proof.assessment!=='string'||proof.assessment.trim().length<60||!(/^[a-f0-9]{64}$/.test(event.image_sha256??''))||event.file!==`original-emphasis-withdraw-${event.image_sha256}.img`||event.image_sha256!==proof.image_sha256||!event.by||!event.second||event.by===event.second||!event.second_model||typeof event.assessment!=='string'||event.assessment.trim().length<60||withdrawalReceipts.filter(item=>item?.sha256===proofDigest(event)).length!==1)fail(`packet ${directory}: original emphasis withdrawal differs from its reviewed predecessor`);
+  }
+  let count=0;
+  for(const [loc,place] of Object.entries(places.places??{})){
+    const marks=place.emphasis?.[lang]??[],text=place.texts?.[lang];
+    if(!Array.isArray(marks))fail(`packet ${directory}: invalid original emphasis at ${loc}`);
+    const ranges=[];
+    for(const words of marks){
+      count++;const matching=proofs.filter(proof=>proof.loc===loc&&proof.language===lang&&proof.words===words);
+      if(typeof words!=='string'||!words||typeof text!=='string'||text.indexOf(words)<0||text.indexOf(words)!==text.lastIndexOf(words)||matching.length!==1)fail(`packet ${directory}: original emphasis lacks a unique reviewed record`);
+      const proof=matching[0],start=text.indexOf(words),end=start+words.length,entry=evidence.places?.[loc]??{},scan=evidence.scans?.[entry.scan]??evidence.scan??{};
+      if(ranges.some(([a,b])=>start<b&&a<end))fail(`packet ${directory}: overlapping original emphasis`);ranges.push([start,end]);
+      const image=(evidence.images??[]).find(image=>{const direct=image.loc===loc&&image.url===proof.url&&(entry.images??[]).includes(proof.n);const legacy=Number.isInteger(scan.image_offset)&&(entry.leaves??[]).some(leaf=>leaf+scan.image_offset===proof.n)&&proof.url===`https://archive.org/download/${scan.item}/page/n${proof.n}.jpg`&&(image.item===scan.item||(image.item==null&&image.url==null&&image.file===`${scan.item}-n${proof.n}.jpg`))&&(image.loc==null||image.loc===loc);return (image.by??'maker')==='maker'&&image.n===proof.n&&image.sha256===proof.image_sha256&&(direct||legacy);});
+      if(!image||proof.text_sha256!==createHash('sha256').update(text).digest('hex')||!proof.by||!proof.second||proof.by===proof.second||!proof.second_model||typeof proof.assessment!=='string'||proof.assessment.trim().length<60||receipts.filter(receipt=>receipt.sha256===proofDigest(proof)).length!==1)fail(`packet ${directory}: original emphasis differs from its reviewed page or receipt`);
+    }
+  }
+  if(count!==proofs.length||count!==receipts.length)fail(`packet ${directory}: original emphasis evidence is incomplete`);
+}
 // Withdraw the previous search projection before reconstructing accepted searches.
 for(const [name,languages] of Object.entries(fragments.provenance.language_search_packets??{})){
   const work=fragments.works[name];if(!work)continue;
@@ -114,6 +142,7 @@ for(const name of packets){
   }
   if(places.entry){fragments.works[name]=places.entry;whole.push(name);}
   if(!fragments.works[name])fail(`packet ${name}: no entry for a work the places module does not hold`);
+  checkOriginalEmphasis(at,places,fragments.works[name].original);
   fragments.places[name]={...(places.entry?{}:fragments.places[name]),...places.places};
   const projectJustifications=(directory,selected)=>{
     const file=join(directory,'evidence.json');if(!existsSync(file))return;
@@ -139,6 +168,7 @@ for(const name of packets){
     if(!existsSync(join(ext,'accepted.json'))&&tried!==selector)continue;
     if(existsSync(join(ext,'accepted.json'))&&existsSync(join(ext,'evidence.json'))&&(json(join(ext,'evidence.json')).persons??[]).some(person=>staleWikidataBound(person,true)))fail(`extension ${selector}: accepted original has an older Wikidata bound; preserve its acceptance and obtain a reviewed correction`);
     const extensionPath=`${path}/extensions/${extension}`,extensionPlacesFile=json(join(ext,'places.json'));
+    checkOriginalEmphasis(ext,extensionPlacesFile,fragments.works[name].original);
     witnessRoots.push({dir:join(ext,'witnesses'),path:extensionPath});
     if(extensionPlacesFile.work!==name||extensionPlacesFile.entry)fail(`extension ${selector}: wrong work or duplicate entry`);
     records.push({name:`planting/packets/${selector}/reading.json`,path:`${extensionPath}/reading.json`,...json(join(ext,'reading.json'))});
