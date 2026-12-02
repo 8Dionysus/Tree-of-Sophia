@@ -23,7 +23,7 @@ import {corpusReader} from '../../lib/corpus-align.mjs';
 import {FIELD_SCHEMA,LIBRARY_SCHEMA,fieldIssues,libraryIssues} from '../../lib/field.mjs';
 import {externalPlacesIssues,rightsBases,wholeExternalSentence} from '../../lib/fragments.mjs';
 import {formulaSpan} from './formula-span.mjs';
-import {distinctPrintedPages} from './printed-pages.mjs';
+import {distinctPrintedPages,pagesNotInEdition} from './printed-pages.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url)),root=join(here,'..','..','..'),home=join(root,'bonsai','aesthetics');
 const json=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -231,8 +231,10 @@ for(const name of packets){
       const extraPages=translated.extra_pages??[];
       const lines=translated.line_locator?`, lines ${translated.line_locator.start}–${translated.line_locator.end}`:'';
       const section=translated.line_locator?.section?`${translated.line_locator.section}, `:'';
-      const pages=[`${section}${translated.page}${lines}`,...distinctPrintedPages(translated.page,extraPages.map(page=>page.page)).slice(1)].join(', ');
-      place.refs??=[];place.refs.push([lang,translated.transcription?.kind==='new-translation'?`${record.witness.edition}; original source ${pages}`:`${record.witness.edition}, ${pages}`]);
+      const labels=[`${section}${translated.page}${lines}`,...distinctPrintedPages(translated.page,extraPages.map(page=>page.page)).slice(1)];
+      const created=translated.transcription?.kind==='new-translation';
+      const pages=(created||section||lines?labels:pagesNotInEdition(record.witness.edition,labels)).join(', ');
+      place.refs??=[];place.refs.push([lang,created?`${record.witness.edition}; original source ${pages}`:`${record.witness.edition}${pages?`, ${pages}`:''}`]);
       if(extraPages.length){
         const provenance=translationPackets[name][lang];provenance.page_sources??={};
         provenance.page_sources[loc]=[{page:translated.page,url:translated.url,image_sha256:translated.image_sha256},...extraPages.map(({page,url,image_sha256})=>({page,url,image_sha256}))];
