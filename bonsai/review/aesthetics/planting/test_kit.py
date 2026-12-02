@@ -3780,3 +3780,23 @@ class PdfWitnessPageReviewTest(unittest.TestCase):
                 kit.cmd_witness_review(args);current=json.loads(file.read_text());self.assertEqual(current['review']['places']['p']['pages'][0]['image_file'],'maker-page-19.png')
                 issues=kit.witness_problems(str(path),'en',current,second=True,offline=True);self.assertFalse(any('second reader must review every page' in issue for issue in issues))
                 current['review']['places']['p']['pages'][0]['image_file']='wrong.png';self.assertTrue(any('second reader must review every page' in issue for issue in kit.witness_problems(str(path),'en',current,second=True,offline=True)))
+
+
+class ReuseIndependentPdfFetchTest(unittest.TestCase):
+    def test_only_the_same_reader_can_reuse_an_unchanged_fetch_for_another_page(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/de.json';folder=Path(tmp)/'cache/work/witnesses/de';folder.mkdir(parents=True)
+            pdf=b'%PDF-example';png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');(folder/'book.pdf').write_bytes(pdf)
+            source={'file':'book.pdf','url':'https://example.org/book.pdf','sha256':hashlib.sha256(pdf).hexdigest(),'fetched':'2026-12-02'};file.write_text(json.dumps({'language':'de','witness':{'maker':'maker'},'sources':[source],'images':[],'places':{},'review':{}}))
+            args=argparse.Namespace(packet=str(path),source='book.pdf',page=19,language='de',loc=None,by='second',renderer='pdftoppm',reader='second',resolve_cloud_mail=False,reuse_second=None)
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')),patch.object(kit,'render_pdf_page',return_value=png),patch.object(kit,'get',return_value=pdf) as fetch:
+                kit.cmd_pdf_page(args);self.assertEqual(fetch.call_count,1);prior=json.loads(file.read_text())['images'][0];args.page=20;args.reuse_second=prior['file'];kit.cmd_pdf_page(args);self.assertEqual(fetch.call_count,1)
+                data=json.loads(file.read_text());self.assertEqual(kit.derived_image_problems(data['sources'],data['images'],lambda name:kit.witness_cache(str(path),'de',name)),[])
+                reused=data['images'][1];self.assertEqual(reused['independent_fetch']['reused_from']['sha256'],kit.page_number_digest(prior));self.assertEqual(reused['reader'],'second')
+                maker={**reused,'by':'maker','file':'maker.png'};maker.pop('independent_fetch');maker.pop('reader');page={'url':source['url'],'image_sha256':reused['sha256'],'image_file':'maker.png'};data['images'].append(maker)
+                self.assertIsNotNone(kit.second_witness_image(data,page,'second'));self.assertIsNone(kit.second_witness_image(data,page,'other'))
+                data['images'][0]['reader']='other';self.assertTrue(any('unchanged original' in x for x in kit.derived_image_problems(data['sources'],data['images'][:2],lambda name:kit.witness_cache(str(path),'de',name),offline=True)))
+                args.reader='other';args.page=21
+                with self.assertRaises(SystemExit):kit.cmd_pdf_page(args)

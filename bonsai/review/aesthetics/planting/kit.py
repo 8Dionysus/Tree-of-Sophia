@@ -418,16 +418,24 @@ def cmd_pdf_page(args):
     local=(lambda name:witness_cache(path,args.language,name)) if args.language else (lambda name:cache(path,name))
     raw=Path(local(source['file'])).read_bytes()
     if hashlib.sha256(raw).hexdigest()!=source.get('sha256'):die('the fetched PDF has changed')
-    independent=None
+    independent=None;reader=getattr(args,'reader',None);reuse=getattr(args,'reuse_second',None)
     if args.by=='second':
-        if getattr(args,'resolve_cloud_mail',False):raw,resolution,landing_raw=fetch_cloud_mail_pdf(source['url'])
-        else:raw=get(source['url']);resolution={};landing_raw=None
-        if hashlib.sha256(raw).hexdigest()!=source['sha256']:die('the independently fetched PDF differs from the maker source')
-        if landing_raw is not None:
-            filename='cloud-landing-'+resolution['landing_sha256']+'.html';Path(local(filename)).write_bytes(landing_raw);resolution['landing_file']=filename
-        independent={'url':source['url'],'sha256':source['sha256'],'date':today(),**resolution}
-    elif getattr(args,'resolve_cloud_mail',False):die('the public cloud resolver is for independent second retrieval only')
-    renderer=getattr(args,'renderer','pdftoppm');reader=getattr(args,'reader',None)
+        if reuse:
+            maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id') if not args.language else (data.get('witness') or {}).get('maker')
+            previous=[item for item in data.get('images') or [] if item.get('file')==reuse and item.get('by')=='second']
+            if getattr(args,'resolve_cloud_mail',False) or not reader or not maker or reader==maker or len(previous)!=1:die('name the same independent reader and exactly one earlier fetched PDF page')
+            prior=previous[0];derived=prior.get('derived_from') or {};proof=prior.get('independent_fetch') or {}
+            if prior.get('reader')!=reader or derived.get('file')!=source['file'] or derived.get('sha256')!=source['sha256'] or derived.get('page')==args.page or proof.get('reused_from') or derived_image_problems(data.get('sources') or [],[prior],local):die('the earlier page must retain this reader’s independently fetched exact PDF and its valid original receipt')
+            independent={**proof,'reused_from':{'file':prior['file'],'sha256':page_number_digest(prior)}}
+        else:
+            if getattr(args,'resolve_cloud_mail',False):raw,resolution,landing_raw=fetch_cloud_mail_pdf(source['url'])
+            else:raw=get(source['url']);resolution={};landing_raw=None
+            if hashlib.sha256(raw).hexdigest()!=source['sha256']:die('the independently fetched PDF differs from the maker source')
+            if landing_raw is not None:
+                filename='cloud-landing-'+resolution['landing_sha256']+'.html';Path(local(filename)).write_bytes(landing_raw);resolution['landing_file']=filename
+            independent={'url':source['url'],'sha256':source['sha256'],'date':today(),**resolution}
+    elif getattr(args,'resolve_cloud_mail',False) or reuse:die('independent retrieval or reuse is for the second reader only')
+    renderer=getattr(args,'renderer','pdftoppm')
     if renderer=='ghostscript' and args.by=='second':
         maker=((part(path,'reading.json') or {}).get('reader') or {}).get('id') if not args.language else (data.get('witness') or {}).get('maker')
         if not reader or not maker or reader==maker:die('name the independent reader of the Ghostscript page')
@@ -435,7 +443,7 @@ def cmd_pdf_page(args):
     version=(subprocess.run(['pdftoppm','-v'],capture_output=True,text=True).stderr if renderer=='pdftoppm' else subprocess.run(['gs','--version'],capture_output=True,text=True).stdout).splitlines()[0]
     provenance={'file':source['file'],'sha256':source['sha256'],'tool':renderer,'version':version,'page':args.page,'dpi':150}
     key=hashlib.sha256((source['url']+'\0'+source['file']).encode()).hexdigest()[:16]
-    reader_key='-'+hashlib.sha256(reader.encode()).hexdigest()[:16] if renderer=='ghostscript' and args.by=='second' else ''
+    reader_key='-'+hashlib.sha256(reader.encode()).hexdigest()[:16] if (renderer=='ghostscript' or reuse) and args.by=='second' else ''
     renderer_key='-ghostscript-'+hashlib.sha256(version.encode()).hexdigest()[:12] if renderer=='ghostscript' else ''
     name=f'pdf-page-{key}-{source["sha256"]}-{args.page}-{digest}-{args.by}'+renderer_key+reader_key+'.png'
     Path(local(name)).write_bytes(image)
@@ -471,6 +479,11 @@ def derived_image_problems(sources,images,local,offline=False,legacy=False):
             proof=image.get('independent_fetch') or {}
             if not isinstance(proof,dict) or proof.get('url')!=parent.get('url') or proof.get('sha256')!=parent.get('sha256') or not proof.get('date'):
                 (OWES if legacy else problems).append('second rendered PDF page needs an independent fetch of the same source bytes')
+            reused=proof.get('reused_from') if isinstance(proof,dict) else None
+            if reused is not None:
+                prior=next((other for other in images if isinstance(other,dict) and isinstance(reused,dict) and other.get('file')==reused.get('file') and other.get('by')=='second'),None)
+                old_proof=(prior or {}).get('independent_fetch') or {};old_derived=(prior or {}).get('derived_from') or {}
+                if not prior or prior is image or not isinstance(old_proof,dict) or not isinstance(old_derived,dict) or reused.get('sha256')!=page_number_digest(prior) or not image.get('reader') or prior.get('reader')!=image.get('reader') or old_proof.get('reused_from') or old_proof!={k:v for k,v in proof.items() if k!='reused_from'} or old_derived.get('file')!=derived.get('file') or old_derived.get('sha256')!=derived.get('sha256') or old_derived.get('page')==derived.get('page'):problems.append('reused PDF fetch needs the unchanged original independent receipt and reader')
             if isinstance(proof,dict) and proof.get('resolver'):
                 digest=str(proof.get('landing_sha256',''));name=proof.get('landing_file')
                 if proof.get('resolver')!='cloud-mail-public-v1' or not re.fullmatch(r'[a-f0-9]{64}',digest) or name!='cloud-landing-'+digest+'.html' or not re.fullmatch(r'https://cloclo[0-9]+\.(?:cloud\.mail\.ru|datacloudmail\.ru)/public/[^?#]*',str(proof.get('final_url',''))) or not re.fullmatch(r'[a-f0-9]{64}',str(proof.get('final_url_sha256',''))):problems.append('public cloud fetch needs its exact landing-page evidence')
@@ -492,7 +505,7 @@ def pdf_page_review_problems(ev,locs,looked,reader=None):
         entry=(ev.get('places') or {}).get(loc) or {}
         maker=[image for image in images if image.get('by')=='maker' and image.get('loc')==loc and (image.get('derived_from') or {}).get('tool') in ('pdftoppm','ghostscript') and image.get('n') in (entry.get('images') or [])]
         for image in maker:
-            same=lambda other: other.get('by')=='second' and other.get('loc')==loc and other.get('n')==image.get('n') and other.get('sha256')==image.get('sha256') and other.get('derived_from')==image.get('derived_from') and ((image.get('derived_from') or {}).get('tool')!='ghostscript' or bool(reader) and other.get('reader')==reader)
+            same=lambda other: other.get('by')=='second' and other.get('loc')==loc and other.get('n')==image.get('n') and other.get('sha256')==image.get('sha256') and other.get('derived_from')==image.get('derived_from') and (((image.get('derived_from') or {}).get('tool')!='ghostscript' and not (other.get('independent_fetch') or {}).get('reused_from')) or bool(reader) and other.get('reader')==reader)
             reviewed=any(item.get('loc')==loc and item.get('n')==image.get('n') and item.get('reads') in ('as the packet','differs') for item in looked)
             if not any(same(other) for other in images) or not reviewed:problems.append(f'review.images: {loc} needs the same rendered PDF page {image.get("n")} and its second reading')
     return problems
@@ -4305,6 +4318,7 @@ def second_witness_image(data,page,reader,legacy=False):
         if derived.get('tool') not in ('pdftoppm','ghostscript'):return True
         proof=item.get('derived_from') or {};fetch=item.get('independent_fetch') or {}
         if not isinstance(proof,dict) or not isinstance(fetch,dict):return False
+        if fetch.get('reused_from') and item.get('reader')!=reader:return False
         same=proof.get('tool')==derived.get('tool') and all(proof.get(key)==derived.get(key) for key in ('file','sha256','page')) and (derived.get('tool')!='ghostscript' or item.get('reader')==reader)
         return same and ((legacy and not fetch) or (fetch.get('url')==maker.get('url') and fetch.get('sha256')==derived.get('sha256') and bool(fetch.get('date'))))
     exact=next((item for item in images if item.get('by')=='second' and item.get('url')==page.get('url') and item.get('sha256')==page.get('image_sha256') and same_pdf(item)),None)
@@ -5268,7 +5282,7 @@ def main():
     sub('queue',cmd_queue);sub('open',cmd_open,(('work',),{}));sub('task',cmd_task,P);sub('status',cmd_status);sub('ready',cmd_ready)
     sub('fetch',cmd_fetch,P,(('role',),{'choices':['transcription','other']}),(('url',),{}),(('--name',),{}),(('--file',),{'help':'take the bytes from a local file already fetched from URL'}))
     sub('external-ocr',cmd_external_ocr,P,(('url',),{}),(('--file',),{'help':'exact source bytes already obtained from this URL'}))
-    sub('pdf-page',cmd_pdf_page,P,(('source',),{}),(('page',),{'type':int}),(('--language',),{}),(('--loc',),{}),(('--by',),{'choices':['maker','second'],'default':'maker'}),(('--renderer',),{'choices':['pdftoppm','ghostscript'],'default':'pdftoppm'}),(('--reader',),{}),(('--resolve-cloud-mail',),{'action':'store_true','help':'independently resolve a public cloud.mail.ru landing page'}))
+    sub('pdf-page',cmd_pdf_page,P,(('source',),{}),(('page',),{'type':int}),(('--language',),{}),(('--loc',),{}),(('--by',),{'choices':['maker','second'],'default':'maker'}),(('--renderer',),{'choices':['pdftoppm','ghostscript'],'default':'pdftoppm'}),(('--reader',),{}),(('--reuse-second',),{'help':'reuse this reader’s earlier independently fetched PDF page receipt'}),(('--resolve-cloud-mail',),{'action':'store_true','help':'independently resolve a public cloud.mail.ru landing page'}))
     sub('note-page',cmd_note_page,P,(('source',),{}),(('page',),{'type':int}),(('--by',),{'choices':['maker','second'],'default':'maker'}),(('--reader',),{}))
     sub('note-context',cmd_note_context,P,(('loc',),{}),(('--marker',),{'required':True}),(('--after',),{'required':True}),(('--printed',),{'required':True}),(('--image',),{'required':True}),(('--label-ru',),{'required':True}),(('--label-en',),{'required':True}))
     sub('note-review',cmd_note_review,P,(('loc',),{}),(('--marker',),{'required':True}),(('--reader',),{'required':True}),(('--source-assessment',),{'required':True}),(('--display-assessment',),{'required':True}),(('--display-file',),{}))

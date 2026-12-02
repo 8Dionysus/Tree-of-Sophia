@@ -1216,3 +1216,13 @@ identity, other contributors or territorial law on its own. If the evidence no
 longer supports the bound, use `witness-publication-bound-withdraw` with the
 maker and reason; predecessor and review remain available and the gate must be
 satisfied again. Never use a catalogue for another copy as proof of this copy.
+
+If a second reader has already independently fetched the exact PDF and
+recorded a `pdf-page --by second --reader ID` render, the same reader may render
+another page without another network request using `pdf-page . SOURCE PAGE
+--language LANG --by second --reader ID --reuse-second PREVIOUS-IMAGE-FILE`.
+The earlier direct-fetch receipt, reader, PDF digest and rendered page remain
+bound; each new page is rendered afresh from the unchanged PDF and must still be
+personally read and independently reviewed. The gate refuses an altered or
+missing original receipt and refuses a reused page attributed to another reader.
+An older receipt without a named reader cannot be assigned one retroactively.
