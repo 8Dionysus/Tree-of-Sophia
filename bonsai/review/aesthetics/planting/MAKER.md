@@ -1072,3 +1072,9 @@ prior text, page proof and receipt with a fresh independent page assessment.
 Then make the separately reviewed text correction and, if the emphasis still
 applies, record and review it again against the corrected wording. Direct text
 correction is refused while that place has an active emphasis record.
+For a human-transcribed accepted page, the existing transcription review
+remains valid only when the prior place and current place differ solely by
+independently reviewed original emphasis. A changed text, label, link or
+unverified emphasis still requires its own review. An acceptance with a
+full-place reopening finding or Mexico quotation assessment needs a separately
+reviewed update; this command refuses it before changing the packet.

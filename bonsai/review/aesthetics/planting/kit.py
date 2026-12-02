@@ -1549,15 +1549,18 @@ def accepted_original_emphasis_problems(path,ev,places,offline=False):
 def cmd_accepted_original_emphasis(args):
     path=packet(args.packet);accepted=part(path,'accepted.json') or die('an accepted packet is required');ev=evidence(path);places=part(path,'places.json') or {};place=(places.get('places') or {}).get(args.loc) or {};lang=original_of(places);text=(place.get('texts') or {}).get(lang) or ''
     if accepted_original_emphasis_problems(path,ev,places):die('resolve invalid existing original emphasis evidence first')
+    witness=((places.get('entry') or {}).get('witnesses') or {}).get(lang) or {}
+    if part(path,'reopen-history.json',[]) or witness.get('mexico_quotation'):die('this acceptance binds the full place to a prior finding or quotation assessment; use a separately reviewed update')
     if not lang or not args.words or '\n' in args.words or text.count(args.words)!=1 or not args.by or not args.second or args.by==args.second or not args.second_model or len(args.assessment.strip())<60:die('give unique printed words, distinct readers and an independent assessment')
     images=original_emphasis_page_candidates(ev,args.loc,args.n,args.url)
     if not images or not lawful_url(args.url):die('select an existing maker page bound to the place')
     raw=Path(args.file).read_bytes() if args.file else get(args.url);digest=hashlib.sha256(raw).hexdigest()
     if not any(image.get('sha256')==digest for image in images) or not valid_page_image(raw):die('the independently obtained page differs from the maker image')
+    prior_place=json.loads(json.dumps(place,ensure_ascii=False))
     marks=place.setdefault('emphasis',{}).setdefault(lang,[])
     if args.words in marks or any(text.index(args.words)<text.index(old)+len(old) and text.index(old)<text.index(args.words)+len(args.words) for old in marks if text.count(old)==1):die('emphasis is already recorded or overlaps')
     filename='original-emphasis-'+digest+'.img';Path(cache(path,filename)).write_bytes(raw)
-    proof={'loc':args.loc,'language':lang,'words':args.words,'text_sha256':hashlib.sha256(text.encode()).hexdigest(),'n':args.n,'url':args.url,'image_sha256':digest,'file':filename,'by':args.by,'second':args.second,'second_model':args.second_model,'assessment':args.assessment,'date':today()}
+    proof={'loc':args.loc,'language':lang,'words':args.words,'text_sha256':hashlib.sha256(text.encode()).hexdigest(),'n':args.n,'url':args.url,'image_sha256':digest,'file':filename,'by':args.by,'second':args.second,'second_model':args.second_model,'assessment':args.assessment,'date':today(),'prior_place':prior_place}
     if any(isinstance(event,dict) and event.get('proof')==proof for event in ev.get('original_emphasis_withdrawals') or []):die('a withdrawn emphasis needs a distinct new independent assessment')
     marks.append(args.words);ev.setdefault('accepted_original_emphasis',[]).append(proof);accepted.setdefault('original_emphasis_reviews',[]).append({'sha256':page_number_digest(proof)})
     save(os.path.join(path,'places.json'),places);save(os.path.join(path,'evidence.json'),ev);save(os.path.join(path,'accepted.json'),accepted)
@@ -1870,6 +1873,27 @@ def human_page_scope(path,source):
     proof=source.get('human_page') or {};loc=proof.get('loc')
     return page_number_digest({'source':source,'place':((part(path,'places.json') or {}).get('places') or {}).get(loc)})
 
+def human_page_scope_matches(path,source,expected):
+    if expected==human_page_scope(path,source):return True
+    places=part(path,'places.json') or {};ev=evidence(path);accepted=part(path,'accepted.json');loc=(source.get('human_page') or {}).get('loc');current=(places.get('places') or {}).get(loc)
+    if accepted is None or not isinstance(current,dict) or accepted_original_emphasis_problems(path,ev,places,offline=True):return False
+    proofs=[p for p in ev.get('accepted_original_emphasis') or [] if isinstance(p,dict) and p.get('loc')==loc]
+    proofs += [event['proof'] for event in ev.get('original_emphasis_withdrawals') or [] if isinstance(event,dict) and isinstance(event.get('proof'),dict) and event['proof'].get('loc')==loc]
+    def without_recorded_marks(place):
+        out=json.loads(json.dumps(place,ensure_ascii=False));emphasis=out.get('emphasis')
+        if isinstance(emphasis,dict):
+            for proof in proofs:
+                language=proof.get('language');words=proof.get('words');marks=emphasis.get(language)
+                if isinstance(marks,list) and words in marks:
+                    marks.remove(words)
+                    if not marks:emphasis.pop(language,None)
+            if not emphasis:out.pop('emphasis',None)
+        return out
+    for proof in proofs:
+        prior=proof.get('prior_place')
+        if isinstance(prior,dict) and without_recorded_marks(prior)==without_recorded_marks(current) and expected==page_number_digest({'source':source,'place':prior}):return True
+    return False
+
 def human_page_problems(path,ev,reading,places,second=False,offline=False):
     problems=[];review=part(path,'review.json') or {};maker=(reading.get('reader') or {}).get('id')
     for source in ev.get('sources') or []:
@@ -1892,7 +1916,7 @@ def human_page_problems(path,ev,reading,places,second=False,offline=False):
             reader=(review.get('reader') or {}).get('id');check=(review.get('human_pages') or {}).get(loc) or {}
             looked=any(item.get('loc')==loc and item.get('n')==proof.get('n') and item.get('reads') in ('as the packet','differs') for item in review.get('images') or [])
             second_image=next((image for image in images if same(image,'second')),None)
-            if not second_image or not looked or not reader or reader in (maker,proof.get('transcriber')) or check.get('reader')!=reader or check.get('scope_sha256')!=human_page_scope(path,source) or len(str(check.get('assessment','')).strip())<60:problems.append(f'{loc}: independent reader must inspect the same human-transcribed page and its punctuation')
+            if not second_image or not looked or not reader or reader in (maker,proof.get('transcriber')) or check.get('reader')!=reader or not human_page_scope_matches(path,source,check.get('scope_sha256')) or len(str(check.get('assessment','')).strip())<60:problems.append(f'{loc}: independent reader must inspect the same human-transcribed page and its punctuation')
             elif not offline:
                 try:
                     raw=Path(cache(path,second_image['file'])).read_bytes()

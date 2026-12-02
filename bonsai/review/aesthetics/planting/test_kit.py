@@ -906,6 +906,12 @@ class ExtensionPlantingTest(unittest.TestCase):
             emphasis=argparse.Namespace(packet=str(path),loc=loc,words='calm',n=1,url=url,by='maker',second='reader',second_model='model',assessment='The inspected source page marks this exact word as emphasized within the sentence.',file=str(image))
             correction=argparse.Namespace(packet=str(path),loc=loc,to='sensation!',n=1,url=url,by='maker',second='reader',second_model='model',assessment='The independently inspected page supports the punctuation correction.',file=str(image),**{'from':'sensation.'})
             with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                (path/'reopen-history.json').write_text('[{}]');before={name:(path/name).read_bytes() for name in ('places.json','evidence.json','accepted.json')}
+                with self.assertRaises(SystemExit):kit.cmd_accepted_original_emphasis(emphasis)
+                self.assertEqual(before,{name:(path/name).read_bytes() for name in before});(path/'reopen-history.json').unlink()
+                guarded=kit.part(str(path),'places.json');guarded['entry']['witnesses']={'en':{'mexico_quotation':{'scope_sha256':'old'}}};(path/'places.json').write_text(json.dumps(guarded));before={name:(path/name).read_bytes() for name in before}
+                with self.assertRaises(SystemExit):kit.cmd_accepted_original_emphasis(emphasis)
+                self.assertEqual(before,{name:(path/name).read_bytes() for name in before});(path/'places.json').write_text(json.dumps(places))
                 kit.cmd_accepted_original_emphasis(emphasis);before={name:(path/name).read_bytes() for name in ('places.json','evidence.json','accepted.json')}
                 with self.assertRaises(SystemExit):kit.cmd_accepted_text_correct(correction)
                 self.assertEqual(before,{name:(path/name).read_bytes() for name in before})
@@ -2373,6 +2379,14 @@ class OriginalHumanPageTest(unittest.TestCase):
                 (path/'review.json').write_text(json.dumps({'reader':{'id':'second'},'images':[{'loc':args.loc,'n':57,'reads':'as the packet'}]}))
                 kit.cmd_original_page_review(argparse.Namespace(packet=str(path),loc=args.loc,reader='second',assessment='I compared the characters and the declared editorial punctuation against the same page.'))
                 ev=kit.evidence(str(path));self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                (path/'accepted.json').write_text(json.dumps({'by':'line'}));emphasis=argparse.Namespace(packet=str(path),loc=args.loc,words='莊周',n=57,url=args.url,by='maker',second='second',second_model='model',assessment='The separately inspected exact page indicates this synthetic emphasis for the scoped test.',file=str(image))
+                kit.cmd_accepted_original_emphasis(emphasis);ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                emphasis2=argparse.Namespace(**{**vars(emphasis),'words':'胡蝶','assessment':'A second independently inspected mark is present on this same synthetic source page.'});kit.cmd_accepted_original_emphasis(emphasis2);ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                old_assessment=ev['accepted_original_emphasis'][0]['assessment'];ev['accepted_original_emphasis'][0]['assessment']='tampered';(path/'evidence.json').write_text(json.dumps(ev));self.assertTrue(kit.human_page_problems(str(path),ev,reading,places,second=True));ev['accepted_original_emphasis'][0]['assessment']=old_assessment;(path/'evidence.json').write_text(json.dumps(ev))
+                prior_label=places['places'][args.loc]['label']['en'];places['places'][args.loc]['label']['en']='changed';(path/'places.json').write_text(json.dumps(places));self.assertTrue(kit.human_page_problems(str(path),ev,reading,places,second=True));places['places'][args.loc]['label']['en']=prior_label;(path/'places.json').write_text(json.dumps(places))
+                withdrawal=argparse.Namespace(packet=str(path),loc=args.loc,words='莊周',by='maker',second='second',second_model='model',assessment='The reader inspected the same page before withdrawing the synthetic typography assessment.',file=str(image));kit.cmd_accepted_original_emphasis_withdraw(withdrawal)
+                ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                withdrawal.words='胡蝶';kit.cmd_accepted_original_emphasis_withdraw(withdrawal);ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
                 second=next(item for item in ev['images'] if item.get('by')=='second');second_file=Path(kit.cache(str(path),second['file']));second_file.write_bytes(b'changed')
                 self.assertTrue(kit.human_page_problems(str(path),ev,reading,places,second=True));second_file.write_bytes(raw)
                 places['places'][args.loc]['texts']['zh']='Different text.';(path/'places.json').write_text(json.dumps(places))
