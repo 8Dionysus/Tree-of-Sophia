@@ -887,6 +887,33 @@ class ExtensionPlantingTest(unittest.TestCase):
             ev=json.loads((parent/'evidence.json').read_text());ev['accepted_original_emphasis'][0]['assessment']='tampered';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
             self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis differs',result.stderr)
 
+    def test_legacy_hugo_original_emphasis_uses_exact_scan_filename(self):
+        import argparse,base64,hashlib,json,shutil,subprocess,tempfile
+        from pathlib import Path
+        root=Path(kit.ROOT);work='victor-hugo.preface-de-cromwell';source=Path(kit.PACKETS)/work;loc='Préface p16';item='oeuvrescomplte23hugouoft';url=f'https://archive.org/download/{item}/page/n29.jpg'
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp);review=target/'bonsai/review/aesthetics';review.mkdir(parents=True);(target/'bonsai/lib').symlink_to(root/'bonsai/lib',target_is_directory=True)
+            for name in ('layer','inputs','readings'):(review/name).symlink_to(Path(kit.REVIEW)/name,target_is_directory=True)
+            (review/'formula-span.mjs').symlink_to(Path(kit.REVIEW)/'formula-span.mjs');shutil.copy2(Path(kit.REVIEW)/'plant.mjs',review/'plant.mjs');shutil.copytree(root/'bonsai/aesthetics',target/'bonsai/aesthetics')
+            (target/'ToS/source-witnesses').mkdir(parents=True);(target/'ToS/source-witnesses/works').symlink_to(root/'ToS/source-witnesses/works',target_is_directory=True)
+            (target/'access/web/public').mkdir(parents=True);(target/'access/web/public/public-corpus').symlink_to(root/'access/web/public/public-corpus',target_is_directory=True)
+            packets=review/'planting/packets';packets.mkdir(parents=True)
+            for child in Path(kit.PACKETS).iterdir():
+                if child.name!=work:(packets/child.name).symlink_to(child,target_is_directory=True)
+            parent=packets/work;parent.mkdir()
+            for name in ('places.json','reading.json','evidence.json','review.json','accepted.json'):shutil.copy2(source/name,parent/name)
+            for name in ('witnesses','extensions','language-searches'):
+                if (source/name).exists():(parent/name).symlink_to(source/name,target_is_directory=True)
+            raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=target/'synthetic.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest()
+            ev=json.loads((parent/'evidence.json').read_text());maker=next(i for i in ev['images'] if i.get('n')==29 and i.get('by')=='maker');self.assertNotIn('item',maker);maker['sha256']=digest;(parent/'evidence.json').write_text(json.dumps(ev))
+            self.assertEqual(kit.original_emphasis_page_candidates(ev,loc,29,url),[maker]);wrong=dict(maker,file='another-scan-n29.jpg');self.assertFalse(kit.original_emphasis_page_candidates({**ev,'images':[wrong]},loc,29,url))
+            args=argparse.Namespace(packet=str(parent),loc=loc,words='grotesque',n=29,url=url,by='maker',second='second',second_model='test-model',assessment='This synthetic assessment tests the page binding without asserting any real printed emphasis.',file=str(image))
+            with patch.object(kit,'CACHE',str(target/'cache')):kit.cmd_accepted_original_emphasis(args)
+            command=['node',str(review/'plant.mjs')];subprocess.run(command,check=True,capture_output=True,text=True)
+            projected=json.loads((target/'bonsai/aesthetics/fragments.json').read_text());self.assertIn('grotesque',projected['places'][work][loc]['emphasis']['fr'])
+            ev=json.loads((parent/'evidence.json').read_text());next(i for i in ev['images'] if i.get('n')==29 and i.get('by')=='maker')['file']='another-scan-n29.jpg';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis differs',result.stderr)
+
     def test_extension_planting_is_reversible_and_idempotent(self):
         import argparse
         import copy

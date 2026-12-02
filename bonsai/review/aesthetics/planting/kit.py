@@ -1492,7 +1492,8 @@ def original_emphasis_page_candidates(ev,loc,n,url):
     found=[]
     for image in ev.get('images') or []:
         direct=image.get('loc')==loc and image.get('url')==url and n in (entry.get('images') or [])
-        archived=legacy and image.get('item')==item and image.get('loc') in (None,loc)
+        named_scan=image.get('item')==item or (image.get('item') is None and image.get('url') is None and image.get('file')==f'{item}-n{n}.jpg')
+        archived=legacy and named_scan and image.get('loc') in (None,loc)
         if image.get('by','maker')=='maker' and image.get('n')==n and (direct or archived):found.append(image)
     return found
 
