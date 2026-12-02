@@ -2263,8 +2263,41 @@
         "sha256": "1820ac835becddb0fd5b717086ce7a2550a0d3fd0d15c39b56356f18b5e1394e",
         "assessment": "I independently read both source-bound pages and the English originals. These two full sentences total 95 words from separate parts of the translated essay and are needed for comparing the definition and its qualification; they are important propositions but do not substitute for the essay or edition in the specified attributed research setting. Wording and punctuation are preserved, with Hume, Beguiristain, page and the indirect identification of the scan documented. This is a use-specific assessment and is not a claim of an open licence or permission for all uses."
        }
+      },
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/david-hume.of-the-standard-of-taste/extensions/extra-es/witnesses/es.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "abbdb623b2c3244152617eab234f098abf588170dfbeab8e1b6c58bd59869256",
+        "non_substantial": "Four disjoint selections totaling 275 words across six sentences, including the two already accepted, are taken from the much longer translated essay and book. They contain significant arguments; each pair is used to compare a distinct argument with the original, and this accumulation must be considered in full. Further additions require renewed assessment.",
+        "normal_exploitation": "The attributed source-linked comparative research display of these exact separated selections does not replace the translated essay or book or their normal market. A commercial or different display, or further accumulation, requires separate assessment.",
+        "source_integrity": "The words, punctuation and even the printed apparent typo are retained, normalizing only line-break hyphens and whitespace. Hume, translator, edition and pages are attributed; the scan has no title leaf and its edition is identified indirectly as disclosed."
+       },
+       "review": {
+        "reader": "terra-2026-12-02-hume-extra-second",
+        "date": "2026-12-02",
+        "sha256": "f7c6a872d38db2004907343a747a8310552b949e459dfa21903e6a86d02e548a",
+        "assessment": "I independently read the exact two second images, their English originals and the existing two selections. The combined four places comprise 275 words in six sentences. Each selection supports a distinct comparison of an argument in the longer essay. With attribution, unchanged wording and the disclosed indirect edition identification, this bounded research display does not substitute for the whole work. Additional accumulation, commercial use or a different display needs new assessment.",
+        "outcome": "approved"
+       }
       }
-     ]
+     ],
+     "records": [
+      "bonsai/review/aesthetics/planting/packets/david-hume.of-the-standard-of-taste/witnesses/es.json",
+      "bonsai/review/aesthetics/planting/packets/david-hume.of-the-standard-of-taste/extensions/extra-es/witnesses/es.json"
+     ],
+     "witness_keys": [
+      "es",
+      "es-c05f3462735b937aaf1602e1e2aed3d5583e8500fcf79f03a6fb961b464de9ab"
+     ],
+     "place_sources": {
+      "IV p218": "bonsai/review/aesthetics/planting/packets/david-hume.of-the-standard-of-taste/witnesses/es.json",
+      "IV p228": "bonsai/review/aesthetics/planting/packets/david-hume.of-the-standard-of-taste/witnesses/es.json",
+      "IV p226": "bonsai/review/aesthetics/planting/packets/david-hume.of-the-standard-of-taste/extensions/extra-es/witnesses/es.json",
+      "IV p232": "bonsai/review/aesthetics/planting/packets/david-hume.of-the-standard-of-taste/extensions/extra-es/witnesses/es.json"
+     }
     }
    },
    "david-hume.of-tragedy": {
@@ -5349,6 +5382,113 @@
       "non_substantial": "Two complete sentences totalling 95 words from separated pages are selected from the longer translated essay and the whole book. They contain key propositions, which matters qualitatively; each complete sentence is necessary to compare the stated definition and limitation with the original. A larger accumulation requires renewed assessment.",
       "normal_exploitation": "The attributed source-linked comparative research display of these excerpts does not replace the translated essay or book, their context or usual market; actual display, commercial context and additional excerpts can affect this conclusion and require reassessment.",
       "source_integrity": "The printed Spanish wording, accents and punctuation are preserved with line-break hyphens and whitespace normalized. Hume, translator Beguiristain, the 2008 edition and read scan pages are attributed; the scan lacks a title leaf and the identification by independent references and matching pagination is disclosed."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "David Hume",
+        "ru": "Дэвид Юм"
+       },
+       "qid": "Q37160",
+       "source": "https://www.wikidata.org/wiki/Q37160",
+       "born": [
+        {
+         "time": "+1711-04-26T00:00:00Z",
+         "precision": 11,
+         "calendar_model": "http://www.wikidata.org/entity/Q1985786",
+         "qualifiers": [
+          "Q38173183",
+          "Q26877143"
+         ]
+        }
+       ],
+       "died": [
+        {
+         "time": "+1776-08-25T00:00:00Z",
+         "precision": 11,
+         "qualifiers": [
+          "Q26877139"
+         ]
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Beguiristain Alcorta, Maria Teresa",
+        "ru": "Beguiristain Alcorta, Maria Teresa"
+       },
+       "source": "https://id.loc.gov/authorities/names/suggest/?q=Beguiristain&count=20",
+       "born": [],
+       "died": []
+      }
+     ]
+    },
+    "es-c05f3462735b937aaf1602e1e2aed3d5583e8500fcf79f03a6fb961b464de9ab": {
+     "edition": "David Hume, Sobre la norma del gusto, translated by María Teresa Beguiristain Alcorta, in La norma del gusto y otros escritos sobre estética (Valencia: MuVIM, 2008), pp. 53, 56; scanned excerpt hosted by University of Granada. The excerpt lacks its own title leaf; edition is identified by matching page range, text and scholarly references.",
+     "year": 2008,
+     "url": "https://www.ugr.es/~zink/princip/Hume1757.pdf",
+     "licence": "The university hosts a readable scan; no licence for the 2008 translation is claimed. The selected excerpts require jurisdiction-specific quotation assessment.",
+     "attribution": "David Hume; Spanish translation by María Teresa Beguiristain Alcorta, La norma del gusto y otros escritos sobre estética (MuVIM, 2008), pp. 53 and 56; scan hosted by University of Granada.",
+     "maker": "codex-2026-12-02-hume-beguiristain-extra-maker",
+     "normalization": "Preserve printed words, accents and punctuation; normalize line-break hyphenation and whitespace. The scan contains the essay but no title leaf; identification is supported by independent bibliographic sources and exact page references.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q37160",
+       "name": {
+        "en": "David Hume",
+        "ru": "Дэвид Юм"
+       },
+       "born": 1711,
+       "died": 1776,
+       "source": "https://www.wikidata.org/wiki/Q37160",
+       "evidence": {
+        "file": "wikidata-Q37160-8286cadd63aabcb3fe74a8b8801e2b1bd1d81d5954568e68cc60b142a7275d30.json",
+        "sha256": "8286cadd63aabcb3fe74a8b8801e2b1bd1d81d5954568e68cc60b142a7275d30",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q37160.json"
+       }
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Beguiristain Alcorta, Maria Teresa",
+        "ru": "Beguiristain Alcorta, Maria Teresa"
+       },
+       "born": null,
+       "died": null,
+       "source": "https://id.loc.gov/authorities/names/suggest/?q=Beguiristain&count=20",
+       "evidence": {
+        "kind": "reference",
+        "file": "person-0fc73231ec12c114ce0fd839416ba1ba46756a40d7b1316a550b50449d6c66a3.html",
+        "sha256": "0fc73231ec12c114ce0fd839416ba1ba46756a40d7b1316a550b50449d6c66a3",
+        "url": "https://id.loc.gov/authorities/names/suggest/?q=Beguiristain&count=20"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 USC section 107: comparative criticism uses four disjoint selections totalling 275 words, including the two already accepted selections. These key arguments and the total accumulation require contextual assessment; this does not assert an open licence. https://www.copyright.gov/title17/92chap1.html#107"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d) concerns attributed quotation for criticism or review to the extent justified, subject to applicable national implementation and actual context. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1) allows attributed quotation of lawfully published works for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "abbdb623b2c3244152617eab234f098abf588170dfbeab8e1b6c58bd59869256",
+      "non_substantial": "Four disjoint selections totaling 275 words across six sentences, including the two already accepted, are taken from the much longer translated essay and book. They contain significant arguments; each pair is used to compare a distinct argument with the original, and this accumulation must be considered in full. Further additions require renewed assessment.",
+      "normal_exploitation": "The attributed source-linked comparative research display of these exact separated selections does not replace the translated essay or book or their normal market. A commercial or different display, or further accumulation, requires separate assessment.",
+      "source_integrity": "The words, punctuation and even the printed apparent typo are retained, normalizing only line-break hyphens and whitespace. Hume, translator, edition and pages are attributed; the scan has no title leaf and its edition is identified indirectly as disclosed."
      },
      "participants": [
       {
@@ -15599,11 +15739,13 @@
     },
     "texts": {
      "en": "In all the nobler productions of genius, there is a mutual relation and correspondence of parts; nor can either the beauties or blemishes be perceived by him, whose thought is not capacious enough to comprehend all those parts, and compare them with each other, in order to perceive the consistence and uniformity of the whole. Every work of art has also a certain end or purpose, for which it is calculated; and is to be deemed more or less perfect, as it is more or less fitted to attain this end.",
-     "de": "In allen vorzüglichen Werken des Genies findet man eine gegenseitige Beziehung und Uebereinstimmung der Theile; und derjenige kann weder die Schönheiten, noch die Fehler gewahr werden, dessen Verstand nicht groß genug ist, alle diese Theile zu fassen, und mit einander zu vergleichen, um die Einförmigkeit und den Zusammenhang des Ganzen zu verstehen. Ein jedes Werk der Kunst hat gleichfals einen gewissen Endzweck oder Absicht, wozu es verfertiget ist; und muß für mehr oder minder vollkommen geschätzt werden, je nachdem es mehr oder weniger geschickt ist, diesen Endzweck zu erreichen."
+     "de": "In allen vorzüglichen Werken des Genies findet man eine gegenseitige Beziehung und Uebereinstimmung der Theile; und derjenige kann weder die Schönheiten, noch die Fehler gewahr werden, dessen Verstand nicht groß genug ist, alle diese Theile zu fassen, und mit einander zu vergleichen, um die Einförmigkeit und den Zusammenhang des Ganzen zu verstehen. Ein jedes Werk der Kunst hat gleichfals einen gewissen Endzweck oder Absicht, wozu es verfertiget ist; und muß für mehr oder minder vollkommen geschätzt werden, je nachdem es mehr oder weniger geschickt ist, diesen Endzweck zu erreichen.",
+     "es": "En todas las producciones más nobles de la genialidad humana existe una relación mutua y una correspondencia entre sus partes y ni la belleza ni la deformidad pueden ser percibidas por aquel cuyo pensamiento no es capaz de aprehender todas estas partes y compararlas entre sí, con el fin de percibir la consistencia y uniformidad del conjunto. Toda obra de arte responde también a un cierto fin o propósito para el que está pensada y ha de ser, así, considerada más o menos perfecta, según su grado de adecuación para alcanzar este fin."
     },
     "links": {
      "en": "https://archive.org/details/bim_eighteenth-century_four-dissertations-i-t_hume-david_1757/page/n241/mode/1up",
-     "de": "https://archive.org/download/11916063bsb/page/n280.jpg"
+     "de": "https://archive.org/download/11916063bsb/page/n280.jpg",
+     "es": "https://www.ugr.es/~zink/princip/Hume1757.pdf"
     },
     "refs": [
      [
@@ -15613,8 +15755,15 @@
      [
       "de",
       "David Hume, Vier Abhandlungen, translated by Friedrich Gabriel Resewitz (Quedlinburg and Leipzig: Andreas Franz Biesterfeld, 1759), pp. 252, 259–264, 268., p. 261, p. 262"
+     ],
+     [
+      "es",
+      "David Hume, Sobre la norma del gusto, translated by María Teresa Beguiristain Alcorta, in La norma del gusto y otros escritos sobre estética (Valencia: MuVIM, 2008), pp. 53, 56; scanned excerpt hosted by University of Granada. The excerpt lacks its own title leaf; edition is identified by matching page range, text and scholarly references., 53"
      ]
-    ]
+    ],
+    "witness": {
+     "es": "es-c05f3462735b937aaf1602e1e2aed3d5583e8500fcf79f03a6fb961b464de9ab"
+    }
    },
    "IV p229": {
     "label": {
@@ -15641,11 +15790,13 @@
     },
     "texts": {
      "en": "But notwithstanding all our endeavours to fix a standard of taste, and reconcile the various apprehensions of men, there still remain two sources of variation, which, tho' they be not sufficient to confound all the boundaries of beauty and deformity, will often serve to vary the degrees of our approbation or blame. The one is the different humours of particular men; the other, the particular manners and opinions of our age and country.",
-     "de": "Es bleiben aber doch, aller unserer Mühe ungeachtet, eine Grundregel des Geschmacks auszumachen, und die verschiedenen Begriffe der Menschen mit einander zu vereinigen, noch zwo Quellen der Verschiedenheit übrig; die zwar nicht alle Gränzen der Schönheit und Häßlichkeit zu vermischen im Stande sind, aber doch oft die Grade unsers Lobes und Tadels ändern können. Die erste ist die verschiedene Gemüthsart eines jeden Menschen; und die zweyte, die besondern Sitten und Meynungen unserer Zeit und unsers Landes."
+     "de": "Es bleiben aber doch, aller unserer Mühe ungeachtet, eine Grundregel des Geschmacks auszumachen, und die verschiedenen Begriffe der Menschen mit einander zu vereinigen, noch zwo Quellen der Verschiedenheit übrig; die zwar nicht alle Gränzen der Schönheit und Häßlichkeit zu vermischen im Stande sind, aber doch oft die Grade unsers Lobes und Tadels ändern können. Die erste ist die verschiedene Gemüthsart eines jeden Menschen; und die zweyte, die besondern Sitten und Meynungen unserer Zeit und unsers Landes.",
+     "es": "Mas a pesar de todos nuestros esfuerzos por lograr establecer una norma del gusto y reconciliar las valoraciones discordantes de los hombres, existen todavía dos fuentes de discrepancia que, aunque sin duda no son suficientes para confundir todas las fronteras de la belleza y de la deformidad, sin embargo a menudo sirven para marcar una diferencia en los grados de nuestra aprobación o rechazo. Una es los diferentes temperamentos de los diversos hombre, la otra, los hábitos y opiniones particulares de nuestra época y de nuestro país."
     },
     "links": {
      "en": "https://archive.org/details/bim_eighteenth-century_four-dissertations-i-t_hume-david_1757/page/n247/mode/1up",
-     "de": "https://archive.org/download/11916063bsb/page/n287.jpg"
+     "de": "https://archive.org/download/11916063bsb/page/n287.jpg",
+     "es": "https://www.ugr.es/~zink/princip/Hume1757.pdf"
     },
     "refs": [
      [
@@ -15655,8 +15806,15 @@
      [
       "de",
       "David Hume, Vier Abhandlungen, translated by Friedrich Gabriel Resewitz (Quedlinburg and Leipzig: Andreas Franz Biesterfeld, 1759), pp. 252, 259–264, 268., p. 268"
+     ],
+     [
+      "es",
+      "David Hume, Sobre la norma del gusto, translated by María Teresa Beguiristain Alcorta, in La norma del gusto y otros escritos sobre estética (Valencia: MuVIM, 2008), pp. 53, 56; scanned excerpt hosted by University of Granada. The excerpt lacks its own title leaf; edition is identified by matching page range, text and scholarly references., 56"
      ]
-    ]
+    ],
+    "witness": {
+     "es": "es-c05f3462735b937aaf1602e1e2aed3d5583e8500fcf79f03a6fb961b464de9ab"
+    }
    },
    "IV p228": {
     "label": {
