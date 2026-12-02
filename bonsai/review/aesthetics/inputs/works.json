@@ -1,5 +1,21 @@
 {
  "note": "Hand-made decisions on work records: which records are one work under different titles, and the ID and English title of a work whose registers give its title in a script other than Latin.",
+ "language_corrections": [
+  {
+   "target": "D:B-W068",
+   "work": "wolfgang-welsch.aestheticization-processes",
+   "was": "английский перевод Andrew Inkpin",
+   "now": "английский перевод; переводчик не установлен",
+   "verified_at": [
+    "https://journals.sagepub.com/doi/10.1177/026327696013001001",
+    "https://www.welsch.uni-jena.de/papers/W_Welsch_aestheticization_processes.pdf",
+    "https://uk.sagepub.com/sites/default/files/tcs-catalogue_0.pdf"
+   ],
+   "source_sha256": "697dbee95cd0f53c8653b8567e4554a5b8a8b9821776c0bd104bfff444c64b9d",
+   "statement": "The 1996 journal article has translator notes but the inspected scan pages and publisher metadata do not identify the translator. The publisher credits Inkpin for the 1997 book, not specifically the 1996 journal translation; their identity is not established.",
+   "by": "aesthetics line, source and edition review"
+  }
+ ],
  "same": [
   {
    "keys": [
@@ -129,5 +145,20 @@
    "id": "problemata",
    "en": "Problems, Book XXX"
   }
- }
+ },
+ "date_corrections": [
+  {
+   "target": "B:A-W012",
+   "work": "richard-shusterman.thinking-through-the-body-educating",
+   "was": "2012",
+   "now": "2006",
+   "verified_at": [
+    "https://www.fau.edu/artsandletters/humanitieschair/thinking-through-the-body-webpdf.pdf",
+    "https://www.fau.edu/artsandletters/humanitieschair/articles/rsarticles/"
+   ],
+   "source_sha256": "eaa06b2a08f13946cc86118c07974c56ac9f9079fbfe0f75ad48e2ab343d7196",
+   "statement": "Авторский PDF и список статей FAU указывают Journal of Aesthetic Education 40(1), Spring 2006; книга Thinking through the Body 2012 года является отдельной публикацией.",
+   "by": "aesthetics line, 2026-12-02"
+  }
+ ]
 }

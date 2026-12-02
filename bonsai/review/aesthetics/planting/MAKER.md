@@ -266,7 +266,7 @@ K witness-fetch . ru https://example.org/transcription --name text.txt
 K witness-image . ru https://example.org/page --name page.jpg
 K witness-cut . ru text.txt "opening" "closing." --loc "§1 p1" --page "p. 3" --image page.jpg --alignment "How these sentences correspond to the original."
 K witness-image . ru https://example.org/page --name second.jpg --by second
-K witness-review . ru "§1 p1" --reader another-reader --alignment "How the second reader verified the correspondence."
+K witness-review . ru "§1 p1" --reader another-reader --outcome yes --alignment "How the second reader verified the correspondence."
 K witness-gate . ru --second --accept
 ```
 
@@ -317,7 +317,7 @@ images before recording one review of the whole place:
 K witness-image . en https://example.org/page38 --name page38.jpg
 K witness-add-page . en 'I p39a' --page 'p. 38' --image page38.jpg --first-span 'words on the first page' --span 'words on the second page'
 K witness-image . en https://example.org/page38 --name second38.jpg --by second
-K witness-review . en 'I p39a' --reader another-reader --alignment 'Both pages read against the original place.'
+K witness-review . en 'I p39a' --reader another-reader --outcome yes --alignment 'Both pages read against the original place.'
 ```
 
 When one source image shows a spread, use the same image for both distinct
@@ -447,8 +447,8 @@ sets one jurisdiction at a time. For a person without a usable Wikidata item,
 fetches a trusted reference and records its digest. A missing death year stays
 unknown and cannot establish public domain by dates.
 
-CiNii Books and Cardiff Naturalists' Society are accepted reference sources.
-For each newly recorded person from either, the second reader must explicitly
+CiNii Books, Cardiff Naturalists' Society, DNB and HathiTrust's catalogue are
+accepted reference sources. For each newly recorded person from these, the second reader must explicitly
 assess the match between the reference, the named person and this edition via
 `witness-reference-review`. An obituary alone does not establish that its
 subject is the translator named in an edition, and a catalogue without dates
@@ -501,11 +501,64 @@ fetches the trusted reference, checks that the name stands in it and records
 its digest; `--anonymous` marks the unnamed hand of a text (a scholiast, a
 compiler) whose dating the reference gives. Every metadata change
 requires a fresh independent reading before acceptance.
+When an unresolved author QID has a different name from the layer, a recorded
+source of the actual work may identify its author without asserting a QID
+match: `K person-reconcile-source . Q123 'Exact layer name' https://source
+--reason '…'`. The source must already be recorded and must name both author
+and work. The previous participant, review and rights remain in correction
+history; the replacement has unknown death. The independent packet reader
+records an assessment of the author and exact work source with
+`K person-identity-review . 'Exact layer name' --reader ID --assessment '…'`.
+The gate binds that review to the exact participant. This
+route refuses an already accepted packet or a separately sourced death or legal
+status; it does not establish that the QID and source name are the same person.
 For a legacy unsupported participant stored as a string, remove only the exact
 string with `witness-person-remove-legacy . en 'Name' --reason '…'`. The
 command preserves the removed value and reason, leaves sourced participants in
 place and requires a fresh second reading; duplicate identical strings must be
 resolved explicitly rather than guessed.
+For an unsupported dictionary without a QID or fetched identity evidence, run
+`K witness-person-list-unsupported . en` to inspect each entire record and its
+digest. Select the exact digest with `K witness-person-remove-unsupported . en
+DIGEST --reason '…'`. This retains the record, prior review and reason, clears
+the current review, and refuses duplicate identical records. It does not match
+or identify a person by name, or remove sourced or QID participants.
+
+For external page images use `K page . LOC N https://source/page --file FILE
+--by maker` and the corresponding `--by second` for the independently checked
+source. `image` is for Archive scans and refuses `external`; a local file alone
+does not establish its source URL.
+
+For a translation image incorrectly recorded as a direct download, first
+fetch the PDF and render its exact physical leaf as maker and second with
+`pdf-page`. Rebind each printed page with `K witness-page-rebind . LANG LOC
+--page PRINTED --image MAKER_PDF_IMAGE --leaf PHYSICAL --reason '…'`. This
+retains the earlier place, image and review and requires a new independent
+reading. Resolve page-bound corrections or transcription before rebinding.
+Once unused, withdraw each mistaken file with `K witness-image-withdraw . LANG
+FILE --reason '…'`; its bytes and prior review stay in history. The known
+Google Books image-unavailable response is flagged by exact hash and cannot
+serve as a page; other error images still need human identification.
+
+When a printed quotation has a relevant source note on another PDF leaf, keep
+the note page separate from the quotation image: fetch the exact PDF, then use
+`K note-page . PDF_FILE LEAF --by maker` and `--by second --reader ID`. Add a reference
+with `K note-context . LOC --marker 10 --after 'exact unique words' --printed
+483 --image MAKER_NOTE_IMAGE --label-ru 'Примечание 10, с. 483' --label-en
+'Note 10, p. 483'`. The anchor is in the quotation; the link opens the note's
+physical PDF leaf. This records a reference, not permission to reproduce the
+note or a substitute for the edition's rights assessment. For the actual card,
+project the candidate with `plant.mjs --packet WORK` in an isolated preview
+copy and inspect that preview; do not write the candidate into the live bonsai.
+Expand a collapsed ground: its note reference is shown only in the open view
+and only when its anchor is present in the displayed excerpt.
+The independent reader checks the quote marker, note page and preview display with
+`K note-review . LOC --marker 10 --reader ID --source-assessment '…'
+--display-assessment '…'`. The display assessment describes the actual preview;
+where a capture can be saved, `--display-file SCREENSHOT` retains and checks it.
+Later changes require renewed review. To correct an
+unaccepted note, first use `K note-withdraw . LOC --marker 10 --reason '…'`;
+the prior note, page evidence and review remain in history.
 
 For an ancient original author recorded in a translation witness, a trusted
 reference may instead bound the death without inventing a year:
@@ -648,12 +701,37 @@ commands and the online independent `witness-gate --second --accept`; only
 that exact accepted witness is planted. Its places must not overlap another
 accepted witness of the same language, even if its edition differs.
 
+When another accepted witness already covers the language and a new witness
+uses short quotation (including a Mexican quotation assessment), assess the
+new and earlier excerpts together after recording its final places and rights:
+`witness-quotation-scope . en --assessment 'Explain their combined extent,
+purpose and relationship to the complete source in detail.'` The command binds
+the accepted predecessor receipts and current places. After reviewing the
+pages, a different reader records `witness-quotation-scope-review . en
+--reader ID --assessment 'Explain the independent assessment of the combined
+scope.'` A changed predecessor or new accepted excerpt requires a fresh scope
+before acceptance. The receipt list covers this language's local witnesses;
+the readers must also consider other relevant uses and languages when assessing
+the source. The list does not infer a legal outcome from length alone.
+
 An accepted witness is immutable. To recover a missing cached source or image
 without changing it, use `K witness-restore-evidence . ru source.txt`: the
 command restores only bytes matching the recorded SHA-256. For a browser capture
 or other derivative, provide the exact saved bytes with `--file`; the parent
 URL is not presented as the origin of those derivative bytes. An existing
 different file is preserved for inspection.
+
+If a published article itself names its author and explicitly attributes the
+translation, but no reliable dated authority is known, fetch that exact PDF
+and register its title and attribution leaves with `pdf-page` for the maker.
+Use `witness-person-edition . es 'Full name' --title-page MAKER_IMAGE
+--declaration-page MAKER_IMAGE --wording 'Printed attribution' --assessment
+'Explain how both pages identify this exact edition and translator.'`.
+The second reader independently fetches and inspects both leaves, reviews the
+translation, then uses `witness-edition-identity-review . es 'Full name'
+--reader ID --assessment 'Explain the edition and attribution evidence.'`.
+This records unknown dates and a source-bound human assessment, not an
+automatic identity match, public-domain claim or quotation-rights decision.
 
 ### A new translation
 
@@ -883,3 +961,99 @@ The recorded image, bytes, prior place and review remain in history. Register
 the real PDF using `fetch` and `pdf-page`, then obtain a fresh page reading.
 When its physical PDF page differs from the old index, give `--replacement-page N`.
 The gate requires the replacement; the correction alone establishes no rights.
+
+### Preserving revisions and external OCR
+
+For an unaccepted packet with an existing review, `K revise-unaccepted . --maker
+ID --reason 'Explain the proposed revision and why the earlier review must be renewed.'`
+saves the complete places, reading, review, evidence and block in a checked
+history and clears the review. The block and its searches remain; import the
+revised places and reading through kit and obtain a fresh independent review.
+Accepted witnesses require a separate route.
+
+For an unaccepted translation whose review was assigned incorrectly,
+`K witness-review-withdraw . es --maker ID --reason 'Explain the mistaken reviewer assignment in detail.'`
+retains the whole prior review and requires all places and rights to be reviewed
+again by a different reader.
+
+For whole-book OCR supplied by a scan provider, use `K external-ocr . URL
+--file EXACT_DOWNLOADED_TEXT`, then `K cut . FILENAME.ocr.txt ...`. This is
+labelled as the scan's OCR, without an invented page index or independent text.
+Record the actual page URL and images for each place with `page`; both readers
+must inspect the pages, and the maker must record the proofreading search with
+`why`. Source availability does not settle rights.
+
+If a PDF page rendering is incomplete, retain the defective record with
+`page-withdraw` and render the same physical leaf using `pdf-page . SOURCE N
+--loc 'LOC' --renderer ghostscript`. A different reader independently fetches
+and renders it with `--by second --reader ID --renderer ghostscript`; both
+must inspect the full page and record the result. The recorded renderer and
+source digest identify the operation, but no image hash proves completeness.
+For a replacement from a different PDF, add `--replacement-file FILENAME`
+to `page-withdraw` to identify the exact already recorded image; matching
+physical page numbers alone do not identify a source.
+
+If an unplanted witness changed after its acceptance, do not overwrite the
+receipt or reconstruct the accepted bytes. The maker can use
+`witness-reconcile-stale . ru --accepted-file EXACT_PRIOR_JSON --maker ID
+--reason 'Explain the mismatch and the evidence to preserve.'` when the file
+matches the receipt. The command retains the exact accepted version, receipt,
+changed version and prior identities, then clears the current review. A new
+independent review and online acceptance are required. Planted or ambiguous
+provenance remains blocked.
+
+For an unaccepted witness whose alignment explanation has become stale, use
+`witness-alignment-note . ru 'LOC' --alignment 'Updated source-specific explanation.'
+--reason 'Explain why the previous note no longer describes the correction.'`.
+The predecessor place, corrections and review remain in history; obtain a new
+independent review.
+
+For an accepted but unplanted extension witness, the projected parent language
+is checked separately from that exact extension's provenance and places. If a
+new independent reader finds a specific error, `witness-withdraw . en --reader
+NEW_READER --independent-review --model MODEL --finding 'Describe the observed
+error and the page evidence in detail.'` records that reader and the prior
+reader separately. It preserves the accepted bytes and receipt; the changed
+extension still needs a fresh independent review. An extension that is planted
+or whose source provenance is ambiguous remains protected.
+
+For a human original-page transcription, `--reader` names the person who
+actually inspected and transcribed the page, even when a predecessor remains
+the packet maker. The independent second reader must be different from both.
+The prior reading remains in place; attribution does not establish source rights.
+
+When `revise-unaccepted` preserves a prior independent review, its partly/no
+conception and link findings and contrary `left` findings become reopen
+findings. The maker must answer each against the revised reading and a new
+independent reader must resolve it; the original review remains in revision
+history. Model or launch metadata corrections still require their own evidence.
+
+For an unaccepted review with demonstrably incorrect launch metadata,
+`review-metadata-correction . --file LAUNCH_LOG --session SESSION_UUID
+--model MODEL --effort EFFORT --reason 'Explain the discrepancy.'` retains
+the exact log locally and records its digest and a full, digest-bound snapshot
+of the unchanged review, even when the line later stamps current metadata.
+The session prefix must appear in the review reader ID and the launch header
+must state the exact session, model and effort. This is a correction event;
+it does not rewrite the original review or approve its findings.
+
+For an image-only original, first record a source-bound page image (for a PDF,
+use `pdf-page`). `original-ocr . IMAGE --model-dir DIR --model eng` derives
+raw local Tesseract text from that exact maker image and retains the model,
+runner, versions and hashes. OCR is not publisher transcription: compare and
+correct it on the page, bind the place to that image and obtain independent
+second reading. Source rights and any necessary crops remain separate.
+
+For a multicolumn original PDF, `pdf-text . SOURCE --page N --crop X Y W H`
+extracts a rectangle at 72 dpi on one physical page. The exact PDF, page,
+rectangle, extractor version and output digest are recorded. Bind the place to
+a maker image of that same PDF page and compare it independently; a crop may
+omit text or punctuation and cannot establish context or rights on its own.
+
+For a public `cloud.mail.ru/public/ID/ID` landing page registered as a PDF
+source, `pdf-page . SOURCE N --by second --resolve-cloud-mail` independently
+fetches the landing page, resolves its current public dispatcher, verifies the
+downloaded PDF against the maker digest and renders the requested page. The
+landing bytes stay in the local cache; the actual dispatcher URL and digest
+are recorded, and the original landing URL remains the citation. A matching file is not a page reading or a
+rights assessment. Other hosts and unexpected redirects are refused.

@@ -205,7 +205,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     const copy=button(words('fragmentCopy'),'text-button ps-fragment-copy');
     copy.addEventListener('click',()=>{
       const [open,close]=String(locale()).startsWith('ru')?['«','»']:['“','”'],sources=[...figure.querySelectorAll('.ps-fragment-source')];
-      const text=[...figure.querySelectorAll('.ps-fragment-text')].map((quote,index)=>{let content=quote.innerText;for(const emphasis of quote.querySelectorAll('em')){const words=emphasis.textContent,at=content.indexOf(words);if(at>=0&&at===content.lastIndexOf(words))content=content.slice(0,at)+`*${words}*`+content.slice(at+words.length);}return `${open}${content.trim()}${close}${sources[index]?`\n— ${sources[index].textContent.trim()}`:''}`;}).join('\n\n');
+      const text=[...figure.querySelectorAll('.ps-fragment-text')].map((quote,index)=>{let content=quote.innerText;for(const emphasis of quote.querySelectorAll('em')){const words=emphasis.textContent,at=content.indexOf(words);if(at>=0&&at===content.lastIndexOf(words))content=content.slice(0,at)+`*${words}*`+content.slice(at+words.length);}const source=sources[index],notes=[...figure.querySelectorAll('.ps-fragment-note')].filter(note=>note.dataset.language===quote.lang).map(note=>`${note.dataset.position} — ${note.textContent.trim()} ${note.href}`);return `${open}${content.trim()}${close}${source?`\n— ${source.textContent.trim()}`:''}${notes.length?`\n${notes.join('\n')}`:''}`;}).join('\n\n');
       void clipboard.writeText(text).then(()=>{copy.textContent=words('fragmentCopied');setTimeout(()=>{copy.textContent=words('fragmentCopy');},1600);}).catch(()=>{});
     });
     tools.append(copy);
@@ -408,11 +408,18 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         const alreadyNamed=profile==='aesthetics'&&language!==work.original?`${attribution} ${translatedRefs}`.toLocaleLowerCase():'';
         const author=local(work.author),title=local(work.title);
         caption.append(el('span','ps-fragment-source',[author&&!alreadyNamed.includes(author.toLocaleLowerCase())?author:'',title&&!alreadyNamed.includes(title.toLocaleLowerCase())?title:'',translatedRefs?'':local(place.label),attribution,translatedRefs,language==='ru'&&isPreReform(text)?words('modernSpelling'):''].filter(Boolean).join(' · ')));
+        const noteContexts=[];
         if(profile==='aesthetics'){
           const [url,opens]=place.links?.[language]?[place.links[language],'quotation']:language===work.original&&place.url?[place.url,place.opens??'book']:[witness?.url,witness?.opens??'work'];
           if(typeof url==='string'&&/^https:\/\//.test(url)){const link=el('a','text-button ps-fragment-whole',`↗ ${words({quotation:'fragmentQuoted',book:'fragmentBook'}[opens]??'fragmentWhole')}`);link.href=url;link.target='_blank';link.rel='noopener noreferrer';caption.append(el('span','',' · '),link);}
+          for(const note of place.source_notes?.[language]??[]){
+            if(typeof note?.after!=='string'||!quote.textContent.includes(note.after)||text.indexOf(note.after)!==text.lastIndexOf(note.after)||!/^https:\/\//.test(note.url??''))continue;
+            const ui=resolveLocale(locale()),position=ui==='zh-Hans'?`«${note.after}»之后`:`${{ru:'После',en:'After',es:'Después de',de:'Nach'}[ui]??'After'} «${note.after}»`;
+            const title=({es:`Nota ${note.marker}, p. ${note.printed}`,de:`Anmerkung ${note.marker}, S. ${note.printed}`,'zh-Hans':`注释 ${note.marker}，第 ${note.printed} 页`})[ui]??local(note.label);
+            const context=el('div','ps-fragment-note-context'),link=el('a','text-button ps-fragment-note',`↗ ${title}`);link.href=note.url;link.dataset.position=position;link.dataset.language=quote.lang;link.target='_blank';link.rel='noopener noreferrer';context.append(el('span','',`${position} · `),link);noteContexts.push(context);
+          }
         }
-        figure.append(quote,caption);
+        figure.append(quote,caption,...noteContexts);
       }
       if(profile==='aesthetics'&&resolveLocale(locale())!==work.original&&!available.includes(resolveLocale(locale())))figure.append(el('p','ps-fragment-wait',words('fragmentTranslationUnavailable')));
       const tools=el('div','ps-fragment-tools');

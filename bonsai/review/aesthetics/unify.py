@@ -133,6 +133,65 @@ def apply_agent_date_corrections(agents, corrections, decisions):
         agent['dates']=sorted(({value for value in agent['dates'] if value!=decision['was']})|{decision['now']})
         agent.setdefault('register_dates',[]).append(original);corrections.append(record)
 
+def apply_work_date_corrections(works, corrections, decisions):
+    """Correct a uniquely dated work while retaining its register date."""
+    declared={item.get('target') for item in decisions}
+    projected={item.get('target') for item in corrections if item.get('kind')=='work' and item.get('field')=='Дата / издание' and item.get('source_sha256')}
+    if projected-declared:raise ValueError('a projected work date correction has no authored decision')
+    for decision in decisions:
+        required=('target','work','was','now','verified_at','source_sha256','statement','by')
+        if any(not decision.get(key) for key in required) or not re.fullmatch(r'[a-f0-9]{64}',decision['source_sha256']) or not re.fullmatch(r'\d{4}',decision['was']) or not re.fullmatch(r'\d{4}',decision['now']) or decision['was']==decision['now'] or not isinstance(decision['verified_at'],list) or not all(isinstance(url,str) and url.startswith('https://') for url in decision['verified_at']):raise ValueError('incomplete work date correction')
+        matches=[work for work in works if work.get('id')==decision['work'] and decision['target'] in work.get('keys',[])]
+        if len(matches)!=1:raise ValueError('work date correction must identify one register-linked work')
+        work=matches[0];original={'key':decision['target'],'date':decision['was']};record={'target':decision['target'],'kind':'work','field':'Дата / издание','was':decision['was'],'now':decision['now'],'verified_at':decision['verified_at'],'source_sha256':decision['source_sha256'],'statement':decision['statement'],'by':decision['by'],'applied':True}
+        prior=[item for item in corrections if item.get('target')==record['target'] and item.get('kind')=='work' and item.get('field')=='Дата / издание']
+        if prior:
+            if prior!=[record] or original not in work.get('register_dates',[]) or work.get('dates')!=[decision['now']] or work.get('year')!=int(decision['now']):raise ValueError('work date correction disagrees with projection')
+            continue
+        if work.get('dates')!=[decision['was']] or work.get('year')!=int(decision['was']):raise ValueError('work date predecessor is ambiguous or absent')
+        work['dates']=[decision['now']];work['year']=int(decision['now']);work.setdefault('register_dates',[]).append(original);corrections.append(record)
+
+def apply_source_edition_corrections(sources, readings, corrections, decisions):
+    """Correct sourced edition labels without changing manuscript page locators."""
+    declared={item.get('target') for item in decisions}
+    projected={item.get('target') for item in corrections if item.get('kind')=='source' and item.get('field')=='Издание / ресурс' and item.get('source_sha256')}
+    if projected-declared:raise ValueError('a projected source correction has no authored decision')
+    for d in decisions:
+        if any(not d.get(k) for k in ('target','was','now','readings','verified_at','source_sha256','statement','by')) or not re.fullmatch(r'[a-f0-9]{64}',d['source_sha256']) or d['was']==d['now'] or not isinstance(d['readings'],list) or len(set(d['readings']))!=len(d['readings']) or not isinstance(d['verified_at'],list) or not all(isinstance(url,str) and url.startswith('https://') for url in d['verified_at']):raise ValueError('incomplete source edition correction')
+        matches=[item for item in sources if item.get('key')==d['target']]
+        selected=[item for item in readings if item.get('key') in d['readings']]
+        affected=[item for item in readings if d['target'] in item.get('sources',[]) and (item.get('place_check') or {}).get('edition') in (d['was'],d['now'])]
+        if len(matches)!=1 or len(selected)!=len(d['readings']) or {item.get('key') for item in affected}!={*d['readings']}:raise ValueError('source correction does not cover its exact readings')
+        source=matches[0];record={'target':d['target'],'kind':'source','field':'Издание / ресурс','was':d['was'],'now':d['now'],'verified_at':d['verified_at'],'source_sha256':d['source_sha256'],'statement':d['statement'],'by':d['by'],'applied':True}
+        prior=[item for item in corrections if item.get('target')==d['target'] and item.get('kind')=='source' and item.get('field')=='Издание / ресурс']
+        if prior:
+            if prior!=[record] or source.get('title')!=d['now'] or source.get('register_title')!=d['was'] or any(item['place_check'].get('edition')!=d['now'] or item['place_check'].get('register_edition')!=d['was'] for item in selected):raise ValueError('source edition correction disagrees with projection')
+            continue
+        if source.get('title')!=d['was'] or any((item.get('place_check') or {}).get('edition')!=d['was'] for item in selected):raise ValueError('source edition predecessor differs')
+        source['register_title']=source['title'];source['title']=d['now']
+        for item in selected:item['place_check']['register_edition']=item['place_check']['edition'];item['place_check']['edition']=d['now']
+        corrections.append(record)
+
+def apply_work_language_corrections(works, corrections, decisions):
+    """Qualify unsupported language attributions while retaining register evidence."""
+    declared={item.get('target') for item in decisions}
+    projected={item.get('target') for item in corrections if item.get('kind')=='work' and item.get('field')=='Язык' and item.get('source_sha256')}
+    if projected-declared:raise ValueError('a projected language correction has no authored decision; rebuild from the register')
+    for decision in decisions:
+        required=('target','work','was','now','verified_at','source_sha256','statement','by')
+        if any(not decision.get(key) for key in required) or not re.fullmatch(r'[a-f0-9]{64}',decision['source_sha256']) or decision['was']==decision['now'] or not isinstance(decision['verified_at'],list) or not all(isinstance(url,str) and url.startswith('https://') for url in decision['verified_at']):raise ValueError('incomplete work language correction')
+        matches=[work for work in works if work.get('id')==decision['work'] and decision['target'] in work.get('keys',[])]
+        if len(matches)!=1:raise ValueError('language correction must identify exactly one register-linked work')
+        work=matches[0];original={'key':decision['target'],'language':decision['was']}
+        record={'target':decision['target'],'kind':'work','field':'Язык','was':decision['was'],'now':decision['now'],'verified_at':decision['verified_at'],'source_sha256':decision['source_sha256'],'statement':decision['statement'],'by':decision['by'],'applied':True}
+        prior=[item for item in corrections if item.get('target')==record['target'] and item.get('kind')=='work' and item.get('field')=='Язык']
+        if prior:
+            if prior!=[record] or original not in work.get('register_languages',[]) or decision['was'] in work.get('languages',[]) or decision['now'] not in work.get('languages',[]):raise ValueError('language correction disagrees with the existing projection')
+            continue
+        if decision['was'] not in work.get('languages',[]):raise ValueError('the prior register language is absent')
+        work['languages']=sorted(({value for value in work['languages'] if value!=decision['was']})|{decision['now']})
+        work.setdefault('register_languages',[]).append(original);corrections.append(record)
+
 
 def write_rows(path: Path, sheet: str, header, rows) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -723,10 +782,52 @@ def read_media(batch: Path, registers: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--batch', type=Path, help='folder holding the four register workbooks and media/')
+    parser.add_argument('--refresh-work-dates', action='store_true', help='apply sourced work date corrections to the existing layer')
+
+    parser.add_argument('--refresh-source-editions', action='store_true', help='apply sourced edition corrections to existing layer')
     parser.add_argument('--refresh-agent-dates', action='store_true', help='apply sourced agent date corrections to the existing layer')
-    parser.add_argument('--check', action='store_true', help='check agent date corrections without writing')
+    parser.add_argument('--refresh-work-languages', action='store_true', help='apply sourced work language corrections to the existing layer')
+    parser.add_argument('--check', action='store_true', help='check the selected corrections without writing')
     parser.add_argument('--out', type=Path, default=HERE, help='where registry/, layer/ and provenance.json are written')
     args = parser.parse_args()
+    if sum((args.refresh_agent_dates,args.refresh_work_languages,args.refresh_work_dates,args.refresh_source_editions))>1:parser.error('choose one refresh operation')
+    if args.refresh_work_dates:
+        if args.batch:parser.error('--refresh-work-dates does not take --batch')
+        decisions=json.loads((HERE/'inputs'/'works.json').read_text(encoding='utf-8')).get('date_corrections',[])
+        works=json.loads((args.out/'layer'/'works.json').read_text(encoding='utf-8'));corrections=json.loads((args.out/'layer'/'corrections.json').read_text(encoding='utf-8'));before=json.dumps([works,corrections],ensure_ascii=False,sort_keys=True)
+        for decision in decisions:
+            register,identifier=decision['target'].split(':',1);rows=[json.loads(line) for line in (args.out/'registry'/register/'works.jsonl').read_text(encoding='utf-8').splitlines()[1:]]
+            if not any(row.get('ID')==identifier and row.get('Дата / издание')==decision['was'] for row in rows):raise ValueError('source register date differs from correction predecessor')
+        apply_work_date_corrections(works,corrections,decisions)
+        if args.check:
+            if before!=json.dumps([works,corrections],ensure_ascii=False,sort_keys=True):raise ValueError('work date corrections are not applied')
+            print('work date corrections: as authored');return
+        write_json(args.out/'layer'/'works.json',works);write_json(args.out/'layer'/'corrections.json',corrections);print('work date corrections applied');return
+    if args.refresh_source_editions:
+        if args.batch:parser.error('--refresh-source-editions does not take --batch')
+        decisions=json.loads((HERE/'inputs'/'sources.json').read_text(encoding='utf-8')).get('edition_corrections',[])
+        names=('sources','readings','corrections');data={name:json.loads((args.out/'layer'/f'{name}.json').read_text(encoding='utf-8')) for name in names};before=json.dumps(data,ensure_ascii=False,sort_keys=True)
+        for d in decisions:
+            register,identifier=d['target'].split(':',1);rows=[json.loads(line) for line in (args.out/'registry'/register/'sources.jsonl').read_text(encoding='utf-8').splitlines()[1:]]
+            if not any(row.get('ID')==identifier and row.get('Издание / ресурс')==d['was'] for row in rows):raise ValueError('source register edition differs from predecessor')
+        apply_source_edition_corrections(data['sources'],data['readings'],data['corrections'],decisions)
+        if args.check:
+            if before!=json.dumps(data,ensure_ascii=False,sort_keys=True):raise ValueError('source edition corrections are not applied')
+            print('source edition corrections: as authored');return
+        for name in names:write_json(args.out/'layer'/f'{name}.json',data[name])
+        print('source edition corrections applied');return
+    if args.refresh_work_languages:
+        if args.batch:parser.error('--refresh-work-languages does not take --batch')
+        decisions=json.loads((HERE/'inputs'/'works.json').read_text(encoding='utf-8')).get('language_corrections',[])
+        works=json.loads((args.out/'layer'/'works.json').read_text(encoding='utf-8'));corrections=json.loads((args.out/'layer'/'corrections.json').read_text(encoding='utf-8'));before=json.dumps([works,corrections],ensure_ascii=False,sort_keys=True)
+        for decision in decisions:
+            register,identifier=decision['target'].split(':',1);rows=[json.loads(line) for line in (args.out/'registry'/register/'works.jsonl').read_text(encoding='utf-8').splitlines()[1:]]
+            if not any(row.get('ID')==identifier and row.get('Язык')==decision['was'] for row in rows):raise ValueError('source register language differs from correction predecessor')
+        apply_work_language_corrections(works,corrections,decisions)
+        if args.check:
+            if before!=json.dumps([works,corrections],ensure_ascii=False,sort_keys=True):raise ValueError('work language corrections are not applied')
+            print('work language corrections: as authored');return
+        write_json(args.out/'layer'/'works.json',works);write_json(args.out/'layer'/'corrections.json',corrections);print('work language corrections applied');return
     if args.refresh_agent_dates:
         if args.batch:parser.error('--refresh-agent-dates does not take --batch')
         decisions=json.loads((HERE/'inputs'/'agents.json').read_text(encoding='utf-8')).get('date_corrections',[])
@@ -739,8 +840,8 @@ def main() -> None:
             if before!=json.dumps([agents,corrections],ensure_ascii=False,sort_keys=True):raise ValueError('agent date corrections are not applied')
             print('agent date corrections: as authored');return
         write_json(args.out/'layer'/'agents.json',agents);write_json(args.out/'layer'/'corrections.json',corrections);print('agent date corrections applied');return
-    if args.check:parser.error('--check requires --refresh-agent-dates')
-    if not args.batch:parser.error('--batch is required unless --refresh-agent-dates is used')
+    if args.check:parser.error('--check requires a refresh operation')
+    if not args.batch:parser.error('--batch is required unless a refresh operation is used')
     registers = {letter: read_register(args.batch, letter) for letter in REGISTERS}
     for letter, sheets in registers.items():
         for sheet_id, (name, header, rows) in sheets.items():
@@ -750,6 +851,10 @@ def main() -> None:
     inputs = {name: json.loads((HERE / 'inputs' / f'{name}.json').read_text(encoding='utf-8')) for name in ('areas', 'agents', 'works')}
     layer = unify(registers, media, inputs)
     apply_agent_date_corrections(layer['agents'],layer['corrections'],inputs['agents'].get('date_corrections',[]))
+    apply_work_language_corrections(layer['works'],layer['corrections'],inputs['works'].get('language_corrections',[]))
+    apply_work_date_corrections(layer['works'],layer['corrections'],inputs['works'].get('date_corrections',[]))
+
+    apply_source_edition_corrections(layer['sources'],layer['readings'],layer['corrections'],json.loads((HERE/'inputs'/'sources.json').read_text(encoding='utf-8')).get('edition_corrections',[]))
     unresolved = layer.pop('_unresolved')
     for name, value in layer.items():
         write_json(args.out / 'layer' / f'{name}.json', value)
