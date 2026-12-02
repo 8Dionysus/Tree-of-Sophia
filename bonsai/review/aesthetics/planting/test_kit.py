@@ -886,6 +886,33 @@ class ExtensionPlantingTest(unittest.TestCase):
             projected=json.loads((target/'bonsai/aesthetics/fragments.json').read_text());self.assertIn('calm',projected['places'][work][loc]['emphasis']['en'])
             ev=json.loads((parent/'evidence.json').read_text());ev['accepted_original_emphasis'][0]['assessment']='tampered';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
             self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis differs',result.stderr)
+            ev['accepted_original_emphasis'][0]['assessment']=args.assessment;(parent/'evidence.json').write_text(json.dumps(ev))
+            withdrawal=argparse.Namespace(packet=str(parent),loc=loc,words='calm',by='maker',second='second',second_model='test-model',assessment='The reader independently inspected the same source page before withdrawing this original emphasis mark.',file=str(image))
+            with patch.object(kit,'CACHE',str(target/'cache')):
+                kit.cmd_accepted_original_emphasis_withdraw(withdrawal)
+                current_ev=kit.evidence(str(parent));scan=kit.scan_of(current_ev,current_ev['places'][loc])['item'];correction_url=f'https://archive.org/download/{scan}/page/n999.jpg'
+                kit.cmd_accepted_text_correct(argparse.Namespace(packet=str(parent),loc=loc,to='exact!',n=999,url=correction_url,by='maker',second='second',second_model='test-model',assessment='The independently inspected synthetic page supports this punctuation correction.',file=str(image),**{'from':'exact.'}))
+            subprocess.run(command,check=True,capture_output=True,text=True)
+            ev=json.loads((parent/'evidence.json').read_text());ev['original_emphasis_withdrawals'][0]['assessment']='tampered';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis withdrawal differs',result.stderr)
+
+    def test_emphasis_withdrawal_preserves_evidence_before_text_correction(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();loc='p';url='https://archive.org/download/book/page/n1.jpg';raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=Path(tmp)/'page.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest()
+            places={'work':'work','entry':{'original':'en'},'places':{loc:{'texts':{'en':'A calm sensation.'}}},'corrections':[]};ev={'scan':{'item':'book'},'places':{loc:{'images':[1]}},'images':[{'by':'maker','loc':loc,'n':1,'url':url,'sha256':digest,'file':'page.png'}]}
+            for name,value in {'places.json':places,'evidence.json':ev,'accepted.json':{'by':'line'}}.items():(path/name).write_text(json.dumps(value))
+            emphasis=argparse.Namespace(packet=str(path),loc=loc,words='calm',n=1,url=url,by='maker',second='reader',second_model='model',assessment='The inspected source page marks this exact word as emphasized within the sentence.',file=str(image))
+            correction=argparse.Namespace(packet=str(path),loc=loc,to='sensation!',n=1,url=url,by='maker',second='reader',second_model='model',assessment='The independently inspected page supports the punctuation correction.',file=str(image),**{'from':'sensation.'})
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_accepted_original_emphasis(emphasis);before={name:(path/name).read_bytes() for name in ('places.json','evidence.json','accepted.json')}
+                with self.assertRaises(SystemExit):kit.cmd_accepted_text_correct(correction)
+                self.assertEqual(before,{name:(path/name).read_bytes() for name in before})
+                kit.cmd_accepted_original_emphasis_withdraw(argparse.Namespace(packet=str(path),loc=loc,words='calm',by='maker',second='reader',second_model='model',assessment='The same page was independently inspected before withdrawing this mark for a reviewed text correction.',file=str(image)))
+                kit.cmd_accepted_text_correct(correction);result=kit.part(str(path),'places.json');evidence=kit.evidence(str(path));accepted=kit.part(str(path),'accepted.json')
+                self.assertEqual(result['places'][loc]['texts']['en'],'A calm sensation!');self.assertEqual(kit.accepted_original_emphasis_problems(str(path),evidence,result),[]);self.assertEqual(evidence['original_emphasis_withdrawals'][0]['text'],'A calm sensation.')
+                evidence['original_emphasis_withdrawals'][0]['assessment']='tampered';self.assertTrue(kit.original_emphasis_withdrawal_problems(str(path),evidence,accepted,offline=True))
 
     def test_legacy_hugo_original_emphasis_uses_exact_scan_filename(self):
         import argparse,base64,hashlib,json,shutil,subprocess,tempfile

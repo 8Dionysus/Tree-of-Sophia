@@ -1476,8 +1476,13 @@ def cmd_judge(args):
         for d in chosen:d['stands']=args.stands;d.update({'note':args.note} if args.note else {})
     save(os.path.join(path,'evidence.json'),ev);print(f'{args.loc}: {args.which} — {args.stands} stands')
 
+def require_no_active_original_emphasis(path,loc):
+    if part(path,'accepted.json') is None:return
+    proofs=evidence(path).get('accepted_original_emphasis') or [];places=part(path,'places.json') or {};lang=original_of(places);marks=(((places.get('places') or {}).get(loc) or {}).get('emphasis') or {}).get(lang)
+    if marks or not isinstance(proofs,list) or any(not isinstance(proof,dict) or proof.get('loc')==loc for proof in proofs):die('withdraw the reviewed original emphasis with its history before correcting this place')
+
 def cmd_correct(args):
-    path=packet(args.packet);places=part(path,'places.json');original=original_of(places);place=places['places'].get(args.loc) or die(f'no place {args.loc}')
+    path=packet(args.packet);require_no_active_original_emphasis(path,args.loc);places=part(path,'places.json');original=original_of(places);place=places['places'].get(args.loc) or die(f'no place {args.loc}')
     text=place['texts'][original]
     if getattr(args,'from')==args.to:die('this changes nothing')
     if any(scan.get('long_s') for scan in scans(evidence(path)).values()) and getattr(args,'from').replace('ß','ss')==args.to.replace('ß','ss'):die('in a print with the long s, ſs is the print’s ß and stays ß (ſſ is ss): no correction')
@@ -1497,10 +1502,26 @@ def original_emphasis_page_candidates(ev,loc,n,url):
         if image.get('by','maker')=='maker' and image.get('n')==n and (direct or archived):found.append(image)
     return found
 
+def original_emphasis_withdrawal_problems(path,ev,accepted,offline=False):
+    history=ev.get('original_emphasis_withdrawals') or [];receipts=accepted.get('original_emphasis_withdrawal_reviews') or []
+    if not isinstance(history,list) or not isinstance(receipts,list):return ['invalid original emphasis withdrawal history']
+    problems=[]
+    for event in history:
+        if not isinstance(event,dict):problems.append('invalid original emphasis withdrawal');continue
+        proof=event.get('proof');receipt=event.get('receipt');text=event.get('text')
+        if not isinstance(proof,dict) or not isinstance(receipt,dict) or receipt.get('sha256')!=page_number_digest(proof) or not isinstance(text,str) or hashlib.sha256(text.encode()).hexdigest()!=proof.get('text_sha256') or not isinstance(proof.get('words'),str) or not proof['words'] or text.count(proof['words'])!=1 or not proof.get('by') or not proof.get('second') or proof.get('by')==proof.get('second') or not proof.get('second_model') or len(str(proof.get('assessment','')).strip())<60 or not event.get('by') or not event.get('second') or event.get('by')==event.get('second') or not event.get('second_model') or len(str(event.get('assessment','')).strip())<60 or not re.fullmatch(r'[a-f0-9]{64}',str(event.get('image_sha256',''))) or event.get('file')!='original-emphasis-withdraw-'+str(event.get('image_sha256'))+'.img' or event.get('image_sha256')!=proof.get('image_sha256') or len([r for r in receipts if isinstance(r,dict) and r.get('sha256')==page_number_digest(event)])!=1:problems.append('original emphasis withdrawal needs its exact prior proof, receipt and independent assessment');continue
+        if not offline:
+            try:
+                raw=Path(cache(path,event['file'])).read_bytes()
+                if hashlib.sha256(raw).hexdigest()!=event['image_sha256'] or not valid_page_image(raw):problems.append('original emphasis withdrawal page changed')
+            except (OSError,KeyError,TypeError):problems.append('original emphasis withdrawal page is missing')
+    if len(receipts)!=len(history):problems.append('original emphasis withdrawal receipts and history differ')
+    return problems
+
 def accepted_original_emphasis_problems(path,ev,places,offline=False):
-    problems=[];accepted=part(path,'accepted.json') or {};proofs=ev.get('accepted_original_emphasis') or [];receipts=accepted.get('original_emphasis_reviews') or []
-    if not isinstance(proofs,list) or not isinstance(receipts,list):return ['invalid original emphasis history']
-    if not proofs and not receipts and not any(place.get('emphasis') for place in (places.get('places') or {}).values()):return []
+    accepted=part(path,'accepted.json') or {};problems=original_emphasis_withdrawal_problems(path,ev,accepted,offline=offline);proofs=ev.get('accepted_original_emphasis') or [];receipts=accepted.get('original_emphasis_reviews') or []
+    if not isinstance(proofs,list) or not isinstance(receipts,list):return problems+['invalid original emphasis history']
+    if not proofs and not receipts and not any(place.get('emphasis') for place in (places.get('places') or {}).values()):return problems
     lang=(places.get('entry') or {}).get('original') or ((world().get('fragments') or {}).get('works') or {}).get(places.get('work'),{}).get('original')
     if not lang:return ['original emphasis needs the original language']
     for loc,place in (places.get('places') or {}).items():
@@ -1537,13 +1558,32 @@ def cmd_accepted_original_emphasis(args):
     if args.words in marks or any(text.index(args.words)<text.index(old)+len(old) and text.index(old)<text.index(args.words)+len(args.words) for old in marks if text.count(old)==1):die('emphasis is already recorded or overlaps')
     filename='original-emphasis-'+digest+'.img';Path(cache(path,filename)).write_bytes(raw)
     proof={'loc':args.loc,'language':lang,'words':args.words,'text_sha256':hashlib.sha256(text.encode()).hexdigest(),'n':args.n,'url':args.url,'image_sha256':digest,'file':filename,'by':args.by,'second':args.second,'second_model':args.second_model,'assessment':args.assessment,'date':today()}
+    if any(isinstance(event,dict) and event.get('proof')==proof for event in ev.get('original_emphasis_withdrawals') or []):die('a withdrawn emphasis needs a distinct new independent assessment')
     marks.append(args.words);ev.setdefault('accepted_original_emphasis',[]).append(proof);accepted.setdefault('original_emphasis_reviews',[]).append({'sha256':page_number_digest(proof)})
     save(os.path.join(path,'places.json'),places);save(os.path.join(path,'evidence.json'),ev);save(os.path.join(path,'accepted.json'),accepted)
     print('original emphasis and independent source-page assessment recorded without changing the words')
 
+def cmd_accepted_original_emphasis_withdraw(args):
+    path=packet(args.packet);accepted=part(path,'accepted.json') or die('an accepted packet is required');ev=evidence(path);places=part(path,'places.json') or {};lang=original_of(places);place=(places.get('places') or {}).get(args.loc) or {};text=(place.get('texts') or {}).get(lang) or ''
+    if accepted_original_emphasis_problems(path,ev,places):die('resolve invalid original emphasis evidence before withdrawing it')
+    proofs=ev.get('accepted_original_emphasis') or [];matches=[proof for proof in proofs if proof.get('loc')==args.loc and proof.get('language')==lang and proof.get('words')==args.words]
+    if len(matches)!=1 or not args.by or not args.second or args.by==args.second or not args.second_model or len(args.assessment.strip())<60:die('select one exact emphasis and give distinct readers and an independent assessment')
+    proof=matches[0];receipts=accepted.get('original_emphasis_reviews') or [];matched=[r for r in receipts if r.get('sha256')==page_number_digest(proof)]
+    if len(matched)!=1:die('the exact prior emphasis receipt is required')
+    raw=Path(args.file).read_bytes() if args.file else get(proof['url']);digest=hashlib.sha256(raw).hexdigest()
+    if digest!=proof.get('image_sha256') or not valid_page_image(raw):die('the independently obtained source page differs from the reviewed original')
+    filename='original-emphasis-withdraw-'+digest+'.img';Path(cache(path,filename)).write_bytes(raw)
+    event={'proof':proof,'receipt':matched[0],'text':text,'image_sha256':digest,'file':filename,'by':args.by,'second':args.second,'second_model':args.second_model,'assessment':args.assessment,'date':today()}
+    marks=place['emphasis'][lang];marks.remove(args.words)
+    if not marks:del place['emphasis'][lang]
+    if not place['emphasis']:del place['emphasis']
+    proofs.remove(proof);receipts.remove(matched[0]);ev.setdefault('original_emphasis_withdrawals',[]).append(event);accepted.setdefault('original_emphasis_withdrawal_reviews',[]).append({'sha256':page_number_digest(event)})
+    save(os.path.join(path,'places.json'),places);save(os.path.join(path,'evidence.json'),ev);save(os.path.join(path,'accepted.json'),accepted)
+    print('original emphasis withdrawn with its prior text, evidence and independent assessment retained')
+
 def cmd_accepted_text_correct(args):
     """Record a new, independently reviewed correction without replacing the original acceptance."""
-    path=packet(args.packet);accepted=part(path,'accepted.json') or die('an accepted packet is required')
+    path=packet(args.packet);accepted=part(path,'accepted.json') or die('an accepted packet is required');require_no_active_original_emphasis(path,args.loc)
     if not isinstance(args.to,str) or not args.to:die('the replacement cannot be empty; include surrounding context to record a deletion')
     ev=evidence(path);entry=(ev.get('places') or {}).get(args.loc) or die('no evidence for this place')
     scan=scan_of(ev,entry)
@@ -2461,7 +2501,7 @@ def cmd_accept(args):
     ev['sources']=[source for source in ev['sources'] if source['role']!='transcription' or source['file'] in used or (None in used and source['file']==first)];save(os.path.join(path,'evidence.json'),ev)   # a place that names no transcription was cut from the first
     basis=args.basis or f"Made by {reading['reader']['id']}; every conception and link read a second time by {review['reader']['id']}, who confirms each; the gate recomputed the comparison with the scan."
     prior=part(path,'accepted.json') or {}
-    save(os.path.join(path,'accepted.json'),{'by':args.by,'date':today(),'basis':basis,'conceptions':len(reading['conceptions']),'links':len(reading['links']),'left':len(reading.get('left',[])),**({'reopen_sha256':page_number_digest({'history':part(path,'reopen-history.json',[]),'resolutions':part(path,'reopen-resolutions.json',{})})} if part(path,'reopen-history.json',[]) else {}),**{key:prior[key] for key in ('page_number_reviews','text_correction_reviews','original_emphasis_reviews') if prior.get(key)}})
+    save(os.path.join(path,'accepted.json'),{'by':args.by,'date':today(),'basis':basis,'conceptions':len(reading['conceptions']),'links':len(reading['links']),'left':len(reading.get('left',[])),**({'reopen_sha256':page_number_digest({'history':part(path,'reopen-history.json',[]),'resolutions':part(path,'reopen-resolutions.json',{})})} if part(path,'reopen-history.json',[]) else {}),**{key:prior[key] for key in ('page_number_reviews','text_correction_reviews','original_emphasis_reviews','original_emphasis_withdrawal_reviews') if prior.get(key)}})
     print(f'accepted: {work_of(path)}')
 
 def reopen_reader_scope(value):
@@ -2535,7 +2575,7 @@ def cmd_reopen(args):
     """Withdraw an unplanted acceptance with its independent finding and predecessor."""
     path=packet(args.packet);work=work_of(path);accepted=part(path,'accepted.json')
     if not accepted:die('an accepted packet is required')
-    if accepted.get('page_number_reviews') or accepted.get('text_correction_reviews') or accepted.get('original_emphasis_reviews'):die('the acceptance holds correction receipts; preserve them and use a separately reviewed correction route')
+    if accepted.get('page_number_reviews') or accepted.get('text_correction_reviews') or accepted.get('original_emphasis_reviews') or accepted.get('original_emphasis_withdrawal_reviews'):die('the acceptance holds correction receipts; preserve them and use a separately reviewed correction route')
     if packet_selector(path)!=work:die('reopening extensions requires a separately reviewed route')
     w=world();fragments=w['fragments'];reading=part(path,'reading.json') or {};review=part(path,'review.json') or {}
     reader=(review.get('reader') or {}).get('id');maker=(reading.get('reader') or {}).get('id')
@@ -4609,6 +4649,7 @@ def main():
     sub('witness-review-withdraw',cmd_witness_review_withdraw,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('page-number-correct',cmd_page_number_correct,P,(('--loc',),{'action':'append','required':True}),(('--leaf',),{'type':int,'required':True}),(('--old',),{'required':True}),(('--new',),{'required':True}),(('--url',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('accepted-original-emphasis',cmd_accepted_original_emphasis,P,(('loc',),{}),(('--words',),{'required':True}),(('--n',),{'type':int,'required':True}),(('--url',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
+    sub('accepted-original-emphasis-withdraw',cmd_accepted_original_emphasis_withdraw,P,(('loc',),{}),(('--words',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('accepted-text-correct',cmd_accepted_text_correct,P,(('loc',),{}),(('from',),{}),(('to',),{}),(('--n',),{'type':int,'required':True}),(('--url',),{'required':True}),(('--by',),{'required':True}),(('--second',),{'required':True}),(('--second-model',),{'required':True}),(('--assessment',),{'required':True}),(('--file',),{}))
     sub('accepted-text-index',cmd_accepted_text_index,P,(('loc',),{}),(('to',),{}))
     sub('witness-gate',cmd_witness_gate,P,(('language',),{}),(('--second',),{'action':'store_true'}),(('--offline',),{'action':'store_true'}),(('--accept',),{'action':'store_true'}))

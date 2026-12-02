@@ -57,6 +57,12 @@ function checkOriginalEmphasis(directory,places,lang){
   const acceptedFile=join(directory,'accepted.json');if(!existsSync(acceptedFile))return;
   const accepted=json(acceptedFile),evidenceFile=join(directory,'evidence.json'),evidence=existsSync(evidenceFile)?json(evidenceFile):{},proofs=evidence.accepted_original_emphasis??[],receipts=accepted.original_emphasis_reviews??[];
   if(!Array.isArray(proofs)||!Array.isArray(receipts))fail(`packet ${directory}: invalid original emphasis history`);
+  const withdrawals=evidence.original_emphasis_withdrawals??[],withdrawalReceipts=accepted.original_emphasis_withdrawal_reviews??[];
+  if(!Array.isArray(withdrawals)||!Array.isArray(withdrawalReceipts)||withdrawals.length!==withdrawalReceipts.length)fail(`packet ${directory}: invalid original emphasis withdrawal history`);
+  for(const event of withdrawals){
+    const proof=event?.proof,text=event?.text,receipt=event?.receipt,words=proof?.words;
+    if(!proof||!receipt||typeof text!=='string'||typeof words!=='string'||!words||text.indexOf(words)<0||text.indexOf(words)!==text.lastIndexOf(words)||proof.text_sha256!==createHash('sha256').update(text).digest('hex')||receipt.sha256!==proofDigest(proof)||!proof.by||!proof.second||proof.by===proof.second||!proof.second_model||typeof proof.assessment!=='string'||proof.assessment.trim().length<60||!(/^[a-f0-9]{64}$/.test(event.image_sha256??''))||event.file!==`original-emphasis-withdraw-${event.image_sha256}.img`||event.image_sha256!==proof.image_sha256||!event.by||!event.second||event.by===event.second||!event.second_model||typeof event.assessment!=='string'||event.assessment.trim().length<60||withdrawalReceipts.filter(item=>item?.sha256===proofDigest(event)).length!==1)fail(`packet ${directory}: original emphasis withdrawal differs from its reviewed predecessor`);
+  }
   let count=0;
   for(const [loc,place] of Object.entries(places.places??{})){
     const marks=place.emphasis?.[lang]??[],text=place.texts?.[lang];

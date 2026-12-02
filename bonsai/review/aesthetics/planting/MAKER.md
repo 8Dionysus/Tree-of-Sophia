@@ -1064,3 +1064,11 @@ MODEL --assessment 'Explain the printed emphasis and its contrast in detail.'`
 records distinct readers and independently obtained matching page bytes without
 changing the wording. The acceptance binds that assessment; rebuild and inspect
 the actual presentation before treating the typography as reviewed.
+
+Before changing the words of a place with reviewed original emphasis, use
+`accepted-original-emphasis-withdraw . LOC --words EXACT_WORDS --by MAKER
+--second READER --second-model MODEL --assessment ASSESSMENT` to retain the
+prior text, page proof and receipt with a fresh independent page assessment.
+Then make the separately reviewed text correction and, if the emphasis still
+applies, record and review it again against the corrected wording. Direct text
+correction is refused while that place has an active emphasis record.
