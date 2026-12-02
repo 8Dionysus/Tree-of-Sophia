@@ -149,6 +149,7 @@ body:has(#public-reader-host :is(.rb-contents,.rb-article)){background:radial-gr
 .rb-article .rb-epigraph .ps-fragment-text{order:1;margin:0;padding:0;border:0;font:italic var(--rb-body)/1.65 var(--rb-serif);color:var(--rb-text)}
 .rb-article .rb-epigraph .ps-fragment-text em{font-style:normal}
 .rb-article .rb-epigraph .ps-fragment-cite{order:2;margin:.55rem 0 0;padding:0}
+.rb-article .rb-epigraph .ps-fragment-note-context{order:3;margin:.4rem 0 0}
 .rb-article .rb-epigraph>.ps-core-voice{order:3;margin:.1rem 0 0;font:italic var(--rb-micro)/1.45 var(--rb-sans);color:var(--rb-faint)}
 .rb-article .rb-epigraph .ps-fragment-tools{order:4;margin:.2rem 0 0}
 
@@ -173,6 +174,7 @@ body:has(#public-reader-host :is(.rb-contents,.rb-article)){background:radial-gr
 .rb-article .rb-ground .ps-fragment-line{margin:0 0 .35em}
 .rb-ground:not(.is-open) .ps-fragment{cursor:pointer}
 .rb-ground:not(.is-open) .ps-fragment-cite{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rb-ground:not(.is-open) .ps-fragment-note-context{display:none}
 .rb-ground:not(.is-open) .ps-fragment-text{max-height:3.1em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
 .rb-ground:not(.is-open) .ps-fragment-text~.ps-fragment-text,.rb-ground:not(.is-open) .ps-fragment-cite~.ps-fragment-cite,.rb-ground:not(.is-open) .ps-fragment-tools{display:none}
 /* A later place beside the same words shows its first line; a place of the source named just above it is not named again. */
