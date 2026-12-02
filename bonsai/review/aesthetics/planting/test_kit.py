@@ -860,6 +860,33 @@ class LanguageSearchTest(unittest.TestCase):
                 self.assertTrue(any('every current original place' in p for p in kit.language_search_problems(str(path),'es',data)))
 
 class ExtensionPlantingTest(unittest.TestCase):
+    def test_accepted_original_emphasis_projects_only_with_exact_receipt(self):
+        import argparse,base64,hashlib,json,shutil,subprocess,tempfile
+        from pathlib import Path
+        root=Path(kit.ROOT);work='david-hume.a-treatise-of-human-nature';source=Path(kit.PACKETS)/work
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp);review=target/'bonsai/review/aesthetics';review.mkdir(parents=True)
+            (target/'bonsai/lib').symlink_to(root/'bonsai/lib',target_is_directory=True)
+            for name in ('layer','inputs','readings'):(review/name).symlink_to(Path(kit.REVIEW)/name,target_is_directory=True)
+            (review/'formula-span.mjs').symlink_to(Path(kit.REVIEW)/'formula-span.mjs');shutil.copy2(Path(kit.REVIEW)/'plant.mjs',review/'plant.mjs');shutil.copytree(root/'bonsai/aesthetics',target/'bonsai/aesthetics')
+            (target/'ToS/source-witnesses').mkdir(parents=True);(target/'ToS/source-witnesses/works').symlink_to(root/'ToS/source-witnesses/works',target_is_directory=True)
+            (target/'access/web/public').mkdir(parents=True);(target/'access/web/public/public-corpus').symlink_to(root/'access/web/public/public-corpus',target_is_directory=True)
+            packets=review/'planting/packets';packets.mkdir(parents=True)
+            for child in Path(kit.PACKETS).iterdir():
+                if child.name!=work:(packets/child.name).symlink_to(child,target_is_directory=True)
+            parent=packets/work;parent.mkdir()
+            for name in ('places.json','reading.json','evidence.json','review.json','accepted.json'):shutil.copy2(source/name,parent/name)
+            for name in ('witnesses','extensions','language-searches'):
+                if (source/name).exists():(parent/name).symlink_to(source/name,target_is_directory=True)
+            raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=target/'synthetic.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest();url='https://example.org/fixture.png';loc='II.1.1 p3'
+            ev=json.loads((parent/'evidence.json').read_text());ev['places'][loc]['images']=[999];ev['images'].append({'by':'maker','loc':loc,'n':999,'url':url,'sha256':digest,'file':'synthetic.png'});(parent/'evidence.json').write_text(json.dumps(ev))
+            args=argparse.Namespace(packet=str(parent),loc=loc,words='calm',n=999,url=url,by='maker',second='second',second_model='test-model',assessment='This synthetic page assessment records the exact original word as typographically emphasized.',file=str(image))
+            with patch.object(kit,'CACHE',str(target/'cache')):kit.cmd_accepted_original_emphasis(args)
+            command=['node',str(review/'plant.mjs')];subprocess.run(command,check=True,capture_output=True,text=True)
+            projected=json.loads((target/'bonsai/aesthetics/fragments.json').read_text());self.assertIn('calm',projected['places'][work][loc]['emphasis']['en'])
+            ev=json.loads((parent/'evidence.json').read_text());ev['accepted_original_emphasis'][0]['assessment']='tampered';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis differs',result.stderr)
+
     def test_extension_planting_is_reversible_and_idempotent(self):
         import argparse
         import copy
@@ -2600,6 +2627,21 @@ class ReviewHistoryTest(unittest.TestCase):
 
 
 class DerivedPdfTest(unittest.TestCase):
+    def test_accepted_original_emphasis_is_page_bound_and_reviewed(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=Path(tmp)/'page.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest();url='https://example.org/page.png'
+            records={'accepted.json':{'by':'second'},'places.json':{'work':'work','entry':{'original':'en'},'places':{'p':{'texts':{'en':'A calm and violent sensation.'}}}},'evidence.json':{'places':{'p':{'images':[3]}},'images':[{'by':'maker','loc':'p','n':3,'url':url,'sha256':digest,'file':'maker.png'}]}}
+            for name,value in records.items():(path/name).write_text(json.dumps(value))
+            args=argparse.Namespace(packet=str(path),loc='p',words='calm',n=3,url=url,by='maker',second='second',second_model='gpt-6.1-terra',assessment='The source page prints this exact word in italics and it carries the stated contrast.',file=str(image))
+            legacy={'scans':{'ia':{'item':'ia','image_offset':0}},'places':{'p':{'scan':'ia','leaves':[3]}},'images':[{'by':'maker','item':'ia','n':3,'sha256':digest}]};self.assertEqual(len(kit.original_emphasis_page_candidates(legacy,'p',3,'https://archive.org/download/ia/page/n3.jpg')),1);self.assertEqual(kit.original_emphasis_page_candidates(legacy,'p',4,'https://archive.org/download/ia/page/n4.jpg'),[])
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_accepted_original_emphasis(args);places=kit.part(str(path),'places.json');ev=kit.evidence(str(path));self.assertEqual(places['places']['p']['texts']['en'],'A calm and violent sensation.');self.assertEqual(places['places']['p']['emphasis']['en'],['calm']);self.assertEqual(kit.accepted_original_emphasis_problems(str(path),ev,places),[])
+                accepted=kit.part(str(path),'accepted.json');accepted['original_emphasis_reviews']=[];(path/'accepted.json').write_text(json.dumps(accepted));self.assertTrue(kit.accepted_original_emphasis_problems(str(path),ev,places))
+                args.words='violent';args.second='maker'
+                with self.assertRaises(SystemExit):kit.cmd_accepted_original_emphasis(args)
+
     def test_public_cloud_resolution_and_exact_independent_pdf(self):
         import argparse,base64,hashlib,json,tempfile
         from pathlib import Path
