@@ -161,6 +161,8 @@ pub(crate) use expression_edition::{
 };
 #[path = "source_native_pg_growth_inventory.rs"]
 mod pg_growth_inventory;
+#[path = "source_retained_locator_publication.rs"]
+mod retained_locator_publication;
 #[path = "source_work_transaction.rs"]
 pub(crate) mod work_transaction;
 pub(crate) use pg_growth_inventory::{
@@ -169,6 +171,7 @@ pub(crate) use pg_growth_inventory::{
     current_owner_contributions as current_pg_growth_owner_contributions,
     is_growth_claim_stream_path, owner_contributions as pg_growth_owner_contributions,
 };
+pub(crate) use retained_locator_publication::retained_locator_plan;
 pub(crate) const MAX_FILES: usize = 4096;
 pub(crate) const MAX_BYTES: usize = 33_554_432;
 

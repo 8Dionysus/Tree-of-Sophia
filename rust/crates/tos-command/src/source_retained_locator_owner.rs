@@ -1733,6 +1733,19 @@ mod tests {
         .unwrap();
         assert_eq!(package.source_revision, cut.current().revision());
         assert_eq!(package.files.len(), 6);
+        let transport =
+            crate::source_creation_store::retained_locator_plan(&selected, &package).unwrap();
+        assert_eq!(
+            transport.transaction_id,
+            package.request_sha256.to_prefixed()
+        );
+        assert_eq!(transport.files.len(), 6);
+        assert!(
+            transport
+                .files
+                .iter()
+                .all(|file| file.before.is_none() && file.after.is_some())
+        );
         let receipt_ref = format!("{home}/source-text-unit-packet.v2.receipt.json");
         let receipt: Value = serde_json::from_slice(&package.files[&receipt_ref]).unwrap();
         for name in ["successor", "request", "plan", "provenance", "environment"] {
