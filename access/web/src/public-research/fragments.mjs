@@ -412,6 +412,12 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         if(profile==='aesthetics'){
           const [url,opens]=place.links?.[language]?[place.links[language],'quotation']:language===work.original&&place.url?[place.url,place.opens??'book']:[witness?.url,witness?.opens??'work'];
           if(typeof url==='string'&&/^https:\/\//.test(url)){const link=el('a','text-button ps-fragment-whole',`↗ ${words({quotation:'fragmentQuoted',book:'fragmentBook'}[opens]??'fragmentWhole')}`);link.href=url;link.target='_blank';link.rel='noopener noreferrer';caption.append(el('span','',' · '),link);}
+          const pages=data.provenance?.translation_packets?.[cite.w]?.[language]?.page_sources?.[cite.loc];
+          const seenPageUrls=new Set(typeof url==='string'?[url]:[]);
+          for(const page of Array.isArray(pages)?pages:[]){
+            if(typeof page?.page!=='string'||!page.page.trim()||typeof page.url!=='string'||!/^https:\/\//.test(page.url)||seenPageUrls.has(page.url))continue;
+            seenPageUrls.add(page.url);const link=el('a','text-button ps-fragment-whole',`↗ ${page.page}`);link.href=page.url;link.target='_blank';link.rel='noopener noreferrer';caption.append(el('span','',' · '),link);
+          }
           for(const note of place.source_notes?.[language]??[]){
             if(typeof note?.after!=='string'||!quote.textContent.includes(note.after)||text.indexOf(note.after)!==text.lastIndexOf(note.after)||!/^https:\/\//.test(note.url??''))continue;
             const ui=resolveLocale(locale()),position=ui==='zh-Hans'?`«${note.after}»之后`:`${{ru:'После',en:'After',es:'Después de',de:'Nach'}[ui]??'After'} «${note.after}»`;
