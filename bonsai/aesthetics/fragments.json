@@ -3354,6 +3354,35 @@
      }
     }
    },
+   "oscar-wilde.the-decay-of-lying": {
+    "es": {
+     "absent": null,
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.the-decay-of-lying/witnesses/es.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.the-decay-of-lying/witnesses/es.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "e0f9997f699fe637c81f39c1f0e036d69fa2a353ff4894741adc7582da604f74",
+        "non_substantial": "The complete 27-word sentence is a significant proposition, but its whole causal contrast is required for comparison and is a small fraction of the translated essay and book.",
+        "normal_exploitation": "In the stated comparative research use this isolated attributed sentence does not replace the book or its normal exploitation; aggregations and other display or commercial contexts need reassessment.",
+        "source_integrity": "Keep the Spanish text and punctuation unchanged; credit Wilde, translator Luis Martínez Victorio, Langre 2002 and the inspected Logos article. The original book page and its typography were not inspected."
+       },
+       "review": {
+        "reader": "codex-hegel-second-2026-12-02",
+        "date": "2026-12-02",
+        "sha256": "6465e5ede168d4ca3bd9337829c36733b26a6e307cab641b3416e38ffe1f30e3",
+        "assessment": "Independent reader codex-hegel-second approves under LFDA 148(I) for 27 words in the stated attributed comparative research display. The complete causal contrast is significant and necessary but does not replace normal exploitation of the translation. Preserve wording and cite Wilde, Martínez Victorio, Langre and the inspected article; aggregate or other uses require reassessment.",
+        "outcome": "approved"
+       }
+      }
+     ]
+    }
+   },
    "otto-rank.der-doppelgaenger": {
     "en": {
      "absent": {
@@ -9706,6 +9735,105 @@
          "precision": 11
         }
        ]
+      }
+     ]
+    },
+    "es": {
+     "edition": "Oscar Wilde, La decadencia de la mentira, translated by Luis Martínez Victorio (Madrid: Langre, 2002), pp. 111–113 as cited by the 2025 Logos article, p. 159. The book itself was not inspected; the article does not identify the precise page of this sentence within that range.",
+     "year": 2002,
+     "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+     "licence": "The article is publicly readable; no unrestricted licence for the 2002 translation is claimed. The excerpt requires a separate quotation assessment.",
+     "attribution": "Oscar Wilde; Spanish translation by Luis Martínez Victorio, La decadencia de la mentira (Langre, 2002), pp. 111–113, quoted in Logos (2025), p. 159.",
+     "maker": "codex-2026-11-28-wilde-langre-maker",
+     "normalization": "Preserve Spanish words, accents and punctuation; normalize whitespace and line-break hyphenation. Italic type in the citing article marks quotation; the original translation’s emphasis was not inspected.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q30875",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "born": 1854,
+       "died": 1900,
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "evidence": {
+        "file": "wikidata-Q30875-d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0.json",
+        "sha256": "d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q30875.json"
+       }
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Luis Martínez Victorio",
+        "ru": "Luis Martínez Victorio"
+       },
+       "born": null,
+       "died": null,
+       "source": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld",
+       "evidence": {
+        "kind": "reference",
+        "file": "person-55583b19eb4905b77167d777cc586125354b30a26c80bdb072aae882a8b450c2.html",
+        "sha256": "55583b19eb4905b77167d777cc586125354b30a26c80bdb072aae882a8b450c2",
+        "url": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 USC section 107: one attributed sentence is used for comparative research and criticism. Fair use depends on actual display, aggregation and commercial context. https://www.copyright.gov/title17/92chap1.html#107"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d) concerns attributed quotation for criticism or review to the extent justified, subject to national implementation and actual context. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1) allows attributed quotation of lawfully published works for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "e0f9997f699fe637c81f39c1f0e036d69fa2a353ff4894741adc7582da604f74",
+      "non_substantial": "The complete 27-word sentence is a significant proposition, but its whole causal contrast is required for comparison and is a small fraction of the translated essay and book.",
+      "normal_exploitation": "In the stated comparative research use this isolated attributed sentence does not replace the book or its normal exploitation; aggregations and other display or commercial contexts need reassessment.",
+      "source_integrity": "Keep the Spanish text and punctuation unchanged; credit Wilde, translator Luis Martínez Victorio, Langre 2002 and the inspected Logos article. The original book page and its typography were not inspected."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "qid": "Q30875",
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "born": [
+        {
+         "time": "+1854-10-16T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1900-11-30T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Luis Martínez Victorio",
+        "ru": "Luis Martínez Victorio"
+       },
+       "source": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld",
+       "born": [],
+       "died": []
       }
      ]
     }
@@ -17785,15 +17913,21 @@
      "en": "Dialogue, p. 41"
     },
     "texts": {
-     "en": "At present, people see fogs, not because there are fogs, but because poets and painters have taught them the mysterious loveliness of such effects."
+     "en": "At present, people see fogs, not because there are fogs, but because poets and painters have taught them the mysterious loveliness of such effects.",
+     "es": "Hoy en día, la gente ve nieblas no porque hay nieblas, sino porque los poetas y los pintores les han enseñado la misteriosa belleza de tales efectos."
     },
     "links": {
-     "en": "https://archive.org/details/decayoflyingpenp00wild/page/n66/mode/1up"
+     "en": "https://archive.org/details/decayoflyingpenp00wild/page/n66/mode/1up",
+     "es": "https://revistas.userena.cl/logos/article/download/2579/2612/8066"
     },
     "refs": [
      [
       "en",
       "Intentions (New York: Brentano’s, 1905), p. 41"
+     ],
+     [
+      "es",
+      "Oscar Wilde, La decadencia de la mentira, translated by Luis Martínez Victorio (Madrid: Langre, 2002), pp. 111–113 as cited by the 2025 Logos article, p. 159. The book itself was not inspected; the article does not identify the precise page of this sentence within that range., p. 159"
      ]
     ]
    }
