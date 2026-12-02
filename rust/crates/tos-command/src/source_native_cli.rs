@@ -114,6 +114,8 @@ pub(crate) mod private_owner;
 mod public_text;
 #[path = "source_native_responsibility_cli.rs"]
 mod responsibility;
+#[path = "source_native_retained_locator_cli.rs"]
+pub(crate) mod retained_locator;
 #[path = "source_native_revisions_cli.rs"]
 pub(crate) mod revisions;
 #[path = "source_navigation_model_artifact.rs"]
@@ -571,6 +573,9 @@ fn run_selected(
             "owner_context"
         },
     );
+    if source_invocation && invocation.get("locator_action").is_some() {
+        keys.push("locator_action");
+    }
     if source_invocation && invocation.get("native_text_read_profile").is_some() {
         keys.push("native_text_read_profile");
     }
@@ -650,6 +655,40 @@ fn run_selected(
             .ok_or(SourceCommandError::Invalid(
                 "source-navigation model deadline overflow",
             ))?;
+    }
+    let locator_request = source_invocation
+        && request_schema == "tos_retained_text_locator_command_v1"
+        && operation == "text-unit.locators-revise";
+    if invocation.get("locator_action").is_some() != locator_request
+        || locator_request && (!local_owner_process || private_owner_process)
+    {
+        return Err(SourceCommandError::Denied(
+            "locator requires exact local owner route",
+        ));
+    }
+    if locator_request {
+        let max_manifest_bytes = 8 * 1024 * 1024;
+        initial_navigation_limits = Some((
+            ReadLimits {
+                max_manifest_bytes,
+                max_manifest_entries: 8192,
+                max_selected_object_bytes: 16 * 1024 * 1024,
+                json: JsonLimits {
+                    max_bytes: max_manifest_bytes,
+                    max_visits: 1_000_000,
+                    ..JsonLimits::default()
+                },
+            },
+            CutReadLimits {
+                max_revisions: 4,
+                max_members: 8192,
+                max_total_bytes: 256 * 1024 * 1024,
+                max_member_bytes: 16 * 1024 * 1024,
+            },
+        ));
+        deadline = invocation_started
+            .checked_add(Duration::from_secs(300))
+            .ok_or(SourceCommandError::Invalid("locator deadline overflow"))?;
     }
     if private_owner_process != (operation == "native-text.read-private")
         || private_owner_process
@@ -1097,6 +1136,20 @@ fn run_selected(
                     &invocation,
                     &request_raw,
                     &store,
+                    &cut,
+                    &software,
+                    &components,
+                    deadline,
+                    &cancelled,
+                );
+            }
+            "tos_retained_text_locator_revision_owner_v1" => {
+                if !locator_request {
+                    return Err(SourceCommandError::Denied("locator exact request required"));
+                }
+                return retained_locator::run(
+                    &invocation,
+                    &request_raw,
                     &cut,
                     &software,
                     &components,

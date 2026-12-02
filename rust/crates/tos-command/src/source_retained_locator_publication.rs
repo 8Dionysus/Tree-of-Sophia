@@ -145,6 +145,60 @@ fn selected_context(
     })
 }
 
+/// Read only the layer named by the exact selected predecessor, beneath its
+/// Item payload. The bind step still validates the layer, manifest and rights.
+pub(crate) fn read_retained_locator_layer(
+    selected: &RetainedLocatorSelection,
+    cut: &tos_source_store::CorpusCutReader,
+    deadline: std::time::Instant,
+    cancelled: &std::sync::atomic::AtomicBool,
+) -> R<Vec<u8>> {
+    selected.verify_current(deadline, cancelled)?;
+    let predecessor = cmd::field(&selected.config, "predecessor")?;
+    let reference = cmd::text(predecessor, "ref")?;
+    let path =
+        RelativePath::parse(reference).map_err(|_| E::Invalid("locator predecessor path"))?;
+    let raw = cut
+        .read_member(
+            cut.current().revision(),
+            &path,
+            16_777_216,
+            deadline,
+            cancelled,
+        )
+        .map_err(|_| E::Conflict("locator predecessor absent"))?
+        .raw;
+    if Digest256::of_bytes(&raw).to_hex() != cmd::text(predecessor, "sha256")? {
+        return Err(E::Conflict("locator predecessor digest changed"));
+    }
+    let packet = cmd::parse(&raw)?;
+    let layer_ref = cmd::text(cmd::field(&packet, "source_layer")?, "text_layer_ref")?;
+    let home = reference
+        .rsplit_once('/')
+        .ok_or(E::Invalid("locator predecessor home"))?
+        .0;
+    RelativePath::parse(layer_ref).map_err(|_| E::Invalid("locator layer path"))?;
+    if !layer_ref.starts_with(&format!("{home}/payload/")) {
+        return Err(E::Denied("locator layer outside selected Item payload"));
+    }
+    let (parent, name) = layer_ref
+        .rsplit_once('/')
+        .ok_or(E::Invalid("locator layer path"))?;
+    let fs = &selected.filesystem;
+    let dir = super::walk(fs.protected_root_file(), parent, fs.protected_uid())?;
+    let bytes = tx::read_at(
+        &dir,
+        name,
+        fs.protected_uid(),
+        crate::source_text_unit_proposal::MAX_TEXT,
+        deadline,
+        cancelled,
+    )?
+    .ok_or(E::Conflict("locator live layer absent"))?;
+    selected.verify_current(deadline, cancelled)?;
+    Ok(bytes)
+}
+
 fn verify_live_layer(
     selected: &RetainedLocatorSelection,
     bound: &crate::source_retained_locator_owner::BoundRetainedLocatorInputs,

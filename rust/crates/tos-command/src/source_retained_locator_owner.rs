@@ -1672,6 +1672,25 @@ mod tests {
         let authority_raw = serde_json::to_vec(&authority).unwrap();
         grant["publication_authority"] =
             json!({"ref":authority_ref,"sha256":Digest256::of_bytes(&authority_raw).to_hex()});
+        // Rebinding altered bytes must not turn an out-of-scope delegation into authority.
+        for (field, value) in [
+            ("granted_to", json!("agent.other")),
+            ("locator_plan_sha256", json!("0".repeat(64))),
+            ("external_publication_authorized", json!(false)),
+            ("expires_at", json!("2026-01-02T00:00:00Z")),
+        ] {
+            let mut altered = authority.clone();
+            altered[field] = value;
+            let raw = serde_json::to_vec(&altered).unwrap();
+            let mut altered_grant = grant.clone();
+            altered_grant["publication_authority"]["sha256"] =
+                json!(Digest256::of_bytes(&raw).to_hex());
+            let parsed = cmd::parse(&serde_json::to_vec(&altered_grant).unwrap()).unwrap();
+            assert!(
+                verify_authority(&parsed, authority_ref, &raw).is_err(),
+                "scope field {field}"
+            );
+        }
         let grant_path = tmp.path().join("owner.json");
         std::fs::write(&grant_path, serde_json::to_vec(&grant).unwrap()).unwrap();
         std::fs::set_permissions(&grant_path, std::fs::Permissions::from_mode(0o600)).unwrap();
@@ -2193,6 +2212,42 @@ mod tests {
         .unwrap();
         assert!(replayed.committed);
         assert_eq!(replayed.transaction_id, result.transaction_id);
+        // Exercise the actual owner CLI adapter with the original request and
+        // retained journal, including its protected plan and physical layer.
+        let plan_path = tmp.path().join("selected-plan.json");
+        std::fs::write(&plan_path, &plan).unwrap();
+        std::fs::set_permissions(&plan_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        let revision = cut.current().revision().0.to_hex();
+        let mut invocation = json!({
+            "assessment_schema_worker":null, "locator_action":"replay",
+            "original_source_revision":revision,"source_revision":revision,
+            "owner_config":grant_path, "owner_context":plan_path
+        });
+        let response = crate::source_native_cli::retained_locator::run(
+            &invocation,
+            &request,
+            &cut,
+            &software,
+            &components,
+            deadline,
+            &cancelled,
+        )
+        .unwrap();
+        assert_eq!(response["result"]["transaction_id"], result.transaction_id);
+        assert_eq!(response["result"]["committed"], true);
+        invocation["locator_action"] = json!("unrecognized");
+        assert!(
+            crate::source_native_cli::retained_locator::run(
+                &invocation,
+                &request,
+                &cut,
+                &software,
+                &components,
+                deadline,
+                &cancelled,
+            )
+            .is_err()
+        );
         let published_event = source_root.join(event_ref);
         let original_event = std::fs::read(&published_event).unwrap();
         std::fs::write(&published_event, b"tampered event").unwrap();

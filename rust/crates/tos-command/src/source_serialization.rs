@@ -802,6 +802,8 @@ fn entity_at(reference: &str, raw: &[u8], role: &str) -> Value {
 }
 
 pub(crate) const RETAINED_LOCATOR_COMPONENTS: &[&str] = &[
+    "rust/crates/tos-command/src/source_native_cli.rs",
+    "rust/crates/tos-command/src/source_native_retained_locator_cli.rs",
     "rust/crates/tos-command/src/source_retained_locator_owner.rs",
     "rust/crates/tos-command/src/source_retained_locator_publication.rs",
     "rust/crates/tos-command/src/source_text_unit_proposal.rs",
