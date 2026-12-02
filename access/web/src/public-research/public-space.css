@@ -757,6 +757,8 @@
 .ps-fragment-line:last-child{margin-bottom:0}
 .ps-fragment-line.is-verse,.ps-parallel .is-verse{white-space:pre-line}
 .ps-fragment-cite{margin:5px 0 0 16px;color:var(--ps-muted,#93a5b9);font:11.5px/1.45 var(--ps-sans,system-ui,sans-serif);letter-spacing:.02em}
+.ps-fragment-note-context{margin:5px 0 0 16px;color:var(--ps-ink,#e4e6ea);font:12px/1.45 var(--ps-sans,system-ui,sans-serif)}
+.ps-fragment-note,.ps-fragment-cite .ps-fragment-whole{color:var(--ps-gold-soft,#d6c59c);text-decoration:underline;text-underline-offset:3px}
 .ps-fragment-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:4px 0 0 16px}
 /* In a card the way to the whole work leads its own line, and the passage's small tools share the next. */
 #tree .ps-column .ps-fragment-tools>.ps-fragment-whole{order:-2}
