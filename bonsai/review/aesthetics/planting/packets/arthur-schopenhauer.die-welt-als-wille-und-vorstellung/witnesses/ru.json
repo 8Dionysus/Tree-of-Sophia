@@ -179,6 +179,32 @@
     "page": 275,
     "dpi": 150
    }
+  },
+  {
+   "file": "pdf-page-1e820032ee7cd3a9-239d89056aa370d404f7e8a35335fd790460c7d0e1418e97663a585cddf58f96-105-0dbc56d72baa175648eb375c4dbddf3ac7f7c4171d573f991bbefd5fc176f0b7-second.png",
+   "url": "https://cloud.mail.ru/public/QAvy/TqzKgfRBd",
+   "sha256": "0dbc56d72baa175648eb375c4dbddf3ac7f7c4171d573f991bbefd5fc176f0b7",
+   "by": "second",
+   "derived_from": {
+    "file": "fet-1881.pdf",
+    "sha256": "239d89056aa370d404f7e8a35335fd790460c7d0e1418e97663a585cddf58f96",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 105,
+    "dpi": 150
+   },
+   "reader": "terra-2026-12-02-fet-resolver-second",
+   "independent_fetch": {
+    "url": "https://cloud.mail.ru/public/QAvy/TqzKgfRBd",
+    "sha256": "239d89056aa370d404f7e8a35335fd790460c7d0e1418e97663a585cddf58f96",
+    "date": "2026-12-02",
+    "resolver": "cloud-mail-public-v1",
+    "landing_sha256": "7c876b75031348223d9f9648d317bd761bdd84b408872aca8d419a6066e9651f",
+    "download_url": "https://cloclo67.cloud.mail.ru/public/uqSKyUK3NFLs2PmuaeR/g/no/QAvy/TqzKgfRBd",
+    "final_url": "https://cloclo67.datacloudmail.ru/public/get/6vwdVN1Pc5ZfLSP3rA8Ax8jL9B95HKTyfSZ8VE1yQ2GjpD59nVyppSptp341NX1RrF4yGBcqi7L1FnvdRcFmgSWTsNMkS55RLy3Dw5Fx75wpCtFBsDUEi2dGdhE7mgqZuhvnuNQD1PEw6Vvv4FXM5qh6ETWbGL5AqoFQdws7KXPqF9YPErreoiqSDy7PZ5hNVojccx6doz62k6ECYLeCfjPQqGiXRpNuNFX5WurLikpKNqVn8k8JcwcdVBMaSMBQeeE7jzKUkLwM2jH7U8DANgTkz9Miuz6BQNq5uk1mECi8VqAV2zMJe5a9SSpTUqGbZfTQwofKj7XAc2xsg2KHoE39cqaX6tzQaS2hd4BzagW9hKduWrYk3aXwdknThVMWHYastNZq5mu1e458jqkJ1v/no/shopengauer_fet_tom1.pdf",
+    "final_url_sha256": "ca208bef8c24d8d25577a73c0fc8984dac476621fc1c0f4c1e80d73b6f531f52",
+    "landing_file": "cloud-landing-7c876b75031348223d9f9648d317bd761bdd84b408872aca8d419a6066e9651f.html"
+   }
   }
  ],
  "places": {
@@ -241,7 +267,20 @@
    "alignment": "Действительная личная опасность вызывает преобладание воли и исчезновение возвышенного; Individuums конкретизировано как «человека», Angst передано страхом."
   }
  },
- "review": {},
+ "review": {
+  "reader": "terra-2026-12-02-fet-resolver-second",
+  "model": "gpt-6.1-terra",
+  "date": "2026-12-02",
+  "places": {
+   "§13 p70": {
+    "reads": "as the packet",
+    "alignment": "Лично прочитана повторно полученная страница 70 и немецкая страница 70; границы полного предложения совпадают. Печатные ѣ, і и конечные ъ сохранены в исходной транскрипции, тире после онъ на конце строки отделено пробелом при нормализации. Plötzlich wahrgenommen передано как внезапное сознание; несовпадение понятия и объектов и смех как его выражение сохранены.",
+    "alignment_outcome": "yes",
+    "alignment_sha256": "71400a7b156a4630b31d6bdf2907aebfd4182461c5a4c86b9a2608f7fe9b2e56",
+    "image_sha256": "0dbc56d72baa175648eb375c4dbddf3ac7f7c4171d573f991bbefd5fc176f0b7"
+   }
+  }
+ },
  "withdrawn_places": [
   {
    "loc": "§34 p209",
