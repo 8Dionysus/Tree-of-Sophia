@@ -1574,6 +1574,21 @@ class HtmlTranscriptionTest(unittest.TestCase):
         self.assertNotIn('Footer',text)
 
 class PreparedLanguageHandoffTest(unittest.TestCase):
+    def test_driver_accepts_recorded_rereview_without_changing_maker_evidence(self):
+        import json,tempfile,drive
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            packet=Path(tmp)/'work';(packet/'witnesses').mkdir(parents=True);file=packet/'witnesses/en.json'
+            old={'reads':'as the packet','alignment_outcome':'partial'}
+            data={'language':'en','witness':{'maker':'maker'},'sources':[],'places':{'p':{'text':'source'}},'images':[],'review':{'reader':'second','model':'m','date':'today','places':{'p':old}}}
+            file.write_text(json.dumps(data));calls=[]
+            def run_kit(*args):calls.append(args);return 0,'gate: open'
+            def reader(*args):
+                current=json.loads(file.read_text());review=current['review'];current.setdefault('review_history',[]).append({'loc':'p','review':review['places']['p'],'reader':review['reader'],'model':review['model'],'date':review['date'],'replaced_at':'today'});review['places']['p']={'reads':'as the packet','alignment_outcome':'yes'};file.write_text(json.dumps(current));return 'thread',None
+            with patch.object(drive,'PACKETS',tmp),patch.object(drive,'OUT',str(Path(tmp)/'out')),patch.object(drive,'kit',side_effect=run_kit),patch.object(drive,'codex',side_effect=reader):
+                stop,feedback,changed=drive.review_prepared_languages('work','owes: en: witness is research until independently accepted',set())
+            self.assertIsNone(stop);self.assertEqual(feedback,[]);self.assertTrue(changed);self.assertTrue(any('--accept' in args for args in calls))
+
     def test_rereview_history_is_append_only_and_keeps_the_predecessor(self):
         import copy, drive
         prior={'reader':'second','model':'model','date':'2026-12-02','places':{'p':{'alignment_outcome':'partial'}}}
