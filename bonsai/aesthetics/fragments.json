@@ -3557,8 +3557,53 @@
         "sha256": "6264c2de70aed0baf04b4c2421ba3b786cb21b17a426a3c5f6eda1f3a5c063a8",
         "assessment": "The exact 58-word passage comprises two complete sentences from the 29-page published preface; in the research presentation its French original and interpretive thesis support a targeted comparison of comedy, the grotesque, and exemplary characters. The selection omits surrounding argument and is no substitute for the preface or play. LFDA 148(I) assessment is limited to this use and depends on source attribution, unchanged quotation and no effect on normal exploitation; re-evaluate if the aggregate or display changes. It does not settle other jurisdictions."
        }
+      },
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/victor-hugo.preface-de-cromwell/extensions/burnham-en/witnesses/en.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "638da571600f35e30e7aff26f1350f1b4f040aef8c7f777b596880303b224b56",
+        "non_substantial": "One 52-word sentence from a full-length translated play and preface is selected to compare the source claims; the rest of the preface and the entire play are not reproduced.",
+        "normal_exploitation": "An attributed comparative research display of one sentence alongside the French does not substitute for reading or acquiring the translated book; this assessment is confined to that display.",
+        "source_integrity": "The words and punctuation follow printed pp. 19–20 with line wraps joined; Hugo, the translator as printed, title, publisher, year and pages are attributed. The source is a scan of a published edition."
+       },
+       "review": {
+        "reader": "/root/hegel_second",
+        "date": "2026-12-02",
+        "sha256": "ecccb82ab8020c3b3c0c77eb47cd1c005f5b0dbd0cbc5c46eeb3fff45f9a1224",
+        "assessment": "Independently read the exact 52-word sentence and the article 148(I) assessment: this attributed scholarly comparison does not reproduce the explanatory preface or substitute for the edition. Text and punctuation match the two pages; attribution and unchanged display remain necessary, and the translator death date is unknown.",
+        "outcome": "approved"
+       }
       }
-     ]
+     ],
+     "records": [
+      "bonsai/review/aesthetics/planting/packets/victor-hugo.preface-de-cromwell/witnesses/en.json",
+      "bonsai/review/aesthetics/planting/packets/victor-hugo.preface-de-cromwell/extensions/burnham-en/witnesses/en.json"
+     ],
+     "witness_keys": [
+      "en",
+      "en-7177d74183625ba6fc510f6d89c0ebc27b0ecd5922aeb9035d69fea8fbb09ad5"
+     ],
+     "page_sources": {
+      "Préface p23": [
+       {
+        "page": "p. 19",
+        "url": "https://archive.org/download/dramashugo04hugo/page/n34.jpg",
+        "image_sha256": "81779b105ffac24b52ccf3b42635df51ff48b19a93cf88628e02d6014372596b"
+       },
+       {
+        "page": "p. 20",
+        "url": "https://archive.org/download/dramashugo04hugo/page/n35.jpg",
+        "image_sha256": "5d5da556efbfcb168d4e2ad1a6fa9b76cc75f2e3366bbcb7a61fe546588abdec"
+       }
+      ]
+     },
+     "place_sources": {
+      "Préface p24": "bonsai/review/aesthetics/planting/packets/victor-hugo.preface-de-cromwell/witnesses/en.json",
+      "Préface p23": "bonsai/review/aesthetics/planting/packets/victor-hugo.preface-de-cromwell/extensions/burnham-en/witnesses/en.json"
+     }
     }
    }
   }
@@ -6621,6 +6666,132 @@
          "year": 1930
         }
        ]
+      }
+     ]
+    },
+    "en-7177d74183625ba6fc510f6d89c0ebc27b0ecd5922aeb9035d69fea8fbb09ad5": {
+     "edition": "Victor Hugo, Oliver Cromwell, translated by I. G. Burnham (Philadelphia: George Barrie & Son, 1896), Preface, pp. 19–20, National Edition.",
+     "year": 1896,
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Dramas_%28IA_dramashugo04hugo%29.pdf",
+     "licence": "Published in the United States in 1896; public domain in the USA. Dates for I. G. Burnham are not established; attributed short quotation for research is separately assessed in other jurisdictions.",
+     "attribution": "Victor Hugo, Oliver Cromwell, Preface, trans. I. G. Burnham (Philadelphia: George Barrie & Son, 1896), pp. 19–20.",
+     "maker": "codex-hugo-burnham-maker",
+     "rights": {
+      "usa": {
+       "basis": "public-domain",
+       "law": "Published in the US in 1896 before 1931, 17 USC section 304: https://www.copyright.gov/title17/92chap3.html#304"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d): attributed quotation for criticism or review to the extent justified by purpose, subject to national law: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32001L0029"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1): attributed quotation from a lawfully published work for research to the extent justified by purpose: https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q535",
+       "name": {
+        "en": "Victor Hugo",
+        "ru": "Виктор Гюго"
+       },
+       "born": 1802,
+       "died": 1885,
+       "source": "https://www.wikidata.org/wiki/Q535",
+       "evidence": {
+        "file": "wikidata-Q535-ad5c440d047974be50e2d65748e301d92019db812ca540da01557b6626dc5038.json",
+        "sha256": "ad5c440d047974be50e2d65748e301d92019db812ca540da01557b6626dc5038",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q535.json"
+       }
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "I. G. Burnham",
+        "ru": "I. G. Burnham"
+       },
+       "born": null,
+       "died": null,
+       "source": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Dramas_%28IA_dramashugo04hugo%29.pdf",
+       "evidence": {
+        "kind": "edition-identity",
+        "edition": "Victor Hugo, Oliver Cromwell, translated by I. G. Burnham (Philadelphia: George Barrie & Son, 1896), Preface, pp. 19–20, National Edition.",
+        "title_page": {
+         "file": "pdf-page-3b4a719f8b5e22a2-8ba7b0575290fa5cdf051f7cc2258fd799db52cde95fbca35dd25b565c73f26e-11-d3f2345fc512aa7904f9f046fb00af82bd3c93ab4f806e4b53191621f0344a03-maker.png",
+         "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Dramas_%28IA_dramashugo04hugo%29.pdf",
+         "sha256": "d3f2345fc512aa7904f9f046fb00af82bd3c93ab4f806e4b53191621f0344a03",
+         "by": "maker",
+         "derived_from": {
+          "file": "burnham.pdf",
+          "sha256": "8ba7b0575290fa5cdf051f7cc2258fd799db52cde95fbca35dd25b565c73f26e",
+          "tool": "pdftoppm",
+          "version": "pdftoppm version 26.05.0",
+          "page": 11,
+          "dpi": 150
+         }
+        },
+        "declaration_page": {
+         "file": "pdf-page-3b4a719f8b5e22a2-8ba7b0575290fa5cdf051f7cc2258fd799db52cde95fbca35dd25b565c73f26e-11-d3f2345fc512aa7904f9f046fb00af82bd3c93ab4f806e4b53191621f0344a03-maker.png",
+         "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Dramas_%28IA_dramashugo04hugo%29.pdf",
+         "sha256": "d3f2345fc512aa7904f9f046fb00af82bd3c93ab4f806e4b53191621f0344a03",
+         "by": "maker",
+         "derived_from": {
+          "file": "burnham.pdf",
+          "sha256": "8ba7b0575290fa5cdf051f7cc2258fd799db52cde95fbca35dd25b565c73f26e",
+          "tool": "pdftoppm",
+          "version": "pdftoppm version 26.05.0",
+          "page": 11,
+          "dpi": 150
+         }
+        },
+        "wording": "Oliver Cromwell translated by I. G. Burnham",
+        "assessment": "The National Edition title page names Victor Hugo and Oliver Cromwell and explicitly attributes this edition to I. G. Burnham; this retains the printed initials without inferring full identity or dates."
+       }
+      }
+     ],
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "638da571600f35e30e7aff26f1350f1b4f040aef8c7f777b596880303b224b56",
+      "non_substantial": "One 52-word sentence from a full-length translated play and preface is selected to compare the source claims; the rest of the preface and the entire play are not reproduced.",
+      "normal_exploitation": "An attributed comparative research display of one sentence alongside the French does not substitute for reading or acquiring the translated book; this assessment is confined to that display.",
+      "source_integrity": "The words and punctuation follow printed pp. 19–20 with line wraps joined; Hugo, the translator as printed, title, publisher, year and pages are attributed. The source is a scan of a published edition."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Victor Hugo",
+        "ru": "Виктор Гюго"
+       },
+       "qid": "Q535",
+       "source": "https://www.wikidata.org/wiki/Q535",
+       "born": [
+        {
+         "time": "+1802-02-26T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1885-05-22T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "I. G. Burnham",
+        "ru": "I. G. Burnham"
+       },
+       "source": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Dramas_%28IA_dramashugo04hugo%29.pdf",
+       "born": [],
+       "died": []
       }
      ]
     }
@@ -16214,17 +16385,26 @@
      "en": "Preface, p. 23"
     },
     "texts": {
-     "fr": "La poésie née du christianisme, la poésie de notre temps est donc le drame ; le caractère du drame est le réel ; le réel résulte de la combinaison toute naturelle de deux types, le sublime et le grotesque, qui se croisent dans le drame, comme ils se croisent dans la vie et dans la création."
+     "fr": "La poésie née du christianisme, la poésie de notre temps est donc le drame ; le caractère du drame est le réel ; le réel résulte de la combinaison toute naturelle de deux types, le sublime et le grotesque, qui se croisent dans le drame, comme ils se croisent dans la vie et dans la création.",
+     "en": "The poetry born of Christianity, the poetry of our time, is therefore the drama; the characteristic of the drama is the real; the real results from the natural combination of two types, the sublime and the grotesque, which meet in the drama, even as they meet in life and in the creation."
     },
     "links": {
-     "fr": "https://archive.org/details/oeuvrescomplte23hugouoft/page/n36/mode/1up"
+     "fr": "https://archive.org/details/oeuvrescomplte23hugouoft/page/n36/mode/1up",
+     "en": "https://archive.org/download/dramashugo04hugo/page/n34.jpg"
     },
     "refs": [
      [
       "fr",
       "Œuvres complètes, Théâtre I (1912), p. 23"
+     ],
+     [
+      "en",
+      "Victor Hugo, Oliver Cromwell, translated by I. G. Burnham (Philadelphia: George Barrie & Son, 1896), Preface, pp. 19–20, National Edition., p. 19, p. 20"
      ]
-    ]
+    ],
+    "witness": {
+     "en": "en-7177d74183625ba6fc510f6d89c0ebc27b0ecd5922aeb9035d69fea8fbb09ad5"
+    }
    },
    "Préface p14": {
     "label": {
