@@ -54,6 +54,15 @@
     "basis": "short-quotation",
     "law": "Russian Civil Code art. 1274(1)(1): attributed quotation for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
    }
+  },
+  "mexico_quotation": {
+   "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+   "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+   "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+   "scope_sha256": "a29e1a9d79a96a071fee8145b3bc52535ad1af481384d046344ad044a217b0fd",
+   "non_substantial": "The 54-word passage reproduces four complete sentences from a three-volume translation. The sequence is needed to compare the two named kinds, their distinct examples and the explicit reservation that the division is inexact; it does not reproduce the larger argument.",
+   "normal_exploitation": "A short, attributed comparative research display beside Hume’s 1739 original, with discussion of the sense and deformity translation choices, does not replace the book or its normal market.",
+   "source_integrity": "The text and punctuation follow the inspected Calpe 1923 vol. II p. 8 page; tranquilo and violento retain their source italics. Attribution names Hume, translator Vicente Viqueira, Madrid, Calpe, 1923, vol. II p. 8, and the University scan."
   }
  },
  "sources": [],
@@ -76,13 +85,15 @@
    "text": "Las impresiones reflexivas pueden dividirse en dos géneros: el tranquilo y el violento. Del primer género es el sentimiento de la belleza y fealdad en la acción, composición y objetos externos. Del segundo son las pasiones de amor y odio, pena y alegría, orgullo y humildad. Esta división se halla lejos de ser exacta.",
    "transcription": {
     "kind": "human-page",
-    "reason": "Human transcription of the 1923 Calpe page image, preserving its complete four sentences and punctuation; italicized classification terms are recorded separately.",
+    "reason": "Human transcription of the 1923 Calpe page image, preserving its four complete sentences and punctuation; the two printed italic terms are recorded separately.",
     "original_text": "Las impresiones reflexivas pueden dividirse en dos géneros: el tranquilo y el violento. Del primer género es el sentimiento de la belleza y fealdad en la acción, composición y objetos externos. Del segundo son las pasiones de amor y odio, pena y alegría, orgullo y humildad. Esta división se halla lejos de ser exacta."
    },
    "page": "vol. II, p. 8",
    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf/page12-1280px-Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf.jpg",
    "image_sha256": "339ef7782913eb519d93b16b57de6cb06ede343c937d25022523ad3e4cf10b4d",
    "alignment": "The two types of reflective impressions, beauty and deformity in action, composition and external objects, the six passions, and the qualification that the division is far from exact are preserved. Sentimiento renders sense; fealdad narrows deformity to ugliness, while retaining its contrast with beauty.",
+   "lines": "7",
+   "justification": "All four sentences are necessary to compare the two named categories, their contrasting examples, and Hume’s explicit qualification that the division is inexact; removing any would obscure the selected argument.",
    "emphasis": [
     {
      "text": "tranquilo",
@@ -101,5 +112,68 @@
    ]
   }
  },
- "review": {}
+ "review": {
+  "reader": "codex-2026-12-02-treatise-viqueira-second",
+  "model": "gpt-6.1-terra",
+  "date": "2026-12-02",
+  "places": {
+   "II.1.1 p3": {
+    "reads": "as the packet",
+    "alignment": "Independently obtained and opened the original 1739 vol. II p. 3 and Viqueira 1923 vol. II p. 8. All four complete sentences preserve the two classes, examples, six passions, and qualification that the division is inexact. Sentimiento renders sense and fealdad narrows deformity to ugliness, while its opposition to beauty remains. Both named classes are italicized in each printed edition.",
+    "alignment_outcome": "yes",
+    "alignment_sha256": "c918a7be884a44a1679380a50889f5e30938dfbb1a8a331e1a4d5cc64b3486bb",
+    "image_sha256": "339ef7782913eb519d93b16b57de6cb06ede343c937d25022523ad3e4cf10b4d"
+   }
+  },
+  "emphasis": {
+   "II.1.1 p3": {
+    "reader": "codex-2026-12-02-treatise-viqueira-second",
+    "sha256": "ce2a7f3728404b41cb88c3a66bf604d6d63cdbe7f47a02fec19e5ca6e96959b9",
+    "assessment": "Independently retrieved and opened Calpe 1923 vol. II p. 8; tranquilo and violento are each italicized as the two named classes of reflective impressions, parallel to calm and violent in the original 1739 page. Both marks are meaningful to the classification."
+   }
+  },
+  "mexico_quotation": {
+   "reader": "codex-2026-12-02-treatise-viqueira-second",
+   "date": "2026-12-02",
+   "sha256": "717a23dbd6b6799bbbc372b02c59b1bb8d612828bb913882c90fc170c0a5b3aa",
+   "assessment": "The independent reader counted 54 words in four complete sentences and searched the corpus for other accepted Viqueira passages, finding none. The short sequence from a three-volume translation is needed to compare both categories, their examples and the explicit limitation of the classification; it does not replace the larger work. The reader personally retrieved and checked Calpe 1923 vol. II p. 8, words and punctuation, and the italics on tranquilo and violento. This narrow assessment requires the actual comparative display with those marks and attribution of Hume, Viqueira, edition and page. It does not determine Mexican term or transitional public-domain status.",
+   "outcome": "approved"
+  }
+ },
+ "withdrawn_places": [
+  {
+   "loc": "II.1.1 p3",
+   "place": {
+    "text": "Las impresiones reflexivas pueden dividirse en dos géneros: el tranquilo y el violento. Del primer género es el sentimiento de la belleza y fealdad en la acción, composición y objetos externos. Del segundo son las pasiones de amor y odio, pena y alegría, orgullo y humildad. Esta división se halla lejos de ser exacta.",
+    "transcription": {
+     "kind": "human-page",
+     "reason": "Human transcription of the 1923 Calpe page image, preserving its complete four sentences and punctuation; italicized classification terms are recorded separately.",
+     "original_text": "Las impresiones reflexivas pueden dividirse en dos géneros: el tranquilo y el violento. Del primer género es el sentimiento de la belleza y fealdad en la acción, composición y objetos externos. Del segundo son las pasiones de amor y odio, pena y alegría, orgullo y humildad. Esta división se halla lejos de ser exacta."
+    },
+    "page": "vol. II, p. 8",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf/page12-1280px-Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf.jpg",
+    "image_sha256": "339ef7782913eb519d93b16b57de6cb06ede343c937d25022523ad3e4cf10b4d",
+    "alignment": "The two types of reflective impressions, beauty and deformity in action, composition and external objects, the six passions, and the qualification that the division is far from exact are preserved. Sentimiento renders sense; fealdad narrows deformity to ugliness, while retaining its contrast with beauty.",
+    "emphasis": [
+     {
+      "text": "tranquilo",
+      "page": "vol. II, p. 8",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf/page12-1280px-Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf.jpg",
+      "image_sha256": "339ef7782913eb519d93b16b57de6cb06ede343c937d25022523ad3e4cf10b4d",
+      "reason": "Italic in the 1923 page: one of the two named categories of reflective impressions."
+     },
+     {
+      "text": "violento",
+      "page": "vol. II, p. 8",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf/page12-1280px-Tratado_de_la_naturaleza_humana_-_Tomo_II_%281923%29.pdf.jpg",
+      "image_sha256": "339ef7782913eb519d93b16b57de6cb06ede343c937d25022523ad3e4cf10b4d",
+      "reason": "Italic in the 1923 page: the second named category contrasts with tranquilo."
+     }
+    ]
+   },
+   "review": {},
+   "reason": "Re-record the unchanged human page transcription with its seven printed lines and a concrete justification for the four complete sentences; preserve this draft in history.",
+   "date": "2026-12-02"
+  }
+ ]
 }
