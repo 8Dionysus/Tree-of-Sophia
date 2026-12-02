@@ -164,6 +164,13 @@
    "record": "bonsai/review/aesthetics/readings/2026-11-28-poetics-antheus.json"
   },
   {
+   "id": "codex-2026-12-01-poetics-plot-action",
+   "model": "Codex",
+   "date": "2026-12-01",
+   "reads": "Aristotle, Poetics VIII, in the Greek public corpus, beside the register and the existing reading of the same sentence.",
+   "record": "bonsai/review/aesthetics/readings/2026-12-01-poetics-plot-action.json"
+  },
+  {
    "id": "terra-2026-11-10-aesthetica",
    "model": "gpt-6.1-terra",
    "date": "2026-11-10",
@@ -20037,6 +20044,27 @@
    "admission": "map",
    "grew_from": [
     "A:R085"
+   ]
+  },
+  {
+   "id": "plot:embodies:unity-of-action",
+   "from": "plot",
+   "to": "unity-of-action",
+   "verb": {
+    "ru": "как подражание действию должна воплощать",
+    "en": "as an imitation of action must embody"
+   },
+   "grounds": [
+    "aristotle.poetics:whole-and-parts"
+   ],
+   "status": "text",
+   "reading": {
+    "reader": "codex-2026-12-01-poetics-plot-action",
+    "verdict": "confirmed"
+   },
+   "admission": "map",
+   "grew_from": [
+    "A:R068"
    ]
   },
   {
