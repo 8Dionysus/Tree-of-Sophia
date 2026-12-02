@@ -3717,3 +3717,31 @@ class ReopenExtensionTest(unittest.TestCase):
             self.assertFalse((p/'accepted.json').exists());event=kit.part(str(p),'reopen-history.json')[0]
             self.assertEqual(event['predecessor']['review.json'],review);self.assertEqual(event['reader'],'new-second');self.assertEqual(kit.part(str(p),'review.json'),{})
             event['predecessor']['review.json']['accept']=False;put('reopen-history.json',[event]);self.assertTrue(any('predecessor differs' in x for x in kit.reopen_problems(str(p))))
+
+
+class WitnessPublicationBoundTest(unittest.TestCase):
+    def test_conservative_bound_preserves_unknown_year_and_needs_independent_review(self):
+        import argparse,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/es.json';folder=Path(tmp)/'cache/work/witnesses/es';folder.mkdir(parents=True)
+            raw=b'Volume four, Madrid, publication date 1872/1875.';(folder/'catalog.txt').write_bytes(raw);source={'file':'catalog.txt','url':'https://example.org/catalog','sha256':hashlib.sha256(raw).hexdigest(),'fetched':'2026-12-02'}
+            rights={country:{'basis':'public-domain','law':'A documented territorial rule applies to this edition.'} for country in kit.JURISDICTIONS}
+            data={'language':'es','witness':{'maker':'maker','edition':'Volume four, Madrid','year':None,'rights':rights,'persons':[{'role':'author','died':1800},{'role':'translator','died':1886}]},'sources':[source],'images':[],'places':{},'review':{}};file.write_text(json.dumps(data))
+            args=argparse.Namespace(packet=str(path),language='es',maker='maker',source='catalog.txt',latest_year=1875,excerpt='publication date 1872/1875',assessment='The catalogue dates this exact volume to 1872 through 1875, and the edition identity was compared with the selected copy.')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')),patch.object(kit,'world',return_value={'fragments':{'places':{}}}),patch.object(kit,'layer_authors',return_value=[]):
+                kit.cmd_witness_publication_bound(args);current=json.loads(file.read_text());self.assertIsNone(current['witness']['year'])
+                self.assertEqual(kit.witness_publication_bound_problems(str(path),'es',current),[])
+                self.assertTrue(kit.witness_publication_bound_problems(str(path),'es',current,second=True))
+                self.assertIn('rights.usa is not established by dates',kit.witness_problems(str(path),'es',current,second=True,offline=True))
+                current['review']={'reader':'second'};file.write_text(json.dumps(current));review=argparse.Namespace(packet=str(path),language='es',reader='second',assessment='I independently compared the catalogue date range and the identity of this exact printing with the selected edition.')
+                with patch.object(kit,'get',return_value=raw):kit.cmd_witness_publication_bound_review(review)
+                checked=json.loads(file.read_text());self.assertEqual(kit.witness_publication_bound_problems(str(path),'es',checked,second=True),[])
+                self.assertNotIn('rights.usa is not established by dates',kit.witness_problems(str(path),'es',checked,second=True,offline=True))
+                checked['review']['publication_bound']['reader']='maker';self.assertTrue(kit.witness_publication_bound_problems(str(path),'es',checked,second=True));checked['review']['publication_bound']['reader']='second'
+                (folder/'catalog.txt').write_bytes(raw+b' altered');self.assertTrue(kit.witness_publication_bound_problems(str(path),'es',checked,second=True));(folder/'catalog.txt').write_bytes(raw)
+                second=folder/checked['review']['publication_bound']['file'];second.write_bytes(raw+b' altered');self.assertTrue(kit.witness_publication_bound_problems(str(path),'es',checked,second=True));second.write_bytes(raw)
+                checked['witness']['edition']='A different printing';self.assertTrue(kit.witness_publication_bound_problems(str(path),'es',checked));checked['witness']['edition']='Volume four, Madrid'
+                file.write_text(json.dumps(checked));withdraw=argparse.Namespace(packet=str(path),language='es',maker='maker',reason='The source may refer to a different copy, so the claimed bound is no longer supported.')
+                kit.cmd_witness_publication_bound_withdraw(withdraw);after=json.loads(file.read_text());self.assertIsNone(after['witness']['year']);self.assertNotIn('publication_bound',after['witness']);self.assertEqual(after['review'],{});self.assertEqual(after['publication_bound_withdrawals'][0]['predecessor']['bound']['latest_year'],1875)
+                self.assertIn('rights.usa is not established by dates',kit.witness_problems(str(path),'es',after,offline=True))

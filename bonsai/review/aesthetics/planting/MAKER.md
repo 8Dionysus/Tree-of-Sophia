@@ -1202,3 +1202,17 @@ REASON` adds evidence bound to that exact withdrawal. The session must identify
 the named reader and its recorded contexts must agree with the stated launch;
 the source JSONL remains in the local witness cache, outside Git. The original
 withdrawal and its substantive finding are not rewritten or newly accepted.
+
+When the exact publication year of a witness is unknown, a maker may use
+`witness-publication-bound . LANG --maker ID --source CATALOG-FILE
+--latest-year YEAR --excerpt 'exact dated source words' --assessment '…'`.
+The source must already be fetched and must identify the exact selected edition;
+explain any uncertainty or conflicting catalogues. The exact `witness.year`
+remains null. A different witness reader refetches the same source and records
+`witness-publication-bound-review . LANG --reader ID --assessment '…'` after
+checking the bound against the actual edition. A valid bound can stand in for
+an upper year only in the existing date calculation; it does not settle edition
+identity, other contributors or territorial law on its own. If the evidence no
+longer supports the bound, use `witness-publication-bound-withdraw` with the
+maker and reason; predecessor and review remain available and the gate must be
+satisfied again. Never use a catalogue for another copy as proof of this copy.

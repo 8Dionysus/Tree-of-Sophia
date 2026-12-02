@@ -3295,6 +3295,52 @@ def cmd_witness_rights(args):
     data['review']={};save(witness_file(path,args.language),data)
     print('jurisdictional rights updated; a new second reading is required')
 
+def witness_publication_bound_problems(path,lang,data,second=False,offline=False):
+    witness=data.get('witness') or {};proof=witness.get('publication_bound')
+    if proof is None:return []
+    if not isinstance(proof,dict):return ['publication bound is malformed']
+    source=proof.get('source') or {};upper=proof.get('latest_year');excerpt=proof.get('excerpt');known=next((item for item in data.get('sources') or [] if isinstance(item,dict) and all(item.get(k)==source.get(k) for k in ('file','url','sha256','fetched'))),None) if isinstance(source,dict) else None
+    if witness.get('year') is not None or type(upper) is not int or not 1<=upper<=datetime.date.today().year or not isinstance(excerpt,str) or str(upper) not in excerpt or len(excerpt.strip())<8 or len(str(proof.get('assessment','')).strip())<80 or proof.get('edition')!=witness.get('edition') or proof.get('maker')!=witness.get('maker') or not proof.get('maker') or not known or not lawful_url(source.get('url')) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(source.get('fetched') or '')) or not re.fullmatch(r'[a-f0-9]{64}',str(source.get('sha256') or '')):
+        return ['publication bound needs an unknown exact year, the exact edition, a fetched dated source and a specific assessment']
+    if not offline:
+        try:
+            raw=Path(witness_cache(path,lang,source['file'])).read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=source['sha256'] or squeeze(excerpt) not in squeeze(plain(raw,source['file'])):return ['publication bound source or its quoted date changed']
+        except (OSError,KeyError,ValueError,TypeError):return ['publication bound source is unavailable']
+    if second:
+        review=data.get('review') or {};reader=review.get('reader');check=review.get('publication_bound') or {}
+        if not reader or reader==proof['maker'] or check.get('reader')!=reader or check.get('sha256')!=page_number_digest(proof) or check.get('source_sha256')!=source['sha256'] or check.get('file')!='publication-bound-second-'+source['sha256']+'.source' or len(str(check.get('assessment','')).strip())<80:return ['publication bound needs an independent source and exact-edition assessment']
+        if not offline:
+            try:
+                if hashlib.sha256(Path(witness_cache(path,lang,check['file'])).read_bytes()).hexdigest()!=source['sha256']:return ['independent publication-bound source changed']
+            except OSError:return ['independent publication-bound source is unavailable']
+    return []
+
+def cmd_witness_publication_bound(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);witness=data.get('witness') or {};source=next((item for item in data.get('sources') or [] if item.get('file')==args.source),None)
+    if witness.get('publication_bound') or not source or args.maker!=witness.get('maker') or not args.maker:die('the maker must select a fetched source for an edition without an existing bound')
+    witness['publication_bound']={'edition':witness.get('edition'),'maker':args.maker,'latest_year':args.latest_year,'source':{k:source.get(k) for k in ('file','url','sha256','fetched')},'excerpt':args.excerpt,'assessment':args.assessment}
+    issues=witness_publication_bound_problems(path,args.language,data)
+    if issues:die('; '.join(issues))
+    data['review']={};save(witness_file(path,args.language),data);print('upper publication bound recorded; independent edition and source review is required')
+
+def cmd_witness_publication_bound_review(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);proof=(data.get('witness') or {}).get('publication_bound') or {};review=data.get('review') or {};reader=review.get('reader')
+    if not reader or reader!=args.reader or reader==proof.get('maker') or len(args.assessment.strip())<80:die('the independent witness reader must assess the exact source and edition')
+    issues=witness_publication_bound_problems(path,args.language,data)
+    if issues:die('; '.join(issues))
+    source=proof['source'];raw=get(source['url'])
+    if hashlib.sha256(raw).hexdigest()!=source['sha256']:die('the independently fetched source differs; inspect the edition before review')
+    name='publication-bound-second-'+source['sha256']+'.source';Path(witness_cache(path,args.language,name)).write_bytes(raw)
+    review['publication_bound']={'reader':reader,'sha256':page_number_digest(proof),'source_sha256':source['sha256'],'file':name,'assessment':args.assessment,'date':today()};data['review']=review;save(witness_file(path,args.language),data)
+    print('independent publication-bound assessment recorded for the exact source and edition')
+
+def cmd_witness_publication_bound_withdraw(args):
+    path=packet(args.packet);data=editable_witness_data(path,args.language);witness=data.get('witness') or {};proof=witness.get('publication_bound')
+    if not isinstance(proof,dict) or not args.maker or args.maker!=witness.get('maker') or len(args.reason.strip())<40:die('the witness maker must explain withdrawal of the recorded bound')
+    snapshot={'bound':proof,'review':data.get('review') or {}};data.setdefault('publication_bound_withdrawals',[]).append({'predecessor':snapshot,'sha256':page_number_digest(snapshot),'maker':args.maker,'reason':args.reason,'date':today()});witness.pop('publication_bound');data['review']={};save(witness_file(path,args.language),data)
+    print('publication bound withdrawn with its predecessor and review; no exact year was asserted')
+
 def cmd_witness_rights_withdraw(args):
     path=packet(args.packet);file=Path(witness_file(path,args.language));data=editable_witness_data(path,args.language)
     witness=data.get('witness') or {};rights=witness.get('rights') or {};prior=rights.get(args.jurisdiction)
@@ -4851,6 +4897,8 @@ def witness_public_domain_by_dates(people,year):
 def witness_problems(path,lang,data,second=False,offline=False):
     problems=[];add=problems.append;witness=data.get('witness') or {};places=data.get('places') or {}
     problems.extend(creator_removal_problems(data))
+    if any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) or not item.get('maker') or len(str(item.get('reason','')).strip())<40 for item in data.get('publication_bound_withdrawals') or []):add('publication-bound withdrawal needs its exact predecessor and reason')
+    publication_bound_issues=witness_publication_bound_problems(path,lang,data,second=second,offline=offline);problems.extend(publication_bound_issues)
 
     if any(not isinstance(item,dict) or not isinstance(item.get('predecessor'),dict) or item.get('sha256')!=page_number_digest(item['predecessor']) for item in data.get('institutional_identity_history') or []):add('institutional identity history needs its exact predecessor and review')
     if any(not isinstance(item,dict) or not isinstance(item.get('place'),dict) or item.get('place_sha256')!=page_number_digest(item['place']) or not item.get('loc') or len(str(item.get('reason','')).strip())<40 for item in data.get('alignment_note_history') or []):add('alignment note history needs its exact predecessor and reason')
@@ -4949,7 +4997,9 @@ def witness_problems(path,lang,data,second=False,offline=False):
                     if not any(str(value).casefold() in labels for value in (person.get('name') or {}).values() if value):add(f'{qid}: name differs from the fetched entity')
             except (OSError,KeyError,ValueError,TypeError):add(f'{qid or person.get("name")}: person evidence is missing or invalid')
     problems.extend(license_problems(witness,data.get('sources') or [],lambda name:witness_cache(path,lang,name),data.get('review') or {},witness.get('maker'),second,offline))
-    dates=witness_public_domain_by_dates(people,witness.get('year'))
+    publication_year=witness.get('year')
+    if publication_year is None and witness.get('publication_bound') and not publication_bound_issues:publication_year=witness['publication_bound']['latest_year']
+    dates=witness_public_domain_by_dates(people,publication_year)
     if anonymous:
         # The EU anonymous term applies to this translation; identified authors
         # and editors retain their own death-based terms. Russia needs its own evidence.
@@ -5111,6 +5161,9 @@ def main():
     sub('witness-open',cmd_witness_open,P,(('language',),{}),(('metadata',),{}))
     sub('witness-info',cmd_witness_info,P,(('language',),{}),(('file',),{}));
     sub('witness-rights',cmd_witness_rights,P,(('language',),{}),(('jurisdiction',),{'choices':JURISDICTIONS}),(('basis',),{'choices':sorted(BASES)}),(('law',),{}));
+    sub('witness-publication-bound',cmd_witness_publication_bound,P,(('language',),{}),(('--maker',),{'required':True}),(('--source',),{'required':True}),(('--latest-year',),{'type':int,'required':True}),(('--excerpt',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('witness-publication-bound-review',cmd_witness_publication_bound_review,P,(('language',),{}),(('--reader',),{'required':True}),(('--assessment',),{'required':True}))
+    sub('witness-publication-bound-withdraw',cmd_witness_publication_bound_withdraw,P,(('language',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('witness-rights-withdraw',cmd_witness_rights_withdraw,P,(('language',),{}),(('jurisdiction',),{'choices':JURISDICTIONS}),(('--maker',),{'required':True}),(('--reason',),{'required':True}));
     sub('licence',cmd_licence,P,(('source',),{}),(('url',),{}),(('explanation',),{}),(('--language',),{}));
     sub('licence-policy',cmd_licence_policy,P,(('source',),{}),(('policy',),{}),(('url',),{}),(('explanation',),{}),(('exception_search',),{}),(('--language',),{}))
