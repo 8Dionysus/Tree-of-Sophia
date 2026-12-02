@@ -290,3 +290,11 @@ After recording the new page inspections and independent human-page assessments,
 use `page-review-handoff-check . --reader NEW-ID --assessment '…'` to bind the
 new reader's assessment to the preserved review and unchanged source scope. A
 pending handoff keeps the packet gate closed.
+
+`review-metadata-codex-turn . --file SESSION.jsonl --session SESSION-ID
+--turn TURN-ID --model MODEL --effort EFFORT --reason '…'` adds metadata for
+one documented turn while preserving the complete review. Select the turn that
+actually produced the review: a session can contain turns with different model
+settings. The command validates the named turn's launch context; selecting the
+turn is an evidence assessment, not an automatic finding about its contents.
+The original session JSONL stays in the private local cache, outside Git.

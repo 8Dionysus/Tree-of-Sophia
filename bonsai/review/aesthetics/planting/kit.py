@@ -3005,12 +3005,17 @@ def review_metadata_problems(path):
     problems=[]
     for item in history:
         try:
-            if not isinstance(item,dict) or not re.fullmatch(r'[a-f0-9]{64}',item.get('log_sha256','')) or item.get('file')!='review-launch-'+item['log_sha256']+'.log':raise ValueError()
-            review=item.get('predecessor')
-            if not isinstance(review,dict) or page_number_digest(review)!=item.get('review_sha256'):raise ValueError()
-            raw=Path(cache(path,item['file'])).read_bytes();header=raw.decode('utf-8').split('\nuser\n',1)[0]
+            if not isinstance(item,dict) or not re.fullmatch(r'[a-f0-9]{64}',item.get('log_sha256','')):raise ValueError()
+            review=item.get('predecessor');codex=item.get('format')=='codex-jsonl'
+            if not isinstance(review,dict) or page_number_digest(review)!=item.get('review_sha256') or item.get('file')!='review-launch-'+item['log_sha256']+('.jsonl' if codex else '.log'):raise ValueError()
+            raw=Path(cache(path,item['file'])).read_bytes()
             if hashlib.sha256(raw).hexdigest()!=item['log_sha256'] or not re.fullmatch(r'[0-9a-f-]{36}',item.get('session','')) or item['session'][:8] not in str((review.get('reader') or {}).get('id','')):raise ValueError()
-            if not all(re.search(r'^'+re.escape(key)+r': '+re.escape(item[field])+r'\s*$',header,re.MULTILINE) for key,field in (('session id','session'),('model','model'),('reasoning effort','effort'))):raise ValueError()
+            if codex:
+                rows=[json.loads(line) for line in raw.splitlines() if line.strip()];sessions=[r.get('payload',{}).get('id') for r in rows if r.get('type')=='session_meta'];contexts=[r.get('payload',{}) for r in rows if r.get('type')=='turn_context' and r.get('payload',{}).get('turn_id')==item.get('turn')]
+                if item['session'] not in str((review.get('reader') or {}).get('id','')) or sessions!=[item['session']] or len(contexts)!=1 or contexts[0].get('model')!=item.get('model') or contexts[0].get('effort')!=item.get('effort'):raise ValueError()
+            else:
+                header=raw.decode('utf-8').split('\nuser\n',1)[0]
+                if not all(re.search(r'^'+re.escape(key)+r': '+re.escape(item[field])+r'\s*$',header,re.MULTILINE) for key,field in (('session id','session'),('model','model'),('reasoning effort','effort'))):raise ValueError()
             if len(str(item.get('reason','')).strip())<40:raise ValueError()
         except (OSError,UnicodeError,ValueError,TypeError,KeyError,StopIteration):problems.append('review metadata correction needs its exact review and launch log')
     return problems
@@ -3042,6 +3047,22 @@ def cmd_revision_handoff_assess(args):
     if part(path,'accepted.json') is not None or not latest.get('previous_maker') or not maker or maker!=args.maker or maker!=latest.get('maker') or len(args.assessment.strip())<80:die('the named successor must assess the current reading and exact inherited evidence')
     save(os.path.join(path,'revision-handoff.json'),{'maker':maker,'scope_sha256':page_number_digest(revision_handoff_scope(path,latest)),'assessment':args.assessment,'date':today()})
     print('successor evidence assessment recorded for this exact revision; independent review is still required')
+
+def cmd_review_metadata_codex_turn(args):
+    path=packet(args.packet);review=part(path,'review.json') or {};reader=(review.get('reader') or {}).get('id')
+    if part(path,'accepted.json') is not None or not reader or len(args.reason.strip())<40:die('an unaccepted reviewed packet and a specific correction reason are required')
+    raw=Path(args.file).read_bytes();digest=hashlib.sha256(raw).hexdigest();filename='review-launch-'+digest+'.jsonl'
+    history=part(path,'review-metadata-corrections.json',[])
+    if not isinstance(history,list):die('review metadata correction history is invalid')
+    record={'predecessor':review,'review_sha256':page_number_digest(review),'log_sha256':digest,'file':filename,'format':'codex-jsonl','session':args.session,'turn':args.turn,'model':args.model,'effort':args.effort,'reason':args.reason,'date':today()}
+    if record in history:die('this correction is already recorded')
+    Path(cache(path,filename)).write_bytes(raw);temporary=Path(path)/'review-metadata-corrections.json';previous=temporary.read_bytes() if temporary.exists() else None
+    save(str(temporary),history+[record]);issues=review_metadata_problems(path)
+    if issues:
+        if previous is None:temporary.unlink()
+        else:temporary.write_bytes(previous)
+        die('; '.join(issues))
+    print('specific Codex turn metadata recorded; original review remains unchanged')
 
 def cmd_revise_unaccepted(args):
     path=packet(args.packet);reading=part(path,'reading.json') or {};review=part(path,'review.json') or {};maker=(reading.get('reader') or {}).get('id')
@@ -4804,6 +4825,7 @@ def main():
     sub('scan-rebind',cmd_scan_rebind,P,(('loc',),{}),(('item',),{}),(('--image',),{'required':True}),(('--reason',),{'required':True}));
     sub('import',cmd_import,P,(('part',),{'choices':['places','reading','review','blocked']}),(('file',),{}));sub('unblock',cmd_unblock,P)
     sub('review-metadata-correction',cmd_review_metadata_correction,P,(('--file',),{'required':True}),(('--session',),{'required':True}),(('--model',),{'required':True}),(('--effort',),{'required':True}),(('--reason',),{'required':True}))
+    sub('review-metadata-codex-turn',cmd_review_metadata_codex_turn,P,(('--file',),{'required':True}),(('--session',),{'required':True}),(('--turn',),{'required':True}),(('--model',),{'required':True}),(('--effort',),{'required':True}),(('--reason',),{'required':True}))
     sub('revise-unaccepted',cmd_revise_unaccepted,P,(('--maker',),{'required':True}),(('--reason',),{'required':True}))
     sub('withdraw-publication-year',cmd_withdraw_publication_year,P,(('--maker',),{'required':True}),(('--reason',),{'required':True}),(('--source',),{'action':'append','required':True}),(('--changes',),{'required':True}))
     sub('original-place-withdraw',cmd_original_place_withdraw,P,(('loc',),{}),(('--maker',),{'required':True}),(('--reason',),{'required':True}))

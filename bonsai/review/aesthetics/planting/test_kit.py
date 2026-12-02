@@ -3544,3 +3544,19 @@ class WitnessReviewMetadataCorrectionTest(unittest.TestCase):
                 self.assertEqual(kit.witness_review_metadata_problems(str(path),'es',after),[])
                 event['review']['places']['p']['alignment_outcome']='yes';self.assertTrue(kit.witness_review_metadata_problems(str(path),'es',after))
                 Path(kit.witness_cache(str(path),'es',event['file'])).write_text('changed');self.assertTrue(kit.witness_review_metadata_problems(str(path),'es',after))
+
+class CodexTurnMetadataTest(unittest.TestCase):
+    def test_mixed_effort_session_requires_exact_turn(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'work';p.mkdir();session='01a2362c-26d6-7bd0-a753-e2b02a5df321';turn='01a23630-b409-75e2-83d8-cb52eafcc251'
+            review={'reader':{'id':'codex-'+session,'model':'unverified'},'images':[{'loc':'p','reads':'as the packet'}],'accept':False};(p/'review.json').write_text(json.dumps(review))
+            log=Path(tmp)/'session.jsonl';log.write_text('\n'.join(json.dumps(x) for x in [{'type':'session_meta','payload':{'id':session}},{'type':'turn_context','payload':{'turn_id':'earlier','model':'gpt-6.1-terra','effort':'high'}},{'type':'turn_context','payload':{'turn_id':turn,'model':'gpt-6.1-terra','effort':'max'}}]))
+            args=argparse.Namespace(packet=str(p),file=str(log),session=session,turn=turn,model='gpt-6.1-terra',effort='high',reason='The selected turn context identifies the actual review launch settings without changing its findings.')
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                with self.assertRaises(SystemExit):kit.cmd_review_metadata_codex_turn(args)
+                self.assertFalse((p/'review-metadata-corrections.json').exists());args.effort='max';kit.cmd_review_metadata_codex_turn(args)
+                self.assertEqual(kit.part(str(p),'review.json'),review);self.assertEqual(kit.review_metadata_problems(str(p)),[])
+                history=kit.part(str(p),'review-metadata-corrections.json');history[0]['turn']='earlier';(p/'review-metadata-corrections.json').write_text(json.dumps(history))
+                self.assertTrue(kit.review_metadata_problems(str(p)))
