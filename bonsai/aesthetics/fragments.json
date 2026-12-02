@@ -3200,6 +3200,49 @@
      }
     }
    },
+   "leon-battista-alberti.de-re-aedificatoria": {
+    "en": {
+     "absent": {
+      "language": "en",
+      "reason": "No English text is taken in this pass: the line plants the original first."
+     },
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/leon-battista-alberti.de-re-aedificatoria/witnesses/en.json",
+     "corrections": [
+      {
+       "loc": "IX.5 p136v",
+       "from": "So much for this. If this is accepted",
+       "to": "So much for this.\n\nIf this is accepted",
+       "offset": 0,
+       "reason": "The anthology page ends one paragraph after this and indents the following paragraph; preserve its actual paragraph break.",
+       "url": "https://marywoodarchtheory.wordpress.com/wp-content/uploads/2013/10/on-the-art-of-building_alberti.pdf",
+       "page": "p. 35",
+       "image_sha256": "a56a07919b221d3f47b65f5059dd450b674492ce76484170ab5d140e19c81dc1"
+      }
+     ],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/leon-battista-alberti.de-re-aedificatoria/witnesses/en.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "78e253cb81ea33259d0b0343da910a772b7265e82f5db8e364af645a00e47011",
+        "non_substantial": "The 65-word passage contains a central definition, but its complete condition, definition and consequence are needed for comparison with the Latin. It is small relative to the whole translated book.",
+        "normal_exploitation": "In the specified attributed comparative research display the excerpt does not replace the book or its normal market; a different display, aggregate volume or commercial use requires reassessment.",
+        "source_integrity": "Preserve the source words and paragraph break, disclose that the printed Latin term is italic in the anthology while plain text omits this typography, and cite Alberti, all three translators and the inspected anthology. MIT pages were not inspected."
+       },
+       "review": {
+        "reader": "codex-hegel-second-2026-12-02",
+        "date": "2026-12-02",
+        "sha256": "6609dbd1244dd9c50aa0585bd10441a3a9e486eada84513a31b7f02f56bad30b",
+        "assessment": "Independent reader codex-hegel-second approves under LFDA 148(I) for the described attributed comparative display of 65 words: condition, definition and consequence are needed, despite the definition’s importance, and the excerpt does not replace the book. Retain the words and paragraph break, disclose loss of italic concinnitas and cite all translators and inspected anthology; aggregate or changed use requires reassessment.",
+        "outcome": "approved"
+       }
+      }
+     ]
+    }
+   },
    "lewis-carroll.through-the-looking-glass-and-what-alice-found": {
     "ru": {
      "absent": {
@@ -3232,6 +3275,33 @@
     }
    },
    "oscar-wilde.preface-to-the-picture-of-dorian-gray": {
+    "de": {
+     "absent": null,
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.preface-to-the-picture-of-dorian-gray/witnesses/de.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.preface-to-the-picture-of-dorian-gray/witnesses/de.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "087b56152a86499244b6631e2c25d665650092ccaf7ad5026f1711adc4f701c9",
+        "non_substantial": "The two passages total 40 German words, express significant theses and are needed in full for the comparison, but are a small part of the preface and the translated novel.",
+        "normal_exploitation": "In the described attributed comparative research display these excerpts do not replace normal exploitation of the preface or translation. Different aggregation or commercial context calls for renewed assessment.",
+        "source_integrity": "Preserve the words and punctuation with Fraktur letterforms normalized, and credit Wilde, Zoozmann, the 1922 edition and the scan. The Mexican transitional copyright term is not asserted to have expired."
+       },
+       "review": {
+        "reader": "codex-hegel-second-2026-12-02",
+        "date": "2026-12-02",
+        "sha256": "e0b996455b2656a32d0ad174dfa97d47975d2c45e87c12e328156a523eb953eb",
+        "assessment": "Independent reader codex-hegel-second approves under LFDA 148(I) for the stated attributed comparative display of both passages, 40 words in all. The complete theses are significant but necessary to compare and do not replace the preface or novel. Preserve text and credit Wilde, Zoozmann and the scan; changed or aggregated use requires reassessment. Mexican transitional public-domain status is not asserted.",
+        "outcome": "approved"
+       }
+      }
+     ]
+    },
     "es": {
      "absent": null,
      "unsearched": null,
@@ -11652,6 +11722,174 @@
        ]
       }
      ]
+    },
+    "en": {
+     "edition": "Leon Battista Alberti, On the Art of Building in Ten Books, translated by Joseph Rykwert, Neil Leach and Robert Tavernor (MIT Press, 1988), pp. 301–303, reprinted in an architectural theory anthology, pp. 34–35. The precise original page within that range has not been inspected.",
+     "year": 1988,
+     "url": "https://marywoodarchtheory.wordpress.com/wp-content/uploads/2013/10/on-the-art-of-building_alberti.pdf",
+     "licence": "The anthology credits MIT Press and states that the passage is reprinted with permission. This permission is for the anthology and does not by itself grant a general licence for our use; the excerpt is separately assessed as a quotation.",
+     "attribution": "Leon Battista Alberti; English translation by Joseph Rykwert, Neil Leach and Robert Tavernor, On the Art of Building in Ten Books (MIT Press, 1988), pp. 301–303; reprinted in architectural theory anthology, pp. 34–35.",
+     "maker": "codex-2026-11-28-alberti-architecture-maker",
+     "normalization": "Preserve printed wording and punctuation; normalize line-break hyphens and whitespace. The Latin term concinnitas is italicized in the printed English anthology; plain text retains the word without typography.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q182046",
+       "name": {
+        "en": "Leon Battista Alberti",
+        "ru": "Леон Баттиста Альберти"
+       },
+       "born": 1404,
+       "died": 1472,
+       "source": "https://www.wikidata.org/wiki/Q182046",
+       "evidence": {
+        "file": "wikidata-Q182046-90205e113fbe9c20456e2dfa7647c35c539db614c4d35afabfcdbcee5b3b930e.json",
+        "sha256": "90205e113fbe9c20456e2dfa7647c35c539db614c4d35afabfcdbcee5b3b930e",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q182046.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q2471129",
+       "name": {
+        "en": "Joseph Rykwert",
+        "ru": "Джозеф Рикверт"
+       },
+       "born": 1926,
+       "died": 2024,
+       "source": "https://www.wikidata.org/wiki/Q2471129",
+       "evidence": {
+        "file": "wikidata-Q2471129-0c22c9cd8fb386e58f614d03cea047b99b4813dc6fd89725e191ada1d0b9c4b1.json",
+        "sha256": "0c22c9cd8fb386e58f614d03cea047b99b4813dc6fd89725e191ada1d0b9c4b1",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2471129.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q6272026",
+       "name": {
+        "en": "Neil Leach",
+        "ru": "Neil Leach"
+       },
+       "born": null,
+       "died": null,
+       "source": "https://www.wikidata.org/wiki/Q6272026",
+       "evidence": {
+        "file": "wikidata-Q6272026-7a44978962296362f539fa530e07d607f959dc49ea3f3ede52e3d8bd795dc6f7.json",
+        "sha256": "7a44978962296362f539fa530e07d607f959dc49ea3f3ede52e3d8bd795dc6f7",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q6272026.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q7350286",
+       "name": {
+        "en": "Robert Tavernor",
+        "ru": "Robert Tavernor"
+       },
+       "born": 1954,
+       "died": null,
+       "source": "https://www.wikidata.org/wiki/Q7350286",
+       "evidence": {
+        "file": "wikidata-Q7350286-ec4ba497436c082d57501c3f1f0b3ae8076c17de4bcad0691bbf82055ac23650.json",
+        "sha256": "ec4ba497436c082d57501c3f1f0b3ae8076c17de4bcad0691bbf82055ac23650",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q7350286.json"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 USC section 107: a short attributed passage is used for comparative research and criticism. Fair use depends on actual display, aggregation and commercial context. https://www.copyright.gov/title17/92chap1.html#107"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d) concerns attributed quotation for criticism or review to the extent justified, subject to applicable national law and context. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1) allows attributed quotation of lawfully published works for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "78e253cb81ea33259d0b0343da910a772b7265e82f5db8e364af645a00e47011",
+      "non_substantial": "The 65-word passage contains a central definition, but its complete condition, definition and consequence are needed for comparison with the Latin. It is small relative to the whole translated book.",
+      "normal_exploitation": "In the specified attributed comparative research display the excerpt does not replace the book or its normal market; a different display, aggregate volume or commercial use requires reassessment.",
+      "source_integrity": "Preserve the source words and paragraph break, disclose that the printed Latin term is italic in the anthology while plain text omits this typography, and cite Alberti, all three translators and the inspected anthology. MIT pages were not inspected."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Leon Battista Alberti",
+        "ru": "Леон Баттиста Альберти"
+       },
+       "qid": "Q182046",
+       "source": "https://www.wikidata.org/wiki/Q182046",
+       "born": [
+        {
+         "time": "+1404-02-14T00:00:00Z",
+         "precision": 11,
+         "calendar_model": "http://www.wikidata.org/entity/Q1985786"
+        }
+       ],
+       "died": [
+        {
+         "time": "+1472-04-25T00:00:00Z",
+         "precision": 11,
+         "calendar_model": "http://www.wikidata.org/entity/Q1985786"
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Joseph Rykwert",
+        "ru": "Джозеф Рикверт"
+       },
+       "qid": "Q2471129",
+       "source": "https://www.wikidata.org/wiki/Q2471129",
+       "born": [
+        {
+         "year": 1926
+        }
+       ],
+       "died": [
+        {
+         "year": 2024
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Neil Leach",
+        "ru": "Neil Leach"
+       },
+       "qid": "Q6272026",
+       "source": "https://www.wikidata.org/wiki/Q6272026",
+       "born": [],
+       "died": []
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Robert Tavernor",
+        "ru": "Robert Tavernor"
+       },
+       "qid": "Q7350286",
+       "source": "https://www.wikidata.org/wiki/Q7350286",
+       "born": [
+        {
+         "year": 1954
+        }
+       ],
+       "died": []
+      }
+     ]
     }
    },
    "absent": [],
@@ -11659,10 +11897,6 @@
     {
      "language": "ru",
      "reason": "No Russian text is taken in this pass: the line plants the original first."
-    },
-    {
-     "language": "en",
-     "reason": "No English text is taken in this pass: the line plants the original first."
     }
    ]
   },
@@ -11892,6 +12126,114 @@
         {
          "time": "+1900-11-30T00:00:00Z",
          "precision": 11
+        }
+       ]
+      }
+     ]
+    },
+    "de": {
+     "edition": "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy.",
+     "year": 1922,
+     "url": "https://archive.org/details/dasbildnisdesdor00wilde",
+     "licence": "Public-domain 1922 printing in the USA and public-domain term in EU and Russia for author and translator. Mexico is separately assessed as a limited quotation; the effect of its historical transitional rules is not assumed.",
+     "attribution": "Oscar Wilde, Das Bildnis des Dorian Gray, translated by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered leaf n8; University of Illinois copy via Internet Archive.",
+     "maker": "codex-2026-11-28-wilde-zoozmann-maker",
+     "normalization": "Preserve printed words, historical spelling, accents and punctuation; normalize Fraktur letterforms, line-break hyphenation and whitespace.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q30875",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "born": 1854,
+       "died": 1900,
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "evidence": {
+        "file": "wikidata-Q30875-d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0.json",
+        "sha256": "d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q30875.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q2150985",
+       "name": {
+        "en": "Richard Zoozmann",
+        "ru": "Richard Zoozmann"
+       },
+       "born": 1863,
+       "died": 1934,
+       "source": "https://www.wikidata.org/wiki/Q2150985",
+       "evidence": {
+        "file": "wikidata-Q2150985-ad98298d0b6f2726ddca0d8666162f7f5fd741653ea677c40dfe4b73151dc277.json",
+        "sha256": "ad98298d0b6f2726ddca0d8666162f7f5fd741653ea677c40dfe4b73151dc277",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2150985.json"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "public-domain",
+       "law": "The 1922 printing was published before 1931; 17 USC section 304 and current US public-domain term. https://www.copyright.gov/title17/92chap3.html#304"
+      },
+      "eu": {
+       "basis": "public-domain",
+       "law": "Wilde died 1900 and Zoozmann 1934, both more than 70 years ago; Directive 2006/116/EC article 1, subject to implementation and edition-specific rights. https://eur-lex.europa.eu/eli/dir/2006/116/oj"
+      },
+      "russia": {
+       "basis": "public-domain",
+       "law": "Wilde died 1900 and Zoozmann 1934; the earlier Russian 50-year term expired before 1993 and the current term has elapsed. Russian Civil Code article 1281 and Federal Law 231-FZ article 6. https://www.consultant.ru/document/cons_doc_LAW_64629/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "087b56152a86499244b6631e2c25d665650092ccaf7ad5026f1711adc4f701c9",
+      "non_substantial": "The two passages total 40 German words, express significant theses and are needed in full for the comparison, but are a small part of the preface and the translated novel.",
+      "normal_exploitation": "In the described attributed comparative research display these excerpts do not replace normal exploitation of the preface or translation. Different aggregation or commercial context calls for renewed assessment.",
+      "source_integrity": "Preserve the words and punctuation with Fraktur letterforms normalized, and credit Wilde, Zoozmann, the 1922 edition and the scan. The Mexican transitional copyright term is not asserted to have expired."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "qid": "Q30875",
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "born": [
+        {
+         "time": "+1854-10-16T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1900-11-30T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Richard Zoozmann",
+        "ru": "Richard Zoozmann"
+       },
+       "qid": "Q2150985",
+       "source": "https://www.wikidata.org/wiki/Q2150985",
+       "born": [
+        {
+         "year": 1863
+        }
+       ],
+       "died": [
+        {
+         "year": 1934
         }
        ]
       }
@@ -18066,17 +18408,26 @@
      "en": "Book IX, ch. 5, fol. 136 verso"
     },
     "texts": {
-     "la": "Sed de his hactenus, quae si satis constant, statuisse sic possumus, pulchritudinem esse quendam consensum et conspirationem partium in eo, cuius sunt ad certum numerum finitionem, collocationeque habitam, ita uti concinnitas, hoc est, absoluta primariaque ratio naturae postularit. Hanc ipsam maiorem in modum res aedificatoria sectatur. Hac sibi dignitatem, gratiam, autoritatem vendicat, atque in precio est."
+     "la": "Sed de his hactenus, quae si satis constant, statuisse sic possumus, pulchritudinem esse quendam consensum et conspirationem partium in eo, cuius sunt ad certum numerum finitionem, collocationeque habitam, ita uti concinnitas, hoc est, absoluta primariaque ratio naturae postularit. Hanc ipsam maiorem in modum res aedificatoria sectatur. Hac sibi dignitatem, gratiam, autoritatem vendicat, atque in precio est.",
+     "en": "So much for this.\n\nIf this is accepted, let us conclude as follows. Beauty is a form of sympathy and consonance of the parts within a body, according to definite number, outline, and position, as dictated by concinnitas, the absolute and fundamental rule in Nature. This is the main object of the art of building, and the source of her dignity, charm, authority, and worth."
     },
     "links": {
-     "la": "https://archive.org/details/dereaedificatori00albe/page/n289/mode/1up"
+     "la": "https://archive.org/details/dereaedificatori00albe/page/n289/mode/1up",
+     "en": "https://marywoodarchtheory.wordpress.com/wp-content/uploads/2013/10/on-the-art-of-building_alberti.pdf"
     },
     "refs": [
      [
       "la",
       "1541 Strasbourg edition, fol. 136 verso"
+     ],
+     [
+      "en",
+      "Leon Battista Alberti, On the Art of Building in Ten Books, translated by Joseph Rykwert, Neil Leach and Robert Tavernor (MIT Press, 1988), pp. 301–303, reprinted in an architectural theory anthology, pp. 34–35. The precise original page within that range has not been inspected., p. 35"
      ]
-    ]
+    ],
+    "quotation_justification": {
+     "en": "Four short sentences translate three complete Latin sentences. The condition, definition and consequence are needed together for accurate comparison."
+    }
    }
   },
   "lewis-carroll.through-the-looking-glass-and-what-alice-found": {
@@ -18116,10 +18467,12 @@
     },
     "texts": {
      "en": "There is no such thing as a moral or an immoral book. Books are well written, or badly written. That is all.",
+     "de": "Ein moralisches oder unmoralisches Buch gibt’s überhaupt nicht. Bücher sind gut oder schlecht geschrieben. Sonst nichts.",
      "es": "No hay libros morales ni inmorales. Los libros están bien o mal escritos. Simplemente."
     },
     "links": {
      "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up",
+     "de": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg",
      "es": "https://journals.uco.es/creneida/article/download/5298/4974/5654"
     },
     "refs": [
@@ -18128,10 +18481,21 @@
       "First book edition (London: Ward, Lock & Co., 1891), p. vi"
      ],
      [
+      "de",
+      "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy., chapter Vorbekenntnis"
+     ],
+     [
       "es",
       "Oscar Wilde, El retrato de Dorian Gray, translated by Ricardo Baeza (Madrid: Atenea, 1919), vol. I, p. 5, quoted in Andrés Soria Olmedo, Esta es mi cara y esta mi alma, Creneida 3 (2015), pp. 16–17 n. 39., p. 16, p. 17"
      ]
-    ]
+    ],
+    "addresses": {
+     "de": {
+      "kind": "chapter",
+      "value": "Vorbekenntnis",
+      "url": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
+     }
+    }
    },
    "Preface p6b": {
     "label": {
@@ -18139,17 +18503,30 @@
      "en": "Preface, p. vi"
     },
     "texts": {
-     "en": "The moral life of man forms part of the subject-matter of the artist, but the morality of art consists in the perfect use of an imperfect medium."
+     "en": "The moral life of man forms part of the subject-matter of the artist, but the morality of art consists in the perfect use of an imperfect medium.",
+     "de": "Das sittliche Dasein des Menschen liefert dem Künstler einen Teil des Stoffgebietes, aber die Sittlichkeit der Kunst besteht im vollkommenen Gebrauch eines unvollkommenen Mittels."
     },
     "links": {
-     "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up"
+     "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up",
+     "de": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
     },
     "refs": [
      [
       "en",
       "First book edition (London: Ward, Lock & Co., 1891), p. vi"
+     ],
+     [
+      "de",
+      "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy., chapter Vorbekenntnis"
      ]
-    ]
+    ],
+    "addresses": {
+     "de": {
+      "kind": "chapter",
+      "value": "Vorbekenntnis",
+      "url": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
+     }
+    }
    }
   },
   "otto-rank.der-doppelgaenger": {
