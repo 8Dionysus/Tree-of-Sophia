@@ -1130,3 +1130,12 @@ metadata annotation. The session ID must identify that reader and every recorded
 turn context must agree with the claimed model and effort. The original session
 bytes remain in the local witness cache outside Git; keep them private and
 available for validation. The annotation is not a new semantic or rights review.
+
+For an accepted but unplanted semantic extension with a new independent
+finding, `reopen-extension . --reader ID --model MODEL --finding '…'` preserves
+the extension acceptance, reading, review, source evidence and available
+parent review before clearing acceptance. It refuses projected reading IDs,
+projected reader records, extension places already projected, attached accepted
+witnesses and correction receipts. Address the finding and obtain a fresh
+independent review through `reopen-response` and `reopen-review`; this command
+never alters the parent or decides the disputed interpretation.

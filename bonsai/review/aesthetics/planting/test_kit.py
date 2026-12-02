@@ -3560,3 +3560,26 @@ class CodexTurnMetadataTest(unittest.TestCase):
                 self.assertEqual(kit.part(str(p),'review.json'),review);self.assertEqual(kit.review_metadata_problems(str(p)),[])
                 history=kit.part(str(p),'review-metadata-corrections.json');history[0]['turn']='earlier';(p/'review-metadata-corrections.json').write_text(json.dumps(history))
                 self.assertTrue(kit.review_metadata_problems(str(p)))
+
+class ReopenExtensionTest(unittest.TestCase):
+    def test_unplanted_extension_retains_acceptance_and_rejects_projected_reading(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'work/extensions/example';p.mkdir(parents=True);put=lambda n,v:(p/n).write_text(json.dumps(v))
+            reading={'reader':{'id':'maker'},'conceptions':[{'id':'work:claim'}],'links':[]};review={'reader':{'id':'earlier-second'},'accept':True}
+            put('reading.json',reading);put('review.json',review);put('places.json',{'work':'work','places':{'p':{}}});put('evidence.json',{});put('accepted.json',{'by':'line'})
+            world={'field':{'conceptions':[],'links':[],'makers':[],'readers':[]},'fragments':{'works':{'work':{}},'provenance':{}}}
+            args=argparse.Namespace(packet=str(p),reader='new-second',model='gpt-6.1-terra',finding='The source states the purpose of decoration, without proving the claimed achieved effect.')
+            with patch.object(kit,'world',return_value=world):
+                world['field']['conceptions']=[{'id':'work:claim'}]
+                with self.assertRaises(SystemExit):kit.cmd_reopen_extension(args)
+                self.assertTrue((p/'accepted.json').exists());world['field']['conceptions']=[]
+                world['field']['readers']=[{'record':'bonsai/review/aesthetics/planting/packets/work/extensions/example/review.json'}]
+                with self.assertRaises(SystemExit):kit.cmd_reopen_extension(args)
+                world['field']['readers']=[];world['fragments']['provenance']={'translation_packets':{'work':{'en':{'record':'bonsai/review/aesthetics/planting/packets/work/extensions/example/witnesses/en.json'}}}}
+                with self.assertRaises(SystemExit):kit.cmd_reopen_extension(args)
+                world['fragments']['provenance']={};kit.cmd_reopen_extension(args)
+            self.assertFalse((p/'accepted.json').exists());event=kit.part(str(p),'reopen-history.json')[0]
+            self.assertEqual(event['predecessor']['review.json'],review);self.assertEqual(event['reader'],'new-second');self.assertEqual(kit.part(str(p),'review.json'),{})
+            event['predecessor']['review.json']['accept']=False;put('reopen-history.json',[event]);self.assertTrue(any('predecessor differs' in x for x in kit.reopen_problems(str(p))))

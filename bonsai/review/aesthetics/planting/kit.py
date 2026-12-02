@@ -2614,6 +2614,7 @@ def reopen_problems(path,second=False):
     if history and accepted is not None and accepted.get('reopen_sha256')!=page_number_digest({'history':history,'resolutions':resolutions}):problems.append('reopen: the acceptance must bind the exact finding and independent resolutions')
     for index,record in enumerate(history,1):
         if not isinstance(record,dict) or not record.get('finding'):problems.append(f'reopen {index}: invalid finding');continue
+        if record.get('predecessor_sha256') and record.get('predecessor_sha256')!=page_number_digest(record.get('predecessor')):problems.append(f'reopen {index}: predecessor differs from its digest');continue
         revision=record.get('revision_finding')
         if revision:
             if not isinstance(revision,dict) or revision.get('kind') not in ('conceptions','links','left') or not isinstance(revision.get('key'),str):problems.append(f'reopen {index}: invalid revision finding');continue
@@ -2683,6 +2684,35 @@ def cmd_reopen(args):
     os.unlink(os.path.join(path,'accepted.json'))
     save(os.path.join(path,'review.json'),{})
     print('acceptance withdrawn with history; correct the reading and obtain a fresh independent review')
+
+def cmd_reopen_extension(args):
+    """Withdraw only an unplanted extension, retaining its acceptance and finding."""
+    path=packet(args.packet);selector=packet_selector(path);work=work_of(path);accepted=part(path,'accepted.json')
+    if selector==work or '/extensions/' not in selector or not accepted:die('select an accepted extension')
+    if any(accepted.get(key) for key in ('page_number_reviews','text_correction_reviews','original_emphasis_reviews','original_emphasis_withdrawal_reviews')):die('the acceptance holds correction receipts; use a separately reviewed route')
+    reading=part(path,'reading.json') or {};review=part(path,'review.json') or {};maker=(reading.get('reader') or {}).get('id');prior_reader=(review.get('reader') or {}).get('id')
+    if not maker or not prior_reader or prior_reader==maker or not args.reader or args.reader==maker or not args.model or len(args.finding.strip())<40:die('a named reader independent of the maker must state a specific finding')
+    witnesses=Path(path)/'witnesses'
+    if witnesses.is_dir() and any(witnesses.glob('*.json.accepted')):die('accepted extension witnesses need their own reviewed withdrawal first')
+    w=world();field=w['field'];fragments=w['fragments'];ids={record.get('id') for kind in ('conceptions','links') for record in reading.get(kind) or [] if isinstance(record,dict) and record.get('id')}
+    if not ids:die('the extension has no identifiable reading to check against the projection')
+    if any(record.get('id') in ids for kind in ('conceptions','links') for record in field.get(kind,[])):die('the extension reading is already planted')
+    record_path=f'/packets/{selector}/'
+    if any(record_path in str(record.get('record') or '') for kind in ('makers','readers') for record in field.get(kind,[])):die('the extension has a projected reader or maker record')
+    def refers_to_extension(value):
+        if isinstance(value,dict):return any(refers_to_extension(item) for item in value.values())
+        if isinstance(value,list):return any(refers_to_extension(item) for item in value)
+        return isinstance(value,str) and record_path in value
+    if refers_to_extension(fragments.get('provenance') or {}):die('the extension still appears in fragment provenance')
+    own_places=set(((part(path,'places.json') or {}).get('places') or {}));projected=(((fragments.get('provenance') or {}).get('extension_places') or {}).get(work) or {})
+    if own_places.intersection(projected):die('an extension place is already projected; inspect its provenance')
+    snapshots={name:part(path,name) for name in ('accepted.json','reading.json','review.json','places.json','evidence.json')}
+    snapshots['parent-review.json']=part(str(Path(path).parent.parent),'review.json')
+    history=part(path,'reopen-history.json',[])
+    if not isinstance(history,list):die('reopen history is invalid')
+    history.append({'date':today(),'reader':args.reader,'reader_model':args.model,'finding':args.finding,'predecessor':snapshots,'predecessor_sha256':page_number_digest(snapshots)})
+    save(os.path.join(path,'reopen-history.json'),history);os.unlink(os.path.join(path,'accepted.json'));save(os.path.join(path,'review.json'),{})
+    print('unplanted extension acceptance and independent finding retained; correct and independently review again')
 
 def cmd_status(args):
     rows=[]
@@ -4945,6 +4975,7 @@ def main():
     sub('reopen-response',cmd_reopen_response,P,(('index',),{'type':int}),(('--maker',),{'required':True}),(('--assessment',),{'required':True}))
     sub('reopen-review',cmd_reopen_review,P,(('index',),{'type':int}),(('--reader',),{'required':True}),(('--resolution',),{'choices':['resolved','unresolved'],'required':True}),(('--assessment',),{'required':True}))
     sub('settle',cmd_settle,P);sub('accept',cmd_accept,P,(('--by',),{'required':True}),(('--basis',),{}),(('--offline',),{'action':'store_true'}));sub('reopen',cmd_reopen,P,(('--reader',),{'required':True}),(('--finding',),{'required':True}))
+    sub('reopen-extension',cmd_reopen_extension,P,(('--reader',),{'required':True}),(('--model',),{'required':True}),(('--finding',),{'required':True}))
     args=p.parse_args();args.fn(args)
 
 if __name__=='__main__':main()
