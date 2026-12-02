@@ -2685,7 +2685,18 @@
      },
      "unsearched": null,
      "record": "bonsai/review/aesthetics/planting/packets/friedrich-schiller.ueber-das-erhabene/witnesses/ru.json",
-     "corrections": [],
+     "corrections": [
+      {
+       "loc": "Essay p286a",
+       "from": "смешенное",
+       "to": "смешанное",
+       "offset": 22,
+       "reason": "Контекстная современная орфографическая нормализация исторического варианта: на странице напечатано «смѣшенное»; академический словарь 1867–1868 фиксирует «смѣшенный» как вариант от «смѣшать», а ИРЯ РАН для данного значения указывает «смешанное чувство» (https://oross.ruslang.ru/abc/part/es?end=13122&start=13072). Дипломатическое чтение сохранено.",
+       "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+       "page": "p. 170",
+       "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c"
+      }
+     ],
      "page_sources": {
       "Essay p286a": [
        {
@@ -4369,7 +4380,7 @@
      "licence": "Исторический текст общественного достояния; условия использования цифровых изображений РНБ отдельно не установлены.",
      "attribution": "Фридрих Шиллер · перевод А. Х. Востокова (атрибуция Ю. М. Лотмана)",
      "maker": "codex-vostokov-maker-2026-12-02",
-     "normalization": "Russian spelling modernized from the page by the 1918 reform rules in access/web/src/public-research/orthography.mjs, with ѵ rendered as и; wording unchanged.",
+     "normalization": "Russian spelling modernized from the page under the 1918 reform rules in access/web/src/public-research/orthography.mjs, with ѵ rendered as и; the historical equivalent «смѣшенное» is contextually modernized to «смешанное» as separately recorded against p. 170, with the printed form retained in the human transcription.",
      "persons": [
       {
        "role": "author",
@@ -14820,7 +14831,7 @@
     "texts": {
      "de": "Das Gefühl des Erhabenen ist ein gemischtes Gefühl. Es ist eine Zusammensetzung von Wehseyn, das sich in seinem höchsten Grad als ein Schauer äußert, und von Frohseyn, das bis zum Entzücken steigen kann und, ob es gleich nicht eigentlich Lust ist, von feinen Seelen aller Lust doch weit vorgezogen wird. Diese Verbindung zweier widersprechender Empfindungen in einem einzigen Gefühl beweist unsere moralische Selbstständigkeit auf eine unwiderlegliche Weise.",
      "en": "The feeling of sublimity is a mingled feeling. It is a composition of wofulness, which in its highest degree appears as horror, and of joyfulness, which can amount to transport, and although it is not strictly pleasure, is still far preferred to all pleasure by spirits of refinement. This union of two diverse perceptions in a single feeling, proves incontestably our moral independence.",
-     "ru": "Чувство высокого есть смешенное чувство. Смесь горести, коей высшая степень есть трепетный ужас, и радости, которая достичь может до восхищения, и хотя не есть в собственном смысле удовольствие или услаждение, однако же для душ тонко чувствующих несравненно предпочтительнее всякого услаждения. Сие совмещение двух несогласных ощущений в одном чувстве, доказывает моральную нашу самосущность неопровержимым образом."
+     "ru": "Чувство высокого есть смешанное чувство. Смесь горести, коей высшая степень есть трепетный ужас, и радости, которая достичь может до восхищения, и хотя не есть в собственном смысле удовольствие или услаждение, однако же для душ тонко чувствующих несравненно предпочтительнее всякого услаждения. Сие совмещение двух несогласных ощущений в одном чувстве, доказывает моральную нашу самосущность неопровержимым образом."
     },
     "links": {
      "de": "https://archive.org/details/11000676bsb/page/n291/mode/1up",
