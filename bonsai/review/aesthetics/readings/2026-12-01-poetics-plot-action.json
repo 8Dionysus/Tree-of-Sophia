@@ -1,0 +1,36 @@
+{
+  "reader": {
+    "id": "codex-2026-12-01-poetics-plot-action",
+    "model": "Codex",
+    "date": "2026-12-01",
+    "reads": "Aristotle, Poetics VIII, in the Greek public corpus, beside the register and the existing reading of the same sentence."
+  },
+  "library": {
+    "agents": {
+      "aristotle": {"tree": "tos.agent.aristotle"}
+    },
+    "works": {
+      "aristotle.poetics": {
+        "title": {"ru": "Поэтика", "en": "Poetics"},
+        "original": "grc",
+        "tree": "tos.work.retained-antiquity.poetics"
+      }
+    }
+  },
+  "conceptions": [],
+  "links": [
+    {
+      "id": "plot:embodies:unity-of-action",
+      "from_concept": "A:C150",
+      "to_concept": "A:C151",
+      "verb": {
+        "ru": "как подражание действию должна воплощать",
+        "en": "as an imitation of action must embody"
+      },
+      "grounds": ["aristotle.poetics:whole-and-parts"],
+      "status": "text",
+      "verdict": "confirmed",
+      "from": ["A:R068"]
+    }
+  ]
+}

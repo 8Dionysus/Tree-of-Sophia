@@ -71,7 +71,15 @@
         },
         {
           "url": "https://archive.org/details/propaganda00bern_0/page/n12/mode/1up",
-          "observation": "Personally inspected original printing p.9 at image n12; image n13 is printed p.10. Scandata leafNum is one greater than image number here. Opening sentence differs from AST Russian preview: explicit opinions of the masses is not present in the Russian sentence; exact alignment requires independent review."
+          "observation": "Original printing p.9 is image n12; image n13 is printed p.10. Scandata leafNum is one greater than image number here. Maker and independent reader compared it with the AST Russian preview: the translation omits explicit opinions and masses and gives the invisible action a different grammatical subject. Chapter X, complete rights assessment and admission remain open."
+        },
+        {
+          "url": "https://www.melusina.com/rcs_gene/encarte_propaganda.pdf",
+          "observation": "Publisher's 2008 promotional leaflet prints two Spanish opening sentences compared by a researcher with original p.9; it is not a numbered page of the book and does not establish the translator or chapter X. A separate REBIUN catalog attributes the 2010 second edition with the same ISBN to Albert Fuentes; equivalence of printings and reuse rights remain open."
+        },
+        {
+          "url": "https://www.kurt-wolff-stiftung.de/wp-content/uploads/2014/03/kws_2007.pdf",
+          "observation": "Foundation's 2007/08 catalog leaf 32 prints an Orange-Press German excerpt compared with original p.9. It omits an explicit equivalent of organized and is a catalog leaf, not a printed page of the book. Exact printing, chapter X and reuse rights remain open."
         },
         {
           "url": "https://lobid.org/resources/990204400140206441",
@@ -1677,7 +1685,12 @@
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://filosofias.es/wiki/_media/podcast/preparacion/porvivir/yuriko-saito-estetica-cotidiana.pdf",
+          "observation": "A researcher inspected a nine-leaf Spanish PDF which attributes translation and version to Jorge Echavarría Carvajal, July 2011, and identifies the 2001 article and DOI. An independent UNAL article cites a translation under that name, but does not establish this PDF's identity or authorization. PDF leaf 7 contains a candidate passage about a knife; leaf 8 contains an ellipsis whose origin must be checked. Printed translation page numbers, complete alignment and rights are unresolved."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -1823,7 +1836,7 @@
         },
         {
           "url": "https://catalog.hathitrust.org/api/volumes/brief/issn/1059-8626.json",
-          "observation": "HathiTrust identifies Bird lore record 000497136; the returned volume 40–41, 1938–1939 item mdp.39015001475626 is rightsCode ic, US Limited (search-only). Other volumes returned Full view. This item classification does not settle separate article-level rights."
+          "observation": "HathiTrust identifies Bird lore record 000497136; the returned volume 40–41, 1938–1939 item mdp.39015001475626 is rightsCode ic, US Limited (search-only). On 2 December the item page described it as protected by copyright law and unavailable online except for search; a search for the article remained pending. The item classification does not identify a renewal or settle separate article-level rights."
         },
         {
           "url": "https://archive.org/details/sim_bird-lore_march-april-1938_40_2/page/n4/mode/1up",
@@ -1831,7 +1844,7 @@
         },
         {
           "url": "https://publicrecords.copyright.gov/application-card/card_catalog_CC19381945B_374000-375999.0426",
-          "observation": "Official CPRS machine-readable record B 374425 identifies Bird-Lore vol. XL no. 2, March–April 1938, first published April 1, claimant National Assn. of Audubon Societies. The card image failed to load; this is issue-level registration, not independent proof of an article registration or renewal. A 1917 Chicago Tribune result carries the same displayed number, so issue identity matters."
+          "observation": "Official CPRS machine-readable record and both linked LOC images of application B 374425 identify Bird-Lore XL no.2, March–April 1938, publication April 1 and claimant National Assn. of Audubon Societies. Maker and separate second personally read both images; API identifies April 9 fee receipt, while the visual stamp overlaps others. This is issue-level registration, not proof of separate registration or renewal of the article. A distinct Chicago Tribune record carries the same displayed number; issue identity matters."
         }
       ],
       "participants_incomplete": true,
@@ -2311,6 +2324,14 @@
         {
           "url": "https://jyx.jyu.fi/bitstreams/5e963490-bc1a-4917-b2ec-312638e19a33/download",
           "observation": "Repository PDF cover states published version CC BY 4.0 and warns pagination can differ; OpenAlex calls the repository location submitted version. Personally inspected its printed pp.5–6 (PDF leaves 6–7), containing relevant Sámi landscape and Herders knowledge discussions. Do not equate its pagination with final issue pp.348–371 without comparison."
+        },
+        {
+          "url": "https://journals.sagepub.com/doi/10.1177/0038026120905473",
+          "observation": "Publisher identifies Joks, Østmo and Law, Verbing meahcci, The Sociological Review 68(2), pp.305–321, © authors 2020 and restricted access. Printed p.307, quoted inside Mikkonen p.5, was not available for direct verification. A 2019 manuscript differs from the indexed 2020 text; their versions must not be silently equated."
+        },
+        {
+          "url": "https://www.sagepub.com/journals/permissions/pre-approved-permission-requests",
+          "observation": "Sage describes gratis non-exclusive permission for limited reuse of its content with full attribution, excludes third-party content and states a short-excerpt limit of the lesser of 200 words or 10% of one article. The Sociological Review is not listed among the displayed journal exceptions. Applicability to this author-copyrighted article, the nested quotation, product uses and translations requires separate assessment; this does not verify p.307 or establish acceptance."
         }
       ],
       "participants_incomplete": true,
@@ -3488,6 +3509,14 @@
         {
           "url": "https://doi.org/10.1215/9781478059356-012",
           "observation": "Crossref identifies a distinct 2024 Duke University Press book chapter with this title, pp. 256–302. Its text, translator and relationship to the registered pp. 533–550 have not been verified; do not equate page numbers or assume reuse rights."
+        },
+        {
+          "url": "https://book.douban.com/subject/37016396/",
+          "observation": "Expanded table of contents of 拉丁美洲社会思想手册, 光启书局, 2024, ISBN 9787545220162 attributes 权力的殖民性、欧洲中心主义与拉丁美洲 by 阿尼瓦尔·基哈诺 to translator 魏然. The publisher-authorized Douban electronic preview ends before this locked chapter; exact source edition, selected passages, rights and translation alignment remain unverified."
+        },
+        {
+          "url": "https://turia.at/titel/quijano_s.html",
+          "observation": "Publisher Turia Reprint 2019 ISBN 9783851329452 names translators Alke Jenss and Stefan Pimmer. Maker compared the two complete sentences shown in the publisher description to Redalyc p.260: the German description ends its second sentence before the Spanish continuation on eurocentrism. This is a partial aligned candidate, not evidence of the full book sentence, exact translator allocation, or permission for reuse."
         }
       ],
       "searches": [
@@ -3713,6 +3742,10 @@
         {
           "url": "https://pages.ucsd.edu/~bgoldfarb/cocu108/data/texts/Duncan.pdf",
           "observation": "Maker and independent second inspected pages 90–92 of the 1991 Smithsonian collection and reviewed one limited reading from p.91. The UCSD PDF’s hosting does not by itself establish distribution authority; rights, full transcription for other places and translations remain unresolved."
+        },
+        {
+          "url": "https://www.cafamuseum.org/exhibit/newsdetail/1742",
+          "observation": "Museum page identifies Carol Duncan, translator 王文婷 and 校 朱橙. The operator viewed the Chinese sentence about museum space and a separate passage on liminality; a maker compared search-index text with English editions and found the sequence closer to the distinct 1995 book than the selected 1991 article. Full alignment of both selected passages, contributor identities, publication authority and reuse rights remain unresolved."
         }
       ],
       "searches": [
@@ -4125,14 +4158,23 @@
         "mx": "unverified"
       },
       "witnesses": {
-        "original": "unverified",
+        "original": "candidate: 1966 newsletter p.1 and UMBC 2003 catalog p.38 personally compared by maker and separate second for one sentence; no conception evaluated, rights, context and additional readings remain open",
         "ru": "unverified",
         "en": "unverified",
         "es": "unverified",
         "de": "unverified",
         "zh-Hans": "unverified"
       },
-      "candidates": [],
+      "candidates": [
+        {
+          "url": "https://dickhiggins.org/intermedia",
+          "description": "Site labels Newsletter 1:1, February 1966, and states copyright 2021 Estate of Dick Higgins, all rights reserved, and a prohibition on republication without Estate permission. Maker read first-page title, date, copyright and one sentence in linked PDF; operator inspected the site, not the PDF. The site statement is not itself a determination of statutory quotation rights."
+        },
+        {
+          "url": "https://userpages.umbc.edu/~lmoren/pdf/intermediaCatalog.pdf",
+          "description": "UMBC 2003 exhibition catalog, PDF p.38 reprints the first sentence; printed p.42 states reprinted by permission of Dick Higgins Estate. Permission is specific to that reprint; no general licence for Tree established. Maker and separate second compared this sentence only; no linked conception evaluated and territorial assessment remains open."
+        }
+      ],
       "searches": [
         {
           "service": "OpenAlex title search",
@@ -5695,6 +5737,10 @@
         {
           "url": "https://web.stanford.edu/~eckert/Courses/l1562018/Readings/Butler1988.pdf",
           "observation": "Stanford course PDF returned HTTP 200; 4,578,039 bytes; SHA-256 aa0f7c59de01fe04e5b3ffed7eeae09c3d6bfbfb32ee1f10073906fa61cd2238. It identifies Theatre Journal 40 no. 4, December 1988, pp. 519–531; verify requested passages on pp. 519–520 and 528 against images and assess quotation. No open reuse licence has been established."
+        },
+        {
+          "url": "https://debatefeminista.cieg.unam.mx/index.php/debate_feminista/article/view/526/",
+          "observation": "UNAM journal's 1998 vol.18 article page and 19-page PDF show a Spanish edition: printed p.296 credits the 1990 Case anthology as source and p.314 names Marie Lourties as translator. The article page says contributors retain rights and authorize publication in the volume; the general footer also states CC BY-NC-ND 4.0. The scope and authority of these statements for the original and translation, exact passage alignment and reuse remain to be assessed separately."
         }
       ],
       "participants_incomplete": true,
@@ -7529,6 +7575,14 @@
         {
           "url": "https://creativecommons.org/2013/11/25/ccs-next-generation-licenses-welcome-version-4-0/",
           "observation": "Creative Commons announced availability of its 4.0 licenses on 25 November 2013. Crossref associates CC BY-NC-SA 4.0 with a start date of 4 May 2011 for this article; that date cannot by itself demonstrate a contemporaneous 4.0 grant. A later grant remains possible and must be verified against the journal and rights holder, particularly given the journal’s conflicting historical-license statement."
+        },
+        {
+          "url": "https://rafaelperezevans.com/wordpress/wp-content/uploads/2020/03/Tocar-la-tierra_ALTA-copy.pdf",
+          "observation": "Touching Ground bilingual catalogue: independent reader inspected printed p.6 fn.23, p.9 fn.8 and unnumbered translation credits. English excerpt ends at ellipsis without a full stop and omits the second selected sentence; Spanish fn.8 says contribuyó where the journal p.14 says constituyó. Deirdre B. Jerry and Dwight Porter are credited collectively as translators; attribution of this excerpt and rights are unresolved."
+        },
+        {
+          "url": "https://elibrary.utb.de/doi/book/10.5555/9783839419625",
+          "observation": "UTB table of contents lists Dekoloniale Ästhetik, a candidate German chapter; current access reports Kein Zugriff. Exact text, source, translator, alignment and rights remain unverified. Google Books identifies 2014 electronic edition separately from the 2012 print edition."
         }
       ],
       "participants_incomplete": true,
@@ -10252,7 +10306,15 @@
         },
         {
           "url": "https://www.delpher.nl/nl/boeken/view?coll=boeken&identifier=MMKB06:000005283",
-          "observation": "Personally viewed the Dutch title-page scan: Homo ludens, J. Huizinga, H. D. Tjeenk Willink & Zoon N.V., Haarlem, 1938. Delpher labels copyright unknown and warns parts may remain protected. The relevant pages, participants beyond the author and reuse rights remain to be examined; viewing is not permission to reproduce."
+          "observation": "Dutch title-page scan identifies Homo ludens, J. Huizinga, H. D. Tjeenk Willink & Zoon N.V., Haarlem, 1938. Maker and separate reader inspected pp.17 and 20 and neighboring images, but source LOCs are not registered: Delpher OCR covers the whole book, not individual pages. Delpher labels copyright unknown; reuse rights remain open."
+        },
+        {
+          "url": "https://www.book2look.com/book/9783499554353",
+          "observation": "Publisher preview identifies translation from Dutch by H. Nachod in close collaboration with the author; title verso shows 22nd printing, April 2011, ISBN 9783499554353. Operator inspected printed pp.20 and 22 as candidates for Dutch pp.17 and 20. Maker independently researched Hans Nachod (1885–1958), but could not access preview images in that session; full alignment, independent image reading and rights remain open."
+        },
+        {
+          "url": "https://limbakh.ru/books/books-catalog/non-fiction/1323",
+          "observation": "Publisher identifies the 2011 Russian edition, ISBN 9785890591685, translated by D. V. Silvestrov. The visible excerpt concerns the conclusion, not the selected first-chapter passages; precise alignment and rights remain open."
         }
       ],
       "searches": [
