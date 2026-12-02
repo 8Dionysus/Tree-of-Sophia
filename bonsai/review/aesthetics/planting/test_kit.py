@@ -1574,6 +1574,18 @@ class HtmlTranscriptionTest(unittest.TestCase):
         self.assertNotIn('Footer',text)
 
 class PreparedLanguageHandoffTest(unittest.TestCase):
+    def test_two_rereviews_allow_updated_shared_date(self):
+        import argparse,json,tempfile,drive
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/en.json'
+            place={'text':'A sentence.','page':'1','url':'https://example.org/p','image_sha256':'a'*64}
+            before={'language':'en','witness':{'maker':'maker'},'places':{'p':place,'q':place},'images':[],'review':{'reader':'second','model':'m','date':'yesterday','places':{'p':{'alignment_outcome':'partial'},'q':{'alignment_outcome':'partial'}}}}
+            file.write_text(json.dumps(before))
+            with patch.object(kit,'today',return_value='today'),patch.object(kit,'second_witness_image',return_value={'file':'page'}):
+                for loc in ('p','q'):kit.cmd_witness_review(argparse.Namespace(packet=str(path),language='en',loc=loc,reader='second',model='m',alignment='Reviewed again.',outcome='yes'))
+            after=json.loads(file.read_text());self.assertTrue(drive.review_history_appended(before,after));self.assertEqual(after['review_history'][1]['date'],'today')
+
     def test_driver_accepts_recorded_rereview_without_changing_maker_evidence(self):
         import json,tempfile,drive
         from pathlib import Path
@@ -1595,6 +1607,7 @@ class PreparedLanguageHandoffTest(unittest.TestCase):
         before={'witness':{'maker':'maker'},'images':[],'review':prior,'review_history':[{'old':'kept'}]}
         after=copy.deepcopy(before);after['review_history'].append({'loc':'p','review':prior['places']['p'],'reader':'second','model':'model','date':'2026-12-02','replaced_at':'2026-12-02'});after['review']['places']['p']={'alignment_outcome':'yes'}
         self.assertEqual(drive.protected_language_data(before,'witness'),drive.protected_language_data(after,'witness'));self.assertTrue(drive.review_history_appended(before,after))
+        changed=copy.deepcopy(after);changed['review_history'][-1]['date']='new date';self.assertTrue(drive.review_history_appended(before,changed))
         changed=copy.deepcopy(after);changed['review_history'][0]={'old':'changed'};self.assertFalse(drive.review_history_appended(before,changed))
         changed=copy.deepcopy(after);changed['review_history'][-1]['review']={'alignment_outcome':'yes'};self.assertFalse(drive.review_history_appended(before,changed))
         changed=copy.deepcopy(after);changed['review_history'][-1]['loc']='absent';self.assertFalse(drive.review_history_appended(before,changed))

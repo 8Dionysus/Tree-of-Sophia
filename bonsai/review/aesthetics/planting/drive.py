@@ -155,7 +155,7 @@ def review_history_appended(before,after):
         loc=item['loc']
         if loc not in seen:
             if loc in places:
-                if item['review']!=places[loc] or any(item.get(key)!=initial.get(key) for key in ('reader','model','date')):return False
+                if item['review']!=places[loc] or item.get('reader')!=initial.get('reader'):return False
             elif loc not in current_places or not item.get('reader') or item['reader']!=current.get('reader'):return False
             seen.add(loc)
     return True
