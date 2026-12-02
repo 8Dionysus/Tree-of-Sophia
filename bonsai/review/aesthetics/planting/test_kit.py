@@ -1574,6 +1574,15 @@ class HtmlTranscriptionTest(unittest.TestCase):
         self.assertNotIn('Footer',text)
 
 class PreparedLanguageHandoffTest(unittest.TestCase):
+    def test_rereview_history_is_append_only_and_keeps_the_predecessor(self):
+        import copy, drive
+        prior={'reader':'second','model':'model','date':'2026-12-02','places':{'p':{'alignment_outcome':'partial'}}}
+        before={'witness':{'maker':'maker'},'images':[],'review':prior,'review_history':[{'old':'kept'}]}
+        after=copy.deepcopy(before);after['review_history'].append({'loc':'p','review':prior['places']['p'],'reader':'second','model':'model','date':'2026-12-02','replaced_at':'2026-12-02'});after['review']['places']['p']={'alignment_outcome':'yes'}
+        self.assertEqual(drive.protected_language_data(before,'witness'),drive.protected_language_data(after,'witness'));self.assertTrue(drive.review_history_appended(before,after))
+        changed=copy.deepcopy(after);changed['review_history'][0]={'old':'changed'};self.assertFalse(drive.review_history_appended(before,changed))
+        changed=copy.deepcopy(after);changed['review_history'][-1]['review']={'alignment_outcome':'yes'};self.assertFalse(drive.review_history_appended(before,changed))
+
     def test_only_independently_reviewed_unchanged_witness_is_accepted(self):
         import json,tempfile
         from pathlib import Path

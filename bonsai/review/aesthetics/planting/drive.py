@@ -140,7 +140,21 @@ LANGUAGE_SECOND="""You are an independent second reader of the {language} {kind}
 
 def protected_language_data(data,kind):
     if kind=='search':return {k:v for k,v in data.items() if k!='review'}
-    return {**{k:v for k,v in data.items() if k not in ('review','images')},'images':[i for i in data.get('images',[]) if i.get('by')!='second']}
+    return {**{k:v for k,v in data.items() if k not in ('review','review_history','images')},'images':[i for i in data.get('images',[]) if i.get('by')!='second']}
+
+def review_history_appended(before,after):
+    old=before.get('review_history',[]);new=after.get('review_history',[])
+    if not isinstance(old,list) or not isinstance(new,list) or new[:len(old)]!=old:return False
+    initial=before.get('review') or {};places=initial.get('places') or {};seen=set()
+    for item in new[len(old):]:
+        if not isinstance(item,dict) or not isinstance(item.get('review'),dict) or not item.get('loc') or not item.get('replaced_at'):return False
+        loc=item['loc']
+        if loc not in seen:
+            if loc in places:
+                if item['review']!=places[loc] or any(item.get(key)!=initial.get(key) for key in ('reader','model','date')):return False
+            elif not item.get('reader') or item['reader']!=(after.get('review') or {}).get('reader'):return False
+            seen.add(loc)
+    return True
 
 def language_reader_message(work,thread):
     if not thread:return ''
@@ -183,7 +197,7 @@ def review_prepared_languages(work,gate_text,attempted):
             except (OSError,ValueError):return 'language-review-conflict',[f'{language} {kind}: review damaged or removed evidence; preserve and inspect {snapshot} and the reader log'],changed
             if os.path.isfile(file+'.accepted'):
                 return 'language-review-conflict',[f'{language} {kind}: the second reader created an acceptance marker; preserve and inspect the marker and reader log'],changed
-            if protected_language_data(current,kind)!=protected:
+            if protected_language_data(current,kind)!=protected or (kind=='witness' and not review_history_appended(data,current)):
                 return 'language-review-conflict',[f'{language} {kind}: the second reader changed maker evidence; preserve and inspect {snapshot} and the reader log'],changed
             checked,detail=kit(gate,packet,language,'--second')
             if checked or re.search(r'(?m)^owes:',detail):
