@@ -9065,6 +9065,10 @@
         {
           "url": "https://chi1997.acm.org/proceedings/paper/nt.html",
           "observation": "ACM proceedings 1997 pp.115–122, DOI 10.1145/258549.258626, single author Noam Tractinsky. Maker and second checked limited readings against the electronic source. The ACM copyright notice limits personal and educational copying; public reproduction and an independently supported page-image route remain open."
+        },
+        {
+          "url": "https://archive.org/details/humanfactorsinco0000chi9_c6p5",
+          "observation": "Internet Archive catalog identifies CHI 1997 proceedings, ISBN 0201322293 / 0897918029, but labels the copy access-restricted and offered no suitable files in the operator browser. The needed Discussion and Conclusion page images were not shown; access and rights remain open."
         }
       ],
       "searches": [
@@ -9199,6 +9203,10 @@
         {
           "url": "https://www.ise.bgu.ac.il/faculty/noam/papers/00_nt_ask_di_iwc.pdf",
           "observation": "University faculty PDF returned HTTP 200; 497,234 bytes; SHA-256 3af4882ce15973de2bd923d3c7910a1b9b4a17068a13884abb5bcd8e70204b64. First page identifies authors Tractinsky, Katz and Ikar; Interacting with Computers 13 (2000), pp. 127–145, and states all rights reserved. Verify registered pp. 139–140 on page images and assess quotation; this is not an open-licence claim."
+        },
+        {
+          "url": "https://ise.bgu.ac.il/faculty/noam/papers/00_nt_ask_di_iwc.pdf",
+          "observation": "Author-faculty PDF independently read by maker and second reader: two complete passages on printed pages 139–140 and narrow readings of perceived usability were checked. An isolated simulated preview showed both cards and page-specific links; this was not acceptance or production. Copyright, Mexico review, four language searches and a second independent source or supported single-source route remain open."
         }
       ],
       "participants_incomplete": true,
@@ -10051,7 +10059,14 @@
       "queue_wave": "later",
       "register_year": 1995,
       "research_status": "in_progress",
-      "participants": [],
+      "participants": [
+        {
+          "role": "author",
+          "name": "William Cronon",
+          "born": 1954,
+          "source": "https://www.wikidata.org/wiki/Special:EntityData/Q8007305.json"
+        }
+      ],
       "jurisdiction_basis": {
         "us": "unverified",
         "eu": "unverified",
@@ -10074,6 +10089,18 @@
         {
           "url": "https://www.williamcronon.net/writing/Cronon_Trouble_with_Wilderness_1995.htm",
           "observation": "In-app browser: author site displays the text and identifies Uncommon Ground, W. W. Norton, 1995, pp. 69–90; its footer states copyright 1995 William Cronon and reprinted by permission of the publisher. The HTML has no observed internal printed-page markers, so exact mapping of the registered pp. 69–75 still needs the print edition."
+        },
+        {
+          "url": "https://www.williamcronon.net/writing/Cronon_Trouble_with_Wilderness_1995.pdf",
+          "observation": "Author-hosted PDF personally read by maker and independent readers; SHA-256 55e950f99840993fb529ca057eeebba16768369530761d51359a2b714c921983. Physical PDF pages 1 and 9 contain three current English passages; the file creation date does not establish its publication year. Author permits links but requests no reprinting without permission. The exact five-sentence use and jurisdictional quotation bases remain to be assessed."
+        },
+        {
+          "url": "https://books.google.com/books?id=ydRJAAAAQBAJ&pg=PA69",
+          "observation": "In-app publisher-authorized Google Books preview of Norton 2013 ebook ISBN 9780393242522 shows the first passage on printed p.69, the second on p.70 and the later historical passage on p.79. The operator and a separate reader inspected page images. This confirms that edition only; no proof of 1995 edition pagination or permission for Tree reproduction. Exact sources, image SHA-256 and limitations are recorded in empty-browser.md."
+        },
+        {
+          "url": "https://archive.org/details/uncommongroundto00cronrich",
+          "observation": "Internet Archive identifies a 1995 first edition; access to the relevant page was restricted and it was not read. This is a catalog candidate, not confirmation of the 1995 page or reproduction rights."
         }
       ],
       "searches": [
