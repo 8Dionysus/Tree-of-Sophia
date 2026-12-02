@@ -2235,6 +2235,49 @@ mod tests {
         .unwrap();
         assert_eq!(response["result"]["transaction_id"], result.transaction_id);
         assert_eq!(response["result"]["committed"], true);
+        let capture_path = tmp.path().join("software-capture");
+        let capture_raw = std::fs::read(capture_path.join("capture.json")).unwrap();
+        let capture_manifest: Value = serde_json::from_slice(&capture_raw).unwrap();
+        let executable = std::env::current_exe().unwrap();
+        let executable_digest =
+            crate::source_serialization::observe_executable(deadline, &cancelled)
+                .unwrap()
+                .current_digest(deadline, &cancelled)
+                .unwrap()
+                .to_hex();
+        let full_invocation = json!({
+            "schema_version":"tos_local_native_source_invocation_v1",
+            "owner_config":grant_path, "owner_context":plan_path,
+            "native_executable":executable, "native_executable_sha256":executable_digest,
+            "corpus_store":tmp.path().join("store"), "source_revision":revision,
+            "original_source_revision":revision,
+            "software_capture":capture_path,"software_restored_root":tmp.path().join("software-restored"),
+            "software_selection":{
+                "source_git_commit":capture_manifest["source_git_commit"],
+                "source_git_tree":capture_manifest["source_git_tree"],
+                "capture_manifest_sha256":Digest256::of_bytes(&capture_raw).to_hex()
+            },
+            "software_components":crate::source_serialization::RETAINED_LOCATOR_COMPONENTS,
+            "schema_worker":null,"assessment_schema_worker":null,"locator_action":"replay",
+            "budgets":{"max_revisions":4,"max_members":8192,"max_total_bytes":268435456,
+                "max_member_bytes":16777216,"max_schema_receipts":128,"max_schema_receipt_bytes":1048576,
+                "worker_cpu_seconds":60,"worker_address_space_bytes":1073741824}
+        });
+        let invocation_path = tmp.path().join("native-invocation.json");
+        std::fs::write(
+            &invocation_path,
+            serde_json::to_vec(&full_invocation).unwrap(),
+        )
+        .unwrap();
+        std::fs::set_permissions(&invocation_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        let full_response =
+            crate::source_native_cli::run_local_owner(&invocation_path, request.as_slice())
+                .unwrap();
+        assert_eq!(
+            full_response["result"]["transaction_id"],
+            result.transaction_id
+        );
+        assert!(crate::source_native_cli::run(&invocation_path, request.as_slice()).is_err());
         invocation["locator_action"] = json!("unrecognized");
         assert!(
             crate::source_native_cli::retained_locator::run(

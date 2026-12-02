@@ -916,6 +916,9 @@ fn run_selected(
         let hint_raw = read_absolute(&owner_path, uid, true, 8_388_608, deadline, &cancelled)?;
         let hint = cmd::parse(&hint_raw)?;
         let owner_schema = cmd::text(&hint, "schema_version")?;
+        if locator_request && owner_schema != "tos_retained_text_locator_revision_owner_v1" {
+            return Err(SourceCommandError::Denied("locator owner family differs"));
+        }
         if invocation.get("native_text_read_profile").is_some()
             && owner_schema != "tos_local_owner_profile_command_v1"
         {
