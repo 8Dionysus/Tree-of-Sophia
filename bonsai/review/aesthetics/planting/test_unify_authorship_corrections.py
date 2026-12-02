@@ -40,7 +40,7 @@ class AuthorshipCorrectionTest(unittest.TestCase):
             (target/'bonsai/lib').symlink_to(root/'bonsai/lib',target_is_directory=True)
             shutil.copytree(HERE/'layer',review/'layer')
             for name in ('inputs','readings'):(review/name).symlink_to(HERE/name,target_is_directory=True)
-            (review/'formula-span.mjs').symlink_to(HERE/'formula-span.mjs');shutil.copy2(HERE/'plant.mjs',review/'plant.mjs')
+            (review/'formula-span.mjs').symlink_to(HERE/'formula-span.mjs'); (review/'printed-pages.mjs').symlink_to(HERE/'printed-pages.mjs');shutil.copy2(HERE/'plant.mjs',review/'plant.mjs')
             shutil.copytree(root/'bonsai/aesthetics',target/'bonsai/aesthetics');(review/'planting').mkdir();(review/'planting/packets').symlink_to(HERE/'planting/packets',target_is_directory=True)
             (target/'ToS/source-witnesses').mkdir(parents=True);(target/'ToS/source-witnesses/works').symlink_to(root/'ToS/source-witnesses/works',target_is_directory=True)
             (target/'access/web/public').mkdir(parents=True);(target/'access/web/public/public-corpus').symlink_to(root/'access/web/public/public-corpus',target_is_directory=True)
