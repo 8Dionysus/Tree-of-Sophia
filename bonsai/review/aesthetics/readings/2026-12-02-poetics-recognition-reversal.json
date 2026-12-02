@@ -1,0 +1,35 @@
+{
+  "reader": {
+    "id": "codex-2026-12-02-poetics-recognition-reversal",
+    "model": "Codex",
+    "date": "2026-12-02",
+    "reads": "Aristotle, Poetics X–XI, in the Greek public corpus, beside A:R071 and the existing readings."
+  },
+  "library": {
+    "agents": {"aristotle": {"tree": "tos.agent.aristotle"}},
+    "works": {
+      "aristotle.poetics": {
+        "title": {"ru": "Поэтика", "en": "Poetics"},
+        "original": "grc",
+        "tree": "tos.work.retained-antiquity.poetics"
+      }
+    }
+  },
+  "conceptions": [],
+  "links": [
+    {
+      "id": "recognition:finest-with:reversal",
+      "from_concept": "A:C149",
+      "to_concept": "A:C148",
+      "verb": {
+        "ru": "наиболее прекрасно, когда его сопровождает",
+        "en": "is finest when accompanied by"
+      },
+      "grounds": ["aristotle.poetics:recognition", "aristotle.poetics:reversal-of-action"],
+      "status": "text",
+      "verdict": "revise",
+      "note": "A:R071 distinguishes the two; their definitions differ, and XI says the finest recognition occurs with a reversal. This link follows that specific conjunction, not a general requirement or causal relation.",
+      "from": ["A:R071"]
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+ "language": "es",
+ "witness": {
+  "edition": "Oscar Wilde, La decadencia de la mentira, translated by Luis Martínez Victorio (Madrid: Langre, 2002), pp. 111–113 as cited by the 2025 Logos article, p. 159. The book itself was not inspected; the article does not identify the precise page of this sentence within that range.",
+  "year": 2002,
+  "url": "https://revistas.userena.cl/index.php/logos/article/download/2579/2612/8066",
+  "licence": "The article is publicly readable; no unrestricted licence for the 2002 translation is claimed. The excerpt requires a separate quotation assessment.",
+  "attribution": "Oscar Wilde; Spanish translation by Luis Martínez Victorio, La decadencia de la mentira (Langre, 2002), pp. 111–113, quoted in Logos (2025), p. 159.",
+  "maker": "codex-2026-11-28-wilde-langre-maker",
+  "normalization": "Preserve Spanish words, accents and punctuation; normalize whitespace and line-break hyphenation. Italic type in the citing article marks quotation; the original translation’s emphasis was not inspected.",
+  "persons": [
+   {
+    "role": "author",
+    "qid": "Q30875",
+    "name": {
+     "en": "Oscar Wilde",
+     "ru": "Оскар Уайльд"
+    },
+    "born": 1854,
+    "died": 1900,
+    "source": "https://www.wikidata.org/wiki/Q30875",
+    "evidence": {
+     "file": "wikidata-Q30875-d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0.json",
+     "sha256": "d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0",
+     "url": "https://www.wikidata.org/wiki/Special:EntityData/Q30875.json"
+    }
+   },
+   {
+    "role": "translator",
+    "name": {
+     "en": "Luis Martínez Victorio",
+     "ru": "Luis Martínez Victorio"
+    },
+    "born": null,
+    "died": null,
+    "source": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld",
+    "evidence": {
+     "kind": "reference",
+     "file": "person-55583b19eb4905b77167d777cc586125354b30a26c80bdb072aae882a8b450c2.html",
+     "sha256": "55583b19eb4905b77167d777cc586125354b30a26c80bdb072aae882a8b450c2",
+     "url": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld"
+    }
+   }
+  ],
+  "rights": {
+   "usa": {
+    "basis": "short-quotation",
+    "law": "17 USC section 107: one attributed sentence is used for comparative research and criticism. Fair use depends on actual display, aggregation and commercial context. https://www.copyright.gov/title17/92chap1.html#107"
+   },
+   "eu": {
+    "basis": "short-quotation",
+    "law": "Directive 2001/29/EC article 5(3)(d) concerns attributed quotation for criticism or review to the extent justified, subject to national implementation and actual context. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+   },
+   "russia": {
+    "basis": "short-quotation",
+    "law": "Russian Civil Code article 1274(1)(1) allows attributed quotation of lawfully published works for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+   }
+  },
+  "mexico_quotation": {
+   "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+   "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+   "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+   "scope_sha256": "2768e94c378e677ebc4f4763e42c40c29599e5b27d62cb69f68142733c2868d8",
+   "non_substantial": "The complete 27-word sentence is a significant proposition, but its whole causal contrast is required for comparison and is a small fraction of the translated essay and book.",
+   "normal_exploitation": "In the stated comparative research use this isolated attributed sentence does not replace the book or its normal exploitation; aggregations and other display or commercial contexts need reassessment.",
+   "source_integrity": "Keep the Spanish text and punctuation unchanged; credit Wilde, translator Luis Martínez Victorio, Langre 2002 and the inspected Logos article. The original book page and its typography were not inspected."
+  }
+ },
+ "sources": [
+  {
+   "file": "langre-logos.pdf",
+   "url": "https://revistas.userena.cl/index.php/logos/article/download/2579/2612/8066",
+   "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+   "fetched": "2026-12-02"
+  },
+  {
+   "file": "pdf-text-e8e03ed41caa9908-a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd-5d63395e740d5e3cbcc0d586a03554aead561d682434f53e28dc17a195a3321e.txt",
+   "url": "https://revistas.userena.cl/index.php/logos/article/download/2579/2612/8066",
+   "sha256": "5d63395e740d5e3cbcc0d586a03554aead561d682434f53e28dc17a195a3321e",
+   "fetched": "2026-12-02",
+   "derived_from": {
+    "file": "langre-logos.pdf",
+    "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+    "tool": "pdftotext",
+    "version": "pdftotext version 26.08.0",
+    "options": [
+     "-layout"
+    ]
+   }
+  },
+  {
+   "file": "logos-canonical.pdf",
+   "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+   "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+   "fetched": "2026-12-02"
+  },
+  {
+   "file": "pdf-text-90c63b37052412b9-a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd-5d63395e740d5e3cbcc0d586a03554aead561d682434f53e28dc17a195a3321e.txt",
+   "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+   "sha256": "5d63395e740d5e3cbcc0d586a03554aead561d682434f53e28dc17a195a3321e",
+   "fetched": "2026-12-02",
+   "derived_from": {
+    "file": "logos-canonical.pdf",
+    "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+    "tool": "pdftotext",
+    "version": "pdftotext version 26.08.0",
+    "options": [
+     "-layout"
+    ]
+   }
+  }
+ ],
+ "images": [
+  {
+   "file": "pdf-page-e8e03ed41caa9908-a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd-8-aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a-maker.png",
+   "url": "https://revistas.userena.cl/index.php/logos/article/download/2579/2612/8066",
+   "sha256": "aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a",
+   "by": "maker",
+   "derived_from": {
+    "file": "langre-logos.pdf",
+    "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 8,
+    "dpi": 150
+   }
+  },
+  {
+   "file": "pdf-page-90c63b37052412b9-a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd-8-aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a-maker.png",
+   "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+   "sha256": "aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a",
+   "by": "maker",
+   "derived_from": {
+    "file": "logos-canonical.pdf",
+    "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 8,
+    "dpi": 150
+   }
+  },
+  {
+   "file": "pdf-page-90c63b37052412b9-a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd-8-aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a-second.png",
+   "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+   "sha256": "aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a",
+   "by": "second",
+   "derived_from": {
+    "file": "logos-canonical.pdf",
+    "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+    "tool": "pdftoppm",
+    "version": "pdftoppm version 26.05.0",
+    "page": 8,
+    "dpi": 150
+   },
+   "independent_fetch": {
+    "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+    "sha256": "a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd",
+    "date": "2026-12-02"
+   }
+  }
+ ],
+ "places": {
+  "Dialogue p41": {
+   "text": "Hoy en día, la gente ve nieblas no porque hay nieblas, sino porque los poetas y los pintores les han enseñado la misteriosa belleza de tales efectos.",
+   "source": "pdf-text-90c63b37052412b9-a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd-5d63395e740d5e3cbcc0d586a03554aead561d682434f53e28dc17a195a3321e.txt",
+   "page": "p. 159",
+   "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+   "image_sha256": "aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a",
+   "alignment": "The complete sentence corresponds to English printed p. 41: people perceive fogs because poets and painters taught their mysterious beauty, not because fogs exist. The article cites Langre 2002 pp. 111–113 as a range; this sentence’s exact book page and its typography have not been inspected. The article italicizes the longer quotation.",
+   "lines": "2"
+  }
+ },
+ "review": {
+  "reader": "codex-hegel-second-2026-12-02",
+  "model": "Terra",
+  "date": "2026-12-02",
+  "places": {
+   "Dialogue p41": {
+    "reads": "as the packet",
+    "alignment": "Independently fetched the PDF from the official canonical HTTPS address and opened the new second render, Logos p.159, and the English 1905 p.41. All 27 words, accents and punctuation match; the causal contrast survives. The italic type marks the longer quotation in the article; Langre original book page and typography were not inspected.",
+    "image_sha256": "aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a"
+   }
+  },
+  "mexico_quotation": {
+   "reader": "codex-hegel-second-2026-12-02",
+   "date": "2026-12-02",
+   "sha256": "500d1c3c75d886d788af989941aa545e56eb61a6d1147c24c646b97b6bf4d44e",
+   "assessment": "Independent reader codex-hegel-second approves under LFDA 148(I) for 27 words in the stated attributed comparative research display. The complete causal contrast is significant and necessary but does not replace normal exploitation of the translation. Preserve wording and cite Wilde, Martínez Victorio, Langre and the inspected article; aggregate or other uses require reassessment.",
+   "outcome": "approved"
+  }
+ },
+ "withdrawn_places": [
+  {
+   "loc": "Dialogue p41",
+   "place": {
+    "text": "Hoy en día, la gente ve nieblas no porque hay nieblas, sino porque los poetas y los pintores les han enseñado la misteriosa belleza de tales efectos.",
+    "source": "pdf-text-e8e03ed41caa9908-a9a3732aefac1822624a5f4afb2fca6183dbb38c37b3b2d0facdc757c1205fcd-5d63395e740d5e3cbcc0d586a03554aead561d682434f53e28dc17a195a3321e.txt",
+    "page": "p. 159",
+    "url": "https://revistas.userena.cl/index.php/logos/article/download/2579/2612/8066",
+    "image_sha256": "aa67c14dfff7bc4864f77ec9c3237e1ebdf271539560263f2b8b3f978852c28a",
+    "alignment": "The complete sentence corresponds to English printed p. 41: people perceive fogs because poets and painters taught their mysterious beauty, not because fogs exist. The article cites Langre 2002 pp. 111–113 as a range; this sentence’s exact book page and its typography have not been inspected. The article italicizes the longer quotation.",
+    "lines": "2"
+   },
+   "review": {},
+   "reason": "The journal canonical HTTPS URL now supplies the same PDF bytes; replace the unaccepted place to bind the maker and independent second render to that stable source rather than the obsolete redirect.",
+   "date": "2026-12-02"
+  }
+ ]
+}

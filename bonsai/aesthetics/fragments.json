@@ -2314,6 +2314,38 @@
      "corrections": []
     }
    },
+   "emile-durkheim.les-formes-elementaires-de-la-vie-religieuse": {
+    "ru": {
+     "absent": {
+      "language": "ru",
+      "reason": "No Russian text is taken in this pass: the line plants the original first."
+     },
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/emile-durkheim.les-formes-elementaires-de-la-vie-religieuse/witnesses/ru.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/emile-durkheim.les-formes-elementaires-de-la-vie-religieuse/witnesses/ru.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "c720f7d6385a32c289c14849624b876b2b75ecf617746950525a5bab90e6c168",
+        "non_substantial": "Два отдельных предложения, 41 слово из обширного опубликованного перевода, используются для сопоставления понятий священного и обряда с французским оригиналом и связанными трактовками. Вместе они не воспроизводят ход книги и не заменяют чтение издания или университетской хрестоматии.",
+        "normal_exploitation": "Исследовательский показ двух полных предложений у разных трактовок с оригиналом и ссылками не воспроизводит последовательного изложения и не предлагает замену изданию; в изолированной имитации с реальным компонентом фрагментов автор, переводчик и источник видимы.",
+        "source_integrity": "Указаны Дюркгейм, переводчик А. Б. Гофман, университетская хрестоматия и печатная страница 56; слова и пунктуация двух предложений сверены по странице. Исходная копия доступна в библиотеке университета, показано только цитирование текста; оценка не разрешает публикацию сканов."
+       },
+       "review": {
+        "reader": "ru-independent-fresh-20261202",
+        "date": "2026-12-02",
+        "sha256": "0dd16b32b18e9d1ed76ef34367757f03b5c89c97a1db2071a638b3ad311f783e",
+        "assessment": "For LFDA art. 148(I), I independently assessed these exact two complete sentences, 27 and 14 words together, against the Russian and French pages and the official Cámara law PDF. They state important definitions but omit the intervening exposition and, at 41 words in an extensive published translation, do not amount to a disguised substantial reproduction or substitute for normal exploitation in the limited research presentation. The institutional university source is identified as the source in the project brief, not a grant of licence. The Russian page has the wording and punctuation recorded; the witness names Durkheim, translator A. B. Gofman, the university source and p.56. I inspected the projection and caption code; the parent reader personally inspected the refreshed marked simulation in a hidden IAB and reported both full quotations beside their French originals, separate interpretive theses, attribution and links. I could not personally open IAB. The demonstration is a simulation, not actual production display: approval is confined to the described unchanged comparative use and must be reassessed if display, scope or cumulative excerpts change. It does not cover publishing scans or settle other jurisdictions.",
+        "outcome": "approved"
+       }
+      }
+     ]
+    }
+   },
    "friedrich-nietzsche.die-froehliche-wissenschaft": {
     "en": {
      "absent": {
@@ -2677,6 +2709,40 @@
        "image_sha256": "472b8e5d8298e1306bb1203d86bc69d29f0098429753c4397da15b6b033f925b"
       }
      ]
+    },
+    "ru": {
+     "absent": {
+      "language": "ru",
+      "reason": "No Russian text is taken in this pass: the line plants the original first."
+     },
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/friedrich-schiller.ueber-das-erhabene/witnesses/ru.json",
+     "corrections": [
+      {
+       "loc": "Essay p286a",
+       "from": "смешенное",
+       "to": "смешанное",
+       "offset": 22,
+       "reason": "Контекстная современная орфографическая нормализация исторического варианта: на странице напечатано «смѣшенное»; академический словарь 1867–1868 фиксирует «смѣшенный» как вариант от «смѣшать», а ИРЯ РАН для данного значения указывает «смешанное чувство» (https://oross.ruslang.ru/abc/part/es?end=13122&start=13072). Дипломатическое чтение сохранено.",
+       "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+       "page": "p. 170",
+       "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c"
+      }
+     ],
+     "page_sources": {
+      "Essay p286a": [
+       {
+        "page": "p. 170",
+        "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg",
+        "image_sha256": "3aafa93131db6f33b8e47edd81e967b6b64a7556f201a03a9e456ddf5da93a5c"
+       },
+       {
+        "page": "p. 171",
+        "url": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-54.jpg",
+        "image_sha256": "225f6f16a5d89135a57ad5ef53c126fa0c99095bce002cca07f9205fb041854f"
+       }
+      ]
+     }
     }
    },
    "friedrich-schiller.ueber-das-pathetische": {
@@ -3243,6 +3309,33 @@
     }
    },
    "oscar-wilde.preface-to-the-picture-of-dorian-gray": {
+    "de": {
+     "absent": null,
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.preface-to-the-picture-of-dorian-gray/witnesses/de.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.preface-to-the-picture-of-dorian-gray/witnesses/de.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "087b56152a86499244b6631e2c25d665650092ccaf7ad5026f1711adc4f701c9",
+        "non_substantial": "The two passages total 40 German words, express significant theses and are needed in full for the comparison, but are a small part of the preface and the translated novel.",
+        "normal_exploitation": "In the described attributed comparative research display these excerpts do not replace normal exploitation of the preface or translation. Different aggregation or commercial context calls for renewed assessment.",
+        "source_integrity": "Preserve the words and punctuation with Fraktur letterforms normalized, and credit Wilde, Zoozmann, the 1922 edition and the scan. The Mexican transitional copyright term is not asserted to have expired."
+       },
+       "review": {
+        "reader": "codex-hegel-second-2026-12-02",
+        "date": "2026-12-02",
+        "sha256": "e0b996455b2656a32d0ad174dfa97d47975d2c45e87c12e328156a523eb953eb",
+        "assessment": "I independently re-read the exact 40 words in two places and their originals. These significant but short selections are needed to compare distinct arguments, with Wilde, Zoozmann and the edition identified. This limited attributed research display does not substitute for the translation; a larger accumulation or different display requires a new assessment. No automatic expiry of the Mexican transition is assumed.",
+        "outcome": "approved"
+       }
+      }
+     ]
+    },
     "es": {
      "absent": null,
      "unsearched": null,
@@ -3282,6 +3375,35 @@
        }
       ]
      }
+    }
+   },
+   "oscar-wilde.the-decay-of-lying": {
+    "es": {
+     "absent": null,
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.the-decay-of-lying/witnesses/es.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/oscar-wilde.the-decay-of-lying/witnesses/es.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "e0f9997f699fe637c81f39c1f0e036d69fa2a353ff4894741adc7582da604f74",
+        "non_substantial": "The complete 27-word sentence is a significant proposition, but its whole causal contrast is required for comparison and is a small fraction of the translated essay and book.",
+        "normal_exploitation": "In the stated comparative research use this isolated attributed sentence does not replace the book or its normal exploitation; aggregations and other display or commercial contexts need reassessment.",
+        "source_integrity": "Keep the Spanish text and punctuation unchanged; credit Wilde, translator Luis Martínez Victorio, Langre 2002 and the inspected Logos article. The original book page and its typography were not inspected."
+       },
+       "review": {
+        "reader": "codex-hegel-second-2026-12-02",
+        "date": "2026-12-02",
+        "sha256": "6465e5ede168d4ca3bd9337829c36733b26a6e307cab641b3416e38ffe1f30e3",
+        "assessment": "I independently re-read the exact 27-word selection and the original. Its complete causal construction is needed for comparison, and the attributed research display does not replace the translation or its ordinary market. The source is a secondary article and the underlying book page was not inspected; translator and article are identified. A larger accumulation or different display needs fresh assessment.",
+        "outcome": "approved"
+       }
+      }
+     ]
     }
    },
    "otto-rank.der-doppelgaenger": {
@@ -4338,15 +4460,108 @@
        ]
       }
      ]
+    },
+    "ru": {
+     "edition": "Ф. Шиллер, «Шиллерово разсужденіе о Высокомъ», Санктпетербургский вестник, ч. III, № 8 (Санктпетербург: Морская типография, 1812), с. 170–171; экземпляр РНБ 1/366а. Перевод атрибутирован А. Х. Востокову Ю. М. Лотманом.",
+     "year": 1812,
+     "url": "https://kp.rusneb.ru/item/material/65265e5c8586c2169e048e40",
+     "licence": "Исторический текст общественного достояния; условия использования цифровых изображений РНБ отдельно не установлены.",
+     "attribution": "Фридрих Шиллер · перевод А. Х. Востокова (атрибуция Ю. М. Лотмана)",
+     "maker": "codex-vostokov-maker-2026-12-02",
+     "normalization": "Russian spelling modernized from the page under the 1918 reform rules in access/web/src/public-research/orthography.mjs, with ѵ rendered as и; the historical equivalent «смѣшенное» is contextually modernized to «смешанное» as separately recorded against p. 170, with the printed form retained in the human transcription.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q22670",
+       "name": {
+        "en": "Friedrich Schiller",
+        "ru": "Фридрих Шиллер"
+       },
+       "born": 1759,
+       "died": 1805,
+       "source": "https://www.wikidata.org/wiki/Q22670",
+       "evidence": {
+        "file": "wikidata-Q22670-9e333c4292d89a61a12920139fccff88e85a747899eb8b55b62886a8b68dc6e7.json",
+        "sha256": "9e333c4292d89a61a12920139fccff88e85a747899eb8b55b62886a8b68dc6e7",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q22670.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q749883",
+       "name": {
+        "en": "Alexander Vostokov",
+        "ru": "Александр Христофорович Востоков"
+       },
+       "born": 1781,
+       "died": 1864,
+       "source": "https://www.wikidata.org/wiki/Q749883",
+       "evidence": {
+        "file": "wikidata-Q749883-5288b7b207d3fa60bfd58ab47f7b9ea3436d991cf68b741504563912130e8dc5.json",
+        "sha256": "5288b7b207d3fa60bfd58ab47f7b9ea3436d991cf68b741504563912130e8dc5",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q749883.json"
+       }
+      }
+     ],
+     "rights": {
+      "russia": {
+       "basis": "public-domain",
+       "law": "ГК РФ статьи 1281–1282 и статья 6 закона 231-ФЗ: автор Шиллер умер в 1805 году, атрибутированный переводчик Востоков в 1864 году; срок охраны истёк до 1993 года."
+      },
+      "usa": {
+       "basis": "public-domain",
+       "law": "17 U.S.C. §§ 104A, 304: перевод опубликован в 1812 году; даже 95-летний срок для восстановленного произведения истёк."
+      },
+      "eu": {
+       "basis": "public-domain",
+       "law": "Directive 2006/116/EC article 1: 70 лет после смерти автора и переводчика (1805 и 1864) истекли."
+      }
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Friedrich Schiller",
+        "ru": "Фридрих Шиллер"
+       },
+       "qid": "Q22670",
+       "source": "https://www.wikidata.org/wiki/Q22670",
+       "born": [
+        {
+         "time": "+1759-11-10T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1805-05-09T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Alexander Vostokov",
+        "ru": "Александр Христофорович Востоков"
+       },
+       "qid": "Q749883",
+       "source": "https://www.wikidata.org/wiki/Q749883",
+       "born": [
+        {
+         "year": 1781
+        }
+       ],
+       "died": [
+        {
+         "year": 1864
+        }
+       ]
+      }
+     ]
     }
    },
-   "absent": [],
-   "unsearched": [
-    {
-     "language": "ru",
-     "reason": "No Russian text is taken in this pass: the line plants the original first."
-    }
-   ]
+   "absent": []
   },
   "friedrich-schiller.ueber-die-aesthetische-erziehung-des-menschen": {
    "author": {
@@ -8380,14 +8595,114 @@
        ]
       }
      ]
+    },
+    "ru": {
+     "edition": "Э. Дюркгейм. Элементарные формы религиозной жизни. Пер. А. Б. Гофмана. Университетская хрестоматия, с. 56 (PDF 48).",
+     "year": 1998,
+     "url": "https://lib.uni-dubna.ru/search/files/soc_gapochka_hrestomatia/r1.pdf",
+     "licence": "Охраняемый перевод; два предложения рассматриваются как краткие научные цитаты с атрибуцией и ссылкой на университетскую хрестоматию и конкретную страницу.",
+     "attribution": "Эмиль Дюркгейм, «Элементарные формы религиозной жизни», перевод А. Б. Гофмана, университетская хрестоматия, с. 56 (PDF 48).",
+     "maker": "ru-direction-maker-20261119",
+     "normalization": "No historical orthography changes; a machine-extracted text from the cited PDF was checked against its page image, including printed punctuation.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q15948",
+       "name": {
+        "en": "Émile Durkheim",
+        "ru": "Эмиль Дюркгейм"
+       },
+       "born": 1858,
+       "died": 1917,
+       "source": "https://www.wikidata.org/wiki/Q15948",
+       "evidence": {
+        "file": "wikidata-Q15948.json",
+        "sha256": "2e58409a1aab5ae98ada48df01d7494361510e4742a437271e5b8b7264aed69d",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q15948.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q4147095",
+       "name": {
+        "en": "Aleksandr Gofman",
+        "ru": "Гофман, Александр Бенционович"
+       },
+       "born": 1945,
+       "died": null,
+       "source": "https://www.wikidata.org/wiki/Q4147095",
+       "evidence": {
+        "file": "wikidata-Q4147095.json",
+        "sha256": "839ea97b6d92b4f70732252ed30ec7659ffc8eab44e5eb10fb10b013f48f1c39",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q4147095.json"
+       }
+      }
+     ],
+     "rights": {
+      "russia": {
+       "basis": "short-quotation",
+       "law": "ГК РФ ст. 1274 п. 1 пп. 1: опубликованный текст цитируется для исследования и сопоставления оригинала и перевода в объёме двух предложений, с автором, переводчиком и источником."
+      },
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 U.S.C. §107: brief quotations are used for scholarly comparison with the original, with attribution and source; application remains context-dependent."
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d): quotations for scholarly comparison, limited to the purpose and attributed to author, translator and source."
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "c720f7d6385a32c289c14849624b876b2b75ecf617746950525a5bab90e6c168",
+      "non_substantial": "Два отдельных предложения, 41 слово из обширного опубликованного перевода, используются для сопоставления понятий священного и обряда с французским оригиналом и связанными трактовками. Вместе они не воспроизводят ход книги и не заменяют чтение издания или университетской хрестоматии.",
+      "normal_exploitation": "Исследовательский показ двух полных предложений у разных трактовок с оригиналом и ссылками не воспроизводит последовательного изложения и не предлагает замену изданию; в изолированной имитации с реальным компонентом фрагментов автор, переводчик и источник видимы.",
+      "source_integrity": "Указаны Дюркгейм, переводчик А. Б. Гофман, университетская хрестоматия и печатная страница 56; слова и пунктуация двух предложений сверены по странице. Исходная копия доступна в библиотеке университета, показано только цитирование текста; оценка не разрешает публикацию сканов."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Émile Durkheim",
+        "ru": "Эмиль Дюркгейм"
+       },
+       "qid": "Q15948",
+       "source": "https://www.wikidata.org/wiki/Q15948",
+       "born": [
+        {
+         "time": "+1858-04-15T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1917-11-15T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Aleksandr Gofman",
+        "ru": "Гофман, Александр Бенционович"
+       },
+       "qid": "Q4147095",
+       "source": "https://www.wikidata.org/wiki/Q4147095",
+       "born": [
+        {
+         "year": 1945
+        }
+       ],
+       "died": []
+      }
+     ]
     }
    },
    "absent": [],
    "unsearched": [
-    {
-     "language": "ru",
-     "reason": "No Russian text is taken in this pass: the line plants the original first."
-    },
     {
      "language": "en",
      "reason": "No English text is taken in this pass: the line plants the original first."
@@ -9636,6 +9951,105 @@
          "precision": 11
         }
        ]
+      }
+     ]
+    },
+    "es": {
+     "edition": "Oscar Wilde, La decadencia de la mentira, translated by Luis Martínez Victorio (Madrid: Langre, 2002), pp. 111–113 as cited by the 2025 Logos article, p. 159. The book itself was not inspected; the article does not identify the precise page of this sentence within that range.",
+     "year": 2002,
+     "url": "https://revistas.userena.cl/logos/article/download/2579/2612/8066",
+     "licence": "The article is publicly readable; no unrestricted licence for the 2002 translation is claimed. The excerpt requires a separate quotation assessment.",
+     "attribution": "Oscar Wilde; Spanish translation by Luis Martínez Victorio, La decadencia de la mentira (Langre, 2002), pp. 111–113, quoted in Logos (2025), p. 159.",
+     "maker": "codex-2026-11-28-wilde-langre-maker",
+     "normalization": "Preserve Spanish words, accents and punctuation; normalize whitespace and line-break hyphenation. Italic type in the citing article marks quotation; the original translation’s emphasis was not inspected.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q30875",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "born": 1854,
+       "died": 1900,
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "evidence": {
+        "file": "wikidata-Q30875-d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0.json",
+        "sha256": "d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q30875.json"
+       }
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Luis Martínez Victorio",
+        "ru": "Luis Martínez Victorio"
+       },
+       "born": null,
+       "died": null,
+       "source": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld",
+       "evidence": {
+        "kind": "reference",
+        "file": "person-55583b19eb4905b77167d777cc586125354b30a26c80bdb072aae882a8b450c2.html",
+        "sha256": "55583b19eb4905b77167d777cc586125354b30a26c80bdb072aae882a8b450c2",
+        "url": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 USC section 107: one attributed sentence is used for comparative research and criticism. Fair use depends on actual display, aggregation and commercial context. https://www.copyright.gov/title17/92chap1.html#107"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d) concerns attributed quotation for criticism or review to the extent justified, subject to national implementation and actual context. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1) allows attributed quotation of lawfully published works for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "e0f9997f699fe637c81f39c1f0e036d69fa2a353ff4894741adc7582da604f74",
+      "non_substantial": "The complete 27-word sentence is a significant proposition, but its whole causal contrast is required for comparison and is a small fraction of the translated essay and book.",
+      "normal_exploitation": "In the stated comparative research use this isolated attributed sentence does not replace the book or its normal exploitation; aggregations and other display or commercial contexts need reassessment.",
+      "source_integrity": "Keep the Spanish text and punctuation unchanged; credit Wilde, translator Luis Martínez Victorio, Langre 2002 and the inspected Logos article. The original book page and its typography were not inspected."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "qid": "Q30875",
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "born": [
+        {
+         "time": "+1854-10-16T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1900-11-30T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Luis Martínez Victorio",
+        "ru": "Luis Martínez Victorio"
+       },
+       "source": "https://id.loc.gov/authorities/names/nr2006016125.madsrdf_raw.jsonld",
+       "born": [],
+       "died": []
       }
      ]
     }
@@ -11996,6 +12410,114 @@
         {
          "time": "+1900-11-30T00:00:00Z",
          "precision": 11
+        }
+       ]
+      }
+     ]
+    },
+    "de": {
+     "edition": "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy.",
+     "year": 1922,
+     "url": "https://archive.org/details/dasbildnisdesdor00wilde",
+     "licence": "Public-domain 1922 printing in the USA and public-domain term in EU and Russia for author and translator. Mexico is separately assessed as a limited quotation; the effect of its historical transitional rules is not assumed.",
+     "attribution": "Oscar Wilde, Das Bildnis des Dorian Gray, translated by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered leaf n8; University of Illinois copy via Internet Archive.",
+     "maker": "codex-2026-11-28-wilde-zoozmann-maker",
+     "normalization": "Preserve printed words, historical spelling, accents and punctuation; normalize Fraktur letterforms, line-break hyphenation and whitespace.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q30875",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "born": 1854,
+       "died": 1900,
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "evidence": {
+        "file": "wikidata-Q30875-d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0.json",
+        "sha256": "d5ea64f5fcbb72f78206e753a4d1120440933169bdbcd1e4b5a8b1c334c7f3d0",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q30875.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q2150985",
+       "name": {
+        "en": "Richard Zoozmann",
+        "ru": "Richard Zoozmann"
+       },
+       "born": 1863,
+       "died": 1934,
+       "source": "https://www.wikidata.org/wiki/Q2150985",
+       "evidence": {
+        "file": "wikidata-Q2150985-ad98298d0b6f2726ddca0d8666162f7f5fd741653ea677c40dfe4b73151dc277.json",
+        "sha256": "ad98298d0b6f2726ddca0d8666162f7f5fd741653ea677c40dfe4b73151dc277",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2150985.json"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "public-domain",
+       "law": "The 1922 printing was published before 1931; 17 USC section 304 and current US public-domain term. https://www.copyright.gov/title17/92chap3.html#304"
+      },
+      "eu": {
+       "basis": "public-domain",
+       "law": "Wilde died 1900 and Zoozmann 1934, both more than 70 years ago; Directive 2006/116/EC article 1, subject to implementation and edition-specific rights. https://eur-lex.europa.eu/eli/dir/2006/116/oj"
+      },
+      "russia": {
+       "basis": "public-domain",
+       "law": "Wilde died 1900 and Zoozmann 1934; the earlier Russian 50-year term expired before 1993 and the current term has elapsed. Russian Civil Code article 1281 and Federal Law 231-FZ article 6. https://www.consultant.ru/document/cons_doc_LAW_64629/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "087b56152a86499244b6631e2c25d665650092ccaf7ad5026f1711adc4f701c9",
+      "non_substantial": "The two passages total 40 German words, express significant theses and are needed in full for the comparison, but are a small part of the preface and the translated novel.",
+      "normal_exploitation": "In the described attributed comparative research display these excerpts do not replace normal exploitation of the preface or translation. Different aggregation or commercial context calls for renewed assessment.",
+      "source_integrity": "Preserve the words and punctuation with Fraktur letterforms normalized, and credit Wilde, Zoozmann, the 1922 edition and the scan. The Mexican transitional copyright term is not asserted to have expired."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Oscar Wilde",
+        "ru": "Оскар Уайльд"
+       },
+       "qid": "Q30875",
+       "source": "https://www.wikidata.org/wiki/Q30875",
+       "born": [
+        {
+         "time": "+1854-10-16T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1900-11-30T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Richard Zoozmann",
+        "ru": "Richard Zoozmann"
+       },
+       "qid": "Q2150985",
+       "source": "https://www.wikidata.org/wiki/Q2150985",
+       "born": [
+        {
+         "year": 1863
+        }
+       ],
+       "died": [
+        {
+         "year": 1934
         }
        ]
       }
@@ -14703,11 +15225,13 @@
     },
     "texts": {
      "de": "Das Gefühl des Erhabenen ist ein gemischtes Gefühl. Es ist eine Zusammensetzung von Wehseyn, das sich in seinem höchsten Grad als ein Schauer äußert, und von Frohseyn, das bis zum Entzücken steigen kann und, ob es gleich nicht eigentlich Lust ist, von feinen Seelen aller Lust doch weit vorgezogen wird. Diese Verbindung zweier widersprechender Empfindungen in einem einzigen Gefühl beweist unsere moralische Selbstständigkeit auf eine unwiderlegliche Weise.",
-     "en": "The feeling of sublimity is a mingled feeling. It is a composition of wofulness, which in its highest degree appears as horror, and of joyfulness, which can amount to transport, and although it is not strictly pleasure, is still far preferred to all pleasure by spirits of refinement. This union of two diverse perceptions in a single feeling, proves incontestably our moral independence."
+     "en": "The feeling of sublimity is a mingled feeling. It is a composition of wofulness, which in its highest degree appears as horror, and of joyfulness, which can amount to transport, and although it is not strictly pleasure, is still far preferred to all pleasure by spirits of refinement. This union of two diverse perceptions in a single feeling, proves incontestably our moral independence.",
+     "ru": "Чувство высокого есть смешанное чувство. Смесь горести, коей высшая степень есть трепетный ужас, и радости, которая достичь может до восхищения, и хотя не есть в собственном смысле удовольствие или услаждение, однако же для душ тонко чувствующих несравненно предпочтительнее всякого услаждения. Сие совмещение двух несогласных ощущений в одном чувстве, доказывает моральную нашу самосущность неопровержимым образом."
     },
     "links": {
      "de": "https://archive.org/details/11000676bsb/page/n291/mode/1up",
-     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg"
+     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg",
+     "ru": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg"
     },
     "refs": [
      [
@@ -14717,8 +15241,17 @@
      [
       "en",
       "Friedrich Schiller, The Æsthetic Letters, Essays, and the Philosophical Letters of Schiller, translated with an introduction by John Weiss (Boston: Charles C. Little and James Brown, 1845), Duke University Libraries copy, p. 246"
+     ],
+     [
+      "ru",
+      "Ф. Шиллер, «Шиллерово разсужденіе о Высокомъ», Санктпетербургский вестник, ч. III, № 8 (Санктпетербург: Морская типография, 1812), с. 170–171; экземпляр РНБ 1/366а. Перевод атрибутирован А. Х. Востокову Ю. М. Лотманом., p. 170, p. 171"
      ]
-    ]
+    ],
+    "emphasis": {
+     "ru": [
+      "удовольствие"
+     ]
+    }
    },
    "Essay p286b": {
     "label": {
@@ -14727,11 +15260,13 @@
     },
     "texts": {
      "de": "Wir fühlen uns frei bei der Schönheit, weil die sinnlichen Triebe mit dem Gesetz der Vernunft harmoniren; wir fühlen uns frei beim Erhabenen, weil die sinnlichen Triebe auf die Gesetzgebung der Vernunft keinen Einfluß haben, weil der Geist hier handelt, als ob er unter keinen andern als seinen eigenen Gesetzen stünde.",
-     "en": "We feel ourselves free through Beauty, since the sensuous impulses harmonize with the law of reason; we feel ourselves free through Sublimity, since the sensuous impulses have no influence upon the legislation of the reason, since the spirit acts here, as if it existed under no other laws than its own."
+     "en": "We feel ourselves free through Beauty, since the sensuous impulses harmonize with the law of reason; we feel ourselves free through Sublimity, since the sensuous impulses have no influence upon the legislation of the reason, since the spirit acts here, as if it existed under no other laws than its own.",
+     "ru": "Мы чувствуем себя свободными при изящном, потому что тут чувственные склонности наши согласуются с законами разума; мы чувствуем себя свободными при высоком, потому что тут чувственные склонности не имеют ни власти ни влияния на законодательство разума; потому что тут душа так действует как будто бы ни от кого, кроме от себя самой не принимала законы."
     },
     "links": {
      "de": "https://archive.org/details/11000676bsb/page/n291/mode/1up",
-     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg"
+     "en": "https://archive.org/download/stheticletterses01schi/page/n287.jpg",
+     "ru": "https://kp.rusneb.ru/attachments_new/attachment/65265e5c8586c2169e048e40/preview-page-53.jpg"
     },
     "refs": [
      [
@@ -14741,8 +15276,18 @@
      [
       "en",
       "Friedrich Schiller, The Æsthetic Letters, Essays, and the Philosophical Letters of Schiller, translated with an introduction by John Weiss (Boston: Charles C. Little and James Brown, 1845), Duke University Libraries copy, p. 246"
+     ],
+     [
+      "ru",
+      "Ф. Шиллер, «Шиллерово разсужденіе о Высокомъ», Санктпетербургский вестник, ч. III, № 8 (Санктпетербург: Морская типография, 1812), с. 170–171; экземпляр РНБ 1/366а. Перевод атрибутирован А. Х. Востокову Ю. М. Лотманом., p. 170"
      ]
-    ]
+    ],
+    "emphasis": {
+     "ru": [
+      "изящном",
+      "высоком"
+     ]
+    }
    },
    "Essay p299": {
     "label": {
@@ -16976,15 +17521,21 @@
      "en": "Book I, ch. I, III, p. 56"
     },
     "texts": {
-     "fr": "Les choses sacrées sont celles que les interdits protègent et isolent ; les choses profanes, celles auxquelles ces interdits s’appliquent et qui doivent rester à distance des premières."
+     "fr": "Les choses sacrées sont celles que les interdits protègent et isolent ; les choses profanes, celles auxquelles ces interdits s’appliquent et qui doivent rester à distance des premières.",
+     "ru": "Священные вещи - это те, которые защищены и отделены запретами; светские вещи - те, к которым эти запреты применяются и которые должны оставаться на расстоянии от первых."
     },
     "links": {
-     "fr": "https://archive.org/details/lesformeslmentai00durk/page/n65/mode/1up"
+     "fr": "https://archive.org/details/lesformeslmentai00durk/page/n65/mode/1up",
+     "ru": "https://lib.uni-dubna.ru/search/files/soc_gapochka_hrestomatia/r1.pdf#page=48"
     },
     "refs": [
      [
       "fr",
       "Paris: Félix Alcan, 1912, p. 56"
+     ],
+     [
+      "ru",
+      "Э. Дюркгейм. Элементарные формы религиозной жизни. Пер. А. Б. Гофмана. Университетская хрестоматия, с. 56 (PDF 48)., 56 (PDF 48)"
      ]
     ]
    },
@@ -16994,15 +17545,21 @@
      "en": "Book I, ch. I, III, p. 56"
     },
     "texts": {
-     "fr": "Enfin, les rites sont des règles de conduite qui prescrivent comment l’homme doit se comporter avec les choses sacrées."
+     "fr": "Enfin, les rites sont des règles de conduite qui prescrivent comment l’homme doit se comporter avec les choses sacrées.",
+     "ru": "Наконец, обряды это правила поведения, предписывающие, как человек должен вести себя со священными вещами."
     },
     "links": {
-     "fr": "https://archive.org/details/lesformeslmentai00durk/page/n65/mode/1up"
+     "fr": "https://archive.org/details/lesformeslmentai00durk/page/n65/mode/1up",
+     "ru": "https://lib.uni-dubna.ru/search/files/soc_gapochka_hrestomatia/r1.pdf#page=48"
     },
     "refs": [
      [
       "fr",
       "Paris: Félix Alcan, 1912, p. 56"
+     ],
+     [
+      "ru",
+      "Э. Дюркгейм. Элементарные формы религиозной жизни. Пер. А. Б. Гофмана. Университетская хрестоматия, с. 56 (PDF 48)., 56 (PDF 48)"
      ]
     ]
    }
@@ -17443,15 +18000,21 @@
      "en": "Dialogue, p. 41"
     },
     "texts": {
-     "en": "At present, people see fogs, not because there are fogs, but because poets and painters have taught them the mysterious loveliness of such effects."
+     "en": "At present, people see fogs, not because there are fogs, but because poets and painters have taught them the mysterious loveliness of such effects.",
+     "es": "Hoy en día, la gente ve nieblas no porque hay nieblas, sino porque los poetas y los pintores les han enseñado la misteriosa belleza de tales efectos."
     },
     "links": {
-     "en": "https://archive.org/details/decayoflyingpenp00wild/page/n66/mode/1up"
+     "en": "https://archive.org/details/decayoflyingpenp00wild/page/n66/mode/1up",
+     "es": "https://revistas.userena.cl/logos/article/download/2579/2612/8066"
     },
     "refs": [
      [
       "en",
       "Intentions (New York: Brentano’s, 1905), p. 41"
+     ],
+     [
+      "es",
+      "Oscar Wilde, La decadencia de la mentira, translated by Luis Martínez Victorio (Madrid: Langre, 2002), pp. 111–113 as cited by the 2025 Logos article, p. 159. The book itself was not inspected; the article does not identify the precise page of this sentence within that range., p. 159"
      ]
     ]
    }
@@ -18352,10 +18915,12 @@
     },
     "texts": {
      "en": "There is no such thing as a moral or an immoral book. Books are well written, or badly written. That is all.",
+     "de": "Ein moralisches oder unmoralisches Buch gibt’s überhaupt nicht. Bücher sind gut oder schlecht geschrieben. Sonst nichts.",
      "es": "No hay libros morales ni inmorales. Los libros están bien o mal escritos. Simplemente."
     },
     "links": {
      "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up",
+     "de": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg",
      "es": "https://journals.uco.es/creneida/article/download/5298/4974/5654"
     },
     "refs": [
@@ -18364,10 +18929,21 @@
       "First book edition (London: Ward, Lock & Co., 1891), p. vi"
      ],
      [
+      "de",
+      "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy., chapter Vorbekenntnis"
+     ],
+     [
       "es",
       "Oscar Wilde, El retrato de Dorian Gray, translated by Ricardo Baeza (Madrid: Atenea, 1919), vol. I, p. 5, quoted in Andrés Soria Olmedo, Esta es mi cara y esta mi alma, Creneida 3 (2015), pp. 16–17 n. 39., p. 16, p. 17"
      ]
-    ]
+    ],
+    "addresses": {
+     "de": {
+      "kind": "chapter",
+      "value": "Vorbekenntnis",
+      "url": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
+     }
+    }
    },
    "Preface p6b": {
     "label": {
@@ -18375,17 +18951,30 @@
      "en": "Preface, p. vi"
     },
     "texts": {
-     "en": "The moral life of man forms part of the subject-matter of the artist, but the morality of art consists in the perfect use of an imperfect medium."
+     "en": "The moral life of man forms part of the subject-matter of the artist, but the morality of art consists in the perfect use of an imperfect medium.",
+     "de": "Das sittliche Dasein des Menschen liefert dem Künstler einen Teil des Stoffgebietes, aber die Sittlichkeit der Kunst besteht im vollkommenen Gebrauch eines unvollkommenen Mittels."
     },
     "links": {
-     "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up"
+     "en": "https://archive.org/details/pictureofdoriang00wildrich/page/n11/mode/1up",
+     "de": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
     },
     "refs": [
      [
       "en",
       "First book edition (London: Ward, Lock & Co., 1891), p. vi"
+     ],
+     [
+      "de",
+      "Oscar Wilde, Das Bildnis des Dorian Gray, translated into German by Richard Zoozmann (Berlin: Th. Knaur Nachf., 1922), Vorbekenntnis, unnumbered printed leaf n8, University of Illinois copy., chapter Vorbekenntnis"
      ]
-    ]
+    ],
+    "addresses": {
+     "de": {
+      "kind": "chapter",
+      "value": "Vorbekenntnis",
+      "url": "https://archive.org/download/dasbildnisdesdor00wilde/page/n8.jpg"
+     }
+    }
    }
   },
   "otto-rank.der-doppelgaenger": {
