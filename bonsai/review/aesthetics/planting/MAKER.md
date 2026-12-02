@@ -1057,3 +1057,24 @@ downloaded PDF against the maker digest and renders the requested page. The
 landing bytes stay in the local cache; the actual dispatcher URL and digest
 are recorded, and the original landing URL remains the citation. A matching file is not a page reading or a
 rights assessment. Other hosts and unexpected redirects are refused.
+
+For a previously accepted original, `accepted-original-emphasis . LOC --words
+EXACT_WORDS --n PAGE --url PAGE_URL --by MAKER --second READER --second-model
+MODEL --assessment 'Explain the printed emphasis and its contrast in detail.'`
+records distinct readers and independently obtained matching page bytes without
+changing the wording. The acceptance binds that assessment; rebuild and inspect
+the actual presentation before treating the typography as reviewed.
+
+Before changing the words of a place with reviewed original emphasis, use
+`accepted-original-emphasis-withdraw . LOC --words EXACT_WORDS --by MAKER
+--second READER --second-model MODEL --assessment ASSESSMENT` to retain the
+prior text, page proof and receipt with a fresh independent page assessment.
+Then make the separately reviewed text correction and, if the emphasis still
+applies, record and review it again against the corrected wording. Direct text
+correction is refused while that place has an active emphasis record.
+For a human-transcribed accepted page, the existing transcription review
+remains valid only when the prior place and current place differ solely by
+independently reviewed original emphasis. A changed text, label, link or
+unverified emphasis still requires its own review. An acceptance with a
+full-place reopening finding or Mexico quotation assessment needs a separately
+reviewed update; this command refuses it before changing the packet.

@@ -860,6 +860,93 @@ class LanguageSearchTest(unittest.TestCase):
                 self.assertTrue(any('every current original place' in p for p in kit.language_search_problems(str(path),'es',data)))
 
 class ExtensionPlantingTest(unittest.TestCase):
+    def test_accepted_original_emphasis_projects_only_with_exact_receipt(self):
+        import argparse,base64,hashlib,json,shutil,subprocess,tempfile
+        from pathlib import Path
+        root=Path(kit.ROOT);work='david-hume.a-treatise-of-human-nature';source=Path(kit.PACKETS)/work
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp);review=target/'bonsai/review/aesthetics';review.mkdir(parents=True)
+            (target/'bonsai/lib').symlink_to(root/'bonsai/lib',target_is_directory=True)
+            for name in ('layer','inputs','readings'):(review/name).symlink_to(Path(kit.REVIEW)/name,target_is_directory=True)
+            (review/'formula-span.mjs').symlink_to(Path(kit.REVIEW)/'formula-span.mjs');shutil.copy2(Path(kit.REVIEW)/'plant.mjs',review/'plant.mjs');shutil.copytree(root/'bonsai/aesthetics',target/'bonsai/aesthetics')
+            (target/'ToS/source-witnesses').mkdir(parents=True);(target/'ToS/source-witnesses/works').symlink_to(root/'ToS/source-witnesses/works',target_is_directory=True)
+            (target/'access/web/public').mkdir(parents=True);(target/'access/web/public/public-corpus').symlink_to(root/'access/web/public/public-corpus',target_is_directory=True)
+            packets=review/'planting/packets';packets.mkdir(parents=True)
+            for child in Path(kit.PACKETS).iterdir():
+                if child.name!=work:(packets/child.name).symlink_to(child,target_is_directory=True)
+            parent=packets/work;parent.mkdir()
+            for name in ('places.json','reading.json','evidence.json','review.json','accepted.json'):shutil.copy2(source/name,parent/name)
+            for name in ('witnesses','extensions','language-searches'):
+                if (source/name).exists():(parent/name).symlink_to(source/name,target_is_directory=True)
+            raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=target/'synthetic.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest();url='https://example.org/fixture.png';loc='II.1.1 p3'
+            ev=json.loads((parent/'evidence.json').read_text());ev['places'][loc]['images']=[999];ev['images'].append({'by':'maker','loc':loc,'n':999,'url':url,'sha256':digest,'file':'synthetic.png'});(parent/'evidence.json').write_text(json.dumps(ev))
+            args=argparse.Namespace(packet=str(parent),loc=loc,words='calm',n=999,url=url,by='maker',second='second',second_model='test-model',assessment='This synthetic page assessment records the exact original word as typographically emphasized.',file=str(image))
+            with patch.object(kit,'CACHE',str(target/'cache')):kit.cmd_accepted_original_emphasis(args)
+            command=['node',str(review/'plant.mjs')];subprocess.run(command,check=True,capture_output=True,text=True)
+            projected=json.loads((target/'bonsai/aesthetics/fragments.json').read_text());self.assertIn('calm',projected['places'][work][loc]['emphasis']['en'])
+            ev=json.loads((parent/'evidence.json').read_text());ev['accepted_original_emphasis'][0]['assessment']='tampered';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis differs',result.stderr)
+            ev['accepted_original_emphasis'][0]['assessment']=args.assessment;(parent/'evidence.json').write_text(json.dumps(ev))
+            withdrawal=argparse.Namespace(packet=str(parent),loc=loc,words='calm',by='maker',second='second',second_model='test-model',assessment='The reader independently inspected the same source page before withdrawing this original emphasis mark.',file=str(image))
+            with patch.object(kit,'CACHE',str(target/'cache')):
+                kit.cmd_accepted_original_emphasis_withdraw(withdrawal)
+                current_ev=kit.evidence(str(parent));scan=kit.scan_of(current_ev,current_ev['places'][loc])['item'];correction_url=f'https://archive.org/download/{scan}/page/n999.jpg'
+                kit.cmd_accepted_text_correct(argparse.Namespace(packet=str(parent),loc=loc,to='exact!',n=999,url=correction_url,by='maker',second='second',second_model='test-model',assessment='The independently inspected synthetic page supports this punctuation correction.',file=str(image),**{'from':'exact.'}))
+            subprocess.run(command,check=True,capture_output=True,text=True)
+            ev=json.loads((parent/'evidence.json').read_text());ev['original_emphasis_withdrawals'][0]['assessment']='tampered';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis withdrawal differs',result.stderr)
+
+    def test_emphasis_withdrawal_preserves_evidence_before_text_correction(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();loc='p';url='https://archive.org/download/book/page/n1.jpg';raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=Path(tmp)/'page.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest()
+            places={'work':'work','entry':{'original':'en'},'places':{loc:{'texts':{'en':'A calm sensation.'}}},'corrections':[]};ev={'scan':{'item':'book'},'places':{loc:{'images':[1]}},'images':[{'by':'maker','loc':loc,'n':1,'url':url,'sha256':digest,'file':'page.png'}]}
+            for name,value in {'places.json':places,'evidence.json':ev,'accepted.json':{'by':'line'}}.items():(path/name).write_text(json.dumps(value))
+            emphasis=argparse.Namespace(packet=str(path),loc=loc,words='calm',n=1,url=url,by='maker',second='reader',second_model='model',assessment='The inspected source page marks this exact word as emphasized within the sentence.',file=str(image))
+            correction=argparse.Namespace(packet=str(path),loc=loc,to='sensation!',n=1,url=url,by='maker',second='reader',second_model='model',assessment='The independently inspected page supports the punctuation correction.',file=str(image),**{'from':'sensation.'})
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                (path/'reopen-history.json').write_text('[{}]');before={name:(path/name).read_bytes() for name in ('places.json','evidence.json','accepted.json')}
+                with self.assertRaises(SystemExit):kit.cmd_accepted_original_emphasis(emphasis)
+                self.assertEqual(before,{name:(path/name).read_bytes() for name in before});(path/'reopen-history.json').unlink()
+                guarded=kit.part(str(path),'places.json');guarded['entry']['witnesses']={'en':{'mexico_quotation':{'scope_sha256':'old'}}};(path/'places.json').write_text(json.dumps(guarded));before={name:(path/name).read_bytes() for name in before}
+                with self.assertRaises(SystemExit):kit.cmd_accepted_original_emphasis(emphasis)
+                self.assertEqual(before,{name:(path/name).read_bytes() for name in before});(path/'places.json').write_text(json.dumps(places))
+                kit.cmd_accepted_original_emphasis(emphasis);before={name:(path/name).read_bytes() for name in ('places.json','evidence.json','accepted.json')}
+                with self.assertRaises(SystemExit):kit.cmd_accepted_text_correct(correction)
+                self.assertEqual(before,{name:(path/name).read_bytes() for name in before})
+                kit.cmd_accepted_original_emphasis_withdraw(argparse.Namespace(packet=str(path),loc=loc,words='calm',by='maker',second='reader',second_model='model',assessment='The same page was independently inspected before withdrawing this mark for a reviewed text correction.',file=str(image)))
+                kit.cmd_accepted_text_correct(correction);result=kit.part(str(path),'places.json');evidence=kit.evidence(str(path));accepted=kit.part(str(path),'accepted.json')
+                self.assertEqual(result['places'][loc]['texts']['en'],'A calm sensation!');self.assertEqual(kit.accepted_original_emphasis_problems(str(path),evidence,result),[]);self.assertEqual(evidence['original_emphasis_withdrawals'][0]['text'],'A calm sensation.')
+                evidence['original_emphasis_withdrawals'][0]['assessment']='tampered';self.assertTrue(kit.original_emphasis_withdrawal_problems(str(path),evidence,accepted,offline=True))
+
+    def test_legacy_hugo_original_emphasis_uses_exact_scan_filename(self):
+        import argparse,base64,hashlib,json,shutil,subprocess,tempfile
+        from pathlib import Path
+        root=Path(kit.ROOT);work='victor-hugo.preface-de-cromwell';source=Path(kit.PACKETS)/work;loc='Préface p16';item='oeuvrescomplte23hugouoft';url=f'https://archive.org/download/{item}/page/n29.jpg'
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp);review=target/'bonsai/review/aesthetics';review.mkdir(parents=True);(target/'bonsai/lib').symlink_to(root/'bonsai/lib',target_is_directory=True)
+            for name in ('layer','inputs','readings'):(review/name).symlink_to(Path(kit.REVIEW)/name,target_is_directory=True)
+            (review/'formula-span.mjs').symlink_to(Path(kit.REVIEW)/'formula-span.mjs');shutil.copy2(Path(kit.REVIEW)/'plant.mjs',review/'plant.mjs');shutil.copytree(root/'bonsai/aesthetics',target/'bonsai/aesthetics')
+            (target/'ToS/source-witnesses').mkdir(parents=True);(target/'ToS/source-witnesses/works').symlink_to(root/'ToS/source-witnesses/works',target_is_directory=True)
+            (target/'access/web/public').mkdir(parents=True);(target/'access/web/public/public-corpus').symlink_to(root/'access/web/public/public-corpus',target_is_directory=True)
+            packets=review/'planting/packets';packets.mkdir(parents=True)
+            for child in Path(kit.PACKETS).iterdir():
+                if child.name!=work:(packets/child.name).symlink_to(child,target_is_directory=True)
+            parent=packets/work;parent.mkdir()
+            for name in ('places.json','reading.json','evidence.json','review.json','accepted.json'):shutil.copy2(source/name,parent/name)
+            for name in ('witnesses','extensions','language-searches'):
+                if (source/name).exists():(parent/name).symlink_to(source/name,target_is_directory=True)
+            raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=target/'synthetic.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest()
+            ev=json.loads((parent/'evidence.json').read_text());maker=next(i for i in ev['images'] if i.get('n')==29 and i.get('by')=='maker');self.assertNotIn('item',maker);maker['sha256']=digest;(parent/'evidence.json').write_text(json.dumps(ev))
+            self.assertEqual(kit.original_emphasis_page_candidates(ev,loc,29,url),[maker]);wrong=dict(maker,file='another-scan-n29.jpg');self.assertFalse(kit.original_emphasis_page_candidates({**ev,'images':[wrong]},loc,29,url))
+            args=argparse.Namespace(packet=str(parent),loc=loc,words='grotesque',n=29,url=url,by='maker',second='second',second_model='test-model',assessment='This synthetic assessment tests the page binding without asserting any real printed emphasis.',file=str(image))
+            with patch.object(kit,'CACHE',str(target/'cache')):kit.cmd_accepted_original_emphasis(args)
+            command=['node',str(review/'plant.mjs')];subprocess.run(command,check=True,capture_output=True,text=True)
+            projected=json.loads((target/'bonsai/aesthetics/fragments.json').read_text());self.assertIn('grotesque',projected['places'][work][loc]['emphasis']['fr'])
+            ev=json.loads((parent/'evidence.json').read_text());next(i for i in ev['images'] if i.get('n')==29 and i.get('by')=='maker')['file']='another-scan-n29.jpg';(parent/'evidence.json').write_text(json.dumps(ev));result=subprocess.run(command,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0);self.assertIn('original emphasis differs',result.stderr)
+
     def test_extension_planting_is_reversible_and_idempotent(self):
         import argparse
         import copy
@@ -2292,6 +2379,14 @@ class OriginalHumanPageTest(unittest.TestCase):
                 (path/'review.json').write_text(json.dumps({'reader':{'id':'second'},'images':[{'loc':args.loc,'n':57,'reads':'as the packet'}]}))
                 kit.cmd_original_page_review(argparse.Namespace(packet=str(path),loc=args.loc,reader='second',assessment='I compared the characters and the declared editorial punctuation against the same page.'))
                 ev=kit.evidence(str(path));self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                (path/'accepted.json').write_text(json.dumps({'by':'line'}));emphasis=argparse.Namespace(packet=str(path),loc=args.loc,words='莊周',n=57,url=args.url,by='maker',second='second',second_model='model',assessment='The separately inspected exact page indicates this synthetic emphasis for the scoped test.',file=str(image))
+                kit.cmd_accepted_original_emphasis(emphasis);ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                emphasis2=argparse.Namespace(**{**vars(emphasis),'words':'胡蝶','assessment':'A second independently inspected mark is present on this same synthetic source page.'});kit.cmd_accepted_original_emphasis(emphasis2);ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                old_assessment=ev['accepted_original_emphasis'][0]['assessment'];ev['accepted_original_emphasis'][0]['assessment']='tampered';(path/'evidence.json').write_text(json.dumps(ev));self.assertTrue(kit.human_page_problems(str(path),ev,reading,places,second=True));ev['accepted_original_emphasis'][0]['assessment']=old_assessment;(path/'evidence.json').write_text(json.dumps(ev))
+                prior_label=places['places'][args.loc]['label']['en'];places['places'][args.loc]['label']['en']='changed';(path/'places.json').write_text(json.dumps(places));self.assertTrue(kit.human_page_problems(str(path),ev,reading,places,second=True));places['places'][args.loc]['label']['en']=prior_label;(path/'places.json').write_text(json.dumps(places))
+                withdrawal=argparse.Namespace(packet=str(path),loc=args.loc,words='莊周',by='maker',second='second',second_model='model',assessment='The reader inspected the same page before withdrawing the synthetic typography assessment.',file=str(image));kit.cmd_accepted_original_emphasis_withdraw(withdrawal)
+                ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
+                withdrawal.words='胡蝶';kit.cmd_accepted_original_emphasis_withdraw(withdrawal);ev=kit.evidence(str(path));places=kit.part(str(path),'places.json');self.assertEqual(kit.human_page_problems(str(path),ev,reading,places,second=True),[])
                 second=next(item for item in ev['images'] if item.get('by')=='second');second_file=Path(kit.cache(str(path),second['file']));second_file.write_bytes(b'changed')
                 self.assertTrue(kit.human_page_problems(str(path),ev,reading,places,second=True));second_file.write_bytes(raw)
                 places['places'][args.loc]['texts']['zh']='Different text.';(path/'places.json').write_text(json.dumps(places))
@@ -2600,6 +2695,21 @@ class ReviewHistoryTest(unittest.TestCase):
 
 
 class DerivedPdfTest(unittest.TestCase):
+    def test_accepted_original_emphasis_is_page_bound_and_reviewed(self):
+        import argparse,base64,hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir();raw=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');image=Path(tmp)/'page.png';image.write_bytes(raw);digest=hashlib.sha256(raw).hexdigest();url='https://example.org/page.png'
+            records={'accepted.json':{'by':'second'},'places.json':{'work':'work','entry':{'original':'en'},'places':{'p':{'texts':{'en':'A calm and violent sensation.'}}}},'evidence.json':{'places':{'p':{'images':[3]}},'images':[{'by':'maker','loc':'p','n':3,'url':url,'sha256':digest,'file':'maker.png'}]}}
+            for name,value in records.items():(path/name).write_text(json.dumps(value))
+            args=argparse.Namespace(packet=str(path),loc='p',words='calm',n=3,url=url,by='maker',second='second',second_model='gpt-6.1-terra',assessment='The source page prints this exact word in italics and it carries the stated contrast.',file=str(image))
+            legacy={'scans':{'ia':{'item':'ia','image_offset':0}},'places':{'p':{'scan':'ia','leaves':[3]}},'images':[{'by':'maker','item':'ia','n':3,'sha256':digest}]};self.assertEqual(len(kit.original_emphasis_page_candidates(legacy,'p',3,'https://archive.org/download/ia/page/n3.jpg')),1);self.assertEqual(kit.original_emphasis_page_candidates(legacy,'p',4,'https://archive.org/download/ia/page/n4.jpg'),[])
+            with patch.object(kit,'CACHE',str(Path(tmp)/'cache')):
+                kit.cmd_accepted_original_emphasis(args);places=kit.part(str(path),'places.json');ev=kit.evidence(str(path));self.assertEqual(places['places']['p']['texts']['en'],'A calm and violent sensation.');self.assertEqual(places['places']['p']['emphasis']['en'],['calm']);self.assertEqual(kit.accepted_original_emphasis_problems(str(path),ev,places),[])
+                accepted=kit.part(str(path),'accepted.json');accepted['original_emphasis_reviews']=[];(path/'accepted.json').write_text(json.dumps(accepted));self.assertTrue(kit.accepted_original_emphasis_problems(str(path),ev,places))
+                args.words='violent';args.second='maker'
+                with self.assertRaises(SystemExit):kit.cmd_accepted_original_emphasis(args)
+
     def test_public_cloud_resolution_and_exact_independent_pdf(self):
         import argparse,base64,hashlib,json,tempfile
         from pathlib import Path

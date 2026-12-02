@@ -118,6 +118,13 @@ digest. Apply them to an existing layer with
 `--check` to verify. A full workbook rebuild applies them as well. An
 unconfirmed translator remains unknown until the specific edition is sourced.
 
+Source-backed corrections to an agent name, work note, source read or reading
+locus are recorded in `inputs/works.json` under `record_corrections`. The
+original register value remains in `register_predecessors`, alongside a
+source-digested correction. Run `python3 bonsai/review/aesthetics/unify.py
+--refresh-record-corrections` to apply them to an existing layer, or add
+`--check` to verify. A full workbook rebuild also applies them.
+
 ## Planting
 
 ```sh
