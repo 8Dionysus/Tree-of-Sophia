@@ -3242,6 +3242,38 @@
      ]
     }
    },
+   "moses-mendelssohn.ueber-das-erhabene-und-naive-in-den-schoenen": {
+    "en": {
+     "absent": {
+      "language": "en",
+      "reason": "No translation is taken in this pass; the line plants the original first."
+     },
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/moses-mendelssohn.ueber-das-erhabene-und-naive-in-den-schoenen/witnesses/en.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/moses-mendelssohn.ueber-das-erhabene-und-naive-in-den-schoenen/witnesses/en.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "84d286f71b3ceb3823ca7ba27a3e7a06adc024d25ea9bf7e483dc3db0bb36dbc",
+        "non_substantial": "One complete sentence from a 41-page translated essay (pp. 190–230) is selected to compare its three categories with the German original; surrounding definitions, examples and argument are not reproduced.",
+        "normal_exploitation": "The attributed scholarly comparison of one sentence alongside its original does not substitute for access to the translated essay or book; this assessment concerns the described display.",
+        "source_integrity": "Wording and punctuation follow the authorized Cambridge preview; line wraps are joined, the three source italics are separately recorded for display, and author, translator, book and page are attributed."
+       },
+       "review": {
+        "reader": "/root/hegel_second",
+        "date": "2026-12-02",
+        "sha256": "3ba8c1030279276f4bb165a76864baf7abda7ede727880a2feadeffddd7f58f6",
+        "assessment": "Independently assessed this single sentence within the 41-page essay for attributed comparison: it does not replace the essay or impair normal exploitation; words and punctuation match the page and the three printed italics are recorded. LFDA article 148(I) attribution and unaltered text depend on the actual display preserving those marks.",
+        "outcome": "approved"
+       }
+      }
+     ]
+    }
+   },
    "oscar-wilde.preface-to-the-picture-of-dorian-gray": {
     "de": {
      "absent": null,
@@ -8142,16 +8174,111 @@
        ]
       }
      ]
+    },
+    "en": {
+     "edition": "Moses Mendelssohn, On the Sublime and Naive in the Fine Sciences, translated by Daniel O. Dahlstrom, in Philosophical Writings, ed. Dahlstrom (Cambridge University Press, 1997), p. 195.",
+     "year": 1997,
+     "url": "https://books.google.com/books?id=HYEnT3Ufho8C&pg=PA195",
+     "licence": "Protected modern translation; limited attributed quotation for scholarly comparison subject to the applicable jurisdiction and review. Google Books shows the page with Cambridge University Press permission.",
+     "attribution": "Moses Mendelssohn, On the Sublime and Naive in the Fine Sciences, trans. Daniel O. Dahlstrom, Philosophical Writings (Cambridge University Press, 1997), p. 195.",
+     "maker": "codex-2026-11-28-mendelssohn-en-maker",
+     "normalization": "Printed line wraps are joined. The three category names enormous, strong, and sublime are italicized in the source and recorded separately as emphasis.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q76997",
+       "name": {
+        "en": "Moses Mendelssohn",
+        "ru": "Мозес Мендельсон"
+       },
+       "born": 1729,
+       "died": 1786,
+       "source": "https://www.wikidata.org/wiki/Q76997",
+       "evidence": {
+        "file": "wikidata-Q76997.json",
+        "sha256": "62f29bde4c5c1180784331873470d531e97eb2c6efb4a96f2719c02ccc41e677",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q76997.json"
+       }
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Daniel O. Dahlstrom",
+        "ru": "Daniel O. Dahlstrom"
+       },
+       "born": null,
+       "died": null,
+       "source": "https://www.wikidata.org/wiki/Special:EntityData/Q76889734.json",
+       "evidence": {
+        "kind": "reference",
+        "file": "person-eabf5fea337e158e.html",
+        "sha256": "b0e6fac58865f84ceac1afc720092577d709a89419e44824b592b9edd9e3efc0",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q76889734.json"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 USC 107 fair use: evaluate research and comparative purpose, nature of the translated work, extent and market effect of this precise display; https://www.copyright.gov/title17/92chap1.html#107"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d): attributed quotation for criticism or review to the extent justified by its purpose, subject to applicable national law; https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32001L0029"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1): attributed quotation of a lawfully published work for research and education, to the extent justified by the aim; https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "84d286f71b3ceb3823ca7ba27a3e7a06adc024d25ea9bf7e483dc3db0bb36dbc",
+      "non_substantial": "One complete sentence from a 41-page translated essay (pp. 190–230) is selected to compare its three categories with the German original; surrounding definitions, examples and argument are not reproduced.",
+      "normal_exploitation": "The attributed scholarly comparison of one sentence alongside its original does not substitute for access to the translated essay or book; this assessment concerns the described display.",
+      "source_integrity": "Wording and punctuation follow the authorized Cambridge preview; line wraps are joined, the three source italics are separately recorded for display, and author, translator, book and page are attributed."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Moses Mendelssohn",
+        "ru": "Мозес Мендельсон"
+       },
+       "qid": "Q76997",
+       "source": "https://www.wikidata.org/wiki/Q76997",
+       "born": [
+        {
+         "time": "+1729-09-06T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1786-01-04T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Daniel O. Dahlstrom",
+        "ru": "Daniel O. Dahlstrom"
+       },
+       "source": "https://www.wikidata.org/wiki/Special:EntityData/Q76889734.json",
+       "born": [],
+       "died": []
+      }
+     ]
     }
    },
    "absent": [],
    "unsearched": [
     {
      "language": "ru",
-     "reason": "No translation is taken in this pass; the line plants the original first."
-    },
-    {
-     "language": "en",
      "reason": "No translation is taken in this pass; the line plants the original first."
     }
    ]
@@ -16907,17 +17034,30 @@
      "en": "Part III, p. 161"
     },
     "texts": {
-     "de": "In den schoͤnen Kuͤnsten und Wissenschaften wird die sinnlich vollkommene Vorstellung des Unermeßlichen, groß, stark oder erhaben seyn, nachdem die Groͤße eine Ausdehnung und Menge, oder einen Grad der Kraft, oder ins besondere einen Grad der Vollkommenheit betrift."
+     "de": "In den schoͤnen Kuͤnsten und Wissenschaften wird die sinnlich vollkommene Vorstellung des Unermeßlichen, groß, stark oder erhaben seyn, nachdem die Groͤße eine Ausdehnung und Menge, oder einen Grad der Kraft, oder ins besondere einen Grad der Vollkommenheit betrift.",
+     "en": "In the fine arts and sciences the sensuously perfect representation of something immense will be enormous, strong, or sublime depending upon whether the magnitude concerns an extension and number, a degree of power, or, in particular, a degree of perfection."
     },
     "links": {
-     "de": "https://archive.org/details/10046454bsb/page/n164/mode/1up"
+     "de": "https://archive.org/details/10046454bsb/page/n164/mode/1up",
+     "en": "https://books.google.com.mx/books/content?id=HYEnT3Ufho8C&hl=ru&pg=PA195&img=1&zoom=3&sig=ACfU3U0KgaPeBP1ysEnZFxSE8DgDxkYK-Q&w=1280"
     },
     "refs": [
      [
       "de",
       "Second edition (Berlin 1771), p. 161"
+     ],
+     [
+      "en",
+      "Moses Mendelssohn, On the Sublime and Naive in the Fine Sciences, translated by Daniel O. Dahlstrom, in Philosophical Writings, ed. Dahlstrom (Cambridge University Press, 1997), p. 195., p. 195"
      ]
-    ]
+    ],
+    "emphasis": {
+     "en": [
+      "enormous",
+      "strong",
+      "sublime"
+     ]
+    }
    }
   },
   "sigmund-freud.das-unheimliche": {
