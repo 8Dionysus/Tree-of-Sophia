@@ -2175,6 +2175,20 @@ class RevisionContinuityTest(unittest.TestCase):
             self.assertFalse(any('successor' in x for x in kit.gate(str(path),offline=True)[0]));self.assertEqual(len(kit.part(str(path),'reopen-history.json')),1)
             (path/'evidence.json').write_text(json.dumps({'sources':[{'file':'changed'}]}));self.assertTrue(any('successor assessment' in x for x in kit.gate(str(path),offline=True)[0]))
 
+    def test_accept_retains_evidence_bound_by_successor_handoff(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';path.mkdir()
+            predecessor={'reading.json':{'reader':{'id':'old-maker'}}};revision={'predecessor':predecessor,'sha256':kit.page_number_digest(predecessor),'previous_maker':'old-maker','maker':'successor','reason':'A named successor must inspect the inherited evidence before continuing.'}
+            evidence={'places':{'p':{'transcription':'used.txt'}},'sources':[{'role':'transcription','file':'used.txt'},{'role':'transcription','file':'unused.txt'}]}
+            reading={'reader':{'id':'successor'},'conceptions':[],'links':[]};review={'reader':{'id':'independent'},'images':[]}
+            for name,value in {'revision-history.json':[revision],'evidence.json':evidence,'reading.json':reading,'review.json':review,'places.json':{'places':{}}}.items():(path/name).write_text(json.dumps(value))
+            assessment=argparse.Namespace(packet=str(path),maker='successor',assessment='I inspected both inherited transcription sources and the revised reading before handing this packet to independent review.')
+            kit.cmd_revision_handoff_assess(assessment);digest=kit.part(str(path),'revision-handoff.json')['scope_sha256']
+            with patch.object(kit,'gate',return_value=([],'open')),patch.object(kit,'reopen_unresolved',return_value=False):kit.cmd_accept(argparse.Namespace(packet=str(path),offline=True,by='line',basis=None))
+            self.assertEqual(kit.part(str(path),'evidence.json'),evidence);self.assertEqual(kit.page_number_digest(kit.revision_handoff_scope(str(path),revision)),digest)
+
     def test_replacing_original_page_preserves_prior_text_and_requires_new_page(self):
         import argparse,base64,json,tempfile
         from pathlib import Path

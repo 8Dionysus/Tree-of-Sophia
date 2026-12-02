@@ -2626,7 +2626,12 @@ def cmd_accept(args):
     policy_source=((original.get('licence_evidence') or {}).get('policy_source') or {}).get('file')
     if policy_source:used.add(policy_source)
     first=next((source['file'] for source in ev['sources'] if source['role']=='transcription'),None)
-    ev['sources']=[source for source in ev['sources'] if source['role']!='transcription' or source['file'] in used or (None in used and source['file']==first)];save(os.path.join(path,'evidence.json'),ev)   # a place that names no transcription was cut from the first
+    history=part(path,'revision-history.json',[])
+    # A successor assessed the complete evidence, including unused sources. Keep those
+    # exact records so accepting the packet cannot invalidate the handoff assessment.
+    if not (isinstance(history,list) and history and history[-1].get('previous_maker')):
+        ev['sources']=[source for source in ev['sources'] if source['role']!='transcription' or source['file'] in used or (None in used and source['file']==first)]  # unnamed transcription means the first
+        save(os.path.join(path,'evidence.json'),ev)
     basis=args.basis or f"Made by {reading['reader']['id']}; every conception and link read a second time by {review['reader']['id']}, who confirms each; the gate recomputed the comparison with the scan."
     prior=part(path,'accepted.json') or {}
     save(os.path.join(path,'accepted.json'),{'by':args.by,'date':today(),'basis':basis,'conceptions':len(reading['conceptions']),'links':len(reading['links']),'left':len(reading.get('left',[])),**({'reopen_sha256':page_number_digest({'history':part(path,'reopen-history.json',[]),'resolutions':part(path,'reopen-resolutions.json',{})})} if part(path,'reopen-history.json',[]) else {}),**{key:prior[key] for key in ('page_number_reviews','text_correction_reviews','original_emphasis_reviews','original_emphasis_withdrawal_reviews') if prior.get(key)}})
