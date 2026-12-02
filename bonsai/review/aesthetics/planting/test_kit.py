@@ -3765,3 +3765,18 @@ class UnkeyedOriginalBoundReviewTest(unittest.TestCase):
                 Path(kit.cache(str(path),person['identity_evidence']['file'])).write_bytes(raw+b' changed');self.assertTrue(kit.original_bound_problems(str(path),person,second=True))
                 args.reader='maker'
                 with self.assertRaises(SystemExit):kit.cmd_person_bound_review(args)
+
+
+class PdfWitnessPageReviewTest(unittest.TestCase):
+    def test_review_and_gate_use_same_first_page_image_binding(self):
+        import argparse,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'work';(path/'witnesses').mkdir(parents=True);file=path/'witnesses/en.json';url='https://example.org/edition.pdf';digest1='a'*64;digest2='b'*64
+            place={'text':'A whole sentence.','source':'source.txt','page':'p. 19','url':url,'image_sha256':digest1,'image_file':'maker-page-19.png','page_span':'A whole ','extra_pages':[{'page':'p. 20','url':url,'image_sha256':digest2,'image_file':'maker-page-20.png','span':'sentence.'}]}
+            data={'language':'en','witness':{'maker':'maker','edition':'Edition','year':1900,'attribution':'Translator','licence':'unknown','url':url,'persons':[],'rights':{}},'sources':[{'file':'source.txt','url':url,'sha256':'c'*64}],'images':[{'file':'maker-page-19.png','by':'maker','url':url,'sha256':digest1},{'file':'maker-page-20.png','by':'maker','url':url,'sha256':digest2}],'places':{'p':place},'review':{}};file.write_text(json.dumps(data))
+            args=argparse.Namespace(packet=str(path),language='en',loc='p',reader='second',model='model',outcome='yes',alignment='The translation retains the complete meaning of the original text.')
+            with patch.object(kit,'second_witness_image',return_value={'file':'second.png'}),patch.object(kit,'world',return_value={'fragments':{'places':{'work':{'p':{}}}}}),patch.object(kit,'layer_authors',return_value=[]):
+                kit.cmd_witness_review(args);current=json.loads(file.read_text());self.assertEqual(current['review']['places']['p']['pages'][0]['image_file'],'maker-page-19.png')
+                issues=kit.witness_problems(str(path),'en',current,second=True,offline=True);self.assertFalse(any('second reader must review every page' in issue for issue in issues))
+                current['review']['places']['p']['pages'][0]['image_file']='wrong.png';self.assertTrue(any('second reader must review every page' in issue for issue in kit.witness_problems(str(path),'en',current,second=True,offline=True)))

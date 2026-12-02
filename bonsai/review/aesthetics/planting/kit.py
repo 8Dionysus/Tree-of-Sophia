@@ -5064,7 +5064,7 @@ def witness_problems(path,lang,data,second=False,offline=False):
         if line_locator is not None and (not isinstance(line_locator,dict) or not {'start','end'}<=set(line_locator) or set(line_locator)-{'start','end','section'} or type(line_locator.get('start')) is not int or type(line_locator.get('end')) is not int or line_locator['start']<1 or line_locator['end']<line_locator['start'] or ('section' in line_locator and (not isinstance(line_locator['section'],str) or not line_locator['section'].strip() or len(line_locator['section'])>100)) or not re.fullmatch(r'\s*(?:p(?:age)?\.?\s*)?\d+[a-zA-Z]?\s*',str(place.get('page') or ''))):add(f'{loc}: line locator needs ascending integer bounds and one separate printed page')
         extra=place.get('extra_pages') or []
         if not isinstance(extra,list) or any(not isinstance(page,dict) for page in extra):add(f'{loc}: invalid additional pages');extra=[]
-        pages=[{'page':place.get('page'),'url':place.get('url'),'image_sha256':place.get('image_sha256')},*extra]
+        pages=witness_pages({**place,'extra_pages':extra})
         if source and (source.get('derived_from') or {}).get('tool')=='tesseract-image' and not any(page.get('image_sha256')==source['derived_from'].get('sha256') and page.get('url')==source.get('url') for page in pages):add(f'{loc}: OCR must be bound to its exact source page')
         if source and (source.get('derived_from') or {}).get('tool')=='ocr-page-join':
             parents=[sources.get(segment.get('file')) for segment in source['derived_from'].get('segments') or [] if isinstance(segment,dict)]
