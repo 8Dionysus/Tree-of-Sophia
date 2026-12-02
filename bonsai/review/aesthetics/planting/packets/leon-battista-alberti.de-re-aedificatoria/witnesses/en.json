@@ -181,12 +181,14 @@
  },
  "review": {
   "reader": "codex-hegel-second-2026-12-02",
-  "model": "Terra",
+  "model": "gpt-6.1-terra",
   "date": "2026-12-02",
   "places": {
    "IX.5 p136v": {
     "reads": "as the packet",
-    "alignment": "Independently fetched the PDF and personally opened the newly rendered second page, anthology p. 35, and Latin 1541 fol. 136v; also inspected anthology attribution p. 34. Wording, punctuation and paragraph break match. The conditional is softened and sentence divisions changed, but the definition and consequence align. The anthology italicizes concinnitas; the original MIT book page and typography were not inspected.",
+    "alignment": "I reopened the exact independently fetched anthology page and the Latin original. The definition and three qualities remain, but the Latin condition quae si satis constant means if these are sufficiently established, whereas if this is accepted changes the epistemic condition. Sentence divisions differ and the anthology italicizes concinnitas; the original MIT pages were not inspected.",
+    "alignment_outcome": "partial",
+    "alignment_sha256": "616b26df2843cb4c2945b63bd9fee2f06956704cb77aaccdb1cd0fa34b681380",
     "image_sha256": "a56a07919b221d3f47b65f5059dd450b674492ce76484170ab5d140e19c81dc1"
    }
   },
@@ -194,7 +196,7 @@
    "reader": "codex-hegel-second-2026-12-02",
    "date": "2026-12-02",
    "sha256": "6609dbd1244dd9c50aa0585bd10441a3a9e486eada84513a31b7f02f56bad30b",
-   "assessment": "Independent reader codex-hegel-second approves under LFDA 148(I) for the described attributed comparative display of 65 words: condition, definition and consequence are needed, despite the definition’s importance, and the excerpt does not replace the book. Retain the words and paragraph break, disclose loss of italic concinnitas and cite all translators and inspected anthology; aggregate or changed use requires reassessment.",
+   "assessment": "I independently assessed the exact 65 words for attributed comparative research. The qualitatively important definition and its consequences justify complete boundaries without replacing the longer work. The secondary anthology, paragraph division, uninspected MIT pages and omitted italic are disclosed. This use-specific copyright assessment does not resolve the partial semantic alignment; additional aggregation or other display requires a new assessment.",
    "outcome": "approved"
   }
  }
