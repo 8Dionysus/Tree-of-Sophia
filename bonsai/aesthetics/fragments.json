@@ -2314,6 +2314,37 @@
      "corrections": []
     }
    },
+   "emile-durkheim.les-formes-elementaires-de-la-vie-religieuse": {
+    "en": {
+     "absent": {
+      "language": "en",
+      "reason": "No English text is taken in this pass: the line plants the original first."
+     },
+     "unsearched": null,
+     "record": "bonsai/review/aesthetics/planting/packets/emile-durkheim.les-formes-elementaires-de-la-vie-religieuse/witnesses/en.json",
+     "corrections": [],
+     "mexico_quotations": [
+      {
+       "record": "bonsai/review/aesthetics/planting/packets/emile-durkheim.les-formes-elementaires-de-la-vie-religieuse/witnesses/en.json",
+       "assessment": {
+        "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+        "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+        "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "scope_sha256": "9cab4c524c2a391e445ed24aa0acc3d4442879b795903d1b75d0f4934f85953c",
+        "non_substantial": "One complete 31-word definition is a small fraction of the 1995 book, necessary to compare its two complementary terms; its conceptual importance is acknowledged and the aggregate scope remains limited.",
+        "normal_exploitation": "In a genuinely attributed comparative research display this short passage does not replace the book or its normal market. This assessment is conditional on the actual display, context and aggregate use.",
+        "source_integrity": "Keep the sentence unchanged and identify Durkheim, Fields and the 1995 edition, plus the Goldsmiths dissertation as the secondary source; Fields page 38 itself has not been inspected."
+       },
+       "review": {
+        "reader": "codex-hegel-second-2026-12-02",
+        "date": "2026-12-02",
+        "sha256": "9225ab5318a8c5947e3c4bea88e9e97fdc7b327ebb172fd0d2e058407a8a8d0c",
+        "assessment": "Independent reader codex-hegel-second (Terra) reviewed LFDA article 148(I): this complete 31-word definition is important but is a small fraction of the book and needed for comparison. Attribution to Durkheim, Fields and the secondary dissertation, unchanged text, actual research context and aggregate volume are conditions; this does not guarantee every display or replace normal exploitation."
+       }
+      }
+     ]
+    }
+   },
    "friedrich-nietzsche.die-froehliche-wissenschaft": {
     "en": {
      "absent": {
@@ -8436,6 +8467,110 @@
        ]
       }
      ]
+    },
+    "en": {
+     "edition": "Émile Durkheim, The Elementary Forms of Religious Life, translated by Karen E. Fields (New York: Free Press, 1995), p. 38, as quoted in Hingwan 2002 dissertation, p. 24. The original translated page and typography were not inspected.",
+     "year": 1995,
+     "url": "https://research.gold.ac.uk/11584/1/SOC_Hingwan2002.pdf",
+     "licence": "Institutional repository access to a dissertation is not a licence for the underlying translation. The short passage is separately assessed for quotation.",
+     "attribution": "Émile Durkheim, The Elementary Forms of Religious Life, translated by Karen E. Fields (Free Press, 1995), p. 38, quoted in Hingwan dissertation (Goldsmiths, 2002), p. 24.",
+     "maker": "codex-2026-12-02-durkheim-fields-maker",
+     "normalization": "Preserve wording and punctuation as printed in the secondary source; normalize line breaks and whitespace. Original Fields page and typography have not been inspected.",
+     "persons": [
+      {
+       "role": "author",
+       "qid": "Q15948",
+       "name": {
+        "en": "Émile Durkheim",
+        "ru": "Эмиль Дюркгейм"
+       },
+       "born": 1858,
+       "died": 1917,
+       "source": "https://www.wikidata.org/wiki/Q15948",
+       "evidence": {
+        "file": "wikidata-Q15948.json",
+        "sha256": "2e58409a1aab5ae98ada48df01d7494361510e4742a437271e5b8b7264aed69d",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q15948.json"
+       }
+      },
+      {
+       "role": "translator",
+       "qid": "Q94109902",
+       "name": {
+        "en": "Karen E. Fields",
+        "ru": "Karen E. Fields"
+       },
+       "born": 1945,
+       "died": null,
+       "source": "https://www.wikidata.org/wiki/Q94109902",
+       "evidence": {
+        "file": "wikidata-Q94109902.json",
+        "sha256": "ed79ff74fa5a759a5f84d6dc3c41b4eb78677106097a6a48fe11df11bafd5036",
+        "url": "https://www.wikidata.org/wiki/Special:EntityData/Q94109902.json"
+       }
+      }
+     ],
+     "rights": {
+      "usa": {
+       "basis": "short-quotation",
+       "law": "17 USC section 107: a short attributed passage is used for comparative research and criticism. Fair use depends on actual display, aggregation and commercial context. https://www.copyright.gov/title17/92chap1.html#107"
+      },
+      "eu": {
+       "basis": "short-quotation",
+       "law": "Directive 2001/29/EC article 5(3)(d) concerns attributed quotation for criticism or review to the extent justified, subject to applicable national law and context. https://eur-lex.europa.eu/eli/dir/2001/29/oj"
+      },
+      "russia": {
+       "basis": "short-quotation",
+       "law": "Russian Civil Code article 1274(1)(1) allows attributed quotation of lawfully published works for research and education to the extent justified by purpose. https://www.consultant.ru/document/cons_doc_LAW_64629/84bbd636598a59112a4fe972432343dd4f51da1d/"
+      }
+     },
+     "mexico_quotation": {
+      "law_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "law_file": "mexico-law-1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5.pdf",
+      "law_sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "scope_sha256": "9cab4c524c2a391e445ed24aa0acc3d4442879b795903d1b75d0f4934f85953c",
+      "non_substantial": "One complete 31-word definition is a small fraction of the 1995 book, necessary to compare its two complementary terms; its conceptual importance is acknowledged and the aggregate scope remains limited.",
+      "normal_exploitation": "In a genuinely attributed comparative research display this short passage does not replace the book or its normal market. This assessment is conditional on the actual display, context and aggregate use.",
+      "source_integrity": "Keep the sentence unchanged and identify Durkheim, Fields and the 1995 edition, plus the Goldsmiths dissertation as the secondary source; Fields page 38 itself has not been inspected."
+     },
+     "participants": [
+      {
+       "role": "author",
+       "name": {
+        "en": "Émile Durkheim",
+        "ru": "Эмиль Дюркгейм"
+       },
+       "qid": "Q15948",
+       "source": "https://www.wikidata.org/wiki/Q15948",
+       "born": [
+        {
+         "time": "+1858-04-15T00:00:00Z",
+         "precision": 11
+        }
+       ],
+       "died": [
+        {
+         "time": "+1917-11-15T00:00:00Z",
+         "precision": 11
+        }
+       ]
+      },
+      {
+       "role": "translator",
+       "name": {
+        "en": "Karen E. Fields",
+        "ru": "Karen E. Fields"
+       },
+       "qid": "Q94109902",
+       "source": "https://www.wikidata.org/wiki/Q94109902",
+       "born": [
+        {
+         "year": 1945
+        }
+       ],
+       "died": []
+      }
+     ]
     }
    },
    "absent": [],
@@ -8443,10 +8578,6 @@
     {
      "language": "ru",
      "reason": "No Russian text is taken in this pass: the line plants the original first."
-    },
-    {
-     "language": "en",
-     "reason": "No English text is taken in this pass: the line plants the original first."
     }
    ]
   },
@@ -17239,15 +17370,21 @@
      "en": "Book I, ch. I, III, p. 56"
     },
     "texts": {
-     "fr": "Les choses sacrées sont celles que les interdits protègent et isolent ; les choses profanes, celles auxquelles ces interdits s’appliquent et qui doivent rester à distance des premières."
+     "fr": "Les choses sacrées sont celles que les interdits protègent et isolent ; les choses profanes, celles auxquelles ces interdits s’appliquent et qui doivent rester à distance des premières.",
+     "en": "Sacred things are things protected and isolated by prohibitions; profane things are those things to which the prohibitions are applied and that must keep at a distance from what is sacred."
     },
     "links": {
-     "fr": "https://archive.org/details/lesformeslmentai00durk/page/n65/mode/1up"
+     "fr": "https://archive.org/details/lesformeslmentai00durk/page/n65/mode/1up",
+     "en": "https://research.gold.ac.uk/11584/1/SOC_Hingwan2002.pdf"
     },
     "refs": [
      [
       "fr",
       "Paris: Félix Alcan, 1912, p. 56"
+     ],
+     [
+      "en",
+      "Émile Durkheim, The Elementary Forms of Religious Life, translated by Karen E. Fields (New York: Free Press, 1995), p. 38, as quoted in Hingwan 2002 dissertation, p. 24. The original translated page and typography were not inspected., 24"
      ]
     ]
    },
