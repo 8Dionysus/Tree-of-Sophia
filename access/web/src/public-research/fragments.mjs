@@ -15,6 +15,8 @@ import {fragmentMayShow} from '../../../../bonsai/lib/fragments.mjs';
 import {readCorpusFragmentRange} from './corpus-fragment-range.mjs';
 import {modernRussian,isPreReform,respell} from './orthography.mjs';
 import {createChapterVoice} from './chapter-voice.mjs';
+import {localChapterSpeech} from './chapter-audio.mjs';
+import {androidBuild} from '../platform/android.mjs';
 import {editionPagesSection} from './edition-pages.mjs';
 import {createLatestFragmentRequest} from './fragment-request.mjs';
 import {copyLocale,localeText,localeValue,resolveLocale,shownLanguages} from './locale.mjs';
@@ -237,7 +239,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     dialog.addEventListener('close',()=>{chapterRequests.cancel();reader?.voice.stop();});
     (host()??document.body).append(dialog);
     reader={dialog,titles,body,foot,previous,next,close,listen,pace,voiceLine,current:null,data:null,voice:null};
-    reader.voice=createChapterVoice({light:sentence=>lightSentence(reader,sentence),onState:value=>paintVoice(reader,value)});
+    reader.voice=createChapterVoice({...androidBuild&&localChapterSpeech(),light:sentence=>lightSentence(reader,sentence),onState:value=>paintVoice(reader,value)});
     listen.addEventListener('click',()=>reader.voice.toggle());
     pace.addEventListener('click',()=>{const rates=[1,1.25,1.5,.8],at=rates.indexOf(reader.voice.rate);pace.textContent=`${reader.voice.setRate(rates[(at+1)%rates.length])}×`;});
     previous.addEventListener('click',()=>{const at=CHAPTER_KEYS.indexOf(reader.current?.key);if(at>0)void showChapter(CHAPTER_KEYS[at-1]).catch(error=>onError?.(error));});
@@ -268,7 +270,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     const label=words(playing?'voicePause':state==='paused'?'voiceResume':'voiceListen');view.listen.setAttribute('aria-label',label);hint?.(view.listen,label);
     view.pace.setAttribute('aria-label',words('voiceRate'));hint?.(view.pace,words('voiceRate'));
     view.voiceLine.hidden=state==='idle';
-    view.voiceLine.textContent=state==='idle'?'':`${words('voiceSentence').replace('{0}',String(index+1)).replace('{1}',String(total))}${voiced?'':` · ${words('voiceSilent')}`}`;
+    view.voiceLine.textContent=state==='idle'?'':`${words('voiceSentence').replace('{0}',String(index+1)).replace('{1}',String(total))}${voiced?(androidBuild?` · ${words('voiceSynthetic')}`:''):` · ${words('voiceSilent')}`}`;
   }
   async function showChapter(key,cite=null){
     const view=parallel(),current=chapterRequests.begin(),[data,info]=await Promise.all([chapter(key),witnesses()]);

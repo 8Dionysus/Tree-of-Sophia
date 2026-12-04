@@ -42,9 +42,10 @@ export const buildIdentity=/^${IDENTITY_MARK}(?!0{64}$)[0-9a-f]{64}$/.test(mark)
 
 export default defineConfig(({ mode }) => {
   const publicResearch = mode === "public-research";
+  const android = mode === "android";
   return {
   base: "/__research/",
-  plugins: publicResearch ? [buildFacts(), siteLayers()] : [buildFacts()],
+  plugins: publicResearch || android ? [buildFacts(), siteLayers()] : [buildFacts()],
   css: { postcss: { plugins: [themePostcss()] } },
   server: {
     host: "127.0.0.1",
@@ -66,7 +67,7 @@ export default defineConfig(({ mode }) => {
     chunkSizeWarningLimit: 900,
     // The build's own list of its files: a stand saved for working offline keeps every file its page may load.
     manifest: "asset-manifest.json",
-    outDir: publicResearch ? "../deploy/cloudflare-worker/dist-public-research" : "dist",
+    outDir: android ? "../android/build/site" : publicResearch ? "../deploy/cloudflare-worker/dist-public-research" : "dist",
     emptyOutDir: true,
     rollupOptions: {
       input: {

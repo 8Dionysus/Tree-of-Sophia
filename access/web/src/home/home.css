@@ -70,3 +70,48 @@ body{display:flex;flex-direction:column;min-height:100dvh;font:16px/1.5 system-u
 @keyframes home-twinkle{0%,100%{opacity:1}50%{opacity:.5}}
 @keyframes home-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.4deg)}}
 @media (max-width:620px){.home-bar{padding:12px 14px 0}.home{padding:16px 16px 40px}.home-stand a{padding:4px 12px 22px}}
+
+html[data-tos-android] .home-bar select { min-height: 44px; }
+.home-resume {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 12px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.home-resume[hidden] { display: none; }
+@media (max-width: 520px) {
+  html[data-tos-android] .home { justify-content: flex-start; gap: 19px; padding-bottom: 24px; }
+  html[data-tos-android] .home-head { gap: 10px; }
+  html[data-tos-android] .home-mark { gap: 8px; }
+  html[data-tos-android] .home-mark::before { width: 38px; height: 38px; }
+  html[data-tos-android] .home-tagline { font-size: 16px; line-height: 1.45; }
+  html[data-tos-android] .home-choice { gap: 10px; }
+  html[data-tos-android] .home-stands { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  html[data-tos-android] .home-stand a {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 11px;
+    align-items: center;
+    min-height: 99px;
+    padding: 7px 13px 7px 9px;
+    border-color: var(--rule);
+    border-radius: 15px;
+    background: color-mix(in srgb, var(--raised) 70%, transparent);
+    text-align: start;
+  }
+  html[data-tos-android] .home-tree { grid-area: 1 / 1 / -1; width: 70px; height: 70px; margin: 0; }
+  html[data-tos-android] .home-title { grid-area: 2 / 2; margin: 0; font-size: 22px; }
+  html[data-tos-android] .home-desc {
+    grid-area: 3 / 2;
+    max-width: none;
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.35;
+    text-wrap: wrap;
+  }
+}

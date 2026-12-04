@@ -3,6 +3,7 @@
 // any subject, the tray of long tasks and the table of what agents can do. Every action calls an owner the page
 // already has: a page command, the act journal, the space or the reader. Nothing here writes a source.
 import './action-layer.css';
+import {copyText,shareableUrl} from '../platform/android.mjs';
 import {localeText,resolveLocale} from './locale.mjs';
 import {encodeReadingRoute} from '../corpus-reader/route.mjs';
 import {PRESETS,keyLabel} from './control-prefs.mjs';
@@ -198,13 +199,13 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
       const route={documentId:reference.target?.workId,versionId:reference.versionId,unitId:reference.unitId,revision:reference.target?.textLayerSha256};
       if(Object.values(route).every(value=>typeof value==='string'&&value))url.hash=encodeReadingRoute(route).slice(1);
     }
-    return url.href;
+    return shareableUrl(url);
   }
   const toast=el('div','al-toast');toast.setAttribute('role','status');toast.hidden=true;shell.append(toast);
   let toastTimer=0;
   function say(text){toast.textContent=text;toast.hidden=false;view.clearTimeout(toastTimer);toastTimer=view.setTimeout(()=>{toast.hidden=true;},2400);}
   async function copy(text){
-    try{await view.navigator.clipboard.writeText(text);say(t('copied'));return true;}
+    try{await copyText(text,view);say(t('copied'));return true;}
     catch{say(t('copyFailed'));return false;}
   }
 

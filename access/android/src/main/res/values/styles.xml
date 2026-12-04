@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TreeOfSophia" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/reader_night</item>
+        <item name="android:colorAccent">#E9DDB8</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <color name="reader_night">#04070E</color>
+</resources>

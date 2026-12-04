@@ -16,6 +16,7 @@
 // link's own, or those of each of its two ends under the end's name; each
 // opens in the same viewer, whose bar names the work.
 
+import {androidBuild} from '../platform/android.mjs';
 import {workWords} from '../../../../bonsai/lib/media.mjs';
 import {formatDating} from '../../../../bonsai/lib/time.mjs';
 
@@ -29,6 +30,11 @@ export const layerAddress=(sha256,base=BASE)=>`${base.endsWith('/')?base:`${base
 /** The card's copy of an image and, for the full view, the source the viewer reads. */
 export function imageSources(image,{base=BASE,box=CARD_BOX}={}){
   if(image.api==='file')return {src:layerAddress(image.preview.sha256,base),srcset:'',full:{type:'image',url:layerAddress(image.file.sha256,base)},crossOrigin:null};
+  if(androidBuild){
+    const service=new URL(image.service),root=`${base}iiif/${service.host}${service.pathname}`;
+    const preview=size=>`${root}/preview-${Math.min(960,size)}.webp`;
+    return {src:preview(box),srcset:`${preview(box)} 1x, ${preview(box*2)} 2x`,full:`${root}/image.dzi`,crossOrigin:null};
+  }
   // Version 2 and 3 of the IIIF Image API ask for a whole image fitted into a box in the same words.
   return {src:fittedImage(image.service,box),srcset:`${fittedImage(image.service,box)} 1x, ${fittedImage(image.service,box*2)} 2x`,full:`${image.service}/info.json`,crossOrigin:'anonymous'};
 }

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:android": "vite build --mode android",
+    "prebuild:android": "node ../../bonsai/lib/history.mjs capture ../..",
     "build:public-research": "vite build --mode public-research",
     "budget": "node tools/first-view-budget.mjs dist",
     "budget:public-research": "node tools/first-view-budget.mjs ../deploy/cloudflare-worker/dist-public-research",

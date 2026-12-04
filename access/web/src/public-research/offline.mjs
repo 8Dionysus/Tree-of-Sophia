@@ -5,6 +5,7 @@
 // asks for page by page as it reads). The act journal, the workplaces and the workbench live in this browser and
 // need no network in the first place.
 import './act-desk.css';
+import {androidBuild} from '../platform/android.mjs';
 import {localeText,resolveLocale} from './locale.mjs';
 import {corpusProfile,loadMedia} from './bonsai.mjs';
 
@@ -79,7 +80,7 @@ const labels={
 };
 
 export function registerOffline({view=globalThis,production=Boolean(import.meta.env?.PROD)}={}){
-  if(!production||!view.navigator?.serviceWorker)return null;
+  if(androidBuild||!production||!view.navigator?.serviceWorker)return null;
   return view.navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>null);
 }
 
@@ -119,6 +120,12 @@ export function mountOffline({shell,actionLayer,locale=()=> 'ru',profile='zarath
     close.setAttribute('aria-label',t('close'));close.addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});dialog.addEventListener('close',()=>dialog.remove());
     head.append(el('h2','',t('title')),close);dialog.append(head,body);shell.append(dialog);dialogs.push(dialog);dialog.showModal?.();
+    if(androidBuild){
+      body.append(el('p','',ru()
+        ? 'Тексты, поиск, изображения и рабочие материалы уже доступны на этом устройстве.'
+        : localeText('Texts, search, images and your research tools are available on this device.',locale())));
+      return dialog;
+    }
     body.append(el('p','ad-muted',t('lead')));
     if(!view.navigator?.serviceWorker){body.append(el('p','',t('unsupported')));return dialog;}
     if(!production){body.append(el('p','',t('devOnly')));return dialog;}

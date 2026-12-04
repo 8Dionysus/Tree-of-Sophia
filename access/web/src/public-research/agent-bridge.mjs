@@ -1,3 +1,4 @@
+import {copyText,downloadText} from '../platform/android.mjs';
 import {resolveLocale} from './locale.mjs';
 import {localeText,localeLabels,copyLocale} from './locale.mjs';
 import {kindLabel, displayPublicError} from './presentation-i18n.mjs';
@@ -707,17 +708,14 @@ export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, l
   exportButton.addEventListener('click', async () => {
     try {
       const task = await createTask();
-      const blob = new Blob([JSON.stringify(task, null, 2)], {type: 'application/json'});
-      const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
-      anchor.href = url; anchor.download = `tos-agent-task-${task.taskId}.json`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 0);
+      await downloadText(`tos-agent-task-${task.taskId}.json`, JSON.stringify(task, null, 2), 'application/json');
     } catch (error) { message(displayPublicError(error, locale)); }
   });
   copyButton.addEventListener('click', async () => {
     try {
       const task = await createTask(); const payload = JSON.stringify(task, null, 2);
       taskText.value = payload;
-      if (!navigator.clipboard?.writeText) throw new Error(t().copyFail);
-      await navigator.clipboard.writeText(payload); message(english() ? localeText('Task JSON copied.',locale) : 'JSON задания скопирован.');
+      await copyText(payload); message(english() ? localeText('Task JSON copied.',locale) : 'JSON задания скопирован.');
     } catch (error) { message(error?.message === t().copyFail ? t().copyFail : displayPublicError(error, locale)); }
   });
   copySnapshotButton.addEventListener('click', async () => {

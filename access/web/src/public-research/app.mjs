@@ -18,6 +18,7 @@ import {mountDeviceHandoff} from './device-handoff.mjs';
 import {mountCollect} from './collect.mjs';
 import {mountAgentsBoard} from './agents-board.mjs';
 import {mountOffline} from './offline.mjs';
+import {mountAndroidSurface} from '../platform/android.mjs';
 import {mountAgentField} from './agent-field.mjs';
 import {mountSkyWindow} from './sky-window.mjs';
 import {mountHeld} from './held-view.mjs';
@@ -576,6 +577,10 @@ async function start() {
   collector=mountCollect({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,locale:()=>locale,profile});
   agentsBoard=mountAgentsBoard({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,locale:()=>locale});
   offline=mountOffline({shell:spaceView.root,actionLayer,locale:()=>locale,profile});
+  mountAndroidSurface({stand:profile,getAddress:()=>{
+    if (location.hash) return location.href;
+    return actionLayer.linkTo(actionLayer.currentTarget());
+  }});
   agentField=mountAgentField({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,registry:pageAgent.registry,locale:()=>locale});
   skyWindow=mountSkyWindow({shell:spaceView.root,actionLayer,space:spaceView,locale:()=>locale});
   heldView=mountHeld({shell:spaceView.root,actionLayer,space:spaceView,locale:()=>locale,profile});

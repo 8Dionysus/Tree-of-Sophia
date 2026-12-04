@@ -1,3 +1,4 @@
+import {downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,shownLanguages} from '../public-research/locale.mjs';
 import {localeText,copyLocale} from '../public-research/locale.mjs';
 import './reader.css';
@@ -138,14 +139,6 @@ function safeExternalUrl(value) {
   } catch {
     return '';
   }
-}
-
-function download(name, content, type) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([content], {type}));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 function selectedOffsets(row, node, offset) {
@@ -1409,7 +1402,7 @@ export function mountCorpusReader({
   function renderTransfer(body) {
     const transfer = element('div', 'cr-transfer');
     transfer.append(button(t('export'), async () => {
-      try { if(!(await flushNote()))return;const packet = await model.exportNotebook(); download('tos-reader-notebook.json', typeof packet === 'string' ? packet : JSON.stringify(packet), 'application/json'); }
+      try { if(!(await flushNote()))return;const packet = await model.exportNotebook(); await downloadText('tos-reader-notebook.json', typeof packet === 'string' ? packet : JSON.stringify(packet), 'application/json'); }
       catch { announce(t('error')); }
     }, 'cr-transfer-button'));
     const file = element('input', 'cr-import-file'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true;
