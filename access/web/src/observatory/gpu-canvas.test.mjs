@@ -11,6 +11,15 @@ const glow={width:32,height:32};
 const star=(x,y,more={})=>({x,y,color:'#a8cde5',alpha:.9,radius:2.4,core:.77,image:glow,glowX:-23,glowY:-23,glowSize:46,glowAlpha:.9,ray:12,from:.25,rayLight:.52,lineScale:1,...more});
 const disc=(p,x,y)=>{p.beginPath();p.arc(x,y,3,0,Math.PI*2);p.fill();};
 
+test('a declined context is released before compiling any shader',()=>{
+  const context={getExtension:()=>({loseContext:vi.fn()}),createShader:vi.fn()};
+  const extension=context.getExtension();context.getExtension=vi.fn(()=>extension);
+  const canvas={getContext:()=>context};
+  expect(()=>new SophiaGpuCanvas(canvas,()=>false)).toThrow('WebGL2 context declined');
+  expect(extension.loseContext).toHaveBeenCalledOnce();
+  expect(context.createShader).not.toHaveBeenCalled();
+});
+
 test('stars between other strokes keep their place in the order of drawing',()=>{
   const p=painter();p.setTransform(1.25,0,0,1.25,0,0);
   disc(p,10,10);p.star(star(100,80));p.star(star(140,90));disc(p,20,20);p.star(star(160,95));

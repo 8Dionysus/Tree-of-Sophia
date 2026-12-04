@@ -203,10 +203,14 @@ class SceneGradient {
 }
 
 export class SophiaGpuCanvas {
-  constructor(canvas) {
+  constructor(canvas,acceptContext) {
     this.canvas=canvas;
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default',failIfMajorPerformanceCaveat:false});
     if(!gl)throw new Error('WebGL2 unavailable');
+    if(acceptContext&&!acceptContext(gl)){
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      throw new Error('WebGL2 context declined');
+    }
     this.gl=gl;
     this.measure=document.createElement('canvas').getContext('2d');
     // An image enters the atlas through a small canvas of its own size and a one-pixel border, uploaded to its place on
@@ -239,15 +243,23 @@ export class SophiaGpuCanvas {
     const gl=this.gl;
     const shader=(type,source)=>{
       const value=gl.createShader(type);gl.shaderSource(value,'#version 300 es\n'+source);gl.compileShader(value);
-      if(!gl.getShaderParameter(value,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error('Sophia shader: '+gl.getShaderInfoLog(value));
       return value;
     };
-    const program=gl.createProgram(),vertex=shader(gl.VERTEX_SHADER,VERTEX),fragment=shader(gl.FRAGMENT_SHADER,FRAGMENT);
-    gl.attachShader(program,vertex);gl.attachShader(program,fragment);
-    ['aPosition','aLocal','aColor','aShape'].forEach((name,index)=>gl.bindAttribLocation(program,index,name));
-    gl.linkProgram(program);
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error('Sophia program: '+gl.getProgramInfoLog(program));
-    gl.deleteShader(vertex);gl.deleteShader(fragment);
+    // Both programs use the same fragment shader. Queue both links before asking the driver for their results.
+    const fragment=shader(gl.FRAGMENT_SHADER,FRAGMENT);
+    const link=(source,attrs)=>{
+      const program=gl.createProgram(),vertex=shader(gl.VERTEX_SHADER,source);
+      gl.attachShader(program,vertex);gl.attachShader(program,fragment);
+      attrs.forEach((name,index)=>gl.bindAttribLocation(program,index,name));
+      gl.linkProgram(program);gl.deleteShader(vertex);
+      return program;
+    };
+    const program=link(VERTEX,['aPosition','aLocal','aColor','aShape']);
+    const starProgram=link(STAR_VERTEX,['aCenter','aGlow','aGlowUv','aColor','aRays','aMore']);
+    gl.deleteShader(fragment);
+    for(const candidate of [program,starProgram]){
+      if(!gl.getProgramParameter(candidate,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error('Sophia program: '+gl.getProgramInfoLog(candidate));
+    }
     gl.useProgram(program);this.program=program;
     this.uResolution=gl.getUniformLocation(program,'uResolution');
     gl.uniform1i(gl.getUniformLocation(program,'uAtlas'),0);
@@ -267,12 +279,6 @@ export class SophiaGpuCanvas {
     gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.clearColor(0,0,0,1);
     this.width=this.height=0;this.paperShader=null;this.paperScene=null;
     // The stars' program reads its records one star at a time from a buffer of its own, beside the quads'.
-    const starProgram=gl.createProgram(),starVertex=shader(gl.VERTEX_SHADER,STAR_VERTEX),starFragment=shader(gl.FRAGMENT_SHADER,FRAGMENT);
-    gl.attachShader(starProgram,starVertex);gl.attachShader(starProgram,starFragment);
-    ['aCenter','aGlow','aGlowUv','aColor','aRays','aMore'].forEach((name,index)=>gl.bindAttribLocation(starProgram,index,name));
-    gl.linkProgram(starProgram);
-    if(!gl.getProgramParameter(starProgram,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error('Sophia star program: '+gl.getProgramInfoLog(starProgram));
-    gl.deleteShader(starVertex);gl.deleteShader(starFragment);
     this.starProgram=starProgram;gl.useProgram(starProgram);
     this.uStarResolution=gl.getUniformLocation(starProgram,'uResolution');this.uStarSteps=gl.getUniformLocation(starProgram,'uSteps');
     gl.uniform1i(gl.getUniformLocation(starProgram,'uAtlas'),0);gl.uniform4fv(this.uStarSteps,this.starSteps);

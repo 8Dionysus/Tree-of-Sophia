@@ -243,7 +243,17 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
   const actionText=action=>typeof action.text==='function'?action.text():action.text??(action.prefix?`${t(action.prefix)}: ${t(action.label)}`:t(action.label));
   // Other owners add their actions (the act desk: tickets, review, transfer); each keeps its own label.
   const added=[];
-  function addActions(list){added.push(...list);return ()=>{for(const action of list){const at=added.indexOf(action);if(at>=0)added.splice(at,1);}};}
+  let actionRefreshQueued=false;
+  function refreshRegisteredActions(){
+    if(actionRefreshQueued||!(palette.open||capabilities.open))return;
+    actionRefreshQueued=true;
+    queueMicrotask(()=>{
+      actionRefreshQueued=false;
+      if(palette.open)renderList();
+      if(capabilities.open)openCapabilities({show:false});
+    });
+  }
+  function addActions(list){added.push(...list);refreshRegisteredActions();return ()=>{for(const action of list){const at=added.indexOf(action);if(at>=0)added.splice(at,1);}refreshRegisteredActions();};}
   const applies=(action,target)=>(action.for.includes('any')||action.for.includes(target.type))&&(!action.when||action.when(target));
 
   // ------------------------------------------------------------ palette and menu
@@ -334,7 +344,7 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
     for(const operation of knowledgeApi.operations)rows.push({interface:'',page:'',agent:'',native:operation.mcp_tool??'',cli:operation.cli??''});
     return rows;
   }
-  function openCapabilities(){
+  function openCapabilities({show=true}={}){
     const head=el('div','al-capabilities-head'),title=el('h2','',t('capabilities')),close=button('×','icon');
     close.setAttribute('aria-label',t('close'));close.addEventListener('click',()=>capabilities.close());
     head.append(title,close);
@@ -345,7 +355,7 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
     table.append(thead,body);
     const scroller=el('div','al-capabilities-scroll');scroller.append(table);
     capabilities.replaceChildren(head,el('p','al-capabilities-lead',t('capabilitiesLead')),scroller);
-    capabilities.showModal();
+    if(show&&!capabilities.open)capabilities.showModal();
   }
 
   // ------------------------------------------------------------ control settings (F1) and reading size and contrast (F4)

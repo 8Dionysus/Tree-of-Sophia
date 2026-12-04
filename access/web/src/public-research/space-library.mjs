@@ -27,11 +27,11 @@ const englishLocator = value => text(value).replace(/Глава/giu, 'Chapter').
 const sourceRef = (label, ref) => ({label, ...(ref ? {ref} : {})});
 const digest = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)))), byte => byte.toString(16).padStart(2, '0')).join('');
 
-async function selectedDocuments(provider, profile) {
+async function selectedDocuments(provider, profile, knownManifest = null) {
   if (!provider || typeof provider.describe !== 'function' || typeof provider.catalog !== 'function' || typeof provider.document !== 'function' || typeof provider.structure !== 'function') {
     throw new TypeError('A bound public corpus provider is required.');
   }
-  const manifest = await provider.describe();
+  const manifest = knownManifest ?? await provider.describe();
   const selected = manifest.profiles?.[corpusProfile(profile)];
   if (!selected || !Array.isArray(selected.documentIds)) throw new Error(`Public corpus profile is unavailable: ${profile}`);
   const page = await provider.catalog({query: '', limit: 100});
@@ -276,10 +276,15 @@ async function rememberedFingerprint(library,profile,inputs){
 }
 
 /** Prepare a profile-specific, metadata-bounded Constructor library for the public space. */
-export async function createPublicSpace({profile, provider} = {}) {
+export async function createPublicSpace({profile, provider, manifest: publicManifest} = {}) {
   if (!['zarathustra', 'antiquity', 'aesthetics', 'population'].includes(profile)) throw new TypeError('An explicit public space profile is required.');
   // The stand's own bonsai arrives with it; another stand's never does.
-  const [sources] = await Promise.all([selectedDocuments(provider, profile), loadBonsai(profile)]);
+  const usesPublicCollection = profile === 'zarathustra' || profile === 'antiquity';
+  const sourcesPromise = usesPublicCollection
+    ? selectedDocuments(provider, profile, publicManifest)
+    : Promise.resolve(publicManifest === undefined ? provider?.describe?.() : publicManifest)
+      .then(manifest=>({manifest, selected: null, documents: new Map()}));
+  const [sources] = await Promise.all([sourcesPromise, loadBonsai(profile)]);
   const structures = new Map(await Promise.all([...sources.documents].map(async ([documentId, item]) => {
     const version = preferredVersion(item.document, profile === 'zarathustra' ? 'de' : 'en');
     return [documentId, await exactStructure(provider, item.document, version)];
@@ -305,7 +310,7 @@ export async function createPublicSpace({profile, provider} = {}) {
     attachCore(prepared.library,rawCore);
     prepared.library.fingerprint=await rememberedFingerprint(prepared.library,profile,[sources.manifest.revision,prepared.graphPredecessors[0].fingerprint,researchRevision]);
   }
-  return {...prepared, index:createResearchIndex(prepared.library,{placeTitle:await placeTitles(profile)}), profile, provider, sourceRevision: sources.manifest.revision};
+  return {...prepared, index:createResearchIndex(prepared.library,{placeTitle:await placeTitles(profile)}), profile, provider, sourceRevision: sources.manifest?.revision??null};
 }
 
 // A cited place is named for readers by the chapter of the book or by the work and its locator.
