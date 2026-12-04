@@ -42,7 +42,7 @@ internal class LocalSite(private val assets: AssetManager) {
     private fun open(asset: String, status: Int, head: Boolean): WebResourceResponse {
         val stored = if (asset.startsWith("public-corpus/")) layerIndex.getJSONObject("aliases").optString(asset, asset) else asset
         val stream = try {
-            assets.open("site/$stored", AssetManager.ACCESS_RANDOM)
+            assets.open("site/$stored", AssetManager.ACCESS_STREAMING)
         } catch (_: IOException) {
             return text(404, "Not Found")
         }

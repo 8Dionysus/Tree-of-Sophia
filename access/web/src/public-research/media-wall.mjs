@@ -144,26 +144,48 @@ export function mountMediaWall({shell,actionLayer,actDesk=null,space=null,locale
     for(const [id,n] of [...subjects].sort((a,b)=>b[1]-a[1]||subjectName(a[0]).localeCompare(subjectName(b[0]),locale()))){const option=el('option','',`${subjectName(id)} · ${n}`);option.value=id;filter.append(option);}
     filter.value=subject&&subjects.has(subject)?subject:'';
     for(const [id,key] of [['grid','grid'],['scale','scale']]){const tab=button(t(key),'text-button ad-tab');tab.dataset.order=id;tab.addEventListener('click',()=>{order=id;paint();});tabs.append(tab);}
-    const toggle=item=>{if(selected.has(item.id))selected.delete(item.id);else{if(selected.size>=2)selected.delete([...selected][0]);selected.add(item.id);}paint();};
+    const thumbs=new Map();
+    function paintSelection(){
+      count.textContent=`${t('chosen')}: ${selected.size}`;
+      openOne.disabled=selected.size<1;beside.disabled=selected.size<2;
+    }
+    function toggle({id}){
+      if(selected.has(id))selected.delete(id);
+      else{
+        if(selected.size>=2){
+          const oldest=selected.values().next().value;
+          selected.delete(oldest);
+          thumbs.get(oldest)?.setAttribute('aria-pressed','false');
+        }
+        selected.add(id);
+      }
+      thumbs.get(id)?.setAttribute('aria-pressed',String(selected.has(id)));
+      paintSelection();
+    }
+    function addThumb(parent,item,options){
+      const node=thumb(item,{...options,selected,onToggle:toggle});
+      thumbs.set(item.id,node);parent.append(node);
+      return node;
+    }
     function shown(){return filter.value?items.filter(item=>item.uses.some(use=>use.subject===filter.value)):items;}
     function paint(){
       for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.order===order));
-      count.textContent=`${t('chosen')}: ${selected.size}`;openOne.disabled=selected.size<1;beside.disabled=selected.size<2;
-      view.replaceChildren();
+      paintSelection();
+      thumbs.clear();view.replaceChildren();
       const list=shown();
-      if(order==='grid'){const grid=el('div','mw-grid');for(const item of list)grid.append(thumb(item,{selected,onToggle:toggle}));view.append(grid);return;}
+      if(order==='grid'){const grid=el('div','mw-grid');for(const item of list)addThumb(grid,item);view.append(grid);return;}
       // A crowded decade is wider than an empty one, so that its images stand clear of each other; the ticks keep the years honest.
       const measure=densityScale(list);if(!measure){view.append(el('p','ad-muted',t('undated')));return;}
       const {x}=measure,scale=el('div','mw-scale');scale.style.width=`${measure.width}px`;
       const ruler=el('div','mw-ruler');
       for(const mark of measure.ticks){const tick=el('span',mark.major?'mw-tick is-major':'mw-tick',String(mark.year));tick.style.left=`${mark.x}px`;ruler.append(tick);}
       const rows=Array.from({length:measure.lanes},()=>el('div','mw-lane'));
-      for(const item of list){const at=measure.place(item);if(!at)continue;const node=thumb(item,{box:72,selected,onToggle:toggle,compact:true});node.style.left=`${at.x}px`;
+      for(const item of list){const at=measure.place(item);if(!at)continue;const node=addThumb(rows[at.lane],item,{box:72,compact:true});node.style.left=`${at.x}px`;
         // An interval's later years run as a line from its image.
         if(item.years.to>item.years.from){const extent=el('span','mw-extent');extent.style.width=`${Math.max(2,x(item.years.to)-x(item.years.from))}px`;node.prepend(extent);}
-        rows[at.lane].append(node);}
+      }
       scale.append(ruler,...rows.filter(row=>row.childElementCount));
-      const undated=list.filter(item=>!item.years);if(undated.length){const row=el('div','mw-grid');for(const item of undated)row.append(thumb(item,{box:110,selected,onToggle:toggle}));view.append(scale,el('h3','ad-minor',t('undated')),row);}else view.append(scale);
+      const undated=list.filter(item=>!item.years);if(undated.length){const row=el('div','mw-grid');for(const item of undated)addThumb(row,item,{box:110});view.append(scale,el('h3','ad-minor',t('undated')),row);}else view.append(scale);
     }
     openOne.addEventListener('click',()=>void openViewer(items.filter(item=>selected.has(item.id)).slice(0,1)));
     beside.addEventListener('click',()=>void openViewer(items.filter(item=>selected.has(item.id))));

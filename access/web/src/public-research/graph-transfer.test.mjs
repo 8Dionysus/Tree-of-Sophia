@@ -42,8 +42,12 @@ describe('public research graph transfer', () => {
     const positions='tos.public-research.graph-positions.v1.zarathustra';
     const old=packet('My research'),owners='{"personal":"material:work"}';
     const store=storage({[graphKey]:old,[`${graphKey}.owners`]:owners,[key]:pristine,[positions]:'{"personal":[1,2,3]}'});
-    const options={profile:'zarathustra',fingerprint:next,pristineGraph:pristine,predecessors:[{fingerprint,materialIds:['work']}],validate:value=>value};
+    let seedReads=0;
+    const options={profile:'zarathustra',fingerprint:next,get pristineGraph(){seedReads++;return pristine;},predecessors:[{fingerprint,materialIds:['work']}],validate:value=>value};
+    expect(upgradePublicGraph(storage({[key]:pristine}),options).upgraded).toBe(false);
+    expect(seedReads).toBe(0);
     expect(upgradePublicGraph(store,options).upgraded).toBe(true);
+    expect(seedReads).toBe(1);
     expect(store.getItem(graphKey)).toBe(old);
     expect(store.getItem(`${graphKey}.owners`)).toBe(owners);
     expect(store.getItem(`${key}.owners`)).toBe(owners);

@@ -33,6 +33,7 @@ internal class ChapterNarration(private val assets: AssetManager) {
 
     private data class Sentence(val key: String, val rate: Float)
     private data class Request(val id: Int, val reply: JavaScriptReplyProxy)
+    private data class Playback(val player: AudioTrack, val completionDelay: Long)
 
     fun play(message: JSONObject, reply: JavaScriptReplyProxy) {
         cancel()
@@ -46,14 +47,16 @@ internal class ChapterNarration(private val assets: AssetManager) {
         val token = generation
         inference.execute {
             if (token != generation) return@execute
-            val samples = runCatching {
-                buffered?.takeIf { it.first == sentence }?.second ?: synthesize(sentence, token)
-            }.onFailure { Log.e(TAG, "Could not synthesize the chapter", it) }.getOrNull()
+            val playback = runCatching {
+                val samples = buffered?.takeIf { it.first == sentence }?.second ?: synthesize(sentence, token)
+                if (token == generation) prepareAudio(samples) else null
+            }.onFailure { Log.e(TAG, "Could not prepare chapter audio", it) }.getOrNull()
             buffered = null
             handler.post {
-                if (current === request) {
-                    if (samples == null) complete(request, false)
-                    else startAudio(samples, request)
+                when {
+                    current !== request -> playback?.player?.release()
+                    playback == null -> complete(request, false)
+                    else -> startAudio(playback, request)
                 }
             }
         }
@@ -127,26 +130,36 @@ internal class ChapterNarration(private val assets: AssetManager) {
         return audio
     }
 
-    private fun startAudio(samples: FloatArray, request: Request) {
+    private fun prepareAudio(samples: FloatArray): Playback {
+        val sampleRate = voice.getInt("sampleRate")
+        val player = AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioFormat(AudioFormat.Builder().setSampleRate(sampleRate)
+                .setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(samples.size * Float.SIZE_BYTES).build()
         try {
-            val sampleRate = voice.getInt("sampleRate")
-            val player = AudioTrack.Builder()
-                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                .setAudioFormat(AudioFormat.Builder().setSampleRate(sampleRate)
-                    .setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .setBufferSizeInBytes(samples.size * Float.SIZE_BYTES).build()
-            track = player
             check(player.state == AudioTrack.STATE_NO_STATIC_DATA)
             check(player.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING) == samples.size)
+            player.notificationMarkerPosition = samples.size
+            return Playback(player, 750L + (samples.size * 1000L / sampleRate))
+        } catch (error: Exception) {
+            player.release()
+            throw error
+        }
+    }
+
+    private fun startAudio(playback: Playback, request: Request) {
+        val player = playback.player
+        track = player
+        try {
             player.setPlaybackPositionUpdateListener(object : AudioTrack.OnPlaybackPositionUpdateListener {
                 override fun onMarkerReached(track: AudioTrack) = complete(request, true)
                 override fun onPeriodicNotification(track: AudioTrack) = Unit
             }, handler)
-            player.notificationMarkerPosition = samples.size
             player.play()
-            handler.postDelayed({ complete(request, true) }, 750L + (samples.size * 1000L / sampleRate))
+            handler.postDelayed({ complete(request, true) }, playback.completionDelay)
         } catch (error: Exception) {
             Log.e(TAG, "Could not play the chapter", error)
             complete(request, false)

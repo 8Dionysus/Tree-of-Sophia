@@ -138,4 +138,5 @@
 html[data-tos-android] .tos-cosmos[data-state=on]{transition-duration:80ms}
 html[data-tos-android] .tos-cosmos[data-state=leaving]{transition:opacity 240ms ease-out}
 html[data-tos-android] .tos-cosmos[data-state=leaving] :is(.cosmos-plane,.cosmos-heart){transition-duration:260ms}
+html[data-tos-android] .tos-cosmos[data-state=leaving] *{animation-play-state:paused}
 html[data-tos-android] .cosmos-title{animation-duration:220ms}
