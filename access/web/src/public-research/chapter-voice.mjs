@@ -52,7 +52,10 @@ export function createChapterVoice({speech=globalThis.speechSynthesis??null,Utte
     const voice=voiceFor();
     if(voice&&Utterance){
       const utterance=new Utterance(text);utterance.lang=language;utterance.voice=voice;utterance.rate=rate;
-      utterance.onend=next;utterance.onerror=next;current=utterance;speech.speak(utterance);
+      utterance.onend=next;
+      utterance.onerror=()=>{if(mine===token)timer=timers.setTimeout(next,silentDuration(text,rate));};
+      current=utterance;speech.speak(utterance);
+      if(speech.prepare&&plan[index+1])speech.prepare(sentenceText(data,plan[index+1]),rate);
     }else timer=timers.setTimeout(next,silentDuration(text,rate));
   }
   return {

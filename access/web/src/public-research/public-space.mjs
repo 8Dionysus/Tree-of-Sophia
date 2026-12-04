@@ -1,3 +1,4 @@
+import {downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,copyLocale,localeText,localeValue} from './locale.mjs';
 import {mountConstructorSky} from '../../constructor/sky.mjs';
 import {LENSES, RELATIONS, lensHasStars, makeLensView, shortestPath} from '../../constructor/atlas-view.mjs';
@@ -94,7 +95,6 @@ const graphIdForMaterial=id=>`material:${id}`;
 const BENCH_ADD_ICON='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5h18M6 12.5V19M18 12.5V19M8.5 9.5h7M12 5.5v7"/></svg>';
 const sourceKey=binding=>binding?[binding.documentId,binding.versionId,binding.unitId].join('\u0000'):'';
 const copyPosition=value=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite)?value:null;
-function downloadGraph(packet,name){const blob=new Blob([packet],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=name;anchor.hidden=true;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 // The host contains both the map and the shared header, including search and language controls.
 // The workbench: the card of a star or a link over the whole space, its columns the steps of interpretation.
@@ -107,8 +107,8 @@ Object.assign(extraTranslations.en,{kind_era:'Era',kind_branch:'Branch',kind_pat
 Object.assign(extraTranslations.ru,{'media_author-portrait':'Портрет автора','media_book-response':'Отклик на книгу',media_motif:'Совпадение мотива',mediaPublicDomain:'Общественное достояние',mediaCommonsPublicDomain:'Общественное достояние · Wikimedia Commons',mediaOpenAccess:'Открытый доступ','media_era-material':'Материал эпохи','media_object-of-analysis':'Предмет анализа',media_comparison:'Для сравнения',mediaOpen:'Открыть изображение во всех подробностях',mediaInscribed:'Надпись на предмете',mediaSeries:'Серия',mediaSize:'{0} × {1} мм',mediaMissing:'Изображение не загрузилось с сервиса держателя.',mediaZoomIn:'Приблизить',mediaZoomOut:'Отдалить',mediaWhole:'Показать целиком'});
 // The keyboard's way through the sky (F2) and the actions a star's hint names (A6).
 // Listening to the original in the chapter window (H2).
-Object.assign(extraTranslations.ru,{agentReplay:'Проигрывается работа',agentsHere:'Сейчас здесь работают агенты',agentsBoard:'Доска «Агенты»',agentRoute:'Маршрут предложен агентом',trialLens:'Пробная линза агента',trialLensOff:'Снять',nearReading:'Чтение вблизи',nearSentence:'место, на котором стоит звезда',nearPlaces:'её места',voiceListen:'Слушать оригинал',voicePause:'Пауза',voiceResume:'Продолжить чтение',voiceRate:'Скорость чтения',voiceSentence:'Предложение {0} из {1}',voiceSilent:'немецкого голоса в этом браузере нет: свет идёт в темпе чтения'});
-Object.assign(extraTranslations.en,{agentReplay:'Replaying the work of',agentsHere:'Agents at work here now',agentsBoard:'The board “Agents”',agentRoute:'A route an agent proposed',trialLens:'An agent\'s trial lens',trialLensOff:'Take off',nearReading:'Reading up close',nearSentence:'the place the star rests on',nearPlaces:'its places',voiceListen:'Listen to the original',voicePause:'Pause',voiceResume:'Resume reading',voiceRate:'Pace of reading',voiceSentence:'Sentence {0} of {1}',voiceSilent:'this browser has no German voice: the light moves at the pace of reading'});
+Object.assign(extraTranslations.ru,{agentReplay:'Проигрывается работа',agentsHere:'Сейчас здесь работают агенты',agentsBoard:'Доска «Агенты»',agentRoute:'Маршрут предложен агентом',trialLens:'Пробная линза агента',trialLensOff:'Снять',nearReading:'Чтение вблизи',nearSentence:'место, на котором стоит звезда',nearPlaces:'её места',voiceListen:'Слушать оригинал',voicePause:'Пауза',voiceResume:'Продолжить чтение',voiceRate:'Скорость чтения',voiceSynthetic:'Синтезированный голос',voiceSentence:'Предложение {0} из {1}',voiceSilent:'немецкого голоса в этом браузере нет: свет идёт в темпе чтения'});
+Object.assign(extraTranslations.en,{agentReplay:'Replaying the work of',agentsHere:'Agents at work here now',agentsBoard:'The board “Agents”',agentRoute:'A route an agent proposed',trialLens:'An agent\'s trial lens',trialLensOff:'Take off',nearReading:'Reading up close',nearSentence:'the place the star rests on',nearPlaces:'its places',voiceListen:'Listen to the original',voicePause:'Pause',voiceResume:'Resume reading',voiceRate:'Pace of reading',voiceSynthetic:'Synthetic voice',voiceSentence:'Sentence {0} of {1}',voiceSilent:'this browser has no German voice: the light moves at the pace of reading'});
 Object.assign(extraTranslations.ru,{ownSkyOn:'Моё небо: открытое в познании выделено',ownSkyOff:'Моё небо скрыто',compareWith:'Сравнить с другой звездой',connectWith:'Связать с другой мыслью',hintCard:'карточка',hintActions:'все действия',hintLinks:'связи звезды',hintClick:'Щелчок',noLinksHere:'У этой звезды на карте нет связей',walkLink:'Связь {0} из {1}'});
 Object.assign(extraTranslations.en,{ownSkyOn:'My sky: what learning opened stands out',ownSkyOff:'My sky is hidden',compareWith:'Compare with another star',connectWith:'Link with another thought',hintCard:'card',hintActions:'every action',hintLinks:'links of the star',hintClick:'Click',noLinksHere:'This star has no links on the map',walkLink:'Link {0} of {1}'});
 Object.assign(extraTranslations.en,{'media_author-portrait':'Portrait of the author','media_book-response':'A response to the book',media_motif:'A shared motif',mediaPublicDomain:'Public domain',mediaCommonsPublicDomain:'Public domain · Wikimedia Commons',mediaOpenAccess:'Open access','media_era-material':'Material of the era','media_object-of-analysis':'Object of analysis',media_comparison:'For comparison',mediaOpen:'Open the image in full detail',mediaInscribed:'Inscribed on the object',mediaSeries:'Series',mediaSize:'{0} × {1} mm',mediaMissing:'The image did not load from the holder’s service.',mediaZoomIn:'Zoom in',mediaZoomOut:'Zoom out',mediaWhole:'Show whole'});
@@ -464,7 +464,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   footerTools.append(el('i'));
   const undoButton=addTool('graphUndo','↶',()=>{model.undo();checkGraphPersistence();},'icon');
   const redoButton=addTool('graphRedo','↷',()=>{model.redo();checkGraphPersistence();},'icon');
-  addTool('export','⇩',()=>{try{downloadGraph(model.exportPacket(),`tos-${profile}-research-tree.json`);}catch(error){notify(displayPublicError(error,locale));}},'icon');
+  addTool('export','⇩',async()=>{try{await downloadText(`tos-${profile}-research-tree.json`,model.exportPacket(),'application/json');}catch(error){notify(displayPublicError(error,locale));}},'icon');
   addTool('import','⇧',()=>importInput.click(),'icon');
   importInput.addEventListener('change',async()=>{const file=importInput.files?.[0];if(!file)return;try{if(file.size>1_000_000)throw new Error('constructor packet exceeds the 1 MB storage limit');model.importPacket(await file.text());selected=null;selectedEdge=null;notifyGraphResult(t('saved'));frameSky();}catch(error){notify(displayPublicError(error,locale));}finally{importInput.value='';}});
   relationToggle.addEventListener('click',()=>toggleRelations());
@@ -2209,13 +2209,14 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // The close button climbs one level: a chosen star or link, then the open branch, then the column itself.
   function closeColumnLayer({collapse=true}={}){
     const mode=columnMode(),wasOpen=columnOpen;
-    if(mode==='measure'){measureOpen=false;reflect();return;}
+    if(mode==='measure'){measureOpen=false;reflect();return true;}
     if(mode==='node'||mode==='edge'){selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);if(!route)columnOpen=false;}
     else if(mode==='overview'&&browsingRoutes)browsingRoutes=false;
-    else if(mode==='route'){closeRoute();return;}
+    else if(mode==='route'){closeRoute();return true;}
     else if(collapse)columnOpen=false;
-    else return;
+    else return false;
     reflect();refitAfter(wasOpen);
+    return true;
   }
   function toggleSheet(){if(desktop()){reading.scrollTo?.({top:0,behavior:'smooth'});return;}if(sheetFull){sheetFull=false;reading.scrollTop=0;renderColumn();return;}const wasOpen=columnOpen;columnOpen=!columnOpen;renderColumn();refitAfter(wasOpen);}
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
@@ -2528,13 +2529,32 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       // The device's keys (control-prefs.mjs); by default O, /, B and F.
       const keys=controlPrefs?.get?.().keys??{frame:'KeyO',search:'Slash',bench:'KeyB',expand:'KeyF',stars:'KeyG',nextLink:'BracketRight',previousLink:'BracketLeft'};
       if(event.code===keys.frame)frameSky();
-      // Escape lets a chosen star go; on the tree the view steps back to the whole of it.
-      // Escape folds the workbench back to the column, with the same star still chosen; the reader's own work opened
-      // from the bench closes back onto it.
-      // The chapter reader opened from a card closes first, and the card stays as it was.
-      if(key==='escape'&&fragments.reader?.dialog?.open){event.preventDefault();fragments.reader.dialog.close();return;}
-      if(key==='escape'&&bench){event.preventDefault();if(!personal.hidden)closePersonal();else toggleBench(false);return;}
-      if(key==='escape'&&(selected||selectedEdge)&&!route){event.preventDefault();closePanel();}
+      // Close one layer. Android Back uses the cancellation to keep the current page.
+      if (key === 'escape') {
+        if (fragments.reader?.dialog?.open) {
+          fragments.reader.dialog.close();
+        } else if (bench) {
+          if (personal.hidden) toggleBench(false);
+          else closePersonal();
+        } else if (!searchResults.hidden) {
+          searchResults.hidden = true;
+        } else if (interaction) {
+          cancelInteraction();
+        } else if (!compareBar.hidden) {
+          compareIds = [];
+          compareBar.hidden = true;
+          refreshSky();
+          renderColumn();
+        } else if (!personal.hidden) {
+          closePersonal();
+        } else if ((selected || selectedEdge) && !route) {
+          closePanel();
+        } else if (!closeColumnLayer({collapse: false})) {
+          return;
+        }
+        event.preventDefault();
+        return;
+      }
       if(event.code===keys.search||(key==='/'&&keys.search==='Slash')){event.preventDefault();search.focus();}
       // B lays the open card on the workbench, or opens the workbench when no card is open (Shift+B always opens it);
       // F spreads the card over the whole screen and folds it back. Both in any keyboard layout.
@@ -2561,8 +2581,6 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       const arrow={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];
       if(arrow&&!measuredLens(lens)&&(!route||event.shiftKey)&&(event.target===document.body?mapActive:event.target.closest('#tree .tree-stars,#tree canvas,#tree .ps-map-tools'))){event.preventDefault();sky?.turnBy?.(arrow[0]*.12,arrow[1]*.09);return;}
       if(route&&!event.shiftKey&&(key==='arrowleft'||key==='arrowright')&&!event.target.closest('.ps-route-progress')){const next=routeIndex+(key==='arrowright'?1:-1),total=route.source==='atlas'?routes.find(item=>item.id===route.id)?.steps?.length??0:journeyList.find(item=>item.id===route.id)?.steps?.length??0;if(next>=0&&next<total){event.preventDefault();route.source==='atlas'?goRouteStep(next):goJourneyStep(next);}}
-      // Escape climbs one level at a time: a pending pick, a comparison, an open panel, then the route.
-      if(key==='escape'){if(!searchResults.hidden){searchResults.hidden=true;return;}if(interaction){cancelInteraction();return;}if(!compareBar.hidden){compareIds=[];compareBar.hidden=true;refreshSky();renderColumn();return;}if(!personal.hidden){closePersonal();return;}closeColumnLayer({collapse:false});}
     }
   }
   // ---- walking the sky by keys (F2)

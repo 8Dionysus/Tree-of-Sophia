@@ -55,3 +55,24 @@ test('a small copy in a link strip that fails while open returns focus to its ro
   await settled();
   vi.unstubAllGlobals();
 });
+
+test('the offline media wall uses packaged previews for every display size', async () => {
+  vi.stubEnv('MODE', 'android');
+  vi.resetModules();
+  try {
+    const {imageSources} = await import('./media-view.mjs');
+    const image = {api: 'iiif', service: 'https://images.example.org/iiif/object'};
+    const root = '/__research/iiif/images.example.org/iiif/object';
+    for (const [box, normal, retina] of [
+      [72, 160, 160], [110, 160, 320], [150, 160, 320], [160, 160, 320], [480, 480, 960],
+    ]) {
+      const src = `${root}/preview-${normal}.webp`;
+      const srcset = normal === retina ? '' : `${src} 1x, ${root}/preview-${retina}.webp 2x`;
+      expect(imageSources(image, {base: '/__research/', box})).toEqual({
+        src, srcset, full: `${root}/image.dzi`, crossOrigin: null,
+      });
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

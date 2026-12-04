@@ -1,3 +1,4 @@
+import {androidBuild,downloadText} from '../platform/android.mjs';
 import {localeText,localeLabels,copyLocale} from './locale.mjs';
 import {createBrowserResearchWorkspace} from '../research-workspace-rust.ts';
 import {createCorpusNotebook} from '../corpus-reader/notebook.mjs';
@@ -509,11 +510,14 @@ export function mountPublicWorkspaceView({root, api, notebook, workspace, shelf,
       graphSpace: exportGraphSpace(globalThis.localStorage)};
     const serialized = JSON.stringify(packet, null, 2);
     if (new TextEncoder().encode(serialized).byteLength > MAX_EXPORT_BYTES) throw new TypeError('The complete research export exceeds 12 MB.');
-    const link = el('a'); const url = URL.createObjectURL(new Blob([serialized], {type: 'application/json'}));
-    link.href = url; link.download = `tos-public-research${draft ? '-unsaved-draft' : ''}-${new Date().toISOString().slice(0, 10)}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await downloadText(`tos-public-research${draft ? '-unsaved-draft' : ''}-${new Date().toISOString().slice(0, 10)}.json`, serialized, 'application/json');
     const formNotice = (hasUnsavedDraft() || (sourcePicker?.selectedSources?.().length ?? 0) > 0) ? (isEnglish(locale)
       ? localeText(' An open thought form or temporary source selection is not included; export that form separately.',locale)
       : ' Открытая форма мысли или временная подборка источников в этот файл не включена; экспортируйте форму отдельно.') : '';
+    if (androidBuild) {
+      if (formNotice) message(formNotice.trim());
+      return;
+    }
     message((isEnglish(locale)
       ? (draft ? 'Unsaved workspace draft, source shelf and tree graphs were exported.' : `Complete notebook, workspace, source shelf and tree graphs/layout downloaded.${staleWorkspace ? ' The workspace was read from the latest saved state because this tab is older.' : ''}`)
       : (draft ? 'Несохранённый черновик, полка источников и графы Древа экспортированы.' : `Полный экспорт блокнота, исследования, полки источников и графов Древа скачан.${staleWorkspace ? ' Исследование взято из последнего сохранённого состояния: эта вкладка устарела.' : ''}`)) + formNotice);
@@ -528,8 +532,8 @@ export function mountPublicWorkspaceView({root, api, notebook, workspace, shelf,
       selections:{grounds:groups[0] || [],objection:groups[1] || [],revision:groups[2] || []}});
     const serialized = JSON.stringify(packet, null, 2);
     if (new TextEncoder().encode(serialized).byteLength > MAX_EXPORT_BYTES) throw new TypeError('The thought form exceeds the export limit.');
-    const link = el('a'), url = URL.createObjectURL(new Blob([serialized], {type:'application/json'}));
-    link.href = url; link.download = `tos-thought-form-${new Date().toISOString().slice(0,10)}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
+    await downloadText(`tos-thought-form-${new Date().toISOString().slice(0,10)}.json`, serialized, 'application/json');
+    if (androidBuild) return;
     message(isEnglish(locale) ? localeText('Thought form exported separately; it remains unsaved until you save the thought.',locale) : 'Форма мысли экспортирована отдельно; сама мысль остаётся несохранённой до нажатия «Сохранить».');
   };
   const importThoughtForm = async file => {

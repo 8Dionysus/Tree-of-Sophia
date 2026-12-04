@@ -15,6 +15,8 @@ import {fragmentMayShow} from '../../../../bonsai/lib/fragments.mjs';
 import {readCorpusFragmentRange} from './corpus-fragment-range.mjs';
 import {modernRussian,isPreReform,respell} from './orthography.mjs';
 import {createChapterVoice} from './chapter-voice.mjs';
+import {localChapterSpeech} from './chapter-audio.mjs';
+import {androidBuild,copyText} from '../platform/android.mjs';
 import {editionPagesSection} from './edition-pages.mjs';
 import {createLatestFragmentRequest} from './fragment-request.mjs';
 import {copyLocale,localeText,localeValue,resolveLocale,shownLanguages} from './locale.mjs';
@@ -201,12 +203,12 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   const words=key=>t(key);
   // A quotation is taken away with its source: the words shown, in each language shown, and the line naming where they stand.
   function copyTool(figure,tools){
-    const clipboard=globalThis.navigator?.clipboard;if(!clipboard?.writeText)return;
+    if(!androidBuild&&!globalThis.navigator?.clipboard?.writeText)return;
     const copy=button(words('fragmentCopy'),'text-button ps-fragment-copy');
     copy.addEventListener('click',()=>{
       const [open,close]=String(locale()).startsWith('ru')?['«','»']:['“','”'],sources=[...figure.querySelectorAll('.ps-fragment-source')];
       const text=[...figure.querySelectorAll('.ps-fragment-text')].map((quote,index)=>{let content=quote.innerText;for(const emphasis of quote.querySelectorAll('em')){const words=emphasis.textContent,at=content.indexOf(words);if(at>=0&&at===content.lastIndexOf(words))content=content.slice(0,at)+`*${words}*`+content.slice(at+words.length);}const source=sources[index],notes=[...figure.querySelectorAll('.ps-fragment-note')].filter(note=>note.dataset.language===quote.lang).map(note=>`${note.dataset.position} — ${note.textContent.trim()} ${note.href}`);return `${open}${content.trim()}${close}${source?`\n— ${source.textContent.trim()}`:''}${notes.length?`\n${notes.join('\n')}`:''}`;}).join('\n\n');
-      void clipboard.writeText(text).then(()=>{copy.textContent=words('fragmentCopied');setTimeout(()=>{copy.textContent=words('fragmentCopy');},1600);}).catch(()=>{});
+      void copyText(text).then(()=>{copy.textContent=words('fragmentCopied');setTimeout(()=>{copy.textContent=words('fragmentCopy');},1600);}).catch(()=>{});
     });
     tools.append(copy);
   }
@@ -223,6 +225,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   // ── The parallel reading: a chapter, original beside translation, row by row. ──
   let reader=null;
   const chapterRequests=createLatestFragmentRequest();
+  const pauseChapter=()=>reader?.voice.pause();
   function parallel(){
     if(reader)return reader;
     const dialog=el('dialog','ps-dialog ps-parallel');
@@ -237,7 +240,8 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     dialog.addEventListener('close',()=>{chapterRequests.cancel();reader?.voice.stop();});
     (host()??document.body).append(dialog);
     reader={dialog,titles,body,foot,previous,next,close,listen,pace,voiceLine,current:null,data:null,voice:null};
-    reader.voice=createChapterVoice({light:sentence=>lightSentence(reader,sentence),onState:value=>paintVoice(reader,value)});
+    reader.voice=createChapterVoice({...androidBuild&&localChapterSpeech(),light:sentence=>lightSentence(reader,sentence),onState:value=>paintVoice(reader,value)});
+    if(androidBuild)window.addEventListener('tos-android-inactive',pauseChapter);
     listen.addEventListener('click',()=>reader.voice.toggle());
     pace.addEventListener('click',()=>{const rates=[1,1.25,1.5,.8],at=rates.indexOf(reader.voice.rate);pace.textContent=`${reader.voice.setRate(rates[(at+1)%rates.length])}×`;});
     previous.addEventListener('click',()=>{const at=CHAPTER_KEYS.indexOf(reader.current?.key);if(at>0)void showChapter(CHAPTER_KEYS[at-1]).catch(error=>onError?.(error));});
@@ -268,7 +272,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     const label=words(playing?'voicePause':state==='paused'?'voiceResume':'voiceListen');view.listen.setAttribute('aria-label',label);hint?.(view.listen,label);
     view.pace.setAttribute('aria-label',words('voiceRate'));hint?.(view.pace,words('voiceRate'));
     view.voiceLine.hidden=state==='idle';
-    view.voiceLine.textContent=state==='idle'?'':`${words('voiceSentence').replace('{0}',String(index+1)).replace('{1}',String(total))}${voiced?'':` · ${words('voiceSilent')}`}`;
+    view.voiceLine.textContent=state==='idle'?'':`${words('voiceSentence').replace('{0}',String(index+1)).replace('{1}',String(total))}${voiced?(androidBuild?` · ${words('voiceSynthetic')}`:''):` · ${words('voiceSilent')}`}`;
   }
   async function showChapter(key,cite=null){
     const view=parallel(),current=chapterRequests.begin(),[data,info]=await Promise.all([chapter(key),witnesses()]);
@@ -588,7 +592,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   async function placeLabel(cite){const data=await externalPlaces();return localeValue(data.places?.[cite?.w]?.[cite?.loc]?.label,locale());}
   /** Begin loading the chapters these places stand in, so opening them later is immediate. Failures wait for the real read. */
   function preload(cites=[]){if(profile!=='zarathustra')return;void witnesses().catch(()=>{});for(const key of new Set(cites.map(cite=>cite?.c).filter(value=>typeof value==='string')))void chapter(key).catch(()=>{});}
-  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();reader?.dialog.remove();reader=null;}};
+  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();if(androidBuild)window.removeEventListener('tos-android-inactive',pauseChapter);reader?.voice.dispose();reader?.dialog.remove();reader=null;}};
 }
 
 export {CHAPTER_KEYS,copyLocale};

@@ -3,6 +3,7 @@
 // should carry all of it, and the act journal as JSON lines. Nothing leaves the device unless the person copies it,
 // shows the code or saves the file.
 import './act-desk.css';
+import {androidBuild,downloadText,sendToAndroid} from '../platform/android.mjs';
 import {localeText,resolveLocale} from './locale.mjs';
 import {qrCode,qrSvg} from './qr-code.mjs';
 
@@ -33,7 +34,6 @@ export function mountDeviceHandoff({shell,actionLayer,acts=null,exportWork=null,
   const el=(tag,cls='',text)=>{const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   const button=(text,cls='')=>{const node=el('button',cls,text);node.type='button';return node;};
   const dialogs=[];
-  function save(name,text,type){const url=view.URL.createObjectURL(new view.Blob([text],{type}));const link=el('a');link.href=url;link.download=name;link.click();view.setTimeout(()=>view.URL.revokeObjectURL(url),1000);}
   function open(target=actionLayer?.currentTarget?.()??{type:'none'}){
     const href=actionLayer?.linkTo?.(target)??view.location.href;
     const dialog=el('dialog','ad-sheet dh-sheet'),head=el('div','ad-head'),close=button('×','icon ad-close'),body=el('div','ad-body');
@@ -42,7 +42,9 @@ export function mountDeviceHandoff({shell,actionLayer,acts=null,exportWork=null,
     head.append(el('h2','',t('title')),close);dialog.append(head,body);shell.append(dialog);dialogs.push(dialog);
     const field=el('input','ad-input dh-link');field.readOnly=true;field.value=href;field.setAttribute('aria-label',t('link'));
     const copy=button(t('copy'),'primary');copy.addEventListener('click',()=>void actionLayer?.copy?.(href));
-    body.append(el('p','ad-muted',t('lead')),el('h3','ad-minor',t('link')),field,copy,el('h3','ad-minor',t('code')));
+    body.append(el('p','ad-muted',t('lead')),el('h3','ad-minor',t('link')),field,copy);
+    if(androidBuild){const share=button(ru()?'Поделиться':localeText('Share',locale()),'text-button');share.addEventListener('click',()=>sendToAndroid('share',{url:href}));body.append(share);}
+    body.append(el('h3','ad-minor',t('code')));
     // The page admits images from itself and data: addresses only; the code is drawn as an SVG image of its own.
     try{
       const code=qrCode(href,{level:'M'}),image=el('img','dh-code');
@@ -51,7 +53,7 @@ export function mountDeviceHandoff({shell,actionLayer,acts=null,exportWork=null,
     }catch{body.append(el('p','ad-muted',t('tooLong')));}
     const row=el('div','ad-row');
     if(exportWork){const all=button(t('exportAll'),'text-button');all.addEventListener('click',()=>void Promise.resolve(exportWork()).catch(error=>actionLayer?.say?.(String(error?.message??error))));row.append(all);}
-    if(acts){const lines=button(t('exportActs'),'text-button');lines.addEventListener('click',async()=>{try{save(`tos-act-journal-${new Date().toISOString().slice(0,10)}.jsonl`,await actLines(acts),'application/x-ndjson');}catch(error){actionLayer?.say?.(String(error?.message??error));}});row.append(lines);}
+    if(acts){const lines=button(t('exportActs'),'text-button');lines.addEventListener('click',async()=>{try{await downloadText(`tos-act-journal-${new Date().toISOString().slice(0,10)}.jsonl`,await actLines(acts),'application/x-ndjson',view);}catch(error){actionLayer?.say?.(String(error?.message??error));}});row.append(lines);}
     if(row.childElementCount)body.append(row,el('p','ad-muted',t('exportLead')));
     dialog.showModal?.();field.select?.();return {dialog,href};
   }

@@ -1,3 +1,4 @@
+import {copyText,downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,shownLanguages} from '../public-research/locale.mjs';
 import {localeText,copyLocale} from '../public-research/locale.mjs';
 import './reader.css';
@@ -138,14 +139,6 @@ function safeExternalUrl(value) {
   } catch {
     return '';
   }
-}
-
-function download(name, content, type) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([content], {type}));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 function selectedOffsets(row, node, offset) {
@@ -687,7 +680,7 @@ export function mountCorpusReader({
       && codePointSlice(item.text,entry.selector.start,entry.selector.end)===entry.digitalReading
       && (reference.selector.end===reference.selector.start || reference.selector.start<entry.selector.end && reference.selector.end>entry.selector.start));
     if(difference)value+=`\n${copyLocale(uiLocale)==='en'?localeText('Reviewed witness difference',locale):'Проверенное различие свидетелей'}: “${difference.digitalReading}” / “${difference.printReading}” · ${difference.printWitness} · ${difference.printUrl}`;
-    try { await navigator.clipboard.writeText(value); }
+    try { await copyText(value); }
     catch {
       const fallback = element('textarea', 'cr-copy-fallback', value);
       fallback.readOnly = true; root.append(fallback); fallback.focus(); fallback.select();
@@ -1409,7 +1402,7 @@ export function mountCorpusReader({
   function renderTransfer(body) {
     const transfer = element('div', 'cr-transfer');
     transfer.append(button(t('export'), async () => {
-      try { if(!(await flushNote()))return;const packet = await model.exportNotebook(); download('tos-reader-notebook.json', typeof packet === 'string' ? packet : JSON.stringify(packet), 'application/json'); }
+      try { if(!(await flushNote()))return;const packet = await model.exportNotebook(); await downloadText('tos-reader-notebook.json', typeof packet === 'string' ? packet : JSON.stringify(packet), 'application/json'); }
       catch { announce(t('error')); }
     }, 'cr-transfer-button'));
     const file = element('input', 'cr-import-file'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true;

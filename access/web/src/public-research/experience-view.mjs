@@ -1,4 +1,5 @@
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
+import {copyText,shareableUrl} from '../platform/android.mjs';
 import {createCoreView} from './core-view.mjs';
 import {citationId,createResearchIndex} from './research-index.mjs';
 import {loadResearchVersion} from './research-history.mjs';
@@ -103,7 +104,26 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   }
   function navigate(delta){const next=state.cursor+delta;if(next<0||next>=state.stack.length)return;rememberScroll();state.cursor=next;const entry=state.stack[next];open(entry.id,{revision:entry.revision,record:false,remember:false});requestAnimationFrame(()=>{if(state.mode==='reference')window.scrollTo(0,entry.scroll);});}
   function togglePin(){if(!state.id)return;const at=state.pins.findIndex(item=>item.id===state.id&&item.revision===state.revision);if(at>=0)state.pins.splice(at,1);else{if(state.pins.length===2)state.pins.shift();state.pins.push({id:state.id,revision:state.revision,scroll:0});}render();save();}
-  async function copyLink(){try{const target=new URL(location.href);target.searchParams.set('experience',state.mode);if(state.id){target.searchParams.set('item',state.id);target.searchParams.set('revision',state.revision??index.revision);}await navigator.clipboard.writeText(target.href);message.textContent=t('copied');copy.textContent=t('copied');clearTimeout(copiedTimer);copiedTimer=setTimeout(()=>{copy.textContent=t('copy');setMenu(false);},1100);}catch{message.textContent=t('copyError');}}
+  async function copyLink(){
+    const target = new URL(location.href);
+    target.searchParams.set('experience', state.mode);
+    if (state.id) {
+      target.searchParams.set('item', state.id);
+      target.searchParams.set('revision', state.revision ?? index.revision);
+    }
+    try {
+      await copyText(shareableUrl(target));
+      message.textContent = t('copied');
+      copy.textContent = t('copied');
+      clearTimeout(copiedTimer);
+      copiedTimer = setTimeout(() => {
+        copy.textContent = t('copy');
+        setMenu(false);
+      }, 1100);
+    } catch {
+      message.textContent = t('copyError');
+    }
+  }
   const historical=new Map();
   const peekVersionContext=(revision=state.revision)=>revision===index.revision?{index,current:true}:historical.get(revision)?.context??null;
   async function versionContext(revision=state.revision){

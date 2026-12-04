@@ -1,7 +1,7 @@
 # Tree of Sophia Access
 
 `access/` is ToS's standalone, source-read-only delivery product: native CLI,
-HTTP and MCP, the browser application, and WebMCP. Rust owns runtime query and
+HTTP and MCP, the browser application, WebMCP and the offline Android app. Rust owns runtime query and
 transport behavior. Access reads explicitly selected published data and returns
 `source_ref` routes.
 
@@ -14,6 +14,7 @@ transport behavior. Access reads explicitly selected published data and returns
 | Select an offline prepared knowledge reader | [Explicit prepared local reader](#explicit-prepared-local-reader) |
 | Understand read packets and compatibility | [Contracts](contracts/README.md) and the [native semantics guide](shared/NATIVE_SEMANTICS.md) |
 | Use the browser and WebMCP | [Web client](web/README.md) |
+| Read and research on Android, offline | [Android app](android/README.md) |
 | Work with agents from your own machine: the stands, your act journal, MCP | [The person's bridge](#the-persons-bridge) |
 | Build or operate the public Cloudflare route | [Worker deployment guide](deploy/cloudflare-worker/README.md) |
 | Operate private source navigation or restore captures | [source-owner operations](#source-owner-operations) and [ToS source witnesses](../ToS/source-witnesses/README.md) |

@@ -5,6 +5,7 @@ import {BONSAI_LOCALES,initialLocale,resolveLocale} from '../../../../bonsai/lib
 import {SYSTEM_NAME,SYSTEM_THEME,THEMES,applyTheme,currentTheme,themeChoice} from '../public-research/site-theme.mjs';
 import {STANDS} from '../public-research/stands.mjs';
 import {bonsaiTree} from './home-bonsai.mjs';
+import {androidBuild,lastPlace,mountAndroidSurface} from '../platform/android.mjs';
 import './home.css';
 
 const LOCALE_KEY='tos.public-research.locale.v1';
@@ -67,7 +68,10 @@ const cards=STANDS.map((stand,index)=>{
   });
   return {stand,title,meta,description};
 });
+const resume = androidBuild ? make('a', 'home-resume') : null;
+const resumeCopy = {en:'Continue',ru:'Продолжить',es:'Continuar',de:'Weiterlesen','zh-Hans':'继续阅读'};
 choice.replaceChildren(choose,list);
+if (resume) head.after(resume);
 
 function render(){
   const words=copy();
@@ -77,10 +81,21 @@ function render(){
   theme.setAttribute('aria-label',words.theme);
   for(const option of theme.options){const named=THEMES.find(item=>item.id===option.value)??{id:SYSTEM_THEME,name:SYSTEM_NAME};option.textContent=THEME_NAMES[locale]?.[named.id]??named.name[locale==='ru'?'ru':'en'];}
   theme.value=themeChoice();
+  if (resume) {
+    const place = lastPlace(), stand = STANDS.find(item => item.id === place?.stand);
+    resume.hidden = !stand;
+    if (stand) {
+      const url = new URL(place.href, location.origin);
+      url.searchParams.set('lang', locale);
+      resume.href = url.href;
+      resume.textContent = `${resumeCopy[locale] ?? resumeCopy.en} · ${standTitle(stand)} →`;
+    }
+  }
   for(const {stand,title,meta,description} of cards){title.textContent=standTitle(stand);meta.textContent=say(BONSAI[stand.id]?.meta);meta.hidden=!meta.textContent;description.textContent=say(BONSAI[stand.id]?.description);description.hidden=!description.textContent;}
 }
 language.addEventListener('change',()=>{locale=resolveLocale(language.value);try{localStorage.setItem(LOCALE_KEY,locale);}catch{}render();});
 theme.addEventListener('change',()=>{applyTheme(theme.value);});
 applyTheme(currentTheme(),{save:false});
+mountAndroidSurface();
 render();
 document.documentElement.dataset.ready='true';

@@ -230,3 +230,19 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node bonsai/lib/layers.mjs prune access/public-corpus
+
+  build-android:
+    needs: publish
+    if: needs.publish.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    env:
+      TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Request the APK for the verified site revision
+        run: |
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh workflow run android-apk.yml --repo "$GITHUB_REPOSITORY" --ref main -f "source_sha=$TARGET_SHA"
