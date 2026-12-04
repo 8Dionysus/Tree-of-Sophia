@@ -18,7 +18,7 @@ import {mountDeviceHandoff} from './device-handoff.mjs';
 import {mountCollect} from './collect.mjs';
 import {mountAgentsBoard} from './agents-board.mjs';
 import {mountOffline} from './offline.mjs';
-import {mountAndroidSurface} from '../platform/android.mjs';
+import {androidBuild,mountAndroidSurface} from '../platform/android.mjs';
 import {mountAgentField} from './agent-field.mjs';
 import {mountSkyWindow} from './sky-window.mjs';
 import {mountHeld} from './held-view.mjs';
@@ -520,6 +520,7 @@ async function start() {
     provider.describe().catch(() => null),
     restoreQuestion(),
     initializePublicReaderRules(),
+    loadBonsai(profile),
   ]);
   if(appDisposed)return;
   const profileInfo = manifest?.profiles?.[profile];
@@ -609,7 +610,9 @@ async function start() {
     readerRoot.querySelector('.corpus-open-narrow')?.setAttribute('disabled','');
   }
   // The page is ready: the sky it waited in opens onto the tree (public/cosmos.js).
-  requestAnimationFrame(() => requestAnimationFrame(() => window.tosCosmos?.done()));
+  const unveil=()=>window.tosCosmos?.done();
+  if(androidBuild)requestAnimationFrame(unveil);
+  else requestAnimationFrame(()=>requestAnimationFrame(unveil));
 }
 
 const onPublicSpaceLocale=event=>setLanguage(event.detail?.locale);

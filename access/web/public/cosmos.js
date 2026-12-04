@@ -266,22 +266,19 @@
     caption(id);
     fly();phase(orbit,3.6);phase(halo,5.5,true);phase(mark,6,true);
     crowd.textContent='';near.textContent='';
-    var layers=[
-      function(){paintField(far,101,Math.round(620*area),[1.3,7],2.3,FAR,Math.round(220*area),scale);},
-      function(){paintField(middle,202,Math.round(130*area),[3,15],2.1,NEAR,Math.round(60*area),scale);},
-      paintDrift,paintStars
-    ];
-    if(whole)layers.push(paintHeroes,paintCrowd);
+    function paintSky(){
+      paintFrame=0;
+      paintField(far,101,Math.round(620*area),[1.3,7],2.3,FAR,Math.round(220*area),scale);
+      paintField(middle,202,Math.round(130*area),[3,15],2.1,NEAR,Math.round(60*area),scale);
+      paintDrift();paintStars();
+      if(whole){paintHeroes();paintCrowd();}
+    }
     if(android){
-      // Let the caption and the incoming page paint while the field is built.
-      function nextLayer(){
-        paintFrame=0;
-        if(host.dataset.state!=='on')return;
-        layers.shift()();
-        if(layers.length)paintFrame=requestAnimationFrame(nextLayer);
-      }
-      paintFrame=requestAnimationFrame(nextLayer);
-    }else layers.forEach(function(paint){paint();});
+      // Let the head finish parsing and commit the depth layers together.
+      paintFrame=requestAnimationFrame(function(){
+        if(host.dataset.state==='on')paintSky();
+      });
+    }else paintSky();
   }
   if(reduced)host.classList.add('is-still');
   // A sky that a page called up before leaving goes on here from where it stood.

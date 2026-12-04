@@ -190,7 +190,10 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   const put=(el,key,value)=>{const had=el[WRITTEN]??(el[WRITTEN]={});if(had[key]===value)return false;had[key]=value;return true;};
   const setStyle=(el,name,value)=>{if(put(el,name,value))el.style[name]=value;};
   const setVar=(el,name,value)=>{if(put(el,name,value))el.style.setProperty(name,value);};
-  const setData=(el,name,value)=>{if(put(el,'data-'+name,value))el.dataset[name]=value;};
+  const setData=(el,name,value)=>{
+    if(!put(el,'data-'+name,value))return false;
+    el.dataset[name]=value;return true;
+  };
   const setHidden=(el,value)=>{if(el.hidden!==value)el.hidden=value;};
   const setStyles=(el,styles)=>{for(const name in styles)setStyle(el,name,styles[name]);};
   const setFlag=(el,name,on)=>{if(put(el,'data-'+name,on?'true':null)){if(on)el.dataset[name]='true';else delete el.dataset[name];}};
@@ -494,7 +497,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   const box=(x,y,width,height)=>({left:x,top:y,right:x+width,bottom:y+height});
   // How many lines a text wraps to at a width, in the type last set on the measuring canvas: words wrap at spaces,
   // and a word wider than the line (a CJK phrase, a long compound) wraps between its graphemes, as CSS does.
-  let graphemes;
+  let graphemes,fontRevision=0;
   function lineCount(text,limit,maxLines,trimWords=true){
     let lines=1,line='';
     for(const word of String(text).split(/\s+/)){
@@ -513,12 +516,19 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(!measureLabels)return;measureLabels=false;
     for(const n of nodes){
       const text=n.titleText??n.label.textContent,sub=n.subtitle&&n.subEl?getComputedStyle(n.subEl):null;
-      let subWidth=0,subHeight=0;if(sub){ng.font=sub.font||'11px sans-serif';subWidth=ng.measureText(n.subtitle).width;subHeight=Math.max(14,parseFloat(sub.lineHeight)||15)+2;}
-      const style=getComputedStyle(n.subtitle&&n.titleEl?n.titleEl:n.label);ng.font=style.font||'12px sans-serif';
-      const textWidth=Math.max(ng.measureText(text).width,subWidth);
+      const style=getComputedStyle(n.subtitle&&n.titleEl?n.titleEl:n.label);
+      const font=style.font||'12px sans-serif',subFont=sub?(sub.font||'11px sans-serif'):'';
       const lineHeight=Math.max(16,parseFloat(style.lineHeight)||18);
+      const subHeight=sub?Math.max(14,parseFloat(sub.lineHeight)||15)+2:0;
+      const maxWidth=n.labelMaxWidth??(root.dataset.journey==='true'?230:180);
+      const key=JSON.stringify([fontRevision,text,n.subtitle,font,subFont,lineHeight,subHeight,n.labelLines,n.labelMaxWidth,maxWidth]);
+      if(key===n.measurementKey)continue;
+      n.measurementKey=key;
+      let subWidth=0;if(sub){ng.font=subFont;subWidth=ng.measureText(n.subtitle).width;}
+      ng.font=font;
+      const textWidth=Math.max(ng.measureText(text).width,subWidth);
       const multiline=n.labelLines>1;
-      n.labelWidth=Math.min(n.labelMaxWidth??(root.dataset.journey==='true'?230:180),Math.max(50,textWidth+(multiline?8:4)));
+      n.labelWidth=Math.min(maxWidth,Math.max(50,textWidth+(multiline?8:4)));
       const lines=multiline?lineCount(text,n.labelWidth-8,n.labelLines,false):1;
       n.titleHeight=lineHeight*lines+(multiline?2:0);n.labelHeight=n.titleHeight+subHeight;
       // A name that must be read is shown whole: as wide as it needs up to 260 px, over as many as three lines.
@@ -1208,7 +1218,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       // What the page reads of a star (its state, its reach, whether it is in view) is written at once. Where its
       // button stands, how it lies over the others and how bright its name is wait for placeStars.
       n.outside=away>.5;if(put(n.el,'data-outside',String(n.outside))){n.el.dataset.outside=String(n.outside);n.el.tabIndex=n.outside?-1:0;}
-      const active=String(n.id===selectedId);setData(n.el,'active',active);setData(n.el,'prominent',String(n.prominent));setData(n.el,'dim',String(dim));if(put(n.el,'aria-pressed',active))n.el.setAttribute('aria-pressed',active);
+      const active=String(n.id===selectedId);setData(n.el,'active',active);
+      if(setData(n.el,'prominent',String(n.prominent)))measureLabels=true;
+      setData(n.el,'dim',String(dim));if(put(n.el,'aria-pressed',active))n.el.setAttribute('aria-pressed',active);
       setHidden(n.el,!pointInView(p));
       // The nearer star lies over the farther, so that the pointer reaches the star it is over, and the chosen one over all.
       n.place={color,x:(p.x-22).toFixed(2),y:(p.y-22).toFixed(2),layer:String(hot?3000:100+Math.round(clamp(p.d,0,2.4)*400)),opacity:dim?'.35':fade<1?(.62+.38*near01).toFixed(2):'1'};
@@ -1518,7 +1530,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   canvas.addEventListener('sophia-renderer-restored',kick);
   const ro=new ResizeObserver(requestResize);ro.observe(root);paintNebula();requestResize();
   // Labels are measured in their type; once the page's fonts are ready they are measured again.
-  document.fonts?.ready?.then(()=>{if(!disposed){measureLabels=true;kick();}});
+  const fontsLoaded=()=>{if(!disposed){fontRevision++;measureLabels=true;kick();}};
+  document.fonts?.ready?.then(fontsLoaded);
+  document.fonts?.addEventListener('loadingdone',fontsLoaded);
   return {
     update:refresh,
     setCloseIn(on){closeIn=!!on;},
@@ -1581,6 +1595,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     setCovered(value){value=!!value;if(value===covered)return;covered=value;if(covered){cancelAnimationFrame(raf);raf=0;}else{last=0;kick();}},
     motion(value){playing=value;kick()},
     moving(){return playing;},
-    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',visibility);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
+    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',visibility);document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
   };
 }
