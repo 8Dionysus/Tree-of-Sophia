@@ -288,7 +288,11 @@ class ReaderActivity : Activity() {
     }
 
     override fun onPause() {
-        if (readerAvailable) reader.onPause()
+        if (readerAvailable) {
+            reader.evaluateJavascript("window.dispatchEvent(new Event('tos-android-inactive'))", null)
+            reader.onPause()
+        }
+        narration.cancel()
         super.onPause()
     }
 

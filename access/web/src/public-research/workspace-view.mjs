@@ -511,10 +511,13 @@ export function mountPublicWorkspaceView({root, api, notebook, workspace, shelf,
     const serialized = JSON.stringify(packet, null, 2);
     if (new TextEncoder().encode(serialized).byteLength > MAX_EXPORT_BYTES) throw new TypeError('The complete research export exceeds 12 MB.');
     await downloadText(`tos-public-research${draft ? '-unsaved-draft' : ''}-${new Date().toISOString().slice(0, 10)}.json`, serialized, 'application/json');
-    if (androidBuild) return;
     const formNotice = (hasUnsavedDraft() || (sourcePicker?.selectedSources?.().length ?? 0) > 0) ? (isEnglish(locale)
       ? localeText(' An open thought form or temporary source selection is not included; export that form separately.',locale)
       : ' Открытая форма мысли или временная подборка источников в этот файл не включена; экспортируйте форму отдельно.') : '';
+    if (androidBuild) {
+      if (formNotice) message(formNotice.trim());
+      return;
+    }
     message((isEnglish(locale)
       ? (draft ? 'Unsaved workspace draft, source shelf and tree graphs were exported.' : `Complete notebook, workspace, source shelf and tree graphs/layout downloaded.${staleWorkspace ? ' The workspace was read from the latest saved state because this tab is older.' : ''}`)
       : (draft ? 'Несохранённый черновик, полка источников и графы Древа экспортированы.' : `Полный экспорт блокнота, исследования, полки источников и графов Древа скачан.${staleWorkspace ? ' Исследование взято из последнего сохранённого состояния: эта вкладка устарела.' : ''}`)) + formNotice);
