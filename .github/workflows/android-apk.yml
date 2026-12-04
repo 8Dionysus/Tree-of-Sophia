@@ -94,6 +94,7 @@ jobs:
       - name: Build and verify the unsigned APK
         id: apk
         run: |
+          unset ANDROID_SDK_ROOT
           version="1.0.$GITHUB_RUN_NUMBER"
           code=$((GITHUB_RUN_NUMBER + 1))
           assets="$RUNNER_TEMP/tos-assets"
