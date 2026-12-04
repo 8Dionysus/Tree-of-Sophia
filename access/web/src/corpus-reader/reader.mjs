@@ -207,6 +207,7 @@ export function mountCorpusReader({
   let comparison = new Map();
   let panePositions = new Map();
   let paneSaveTimers = new Map();
+  const paneLocations = new WeakMap();
   let paneSaveWork = Promise.resolve();
   let selected = null;
   let philology = {busy:false,result:null,concordance:null,error:null};
@@ -346,11 +347,23 @@ export function mountCorpusReader({
     });
   }
 
-  function visiblePaneRow(pane) {
+  function paneBoundary(pane) {
     const paneTop=pane.getBoundingClientRect().top;
     const stickyBottom=pane.querySelector('.cr-current-location')?.getBoundingClientRect().bottom??paneTop;
-    const boundary=Math.max(paneTop,stickyBottom)+2;
-    return [...pane.querySelectorAll('.cr-unit')].find(item=>item.getBoundingClientRect().bottom>boundary);
+    return Math.max(paneTop,stickyBottom)+2;
+  }
+
+  function visiblePaneRow(pane, boundary=paneBoundary(pane)) {
+    const rows=pane.querySelector('.cr-text-page')?.children;
+    if(!rows?.length)return;
+    // Text units are in reading order in one vertical column.
+    let start=0,end=rows.length;
+    while(start<end){
+      const middle=Math.floor((start+end)/2);
+      if(rows[middle].getBoundingClientRect().bottom<=boundary)start=middle+1;
+      else end=middle;
+    }
+    return rows[start];
   }
 
   function capturePanePositions() {
@@ -1232,7 +1245,19 @@ export function mountCorpusReader({
     const first=page?.units?.[0]?.ordinal,last=page?.units?.at(-1)?.ordinal,total=Number.isSafeInteger(page?.total)?page.total:null;
     const range = first && last ? `${first}–${last} / ${total ?? t('unknown')}` : `${page?.units?.length ? page.units.length : '—'} / ${total ?? t('unknown')}`;
     nav.append(previous,element('span','cr-muted',range),next);pane.append(nav);
-    pane.addEventListener('scroll',()=>{refreshPaneLocation(pane,version);remember(panePositions,version.id,pane.scrollTop);clearTimeout(paneSaveTimers.get(version.id));paneSaveTimers.set(version.id,setTimeout(()=>{paneSaveTimers.delete(version.id);if(!disposed&&opened)capturePanePositions();},550));},{passive:true});
+    let locationFrame=0;
+    pane.addEventListener('scroll',()=>{
+      if(!locationFrame)locationFrame=requestAnimationFrame(()=>{
+        locationFrame=0;
+        if(pane.isConnected)refreshPaneLocation(pane,version);
+      });
+      remember(panePositions,version.id,pane.scrollTop);
+      clearTimeout(paneSaveTimers.get(version.id));
+      paneSaveTimers.set(version.id,setTimeout(()=>{
+        paneSaveTimers.delete(version.id);
+        if(!disposed&&opened)capturePanePositions();
+      },550));
+    },{passive:true});
     return pane;
   }
 
@@ -1240,6 +1265,8 @@ export function mountCorpusReader({
     const value=pane.querySelector('.cr-current-location strong');
     if(!value)return;
     const row=visiblePaneRow(pane);
+    if(paneLocations.has(pane)&&paneLocations.get(pane)===row)return;
+    paneLocations.set(pane,row);
     const unit=row?.__readerUnit,layer=unit&&sourceLayerKind(version,unit);
     const label=unit?[paneUnitLabel(unit,version),layer?editorialLabel(layer,uiLocale()):''].filter(Boolean).join(' · '):'';
     value.textContent=label||t('loading');
@@ -1532,8 +1559,8 @@ export function mountCorpusReader({
     for(const pane of root.querySelectorAll('.cr-pane')){
       if(pane.dataset.windowStart===currentWindow(pane.dataset.versionId)?.units?.[0]?.id){
         remember(panePositions,pane.dataset.versionId,pane.scrollTop);
-        const row=visiblePaneRow(pane),rect=row?.getBoundingClientRect();
-        const boundary=Math.max(pane.getBoundingClientRect().top,pane.querySelector('.cr-current-location')?.getBoundingClientRect().bottom??0)+2;
+        const boundary=paneBoundary(pane);
+        const row=visiblePaneRow(pane,boundary),rect=row?.getBoundingClientRect();
         if(row && rect?.height){const offset=rect.top-boundary;visualAnchors.push({versionId:pane.dataset.versionId,unitId:row.dataset.unitId,
           offset:offset>=0?offset:null,fraction:offset<0?Math.min(1,Math.max(0,-offset/rect.height)):0});}
       }else panePositions.delete(pane.dataset.versionId);
@@ -1579,7 +1606,7 @@ export function mountCorpusReader({
       const pane=[...root.querySelectorAll('.cr-pane')].find(item=>item.dataset.versionId===anchor.versionId);
       const row=pane&&[...pane.querySelectorAll('.cr-unit')].find(item=>item.dataset.unitId===anchor.unitId);
       if(!row)continue;
-      const boundary=Math.max(pane.getBoundingClientRect().top,pane.querySelector('.cr-current-location')?.getBoundingClientRect().bottom??0)+2;
+      const boundary=paneBoundary(pane);
       const rect=row.getBoundingClientRect();
       pane.scrollTop+=anchor.offset===null?rect.top+anchor.fraction*rect.height-boundary:rect.top-boundary-anchor.offset;
     }

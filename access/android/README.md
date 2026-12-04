@@ -34,6 +34,13 @@ and open it on your phone. Install it over the existing app to keep local
 notebooks, preferences and your reading position. Each verified site publication
 builds and publishes an Android release from the same commit.
 
+The app checks GitHub Releases when it opens with an internet connection and
+offers any newer signed APK. **Updates** on the home screen checks on demand.
+You choose whether to download the package and confirm the installation in
+Android. The app checks the SHA-256, version and signing certificate before
+handing the APK to Android. On the first in-app update, Android may ask you to
+allow this source to install packages.
+
 ## Build from GitHub
 
 Open [Actions → Android APK](https://github.com/8Dionysus/Tree-of-Sophia/actions/workflows/android-apk.yml)
@@ -87,7 +94,8 @@ and verifies their hashes. A third argument to `build-assets.sh` selects a
 directory containing those three exact files. The voice dataset is CC0 and
 the package carries the model card.
 
-The build may fetch public inputs. The app ships without network permission.
+The build may fetch public inputs. The WebView reads from the installed APK
+with network loads disabled. The native updater uses the internet independently.
 Use a clean worktree because the site builder captures the current research
 revision.
 

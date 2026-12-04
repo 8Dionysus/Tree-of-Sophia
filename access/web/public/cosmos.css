@@ -133,3 +133,9 @@
 .tos-cosmos.is-still .cosmos-sheet{opacity:.85}
 .tos-cosmos.is-still .cosmos-sheet+.cosmos-sheet{display:none}
 .tos-cosmos.is-still[data-state=leaving] .cosmos-plane,.tos-cosmos.is-still[data-state=leaving] .cosmos-heart{transform:none}
+
+/* On-device pages are ready quickly. Keep the sky in view while they load and make it respond as soon as they are usable. */
+html[data-tos-android] .tos-cosmos[data-state=on]{transition-duration:80ms}
+html[data-tos-android] .tos-cosmos[data-state=leaving]{transition:opacity 240ms ease-out}
+html[data-tos-android] .tos-cosmos[data-state=leaving] :is(.cosmos-plane,.cosmos-heart){transition-duration:260ms}
+html[data-tos-android] .cosmos-title{animation-duration:220ms}

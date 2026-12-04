@@ -5,7 +5,7 @@ import {BONSAI_LOCALES,initialLocale,resolveLocale} from '../../../../bonsai/lib
 import {SYSTEM_NAME,SYSTEM_THEME,THEMES,applyTheme,currentTheme,themeChoice} from '../public-research/site-theme.mjs';
 import {STANDS} from '../public-research/stands.mjs';
 import {bonsaiTree} from './home-bonsai.mjs';
-import {androidBuild,lastPlace,mountAndroidSurface} from '../platform/android.mjs';
+import {androidBuild,lastPlace,mountAndroidSurface,sendToAndroid} from '../platform/android.mjs';
 import './home.css';
 
 const LOCALE_KEY='tos.public-research.locale.v1';
@@ -54,6 +54,13 @@ const language=make('select','home-select'),theme=make('select','home-select');
 for(const value of BONSAI_LOCALES){const option=make('option','',LANGUAGE_NAMES[value]);option.value=value;option.lang=value;language.append(option);}
 for(const value of [{id:SYSTEM_THEME},...THEMES]){const option=make('option');option.value=value.id;theme.append(option);}
 bar.replaceChildren(language,theme);
+const updates = androidBuild ? make('button', 'home-select') : null;
+const updateCopy = {en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
+if (updates) {
+  updates.type = 'button';
+  updates.addEventListener('click', () => sendToAndroid('updates.open'));
+  bar.append(updates);
+}
 const mark=make('h1','home-mark'),tagline=make('p','home-tagline'),choose=make('h2','home-choose');choose.id='home-choose';
 head.replaceChildren(mark,tagline);
 const list=make('ul','home-stands');
@@ -81,6 +88,7 @@ function render(){
   theme.setAttribute('aria-label',words.theme);
   for(const option of theme.options){const named=THEMES.find(item=>item.id===option.value)??{id:SYSTEM_THEME,name:SYSTEM_NAME};option.textContent=THEME_NAMES[locale]?.[named.id]??named.name[locale==='ru'?'ru':'en'];}
   theme.value=themeChoice();
+  if (updates) updates.textContent = say(updateCopy, 'Updates');
   if (resume) {
     const place = lastPlace(), stand = STANDS.find(item => item.id === place?.stand);
     resume.hidden = !stand;

@@ -171,6 +171,8 @@ the original Android signing identity before the signed APK leaves the job.
 The release job verifies the uploaded APK and its checksum on the draft before
 publishing the `android-v*` release. Re-run failed jobs on the Android APK run
 to resume a draft upload from the same build.
+The in-app updater reads stable Android release tags and verifies the SHA-256
+digest that GitHub exposes for each APK asset.
 The [Android guide](../access/android/README.md) owns installation and manual
 build commands.
 
