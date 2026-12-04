@@ -26,18 +26,23 @@ have their own connectivity requirements. A new signed APK updates the embedded
 snapshot. The app uses the same package ID and signing identity to retain on-device
 work across updates.
 
+## Install from GitHub Releases
+
+Download the signed `Tree-of-Sophia-Android-*.apk` from the newest Android
+release under [GitHub Releases](https://github.com/8Dionysus/Tree-of-Sophia/releases)
+and open it on your phone. Install it over the existing app to keep local
+notebooks, preferences and your reading position. Each verified site publication
+builds and publishes an Android release from the same commit.
+
 ## Build from GitHub
 
 Open [Actions → Android APK](https://github.com/8Dionysus/Tree-of-Sophia/actions/workflows/android-apk.yml)
-and use **Run workflow** to build the selected ref. A verified publication of
-the public site also starts this workflow at the exact published commit. Each
-run produces an unsigned APK, its SHA-256 file and the public snapshot receipt
-in the run's artifacts. The APK version code is the workflow run number plus one.
+and use **Run workflow** to build the selected ref. The run's artifacts
+include an unsigned APK, its SHA-256 file and the public snapshot receipt.
+The APK version code is the workflow run number plus one.
 
-Keep the release keystore in your signing environment. To install an update over
-an existing Tree of Sophia app, sign the artifact with the same signing key and
-use a higher version code than the installed app. Android preserves its local
-data across that update. The signer reads `TOS_ANDROID_KEYSTORE`,
+To sign a manual build, use the same key as the installed app and a higher
+version code. The signer reads `TOS_ANDROID_KEYSTORE`,
 `TOS_ANDROID_KEY_ALIAS`, `TOS_ANDROID_STORE_PASSWORD` and
 `TOS_ANDROID_KEY_PASSWORD` from the environment.
 

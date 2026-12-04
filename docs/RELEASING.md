@@ -161,10 +161,18 @@ marker is verified. A same-repository pull request that changes the Android
 build surface also runs the packaging check. These APKs are separate from the
 native software archive qualified by Repo Validation.
 
-The workflow uploads an unsigned APK, the snapshot receipt and its SHA-256.
-The Android release key stays in the signing environment. Use the same key
-and a higher version code for an in-place Android update. The
-[Android guide](../access/android/README.md) owns build and signing commands.
+Every build uploads an unsigned APK, the snapshot receipt and its SHA-256.
+The release job accepts only a verified production publication on `main`.
+Its `android-release` environment is restricted to that branch and holds
+`TOS_ANDROID_RELEASE_KEYSTORE` (base64 PKCS#12) and
+`TOS_ANDROID_RELEASE_PASSWORD`. The published certificate is checked against
+the original Android signing identity before the signed APK leaves the job.
+
+The release job verifies the uploaded APK and its checksum on the draft
+before publishing the `android-v*` tag. Android releases have their own tags,
+and the repository's software release retains its Latest designation.
+The [Android guide](../access/android/README.md) owns installation and manual
+build commands.
 
 ### PR, main and release qualification
 

@@ -48,6 +48,14 @@ trap 'rm -rf -- "$temporary"' EXIT
 "$tools/apksigner" sign --ks "$TOS_ANDROID_KEYSTORE" --ks-key-alias "$TOS_ANDROID_KEY_ALIAS" \
     --ks-pass env:TOS_ANDROID_STORE_PASSWORD --key-pass env:TOS_ANDROID_KEY_PASSWORD \
     --v4-signing-enabled false --out "$temporary/update.apk" "$input"
-"$tools/apksigner" verify --print-certs "$temporary/update.apk"
+verified="$("$tools/apksigner" verify --print-certs "$temporary/update.apk")"
+if [[ -n "${TOS_ANDROID_SIGNER_SHA256:-}" ]]; then
+    signer="$(awk -F ': ' '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $2}' <<< "$verified")"
+    if [[ "$signer" != "$TOS_ANDROID_SIGNER_SHA256" ]]; then
+        printf 'APK signing certificate differs from the release certificate.\n' >&2
+        exit 1
+    fi
+fi
+printf '%s\n' "$verified"
 ln -- "$temporary/update.apk" "$output"
 printf 'Signed APK: %s\n' "$output"

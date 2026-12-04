@@ -245,4 +245,5 @@ jobs:
       - name: Request the APK for the verified site revision
         run: |
           [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
-          gh workflow run android-apk.yml --repo "$GITHUB_REPOSITORY" --ref main -f "source_sha=$TARGET_SHA"
+          gh workflow run android-apk.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f "source_sha=$TARGET_SHA" -f "site_publish_run=$GITHUB_RUN_ID"
