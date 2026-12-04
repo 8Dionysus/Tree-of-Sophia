@@ -241,7 +241,8 @@
   var paintFrame=0;
   function release(){
     cancelAnimationFrame(paintFrame);paintFrame=0;
-    [far,middle,drift,crowd].forEach(function(layer){layer.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=0;});});
+    // Let WebView retire detached canvases after its compositor is done with them.
+    if(!android)[far,middle,drift,crowd].forEach(function(layer){layer.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=0;});});
     DEPTHS.forEach(function(layer){layer.textContent='';});
   }
   // The flight forward goes on from the moment the sky came up (`since`), on this page or on the one before it.
