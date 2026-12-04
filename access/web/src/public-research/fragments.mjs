@@ -16,7 +16,7 @@ import {readCorpusFragmentRange} from './corpus-fragment-range.mjs';
 import {modernRussian,isPreReform,respell} from './orthography.mjs';
 import {createChapterVoice} from './chapter-voice.mjs';
 import {localChapterSpeech} from './chapter-audio.mjs';
-import {androidBuild} from '../platform/android.mjs';
+import {androidBuild,copyText} from '../platform/android.mjs';
 import {editionPagesSection} from './edition-pages.mjs';
 import {createLatestFragmentRequest} from './fragment-request.mjs';
 import {copyLocale,localeText,localeValue,resolveLocale,shownLanguages} from './locale.mjs';
@@ -203,12 +203,12 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   const words=key=>t(key);
   // A quotation is taken away with its source: the words shown, in each language shown, and the line naming where they stand.
   function copyTool(figure,tools){
-    const clipboard=globalThis.navigator?.clipboard;if(!clipboard?.writeText)return;
+    if(!androidBuild&&!globalThis.navigator?.clipboard?.writeText)return;
     const copy=button(words('fragmentCopy'),'text-button ps-fragment-copy');
     copy.addEventListener('click',()=>{
       const [open,close]=String(locale()).startsWith('ru')?['«','»']:['“','”'],sources=[...figure.querySelectorAll('.ps-fragment-source')];
       const text=[...figure.querySelectorAll('.ps-fragment-text')].map((quote,index)=>{let content=quote.innerText;for(const emphasis of quote.querySelectorAll('em')){const words=emphasis.textContent,at=content.indexOf(words);if(at>=0&&at===content.lastIndexOf(words))content=content.slice(0,at)+`*${words}*`+content.slice(at+words.length);}const source=sources[index],notes=[...figure.querySelectorAll('.ps-fragment-note')].filter(note=>note.dataset.language===quote.lang).map(note=>`${note.dataset.position} — ${note.textContent.trim()} ${note.href}`);return `${open}${content.trim()}${close}${source?`\n— ${source.textContent.trim()}`:''}${notes.length?`\n${notes.join('\n')}`:''}`;}).join('\n\n');
-      void clipboard.writeText(text).then(()=>{copy.textContent=words('fragmentCopied');setTimeout(()=>{copy.textContent=words('fragmentCopy');},1600);}).catch(()=>{});
+      void copyText(text).then(()=>{copy.textContent=words('fragmentCopied');setTimeout(()=>{copy.textContent=words('fragmentCopy');},1600);}).catch(()=>{});
     });
     tools.append(copy);
   }

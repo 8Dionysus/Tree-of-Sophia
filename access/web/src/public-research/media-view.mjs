@@ -17,6 +17,7 @@
 // opens in the same viewer, whose bar names the work.
 
 import {androidBuild} from '../platform/android.mjs';
+import previewSizes from '../../../shared/iiif-preview-sizes.json' with {type:'json'};
 import {workWords} from '../../../../bonsai/lib/media.mjs';
 import {formatDating} from '../../../../bonsai/lib/time.mjs';
 
@@ -32,8 +33,13 @@ export function imageSources(image,{base=BASE,box=CARD_BOX}={}){
   if(image.api==='file')return {src:layerAddress(image.preview.sha256,base),srcset:'',full:{type:'image',url:layerAddress(image.file.sha256,base)},crossOrigin:null};
   if(androidBuild){
     const service=new URL(image.service),root=`${base}iiif/${service.host}${service.pathname}`;
-    const preview=size=>`${root}/preview-${Math.min(960,size)}.webp`;
-    return {src:preview(box),srcset:`${preview(box)} 1x, ${preview(box*2)} 2x`,full:`${root}/image.dzi`,crossOrigin:null};
+    const preview = size => {
+      const fitted = previewSizes.find(candidate => candidate >= size) ?? previewSizes.at(-1);
+      return `${root}/preview-${fitted}.webp`;
+    };
+    const src = preview(box), highDensity = preview(box * 2);
+    const srcset = src === highDensity ? '' : `${src} 1x, ${highDensity} 2x`;
+    return {src, srcset, full: `${root}/image.dzi`, crossOrigin: null};
   }
   // Version 2 and 3 of the IIIF Image API ask for a whole image fitted into a box in the same words.
   return {src:fittedImage(image.service,box),srcset:`${fittedImage(image.service,box)} 1x, ${fittedImage(image.service,box*2)} 2x`,full:`${image.service}/info.json`,crossOrigin:'anonymous'};

@@ -17,6 +17,7 @@ from PIL import Image, ImageCms
 
 TILE = 1024
 BLOCK = 4 * TILE
+PREVIEW_SIZES = json.loads((Path(__file__).resolve().parents[2] / "shared/iiif-preview-sizes.json").read_text())
 PUBLIC_DOMAIN = "https://creativecommons.org/publicdomain/mark/1.0/"
 RETRYABLE = {408, 429, 500, 502, 503, 504}
 
@@ -133,7 +134,7 @@ def pack_image(entry, hosts, store):
                     webp(reduced, tile_path(current, x, y))
         preview_level = min(level, TILE.bit_length() - 1)
         with Image.open(tile_path(levels / str(preview_level), 0, 0)) as preview:
-            for box in (160, 320, 480, 960):
+            for box in PREVIEW_SIZES:
                 picture = preview.copy()
                 picture.thumbnail((box, box), Image.Resampling.LANCZOS)
                 picture.save(directory / f"preview-{box}.webp", "WEBP", quality=92)

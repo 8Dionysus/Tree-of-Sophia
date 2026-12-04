@@ -26,3 +26,14 @@ test('Android Back reaches the page keyboard handler and respects its cancellati
     vi.unstubAllEnvs();
   }
 });
+
+test('a copied Android link preserves the public path and its reading reference', async () => {
+  vi.stubEnv('MODE', 'android');
+  try {
+    const {shareableUrl} = await import('./android.mjs');
+    const local = 'https://appassets.androidplatform.net/antiquity/?lang=es#reading=%7B%22unitId%22%3A%2225%22%7D';
+    expect(shareableUrl(local)).toBe(local.replace('appassets.androidplatform.net', 'treeofsophia.com'));
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

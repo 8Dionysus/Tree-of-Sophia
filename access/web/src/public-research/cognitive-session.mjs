@@ -1,6 +1,7 @@
 // A connected host supplies the intelligence. This owner retains the exact
 // question, human actions and attributed replies in the existing notebook.
 import {localeValue,copyLocale,localeText} from './locale.mjs';
+import {copyText} from '../platform/android.mjs';
 import './cognitive-session.css';
 import agentRoles from '../../../contracts/agent-roles.v1.json' with {type:'json'};
 const PREFIX='tos.public-research.cognitive.v1:';
@@ -143,7 +144,7 @@ export function mountCognitiveSession({root,notebook,index,api,locale=()=> 'ru',
       await update(next=>({...next,last_ack:response.stale?next.last_ack:event.id,handling_event_id:next.handling_event_id===event.id?null:next.handling_event_id,connected_at:new Date().toISOString()}));render();notify();return {response,replayed:false,context:await context({revision:event.index_revision,id:event.item_id})};
     });
   }
-  connect.addEventListener('click',()=>{launch.hidden=false;render();launch.focus();launch.select();});copy.addEventListener('click',()=>void navigator.clipboard.writeText(instruction()).then(()=>message.textContent=t('Задание скопировано. Запустите его в Codex и продолжайте здесь.','Instruction copied. Start it in Codex and continue here.')).catch(()=>{launch.hidden=false;launch.select();}));
+  connect.addEventListener('click',()=>{launch.hidden=false;render();launch.focus();launch.select();});copy.addEventListener('click',()=>void copyText(instruction()).then(()=>message.textContent=t('Задание скопировано. Запустите его в Codex и продолжайте здесь.','Instruction copied. Start it in Codex and continue here.')).catch(()=>{launch.hidden=false;launch.select();}));
   pause.addEventListener('click',()=>void dispatch(header?.paused?'resume':'pause').catch(error=>message.textContent=error.message));
   newStep.addEventListener('click',()=>void record('research').catch(error=>message.textContent=error.message));
   questionInput.addEventListener('input',()=>{questionDirty=true;});

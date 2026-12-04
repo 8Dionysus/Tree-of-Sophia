@@ -7,6 +7,7 @@ import {
 import {dirname, extname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {layerHomes, readLayers} from '../../../bonsai/lib/layers.mjs';
+import previewSizes from '../../shared/iiif-preview-sizes.json' with {type: 'json'};
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url));
 const [distArg, iiifArg, speechArg, targetArg] = process.argv.slice(2);
@@ -127,7 +128,7 @@ try {
     const receipt = readJson(receiptFile);
     assert(receipt.service === service && receipt.api === image.api && receipt.dimensions.join('×') === `${image.width}×${image.height}`,
       `Offline image metadata differs: ${service}`);
-    const expected = ['image.dzi', ...[160, 320, 480, 960].map(box => `preview-${box}.webp`)];
+    const expected = ['image.dzi', ...previewSizes.map(box => `preview-${box}.webp`)];
     const maxLevel = Math.ceil(Math.log2(Math.max(image.width, image.height)));
     const format = readFileSync(join(iiif, name, 'image.dzi'), 'utf8').match(/Format="(jpg|webp)"/)?.[1];
     assert(format, `Unsupported Deep Zoom format: ${service}`);

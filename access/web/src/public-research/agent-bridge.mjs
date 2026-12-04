@@ -720,7 +720,7 @@ export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, l
   });
   copySnapshotButton.addEventListener('click', async () => {
     if (!displayedTask) return;
-    try { if (!navigator.clipboard?.writeText) throw new Error(t().copyFail); await navigator.clipboard.writeText(taskText.value); message(english() ? localeText('Displayed saved task copied.',locale) : 'Показанное сохранённое задание скопировано.'); }
+    try { await copyText(taskText.value); message(english() ? localeText('Displayed saved task copied.',locale) : 'Показанное сохранённое задание скопировано.'); }
     catch { message(t().copyFail); }
   });
   previewButton.addEventListener('click', async () => {

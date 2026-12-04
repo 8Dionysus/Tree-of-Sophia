@@ -1,4 +1,4 @@
-import {downloadText} from '../platform/android.mjs';
+import {copyText,downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,shownLanguages} from '../public-research/locale.mjs';
 import {localeText,copyLocale} from '../public-research/locale.mjs';
 import './reader.css';
@@ -680,7 +680,7 @@ export function mountCorpusReader({
       && codePointSlice(item.text,entry.selector.start,entry.selector.end)===entry.digitalReading
       && (reference.selector.end===reference.selector.start || reference.selector.start<entry.selector.end && reference.selector.end>entry.selector.start));
     if(difference)value+=`\n${copyLocale(uiLocale)==='en'?localeText('Reviewed witness difference',locale):'Проверенное различие свидетелей'}: “${difference.digitalReading}” / “${difference.printReading}” · ${difference.printWitness} · ${difference.printUrl}`;
-    try { await navigator.clipboard.writeText(value); }
+    try { await copyText(value); }
     catch {
       const fallback = element('textarea', 'cr-copy-fallback', value);
       fallback.readOnly = true; root.append(fallback); fallback.focus(); fallback.select();
