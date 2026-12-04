@@ -31,8 +31,8 @@ const LOADERS=Object.freeze({
     import('../../../../bonsai/aesthetics/library.json'),
     import('../../../../bonsai/aesthetics/chronology.json'),
     import('../../../../bonsai/aesthetics/identities.json'),
-    import('../../../../bonsai/aesthetics/fragments.json'),
-  ]).then(([field,library,chronology,identities,fragments])=>({field:json(field),library:json(library),chronology:json(chronology),identities:json(identities),fragments:json(fragments)})),
+    import('virtual:tos-aesthetics-place-labels'),
+  ]).then(([field,library,chronology,identities,placeLabels])=>({field:json(field),library:json(library),chronology:json(chronology),identities:json(identities),placeLabels:json(placeLabels)})),
   antiquity:()=>Promise.all([
     loadAntiquityCollection().then(collection=>({default:collection})),
     import('../../../../bonsai/antiquity/first-branches.json'),

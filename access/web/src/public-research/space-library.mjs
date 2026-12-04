@@ -284,7 +284,12 @@ export async function createPublicSpace({profile, provider, manifest: publicMani
     ? selectedDocuments(provider, profile, publicManifest)
     : Promise.resolve(publicManifest === undefined ? provider?.describe?.() : publicManifest)
       .then(manifest=>({manifest, selected: null, documents: new Map()}));
-  const [sources] = await Promise.all([sourcesPromise, loadBonsai(profile)]);
+  const [sources,bonsai,makeLocalLibrary] = await Promise.all([
+    sourcesPromise,
+    loadBonsai(profile),
+    profile==='aesthetics'?import('./aesthetics-library.mjs').then(module=>module.makeAesthetics)
+      :profile==='population'?import('./population-library.mjs').then(module=>module.makePopulation):null,
+  ]);
   const structures = new Map(await Promise.all([...sources.documents].map(async ([documentId, item]) => {
     const version = preferredVersion(item.document, profile === 'zarathustra' ? 'de' : 'en');
     return [documentId, await exactStructure(provider, item.document, version)];
@@ -292,11 +297,9 @@ export async function createPublicSpace({profile, provider, manifest: publicMani
   let prepared = profile === 'zarathustra'
     ? await makeZarathustra(sources, structures.get(PUBLIC_PROFILE_IDS.zarathustra) ?? [])
     : profile === 'antiquity' ? await makeAntiquity(sources, structures) : null;
-  if(profile==='aesthetics'||profile==='population'){
-    const library=profile==='aesthetics'
-      ?(await import('./aesthetics-library.mjs')).makeAesthetics(await loadBonsai(profile))
-      :(await import('./population-library.mjs')).makePopulation(await loadBonsai(profile));
-    library.fingerprint=await digest({...library,fingerprint:undefined});
+  if(makeLocalLibrary){
+    const library=makeLocalLibrary(bonsai);
+    library.fingerprint=await rememberedFingerprint(library,profile,[]);
     prepared={library,bindings:new Map(),documentBindings:new Map()};
   }else await extendPublicCollection(prepared,{profile,sources,provider,structures,loadStructure:(document,version)=>exactStructure(provider,document,version)});
   if(profile==='zarathustra'){
@@ -322,5 +325,5 @@ async function placeTitles(profile){
   }
   const bonsai=await loadBonsai(profile);
   const works=profile==='aesthetics'?new Map(Object.entries(bonsai.library.works).map(([id,work])=>[id,work.title])):new Map((bonsai.collection?.entities??[]).filter(entity=>entity.kind==='work').map(entity=>[entity.id,entity.title]));
-  return cite=>{const own=profile==='aesthetics'?bonsai.fragments?.places?.[cite?.w]?.[cite?.loc]?.label:null;if(own)return own;const title=works.get(cite?.w);if(!title)return null;const at=cite.loc?` · ${cite.loc}`:'';return {ru:`${title.ru??title.en}${at}`,en:`${title.en??title.ru}${at}`};};
+  return cite=>{const own=bonsai.placeLabels?.[cite?.w]?.[cite?.loc];if(own)return own;const title=works.get(cite?.w);if(!title)return null;const at=cite.loc?` · ${cite.loc}`:'';return {ru:`${title.ru??title.en}${at}`,en:`${title.en??title.ru}${at}`};};
 }
