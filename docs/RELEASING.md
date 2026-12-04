@@ -152,6 +152,20 @@ owner surfaces.
    resetting another session's dirty checkout. Record the merge commit and
    the software candidate identity separately.
 
+### Android APK
+
+[Android APK](../.github/workflows/android-apk.yml) builds the full public site
+snapshot and Android app from an exact commit. It runs on demand and is requested
+by [Publish Bonsai](../.github/workflows/publish-bonsai.yml) after the live commit
+marker is verified. A same-repository pull request that changes the Android
+build surface also runs the packaging check. These APKs are separate from the
+native software archive qualified by Repo Validation.
+
+The workflow uploads an unsigned APK, the snapshot receipt and its SHA-256.
+The Android release key stays in the signing environment. Use the same key
+and a higher version code for an in-place Android update. The
+[Android guide](../access/android/README.md) owns build and signing commands.
+
 ### PR, main and release qualification
 
 PRs run their normal selected checks. A main push may reuse source CI only

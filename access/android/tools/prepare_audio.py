@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 
 from piper import PiperVoice
 from piper.config import PiperConfig
@@ -17,7 +18,10 @@ CHECKSUMS = {
     MODEL + ".json": "6de734444e4c3f9e33b7ebe2746dbc19b71e85f613e79c65acf623200b99a76a",
 }
 CARD_SHA256 = "a49334fc36286c9d67f007605969a33f416cc4e35eb770c9c7f716d44711fc3a"
-SOURCE = "https://huggingface.co/rhasspy/piper-voices/blob/9642c3d66c983be64ac78d7c95eaa30aee17f638/de/de_DE/thorsten/high/MODEL_CARD"
+VOICE_REVISION = "9642c3d66c983be64ac78d7c95eaa30aee17f638"
+VOICE_REPO = "https://huggingface.co/rhasspy/piper-voices"
+VOICE_PATH = "de/de_DE/thorsten/high"
+SOURCE = f"{VOICE_REPO}/blob/{VOICE_REVISION}/{VOICE_PATH}/MODEL_CARD"
 
 
 def verify(directory, name, digest):
@@ -26,14 +30,31 @@ def verify(directory, name, digest):
             raise ValueError(f"Voice material has a different digest: {name}")
 
 
+def prepare_model(directory, download):
+    for name, digest in {**CHECKSUMS, "MODEL_CARD": CARD_SHA256}.items():
+        target = directory / name
+        if download and not target.exists():
+            directory.mkdir(parents=True, exist_ok=True)
+            url = f"{VOICE_REPO}/resolve/{VOICE_REVISION}/{VOICE_PATH}/{name}"
+            with TemporaryDirectory(dir=directory) as temporary:
+                file = Path(temporary) / name
+                subprocess.run([
+                    "curl", "--fail", "--location", "--silent", "--show-error", "--retry", "3",
+                    "--connect-timeout", "15", "--max-time", "180", "--max-filesize", str(128 * 1024 * 1024),
+                    "--output", str(file), url,
+                ], check=True)
+                verify(file.parent, name, digest)
+                file.replace(target)
+        verify(directory, name, digest)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path, help="Verified Thorsten voice directory")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--download-voice", action="store_true", help="Fetch missing files from the pinned public voice revision")
     args = parser.parse_args()
-    for name, digest in CHECKSUMS.items():
-        verify(args.model, name, digest)
-    verify(args.model, "MODEL_CARD", CARD_SHA256)
+    prepare_model(args.model, args.download_voice)
     config = PiperConfig.from_dict(json.loads((args.model / (MODEL + ".json")).read_text()))
     # Only the phonemizer is used at build time. Android opens the signed model for inference.
     voice = PiperVoice(session=None, config=config)

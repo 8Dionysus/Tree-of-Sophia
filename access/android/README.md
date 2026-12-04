@@ -26,38 +26,65 @@ have their own connectivity requirements. A new signed APK updates the embedded
 snapshot. The app uses the same package ID and signing identity to retain on-device
 work across updates.
 
+## Build from GitHub
+
+Open [Actions → Android APK](https://github.com/8Dionysus/Tree-of-Sophia/actions/workflows/android-apk.yml)
+and use **Run workflow** to build the selected ref. A verified publication of
+the public site also starts this workflow at the exact published commit. Each
+run produces an unsigned APK, its SHA-256 file and the public snapshot receipt
+in the run's artifacts. The APK version code is the workflow run number plus one.
+
+Keep the release keystore in your signing environment. To install an update over
+an existing Tree of Sophia app, sign the artifact with the same signing key and
+use a higher version code than the installed app. Android preserves its local
+data across that update. The signer reads `TOS_ANDROID_KEYSTORE`,
+`TOS_ANDROID_KEY_ALIAS`, `TOS_ANDROID_STORE_PASSWORD` and
+`TOS_ANDROID_KEY_PASSWORD` from the environment.
+
+```sh
+access/android/tools/sign-apk.sh /absolute/downloaded-unsigned.apk /absolute/Tree-of-Sophia-update.apk
+adb install -r /absolute/Tree-of-Sophia-update.apk
+```
+
+Keep the APK's `.sha256` companion beside the unsigned file for verification
+during signing. The workflow run number is shared by the manual and automated
+builds. Match the package receipt's source commit to the release you intend to
+install before signing it.
+
 ## Build on Linux
 
 Use the pinned Gradle Wrapper, JDK 21, Android SDK Platform 36 and Build-Tools
-36.0.0. Prepare Node 22+, the repository's pinned Rust toolchain and WASM target,
-and `wasm-bindgen 0.2.128` via the [existing release recipe](../../docs/RELEASING.md).
-Set `TOS_PACKAGER_PYTHON` to a Python 3.12 environment with Pillow 12.3.0 and
-piper-tts 1.4.2.
-
-Place the three files from the [pinned Thorsten voice directory](https://huggingface.co/rhasspy/piper-voices/tree/9642c3d66c983be64ac78d7c95eaa30aee17f638/de/de_DE/thorsten/high)
-in a local directory. The packager checks the model, configuration and model
-card against SHA-256 values. The voice dataset is CC0 and the voice repository
-is MIT-licensed. The app includes the model card.
+36.0.0. Set `ANDROID_HOME` and prepare Node 22+, the repository's pinned Rust
+toolchain and WASM target, and `wasm-bindgen 0.2.128` on `PATH` via the
+[existing release recipe](../../docs/RELEASING.md). Install the build-time Python
+packages in a Python 3.12 environment using
+[`tools/requirements.txt`](tools/requirements.txt). Set `TOS_PACKAGER_PYTHON` to
+that environment's interpreter when it differs from `python3`.
 
 Run from the repository root with absolute build paths.
 
 ```sh
-access/android/tools/build-assets.sh /absolute/output/assets /absolute/build/cache /absolute/voice
-access/android/gradlew -p access/android -PtosOfflineAssets=/absolute/output/assets assembleDebug
+access/android/tools/build-assets.sh /absolute/output/assets /absolute/build/cache
+access/android/gradlew -p access/android -PtosOfflineAssets=/absolute/output/assets \
+    -PtosVersionName="$NEXT_VERSION_NAME" -PtosVersionCode="$NEXT_VERSION_CODE" assembleRelease
 ```
 
-The packager uses the public site's Vite build and the existing ToS layer stores.
-It verifies source digests, every edition in the current and retained manifests,
-the whole set of Vite files, the dimensions and tiles of each museum image, and
-the German narration inputs. The build may fetch these public inputs. The APK
-ships with no network permission. Use a clean worktree because the public-site
-builder captures the current research revision.
+Choose a version code above the installed one. With the signing environment
+above, `assembleRelease` signs the APK. Supplying
+`-PtosAndroidBuildDir=/absolute/build/android` redirects Gradle outputs.
 
-For a release APK, supply `TOS_ANDROID_KEYSTORE`, `TOS_ANDROID_KEY_ALIAS`,
-`TOS_ANDROID_STORE_PASSWORD` and `TOS_ANDROID_KEY_PASSWORD` through the environment,
-then use `assembleRelease`. Set `tosVersionCode` to an increasing integer for
-updates. `-PtosAndroidBuildDir=/absolute/build/android` redirects Gradle outputs.
-Keep your signing key for updates to this installation.
+The packager uses the site's Vite build and the existing ToS layer stores.
+It resolves the public inputs before Vite runs and checks source digests,
+editions in current and retained manifests, Vite assets, museum-image tiles,
+and narration inputs. It downloads the
+[pinned Thorsten voice files](https://huggingface.co/rhasspy/piper-voices/tree/9642c3d66c983be64ac78d7c95eaa30aee17f638/de/de_DE/thorsten/high)
+and verifies their hashes. A third argument to `build-assets.sh` selects a
+directory containing those three exact files. The voice dataset is CC0 and
+the package carries the model card.
+
+The build may fetch public inputs. The app ships without network permission.
+Use a clean worktree because the site builder captures the current research
+revision.
 
 Verify the APK with the SDK's `apksigner verify`. On a clean Android 15 device
 or emulator, install it and disable Wi-Fi and mobile data before first launch.
