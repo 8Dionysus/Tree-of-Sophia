@@ -11,23 +11,7 @@ import {mountKnowing} from './knowing-map.mjs';
 import {connectResearchPage} from './page-agent.mjs';
 import {mountActionLayer} from './action-layer.mjs';
 import {mountActDesk} from './act-desk.mjs';
-import {mountResearchTrail} from './research-trail.mjs';
-import {mountMediaWall} from './media-wall.mjs';
-import {mountWorkplaces} from './workplaces.mjs';
-import {mountDeviceHandoff} from './device-handoff.mjs';
-import {mountCollect} from './collect.mjs';
-import {mountAgentsBoard} from './agents-board.mjs';
-import {mountOffline} from './offline.mjs';
 import {androidBuild,mountAndroidSurface} from '../platform/android.mjs';
-import {mountAgentField} from './agent-field.mjs';
-import {mountSkyWindow} from './sky-window.mjs';
-import {mountHeld} from './held-view.mjs';
-import {mountHighlight} from './highlight-categories.mjs';
-import {mountSkyAgents} from './sky-agents.mjs';
-import {mountReturnGateway} from './return-gateway.mjs';
-import {mountTalk} from './talk-at-place.mjs';
-import {mountResearchBranches} from './research-branch.mjs';
-import {loadResearchVersion,retainedResearchVersions} from './research-history.mjs';
 import {createControlPrefs} from './control-prefs.mjs';
 // How this device steers the stand: one set of preferences for the space, its keys and the reading size.
 const controlPrefs=createControlPrefs();
@@ -516,8 +500,12 @@ async function restoreQuestion() {
 async function start() {
   if(appDisposed)return;
   const provider = createRetainedPublicCorpusProvider({baseUrl: `${import.meta.env.BASE_URL}public-corpus/`, profile: corpusProfile(profile), fetch: globalThis.fetch.bind(globalThis)});
-  const [manifest] = await Promise.all([
-    provider.describe().catch(() => null),
+  const manifestPromise=provider.describe().catch(() => null);
+  const publicSpacePromise=manifestPromise.then(manifest=>createPublicSpace({profile,provider,manifest}));
+  const [manifest,publicSpace,secondarySurfaces] = await Promise.all([
+    manifestPromise,
+    publicSpacePromise,
+    androidBuild?null:import('./secondary-surfaces.mjs'),
     restoreQuestion(),
     initializePublicReaderRules(),
     loadBonsai(profile),
@@ -544,8 +532,6 @@ async function start() {
     open: openAddress, openLibrary:()=>entry.open(), reader: entry.reader, provider, notebook: entry.notebook,
     get acts(){return actJournal;}});
   publicOwners = createPublicResearchOwners();
-  const publicSpace = await createPublicSpace({profile,provider});
-  if(appDisposed)return;
   spaceView = mountPublicResearchSpace({host:readerRoot,header,profile,locale:()=>locale,library:publicSpace.library,
     bindings:publicSpace.bindings,documentBindings:publicSpace.documentBindings,groundTargets:publicSpace.groundTargets,routeGroundTargets:publicSpace.routeGroundTargets,graphPredecessors:publicSpace.graphPredecessors,api:window.tosPublicResearch,
     workspace:publicOwners.workspace,shelf:publicOwners.shelf,question:questionLabel,saveState,status,journeys:profileInfo?.journeys??[],index:publicSpace.index,controlPrefs});
@@ -573,27 +559,10 @@ async function start() {
   pageAgent=connectResearchPage({index:publicSpace.index,space:spaceView,experience,session:cognitive,api:window.tosPublicResearch,workspace:publicOwners.workspace,acts:actJournal,actTier:()=>actDesk?.tier()??'propose',viewState:()=>actionLayer?.context()??null,viewControl:()=>actionLayer,locale:()=>locale});
   actionLayer=mountActionLayer({shell:spaceView.root,header,space:spaceView,experience,registry:pageAgent.registry,acts:actJournal,api:window.tosPublicResearch,locale:()=>locale,controls:controlPrefs});
   actDesk=mountActDesk({shell:spaceView.root,actionLayer,space:spaceView,acts:actJournal,registry:pageAgent.registry,api:window.tosPublicResearch,locale:()=>locale,profile});
-  researchTrail=mountResearchTrail({shell:spaceView.root,actionLayer,space:spaceView,acts:actJournal,actDesk,experience,registry:pageAgent.registry,locale:()=>locale,profile,
-    versions:profile==='zarathustra'?{list:retainedResearchVersions,load:loadResearchVersion}:null});
-  mediaWall=mountMediaWall({shell:spaceView.root,actionLayer,actDesk,space:spaceView,locale:()=>locale,profile});
-  workplaces=mountWorkplaces({shell:spaceView.root,actionLayer,space:spaceView,experience,registry:pageAgent.registry,locale:()=>locale,profile});
-  deviceHandoff=mountDeviceHandoff({shell:spaceView.root,actionLayer,acts:actJournal,exportWork:()=>workspaceView?.exportAll?.(),locale:()=>locale});
-  collector=mountCollect({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,locale:()=>locale,profile});
-  agentsBoard=mountAgentsBoard({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,locale:()=>locale});
-  offline=mountOffline({shell:spaceView.root,actionLayer,locale:()=>locale,profile});
   mountAndroidSurface({stand:profile,getAddress:()=>{
-    if (location.hash) return location.href;
+    if(location.hash)return location.href;
     return actionLayer.linkTo(actionLayer.currentTarget());
   }});
-  agentField=mountAgentField({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,registry:pageAgent.registry,locale:()=>locale});
-  skyWindow=mountSkyWindow({shell:spaceView.root,actionLayer,space:spaceView,locale:()=>locale});
-  heldView=mountHeld({shell:spaceView.root,actionLayer,space:spaceView,locale:()=>locale,profile});
-  highlight=mountHighlight({actionLayer,acts:actJournal,space:spaceView,locale:()=>locale});
-  skyAgents=mountSkyAgents({actionLayer,acts:actJournal,space:spaceView,locale:()=>locale});
-  returnGateway=mountReturnGateway({shell:spaceView.root,actionLayer,acts:actJournal,space:spaceView,experience,locale:()=>locale});
-  talk=mountTalk({shell:spaceView.root,actionLayer,acts:actJournal,space:spaceView,locale:()=>locale});
-  branches=mountResearchBranches({shell:spaceView.root,actionLayer,acts:actJournal,api:window.tosPublicResearch,space:spaceView,locale:()=>locale,
-    getSession:()=>{try{return cognitive?.context?.()?.session_id??null;}catch{return null;}}});
   workspaceView?.render();
   if (manifest && corpusInfo) {
     // Aesthetics keeps its own count while it reads through the Antiquity fallback.
@@ -609,10 +578,19 @@ async function start() {
     entry.opener.disabled = true;
     readerRoot.querySelector('.corpus-open-narrow')?.setAttribute('disabled','');
   }
-  // The page is ready: the sky it waited in opens onto the tree (public/cosmos.js).
-  const unveil=()=>window.tosCosmos?.done();
-  if(androidBuild)requestAnimationFrame(unveil);
-  else requestAnimationFrame(()=>requestAnimationFrame(unveil));
+  // On Android, let the complete map frame reach the screen before parsing and
+  // mounting secondary tools. The website keeps its established cover timing.
+  if(androidBuild)await new Promise(resolve=>requestAnimationFrame(()=>{
+    if(!appDisposed)window.tosCosmos?.done();
+    window.setTimeout(resolve,0);
+  }));
+  if(appDisposed)return;
+  const {mountSecondaryResearchSurfaces}=secondarySurfaces??await import('./secondary-surfaces.mjs');
+  if(appDisposed)return;
+  const surfaces=mountSecondaryResearchSurfaces({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,registry:pageAgent.registry,experience,api:window.tosPublicResearch,locale:()=>locale,profile,
+    getSession:()=>cognitive?.context?.()?.session_id??null,exportWork:()=>workspaceView?.exportAll?.()});
+  ({branches,talk,returnGateway,skyAgents,highlight,heldView,skyWindow,agentField,offline,agentsBoard,collector,deviceHandoff,workplaces,mediaWall,researchTrail}=surfaces);
+  if(!androidBuild)requestAnimationFrame(()=>requestAnimationFrame(()=>window.tosCosmos?.done()));
 }
 
 const onPublicSpaceLocale=event=>setLanguage(event.detail?.locale);

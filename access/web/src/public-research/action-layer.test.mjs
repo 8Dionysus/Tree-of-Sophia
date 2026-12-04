@@ -69,3 +69,21 @@ test('the table of what agents can do joins interface actions, page commands, ac
   const cells=[...document.querySelectorAll('.al-capabilities-table td')].map(cell=>cell.textContent);
   expect(cells).toEqual(expect.arrayContaining(['Open the card','tos.page.select','tos.act.append','tos_knowledge_catalog','tos knowledge catalog']));
 });
+
+test('late action registration refreshes an already open palette and capabilities table',async()=>{
+  const {document,layer}=setup();
+  layer.openPalette();
+  expect(labels(document)).not.toContain('Open a reading path');
+  const capabilities=labels(document).indexOf('What agents can do');
+  document.querySelectorAll('.al-palette-item')[capabilities].click();
+  const table=document.querySelector('.al-capabilities-table tbody');
+  expect(table.textContent).not.toContain('Open a reading path');
+  layer.addActions([{id:'late-reading-paths',text:'Open a reading path',for:['any'],run:vi.fn()}]);
+  await Promise.resolve();
+  expect(document.querySelector('.al-capabilities-table tbody').textContent).toContain('Open a reading path');
+  document.querySelector('.al-capabilities').close();
+  layer.openPalette();
+  layer.addActions([{id:'late-media-wall',text:'Open the media wall',for:['any'],run:vi.fn()}]);
+  await Promise.resolve();
+  expect(labels(document)).toContain('Open the media wall');
+});

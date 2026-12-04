@@ -20,16 +20,22 @@ import {scaleLabelClear} from './scale-labels.mjs';
 export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}, onBackground=null, getViewport=null, rotate=true, dragNodes=true, rest=null, intro=false, holdToMove=0, turnFromStars=false, touch=false, secondaryPan=false, inertia=false, depthCue=false, planarMoves=false, onPose=null, nativeTitles=true, onEdgeHover=null, onThreadSelect=null, threadsFor=null, obstacles=null, controls=null}) {
   // The device's own steering (turn and zoom speed, coasting, inversion), read at every gesture.
   const steer=()=>controls?.()??{};
-  let canvas=root.querySelector('canvas'),ctx;
-  try {ctx=new SophiaGpuCanvas(canvas);root.dataset.renderer='webgl2';}
-  catch {const next=canvas.cloneNode();canvas.replaceWith(next);canvas=next;ctx=canvas.getContext('2d',{alpha:false});root.dataset.renderer='canvas-fallback';}
-  if(!ctx)throw new Error('Canvas unavailable');
-  let rendererName='';try{const gl=ctx.gl,debug=gl?.getExtension('WEBGL_debug_renderer_info');if(debug)rendererName=gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)||'';}catch{}
-  const softwareRenderer=!rendererName||/swiftshader|llvmpipe|softpipe|lavapipe|software rasterizer/i.test(rendererName);
-  if(ctx instanceof SophiaGpuCanvas&&softwareRenderer){
-    ctx.dispose();const next=canvas.cloneNode();canvas.replaceWith(next);canvas=next;ctx=canvas.getContext('2d',{alpha:false});root.dataset.renderer='canvas2d-fallback';
-    if(!ctx)throw new Error('Canvas unavailable');
+  let canvas=root.querySelector('canvas'),ctx,renderer='canvas-fallback';
+  try {
+    ctx=new SophiaGpuCanvas(canvas,gl=>{
+      let name='';
+      try{const debug=gl.getExtension('WEBGL_debug_renderer_info');if(debug)name=gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)||'';}catch{}
+      if(name&&!/swiftshader|llvmpipe|softpipe|lavapipe|software rasterizer/i.test(name))return true;
+      renderer='canvas2d-fallback';return false;
+    });
+    renderer='webgl2';
+  } catch {
+    const next=canvas.cloneNode();canvas.replaceWith(next);canvas=next;
+    ctx=canvas.getContext('2d',{alpha:false});
   }
+  if(!ctx)throw new Error('Canvas unavailable');
+  root.dataset.renderer=renderer;
+  const softwareRenderer=renderer!=='webgl2';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const design={atmosphere:'midnight',density:softwareRenderer?.34:.58};
   const FOCAL=1250;
@@ -65,9 +71,15 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     let n=Math.imul(x,374761393)+Math.imul(y,668265263)+seed;
     n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;
   }
-  function noise(x,y,seed){
+  function cloudGrid(frequency,seed){
+    // One extra column covers the horizontal warp and one covers interpolation.
+    const stride=frequency+2,corners=new Float64Array(stride*(frequency+1));
+    for(let y=0;y<=frequency;y++)for(let x=0;x<stride;x++)corners[y*stride+x]=cloudHash(x,y,seed);
+    return {frequency,stride,corners};
+  }
+  function noise(x,y,{stride,corners}){
     const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
-    const a=cloudHash(ix,iy,seed),b=cloudHash(ix+1,iy,seed),c=cloudHash(ix,iy+1,seed),d=cloudHash(ix+1,iy+1,seed);
+    const point=iy*stride+ix,a=corners[point],b=corners[point+1],c=corners[point+stride],d=corners[point+stride+1];
     return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v;
   }
   function cloudTexture(color,seedValue){
@@ -77,14 +89,14 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       const nx=x/c.width;
       return {nx,bandCenter:.43+Math.sin(nx*4.4+seedValue)*.14,edge:Math.sin(Math.PI*nx)};
     });
-    const seeds=Array.from({length:4},(_,index)=>Math.imul(seedValue+index,1442695041));
+    const octaves=[3,6,12,24].map((frequency,index)=>cloudGrid(frequency,Math.imul(seedValue+index,1442695041)));
     for(let y=0;y<c.height;y++){
       const ny=y/c.height,rowEdge=Math.sin(Math.PI*ny);
       for(let x=0;x<c.width;x++){
         const {nx,bandCenter,edge}=columns[x];
-        const warp=noise(nx*3,ny*3,seeds[0])*.8;
-        let f=0,amp=.55,freq=3;
-        for(const seed of seeds){f+=noise(nx*freq+warp,ny*freq,seed)*amp;amp*=.5;freq*=2}
+        const warp=noise(nx*3,ny*3,octaves[0])*.8;
+        let f=0,amp=.55;
+        for(const octave of octaves){const freq=octave.frequency;f+=noise(nx*freq+warp,ny*freq,octave)*amp;amp*=.5;}
         const band=Math.exp(-Math.pow((ny-bandCenter)/.23,2));
         const density=Math.max(0,f-.34)*band*(edge*rowEdge);
         const j=(y*c.width+x)*4;data[j]=color[0];data[j+1]=color[1];data[j+2]=color[2];data[j+3]=Math.min(130,Math.round(density*220));
@@ -160,7 +172,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let focusMix=0;
   // A turn keeps its last speed when let go and coasts to rest; a pose heard last is not told again.
   let velocity=null,lastTurn=null,introDone=false,introPending=false,introUntil=0,turnShownUntil=0,reveal=0,heardPose='',framedOnce=false;
-  let skyCos=1,skySin=0,skyPitchCos=1,skyPitchSin=0,last=0,lastFrame=0,raf=0,hover=null,playing=!reduced.matches&&!softwareRenderer,drag=null,disposed=false;
+  let skyCos=1,skySin=0,skyPitchCos=1,skyPitchSin=0,last=0,nextFrameAt=0,frameInterval=0,raf=0,hover=null,playing=!reduced.matches&&!softwareRenderer,drag=null,disposed=false,directTurn=false;
   // While an opaque page covers the whole sky (setCovered), the sky rests as it does in a hidden tab, and comes back with
   // a full frame when any of it shows again.
   let covered=false;
@@ -216,6 +228,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let previewIds=null;
   const previewOut=n=>!!previewIds&&!previewIds.has(n.id);
   let nodes=[],edges=[],clusters=[],backdrop=[],backdropTints=[],planes=[],threads=[],lit=null,litGlow=0,selectedId=null,selectedEdgeId=null,hoverEdge=null,linkFrom=null,center=[0,0,0],targetCenter=[0,0,0],fitScale=1,targetFit=1,edgeHits=[],measureLabels=true,aspectIds=null;
+  let byId=new Map(),starOrder=0;
+  const stacking=[];
   // Dots: material a view draws on the sky alone, without a star of its own, where a star each would be too many for the
   // page (the thousands of members of a population). The pointer reaches a dot at its centre and names it; choosing a dot
   // chooses its id, as choosing a star does, and the page may then give it a star. A view without dots draws none.
@@ -244,7 +258,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
         const label=document.createElement('span');el.append(label);layer.append(el);
         // A new star may rise out of another one (a thought out of what it is about) and move to its own place.
         const origin=typeof item.from==='string'?before.get(item.from):Array.isArray(item.from)&&item.from.length===3&&item.from.every(Number.isFinite)?item.from:null;
-        n={id:item.id,el,label,screen:{x:0,y:0,s:1},p:[...(origin??item.position)],target:[...item.position],dragging:false};
+        n={id:item.id,el,label,order:starOrder++,screen:{x:0,y:0,s:1},p:[...(origin??item.position)],target:[...item.position],dragging:false};
         let nodeDrag=null,press=null,swallowed=false;
         const movable=()=>typeof dragNodes==='function'?dragNodes(item.id):dragNodes;
         const pickUp=(pointerId,x,y)=>{n.dragging=true;nodeDrag={id:pointerId,x,y,p:[...n.p],moved:false};};
@@ -325,6 +339,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       if(item.ownerType)n.el.dataset.ownerType=item.ownerType;else delete n.el.dataset.ownerType;
       return n;
     });old.forEach(n=>{n.abandon?.();n.el.remove();});
+    byId=new Map(nodes.map(n=>[n.id,n]));
     const oldClusters=new Map(clusters.map(c=>[c.id,c]));
     clusters=(state.clusters??[]).map(item=>{let c=oldClusters.get(item.id);oldClusters.delete(item.id);if(!c){const el=document.createElement('div'),title=document.createElement('span'),subtitle=document.createElement('small');el.className='tree-cluster';title.className='cluster-title';subtitle.className='cluster-subtitle';el.append(title,subtitle);Object.assign(el.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});clusterLayer.append(el);c={el,title,subtitle,p:[...item.center]};}c.id=item.id;c.target=[...item.center];c.variant=typeof item.variant==='string'?item.variant:'';c.recede=!!item.recede;c.yields=!!item.yields;c.noOverlap=!!item.noOverlap;if(c.variant)c.el.dataset.variant=c.variant;else delete c.el.dataset.variant;c.strip=Number.isFinite(item.strip)?item.strip:null;c.span=Array.isArray(item.span)&&item.span.length===2&&item.span.every(Number.isFinite)?[...item.span]:null;c.align=item.align==='start'||item.align==='end'?item.align:'';if(c.align)c.el.dataset.align=c.align;else delete c.el.dataset.align;c.maxWidth=Number.isFinite(item.maxWidth)?item.maxWidth:null;c.radius=Number.isFinite(item.radius)?item.radius:null;const home=clipped.has(c.variant)?ringLayer:underStars.has(c.variant)?ruleLayer:clusterLayer;if(c.el.parentElement!==home)home.append(c.el);if(item.ref){c.el.dataset.ref=String(item.ref);c.el.style.pointerEvents='auto';c.el.setAttribute('role','button');c.el.tabIndex=0;}else{delete c.el.dataset.ref;c.el.style.pointerEvents='none';c.el.removeAttribute('role');c.el.removeAttribute('tabindex');}if(item.tone)c.el.dataset.tone=String(item.tone);else delete c.el.dataset.tone;if(item.hint&&nativeTitles)c.el.title=item.hint;else c.el.removeAttribute('title');if(item.hint&&!nativeTitles)c.el.dataset.hint=item.hint;else delete c.el.dataset.hint;c.title.textContent=item.title??'';c.subtitle.textContent=item.subtitle??'';c.el.style.setProperty('--cluster-color',hex(item.color,'#a5b7cf'));c.el.style.color=hex(item.color,'#a5b7cf');return c;});oldClusters.forEach(c=>c.el.remove());
     // A measured plane may lie on a backdrop of lines in its own units, such as coastlines.
@@ -968,21 +983,29 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     raf=0;if(disposed||((document.hidden||covered)&&!still))return;
     // A chosen link's spark runs fast along it, so it keeps the pace of a moving view.
     const full=still||domDirty||domActive,sparking=!!selectedEdgeId&&playing&&!measured&&!reduced.matches;
-    const frameInterval=full||sparking?motionFrame():AMBIENT_FRAME;if(!still&&lastFrame&&now-lastFrame<frameInterval){raf=requestAnimationFrame(draw);return;}lastFrame=now;
+    const interval=full||sparking?motionFrame():AMBIENT_FRAME;
+    // Carry the deadline across display ticks so a late callback does not add another tick to every frame.
+    if(!last||frameInterval!==interval)nextFrameAt=now;
+    if(!still&&now<nextFrameAt){schedule();return;}
+    nextFrameAt=Math.max(now,nextFrameAt+interval);frameInterval=interval;
     if(resizePending)resize();
     const domFrame=full;domDirty=false;let shifted=false;
     const started=performance.now(),elapsed=last?(now-last)/1000:1/60,dt=Math.min(elapsed,.05),ease=(reduced.matches||still)?1:1-Math.exp(-dt*5);last=now;
     if(playing&&!still)skyTime+=dt*.60;
-    if(velocity&&!drag&&!still&&!nodes.some(n=>n.turningView)){
-      const nextYaw=tyaw+velocity.yaw*dt,nextPitch=clamp(tpitch+velocity.pitch*dt,...PITCH),decay=Math.exp(-dt*3.6);
-      velocity.yaw=nextYaw===tyaw+velocity.yaw*dt?velocity.yaw*decay:0;velocity.pitch=nextPitch===tpitch+velocity.pitch*dt?velocity.pitch*decay:0;
+    const nodeTurning=nodes.some(n=>n.turningView),coasting=velocity&&!drag&&!still&&!nodeTurning;
+    if(coasting){
+      const seconds=Math.min(dt,Math.max(0,(now-velocity.t)/1000));
+      const nextYaw=tyaw+velocity.yaw*seconds,nextPitch=clamp(tpitch+velocity.pitch*seconds,...PITCH),decay=Math.exp(-seconds*3.6);
+      velocity.yaw*=decay;velocity.pitch=nextPitch===tpitch+velocity.pitch*seconds?velocity.pitch*decay:0;
       tyaw=nextYaw;tpitch=nextPitch;if(Math.abs(velocity.yaw)+Math.abs(velocity.pitch)<.015)velocity=null;
     }
     // The first view of a space turns slowly into its rest, so that its depth is seen moving once.
     if(introPending&&nodes.length&&!still){introPending=false;yaw=restYaw+(Math.sign(restYaw)||1)*.6;pitch=clamp(restPitch-(Math.sign(restPitch)||1)*.2,...PITCH);introUntil=now+2200;}
     // As the space turns, its fit follows, so that what comes round from the depth stays inside the free area.
     turnFit();
-    const turnEase=now<introUntil&&!drag?1-Math.exp(-dt*1.5):ease;
+    // A hand turns the displayed pose directly. The coast already eases by losing velocity.
+    const turnEase=directTurn||coasting?1:now<introUntil&&!drag?1-Math.exp(-dt*1.5):ease;
+    directTurn=false;
     yaw+=(tyaw-yaw)*turnEase;pitch+=(tpitch-pitch)*turnEase;zoom+=(tzoom-zoom)*ease;pan.x+=(tpan.x-pan.x)*ease;pan.y+=(tpan.y-pan.y)*ease;
     // A view that has all but come to rest stands exactly at rest (a few hundredths of a point away), so the names and
     // buttons laid for it stay true to the drawing while the sky goes on alone.
@@ -998,9 +1021,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       if(measured.axes==='xy'){const sy=overhang(project([center[0],measured.y[0],0]).y,project([center[0],measured.y[1],0]).y,targetViewport.bottom-targetViewport.top);tpan.y=clamp(tpan.y,-sy,sy);}else tpan.y=0;
     }
     for(const side of ['left','right','top','bottom'])viewport[side]=approach(viewport[side],targetViewport[side]);
-    for(const n of nodes)if(!n.dragging)n.p=n.p.map((v,i)=>approach(v,n.target[i]));
-    for(const dot of dots)dot.p=dot.p.map((v,i)=>approach(v,dot.target[i]));
-    for(const c of clusters)c.p=c.p.map((v,i)=>approach(v,c.target[i]));
+    for(const group of [nodes,dots,clusters])for(const item of group){
+      if(item.dragging)continue;
+      const {p,target}=item;
+      for(let i=0;i<3;i++)p[i]=approach(p[i],target[i]);
+    }
     const nextBase=Math.max(.1,Math.min((viewport.right-viewport.left)/880,(viewport.bottom-viewport.top)/540,1.7));
     if(Math.abs(base-nextBase)>.00001||frameCount===0){base=nextBase;dust.forEach(s=>{const spread=(FOCAL-s.minZ-s.range*.5)/FOCAL;s.x=s.sx*w*.5/base*spread;s.y=s.sy*h*.5/base*spread;});}
     skyCos=Math.cos(yaw+Math.sin(skyTime*.021)*.011);skySin=Math.sin(yaw+Math.sin(skyTime*.021)*.011);
@@ -1018,7 +1043,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     paintShade();
     if(revealId&&!drag)revealPending();
     if(neighbourhoodPending&&!drag)revealNeighbourhood();
-    const byId=new Map(nodes.map(n=>[n.id,n]));
     const selectedEdge=edges.find(e=>e.id===selectedEdgeId),hoveredEdge=edges.find(e=>e.id===hoverEdge),focusId=hover??selectedId,near=new Set(focusId&&byId.has(focusId)?[focusId]:[]),focusEdges=new Set();
     // A chosen star that this view does not show dims nothing: the space stays as it is until a star of it is chosen.
     for(const edge of [selectedEdge,hoveredEdge])if(edge){near.add(edge.from);near.add(edge.to);focusEdges.add(edge.id);}
@@ -1038,7 +1062,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     const focused=near.size>0;edgeHits=[];
     // The planes of depth show while the space turns, by a drag, a key, the globe or its first turn, and fade once it rests:
     // the turn itself shows what depth means, and the space at rest keeps only its stars.
-    const turning=!measured&&!!((drag?.moved&&!(drag.forcePan||(rotate?drag.shift:!drag.shift)))||velocity||now<introUntil||now<turnShownUntil||nodes.some(n=>n.turningView));
+    const turning=!measured&&!!((drag?.moved&&!(drag.forcePan||(rotate?drag.shift:!drag.shift)))||velocity||now<introUntil||now<turnShownUntil||nodeTurning);
     if(planes.length){reveal+=((turning?1:0)-reveal)*(1-Math.exp(-dt*(turning?7:1.8)));if(reveal<.003)reveal=0;}else reveal=0;
     for(const plane of planes){
       const z=plane.z,[x0,x1]=plane.x,[y0,y1]=plane.y;plane.corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>project([x,y,z]));
@@ -1223,12 +1247,13 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       setData(n.el,'dim',String(dim));if(put(n.el,'aria-pressed',active))n.el.setAttribute('aria-pressed',active);
       setHidden(n.el,!pointInView(p));
       // The nearer star lies over the farther, so that the pointer reaches the star it is over, and the chosen one over all.
-      n.place={color,x:(p.x-22).toFixed(2),y:(p.y-22).toFixed(2),layer:String(hot?3000:100+Math.round(clamp(p.d,0,2.4)*400)),opacity:dim?'.35':fade<1?(.62+.38*near01).toFixed(2):'1'};
+      const place=n.place??={};place.color=color;place.x=p.x-22;place.y=p.y-22;
+      place.depth=hot?Infinity:Math.round(clamp(p.d,0,2.4)*400);place.opacity=dim?'.35':fade<1?(.62+.38*near01).toFixed(2):'1';
     });
     // While the view moves, the names choose their places every other frame and keep them between; a change to the
     // scene itself (a star chosen or pointed at, a new state, names to measure) has them choose at once.
     let choose=true;
-    if(domFrame){choose=still||reduced.matches||namesWanted||measureLabels||namesHeld||!(drag||velocity||!resting||now<introUntil);namesHeld=!choose;if(choose)namesWanted=false;}
+    if(domFrame){choose=still||reduced.matches||namesWanted||measureLabels||namesHeld||!(drag||nodeTurning||velocity||!resting||now<introUntil);namesHeld=!choose;if(choose)namesWanted=false;}
     const taken=domFrame?labelsForScene(near,focusEdges,kept,keptEdges,now,dt,still||reduced.matches,choose):null;if(domFrame&&labelsSettling)layoutMoving=true;
     if(domFrame)placeStars(now,false);
     // A plane's name keeps to one of its corners or edges where no other name stands.
@@ -1259,7 +1284,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(domFrame&&!domActive)placeStars(now,true);
     // The middle of a frame after which only the sky moves is kept, to be laid again until something changes.
     if(keptRun)layered=domActive?null:ctx.keep(...keptRun);
-    if(!still&&(playing||unsettled||layoutMoving||drag||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
+    if(!still&&(playing||unsettled||layoutMoving||drag||nodeTurning||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
   }
   // `kick` is anything that changes what the frame shows; `schedule` only keeps the sky going.
   function kick(){domDirty=true;namesWanted=true;schedule();}
@@ -1283,13 +1308,20 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // A button that follows its star has a layer of its own, so its name glides with the star; a clear button lies in the
   // page's own layer, where it draws nothing and asks nothing of the compositor.
   function placeStars(now,all){
-    const focused=document.activeElement;
+    const focused=document.activeElement;stacking.length=0;
     for(const n of nodes){
       const place=n.place;if(!place)continue;
       const follows=n.labelShown||now-(n.labelGone??-Infinity)<450||n.id===selectedId||n.id===hover||n.id===aimed||n.dragging||n.turningView||n.el===focused||!!n.el.dataset.held;
+      if(all||follows)n.placedDepth=place.depth;
+      if(n.placedDepth!==undefined)stacking.push(n);
       if(!all&&!follows){if(!n.el.hidden)n.stale=true;continue;}
-      setStyle(n.el,'transform',follows?`translate3d(${place.x}px,${place.y}px,0)`:`translate(${place.x}px,${place.y}px)`);setVar(n.el,'--star-color',place.color);if(put(n.el,'zIndex',place.layer)){n.el.dataset.layer=place.layer;n.el.style.zIndex=place.layer;}setStyle(n.el,'opacity',place.opacity);n.stale=false;
+      const x=place.x.toFixed(2),y=place.y.toFixed(2);
+      setStyle(n.el,'transform',follows?`translate3d(${x}px,${y}px,0)`:`translate(${x}px,${y}px)`);
+      setVar(n.el,'--star-color',place.color);setStyle(n.el,'opacity',place.opacity);n.stale=false;
     }
+    // The browser only needs the order of the buttons. Changing a star's depth within the same order needs no restacking.
+    stacking.sort((a,b)=>a.placedDepth-b.placedDepth||a.order-b.order);
+    for(let i=0;i<stacking.length;i++)setStyle(stacking[i].el,'zIndex',String(i+1));
   }
   // A chosen star's orbit turns slowly while it stays chosen; the star a link is being drawn from keeps its halo broken and
   // turning, waiting for the other end; while a link stays chosen, a spark runs along it now and then, from its source
@@ -1418,16 +1450,17 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   const pointer=e=>{const rect=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};};
   // One drag from where it began: a measured layout and Shift (or the pan button) move the view, the rest turns it.
   function dragBy(state,dx,dy){
-    introUntil=0;
+    introPending=false;introUntil=0;
     if(measured||state.forcePan||(rotate?state.shift:!state.shift)){tpan={x:state.pan.x+dx,y:measured?.axes==='x'?0:state.pan.y+dy};viewKick();return;}
     const c=steer(),turn=.0025*(c.turnSpeed??1)*(c.invertTurn?-1:1);
-    const nextYaw=state.yaw+dx*turn,nextPitch=clamp(state.pitch+dy*turn,...PITCH);
+    state.turnFrom??={yaw,pitch};
+    const nextYaw=state.turnFrom.yaw+dx*turn,nextPitch=clamp(state.turnFrom.pitch+dy*turn,...PITCH);
     if(inertia&&c.inertia!==false&&!reduced.matches){
       const now=performance.now();
       if(lastTurn&&now>lastTurn.t){const dt=(now-lastTurn.t)/1000,vy=(nextYaw-lastTurn.yaw)/dt,vp=(nextPitch-lastTurn.pitch)/dt,limit=v=>clamp(v,-3,3);velocity={yaw:limit(velocity?velocity.yaw*.35+vy*.65:vy),pitch:limit(velocity?velocity.pitch*.35+vp*.65:vp),t:now};}
       lastTurn={t:now,yaw:nextYaw,pitch:nextPitch};
     }
-    tyaw=nextYaw;tpitch=nextPitch;viewKick();
+    tyaw=nextYaw;tpitch=nextPitch;directTurn=true;viewKick();
   }
   // A turn let go while still moving coasts; one that had already stopped stays.
   function letGo(){if(!(inertia&&steer().inertia!==false&&velocity&&performance.now()-velocity.t<90))velocity=null;lastTurn=null;}

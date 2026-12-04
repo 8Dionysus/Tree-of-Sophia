@@ -27,11 +27,11 @@ const englishLocator = value => text(value).replace(/Глава/giu, 'Chapter').
 const sourceRef = (label, ref) => ({label, ...(ref ? {ref} : {})});
 const digest = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)))), byte => byte.toString(16).padStart(2, '0')).join('');
 
-async function selectedDocuments(provider, profile) {
+async function selectedDocuments(provider, profile, knownManifest = null) {
   if (!provider || typeof provider.describe !== 'function' || typeof provider.catalog !== 'function' || typeof provider.document !== 'function' || typeof provider.structure !== 'function') {
     throw new TypeError('A bound public corpus provider is required.');
   }
-  const manifest = await provider.describe();
+  const manifest = knownManifest ?? await provider.describe();
   const selected = manifest.profiles?.[corpusProfile(profile)];
   if (!selected || !Array.isArray(selected.documentIds)) throw new Error(`Public corpus profile is unavailable: ${profile}`);
   const page = await provider.catalog({query: '', limit: 100});
@@ -276,10 +276,20 @@ async function rememberedFingerprint(library,profile,inputs){
 }
 
 /** Prepare a profile-specific, metadata-bounded Constructor library for the public space. */
-export async function createPublicSpace({profile, provider} = {}) {
+export async function createPublicSpace({profile, provider, manifest: publicManifest} = {}) {
   if (!['zarathustra', 'antiquity', 'aesthetics', 'population'].includes(profile)) throw new TypeError('An explicit public space profile is required.');
   // The stand's own bonsai arrives with it; another stand's never does.
-  const [sources] = await Promise.all([selectedDocuments(provider, profile), loadBonsai(profile)]);
+  const usesPublicCollection = profile === 'zarathustra' || profile === 'antiquity';
+  const sourcesPromise = usesPublicCollection
+    ? selectedDocuments(provider, profile, publicManifest)
+    : Promise.resolve(publicManifest === undefined ? provider?.describe?.() : publicManifest)
+      .then(manifest=>({manifest, selected: null, documents: new Map()}));
+  const [sources,bonsai,makeLocalLibrary] = await Promise.all([
+    sourcesPromise,
+    loadBonsai(profile),
+    profile==='aesthetics'?import('./aesthetics-library.mjs').then(module=>module.makeAesthetics)
+      :profile==='population'?import('./population-library.mjs').then(module=>module.makePopulation):null,
+  ]);
   const structures = new Map(await Promise.all([...sources.documents].map(async ([documentId, item]) => {
     const version = preferredVersion(item.document, profile === 'zarathustra' ? 'de' : 'en');
     return [documentId, await exactStructure(provider, item.document, version)];
@@ -287,11 +297,9 @@ export async function createPublicSpace({profile, provider} = {}) {
   let prepared = profile === 'zarathustra'
     ? await makeZarathustra(sources, structures.get(PUBLIC_PROFILE_IDS.zarathustra) ?? [])
     : profile === 'antiquity' ? await makeAntiquity(sources, structures) : null;
-  if(profile==='aesthetics'||profile==='population'){
-    const library=profile==='aesthetics'
-      ?(await import('./aesthetics-library.mjs')).makeAesthetics(await loadBonsai(profile))
-      :(await import('./population-library.mjs')).makePopulation(await loadBonsai(profile));
-    library.fingerprint=await digest({...library,fingerprint:undefined});
+  if(makeLocalLibrary){
+    const library=makeLocalLibrary(bonsai);
+    library.fingerprint=await rememberedFingerprint(library,profile,[]);
     prepared={library,bindings:new Map(),documentBindings:new Map()};
   }else await extendPublicCollection(prepared,{profile,sources,provider,structures,loadStructure:(document,version)=>exactStructure(provider,document,version)});
   if(profile==='zarathustra'){
@@ -305,7 +313,7 @@ export async function createPublicSpace({profile, provider} = {}) {
     attachCore(prepared.library,rawCore);
     prepared.library.fingerprint=await rememberedFingerprint(prepared.library,profile,[sources.manifest.revision,prepared.graphPredecessors[0].fingerprint,researchRevision]);
   }
-  return {...prepared, index:createResearchIndex(prepared.library,{placeTitle:await placeTitles(profile)}), profile, provider, sourceRevision: sources.manifest.revision};
+  return {...prepared, index:createResearchIndex(prepared.library,{placeTitle:await placeTitles(profile)}), profile, provider, sourceRevision: sources.manifest?.revision??null};
 }
 
 // A cited place is named for readers by the chapter of the book or by the work and its locator.
@@ -317,5 +325,5 @@ async function placeTitles(profile){
   }
   const bonsai=await loadBonsai(profile);
   const works=profile==='aesthetics'?new Map(Object.entries(bonsai.library.works).map(([id,work])=>[id,work.title])):new Map((bonsai.collection?.entities??[]).filter(entity=>entity.kind==='work').map(entity=>[entity.id,entity.title]));
-  return cite=>{const own=profile==='aesthetics'?bonsai.fragments?.places?.[cite?.w]?.[cite?.loc]?.label:null;if(own)return own;const title=works.get(cite?.w);if(!title)return null;const at=cite.loc?` · ${cite.loc}`:'';return {ru:`${title.ru??title.en}${at}`,en:`${title.en??title.ru}${at}`};};
+  return cite=>{const own=bonsai.placeLabels?.[cite?.w]?.[cite?.loc];if(own)return own;const title=works.get(cite?.w);if(!title)return null;const at=cite.loc?` · ${cite.loc}`:'';return {ru:`${title.ru??title.en}${at}`,en:`${title.en??title.ru}${at}`};};
 }

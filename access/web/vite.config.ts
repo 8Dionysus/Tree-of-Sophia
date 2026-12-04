@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 // The research core's revision is the same digest the history capture records for it.
 import { readCore } from "../../bonsai/lib/history.mjs";
 // Every light theme of the public site is the night's stylesheets in its own colours, added at build time.
@@ -15,6 +16,29 @@ import { siteLayers } from "./site-layers.mjs";
 const BUILD_FACTS = "virtual:tos-build-facts";
 const IDENTITY_MARK = "tos-build-identity:";
 const UNSET_IDENTITY = IDENTITY_MARK + "0".repeat(64);
+
+// Aesthetics names its source stars from the fragment labels. Open the full witness data only when reading a passage.
+function aestheticsPlaceLabels(): Plugin {
+  const id = "virtual:tos-aesthetics-place-labels";
+  const source = fileURLToPath(new URL("../../bonsai/aesthetics/fragments.json", import.meta.url));
+  return {
+    name: "tos-aesthetics-place-labels",
+    resolveId: candidate => candidate === id ? "\0" + id : null,
+    load(candidate) {
+      if (candidate !== "\0" + id) return null;
+      this.addWatchFile(source);
+      const {places}: {places: Record<string, Record<string, {label?: Record<string, string>}>>} =
+        JSON.parse(readFileSync(source, "utf8"));
+      const labels = Object.fromEntries(Object.entries(places).map(([work, entries]) => [
+        work,
+        Object.fromEntries(Object.entries(entries).filter(([, place]) => place.label != null)
+          .map(([locator, place]) => [locator, place.label])),
+      ]));
+      return `export default ${JSON.stringify(labels)};`;
+    },
+  };
+}
+
 function buildFacts(): Plugin {
   const stand = fileURLToPath(new URL("../../bonsai/zarathustra", import.meta.url));
   return {
@@ -45,7 +69,7 @@ export default defineConfig(({ mode }) => {
   const android = mode === "android";
   return {
   base: "/__research/",
-  plugins: publicResearch || android ? [buildFacts(), siteLayers()] : [buildFacts()],
+  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : [])],
   css: { postcss: { plugins: [themePostcss()] } },
   server: {
     host: "127.0.0.1",

@@ -8,12 +8,27 @@ import {mountPublicResearchSpace} from './public-space.mjs';
 import {bonsaiFor} from './bonsai.mjs';
 import {aestheticsTimeline} from './space-timeline.mjs';
 
+it('builds both local stand libraries without loading the public corpus catalog',async()=>{
+  const provider={describe:vi.fn(),catalog:vi.fn(),document:vi.fn(),structure:vi.fn()};
+  for(const profile of ['aesthetics','population']){
+    const prepared=await createPublicSpace({profile,provider,manifest:{revision:'fixture'}});
+    expect(prepared.sourceRevision).toBe('fixture');
+    expect(prepared.library.nodes.length).toBeGreaterThan(0);
+  }
+  for(const method of Object.values(provider))expect(method).not.toHaveBeenCalled();
+});
+
 it('mounts Aesthetics and opens its four lenses',async()=>{
   const window=new Window({url:'http://localhost/aesthetics/'});
   for(const key of ['window','document','location','history','localStorage','navigator','getComputedStyle','CustomEvent','Event','HTMLElement','Element','Node','CSS','requestAnimationFrame','cancelAnimationFrame','innerWidth'])vi.stubGlobal(key,key==='window'?window:window[key]);
   const errors=[];window.addEventListener('error',event=>errors.push(event.error));
-  const provider={describe:async()=>({revision:'fixture',profiles:{antiquity:{documentIds:[]}},documents:[]}),catalog:async()=>({items:[]}),document:async()=>null,structure:async()=>({items:[],nextCursor:null})};
-  const prepared=await createPublicSpace({profile:'aesthetics',provider});
+  const provider={describe:vi.fn(async()=>({revision:'fixture',profiles:{antiquity:{documentIds:[]}},documents:[]})),catalog:vi.fn(async()=>({items:[]})),document:vi.fn(async()=>null),structure:vi.fn(async()=>({items:[],nextCursor:null}))};
+  const prepared=await createPublicSpace({profile:'aesthetics',provider,manifest:{revision:'fixture'}});
+  expect(provider.describe).not.toHaveBeenCalled();
+  expect(provider.catalog).not.toHaveBeenCalled();
+  expect(provider.document).not.toHaveBeenCalled();
+  expect(provider.structure).not.toHaveBeenCalled();
+  expect(prepared.sourceRevision).toBe('fixture');
   const host=document.createElement('main');document.body.append(host);
   const view=mountPublicResearchSpace({host,profile:'aesthetics',locale:()=> 'ru',...prepared,api:{provider,reader:{setSelectionActions(){}}},saveState:()=>{}});
   try{
