@@ -18,6 +18,7 @@ const TASKS={
 
 export function mountCognitiveSession({root,notebook,index,api,locale=()=> 'ru',profile,getSelection=()=>null,onOpen=()=>{},onHelpChange=()=>{},workspace,isActive=()=>true,versionContext=async revision=>{if(revision!==index.revision)throw new TypeError(`Research version is unavailable: ${revision}`);return {index,current:true};}}){
   let header,expected,events=[],responses=[],disposed=false,serial=Promise.resolve(),waiters=new Set(),questionDirty=false,renderToken=0;
+  let notebookRevision,polling=false;
   const key=`${PREFIX}active:${profile}`,sessionKey=id=>`${PREFIX}session:${id}`,eventPrefix=id=>`${PREFIX}event:${id}:`,responsePrefix=id=>`${PREFIX}response:${id}:`;
   const el=(tag,value,cls='')=>{const node=document.createElement(tag);node.className=cls;if(value!==undefined)node.textContent=value;return node;};
   const t=(ru,en)=>copyLocale(locale)==='en'?localeText(en,locale()):ru;
@@ -37,9 +38,8 @@ export function mountCognitiveSession({root,notebook,index,api,locale=()=> 'ru',
     const active=await notebook.getPreference(key);let id=typeof active==='string'?active:null;
     if(id)header=await notebook.getPreference(sessionKey(id));
     if(!header){id=uid();header={schema:'tos_cognitive_session_v1',id,profile,help:'light',sequence:0,last_ack:null,paused:false,connected_at:null,question_revision:0,question:api.getQuestion(),created_at:new Date().toISOString()};await notebook.setPreference(sessionKey(id),header,{expectedValue:undefined});await notebook.setPreference(key,id,{expectedValue:active});}
-    expected=clone(header);const packet=await notebook.exportPacket();
-    events=packet.preferences.filter(item=>item.key.startsWith(eventPrefix(header.id))).map(item=>item.value).sort((a,b)=>a.sequence-b.sequence||a.id.localeCompare(b.id));
-    responses=packet.preferences.filter(item=>item.key.startsWith(responsePrefix(header.id))).map(item=>item.value);
+    expected=clone(header);
+    readPacket(await notebook.exportPacket());
     render();return header;
   })().catch(error=>{message.textContent=t('Сессия не сохранилась: ','Session storage failed: ')+error.message;throw error;});
   const enqueue=run=>{const result=serial.catch(()=>{}).then(()=>ready).then(run);serial=result.catch(error=>{message.textContent=error.message;});return result;};
@@ -50,14 +50,19 @@ export function mountCognitiveSession({root,notebook,index,api,locale=()=> 'ru',
       catch(error){if(error.code!=='conflict'||attempt===2)throw error;header=await notebook.getPreference(sessionKey(header.id));expected=clone(header);}
     }
   }
+  function readPacket(packet){
+    const latest=packet.preferences.find(item=>item.key===sessionKey(header.id))?.value;
+    if(latest){header=latest;expected=clone(latest);}
+    events=packet.preferences.filter(item=>item.key.startsWith(eventPrefix(header.id))).map(item=>item.value).sort((a,b)=>a.sequence-b.sequence||a.id.localeCompare(b.id));
+    responses=packet.preferences.filter(item=>item.key.startsWith(responsePrefix(header.id))).map(item=>item.value);
+    notebookRevision=packet.revision;
+  }
   async function refresh(){
     // Another tab may have saved a new question; its owner reloads it unless this tab holds an unsaved draft.
     try{await api.refreshQuestion?.();}catch{}
-    const latest=await notebook.getPreference(sessionKey(header.id));
-    if(latest){header=latest;expected=clone(latest);}
-    const packet=await notebook.exportPacket();
-    events=packet.preferences.filter(item=>item.key.startsWith(eventPrefix(header.id))).map(item=>item.value).sort((a,b)=>a.sequence-b.sequence||a.id.localeCompare(b.id));
-    responses=packet.preferences.filter(item=>item.key.startsWith(responsePrefix(header.id))).map(item=>item.value);
+    if(notebookRevision!==undefined&&await notebook.getRevision()===notebookRevision)return false;
+    readPacket(await notebook.exportPacket());
+    return true;
   }
   async function context(input={}){
     const selected=selectedState(),id=input.id??selected.id,resolved=await versionContext(input.revision??selected.revision);
@@ -73,12 +78,18 @@ export function mountCognitiveSession({root,notebook,index,api,locale=()=> 'ru',
     const button=el('button',id);button.type='button';button.addEventListener('click',()=>onOpen(id,{revision}));
     void versionContext(revision).then(resolved=>{if(!disposed)button.textContent=localeValue(resolved.index.get(id)?.title,locale())||id;}).catch(()=>{if(!disposed)button.textContent=`${id} · ${t('версия недоступна','version unavailable')}`;});return button;
   }
+  function renderStatus(){
+    if(disposed||!header)return;
+    const age=header.connected_at?Date.now()-Date.parse(header.connected_at):Infinity;
+    const label=header.paused?t('Пауза · исследование сохранено','Paused · research saved'):!header.connected_at?t('Ожидает подключения агента','Waiting for agent connection'):age>60000?t('Требуется переподключение агента','Agent reconnection needed'):header.handling_event_id&&!responses.some(response=>response.event_id===header.handling_event_id)?t('Агент обрабатывает действие','Agent is processing the action'):t('Агент подключён','Agent connected');
+    if(status.textContent!==label)status.textContent=label;
+  }
   function render(){
-    if(disposed||!header)return;const token=++renderToken,selected=selectedState(),age=header.connected_at?Date.now()-Date.parse(header.connected_at):Infinity;
+    if(disposed||!header)return;const token=++renderToken,selected=selectedState();
     title.textContent=t('Познание с агентом','Learning with an agent');level.setAttribute('aria-label',t('Уровень помощи','Level of help'));launch.setAttribute('aria-label',t('Задание подключённому агенту','Connected agent instruction'));answer.setAttribute('aria-label',t('Моя мысль или ответ агенту','My thought or answer to the agent'));
     const levels={light:t('Лёгкий','Light'),medium:t('Средний','Medium'),heavy:t('Тяжёлый','Heavy')};for(const option of level.children)option.textContent=levels[option.value];
     roleSelect.setAttribute('aria-label',t('Роль агента','Agent role'));for(const option of roleSelect.children)option.textContent=localeValue(SESSION_ROLES.find(role=>role.id===option.value)?.name,locale())||option.value;roleSelect.value=header.role??'guide';
-    status.textContent=header.paused?t('Пауза · исследование сохранено','Paused · research saved'):!header.connected_at?t('Ожидает подключения агента','Waiting for agent connection'):age>60000?t('Требуется переподключение агента','Agent reconnection needed'):header.handling_event_id&&!responses.some(response=>response.event_id===header.handling_event_id)?t('Агент обрабатывает действие','Agent is processing the action'):t('Агент подключён','Agent connected');
+    renderStatus();
     intro.textContent=t('Читайте и формулируйте собственное прочтение. Подключённый агент отвечает по вашим действиям и точным основаниям.','Read and develop your own interpretation. Your connected agent responds to your actions and exact grounds.');
     connect.textContent=t('Подключить / продолжить с агентом','Connect / continue with agent');copy.textContent=t('Скопировать задание','Copy instruction');pause.textContent=header.paused?t('Продолжить','Resume'):t('Пауза','Pause');newStep.textContent=t('Исследовать выбранный предмет','Explore selected item');send.textContent=t('Отправить мысль','Send thought');answer.placeholder=t('Моя формулировка, вопрос, различение или возражение…','My interpretation, question, distinction or objection…');level.value=header.help;
     selection.textContent='';void versionContext(selected.revision).then(resolved=>{const item=resolved.index.get(selected.id);if(!disposed&&token===renderToken)selection.textContent=item?`${t('Предмет','Item')}: ${localeValue(item.title,locale())||item.id}`:'';}).catch(()=>{if(!disposed&&token===renderToken)selection.textContent=`${t('Версия недоступна','Version unavailable')}: ${selected.revision}`;});
@@ -153,6 +164,10 @@ export function mountCognitiveSession({root,notebook,index,api,locale=()=> 'ru',
   level.addEventListener('change',()=>void enqueue(async()=>{await update(next=>({...next,help:level.value}));onHelpChange(header.help);render();}).then(()=>record('help-level')).catch(error=>message.textContent=error.message));
   form.addEventListener('submit',event=>{event.preventDefault();const value=answer.value;if(!value.trim())return;send.disabled=true;void Promise.resolve().then(async()=>{if(questionDirty){const draft=questionInput.value;if(!(await api.setQuestion(draft)))throw new Error(t('Вопрос не сохранён; черновик оставлен в поле.','The question was not saved; its draft remains in the field.'));if(questionInput.value!==draft)throw new Error(t('Вопрос изменился во время сохранения; мысль осталась в поле.','The question changed while saving; the thought remains in its field.'));questionDirty=false;}return record('thought',{text:value});}).then(saved=>{if(saved&&answer.value===value)answer.value='';}).catch(error=>message.textContent=error.message).finally(()=>send.disabled=false);});
   const unsub=api.subscribeQuestion?.(()=>{render();});
-  const timer=setInterval(()=>{if(!disposed)void enqueue(refresh).then(render).catch(()=>{});},1000);
+  const timer=setInterval(()=>{
+    if(disposed||polling||document.hidden)return;
+    polling=true;
+    void enqueue(refresh).then(changed=>changed?render():renderStatus()).catch(()=>{}).finally(()=>{polling=false;});
+  },1000);
   return {ready,context,dispatch,record,refreshLocale:render,destroy(){disposed=true;unsub?.();clearInterval(timer);notify();root.replaceChildren();}};
 }

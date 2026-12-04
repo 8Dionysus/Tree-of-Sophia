@@ -36,19 +36,18 @@ async function selectedDocuments(provider, profile) {
   if (!selected || !Array.isArray(selected.documentIds)) throw new Error(`Public corpus profile is unavailable: ${profile}`);
   const page = await provider.catalog({query: '', limit: 100});
   const catalog = new Map(page.items.map(item => [item.id, item]));
-  const documents = new Map();
   // The scene's existing anchors stay stable as the shared reading catalogue
   // grows. Other books open lazily in the same reader when selected.
   const anchors=profile==='zarathustra'?[PUBLIC_PROFILE_IDS.zarathustra]:profile==='antiquity'?[PUBLIC_PROFILE_IDS.antiquity.meno,PUBLIC_PROFILE_IDS.antiquity.ethics,PUBLIC_PROFILE_IDS.antiquity.apology]:[];
-  for (const id of anchors) {
+  const documents = new Map(await Promise.all(anchors.map(async id => {
     if(!selected.documentIds.includes(id))throw new Error(`Public scene anchor is missing: ${id}`);
     const entry = manifest.documents.find(item => item.id === id);
     const listed = catalog.get(id);
     if (!entry || !listed) throw new Error(`Public source metadata is missing for ${id}`);
     const document = await provider.document({documentId: id});
     if (document.id !== id || !Array.isArray(document.versions) || !document.versions.length) throw new Error(`Public source versions are missing for ${id}`);
-    documents.set(id, {entry, listed, document});
-  }
+    return [id, {entry, listed, document}];
+  })));
   return {manifest, selected, documents};
 }
 
@@ -281,11 +280,10 @@ export async function createPublicSpace({profile, provider} = {}) {
   if (!['zarathustra', 'antiquity', 'aesthetics', 'population'].includes(profile)) throw new TypeError('An explicit public space profile is required.');
   // The stand's own bonsai arrives with it; another stand's never does.
   const [sources] = await Promise.all([selectedDocuments(provider, profile), loadBonsai(profile)]);
-  const structures = new Map();
-  for (const [documentId, item] of sources.documents) {
+  const structures = new Map(await Promise.all([...sources.documents].map(async ([documentId, item]) => {
     const version = preferredVersion(item.document, profile === 'zarathustra' ? 'de' : 'en');
-    structures.set(documentId, await exactStructure(provider, item.document, version));
-  }
+    return [documentId, await exactStructure(provider, item.document, version)];
+  })));
   let prepared = profile === 'zarathustra'
     ? await makeZarathustra(sources, structures.get(PUBLIC_PROFILE_IDS.zarathustra) ?? [])
     : profile === 'antiquity' ? await makeAntiquity(sources, structures) : null;

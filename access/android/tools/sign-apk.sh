@@ -31,11 +31,7 @@ if [[ "$package" != "package: name='com.treeofsophia.reader' "* ]]; then
     printf 'Expected a Tree of Sophia APK.\n' >&2
     exit 1
 fi
-permissions="$("$tools/aapt" dump permissions "$input")"
-if [[ "$permissions" == *android.permission.INTERNET* ]]; then
-    printf 'The APK requests Internet access.\n' >&2
-    exit 1
-fi
+"$(dirname -- "${BASH_SOURCE[0]}")/verify-apk-permissions.sh" "$tools/aapt" "$input"
 if "$tools/apksigner" verify "$input" >/dev/null 2>&1; then
     printf 'The input APK already has a valid signature.\n' >&2
     exit 1

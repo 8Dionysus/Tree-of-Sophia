@@ -71,7 +71,7 @@ body{display:flex;flex-direction:column;min-height:100dvh;font:16px/1.5 system-u
 @keyframes home-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.4deg)}}
 @media (max-width:620px){.home-bar{padding:12px 14px 0}.home{padding:16px 16px 40px}.home-stand a{padding:4px 12px 22px}}
 
-html[data-tos-android] .home-bar select { min-height: 44px; }
+html[data-tos-android] .home-bar .home-select { min-height: 44px; }
 .home-resume {
   display: block;
   width: fit-content;

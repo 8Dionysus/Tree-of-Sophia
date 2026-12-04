@@ -33,6 +33,7 @@ class ReaderActivity : Activity() {
     private lateinit var reader: WebView
     private lateinit var documents: DocumentExport
     private lateinit var narration: ChapterNarration
+    private lateinit var updates: AppUpdates
     private var fileRequest: ValueCallback<Array<Uri>>? = null
     private var fullscreen: View? = null
     private var fullCallback: WebChromeClient.CustomViewCallback? = null
@@ -65,6 +66,7 @@ class ReaderActivity : Activity() {
         setContentView(root)
         documents = DocumentExport(this, state, { startPicker(it, EXPORT) }, ::notice)
         narration = ChapterNarration(assets)
+        updates = AppUpdates(this)
         installReader(state)
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(0, ::back)
@@ -162,6 +164,7 @@ class ReaderActivity : Activity() {
                         "voice.play" -> narration.play(packet, reply)
                         "voice.prepare" -> narration.prepare(packet)
                         "voice.cancel" -> narration.cancel()
+                        "updates.open" -> updates.open()
                         "export.begin", "export.chunk", "export.end", "export.cancel" -> documents.onMessage(packet, reply)
                     }
                 }
@@ -288,6 +291,7 @@ class ReaderActivity : Activity() {
     }
 
     override fun onPause() {
+        updates.pause()
         if (readerAvailable) {
             reader.evaluateJavascript("window.dispatchEvent(new Event('tos-android-inactive'))", null)
             reader.onPause()
@@ -299,9 +303,11 @@ class ReaderActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (readerAvailable) reader.onResume()
+        updates.resume()
     }
 
     override fun onDestroy() {
+        updates.destroy()
         fileRequest?.onReceiveValue(null)
         fileRequest = null
         documents.destroy()

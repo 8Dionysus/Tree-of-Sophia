@@ -16,13 +16,22 @@ afterEach(()=>{for(const session of active.splice(0))session.destroy();vi.unstub
 function fixture(onHelpChange=()=>{}){
   vi.stubGlobal('document',{createElement:tag=>new Element(tag)});vi.stubGlobal('location',{href:'http://localhost/zarathustra/'});
   const saved=new Map(),copy=value=>value===undefined?undefined:structuredClone(value);
-  const notebook={getPreference:async key=>copy(saved.get(key)),setPreference:async(key,value,options)=>{if(options&&JSON.stringify(options.expectedValue)!==JSON.stringify(saved.get(key)))throw Object.assign(new Error('conflict'),{code:'conflict'});saved.set(key,copy(value));},exportPacket:async()=>({preferences:[...saved].map(([key,value])=>({key,value:copy(value)}))})};
+  let revision=0;
+  const notebook={
+    getPreference:async key=>copy(saved.get(key)),
+    getRevision:async()=>revision,
+    setPreference:async(key,value,options)=>{
+      if(options&&JSON.stringify(options.expectedValue)!==JSON.stringify(saved.get(key)))throw Object.assign(new Error('conflict'),{code:'conflict'});
+      saved.set(key,copy(value));revision++;
+    },
+    exportPacket:vi.fn(async()=>({revision,preferences:[...saved].map(([key,value])=>({key,value:copy(value)}))})),
+  };
   let question='Первый вопрос',questionReady=true,saveAllowed=true;
   const api={getQuestion:()=>question,ensureCurrentQuestion:async()=>questionReady,setQuestion:vi.fn(async value=>{if(!saveAllowed)return false;question=value;return true;})};
   const counter={ru:'Лев сначала говорит «нет»',en:'The lion first says no',grounds:[{w:'also-sprach-zarathustra',c:'I.02',u:['tos.text-unit.sid-a','tos.text-unit.sid-a']}]};
   const index={revision:'r1',get:id=>['one','source'].includes(id)?{id,title:{ru:id},kind:id==='source'?'passage':'conception'}:id==='link'?{id,title:{ru:'связь'},kind:'relation',record:{assessment:{verdict:'revise',counter_reading:counter}}}:null,inspect:id=>index.get(id)};
   const mount=(tabApi=api)=>{const root=new Element('div'),session=mountCognitiveSession({root,notebook,index,api:tabApi,profile:'test',getSelection:()=> 'one',onHelpChange});active.push(session);return {root,session};};
-  return {saved,api,index,mount,setReady:value=>{questionReady=value;},setSaveAllowed:value=>{saveAllowed=value;}};
+  return {saved,api,index,mount,notebook,setReady:value=>{questionReady=value;},setSaveAllowed:value=>{saveAllowed=value;}};
 }
 
 test('queues research requests while preserving navigation as a separate trace, and resumes exact replies',async()=>{
@@ -69,6 +78,15 @@ test('two tabs see persisted events and responses',async()=>{
   expect((await agent.session.dispatch('next-event',{timeout_ms:0})).event.id).toBe(thought.id);
   await agent.session.dispatch('respond',{event_id:thought.id,question_revision:thought.question_revision,index_revision:thought.index_revision,body:'Reply across tabs'});
   await vi.waitFor(()=>expect(text(human.root)).toContain('Reply across tabs'),{timeout:2500});
+});
+
+test('polling reads the notebook revision without exporting an unchanged journal',async()=>{
+  vi.useFakeTimers();
+  try{
+    const f=fixture(),{session}=f.mount();await session.ready;
+    await vi.advanceTimersByTimeAsync(3100);
+    expect(f.notebook.exportPacket).toHaveBeenCalledTimes(1);
+  }finally{vi.useRealTimers();}
 });
 
 test('a second tab reads the question another tab saved before it answers',async()=>{

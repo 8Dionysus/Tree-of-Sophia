@@ -122,8 +122,13 @@ jobs:
           mv "$build/outputs/apk/release/tree-of-sophia-android-release-unsigned.apk" "$artifact/$package"
           cd "$artifact"
           "$tools/zipalign" -c -P 16 4 "$package"
-          permissions=$("$tools/aapt" dump permissions "$package")
-          [[ "$permissions" != *android.permission.INTERNET* ]]
+          guard="$GITHUB_WORKSPACE/access/android/tools/verify-apk-permissions.sh"
+          if [[ -f "$guard" ]]; then
+            "$guard" "$tools/aapt" "$package"
+          else
+            permissions=$("$tools/aapt" dump permissions "$package")
+            [[ "$permissions" != *android.permission.INTERNET* ]]
+          fi
           spec=$("$tools/aapt" dump badging "$package")
           [[ "$spec" == "package: name='com.treeofsophia.reader' versionCode='$code' versionName='$version' "* ]]
           unzip -p "$package" assets/site/android-package.json > package.json

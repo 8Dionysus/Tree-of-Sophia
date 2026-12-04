@@ -455,6 +455,11 @@ export function createCorpusNotebook({indexedDB=globalThis.indexedDB,dbName=DEFA
 
   const api={
     status:()=>({...status,closed}),
+    async getRevision(){
+      return read(stateOrTx=>stateOrTx.preferences instanceof Map
+        ?stateOrTx.revision
+        :requestResult(stateOrTx.objectStore(STORE_META).get(META_KEY)).then(value=>checkMeta(value).revision));
+    },
     async putNote(input){
       const value=noteInput(input);const result=await mutate(value.expectedRevision,(draftOrTx,actual,abort)=>{
         if(draftOrTx instanceof Object&&draftOrTx.notes instanceof Map){

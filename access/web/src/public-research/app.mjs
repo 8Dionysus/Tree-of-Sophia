@@ -501,8 +501,7 @@ async function openAddress(address) {
   return entry?.open(target, {returnFocus}) ?? null;
 }
 
-async function start() {
-  if(appDisposed)return;
+async function restoreQuestion() {
   try {
     const savedQuestion = await notebook.getPreference(QUESTION_KEY);
     questionExpected = savedQuestion;
@@ -512,12 +511,16 @@ async function start() {
     resolveQuestionReady(false);
     saveState.textContent = english ? localeText('Notebook storage is unavailable. Your question may not persist.',locale) : 'Блокнот недоступен. Вопрос может не сохраниться.';
   }
-  if(appDisposed)return;
-  await initializePublicReaderRules();
+}
+
+async function start() {
   if(appDisposed)return;
   const provider = createRetainedPublicCorpusProvider({baseUrl: `${import.meta.env.BASE_URL}public-corpus/`, profile: corpusProfile(profile), fetch: globalThis.fetch.bind(globalThis)});
-  let manifest = null;
-  try { manifest = await provider.describe(); } catch { /* the reader will report delivery failure */ }
+  const [manifest] = await Promise.all([
+    provider.describe().catch(() => null),
+    restoreQuestion(),
+    initializePublicReaderRules(),
+  ]);
   if(appDisposed)return;
   const profileInfo = manifest?.profiles?.[profile];
   const corpusInfo = manifest?.profiles?.[corpusProfile(profile)];

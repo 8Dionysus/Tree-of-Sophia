@@ -15,6 +15,8 @@
   'use strict';
   var script=document.currentScript,root=document.documentElement;
   if(!script||window.tosCosmos)return;
+  var android=Boolean(window.TosAndroid);
+  if(android)root.dataset.tosAndroid='';
   var startOn=script.getAttribute('data-cosmos')!=='off',stand=script.getAttribute('data-stand')||'';
   var reduced=false;try{reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(error){}
   var DPR=window.devicePixelRatio||1,plates=(script.src||'').replace(/cosmos\.js(?:[?#].*)?$/,'')+'cosmos/';
@@ -271,6 +273,11 @@
 
   var leaving=0,waiting=null;
   function stay(){clearTimeout(leaving);unidle(waiting);waiting=null;}
+  function leave(){
+    waiting=null;if(host.dataset.state!=='on')return;
+    host.dataset.state='leaving';
+    leaving=setTimeout(function(){host.dataset.state='off';release();},android?260:reduced?500:1700);
+  }
   var api={
     /** Call the sky up before leaving for a bonsai; resolves once it covers the page. */
     show:function(options){
@@ -279,16 +286,13 @@
       if(was!=='on'){since=Date.now();host.dataset.state='rising';light(options.stand,false);void host.offsetWidth;host.dataset.state='on';}
       if(options.title)title.textContent=options.title;
       try{sessionStorage.setItem(CARRY,String(since));}catch(error){}
-      return new Promise(function(resolve){setTimeout(resolve,was==='on'?0:reduced?120:520);});
+      return new Promise(function(resolve){setTimeout(resolve,was==='on'?0:android?90:reduced?120:520);});
     },
     /** The page is ready: at its first quiet moment the view flies through the depths and opens onto the tree. */
     done:function(){
       if(host.dataset.state!=='on'||waiting)return;
-      waiting=idle(function(){
-        waiting=null;if(host.dataset.state!=='on')return;
-        host.dataset.state='leaving';
-        leaving=setTimeout(function(){host.dataset.state='off';release();},reduced?500:1700);
-      },800);
+      if(android)leave();
+      else waiting=idle(leave,800);
     },
     /** Put the sky away at once (a page brought back from the history). */
     reset:function(){stay();host.dataset.state='off';release();}
