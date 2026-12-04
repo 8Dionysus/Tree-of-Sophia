@@ -7,6 +7,10 @@ on:
         description: Published commit SHA, or leave blank to build the selected ref
         type: string
         required: false
+      site_publish_run:
+        description: Publish Bonsai run ID supplied by the site workflow
+        type: string
+        required: false
   pull_request:
     paths:
       - .github/workflows/android-apk.yml
@@ -21,17 +25,20 @@ defaults:
     shell: bash
 
 concurrency:
-  group: android-apk-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: android-apk-${{ github.event.pull_request.number || (github.actor == 'github-actions[bot]' && inputs.source_sha) || github.ref }}
+  cancel-in-progress: ${{ github.actor != 'github-actions[bot]' }}
 
 jobs:
   build:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
     env:
       TARGET_SHA: ${{ inputs.source_sha || github.event.pull_request.head.sha || github.sha }}
       CARGO_BUILD_JOBS: '4'
+      TOS_ANDROID_PLATFORM: 'platforms;android-36'
     steps:
       - name: Check out the Android source snapshot
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -50,7 +57,8 @@ jobs:
           cache: npm
           cache-dependency-path: access/web/package-lock.json
 
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+      - &java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
           distribution: temurin
           java-version: '21'
@@ -61,7 +69,8 @@ jobs:
           cache: pip
           cache-dependency-path: access/android/tools/requirements.txt
 
-      - name: Prepare Android and the packager
+      - &android_sdk
+        name: Prepare Android build tools
         run: |
           sdk="$RUNNER_TEMP/tos-android-sdk"
           sdk_archive="$RUNNER_TEMP/android-command-line.zip"
@@ -73,9 +82,13 @@ jobs:
           mv "$sdk/cmdline-tools" "$sdk/command-line"
           manager="$sdk/command-line/bin/sdkmanager"
           "$manager" --sdk_root="$sdk" --licenses < <(yes)
-          "$manager" --sdk_root="$sdk" 'platforms;android-36' 'build-tools;36.0.0'
+          packages=('build-tools;36.0.0')
+          if [[ -n "${TOS_ANDROID_PLATFORM:-}" ]]; then packages+=("$TOS_ANDROID_PLATFORM"); fi
+          "$manager" --sdk_root="$sdk" "${packages[@]}"
           printf 'ANDROID_HOME=%s\n' "$sdk" >> "$GITHUB_ENV"
-          python -m pip install -r access/android/tools/requirements.txt
+
+      - name: Install the snapshot packager dependencies
+        run: python -m pip install -r access/android/tools/requirements.txt
 
       - name: Prepare the matching Rust and WASM tools
         run: |
@@ -117,7 +130,7 @@ jobs:
           jq -e --arg sha "$TARGET_SHA" '.sourceCommit == $sha' package.json >/dev/null
           sha256sum "$package" > "$package.sha256"
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-          printf 'Android APK %s (versionCode %s) from %s. The unsigned artifact is ready for local release signing.\n' \
+          printf 'Verified unsigned Android APK %s (versionCode %s) from %s.\n' \
             "$version" "$code" "$TARGET_SHA" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the unsigned APK and its receipt
@@ -127,4 +140,102 @@ jobs:
           path: ${{ runner.temp }}/tos-android/
           compression-level: 0
           if-no-files-found: error
+          overwrite: true
           retention-days: 3
+
+  release:
+    needs: build
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'github-actions[bot]' &&
+      inputs.source_sha != '' &&
+      inputs.site_publish_run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: android-release
+      url: ${{ steps.publish.outputs.url }}
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: tree-of-sophia-android-release
+      queue: max
+      cancel-in-progress: false
+    env:
+      TARGET_SHA: ${{ inputs.source_sha }}
+      SITE_PUBLISH_RUN: ${{ inputs.site_publish_run }}
+      APK_VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Verify the site publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ && "$SITE_PUBLISH_RUN" =~ ^[0-9]+$ ]]
+          [[ "$APK_VERSION" == "1.0.$GITHUB_RUN_NUMBER" ]]
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$SITE_PUBLISH_RUN"
+          gh api "$api" | jq -e --arg sha "$TARGET_SHA" '
+            .event == "workflow_run" and .path == ".github/workflows/publish-bonsai.yml" and
+            .head_branch == "main" and .head_sha == $sha
+          ' >/dev/null
+          gh api "$api/jobs?per_page=100&filter=latest" | jq -e '
+            any(.jobs[]; .name == "publish" and .conclusion == "success" and
+                any(.steps[]; .name == "Verify the published commit and pages" and .conclusion == "success"))
+          ' >/dev/null
+
+      - name: Check out the trusted release tools
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - *java
+      - *android_sdk
+
+      - name: Download the unsigned APK from this build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: android-apk-${{ needs.build.outputs.version }}-unsigned
+          path: ${{ runner.temp }}/tos-android-unsigned
+
+      - name: Verify the built package and its exact source
+        run: |
+          cd "$RUNNER_TEMP/tos-android-unsigned"
+          apk="Tree-of-Sophia-Android-$APK_VERSION-unsigned.apk"
+          code=$((GITHUB_RUN_NUMBER + 1))
+          test -s "$apk.sha256"
+          unzip -p "$apk" assets/site/android-package.json | cmp - package.json
+          jq -e --arg sha "$TARGET_SHA" '.schema == "tos_android_package_v1" and .sourceCommit == $sha' package.json >/dev/null
+          spec=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")
+          [[ "$spec" == "package: name='com.treeofsophia.reader' versionCode='$code' versionName='$APK_VERSION' "* ]]
+
+      - name: Sign with the existing Android release key
+        env:
+          TOS_ANDROID_RELEASE_KEYSTORE: ${{ secrets.TOS_ANDROID_RELEASE_KEYSTORE }}
+          TOS_ANDROID_STORE_PASSWORD: ${{ secrets.TOS_ANDROID_RELEASE_PASSWORD }}
+          TOS_ANDROID_SIGNER_SHA256: '36f0ddfa5ee27de9446d68e4e3b3b04e1b92908856bec793667681310fd5b256'
+        run: |
+          : "${TOS_ANDROID_RELEASE_KEYSTORE:?Configure the android-release keystore secret}"
+          : "${TOS_ANDROID_STORE_PASSWORD:?Configure the android-release password secret}"
+          umask 077
+          key_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$key_dir"' EXIT
+          printf '%s' "$TOS_ANDROID_RELEASE_KEYSTORE" | base64 --decode > "$key_dir/reader.p12"
+          unset TOS_ANDROID_RELEASE_KEYSTORE
+          export TOS_ANDROID_KEYSTORE="$key_dir/reader.p12" TOS_ANDROID_KEY_ALIAS=tos-reader
+          export TOS_ANDROID_KEY_PASSWORD="$TOS_ANDROID_STORE_PASSWORD"
+          mkdir "$RUNNER_TEMP/tos-android-signed"
+          access/android/tools/sign-apk.sh \
+            "$RUNNER_TEMP/tos-android-unsigned/Tree-of-Sophia-Android-$APK_VERSION-unsigned.apk" \
+            "$RUNNER_TEMP/tos-android-signed/Tree-of-Sophia-Android-$APK_VERSION.apk"
+
+      - name: Publish the signed APK and checksum
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="$(access/android/tools/publish-release.sh \
+            "$RUNNER_TEMP/tos-android-signed/Tree-of-Sophia-Android-$APK_VERSION.apk" "$APK_VERSION" "$TARGET_SHA")"
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+          printf 'Android release %s for %s\n' "$url" "$TARGET_SHA" >> "$GITHUB_STEP_SUMMARY"
