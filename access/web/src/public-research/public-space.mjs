@@ -2209,13 +2209,14 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // The close button climbs one level: a chosen star or link, then the open branch, then the column itself.
   function closeColumnLayer({collapse=true}={}){
     const mode=columnMode(),wasOpen=columnOpen;
-    if(mode==='measure'){measureOpen=false;reflect();return;}
+    if(mode==='measure'){measureOpen=false;reflect();return true;}
     if(mode==='node'||mode==='edge'){selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);if(!route)columnOpen=false;}
     else if(mode==='overview'&&browsingRoutes)browsingRoutes=false;
-    else if(mode==='route'){closeRoute();return;}
+    else if(mode==='route'){closeRoute();return true;}
     else if(collapse)columnOpen=false;
-    else return;
+    else return false;
     reflect();refitAfter(wasOpen);
+    return true;
   }
   function toggleSheet(){if(desktop()){reading.scrollTo?.({top:0,behavior:'smooth'});return;}if(sheetFull){sheetFull=false;reading.scrollTop=0;renderColumn();return;}const wasOpen=columnOpen;columnOpen=!columnOpen;renderColumn();refitAfter(wasOpen);}
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
@@ -2528,13 +2529,32 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       // The device's keys (control-prefs.mjs); by default O, /, B and F.
       const keys=controlPrefs?.get?.().keys??{frame:'KeyO',search:'Slash',bench:'KeyB',expand:'KeyF',stars:'KeyG',nextLink:'BracketRight',previousLink:'BracketLeft'};
       if(event.code===keys.frame)frameSky();
-      // Escape lets a chosen star go; on the tree the view steps back to the whole of it.
-      // Escape folds the workbench back to the column, with the same star still chosen; the reader's own work opened
-      // from the bench closes back onto it.
-      // The chapter reader opened from a card closes first, and the card stays as it was.
-      if(key==='escape'&&fragments.reader?.dialog?.open){event.preventDefault();fragments.reader.dialog.close();return;}
-      if(key==='escape'&&bench){event.preventDefault();if(!personal.hidden)closePersonal();else toggleBench(false);return;}
-      if(key==='escape'&&(selected||selectedEdge)&&!route){event.preventDefault();closePanel();}
+      // Close one layer. Android Back uses the cancellation to keep the current page.
+      if (key === 'escape') {
+        if (fragments.reader?.dialog?.open) {
+          fragments.reader.dialog.close();
+        } else if (bench) {
+          if (personal.hidden) toggleBench(false);
+          else closePersonal();
+        } else if (!searchResults.hidden) {
+          searchResults.hidden = true;
+        } else if (interaction) {
+          cancelInteraction();
+        } else if (!compareBar.hidden) {
+          compareIds = [];
+          compareBar.hidden = true;
+          refreshSky();
+          renderColumn();
+        } else if (!personal.hidden) {
+          closePersonal();
+        } else if ((selected || selectedEdge) && !route) {
+          closePanel();
+        } else if (!closeColumnLayer({collapse: false})) {
+          return;
+        }
+        event.preventDefault();
+        return;
+      }
       if(event.code===keys.search||(key==='/'&&keys.search==='Slash')){event.preventDefault();search.focus();}
       // B lays the open card on the workbench, or opens the workbench when no card is open (Shift+B always opens it);
       // F spreads the card over the whole screen and folds it back. Both in any keyboard layout.
@@ -2561,8 +2581,6 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       const arrow={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];
       if(arrow&&!measuredLens(lens)&&(!route||event.shiftKey)&&(event.target===document.body?mapActive:event.target.closest('#tree .tree-stars,#tree canvas,#tree .ps-map-tools'))){event.preventDefault();sky?.turnBy?.(arrow[0]*.12,arrow[1]*.09);return;}
       if(route&&!event.shiftKey&&(key==='arrowleft'||key==='arrowright')&&!event.target.closest('.ps-route-progress')){const next=routeIndex+(key==='arrowright'?1:-1),total=route.source==='atlas'?routes.find(item=>item.id===route.id)?.steps?.length??0:journeyList.find(item=>item.id===route.id)?.steps?.length??0;if(next>=0&&next<total){event.preventDefault();route.source==='atlas'?goRouteStep(next):goJourneyStep(next);}}
-      // Escape climbs one level at a time: a pending pick, a comparison, an open panel, then the route.
-      if(key==='escape'){if(!searchResults.hidden){searchResults.hidden=true;return;}if(interaction){cancelInteraction();return;}if(!compareBar.hidden){compareIds=[];compareBar.hidden=true;refreshSky();renderColumn();return;}if(!personal.hidden){closePersonal();return;}closeColumnLayer({collapse:false});}
     }
   }
   // ---- walking the sky by keys (F2)

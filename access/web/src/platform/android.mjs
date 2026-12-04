@@ -118,7 +118,7 @@ export function mountAndroidSurface({stand, getAddress} = {}) {
       if (dialog.dispatchEvent(new Event('cancel', {cancelable: true}))) dialog.close();
       return true;
     }
-    return !document.dispatchEvent(new KeyboardEvent('keydown', {
+    return !document.body.dispatchEvent(new KeyboardEvent('keydown', {
       key: 'Escape', code: 'Escape', bubbles: true, cancelable: true,
     }));
   };
