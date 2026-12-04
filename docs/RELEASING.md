@@ -168,9 +168,9 @@ Its `android-release` environment is restricted to that branch and holds
 `TOS_ANDROID_RELEASE_PASSWORD`. The published certificate is checked against
 the original Android signing identity before the signed APK leaves the job.
 
-The release job verifies the uploaded APK and its checksum on the draft
-before publishing the `android-v*` tag. Android releases have their own tags,
-and the repository's software release retains its Latest designation.
+The release job verifies the uploaded APK and its checksum on the draft before
+publishing the `android-v*` release. Re-run failed jobs on the Android APK run
+to resume a draft upload from the same build.
 The [Android guide](../access/android/README.md) owns installation and manual
 build commands.
 
