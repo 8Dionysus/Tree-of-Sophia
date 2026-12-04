@@ -9,17 +9,18 @@ const only = (value, fields) => record(value) && Object.keys(value).length === f
 const blockedObjectKeys = new Set(['__proto__', 'prototype', 'constructor']);
 
 /** Copy an explicitly compatible predecessor; preserve the original namespace. */
-export function upgradePublicGraph(storage,{profile,fingerprint,predecessors=[],validate,pristineGraph=null}={}) {
+export function upgradePublicGraph(storage,options={}) {
+  const {profile,fingerprint,predecessors=[],validate}=options;
   if(!storage||typeof validate!=='function')return {upgraded:false};
   const key=`tos.public-research.graph.v1.${profile}.${fingerprint}`;
   const current=storage.getItem(key);
-  // An earlier archive may be imported after this release has seeded a page.
-  // Only that exact owner-produced seed may be replaced, never personal edits.
-  if(current!==null&&current!==pristineGraph)return {upgraded:false};
   for(const predecessor of predecessors){
     if(!/^[a-f0-9]{64}$/.test(predecessor.fingerprint)||predecessor.fingerprint===fingerprint)continue;
     const previousKey=`tos.public-research.graph.v1.${profile}.${predecessor.fingerprint}`;
     const original=storage.getItem(previousKey);if(original===null)continue;
+    // Only an exact owner-produced seed may be replaced. Build it only when
+    // there is a predecessor to restore into an existing destination.
+    if(current!==null&&current!==options.pristineGraph)return {upgraded:false};
     const packet=JSON.parse(original),allowed=new Set(predecessor.materialIds??[]);
     if(packet.libraryFingerprint!==predecessor.fingerprint||!Array.isArray(packet.nodes)||packet.nodes.some(node=>node.materialId&&!allowed.has(node.materialId)))throw new Error('The saved graph does not match its declared predecessor.');
     const candidate=validate(JSON.stringify({...packet,libraryFingerprint:fingerprint}));

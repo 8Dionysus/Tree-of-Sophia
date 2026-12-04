@@ -231,10 +231,17 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   const countMoves=value=>{const n=Math.abs(Number(value)||0),mod100=n%100,mod10=n%10;return `${n} ${(copyLocale(locale())==='en')?(n===1?t('moveOne'):t('moveMany')):mod100>=11&&mod100<=14?t('moveMany'):mod10===1?t('moveOne'):mod10>=2&&mod10<=4?t('moveFew'):t('moveMany')}`;};
   const countSteps=value=>{const n=Number(value)||0;if((copyLocale(locale())==='en'))return `${n} ${n===1?t('stepsOne'):t('steps')}`;const mod100=Math.abs(n)%100,mod10=Math.abs(n)%10;return `${n} ${mod100>=11&&mod100<=14?t('steps'):mod10===1?t('stepsOne'):mod10>=2&&mod10<=4?t('stepsFew'):t('steps')}`;};
   const spaceKey=`tos.public-research.graph.v1.${profile}.${library.fingerprint}`;
-  const baselineModel=createConstructorModel(library,{storage:null});
-  let pristineGraphs;try{baselineModel.seedAtlas();pristineGraphs={[spaceKey]:baselineModel.exportPacket()};}finally{baselineModel.dispose();}
+  let pristinePacket;
+  const pristineGraphs={
+    get [spaceKey](){
+      if(pristinePacket!==undefined)return pristinePacket;
+      const baselineModel=createConstructorModel(library,{storage:null});
+      try{baselineModel.seedAtlas();return pristinePacket=baselineModel.exportPacket();}
+      finally{baselineModel.dispose();}
+    },
+  };
   let upgradeError=null;
-  try{upgradePublicGraph(localStorage,{profile,fingerprint:library.fingerprint,predecessors:graphPredecessors,pristineGraph:pristineGraphs[spaceKey],validate:packet=>{const verifier=createConstructorModel(library,{storage:null});try{verifier.importPacket(packet);return verifier.exportPacket();}finally{verifier.dispose();}}});}catch(error){upgradeError=error;}
+  try{upgradePublicGraph(localStorage,{profile,fingerprint:library.fingerprint,predecessors:graphPredecessors,get pristineGraph(){return pristineGraphs[spaceKey];},validate:packet=>{const verifier=createConstructorModel(library,{storage:null});try{verifier.importPacket(packet);return verifier.exportPacket();}finally{verifier.dispose();}}});}catch(error){upgradeError=error;}
   const model=createConstructorModel(library,{key:spaceKey});
   // A link may name its lens, so a view on the scale of time can be shared as it is.
   const linkedLens=new URLSearchParams(location.search).get('treeLens'),defaultLens=lenses.some(item=>item.id==='tree')?'tree':lenses[0]?.id??'tree';
@@ -644,9 +651,10 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function liveWorkspaceNodes(){
     const ownerState=workspace?.getState?.()??personalState;
     personalState=ownerState;
+    const byOwnerId=new Map((ownerState?.hypotheses??[]).map(item=>[item.id,item]));
+    if(!byOwnerId.size&&!ownerState?.proposals?.length)return {nodes:[],edges:[],byOwnerId};
     const stored=new Map(state.nodes.map(node=>[node.id,node]));
     const boundKinds=readPersonalKinds(localStorage);
-    const byOwnerId=new Map((ownerState?.hypotheses??[]).map(item=>[item.id,item]));
     const graphId=ownerId=>{
       const mapped=materializedHypotheses.get(ownerId);
       return mapped&&stored.has(mapped)?mapped:stored.has(ownerId)?ownerId:`personal:${ownerId}`;
@@ -705,7 +713,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     }finally{candidate.dispose();}
   }
   function graphState(){
-    const base=structuredClone(state),owner=liveWorkspaceNodes(),byId=new Map(base.nodes.map(n=>[n.id,n]));
+    const nodes=[...state.nodes],edges=[...state.edges],owner=liveWorkspaceNodes();
+    const nodeIndex=new Map(nodes.map((node,index)=>[node.id,index]));
     // An open branch and the scale of time both read prepared material the saved graph may not hold yet.
     const context=[];
     const coreViewContext=coreContext(core,{materialId:selected?.replace(/^material:/,''),edgeId:selectedEdge,chainId:routes.find(item=>item.id===route?.id)?.coreChainId});
@@ -713,20 +722,24 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     if(route?.source==='atlas')for(const step of routes.find(item=>item.id===route.id)?.steps??[])context.push(step.nodeId??step.graphNodeId);
     if((lens==='tree'||GATHERING.has(lens))&&treeLayout)context.push(...treeLayout.positions.keys());else if(measuredData(lens))context.push(...starIds);
     if(context.length){
-      for(const materialId of context){const material=materials.get(materialId),id=graphIdForMaterial(materialId);if(!material||byId.has(id))continue;
-        const node={id,materialId,kind:material.kind,title:tr(material.title,locale()),body:tr(material.body,locale()),position:material.position??[0,0,0],sourceIds:[],routeContext:true};base.nodes.push(node);byId.set(id,node);}
-      const existing=new Set(base.edges.map(edge=>edge.id));
-      for(const edge of [...(atlas.edges??[]),...coreViewContext.edges]){const from=graphIdForMaterial(edge.from),to=graphIdForMaterial(edge.to),id=`atlas:${edge.id}`;if(existing.has(id)||!byId.has(from)||!byId.has(to))continue;base.edges.push({...edge,id,from,to});existing.add(id);}
+      for(const materialId of context){const material=materials.get(materialId),id=graphIdForMaterial(materialId);if(!material||nodeIndex.has(id))continue;
+        const node={id,materialId,kind:material.kind,title:tr(material.title,locale()),body:tr(material.body,locale()),position:material.position??[0,0,0],sourceIds:[],routeContext:true};
+        nodeIndex.set(id,nodes.length);nodes.push(node);}
+      const existing=new Set(edges.map(edge=>edge.id));
+      for(const edge of [...(atlas.edges??[]),...coreViewContext.edges]){const from=graphIdForMaterial(edge.from),to=graphIdForMaterial(edge.to),id=`atlas:${edge.id}`;if(existing.has(id)||!nodeIndex.has(from)||!nodeIndex.has(to))continue;edges.push({...edge,id,from,to});existing.add(id);}
     }
-    for(const n of owner.nodes){if(byId.has(n.id))Object.assign(byId.get(n.id),n);else{base.nodes.push(n);byId.set(n.id,n);}}
-    const existingEdges=new Set(base.edges.map(e=>e.id));
-    for(const edge of owner.edges)if(!existingEdges.has(edge.id))base.edges.push(edge);
-    return base;
+    for(const node of owner.nodes){
+      const index=nodeIndex.get(node.id);
+      if(index===undefined){nodeIndex.set(node.id,nodes.length);nodes.push(node);}
+      else nodes[index]={...nodes[index],...node};
+    }
+    const existingEdges=new Set(edges.map(edge=>edge.id));
+    for(const edge of owner.edges)if(!existingEdges.has(edge.id))edges.push(edge);
+    return {...state,nodes,edges};
   }
-  function visibleState(){
+  function visibleState(current=graphState()){
     // A trace's lines exist only in the view that draws them.
     traceLinks.clear();
-    const current=graphState();
     // A route keeps showing the reader's own records about its stars, including one just written on a step.
     const measuredView=measuredData(lens),gathered=gatherView(),routePath=interaction||!compareBar.hidden?null:routeWithRecords(route?.path??null,current);
     const projected=makeLensView(current,library,{lens:measuredView||gathered?'tree':lens,enabled:enabled.size===relationKinds.length?null:enabled,path:routePath});
@@ -1282,6 +1295,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     panelContent.prepend(line);
   }
   function setAgentPresence(value){
+    if(!agentPresence&&!value?.size)return false;
     agentPresence=value&&value.size?new Map([...value].flatMap(([id,row])=>[[id,row],[coreMaterial(id),row]].filter(([key])=>key))):null;refreshSky();
     const here=panelContent.querySelector('.ps-agents-here');
     here?.remove();if(columnMode()==='node'&&selected)paintAgentsHere(selected);
@@ -1293,15 +1307,20 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   }
   function setOwnSky(on){ownSkyOn=Boolean(on);try{localStorage.setItem(OWN_SKY_KEY,ownSkyOn?'on':'off');}catch{}shell.dataset.ownSky=String(ownSkyOn);notify(t(ownSkyOn?'ownSkyOn':'ownSkyOff'));refreshSky();}
   function refreshSky(){
-    sky?.setCloseIn?.(treeView()||gatherView());sky?.setZoomCeiling?.(treeView()||gatherView()?14:4);
-    if(!sky)return;shownView=withAgents(withHighlight(withTrialLens(withOwnSky(visibleState()))));sky.update(shownView,Object.fromEntries(graphState().nodes.map(node=>[node.id,label(matForNode(node)??node)])));rising.clear();sky.select(selected);sky.selectEdge(selectedEdge);
+    if(!sky)return;
+    sky.setCloseIn?.(treeView()||gatherView());sky.setZoomCeiling?.(treeView()||gatherView()?14:4);
+    const current=graphState();
+    let view=visibleState(current);
     // An aspect is framed whole once, when its choice is made: the chosen star or link and the rows beside it.
     const key=aspect?`${aspect.kind}:${aspect.focus.join('|')}`:'';
-    if(key!==aspectKey){const was=aspectKey;aspectKey=key;aspectOpen={};
+    const changed=key!==aspectKey;
+    if(changed){const was=aspectKey,hadOpenRows=Object.values(aspectOpen).some(Boolean);aspectKey=key;aspectOpen={};
       // An aspect is read straight on; letting it go returns the space to its resting turn.
-      if(aspect)sky.faceFront();else if(was)sky.turnToRest();
-      if(aspect){shownView=withAgents(withHighlight(withTrialLens(withOwnSky(visibleState()))));sky.update(shownView,Object.fromEntries(graphState().nodes.map(node=>[node.id,label(matForNode(node)??node)])));sky.revealAll(aspect.ids);}}
-    sky.refresh();
+      if(aspect){sky.faceFront();if(hadOpenRows)view=visibleState(current);}else if(was)sky.turnToRest();}
+    shownView=withAgents(withHighlight(withTrialLens(withOwnSky(view))));
+    sky.update(shownView,Object.fromEntries(current.nodes.map(node=>[node.id,label(matForNode(node)??node)])));
+    rising.clear();sky.select(selected);sky.selectEdge(selectedEdge);
+    if(changed&&aspect)sky.revealAll(aspect.ids);
   }
   function reflect(){
     if(destroyed)return;state=model.getState();
@@ -2799,13 +2818,12 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   const restoredRoute=routeItems().find(item=>`${item.source}:${item.id}`===savedRoute);
   if(restoredRoute){startRoute(restoredRoute);const step=Math.max(0,Math.min((restoredRoute.steps?.length??1)-1,Number.isSafeInteger(savedStep)?savedStep-1:0));if(restoredRoute.source==='atlas')goRouteStep(step);else goJourneyStep(step);}
   else if(savedRoute)persistView();
-  reflect();frameSky();shell.dataset.ready='true';
+  setLocaleState();frameSky();shell.dataset.ready='true';
   // Once the stand has drawn, the rest of the shared library arrives in a quiet moment.
   if(moreCollection){const idle=window.requestIdleCallback?callback=>window.requestIdleCallback(callback,{timeout:5000}):callback=>setTimeout(callback,1800);idle(()=>{if(!destroyed)void loadMoreCollection().catch(()=>{});});}
   if(upgradeError)notify(copyLocale(locale)==='en'?localeText('The saved graph could not be upgraded. Its original copy is preserved.',locale):'Не удалось перенести сохранённый граф. Исходная копия сохранена.');
-  const localeEvent=event=>{if(event.detail?.locale&&event.detail.locale!==locale()){};refreshLocale();};header?.addEventListener('public-space-locale',localeEvent);
   // A new theme repaints what is coloured from code: the relation chips and the links of a route.
-  const themeEvent=()=>{if(destroyed)return;inkTheme();setLocaleState();reflect();};window.addEventListener('site-theme',themeEvent);
+  const themeEvent=()=>{if(destroyed)return;inkTheme();setLocaleState();};window.addEventListener('site-theme',themeEvent);
   mountWorkbench();
   // The action layer (action-layer.mjs) reaches the space through these: lenses, routes, search, the bench and the card's tools.
   const actionApi={lenses:()=>lenses.map(item=>({id:item.id,title:item.title})),lens:()=>lens,setLens:id=>{const target=lensList.querySelector(`[data-lens="${CSS.escape(id)}"]`);if(!target)return false;target.click();return true;},
@@ -2822,5 +2840,5 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     // A route starts at its beginning, or at a given step (1-based), as a workplace returns it (workplaces.mjs).
     startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools};
   return {root:shell,index,selection:researchSelection,actions:actionApi,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);header?.removeEventListener('public-space-locale',localeEvent);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }

@@ -594,7 +594,6 @@ async function start() {
   branches=mountResearchBranches({shell:spaceView.root,actionLayer,acts:actJournal,api:window.tosPublicResearch,space:spaceView,locale:()=>locale,
     getSession:()=>{try{return cognitive?.context?.()?.session_id??null;}catch{return null;}}});
   workspaceView?.render();
-  spaceView.refreshLocale();
   if (manifest && corpusInfo) {
     // Aesthetics keeps its own count while it reads through the Antiquity fallback.
     const identities = profile === 'aesthetics' && !Array.isArray(profileInfo?.documentIds)

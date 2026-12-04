@@ -238,7 +238,9 @@
     });
   }
 
+  var paintFrame=0;
   function release(){
+    cancelAnimationFrame(paintFrame);paintFrame=0;
     [far,middle,drift,crowd].forEach(function(layer){layer.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=0;});});
     DEPTHS.forEach(function(layer){layer.textContent='';});
   }
@@ -246,22 +248,40 @@
   var since=Date.now();
   function fly(){
     var elapsed=Math.max(0,Date.now()-since)/1000,moving=DEPTHS.concat(title);
-    moving.forEach(function(node){node.style.animation='none';});void host.offsetWidth;
-    moving.forEach(function(node){node.style.animation='';});
+    if(!android){
+      moving.forEach(function(node){node.style.animation='none';});void host.offsetWidth;
+      moving.forEach(function(node){node.style.animation='';});
+    }
     DEPTHS.forEach(function(layer){layer.style.animationDelay=(-elapsed).toFixed(2)+'s';});
     title.style.animationDelay=(.3-elapsed).toFixed(2)+'s';
   }
   // `whole`: the near galaxies and the crowd come up too. A page that calls the sky up on its way out shows the field
   // alone, since a page loading behind the sky would lose them for a moment; the page that arrives raises them.
-  function light(id,whole){
-    var v=viewport(),area=v.w*v.h/1e6,scale=resolution();
-    paintField(far,101,Math.round(620*area),[1.3,7],2.3,FAR,Math.round(220*area),scale);
-    paintField(middle,202,Math.round(130*area),[3,15],2.1,NEAR,Math.round(60*area),scale);
-    paintDrift();paintStars();crowd.textContent='';near.textContent='';
+  function caption(id){
     title.textContent=titleFor(id||stand);
     if(TREES.indexOf(id||stand)>=0)host.dataset.tree=id||stand;else delete host.dataset.tree;
+  }
+  function light(id,whole){
+    var v=viewport(),area=v.w*v.h/1e6,scale=resolution();
+    caption(id);
     fly();phase(orbit,3.6);phase(halo,5.5,true);phase(mark,6,true);
-    if(whole){paintHeroes();paintCrowd();}
+    crowd.textContent='';near.textContent='';
+    var layers=[
+      function(){paintField(far,101,Math.round(620*area),[1.3,7],2.3,FAR,Math.round(220*area),scale);},
+      function(){paintField(middle,202,Math.round(130*area),[3,15],2.1,NEAR,Math.round(60*area),scale);},
+      paintDrift,paintStars
+    ];
+    if(whole)layers.push(paintHeroes,paintCrowd);
+    if(android){
+      // Let the caption and the incoming page paint while the field is built.
+      function nextLayer(){
+        paintFrame=0;
+        if(host.dataset.state!=='on')return;
+        layers.shift()();
+        if(layers.length)paintFrame=requestAnimationFrame(nextLayer);
+      }
+      paintFrame=requestAnimationFrame(nextLayer);
+    }else layers.forEach(function(paint){paint();});
   }
   if(reduced)host.classList.add('is-still');
   // A sky that a page called up before leaving goes on here from where it stood.
@@ -283,10 +303,16 @@
     show:function(options){
       options=options||{};stay();
       var was=host.dataset.state;
-      if(was!=='on'){since=Date.now();host.dataset.state='rising';light(options.stand,false);void host.offsetWidth;host.dataset.state='on';}
+      if(was!=='on'){
+        since=Date.now();
+        if(android)caption(options.stand);
+        else{host.dataset.state='rising';light(options.stand,false);void host.offsetWidth;}
+        host.dataset.state='on';
+      }
       if(options.title)title.textContent=options.title;
       try{sessionStorage.setItem(CARRY,String(since));}catch(error){}
-      return new Promise(function(resolve){setTimeout(resolve,was==='on'?0:android?90:reduced?120:520);});
+      if(android)return Promise.resolve();
+      return new Promise(function(resolve){setTimeout(resolve,was==='on'?0:reduced?120:520);});
     },
     /** The page is ready: at its first quiet moment the view flies through the depths and opens onto the tree. */
     done:function(){
