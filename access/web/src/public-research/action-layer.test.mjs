@@ -84,5 +84,6 @@ test('late action registration refreshes an already open palette and capabilitie
   document.querySelector('.al-capabilities').close();
   layer.openPalette();
   layer.addActions([{id:'late-media-wall',text:'Open the media wall',for:['any'],run:vi.fn()}]);
+  await Promise.resolve();
   expect(labels(document)).toContain('Open the media wall');
 });
