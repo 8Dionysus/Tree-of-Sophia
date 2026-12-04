@@ -63,7 +63,18 @@ jobs:
 
       - name: Prepare Android and the packager
         run: |
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          sdk="$RUNNER_TEMP/tos-android-sdk"
+          sdk_archive="$RUNNER_TEMP/android-command-line.zip"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip \
+            --output "$sdk_archive"
+          printf '%s  %s\n' '0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8' "$sdk_archive" | sha256sum --check --status
+          unzip -q "$sdk_archive" -d "$sdk"
+          mv "$sdk/cmdline-tools" "$sdk/command-line"
+          manager="$sdk/command-line/bin/sdkmanager"
+          "$manager" --sdk_root="$sdk" --licenses < <(yes)
+          "$manager" --sdk_root="$sdk" 'platforms;android-36' 'build-tools;36.0.0'
+          printf 'ANDROID_HOME=%s\n' "$sdk" >> "$GITHUB_ENV"
           python -m pip install -r access/android/tools/requirements.txt
 
       - name: Prepare the matching Rust and WASM tools
