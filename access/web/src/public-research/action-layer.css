@@ -67,5 +67,13 @@
 /* High contrast lifts the quiet colours of words, lines and marks. */
 :root[data-ui-contrast=high] #tree,:root[data-ui-contrast=high] #research-bar,:root[data-ui-contrast=high] .ps-dialog{--ps-text:#dde5ee;--ps-muted:#c4d0dc;--ps-faint:#aebccb;--ps-line:#8ea3bf70;--ps-line-strong:#a9bcd2a6}
 
-/* On a phone the tray stands above the map's own tools and the footer, never over them. */
-@media (max-width:760px){.al-tray{bottom:calc(110px + env(safe-area-inset-bottom,0px))}}
+/* On a phone the tray stands above the map's own tools and the footer, never over them: over a folded card it rises
+   above the tools' row, over an open card above the tools that stand on it, and while a card or a panel fills the
+   screen only work still running shows, low over the tool bar. */
+@media (max-width:760px){
+  .al-tray{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+  #tree[data-sheet=peek]:not([data-column=overview]) .al-tray{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+  #tree[data-sheet=open] .al-tray{bottom:calc(120px + min(44dvh,420px))}
+  #tree:is([data-sheet=full],[data-column=personal]) .al-tray{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  #tree:is([data-sheet=full],[data-column=personal]) .al-tray[data-running=false]{display:none}
+}

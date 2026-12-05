@@ -162,7 +162,8 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
   function track(promise,label){const task=startTask(label);Promise.resolve(promise).then(value=>{task.done();return value;},error=>{task.fail(error);});return promise;}
   if(acts){
     // Reading a long journal happens in the background; the tray shows it only when it takes a while, or fails.
-    let task=null;const slow=view.setTimeout(()=>{task=startTask(t('journal'));},800);
+    // A phone's first seconds (an app's WebView waking, its storage opening) are not yet "a while".
+    let task=null;const slow=view.setTimeout(()=>{task=startTask(t('journal'));},3000);
     acts.ready.then(status=>{view.clearTimeout(slow);
       if(status.damaged)(task??startTask(t('journal'))).fail(`${status.damaged.error} · ${status.damaged.seq}`);
       else task?.done(`${status.loaded} ${t(status.tier==='bridge'?'journalAtBridge':'journalLoaded')}`);

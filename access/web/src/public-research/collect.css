@@ -7,3 +7,13 @@
 
 /* While a card fills the sheet the button steps away; it is back when the sheet folds (and in the palette always). */
 #tree:is([data-sheet=open],[data-sheet=full]) .cl-fab{display:none}
+/* Nor does it cover the reader's own panel or the first card of controls; over a folded card it rises above the
+   row of the map's tools, which then stand on that card. */
+#tree:is([data-column=personal],:has(.ps-controls:not([hidden]))) .cl-fab{display:none}
+#tree[data-sheet=peek]:not([data-column=overview]) .cl-fab{bottom:calc(172px + env(safe-area-inset-bottom,0px))}
+/* A finger chooses the kind of note from chips, not from small words. */
+@media (pointer:coarse){
+  .cl-tags .ad-tab{min-height:36px;padding:0 14px;border:1px solid var(--ps-line-strong);border-radius:999px;background:transparent;text-decoration:none}
+  .cl-tags .ad-tab[aria-pressed=true]{border-color:#dcc690b3;background:#dcc6901a;text-decoration:none}
+  .cl-sheet :is(.ad-close,.primary,.text-button:not(.ad-tab)){min-width:44px;min-height:44px}
+}
