@@ -1,0 +1,9 @@
+/* The agent's hand: a pointer of its own colour, so a reader always sees whose hand is moving (TOS-D-0092). */
+.agent-hand{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;will-change:transform;color:#b8873a;--hand-glow:rgba(214,170,92,.32)}
+.agent-hand[hidden]{display:none}
+.agent-hand svg{display:block;margin:-2px 0 0 -3px;filter:drop-shadow(0 1px 1.5px rgba(40,28,10,.35))}
+.agent-hand-arrow{fill:#fbf3e2;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.agent-hand-ring{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,var(--hand-glow),transparent 70%);opacity:.9}
+.agent-hand-name{position:absolute;left:18px;top:18px;padding:1px 6px;border-radius:8px;font:500 10.5px/1.4 Inter,system-ui,sans-serif;letter-spacing:.02em;color:#6f4f1c;background:rgba(251,243,226,.86);border:1px solid rgba(184,135,58,.35);white-space:nowrap}
+:root[data-theme="night"] .agent-hand-name,.theme-night .agent-hand-name{color:#f0d9a8;background:rgba(36,28,16,.82)}
+@media (prefers-reduced-motion: reduce){.agent-hand-ring{display:none}}

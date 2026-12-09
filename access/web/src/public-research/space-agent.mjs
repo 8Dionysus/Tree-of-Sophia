@@ -1,0 +1,153 @@
+// The agent's eyes and body in the stand's space (TOS-D-0092).
+//
+// Eyes: sensors that run without a model. Each reads the sky's own numbers (sky.camera, sky.scene, sky.predict) and
+// returns a ready, compact view: the stars in sight as typed rows, what is in focus and under the hand, what changed
+// since a view the agent already holds, and the time each view took. A view of an unchanged frame is served from cache.
+//
+// Body: gestures computed from the same mathematics. To turn the space by an angle the hand drags by
+// angle / turnPerPixel pixels; to zoom by a ratio it turns the wheel by ln(ratio) / (.0012 · zoomSpeed); to open a
+// star it reaches the star's projected centre and clicks. The page receives a person's events and answers as to a person.
+
+import {createAgentHand} from './agent-hand.mjs';
+
+const STAR_COLUMNS=['id','label','kind','x','y','z','d','r','reach','flags'];
+const round=(value,digits=1)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
+const reachWord=reach=>!reach?'':reach.kind==='self'?'self':reach.kind==='star'?`star:${reach.id}`:reach.kind==='link'?`link:${reach.id}`:reach.kind==='control'?`control:${reach.label||reach.tag}`:reach.kind;
+
+/** The compact form of a scene: stars in sight as rows under named columns, nearest first, with the camera beside them. */
+export function compactScene(scene,{all=false,limit=120,near=null}={}){
+  let stars=scene.stars.filter(star=>all||(star.shown&&star.inView));
+  const rank=new Map(scene.order.map((id,i)=>[id,i]));
+  stars=near?stars.sort((a,b)=>Math.hypot(a.x-near.x,a.y-near.y)-Math.hypot(b.x-near.x,b.y-near.y)):stars.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
+  const rows=stars.slice(0,limit).map(star=>[star.id,star.label,star.kind,star.x,star.y,star.z,star.d,star.r,reachWord(star.reach),[star.selected&&'selected',star.dim&&'dim',star.major&&'major',star.labelBox&&'named'].filter(Boolean).join(',')]);
+  const c=scene.camera;
+  return {frame:scene.frame,size:scene.size,origin:scene.origin,
+    camera:{yaw:round(c.yaw,4),pitch:round(c.pitch,4),zoom:round(c.zoom,3),pan:[round(c.pan.x),round(c.pan.y)],center:c.center.map(v=>round(v,2)),fit:round(c.fit,4),viewport:c.viewport,base:round(c.base,4),stretch:[round(c.stretchX,4),round(c.stretchY,4)],axes:c.axes,focal:c.focal},
+    selected:scene.selected,selectedLink:scene.selectedLink,
+    counts:{stars:scene.stars.length,inSight:scene.stars.filter(star=>star.shown&&star.inView).length,rows:rows.length,links:scene.links.filter(link=>link.shown).length},
+    columns:STAR_COLUMNS,rows,
+    links:scene.links.filter(link=>link.shown&&link.label).slice(0,limit).map(link=>[link.id,link.from,link.to,link.kind,link.label]),
+    names:scene.clusters.map(cluster=>[cluster.id,cluster.title,cluster.box])};
+}
+
+/** What changed between two scenes: stars that came into sight or left it, moved on screen, came nearer or went deeper, and the camera's turn. */
+export function sceneDiff(before,after,{moved=2}={}){
+  const was=new Map(before.stars.map(star=>[star.id,star])),seen=star=>star&&star.shown&&star.inView;
+  const entered=[],left=[],shifted=[];
+  for(const star of after.stars){
+    const old=was.get(star.id);
+    if(seen(star)&&!seen(old))entered.push(star.id);
+    else if(!seen(star)&&seen(old))left.push(star.id);
+    else if(seen(star)&&Math.hypot(star.x-old.x,star.y-old.y)>=moved)shifted.push([star.id,round(star.x-old.x),round(star.y-old.y),round(star.z-old.z)]);
+  }
+  for(const [id,old] of was)if(seen(old)&&!after.stars.some(star=>star.id===id))left.push(id);
+  const a=before.camera,b=after.camera;
+  return {from:before.frame,to:after.frame,camera:{yaw:round(b.yaw-a.yaw,4),pitch:round(b.pitch-a.pitch,4),zoom:round(b.zoom/a.zoom,4),pan:[round(b.pan.x-a.pan.x),round(b.pan.y-a.pan.y)]},
+    selected:before.selected!==after.selected?{from:before.selected,to:after.selected}:null,entered,left,moved:shifted};
+}
+
+/**
+ * Eyes and a body for one stand. `sky()` returns the stand's sky (constructor/sky.mjs); `context(id)` may add what the
+ * Tree says of a star (its kind and owner) to a focus view.
+ */
+export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOptions={},watchRest=true}={}){
+  let hand=null,cached=null,kept=new Map(),stamp=0;
+  const timings={};
+  const timed=(name,work)=>{const begun=performance.now(),value=work(),ms=performance.now()-begun;const t=timings[name]??={runs:0,last:0,mean:0};t.runs++;t.last=round(ms,2);t.mean=round(t.mean+(ms-t.mean)/t.runs,2);return {value,ms:round(ms,2)};};
+  const view=()=>{const s=sky();if(!s?.scene)throw new TypeError('The space is not open on this page');if(watchRest&&!stopWatch)watch();return s;};
+  const body=()=>hand??=createAgentHand({doc,...handOptions});
+  // A scene is read once per drawn frame: a second look at the same frame is the first one's.
+  function scene(){
+    const s=view(),frame=s.camera().frame;
+    if(cached?.frame===frame)return {value:cached,ms:0,cached:true};
+    const read=timed('scene',()=>s.scene());cached=read.value;
+    // The last few scenes are kept so that a diff can be asked against a scene the agent already holds.
+    const token=`s${++stamp}`;cached.token=token;kept.set(token,cached);if(kept.size>8)kept.delete(kept.keys().next().value);
+    return {...read,cached:false};
+  }
+  // The eyes keep watch on their own: each time the space comes to rest, the scene is read in the browser's idle time,
+  // so that the agent's next look finds it ready.
+  let stopWatch=null;
+  function watch(){
+    const s=sky();if(stopWatch||!s?.onRest)return;
+    const idle=globalThis.requestIdleCallback??(work=>setTimeout(work,30));
+    stopWatch=s.onRest(()=>idle(()=>{try{scene();timings.watch=(timings.watch??0)+1;}catch{}},{timeout:300}));
+  }
+  if(watchRest)watch();
+  const client=(s,point)=>({x:s.origin.x+point.x,y:s.origin.y+point.y});
+  // A quiet spot of sky from which a drag turns the space and touches nothing: the free area's middle first, then a widening ring.
+  function quietSpot(){
+    const s=view(),{viewport}=s.camera().now,mid={x:(viewport.left+viewport.right)/2,y:(viewport.top+viewport.bottom)/2};
+    for(let ring=0;ring<6;ring++)for(let k=0;k<Math.max(1,ring*8);k++){
+      const angle=k/Math.max(1,ring*8)*Math.PI*2,p={x:mid.x+Math.cos(angle)*ring*38,y:mid.y+Math.sin(angle)*ring*30};
+      if(s.reach(p.x,p.y).kind==='sky')return p;
+    }
+    return mid;
+  }
+
+  const agent={
+    /** The camera now and where it is heading, and the constants the projection uses. */
+    camera(){return timed('camera',()=>view().camera()).value;},
+    /** The stars in sight as compact rows, with the camera; `all` includes those out of sight, `near` orders by distance to a point. */
+    look({all=false,limit=120,near=null}={}){const read=scene(),compact=timed('look',()=>compactScene(read.value,{all,limit,near}));return {...compact.value,moving:view().camera().moving,token:read.value.token,ms:round(read.ms+compact.ms,2),cost:read.value.cost,cached:read.cached};},
+    /** What changed since a scene the agent holds (by its token): entered, left, moved stars and the camera's change. */
+    changes(token){const before=kept.get(token);if(!before)throw new TypeError('That view is no longer kept; look again.');const read=scene(),diff=timed('changes',()=>sceneDiff(before,read.value));return {...diff.value,token:read.value.token,ms:round(read.ms+diff.ms,2)};},
+    /** What is in focus: the chosen star, the star or control under the hand, and what the Tree says of each. */
+    focus(){
+      const read=scene(),s=read.value,where=hand?hand.where():null,pick=id=>{const star=s.stars.find(item=>item.id===id);return star?{id,label:star.label,x:star.x,y:star.y,z:star.z,tree:context(id)}:null;};
+      return {selected:s.selected?pick(s.selected):null,selectedLink:s.selectedLink,hand:where?{...where,star:where.over?.kind==='star'?pick(where.over.id):null}:null,token:s.token};
+    },
+    /** Where stars or world points would be drawn under a camera pose, before any turn is made. */
+    predict(input={}){return timed('predict',()=>view().predict(input)).value;},
+    /** The world point under a screen point at a camera depth. */
+    unproject(point,depth=0){return view().unproject(point,depth);},
+    /** How long each sensor took, last and on average, in milliseconds. */
+    timings(){return JSON.parse(JSON.stringify(timings));},
+    /** Resolves once the space rests. */
+    settled(timeout){return view().settled(timeout);},
+
+    hand:body,
+    /** Reach the hand to a star's centre as it is drawn now. */
+    async pointAt(id){const s=scene().value,star=s.stars.find(item=>item.id===id);if(!star)throw new TypeError('Unknown star');if(!star.shown||!star.inView)throw new TypeError('The star is out of sight; turn or zoom toward it first.');return body().moveTo(client(s,star),{width:Math.max(8,star.r*2+6)});},
+    /** Reach a star and click it, as a reader opens a star. */
+    async open(id){await agent.pointAt(id);const done=await body().click();await view().settled(2500);return {...done,selected:view().scene({reach:false,labels:false,links:false}).selected};},
+    /** Reach a client point and click it. */
+    async clickAt(point){await body().moveTo(point);return body().click();},
+    /**
+     * Turn the space by angles (radians) with a drag across quiet sky: the drag's length is the angle divided by the
+     * turn a pixel makes, so the turn is known before the hand moves.
+     */
+    async turn({yaw=0,pitch=0}={}){
+      const s=view(),{turnPerPixel,pitchRange}=s.camera().steer,from=s.camera().target,origin=scene().value.origin;
+      const goal=Math.max(pitchRange[0],Math.min(pitchRange[1],from.pitch+pitch)),dx=yaw/turnPerPixel,dy=(goal-from.pitch)/turnPerPixel;
+      const start=quietSpot(),hand=body();
+      // A turn wider than the screen allows is made in several strokes, as a person makes it.
+      const room={x:Math.max(80,(s.camera().now.viewport.right-s.camera().now.viewport.left)*.42),y:Math.max(60,(s.camera().now.viewport.bottom-s.camera().now.viewport.top)*.38)};
+      const strokes=Math.max(1,Math.ceil(Math.max(Math.abs(dx)/room.x,Math.abs(dy)/room.y)));
+      for(let i=0;i<strokes;i++){
+        const a=client({origin},{x:start.x-dx/strokes/2,y:start.y-dy/strokes/2}),b={x:a.x+dx/strokes,y:a.y+dy/strokes};
+        await hand.moveTo(a,{width:60});await hand.drag(b);
+      }
+      await view().settled(3000);
+      const after=view().camera().now;
+      return {asked:{yaw,pitch},pixels:{x:round(dx),y:round(dy)},strokes,camera:{yaw:round(after.yaw,4),pitch:round(after.pitch,4)},error:{yaw:round(after.yaw-(from.yaw+yaw),4),pitch:round(after.pitch-goal,4)}};
+    },
+    /** Zoom by a ratio with the wheel over a point (a star's id, a client point, or the middle of the space). */
+    async zoom(ratio,{at=null}={}){
+      if(!(ratio>0))throw new TypeError('Choose a zoom ratio above zero');
+      const s=view(),c=s.camera(),delta=-Math.log(ratio)/c.steer.zoomPerWheel,shot=scene().value;
+      let point=at&&typeof at==='object'?at:null;
+      if(typeof at==='string'){const star=shot.stars.find(item=>item.id===at);if(star)point=client(shot,star);}
+      point??=client(shot,quietSpot());
+      await body().moveTo(point,{width:40});await body().wheel(delta);await view().settled(3000);
+      return {asked:ratio,wheel:round(delta),zoom:{before:round(c.target.zoom,3),after:round(view().camera().target.zoom,3)}};
+    },
+    /** The record of the hand's gestures, which `replay` makes again exactly. */
+    record(){return hand?hand.record():[];},
+    replay(items){return body().replay(items);},
+    /** Start the eyes' watch if the space was not open when they were made. */
+    watch,
+    dispose(){stopWatch?.();stopWatch=null;hand?.dispose();hand=null;kept.clear();cached=null;},
+  };
+  return agent;
+}

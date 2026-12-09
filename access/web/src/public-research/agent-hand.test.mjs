@@ -1,0 +1,36 @@
+import {describe,expect,it} from 'vitest';
+import {fittsSeconds,minimumJerk,planReach,seeded} from './agent-hand.mjs';
+
+describe('the agent hand',()=>{
+  it('plans the same reach from the same seed, and another from another',()=>{
+    const a=planReach({x:100,y:600},{x:900,y:180},{seed:7}),b=planReach({x:100,y:600},{x:900,y:180},{seed:7}),c=planReach({x:100,y:600},{x:900,y:180},{seed:8});
+    expect(a).toEqual(b);expect(a).not.toEqual(c);
+  });
+  it('ends exactly on the target, in about the time Fitts’s law gives',()=>{
+    for(const seed of [1,2,3,4,5]){
+      const path=planReach({x:10,y:10},{x:610,y:410},{seed,width:16}),last=path.at(-1),expected=fittsSeconds(Math.hypot(600,400),16)*1000;
+      expect([last.x,last.y]).toEqual([610,410]);
+      expect(last.t).toBeGreaterThan(expected*.85);expect(last.t).toBeLessThan(expected*1.35);
+    }
+  });
+  it('takes longer to a farther or narrower target',()=>{
+    expect(fittsSeconds(800,16)).toBeGreaterThan(fittsSeconds(200,16));
+    expect(fittsSeconds(400,8)).toBeGreaterThan(fittsSeconds(400,40));
+  });
+  it('starts and ends at rest, fastest in the middle',()=>{
+    expect(minimumJerk(0)).toBe(0);expect(minimumJerk(1)).toBe(1);expect(minimumJerk(.5)).toBeCloseTo(.5,12);
+    const step=.001,speed=t=>(minimumJerk(t+step)-minimumJerk(t))/step;
+    expect(speed(0)).toBeLessThan(.01);expect(speed(.999)).toBeLessThan(.01);expect(speed(.5)).toBeGreaterThan(1.8);
+  });
+  it('bends a long reach and corrects it: the path leaves the straight line and its last part is slow',()=>{
+    const path=planReach({x:0,y:0},{x:1000,y:0},{seed:11}),off=Math.max(...path.map(p=>Math.abs(p.y)));
+    expect(off).toBeGreaterThan(2);expect(off).toBeLessThan(250);
+    const tail=path.slice(-4),pace=(tail.at(-1).x-tail[0].x)/(tail.at(-1).t-tail[0].t||1);
+    expect(Math.abs(pace)).toBeLessThan(1.5);
+  });
+  it('draws its variation from a bounded, seeded source',()=>{
+    const r=seeded(42),values=Array.from({length:2000},()=>r.normal(0,1));
+    expect(Math.max(...values.map(Math.abs))).toBeLessThanOrEqual(2.5);
+    const mean=values.reduce((a,b)=>a+b,0)/values.length;expect(Math.abs(mean)).toBeLessThan(.1);
+  });
+});

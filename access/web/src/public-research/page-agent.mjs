@@ -3,6 +3,7 @@ import {actJournalTools} from '../act-journal/agent-tools.mjs';
 import {createWebMCPAdapter} from '../webmcp.ts';
 import {runResearchOperation} from './research-operations.mjs';
 import {localeValue} from './locale.mjs';
+import {createSpaceAgent} from './space-agent.mjs';
 import {createReference,validateReference,referenceDocumentId,referenceVersionId} from '../corpus-reader/model.mjs';
 
 const SOURCE_CURSOR='tos-bonsai-source-1.';
@@ -115,10 +116,33 @@ export function connectResearchPage({index,space,experience,session,api,workspac
   ];
   extra.push({name:'tos.bonsai.view-state',description:'Read what the person sees besides the selection: presence layer (reading, research, with agents), lens, route and step, whether the workbench is open, and the passage chosen in the reader with its exact reference.',
     inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async()=>({content:[{type:'text',text:JSON.stringify(viewState()??{})}]})});
+  // The agent's eyes and body in the space (TOS-D-0092): sensors that read the sky's own numbers, and a hand that acts
+  // through a person's pointer events. The same object is the page's `tosSpace` for an agent that drives the browser.
+  const spaceAgent=space.sky?createSpaceAgent({sky:space.sky,doc:targetDocument,context:id=>{const item=index.get?.(id);return item?{kind:item.kind,title:localeValue(item.title,locale())}:null;}}):null;
+  if(spaceAgent){
+    const json=value=>({content:[{type:'text',text:JSON.stringify(value)}]});
+    const spaceTool=(name,description,inputSchema,run,readOnlyHint=false)=>extra.push({name,description,inputSchema,annotations:{readOnlyHint,untrustedContentHint:true},execute:async input=>json(await run(input??{}))});
+    const point=schema({x:{type:'number'},y:{type:'number'}},['x','y']);
+    spaceTool('tos.space.camera','Read the camera of the space: yaw, pitch (radians), zoom, pan, center, fit, free area, base, stretch, focal, now and where it is heading, and the turn a dragged pixel and a wheel pixel make. The screen place of a world point is projectPoint(frame, point) in constructor/sky-camera.mjs.',schema({}),()=>spaceAgent.camera(),true);
+    spaceTool('tos.space.look','See the space: the stars in sight as rows under columns [id,label,kind,x,y,z,d,r,reach,flags], nearest first. x,y are pixels in the space (add origin for the window), z the camera depth (larger is nearer), d the perspective factor, r the drawn radius, reach what a click at the star would hit (self, star:<id>, link:<id>, control:<name>). Keep the token to ask for changes; moving says the camera is still on its way (wait with tos.space.settle).',schema({all:{type:'boolean'},limit:{type:'integer',minimum:1,maximum:2000},near:point}),input=>spaceAgent.look(input),true);
+    spaceTool('tos.space.changes','What changed since a look (by its token): stars that entered or left sight, moved on screen (id, dx, dy, dz), the camera change and the selection change.',schema({token:str},['token']),input=>spaceAgent.changes(input.token),true);
+    spaceTool('tos.space.focus','What is in focus: the chosen star and link, and the star or control under the agent hand, with what the Tree says of them.',schema({}),()=>spaceAgent.focus(),true);
+    spaceTool('tos.space.predict','Compute where stars (by ids, or all) and world points would be drawn under a camera pose {yaw,pitch,zoom,pan:{x,y}}, before turning. Without a pose, where they come to rest.',schema({pose:{type:'object'},ids:{type:'array',items:str,maxItems:2000},points:{type:'array',items:{type:'array',items:{type:'number'},minItems:3,maxItems:3},maxItems:200}}),input=>spaceAgent.predict(input),true);
+    spaceTool('tos.space.unproject','The world point under a screen point (pixels in the space) at a camera depth.',schema({x:{type:'number'},y:{type:'number'},depth:{type:'number'}},['x','y']),input=>({world:spaceAgent.unproject({x:input.x,y:input.y},input.depth??0)}),true);
+    spaceTool('tos.space.settle','Wait until the camera and layout rest (up to timeout_ms, default 4000); returns whether they did.',schema({timeout_ms:{type:'integer',minimum:0,maximum:20000}}),async input=>({rested:await spaceAgent.settled(input.timeout_ms??4000)}),true);
+    spaceTool('tos.space.timings','How long each sensor took, last and on average, in milliseconds.',schema({}),()=>spaceAgent.timings(),true);
+    spaceTool('tos.space.point','Move the agent hand, as a person moves a mouse, to a star (star_id) or a window point (x, y).',schema({star_id:str,x:{type:'number'},y:{type:'number'}}),input=>input.star_id?spaceAgent.pointAt(input.star_id):spaceAgent.hand().moveTo({x:input.x,y:input.y}));
+    spaceTool('tos.space.open','Reach a star in sight with the agent hand and click it, as a reader opens a star.',schema({star_id:str},['star_id']),input=>spaceAgent.open(input.star_id));
+    spaceTool('tos.space.turn','Turn the space by yaw and tilt it by pitch (radians) with the agent hand, dragging across quiet sky; the drag length is computed from the turn a pixel makes. Returns the camera after the turn and its error.',schema({yaw:{type:'number'},pitch:{type:'number'}}),input=>spaceAgent.turn(input));
+    spaceTool('tos.space.zoom','Zoom by a ratio (2 is twice as near) with the agent hand turning the wheel over a star (at: star id), a window point, or the middle.',schema({ratio:{type:'number',exclusiveMinimum:0},at:{}},['ratio']),input=>spaceAgent.zoom(input.ratio,{at:input.at??null}));
+    spaceTool('tos.space.record','The agent hand gestures so far, each with its seed; tos.space.replay makes them again exactly.',schema({}),()=>spaceAgent.record(),true);
+    spaceTool('tos.space.replay','Make recorded gestures again, with their seeds.',schema({items:{type:'array',items:{type:'object'},maxItems:500}},['items']),input=>spaceAgent.replay(input.items));
+    if(targetDocument.defaultView)targetDocument.defaultView.tosSpace=spaceAgent;
+  }
   // Addressed act commands sit beside the pointing ones: they name their targets and never cancel each other.
   if(acts)extra.push(...actJournalTools(acts,{tier:actTier}));
   const allowed=new Set(['tos.page.context','tos.page.cancel',...Object.keys(handlers)]);
   const adapter=createWebMCPAdapter(registry,targetDocument,allowed,extra);
   void adapter.start();
-  return {registry,adapter,refresh:()=>registry.notifyStateChange(),destroy(){disposed=true;adapter.stop();registry.cancel();}};
+  return {registry,adapter,space:spaceAgent,refresh:()=>registry.notifyStateChange(),destroy(){disposed=true;adapter.stop();registry.cancel();spaceAgent?.dispose();if(targetDocument.defaultView?.tosSpace===spaceAgent)delete targetDocument.defaultView.tosSpace;}};
 }
