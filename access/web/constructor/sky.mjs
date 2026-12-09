@@ -403,7 +403,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(measured||!frontFit||!nodes.length)return;
     const key=`${tyaw.toFixed(3)},${tpitch.toFixed(3)},${layoutVersion},${frontFit},${targetCenter.join(',')},${Object.values(targetViewport).map(v=>v.toFixed(0)).join(',')}`;
     if(key===fittedFor)return;fittedFor=key;
-    const c=Math.cos(tyaw),s=Math.sin(tyaw),cp=Math.cos(tpitch),sp=Math.sin(tpitch),sx=widen(targetViewport);
+    targetFit=fitFor(tyaw,tpitch);
+  }
+  // The framing fit of the whole space at a turn: the same reckoning for the turn the sky makes and for a turn predicted.
+  function fitFor(yaw,pitch){
+    const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),sx=widen(targetViewport);
     const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity],points=[];
     for(const n of [...nodes,...dots]){
       const x=(n.target[0]-targetCenter[0])*sx,y=n.target[1]-targetCenter[1],z=n.target[2]-targetCenter[2];
@@ -418,7 +422,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       for(const [rx,ry,zz] of points){const d=FOCAL/Math.max(130,FOCAL-zz*fit);x0=Math.min(x0,rx*fit*d);x1=Math.max(x1,rx*fit*d);y0=Math.min(y0,ry*fit*d);y1=Math.max(y1,ry*fit*d);}
       fit*=Math.min(1,810*sx/Math.max(1,x1-x0),455/Math.max(1,y1-y0));
     }
-    targetFit=fit;
+    return fit;
   }
   // The day's paper (sky-paper.mjs): the GPU painter turns the scene over and lays it on the page's paper itself, and the
   // canvas is marked so that the page's own filter and blend step aside; what it cannot read stays with the page.
@@ -1696,7 +1700,10 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     camera(){return {now:cameraNumbers(false),target:cameraNumbers(true),rest:{yaw:restYaw,pitch:restPitch},measured:measured?{axes:measured.axes}:null,moving:!!(drag||velocity)||Math.abs(yaw-tyaw)+Math.abs(pitch-tpitch)+Math.abs(zoom-tzoom)+Math.abs(pan.x-tpan.x)+Math.abs(pan.y-tpan.y)>.005,frame:frameSeq,steer:steerNow()};},
     /** Where the given world points (or stars by id) would be drawn under a camera: the settled one, or a pose given in its place. */
     predict({pose=null,ids=null,points=null}={}){
-      const frame=cameraFrame({...cameraNumbers(true),...(pose??{}),axes:measured?.axes??''});
+      const rest=cameraNumbers(true),turned=pose&&(Number.isFinite(pose.yaw)||Number.isFinite(pose.pitch));
+      // A turn reframes the space (turnFit): the predicted pose takes the fit that turn would take.
+      const fit=Number.isFinite(pose?.fit)?pose.fit:turned&&!measured&&frontFit&&nodes.length?fitFor(Number.isFinite(pose.yaw)?pose.yaw:rest.yaw,clamp(Number.isFinite(pose.pitch)?pose.pitch:rest.pitch,...PITCH)):rest.fit;
+      const frame=cameraFrame({...rest,...(pose??{}),fit,axes:measured?.axes??''});
       const stars=(Array.isArray(ids)?ids.map(id=>nodes.find(n=>n.id===id)).filter(Boolean):nodes).map(n=>{const p=projectPoint(frame,n.target);return {id:n.id,x:round(p.x,1),y:round(p.y,1),z:round(p.z,1),d:round(p.d,3),inView:inViewport(frame.viewport,p)};});
       return {camera:{yaw:frame.yaw,pitch:frame.pitch,zoom:frame.zoom,pan:frame.pan,center:frame.center,fit:frame.fit},stars,points:(points??[]).map(point=>{const p=projectPoint(frame,point);return {world:point,x:round(p.x,1),y:round(p.y,1),z:round(p.z,1),d:round(p.d,3)};})};
     },

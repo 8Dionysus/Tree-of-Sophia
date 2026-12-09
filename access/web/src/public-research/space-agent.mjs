@@ -69,7 +69,9 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
   const FIXED_KEYS=[['close','Escape',{},'Close the top layer (a reading, the bench, search, a comparison)'],['undo','KeyZ',{ctrl:true},'Undo a space action'],['redo','KeyZ',{ctrl:true,shift:true},'Redo a space action']];
   function keys(){
     let prefs;try{prefs=normalizePrefs(JSON.parse(globalThis.localStorage?.getItem(CONTROL_PREFS_KEY)??'null'));}catch{prefs=normalizePrefs(null);}
-    return [...Object.keys(DEFAULT_KEYS).map(action=>({action,code:prefs.keys[action],label:keyLabel(prefs.keys[action]),mods:{},does:STAND_KEYS[action]??action})),
+    // The palette's key works with Ctrl (⌘ on a Mac) only, as action-layer.mjs listens for it.
+    const MODS={palette:{ctrl:true}};
+    return [...Object.keys(DEFAULT_KEYS).map(action=>{const mods=MODS[action]??{};return {action,code:prefs.keys[action],label:[mods.ctrl&&'Ctrl',keyLabel(prefs.keys[action])].filter(Boolean).join('+'),mods,does:STAND_KEYS[action]??action};}),
       ...FIXED_KEYS.map(([action,code,mods,does])=>({action,code,label:[mods.ctrl&&'Ctrl',mods.shift&&'Shift',keyLabel(code)].filter(Boolean).join('+'),mods,does}))];
   }
   // A scene is read once per drawn frame: a second look at the same frame is the first one's.
