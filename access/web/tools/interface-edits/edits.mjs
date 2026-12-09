@@ -173,8 +173,8 @@ export function rollbackTo(repo, to) {
   const targets = commits.filter(commit => after.has(commit.sha));
   if (!targets.length) throw new InterfaceEditRefusal('Интерфейс уже в этой точке.');
   const label = commits.find(commit => commit.sha === point);
-  const name = label ? quote(label.subject) : 'до правок';
-  return revertInto(repo, targets, `Откат к ${name}: ${targets.length} шаг(ов)`, 'undo');
+  const name = label ? `к ${quote(label.subject)}` : 'до всех правок';
+  return revertInto(repo, targets, `Откат ${name}: ${targets.length} шаг(ов)`, 'undo');
 }
 
 /** Takes a step back back: reverts an undo, so what it reverted is in effect again. */
