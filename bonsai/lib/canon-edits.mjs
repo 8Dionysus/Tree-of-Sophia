@@ -1,0 +1,211 @@
+// Canon forms of the stand's own words (TOS-D-0097): a reading's title, the words of an image (its screen reader
+// text and caption), and the fragment a reading shows. Like the link form (canon-forms.mjs, TOS-D-0091), each is
+// filled by the proposer, completed by the bonsai and decided by the person; a form that is not filled cannot be
+// accepted, and the applier writes a filled one into the module that owns it, in that module's layout.
+//
+// `checkForm` and `formProblems` are the one entry for every form: the act desk and the applier call them and never
+// a single form's checker. `applyEdit` makes the change a filled form describes on copies of the modules.
+//
+// Pure (no Node imports): the desk runs the proposer's part on the device.
+
+import {BONSAI_LOCALES} from './locale-tag.mjs';
+import {at,chars,checkLinkForm,citeEnd,formOf,normalizeQuote,proposerProblems as linkProblems,STATEMENT_MAX,STATEMENT_MIN,text} from './canon-forms.mjs';
+import {isPlace,placeOf,samePlace} from './accepted-links.mjs';
+
+export const TITLE_MIN=2,TITLE_MAX=120,ALT_MIN=10,ALT_MAX=250,CAPTION_MAX=200,EDGE_MIN=8,EDGE_MAX=200;
+const MEDIA_ROLES_SHAPE=['subject','image','role'];
+
+/** Every language of the stand filled, each within bounds: the problems, by language. */
+function wordsProblems(path,value,{min=1,max,optional=false}={}){
+  if(value===undefined&&optional)return [];
+  if(!value||typeof value!=='object'||Array.isArray(value))return [{path,problem:`not an object of languages (${BONSAI_LOCALES.join(', ')})`}];
+  const problems=[];
+  for(const language of BONSAI_LOCALES){
+    const words=text(value[language]);
+    if(!words)problems.push({path:`${path}.${language}`,problem:'missing'});
+    else if(chars(words)<min||chars(words)>max)problems.push({path:`${path}.${language}`,problem:`${chars(words)} characters; ${min}–${max} are expected`});
+  }
+  return problems;
+}
+const statementProblems=change=>{
+  const words=text(change?.statement);
+  if(chars(words)<STATEMENT_MIN)return [{path:'change.statement',problem:`${chars(words)} characters; at least ${STATEMENT_MIN}: what the place says and why the change fits`}];
+  if(chars(words)>STATEMENT_MAX)return [{path:'change.statement',problem:`more than ${STATEMENT_MAX} characters`}];
+  return [];
+};
+const recordProblems=record=>[
+  ...(!Array.isArray(record.grounds)||!record.grounds.length?[{path:'grounds',problem:'no ground address'}]:[]),
+  ...(record.author?.type==='agent'&&!text(record.author?.model)?[{path:'author.model',problem:'an agent names its model'}]:[]),
+];
+const edge=(path,value)=>{
+  const words=normalizeQuote(value);
+  if(!words)return [{path,problem:'missing: copy the original\'s words'}];
+  return chars(words)<EDGE_MIN||chars(words)>EDGE_MAX?[{path,problem:`${chars(words)} characters; ${EDGE_MIN}–${EDGE_MAX} are expected`}]:[];
+};
+
+/** The proposer's part of any form, checked without the stand's data. */
+export function formProblems(record){
+  const found=formOf(record);
+  if(!found)return [];
+  if(found.missing||found.form.id==='link')return linkProblems(record);
+  const change=record.body?.change??{},own=[];
+  if(found.form.id==='title'){
+    const title=change.title;
+    if(!text(title?.reading))own.push({path:'change.title.reading',problem:'missing'});
+    if(title?.step!==undefined&&!text(title.step))own.push({path:'change.title.step',problem:'empty'});
+    if(!text(title?.from?.ru)&&!text(title?.from?.en))own.push({path:'change.title.from',problem:'missing: the title as it stands now'});
+    own.push(...wordsProblems('change.title.to',title?.to,{min:TITLE_MIN,max:TITLE_MAX}));
+    if(title?.from&&title?.to&&text(title.from.ru)===text(title.to.ru)&&text(title.from.en)===text(title.to.en))own.push({path:'change.title.to',problem:'the same as the title now'});
+  }else if(found.form.id==='caption'){
+    const caption=change.caption,use=caption?.use;
+    if(!use||MEDIA_ROLES_SHAPE.some(key=>!text(use[key])))own.push({path:'change.caption.use',problem:'not {subject, image, role}'});
+    own.push(...wordsProblems('change.caption.alt',caption?.alt,{min:ALT_MIN,max:ALT_MAX}));
+    own.push(...wordsProblems('change.caption.caption',caption?.caption,{min:1,max:CAPTION_MAX,optional:true}));
+    if(!Array.isArray(caption?.basis)||!caption.basis.length||!caption.basis.every(item=>typeof item==='string'&&item))own.push({path:'change.caption.basis',problem:'name the fields of the provider\'s record the words rest on'});
+  }else if(found.form.id==='fragment'){
+    const fragment=change.fragment;
+    if(!text(fragment?.reading))own.push({path:'change.fragment.reading',problem:'missing'});
+    if(fragment?.index!==undefined&&!(Number.isInteger(fragment.index)&&fragment.index>=0))own.push({path:'change.fragment.index',problem:'not a whole number from 0'});
+    if(!isPlace(fragment?.from))own.push({path:'change.fragment.from',problem:'not an exact place'});
+    if(!isPlace(fragment?.to))own.push({path:'change.fragment.to',problem:'not an exact place'});
+    if(isPlace(fragment?.from)&&isPlace(fragment?.to)){
+      if(samePlace(fragment.from,fragment.to))own.push({path:'change.fragment.to',problem:'the same place as now'});
+      else if(fragment.from.w!==fragment.to.w)own.push({path:'change.fragment.to',problem:'another work: a fragment keeps its work'});
+    }
+    own.push(...edge('change.fragment.opening',fragment?.opening),...edge('change.fragment.closing',fragment?.closing));
+  }
+  return [...own,...statementProblems(change),...recordProblems(record)].map(item=>({...item,who:'proposer'}));
+}
+
+/** A reading of the collection and, when named, its step: where a title or a fragment lives. */
+export function readingOf(collection,reading,step){
+  const passage=(collection?.passages??[]).find(item=>item.id===reading);
+  if(!passage)return null;
+  if(step===undefined||step===null)return {passage,node:passage};
+  const found=(passage.readingSteps??[]).find(item=>item.id===step);
+  return found?{passage,node:found}:null;
+}
+const shown=(value,limit=320)=>{const all=Array.from(String(value??''));return all.length>limit?`${all.slice(0,limit).join('').trimEnd()}…`:all.join('');};
+
+/** The use of an image media.json binds, its image and its work. */
+export function mediaUseOf(media,use){
+  const index=(media?.uses??[]).findIndex(item=>item.subject===use?.subject&&item.image===use?.image&&item.role===use?.role);
+  if(index<0)return null;
+  const image=media.images?.[use.image],work=image?media.works?.[image.work]:null;
+  return {index,use:media.uses[index],image,work};
+}
+
+/** The provider's record of a work in tiers for the desk: what it is, who holds it, its rights and its sources. */
+export const RECORD_LABELS={holder:['Хранитель','Holder'],inventory:['Инвентарный номер','Inventory number'],classification:['Вид','Kind'],
+  materials:['Материалы','Materials'],size:['Размер, мм','Size, mm'],series:['Серия','Series'],rights:['Права изображения','Image rights'],
+  record:['Запись поставщика','Provider record'],service:['Сервис изображения','Image service'],observed:['Наблюдение','Observed'],
+  digest:['Дайджест записи (sha256)','Record digest (sha256)'],depicts:['Изображает','Depicts']};
+export function recordTiers(found,locale='ru'){
+  const ru=locale==='ru',row=(key,_,value,extra={})=>value===null||value===undefined||value===''?null:{key,label:RECORD_LABELS[key][ru?0:1],value,...extra};
+  const work=found?.work??{},image=found?.image??{};
+  const title=(work.titles??[]).find(item=>item.role==='title')??work.titles?.[0];
+  return {
+    essence:{title:title?.text??null,language:title?.language??null,made:work.made?.[0]?.text??null,dating:work.dating?.source_wording?.text??work.dating?.value??null},
+    edition:[
+      row('holder',['Хранитель','Holder'],work.holder),row('inventory',['Инвентарный номер','Inventory number'],work.inventory),
+      row('classification',['Вид','Kind'],(work.classification??[]).join(', ')),row('materials',['Материалы','Materials'],(work.materials??[]).join(', ')),
+      row('size',['Размер, мм','Size, mm'],Array.isArray(work.size_mm)?work.size_mm.join(' × '):null),
+      row('series',['Серия','Series'],(work.titles??[]).filter(item=>item.role==='series').map(item=>item.text).join(' · ')),
+      row('rights',['Права изображения','Image rights'],image.rights?.label,image.rights?.statement?{href:image.rights.statement}:{}),
+    ].filter(Boolean),
+    provenance:[
+      row('record',['Запись поставщика','Provider record'],work.record,work.record?{href:work.record}:{}),
+      row('service',['Сервис изображения','Image service'],image.service,image.service?{href:image.service}:{}),
+      row('observed',['Наблюдение','Observed'],work.observed?.at??null),
+      row('digest',['Дайджест записи (sha256)','Record digest (sha256)'],work.observed?.record_sha256?`${work.observed.record_sha256.slice(0,12)}…`:null,{full:work.observed?.record_sha256}),
+      row('depicts',['Изображает','Depicts'],(work.depicts??[]).join(' · ')),
+    ].filter(Boolean),
+  };
+}
+
+/**
+ * The whole form of a proposal: the proposer's part, the bonsai's completion and the checks against the stand's
+ * modules. `{ok, problems, card}` for every form; the link form is checked by canon-forms.mjs. `ctx` is the one
+ * the link form reads, with `media`.
+ */
+export function checkForm(record,ctx){
+  const found=formOf(record);
+  if(!found)return {ok:false,problems:[{path:'body.category',who:'proposer',problem:'no canon form applies'}],card:null};
+  if(found.missing||found.form.id==='link')return checkLinkForm(record,ctx);
+  const problems=formProblems(record),change=record.body.change,bonsai=(path,problem)=>problems.push({path,who:'bonsai',problem});
+  const proposed={by:{type:record.author?.type??null,id:record.author?.id??null,...(record.author?.model?{model:record.author.model}:{})},at:record.at??null};
+  const card={form:found.form.id,version:found.form.version,statement:text(change.statement),proposed};
+  if(found.form.id==='title'||found.form.id==='fragment'){
+    const target=change[found.form.id]??{},where=readingOf(ctx.collection,target.reading,target.step);
+    card.reading={id:target.reading??null,step:target.step??null};
+    if(!where){bonsai(`change.${found.form.id}.reading`,`no reading ${target.reading}${target.step?` with a step ${target.step}`:''} in the collection`);return {ok:false,problems,card};}
+    card.reading.title=where.node.title??null;
+    const cites=where.node.body?.cite??[];
+    if(found.form.id==='title'){
+      const now=where.node.title??{};
+      if(target.from&&(text(target.from.ru)!==text(now.ru)||text(target.from.en)!==text(now.en)))
+        problems.push({path:'change.title.from',who:'proposer',problem:`the title is now «${now.ru??''}» / «${now.en??''}»`});
+      card.from=now;card.to=target.to??null;
+      const place=cites[0];
+      if(place){const {cite}=citeEnd(place,ctx);card.place=cite;card.excerpt=cite.text?shown(cite.text):null;}
+    }else{
+      const index=target.index??0,current=cites[index];
+      if(!current){bonsai('change.fragment.index',`the reading has no citation ${index}`);return {ok:false,problems,card};}
+      if(isPlace(target.from)&&!samePlace(current,target.from))problems.push({path:'change.fragment.from',who:'proposer',problem:`the reading cites ${JSON.stringify(placeOf(current))} now`});
+      card.index=index;
+      const before=citeEnd(current,ctx).cite;card.from=before;
+      if(isPlace(target.to)){
+        const {cite,missing}=citeEnd(target.to,ctx,target.reading);
+        card.to=cite;card.opening=normalizeQuote(target.opening);card.closing=normalizeQuote(target.closing);
+        for(const item of missing.filter(entry=>entry.field!=='readings'))bonsai(`cite.to.${item.field}`,item.problem);
+        if(cite.text){
+          const body=normalizeQuote(cite.text);
+          if(card.opening&&!body.startsWith(card.opening))problems.push({path:'change.fragment.opening',who:'proposer',problem:'the new fragment does not open with these words'});
+          if(card.closing&&!body.endsWith(card.closing))problems.push({path:'change.fragment.closing',who:'proposer',problem:'the new fragment does not close with these words'});
+        }
+      }
+    }
+  }else if(found.form.id==='caption'){
+    const target=change.caption??{},use=mediaUseOf(ctx.media,target.use);
+    card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=target.basis??[];
+    if(!use){bonsai('change.caption.use','no such use of an image in media.json');return {ok:false,problems,card};}
+    card.record=recordTiers(use,'en');card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null};
+    card.now={alt:use.use.alt??null,caption:use.use.caption??null};
+    for(const field of target.basis??[])if(at(use.work,field)===undefined)problems.push({path:'change.caption.basis',who:'proposer',problem:`the provider's record has no ${field}`});
+    card.grounds=(target.basis??[]).map(field=>({field,value:at(use.work,field)})).filter(item=>item.value!==undefined)
+      .map(item=>({field:item.field,value:typeof item.value==='object'?item.value.text??item.value.source_wording?.text??JSON.stringify(item.value):String(item.value)}));
+  }
+  return {ok:!problems.length,problems,card};
+}
+
+/**
+ * The change a filled form makes, on copies of the modules it touches: `{collection?, media?, catalogs?, summary}`,
+ * or `{reason}`. `catalogs` maps a language to the entries its bonsai catalogue gains (English form → words).
+ */
+export function applyEdit(record,ctx){
+  const found=formOf(record);
+  if(!found||found.missing||found.form.id==='link')return {reason:'not an edit form'};
+  const change=record.body.change,catalogs={};
+  const addWords=words=>{for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(words?.[language]))(catalogs[language]??={})[text(words.en)]=text(words[language]);};
+  const two=words=>({ru:text(words.ru),en:text(words.en)});
+  if(found.form.id==='title'||found.form.id==='fragment'){
+    const collection=structuredClone(ctx.collection),target=change[found.form.id],where=readingOf(collection,target.reading,target.step);
+    if(!where)return {reason:`no reading ${target.reading}`};
+    if(found.form.id==='title'){
+      where.node.title=two(target.to);addWords(target.to);
+      return {collection,catalogs,summary:`title of ${target.reading}${target.step?`/${target.step}`:''}`};
+    }
+    const index=target.index??0;
+    if(!where.node.body?.cite?.[index])return {reason:`no citation ${index}`};
+    where.node.body.cite[index]=placeOf(target.to);
+    return {collection,catalogs,summary:`fragment of ${target.reading}${target.step?`/${target.step}`:''}`};
+  }
+  if(found.form.id==='caption'){
+    const media=structuredClone(ctx.media),use=mediaUseOf(media,change.caption.use);
+    if(!use)return {reason:'no such use of an image'};
+    use.use.alt=two(change.caption.alt);addWords(change.caption.alt);
+    if(change.caption.caption){use.use.caption=two(change.caption.caption);addWords(change.caption.caption);}
+    return {media,catalogs,summary:`words of ${use.use.image} as ${use.use.role} of ${use.use.subject}`};
+  }
+  return {reason:`no applier for the ${found.form.id} form`};
+}

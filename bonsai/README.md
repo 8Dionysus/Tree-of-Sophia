@@ -325,6 +325,37 @@ that address it; a term is a lexeme and each of its uses an occurrence of it.
 The first branches repeat the collection's branches and are typed there.
 Nothing here is admitted to the Tree.
 
+A link the person accepted at the act desk of their own bridge is written into
+these links by `lib/apply-accepted.mjs` (`node bonsai/lib/cli.mjs
+apply-accepted <stand> --bridge <url> [--follow]`,
+[TOS-D-0089](../docs/decisions/TOS-D-0089-accepted-links-written-into-the-local-bonsai.md)):
+`{kind, from, to, form: "act:<proposal>", words, accepted}`, with the person's
+edit as its words where they made one. `form` names the proposal in the
+person's journal; the link is checked like the others and stays the stand's
+proposal. The module's builder keeps such links when it writes the module
+again.
+
+Such a link is written only when it fills the link form of
+[`access/contracts/canon-forms.v1.json`](../access/contracts/canon-forms.v1.json)
+([TOS-D-0091](../docs/decisions/TOS-D-0091-canon-forms-of-proposals.md)): the
+proposer gives both quotations and the reason, `lib/canon-forms.mjs` completes
+each end from the bonsai and `ToS/source-witnesses/` and checks the
+quotations, and the written link keeps `quotes`, `cite` (locator, witness
+version and revision), `proposed` and the decision's `reason`. `node
+bonsai/lib/cli.mjs canon-ready <stand>` lists what the bonsai lacks for the
+form; `locators.json` (`tos.bonsai.locators.v1`, made by `node
+bonsai/lib/cli.mjs locators <stand> --write` from the corpus) gives the human
+locator of each unit the stand's readings cite.
+
+The stand's own words have forms too
+([TOS-D-0097](../docs/decisions/TOS-D-0097-canon-forms-of-the-stands-words.md)):
+a reading's title, an image's screen reader text and caption, and the
+fragment a reading shows. `lib/canon-edits.mjs` checks them and makes the
+change; the applier writes a filled one into `collection.json` or
+`media.json` in its own layout (`lib/canon-writers.mjs`), with es, de and
+zh-Hans in `locales/`, only when the stand's check finds no new problem. A use
+in `media.json` may carry `alt` and `caption` (`{ru, en}`).
+
 ### Philosophical core (`tos.bonsai.core.v1`)
 
 `zarathustra/core/` holds the thought of the book as [CORE.md](CORE.md)
