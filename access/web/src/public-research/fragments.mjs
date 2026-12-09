@@ -202,8 +202,10 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   }
   const words=key=>t(key);
   // A quotation is taken away with its source: the words shown, in each language shown, and the line naming where they stand.
+  // A place whose words are not shown has nothing to copy, and offers no copy.
   function copyTool(figure,tools){
     if(!androidBuild&&!globalThis.navigator?.clipboard?.writeText)return;
+    if(!figure.querySelector?.('.ps-fragment-text'))return;
     const copy=button(words('fragmentCopy'),'text-button ps-fragment-copy');
     copy.addEventListener('click',()=>{
       const [open,close]=String(locale()).startsWith('ru')?['«','»']:['“','”'],sources=[...figure.querySelectorAll('.ps-fragment-source')];
@@ -392,10 +394,10 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     let showing=primary.filter(language=>available.includes(language));
     if(!showing.length&&profile!=='antiquity')showing=[work.original].filter(language=>available.includes(language));
     const paint=()=>{
-      figure.replaceChildren();
+      figure.replaceChildren();untranslated(figure,!showing.length&&profile!=='zarathustra');
       // A protected work the stand may not quote is shown by its locator alone.
       if(!showing.length){
-        if(profile!=='zarathustra')figure.append(el('p','ps-fragment-wait',words('fragmentTranslationUnavailable')));
+        if(profile!=='zarathustra')figure.append(translationNote());
         const caption=el('figcaption','ps-fragment-cite');caption.append(el('span','ps-fragment-source',[local(work.author),local(work.title),local(place.label)].filter(Boolean).join(' · ')));figure.append(caption);
       }
       for(const language of showing){
@@ -425,7 +427,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         }
         figure.append(quote,caption,...noteContexts);
       }
-      if(profile==='aesthetics'&&resolveLocale(locale())!==work.original&&!available.includes(resolveLocale(locale())))figure.append(el('p','ps-fragment-wait',words('fragmentTranslationUnavailable')));
+      if(profile==='aesthetics'&&resolveLocale(locale())!==work.original&&!available.includes(resolveLocale(locale())))figure.append(translationNote());
       const tools=el('div','ps-fragment-tools');
       const other=alternate&&available.includes(alternate)?(showing.includes(alternate)?primary.filter(language=>available.includes(language)):[alternate]):null;
       if(other&&(other.length||profile!=='zarathustra'&&showing.includes(alternate))&&other.join()!==showing.join()){
@@ -504,8 +506,15 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
       const current=paints.begin();
       const parts=await Promise.all(showing.map(async language=>[language,await textOf(language)]));
       if(!current())return;
-      figure.replaceChildren();
-      if(!showing.length&&profile!=='zarathustra')figure.append(el('p','ps-fragment-wait',words('fragmentTranslationUnavailable')));
+      figure.replaceChildren();untranslated(figure,!showing.length&&profile!=='zarathustra');
+      if(!showing.length&&profile!=='zarathustra'){
+        // The place keeps its name while its words wait for a translation: the reader sees which place it is.
+        figure.append(translationNote());
+        const references=[...new Set(originals.map(unit=>placeName(unit.reference)).filter(Boolean))];
+        const caption=el('figcaption','ps-fragment-cite');
+        caption.append(el('span','ps-fragment-source',[...saidOnce(String(work.original.label??'').split(' · ')),references.length?references[0]+(references.length>1?`–${references.at(-1)}`:''):''].filter(Boolean).join(' · ')));
+        figure.append(caption);
+      }
       for(const [language,value] of parts){
         if(!value.length)continue;
         const version=versionFor(language);
@@ -537,7 +546,19 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     await paint();
   }
   // A figure tells the page when its text is shown, and again when the reader turns it to another language.
-  const painted=figure=>figure.dispatchEvent(new CustomEvent('ps-fragment-painted',{bubbles:true}));
+  const painted=figure=>{figure.dispatchEvent(new CustomEvent('ps-fragment-painted',{bubbles:true}));sayOnce(figure);};
+  // A place shown by its name alone, its words waiting for a translation into the reader's language.
+  const untranslated=(figure,yes)=>{if(yes)figure.dataset.untranslated='true';else delete figure.dataset.untranslated;};
+  const translationNote=()=>{const note=el('p','ps-fragment-wait',words('fragmentTranslationUnavailable'));note.dataset.note='translation';return note;};
+  // Places of one card that wait for a translation into the reader's language say so once, at the first of them; the
+  // rest show their names and the way to the original, and the card reads as a list of places, not one sentence again and again.
+  function sayOnce(figure){
+    const scope=figure.closest?.('.ps-column')??figure.parentElement;
+    if(!scope?.querySelectorAll)return;
+    const notes=[...scope.querySelectorAll('.ps-fragment > .ps-fragment-wait[data-note="translation"]')];
+    notes.forEach((note,at)=>{note.hidden=at>0;});
+    if(notes.length)notes[0].textContent=words(notes.length>1?'fragmentTranslationUnavailableMany':'fragmentTranslationUnavailable');
+  }
   // A part of an edition's label that an earlier part already says is said once ("…, 1934 · 1934").
   const saidOnce=parts=>parts.filter((part,at)=>part&&!parts.slice(0,at).some(earlier=>earlier.includes(part)));
   // Quotations of one source in a row name it once, under the last of them.
