@@ -1,5 +1,5 @@
 /* Collecting on a phone and sorting on a large screen (collect.mjs). */
-.cl-fab{position:absolute;right:16px;bottom:calc(116px + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border:1px solid #dcc69099;border-radius:50%;background:#132238;color:var(--ps-gold);font:400 28px/1 var(--ps-sans);box-shadow:0 10px 26px #000a}
+.cl-fab{position:absolute;right:16px;bottom:calc(116px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)));z-index:30;width:56px;height:56px;border:1px solid #dcc69099;border-radius:50%;background:#132238;color:var(--ps-gold);font:400 28px/1 var(--ps-sans);box-shadow:0 10px 26px #000a}
 .cl-fab[hidden]{display:none}
 .cl-tags{gap:4px 12px}
 .cl-text{min-height:96px;font-size:16px}
@@ -10,7 +10,7 @@
 /* Nor does it cover the reader's own panel or the first card of controls; over a folded card it rises above the
    row of the map's tools, which then stand on that card. */
 #tree:is([data-column=personal],:has(.ps-controls:not([hidden]))) .cl-fab{display:none}
-#tree[data-sheet=peek]:not([data-column=overview]) .cl-fab{bottom:calc(172px + env(safe-area-inset-bottom,0px))}
+#tree[data-sheet=peek]:not([data-column=overview]) .cl-fab{bottom:calc(172px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
 /* A finger chooses the kind of note from chips, not from small words. */
 @media (pointer:coarse){
   .cl-tags .ad-tab{min-height:36px;padding:0 14px;border:1px solid var(--ps-line-strong);border-radius:999px;background:transparent;text-decoration:none}

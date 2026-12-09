@@ -2,6 +2,11 @@
    (Apple HIG 44pt; WCAG 2.2 2.5.8 asks 24px at least). Controls take it as var(--tos-tap). */
 :root{--tos-tap:36px}
 @media (pointer:coarse){:root{--tos-tap:44px}}
+/* The edges the system keeps for itself (a notch, the home indicator, rounded corners): the page reaches under them
+   (viewport-fit=cover) and every pinned bar keeps its controls out of them. --ps-nav is the height of the phone's lens
+   bar at the foot of the screen; every layer pinned to the foot stands above it. */
+:root{--ps-safe-t:env(safe-area-inset-top,0px);--ps-safe-r:env(safe-area-inset-right,0px);--ps-safe-b:env(safe-area-inset-bottom,0px);--ps-safe-l:env(safe-area-inset-left,0px);--ps-nav:0px}
+@media(max-width:760px){:root{--ps-nav:calc(64px + var(--ps-safe-b))}}
 
 /* Public research space · the tree as a place to read.
    Tree for orientation (rail, path line, branch), graph for relation (the sky),
@@ -24,7 +29,7 @@
 
 /* ── the bar: one for every mode. The tree's name, the three modes, one search, the stands, the library, the language,
    the history; what is used seldom waits under "more". It stands over the space and lives beside it, so it is styled here by its id. ── */
-#public-reader-host{--rb-h:64px}
+#public-reader-host{--rb-h:calc(64px + var(--ps-safe-t))}
 #research-bar{
   --ps-gold:#dcc690;--ps-gold-soft:#d6c59c;--ps-ink:#e4e6ea;--ps-text:#b9c6d5;--ps-muted:#93a5b9;--ps-line:#8296b22b;--ps-line-strong:#8aa0b84a;
   --ps-glass:linear-gradient(170deg,#0a1526,#070f1b);
@@ -112,8 +117,8 @@
 }
 /* A narrow bar keeps the name, the mode, the search and "more"; the stands, the library, the language and the history open under "more". */
 @media(max-width:900px){
-  #public-reader-host{--rb-h:56px}
-  #research-bar{gap:8px;padding:0 10px}
+  #public-reader-host{--rb-h:calc(56px + var(--ps-safe-t))}
+  #research-bar{gap:8px;padding:var(--ps-safe-t) calc(10px + var(--ps-safe-r)) 0 calc(10px + var(--ps-safe-l))}
   #research-bar .pr-wordmark::before{width:30px;height:30px}
   #research-bar .experience-toolbar{padding:0;border:0}
   #research-bar .experience-modes{left:0}
@@ -149,6 +154,7 @@
 /* Lenses that measure stand apart from those that group; the map shows their scale. */
 #tree .ps-lens-divider{display:block;height:1px;margin:6px 10px;background:linear-gradient(90deg,#8ea2ba40,#8ea2ba00)}
 #tree .ps-lens-rail .lens-name{min-width:0}
+#tree .ps-lens-rail .lens-more{display:none}
 /* A measuring lens keeps its few controls at the top of the column. */
 #tree .ps-column>.ps-lens-controls{order:0;margin:0;padding:14px 20px 12px;border-bottom:1px solid var(--ps-line)}
 #tree .ps-column>.ps-lens-controls[hidden]{display:none}
@@ -557,14 +563,29 @@
 /* ── narrow screens: header, lens chips, map, a reading sheet over a tool bar ── */
 @media(max-width:760px){
   #tree.pr-public-space{--ps-edge:12px;min-height:0}
-  #tree.pr-public-space .ps-lens-rail{top:calc(var(--rb-h,56px) + 4px);left:8px;right:8px;bottom:auto;width:auto;overflow:visible}
+  /* The lenses are the phone's navigation bar, at the foot of the screen in the thumb's reach (Material 3 navigation bar,
+     Apple's tab bar): an icon over its name, the chosen one on a pill of gold. */
+  #tree.pr-public-space .ps-lens-rail{top:auto;left:0;right:0;bottom:0;z-index:12;width:auto;height:var(--ps-nav);box-sizing:border-box;overflow:visible;padding:0 var(--ps-safe-r) var(--ps-safe-b) var(--ps-safe-l);border-top:1px solid var(--ps-line);background:#060c17f2;backdrop-filter:blur(14px)}
   #tree .ps-rail-title,#tree .ps-main-actions{display:none}
-  #tree .ps-lens-rail .lens-list{display:flex;gap:2px;margin:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
-  #tree .ps-lens-rail .lens{flex:1 0 auto;flex-direction:column;justify-content:center;gap:2px;min-width:58px;min-height:52px;padding:4px 6px;font-size:12px;white-space:nowrap;border-left:0;border-bottom:1px solid transparent;border-radius:4px 4px 0 0}
-  #tree .ps-lens-rail .lens[aria-pressed=true]{border-bottom-color:#c6ae7c;background:linear-gradient(0deg,#d0b77b13,transparent)}
-  #tree .ps-lens-rail .lens-icon{font-size:18px;line-height:20px}
+  #tree .ps-lens-rail .lens-list{display:flex;gap:0;height:64px;margin:0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-inline:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  #tree .ps-lens-rail .lens{flex:1 0 auto;flex-direction:column;justify-content:center;gap:4px;min-width:64px;height:64px;min-height:0;padding:6px 4px;font-size:12px;font-weight:500;white-space:nowrap;border:0;border-radius:0;background:none}
+  #tree .ps-lens-rail .lens-icon{display:grid;place-items:center;width:56px;height:28px;border-radius:14px;font-size:18px;line-height:20px;transition:background-color .2s}
+  #tree .ps-lens-rail .lens[aria-pressed=true]{background:none;color:var(--ps-gold)}
+  #tree .ps-lens-rail .lens[aria-pressed=true] .lens-icon{background:#d0b77b2e}
+  #tree .ps-lens-rail .lens:focus-visible{outline-offset:-4px}
+  /* Four lenses and "More" share the bar evenly; "More" unfolds the rest in rows above it, the bar's own row staying put. */
+  #tree .ps-lens-rail[data-overflow=true] .lens-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;-webkit-mask-image:none;mask-image:none}
+  #tree .ps-lens-rail[data-overflow=true] .lens{min-width:0}
+  #tree .ps-lens-rail[data-overflow=true] .lens-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #tree .ps-lens-rail[data-overflow=true] .lens-more{display:flex}
+  #tree .ps-lens-rail[data-overflow=true]:not([data-open=true]) :is(.lens[data-extra],.ps-lens-divider){display:none}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true]{height:auto}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .lens-list{height:auto}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .lens[data-extra]{order:-1;border-bottom:1px solid var(--ps-line)}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .ps-lens-divider{display:none}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .lens:nth-child(1 of .lens:not([data-extra])){grid-column-start:1}
   #tree .ps-lens-divider{flex:none;width:1px;height:auto;margin:10px 3px;background:#8ea2ba38}
-  #tree.pr-public-space .ps-orientation{top:calc(var(--rb-h,56px) + 64px);left:16px;right:16px}
+  #tree.pr-public-space .ps-orientation{top:calc(var(--rb-h,56px) + 8px);left:calc(16px + var(--ps-safe-l));right:calc(16px + var(--ps-safe-r))}
   #tree.pr-public-space .ps-orientation .ps-space-title{flex:0 1 auto;min-width:0;overflow:hidden;font-size:21px;white-space:nowrap;text-overflow:ellipsis}
   #tree .ps-crumb.ps-crumb-root{display:block;max-width:none;font:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   #tree .ps-orientation .view-kicker{font-size:11px;margin-bottom:4px}
@@ -573,7 +594,7 @@
   #tree .ps-crumb{max-width:16ch;font-size:14px}
   #tree .ps-crumb-item:not(:last-child) .ps-crumb{max-width:11ch}
   /* tool bar */
-  #tree.pr-public-space .ps-footer{left:8px;right:8px;bottom:6px;display:block;pointer-events:none}
+  #tree.pr-public-space .ps-footer{left:calc(8px + var(--ps-safe-l));right:calc(8px + var(--ps-safe-r));bottom:calc(6px + var(--ps-nav));display:block;pointer-events:none}
   #tree .ps-footer .posture-button,#tree .ps-footer .space-count,#tree .ps-footer .save-state{display:none}
   #tree .ps-footer .footer-tools{display:flex;width:100%;gap:2px;margin:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;border:1px solid #8296ad2b;border-radius:6px;background:#081321}
   #tree .ps-footer .footer-tools .icon{width:44px;height:44px;font-size:19px}
@@ -583,12 +604,12 @@
   #tree .ps-footer .footer-tools :is([data-tool=routes],[data-tool=research]){display:flex;align-items:center;gap:6px;width:auto;padding:0 12px}
   #tree .ps-footer .ps-tool-label{display:inline;font:12px/1.3 var(--ps-sans);white-space:nowrap}
   /* reading sheet: its top bar always in reach above the tool bar */
-  #tree.pr-public-space .ps-column{top:auto;left:8px;right:8px;bottom:60px;width:auto;min-height:0;max-height:min(44dvh,420px);border-radius:10px 10px 7px 7px;box-shadow:0 -14px 50px #0209138c}
+  #tree.pr-public-space .ps-column{top:auto;left:calc(8px + var(--ps-safe-l));right:calc(8px + var(--ps-safe-r));bottom:calc(60px + var(--ps-nav));width:auto;min-height:0;max-height:min(44dvh,420px);border-radius:10px 10px 7px 7px;box-shadow:0 -14px 50px #0209138c}
   #tree .ps-column>.reading-top{padding:4px 6px 4px 16px;border-radius:10px 10px 0 0}
   #tree .ps-column-title{flex:1;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
   #tree .ps-column-title::after{content:'▴';margin-left:auto;padding-right:6px;color:#8fa1b4;font-size:12px;letter-spacing:0}
   #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-column-title::after{content:'▾'}
-  #tree.pr-public-space[data-sheet=full] .ps-column{max-height:calc(100dvh - var(--rb-h,56px) - 72px)}
+  #tree.pr-public-space[data-sheet=full] .ps-column{max-height:calc(100dvh - var(--rb-h,56px) - 72px - var(--ps-nav))}
   @media (prefers-reduced-motion:no-preference){#tree.pr-public-space .ps-column{transition:max-height .28s ease-out}}
   #tree.pr-public-space[data-sheet=full] :is(.ps-map-tools,.ps-relations){visibility:hidden}
   #tree.pr-public-space[data-sheet=peek] .ps-column>:not(.reading-top){display:none}
@@ -603,23 +624,23 @@
   #tree .ps-column>.ps-panel-content{padding:10px 16px 22px}
   #tree.pr-public-space .ps-panel h1{font-size:22px}
   #tree .ps-column .ps-panel-content,#tree .ps-panel .body{font-size:14px}
-  #tree.pr-public-space .ps-personal{top:auto;left:8px;right:8px;bottom:60px;width:auto;min-height:0;max-height:76dvh;padding:0 16px 20px}
+  #tree.pr-public-space .ps-personal{top:auto;left:calc(8px + var(--ps-safe-l));right:calc(8px + var(--ps-safe-r));bottom:calc(60px + var(--ps-nav));width:auto;min-height:0;max-height:calc(76dvh - var(--ps-nav));padding:0 16px 20px}
   #tree .ps-personal>.reading-top{margin:0 -16px 12px;padding-left:16px}
   /* One row stands above the sheet's top bar: at its left the word "Links", which opens the legend whole, at its right the
      map's tools. While the sheet only lists the routes, the tool bar's "Routes" holds them, and the row comes down to it. */
-  #tree.pr-public-space .ps-relations,#tree.pr-public-space[data-journey=true] .ps-relations{left:10px;right:auto;bottom:118px;display:block}
+  #tree.pr-public-space .ps-relations,#tree.pr-public-space[data-journey=true] .ps-relations{left:calc(10px + var(--ps-safe-l));right:auto;bottom:calc(118px + var(--ps-nav));display:block}
   #tree .ps-relations :is(.relation-chips,.ps-status-legend){display:none}
   #tree .ps-relations .relation-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--ps-line);border-radius:6px;background:#081321c7;backdrop-filter:blur(10px);color:#a9bdd3;font-size:11px}
   #tree .ps-relations .relation-toggle:before{content:'';flex:none;width:16px;height:9px;background:linear-gradient(currentColor,currentColor) 0 0/16px 1.5px no-repeat,repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px) 0 50%/16px 1.5px no-repeat,repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px) 0 100%/16px 1.5px no-repeat}
   #tree .ps-relations[data-filtered=true] .relation-toggle:after{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:#e1c697}
-  #tree .ps-map-tools{top:auto;right:10px;bottom:118px;grid-auto-flow:column}
+  #tree .ps-map-tools{top:auto;right:calc(10px + var(--ps-safe-r));bottom:calc(118px + var(--ps-nav));grid-auto-flow:column}
   #tree .ps-map-tools .icon{width:var(--tos-tap);height:var(--tos-tap)}
   #tree.pr-public-space[data-sheet=peek][data-column=overview] .ps-column{display:none}
-  #tree.pr-public-space[data-sheet=peek][data-column=overview] :is(.ps-relations,.ps-map-tools){bottom:60px}
+  #tree.pr-public-space[data-sheet=peek][data-column=overview] :is(.ps-relations,.ps-map-tools){bottom:calc(60px + var(--ps-nav))}
   #tree .ps-footer [data-tool=routes][data-count]:after{content:'· ' attr(data-count);color:#8fa1b4;font:12px/1.3 var(--ps-sans)}
   /* An open card leaves the upper part of the map in view, and the map's tools stand just above the card. */
   #tree.pr-public-space[data-sheet=open] .ps-relations{visibility:hidden}
-  #tree.pr-public-space[data-sheet=open] .ps-map-tools{bottom:calc(68px + min(44dvh,420px))}
+  #tree.pr-public-space[data-sheet=open] .ps-map-tools{bottom:calc(68px + min(44dvh,420px) + var(--ps-nav))}
   #tree .ps-column-tab{display:none}
   #tree .ps-compare-bar{left:10px;right:10px;top:calc(var(--rb-h,56px) + 100px);max-height:48dvh;padding:12px}
   #tree .ps-compare-columns{grid-template-columns:1fr;gap:7px}
@@ -633,9 +654,10 @@
   .ps-collection-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   #tree .tree-star .star-sub{font-size:10px}
 }
-/* On the narrowest phones "Links" is its sign alone and the six map tools keep 40px (still well over WCAG 2.5.8's 24px),
-   so the map's tools keep their row. */
-@media(max-width:374px){#tree .ps-map-tools .icon{width:min(40px,var(--tos-tap))}#research-bar .ps-search{padding:0 8px}#tree .ps-relations .relation-toggle{gap:0;font-size:0;letter-spacing:0}#tree .ps-relations[data-filtered=true] .relation-toggle:after{margin-left:6px}}
+/* On the narrowest phones the six map tools keep 40px, still well over WCAG 2.5.8's 24px, so they keep their row. */
+@media(max-width:374px){#tree .ps-map-tools .icon{width:min(40px,var(--tos-tap))}#research-bar .ps-search{padding:0 8px}}
+/* Six touch-sized tools leave the word "Links" no room beside them until 440px: there it is its sign alone. */
+@media(max-width:440px){#tree .ps-relations .relation-toggle{gap:0;font-size:0;letter-spacing:0}#tree .ps-relations[data-filtered=true] .relation-toggle:after{margin-left:6px}}
 /* Opened whole, the legend names the forms of a star under the kinds of link. */
 #tree .ps-relation-forms .ps-legend-title{display:block;margin:16px 0 0}
 /* Each sign stands under the lines of the kinds above it, its word under theirs. */
@@ -685,7 +707,7 @@
 @media (prefers-reduced-motion:reduce){#tree .ps-hint{animation:none}}
 
 /* ── the controls card: the gestures of the space, once, like a game's controls, in a corner of the map ── */
-#tree .ps-controls{position:absolute;z-index:30;left:20px;top:auto;bottom:120px;box-sizing:border-box;width:min(440px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 14px 14px;border:1px solid #c9ad7347;border-radius:9px;background:linear-gradient(170deg,#0b1729,#070f1b);box-shadow:0 18px 52px #000b,0 0 0 1px #0006;color:#d6dfeb;animation:ps-controls-in .35s ease-out}
+#tree .ps-controls{position:absolute;z-index:30;left:calc(20px + var(--ps-safe-l));top:auto;bottom:calc(120px + var(--ps-nav));box-sizing:border-box;width:min(440px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 14px 14px;border:1px solid #c9ad7347;border-radius:9px;background:linear-gradient(170deg,#0b1729,#070f1b);box-shadow:0 18px 52px #000b,0 0 0 1px #0006;color:#d6dfeb;animation:ps-controls-in .35s ease-out}
 #tree .ps-controls[hidden]{display:none}
 #tree .ps-controls-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px}
 #tree .ps-controls-title{margin:0;color:var(--ps-gold);font:600 11px/1.4 var(--ps-sans);letter-spacing:.16em;text-transform:uppercase}
@@ -1013,7 +1035,7 @@
 #tree .ps-trial-lens[hidden]{display:none}
 
 /* A window into the sky (G5): a chip says the phone turns the space, and closes the window. */
-#tree .ps-sky-window{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;align-items:center;gap:10px;transform:translateX(-50%);padding:6px 8px 6px 14px;border:1px solid #dcc69088;border-radius:999px;background:#08111ff0;color:#e9dcc0;font:500 13px/1.3 var(--ps-sans);box-shadow:0 8px 24px #0009}
+#tree .ps-sky-window{position:absolute;left:50%;bottom:calc(16px + max(var(--ps-safe-b),var(--ps-nav)));z-index:31;display:flex;align-items:center;gap:10px;transform:translateX(-50%);padding:6px 8px 6px 14px;border:1px solid #dcc69088;border-radius:999px;background:#08111ff0;color:#e9dcc0;font:500 13px/1.3 var(--ps-sans);box-shadow:0 8px 24px #0009}
 #tree .ps-sky-window[hidden]{display:none}
 
 /* Highlight categories of the research layer (A2): one at a time, and the legend names the channel. */
