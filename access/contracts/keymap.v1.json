@@ -322,6 +322,44 @@
       "touch": "tap the sprout on the strip"
     },
     {
+      "id": "operator",
+      "chord": "Alt+KeyO",
+      "scope": "anywhere",
+      "action": "tos.space.operator",
+      "label": {
+        "ru": "Операторский режим для записи",
+        "en": "Operator mode for recording"
+      },
+      "mnemonic": {
+        "ru": "O — оператор, тот, кто снимает",
+        "en": "O for operator"
+      },
+      "when": "the page carries the space of PR 592 (TOS-D-0095)",
+      "does": "turns the operator mode round: off → soft → full → off",
+      "agent": "tool:tos.space.operator",
+      "owner": "access/web/src/public-research/operator-mode.mjs",
+      "touch": "the address parameter ?operator=full; no gesture yet"
+    },
+    {
+      "id": "operator-back",
+      "chord": "Alt+Shift+KeyO",
+      "scope": "anywhere",
+      "action": "tos.space.operator",
+      "label": {
+        "ru": "Операторский режим назад",
+        "en": "Operator mode backwards"
+      },
+      "mnemonic": {
+        "ru": "Shift — обратное: круг назад",
+        "en": "Shift inverts: the round backwards"
+      },
+      "when": "the page carries the space of PR 592 (TOS-D-0095)",
+      "does": "turns the operator mode round backwards: full → soft → off",
+      "agent": "tool:tos.space.operator",
+      "owner": "access/web/src/public-research/operator-mode.mjs",
+      "touch": "the address parameter ?operator=off|soft|full"
+    },
+    {
       "id": "layer",
       "chord": "KeyL",
       "scope": "space",
