@@ -13,6 +13,7 @@ import {loadBonsai,loadWitnessChapters,placeChecker} from './graft.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
 
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
+
 /** The one note the applier writes for a proposal. */
 export const noteId=proposal=>`applied-${proposal}`.slice(0,128);
 export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
@@ -43,8 +44,13 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));
   let open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
   if(!open.length)return {key,added:[],refused:[]};
-  const rows=(await call('records',{ids:[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(row.proposal)]))]})).rows??[];
-  const byId=new Map(rows.map(row=>[row.record?.id??row.id,row.record??row]));
+  // The bridge answers at most its window of records a request (`max_window_records`, given by hello); ask in batches of it.
+  const windowSize=Math.max(1,Number((await call('hello')).window)||100);
+  const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(row.proposal)]))],byId=new Map();
+  for(let at=0;at<ids.length;at+=windowSize){
+    const batch=ids.slice(at,at+windowSize),rows=(await call('records',{ids:batch})).rows??[];
+    for(const row of rows)byId.set(row.record?.id??row.id,row.record??row);
+  }
   // A proposal the applier already answered (an earlier run refused it) is not answered again.
   open=open.filter(row=>!byId.has(noteId(row.proposal)));
   const {modules}=loadBonsai(root,stand),collection=modules.collection;
