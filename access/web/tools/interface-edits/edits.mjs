@@ -67,6 +67,7 @@ export function pending(repo) {
     interface: all.filter(entry => isInterfacePath(entry.path)).map(entry => entry.path),
     canon: all.filter(entry => isCanonPath(entry.path)).map(entry => entry.path),
     other: all.filter(entry => !isInterfacePath(entry.path) && !isCanonPath(entry.path)).map(entry => entry.path),
+    staged: all.filter(entry => entry.staged).map(entry => entry.path),
     stagedOutside: all.filter(entry => entry.staged && !isInterfacePath(entry.path)).map(entry => entry.path),
   };
 }
@@ -131,9 +132,10 @@ function revertInto(repo, targets, subject, kind) {
   const dirty = state.interface.filter(path => touched.has(path));
   if (dirty.length) throw new InterfaceEditRefusal(
     'Эти файлы интерфейса изменены и не зафиксированы; сначала зафиксируйте правку, потом откатывайте.', {paths: dirty});
-  if (state.stagedOutside.length) throw new InterfaceEditRefusal(
-    'В индексе git есть изменения вне интерфейса; откат их не берёт. Уберите их из индекса (git restore --staged).',
-    {paths: state.stagedOutside});
+  // A step back that does not apply resets the index; nothing staged may be there to lose.
+  if (state.staged.length) throw new InterfaceEditRefusal(
+    'В индексе git есть подготовленные изменения; откат их не трогает. Зафиксируйте их или уберите из индекса (git restore --staged).',
+    {paths: state.staged});
   for (const target of targets) {
     if (git(repo, ['revert', '--no-commit', target.sha], {allowFail: true}) === null) {
       git(repo, ['revert', '--abort'], {allowFail: true});
