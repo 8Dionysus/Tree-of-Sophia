@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Древо Софии</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/hub.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="hub">
+  <header class="hub__head">
+    <svg class="hub__tree" viewBox="0 0 120 140" aria-hidden="true">
+      <g class="trunk"><path d="M60 136 C58 112 62 96 60 70"/><path d="M60 98 C48 90 40 84 32 72"/><path d="M60 88 C72 80 82 74 90 62"/><path d="M60 76 C54 64 50 56 46 44"/><path d="M60 72 C66 60 72 50 74 38"/></g>
+      <g class="roots"><path d="M60 136 C50 138 40 138 30 134"/><path d="M60 136 C70 138 80 138 92 133"/><path d="M60 136 C58 139 56 140 52 140"/></g>
+      <g class="crown"><circle cx="32" cy="70" r="5"/><circle cx="90" cy="60" r="5"/><circle cx="46" cy="42" r="5"/><circle cx="74" cy="36" r="5"/><circle cx="60" cy="24" r="6"/></g>
+    </svg>
+    <div>
+      <h1>Древо Софии</h1>
+      <p class="hub__lead">Мысль, которую можно проследить. Здесь агент предлагает, а решаете вы.</p>
+    </div>
+  </header>
+
+  <section class="hub__waking" aria-live="polite">
+    <h2 id="waking-title">Древо просыпается</h2>
+    <ol id="steps" class="steps"></ol>
+    <p id="error" class="hub__error" hidden></p>
+  </section>
+
+  <section class="doors" aria-label="Куда войти">
+    <button class="door" data-mode="practice" type="button">
+      <span class="door__glyph" aria-hidden="true">✦</span>
+      <span class="door__name">Полигон</span>
+      <span class="door__what">Путь посвящения: семь шагов на настоящем Древе Античности, в копии, где ничего нельзя сломать.</span>
+      <span class="door__meta" id="learn-meta">≈ 10 минут · ваш бонсай и журнал не трогаются</span>
+    </button>
+    <button class="door" data-mode="work" type="button">
+      <span class="door__glyph" aria-hidden="true">❦</span>
+      <span class="door__name">Ваше Древо</span>
+      <span class="door__what">Рабочее Древо: ваш журнал, ваш бонсай. Канон меняется только когда вы нажимаете «Принять».</span>
+      <span class="door__meta">мост 127.0.0.1 · живой интерфейс с откатом</span>
+    </button>
+  </section>
+
+  <footer class="hub__foot">
+    <button type="button" class="link" id="reset">Начать полигон заново</button>
+    <button type="button" class="link" id="details">Что происходит</button>
+    <button type="button" class="link" id="quit">Закрыть и погасить всё</button>
+    <span class="hub__keys">F11 — выйти из полного экрана</span>
+  </footer>
+  <pre id="lines" class="lines" hidden></pre>
+</main>
+<script type="module" src="/hub.js"></script>
+</body>
+</html>

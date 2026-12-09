@@ -60,9 +60,14 @@ if [[ $build -eq 1 || ! -f "$site/home/index.html" ]]; then
   npm run build:public-research --prefix access/web
 fi
 
-echo "local-loop: building the bridge"
-cargo build --release --quiet -p tos-access --bin tos-access
-bin="$repo/target/release/tos-access"
+# TOS_BRIDGE_BIN: a bridge built elsewhere (the application's practice ground shares the person's checkout's build).
+if [[ -n "${TOS_BRIDGE_BIN:-}" && -x "$TOS_BRIDGE_BIN" ]]; then
+  bin="$TOS_BRIDGE_BIN"
+else
+  echo "local-loop: building the bridge"
+  cargo build --release --quiet -p tos-access --bin tos-access
+  bin="$repo/target/release/tos-access"
+fi
 
 pids=()
 stop() { for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done; wait 2>/dev/null || true; }

@@ -1,0 +1,292 @@
+// The path of initiation: seven leaves on the real Tree. Each lesson is learned by doing it — the agent proposes, the
+// person reads where it comes from, decides, sees the canon change, sees the interface change and takes it back. Each
+// leaf leaves one rule in the scroll; a path once walked stays walked (~/.local/share/tos/learn.json).
+//
+// Served by the live dev server (access/app/learn/plugin.mjs) with no imports, in a shadow root of its own: the site's
+// styles, whatever an interface edit makes them, do not reach it.
+const API = '/__learn/v1/';
+const LOCAL = 'tos-learn-progress';
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.flat().filter(child => child != null && child !== false));
+  return node;
+};
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+const now = () => new Date().toISOString();
+const json = async (path, body) => {
+  const response = await fetch(path, body === undefined ? {cache: 'no-store', credentials: 'same-origin'} : {method: 'POST', credentials: 'same-origin',
+    headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`);
+  return data;
+};
+
+// ------------------------------------------------------------------ the lessons
+// Each lesson: its leaf's name, what to do, why, how its completion is seen, and the rule it leaves in the scroll.
+const LESSONS = [
+  {id: 'welcome', leaf: 'Порог', title: 'Полигон',
+    text: 'Перед вами настоящее Древо Античности — но в копии. Здесь свой журнал и свой бонсай: что бы вы ни приняли и ни сломали, ваше рабочее Древо этого не увидит.',
+    why: 'Один раз пройти руками — быстрее, чем прочитать десять страниц. Семь шагов, около десяти минут.',
+    rule: 'Полигон — копия. Ошибка здесь ничего не стоит.',
+    action: {label: 'Начать путь', run: async () => true}},
+  {id: 'agent', leaf: 'Голос', title: 'Агент предлагает',
+    text: 'Агент работает снаружи страницы и говорит с Древом через мост — как любой агент, по MCP. Он не правит Древо: он кладёт предложение в ваш журнал и ждёт.',
+    why: 'Позовите учебного агента-связиста. Он найдёт место «Федона» о смерти как отделении души и место Лукреция о смерти как конце ощущения — связь, которой в Древе нет.',
+    rule: 'Агент не меняет Древо. Он кладёт предложение в ваш журнал.',
+    action: {label: 'Позвать агента-связиста', run: async state => {
+      const answer = await json(`${API}agent`, {});
+      state.proposal = answer.id; save();
+      say(`Предложение ${answer.id} легло в журнал (запись № ${answer.seq}). Древо пока не изменилось.`);
+      return true;
+    }}},
+  {id: 'desk', leaf: 'Стол', title: 'Откройте «Рассмотрение»',
+    text: 'Всё, что ждёт вашего решения, собирается на столе рассмотрения. Откройте его так, как будете открывать всегда: командой.',
+    keys: ['Ctrl', 'K'], then: 'наберите «рассм» и нажмите Enter',
+    why: 'Ctrl+K — палитра команд: любое действие стенда без мыши.',
+    rule: 'Ctrl+K — команды. Всё, что ждёт решения, — в «Рассмотрении».',
+    hint: {label: 'Открыть палитру за меня', run: () => palette()},
+    done: () => !!reviewSheet()},
+  {id: 'provenance', leaf: 'Корень', title: 'Прочтите, откуда это',
+    text: 'Прежде чем решать — кто предлагает и на каком основании. В карточке: вид правки («Связь»), сколько предложений, мест и независимых авторов, имя модели и сами места.',
+    why: 'Группы одного автора или одной модели стол показывает первыми, как исключения: их стоит читать особенно внимательно.',
+    rule: 'Сначала — кто и на каком основании. Одинокий автор — исключение, его читают первым.',
+    spot: () => lessonGroup(),
+    quiz: [
+      {q: 'Кто автор этого предложения?', options: ['Само Древо', 'Учебный агент-связист', 'Вы'], answer: 1,
+        right: 'Да: агент, его роль и модель записаны в предложении навсегда.', wrong: 'Посмотрите строку под заголовком карточки: там названы авторы и модели.'},
+      {q: 'Что станет с Древом, если сейчас просто закрыть окно?', options: ['Связь появится сама', 'Ничего: это пока только предложение'], answer: 1,
+        right: 'Верно. До «Принять» канон не меняется.', wrong: 'Нет: предложение ждёт решения сколько угодно.'},
+    ]},
+  {id: 'decide', leaf: 'Слово', title: 'Решите',
+    text: 'Напишите причину своими словами — у какого места и почему — и нажмите «Принять». Можно и «Отклонить»: это тоже решение, и тоже урок.',
+    why: 'Без причины стол решения не примет: причина остаётся в журнале рядом с решением.',
+    rule: 'Решение без причины не принимается. Причина остаётся в журнале навсегда.',
+    spot: () => lessonGroup()?.querySelector('input.ad-input') ?? lessonGroup(),
+    done: async state => {
+      const decided = await bridgeDecided();
+      const mine = decided.find(item => item.proposal === state.proposal);
+      if (mine) { state.decision = mine.decision; save(); }
+      return !!mine;
+    }},
+  {id: 'canon', leaf: 'Плод', title: 'Канон изменился',
+    text: state => state.decision === 'reject'
+      ? 'Вы отклонили — и в бонсае ничего не появилось. Отказ записан в журнал с вашей причиной; агент его прочтёт.'
+      : 'Применитель вписал связь в бонсай этой копии — bonsai/antiquity/objects.json — и карта уже рисует её между двумя прочтениями. Это случилось только потому, что вы нажали «Принять».',
+    why: state => state.decision === 'reject'
+      ? 'Хотите увидеть и путь принятия? Позовите агента ещё раз и примите.'
+      : 'Закройте стол и посмотрите на карту Античности: новая нить «противопоставлено» идёт от «Федона» к Лукрецию. Изменение видно в git diff копии.',
+    rule: 'Канон меняется только через «Принять» — и всегда виден в git diff.',
+    action: {label: state => state.decision === 'reject' ? 'Позвать агента ещё раз' : null, run: async state => {
+      const answer = await json(`${API}agent`, {});
+      state.proposal = answer.id; state.decision = null; save(); go('desk'); return false;
+    }},
+    done: async state => {
+      if (state.decision === 'reject') return 'wait';
+      const {links = []} = await json(`/__bridge/v1/bonsai/antiquity/links`).catch(() => ({}));
+      return links.some(link => link.form === `act:${state.proposal}` || link.accepted?.proposal === state.proposal);
+    }},
+  {id: 'interface', leaf: 'Облик', title: 'Интерфейс меняется на лету',
+    text: 'Облик стенда — не канон. Агент меняет его свободно: правит исходник сайта, страница обновляется сама, а каждая правка становится точкой в истории.',
+    why: 'Попросите агента о маленькой правке и смотрите на верхнюю панель.',
+    rule: 'Интерфейс агент меняет свободно: каждая правка — точка, к которой можно вернуться.',
+    action: {label: 'Попросить: «золотую черту под панелью»', run: async state => {
+      const answer = await json(`${API}interface`, {});
+      state.edit = answer.commit; save();
+      say('Правка записана коммитом интерфейса. Панель «Интерфейс» внизу слева показывает её первой.');
+      return true;
+    }},
+    spot: () => document.getElementById('research-bar')},
+  {id: 'rollback', leaf: 'Возврат', title: 'Откатите',
+    text: 'Откройте панель «Интерфейс» внизу слева и нажмите «Откатить последнюю». Черта исчезнет — а сам откат станет записью, которую можно вернуть.',
+    why: 'Обратите внимание: панель отдельно говорит, что канон здесь не откатывается — он меняется только через «Принять».',
+    rule: 'Откат — тоже запись: его можно отменить кнопкой «Вернуть».',
+    spot: () => document.getElementById('tos-interface-panel'),
+    done: async state => {
+      const snapshot = await json('/__interface/v1/state').catch(() => null);
+      const edit = snapshot?.commits?.find(commit => commit.sha === state.edit || commit.subject?.startsWith('Учебная правка'));
+      return !!edit && !edit.active;
+    }},
+];
+const LEAVES = LESSONS.filter(lesson => lesson.id !== 'welcome');
+
+// ------------------------------------------------------------------ state
+const state = Object.assign({current: 'welcome', proposal: null, decision: null, edit: null, open: null, quiz: {}},
+  JSON.parse(localStorage.getItem(LOCAL) ?? '{}'));
+let progress = {steps: {}, finished: null};
+let context = {practice: false, hub: null};
+function save() { localStorage.setItem(LOCAL, JSON.stringify(state)); }
+async function remember(update) { progress = await json(`${API}progress`, update).catch(() => ({...progress, ...update, steps: {...progress.steps, ...update.steps}})); }
+
+// ------------------------------------------------------------------ the page
+const reviewSheet = () => [...document.querySelectorAll('dialog.ad-sheet[open]')].find(dialog => /Рассмотрение|Review/.test(dialog.querySelector('h2')?.textContent ?? ''));
+function lessonGroup() {
+  const sheet = reviewSheet(); if (!sheet) return null;
+  const groups = [...sheet.querySelectorAll('.ad-group')];
+  return groups.find(group => /Связь|Link/.test(group.querySelector('h3')?.textContent ?? '') && /tutor|сценарий/.test(group.textContent)) ?? groups[0] ?? null;
+}
+async function bridgeDecided() {
+  const answer = await json('/__bridge/v1/query', {view: 'decided', limit: 1000}).catch(() => ({}));
+  return answer.proposals ?? [];
+}
+function palette() {
+  for (const type of ['keydown']) document.dispatchEvent(new KeyboardEvent(type, {key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true}));
+}
+
+// ------------------------------------------------------------------ the guide's own surface
+const host = el('div', {id: 'tos-learn'});
+const shadow = host.attachShadow({mode: 'open'});
+shadow.append(el('link', {rel: 'stylesheet', href: '/__learn/learn.css'}));
+const spot = el('div', {className: 'spot', hidden: true});
+const card = el('section', {className: 'card', ariaLive: 'polite'});
+const badge = el('button', {type: 'button', className: 'badge', title: 'Путь посвящения и свиток'});
+const toast = el('p', {className: 'toast', role: 'status', hidden: true});
+shadow.append(spot, card, badge, toast);
+
+function sprout(done, size = 64) {
+  // A sapling of seven leaves; each walked lesson lights one, the whole path makes it bloom.
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 64 64'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.classList.add('sprout');
+  const leaves = [[32, 14, 0], [22, 22, -40], [42, 22, 40], [18, 33, -60], [46, 33, 60], [24, 44, -70], [40, 44, 70]];
+  svg.innerHTML = `<path class="stem" d="M32 60 C31 48 33 36 32 16"/><path class="stem" d="M32 46 C28 42 25 40 22 38"/><path class="stem" d="M32 40 C36 36 40 34 44 32"/>` +
+    leaves.map(([x, y, r], i) => `<ellipse class="leaf${i < done ? ' on' : ''}" cx="${x}" cy="${y}" rx="4.4" ry="7" transform="rotate(${r} ${x} ${y})"/>`).join('') +
+    (done >= leaves.length ? '<circle class="bloom" cx="32" cy="9" r="4.2"/>' : '');
+  return svg;
+}
+const doneCount = () => LEAVES.filter(lesson => progress.steps[lesson.id]).length;
+const value = (field, ...args) => typeof field === 'function' ? field(...args) : field;
+
+function say(text) {
+  toast.textContent = text; toast.hidden = false;
+  clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; }, 6000);
+}
+
+function placeHost() {
+  // A modal sheet makes the rest of the page inert; the guide moves into the sheet to stay at hand.
+  const modal = [...document.querySelectorAll('dialog[open]')].find(dialog => { try { return dialog.matches(':modal'); } catch { return false; } });
+  const parent = modal ?? document.body;
+  if (host.parentNode !== parent) parent.append(host);
+}
+
+function placeSpot() {
+  const lesson = LESSONS.find(item => item.id === state.current);
+  const target = state.open && lesson?.spot?.();
+  if (!target) { spot.hidden = true; return; }
+  const box = target.getBoundingClientRect();
+  if (!box.width && !box.height) { spot.hidden = true; return; }
+  Object.assign(spot.style, {left: `${box.left - 8}px`, top: `${box.top - 8}px`, width: `${box.width + 16}px`, height: `${box.height + 16}px`});
+  spot.hidden = false;
+}
+
+function render() {
+  placeHost();
+  const count = doneCount();
+  badge.replaceChildren(sprout(count, 40), el('span', {className: 'badge__count', textContent: progress.finished ? 'свиток' : `${count}/${LEAVES.length}`}));
+  badge.hidden = !!state.open;
+  card.hidden = !state.open;
+  if (state.open === 'scroll') { card.replaceChildren(...scroll()); placeSpot(); return; }
+  if (!state.open) { placeSpot(); return; }
+  const lesson = LESSONS.find(item => item.id === state.current) ?? LESSONS[0];
+  const index = LEAVES.indexOf(lesson);
+  const head = el('header', {className: 'card__head'},
+    sprout(count, 46),
+    el('div', {},
+      el('p', {className: 'card__kicker', textContent: index < 0 ? 'Путь посвящения' : `Лист ${index + 1} из ${LEAVES.length} · ${lesson.leaf}`}),
+      el('h2', {textContent: lesson.title})),
+    el('button', {type: 'button', className: 'icon', title: 'Свернуть', textContent: '–', onclick: () => { state.open = null; save(); render(); }}));
+  const body = [el('p', {className: 'card__text', textContent: value(lesson.text, state)})];
+  if (lesson.keys) body.push(el('p', {className: 'card__keys'}, ...lesson.keys.flatMap((key, i) => [i ? el('span', {textContent: '+'}) : null, el('kbd', {textContent: key})]), el('span', {textContent: ` — ${lesson.then}`})));
+  const why = value(lesson.why, state);
+  if (why) body.push(el('p', {className: 'card__why', textContent: why}));
+  if (lesson.quiz) body.push(...lesson.quiz.map((item, qi) => quiz(lesson, item, qi)));
+  const row = el('div', {className: 'card__row'});
+  const actionLabel = lesson.action && value(lesson.action.label, state);
+  if (actionLabel) {
+    const button = el('button', {type: 'button', className: 'primary', textContent: actionLabel});
+    button.onclick = async () => {
+      button.disabled = true; button.textContent = 'Делаю…';
+      try { if (await lesson.action.run(state)) await complete(lesson); }
+      catch (error) { say(`Не получилось: ${error.message}`); button.disabled = false; button.textContent = actionLabel; }
+    };
+    row.append(button);
+  }
+  if (lesson.hint) row.append(el('button', {type: 'button', className: 'quiet', textContent: lesson.hint.label, onclick: lesson.hint.run}));
+  if (lesson.quiz && lesson.quiz.every((item, qi) => state.quiz[`${lesson.id}.${qi}`] === item.answer))
+    row.append(el('button', {type: 'button', className: 'primary', textContent: 'Дальше', onclick: () => complete(lesson)}));
+  if (lesson.done && !lesson.quiz) row.append(el('span', {className: 'card__waiting', textContent: 'жду, когда вы это сделаете…'}));
+  const foot = el('footer', {className: 'card__foot'},
+    el('button', {type: 'button', className: 'link', textContent: 'Свиток', onclick: () => { state.open = 'scroll'; save(); render(); }}),
+    context.hub ? el('a', {className: 'link', href: context.hub, textContent: 'К дверям'}) : null);
+  card.replaceChildren(head, ...body, row, foot);
+  placeSpot();
+}
+
+function quiz(lesson, item, qi) {
+  const key = `${lesson.id}.${qi}`, chosen = state.quiz[key];
+  const box = el('fieldset', {className: 'quiz'}, el('legend', {textContent: item.q}));
+  item.options.forEach((option, oi) => {
+    const b = el('button', {type: 'button', className: `quiz__option${chosen === oi ? (oi === item.answer ? ' is-right' : ' is-wrong') : ''}`, textContent: option});
+    b.onclick = () => { state.quiz[key] = oi; save(); void remember({quiz: {[key]: oi === item.answer}}); render(); };
+    box.append(b);
+  });
+  if (chosen !== undefined) box.append(el('p', {className: chosen === item.answer ? 'quiz__right' : 'quiz__wrong', textContent: chosen === item.answer ? item.right : item.wrong}));
+  return box;
+}
+
+function scroll() {
+  const count = doneCount();
+  const head = el('header', {className: 'card__head'}, sprout(count, 46),
+    el('div', {}, el('p', {className: 'card__kicker', textContent: progress.finished ? `Путь пройден ${new Date(progress.finished).toLocaleDateString('ru')}` : `${count} из ${LEAVES.length} листьев`}),
+      el('h2', {textContent: progress.finished ? 'Свиток садовника' : 'Свиток'})),
+    el('button', {type: 'button', className: 'icon', title: 'Свернуть', textContent: '–', onclick: () => { state.open = null; save(); render(); }}));
+  const list = el('ol', {className: 'scroll'}, ...LESSONS.map(lesson => el('li', {className: progress.steps[lesson.id] || lesson.id === 'welcome' && count ? 'is-learned' : ''},
+    el('strong', {textContent: lesson.leaf}), el('span', {textContent: lesson.rule}))));
+  const row = el('div', {className: 'card__row'});
+  if (context.practice && !progress.finished) row.append(el('button', {type: 'button', className: 'primary', textContent: 'Продолжить путь', onclick: () => { state.open = 'lesson'; save(); render(); }}));
+  if (!context.practice && !progress.finished && context.hub) row.append(el('a', {className: 'primary', href: `${context.hub}?door=practice`, textContent: 'Пройти путь на полигоне'}));
+  if (context.practice && progress.finished && context.hub) row.append(el('a', {className: 'primary', href: `${context.hub}?door=work`, textContent: 'К своему Древу'}));
+  if (context.practice && progress.finished) row.append(el('button', {type: 'button', className: 'quiet', textContent: 'Пройти ещё раз', onclick: () => { Object.assign(state, {current: 'welcome', open: 'lesson', proposal: null, decision: null, edit: null, quiz: {}}); save(); render(); }}));
+  return [head, progress.finished ? el('p', {className: 'card__text', textContent: 'Семь правил, которые держат Древо. Они всегда здесь — в значке внизу справа.'}) : null, list, row].filter(Boolean);
+}
+
+async function complete(lesson) {
+  await remember({steps: {[lesson.id]: progress.steps[lesson.id] ?? now()}});
+  const next = LESSONS[LESSONS.indexOf(lesson) + 1];
+  if (lesson.id !== 'welcome') celebrate(lesson);
+  if (next) go(next.id);
+  else { await remember({finished: progress.finished ?? now()}); state.open = 'scroll'; save(); render(); }
+}
+function go(id) { state.current = id; state.open = state.open === 'scroll' ? 'scroll' : 'lesson'; save(); render(); }
+function celebrate(lesson) {
+  say(`Лист «${lesson.leaf}» распустился. В свиток: ${lesson.rule}`);
+  card.classList.remove('is-glow'); void card.offsetWidth; card.classList.add('is-glow');
+}
+
+badge.onclick = () => { state.open = progress.finished || !context.practice ? 'scroll' : 'lesson'; save(); render(); };
+
+// ------------------------------------------------------------------ watching the page
+let checking = false;
+async function check() {
+  if (checking) return; checking = true;
+  try {
+    const lesson = LESSONS.find(item => item.id === state.current);
+    if (context.practice && lesson?.done) {
+      const result = await lesson.done(state);
+      if (result === true && state.current === lesson.id) await complete(lesson);
+    }
+  } finally { checking = false; }
+}
+let frame = 0;
+new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); }); })
+  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open']});
+addEventListener('resize', placeSpot); addEventListener('scroll', placeSpot, true);
+
+(async () => {
+  context = await json(`${API}context`).catch(() => context);
+  progress = await json(`${API}progress`).catch(() => progress);
+  const asked = new URLSearchParams(location.search).has('learn');
+  if (state.open === null && context.practice && (asked || !progress.finished) && !state.dismissed) state.open = 'lesson';
+  if (!context.practice && state.open === 'lesson') state.open = null;
+  document.body.append(host);
+  render();
+  for (;;) { await sleep(1000); await check(); placeSpot(); }
+})();

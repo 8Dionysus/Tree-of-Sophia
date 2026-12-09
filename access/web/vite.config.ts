@@ -11,6 +11,7 @@ import { siteLayers } from "./site-layers.mjs";
 // The live interface (TOS-D-0090): `npm run live` lets an agent change the stands' look in place, each change a local
 // commit, with the panel «Интерфейс» to go back.
 import { interfaceEdits } from "./tools/interface-edits/plugin.mjs";
+import { learnPath } from "../app/learn/plugin.mjs";
 
 // What a page would otherwise compute before its first view, known when it is built:
 // - the research core's revision, the digest of its canonical form (bonsai/lib/history.mjs);
@@ -76,7 +77,9 @@ export default defineConfig(({ mode }) => {
   return {
   base: "/__research/",
   plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : []),
-    ...(live ? [interfaceEdits({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge})] : [])],
+    ...(live ? [interfaceEdits({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge}),
+      // The path of initiation of the desktop application (access/app): its lessons and the scroll of what was learned.
+      learnPath({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge})] : [])],
   css: { postcss: { plugins: [themePostcss()] } },
   server: {
     host: "127.0.0.1",
