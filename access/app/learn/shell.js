@@ -202,7 +202,8 @@ async function interfaceState() {
 }
 async function reviewCount() {
   const review = await json('/__bridge/v1/query', {view: 'review', limit: 50}).catch(() => null);
-  if (review?.groups) counts.open = review.groups.reduce((sum, group) => sum + (group.open_count ?? 0), 0);
+  // The journal's whole open total, not the page of 50 groups: a queue past one page still counts (and sounds) new proposals.
+  if (review?.groups) counts.open = Number.isSafeInteger(review.open_total) ? review.open_total : review.groups.reduce((sum, group) => sum + (group.open_count ?? 0), 0);
 }
 async function refresh() { await Promise.all([reviewCount(), interfaceState()]); render(); }
 
