@@ -97,12 +97,15 @@ function witnessOf(ctx,place){
     const work=ctx.fragments?.works?.[place.w],witness=work?.witnesses?.[work?.original];
     if(!witness)return null;
     return {label:shortEdition(witness.edition),language:work.original,year:witness.year??null,licence:shortLicence(witness.licence),
-      attribution:witness.attribution??null,url:witness.url??null,revision:null,held:'fragments.json'};
+      attribution:witness.attribution??null,url:null,revision:null,held:'fragments.json',
+      custody:{publication:{edition:witness.edition??null,date:witness.year!=null?String(witness.year):null,scan:witness.url??null},
+        rights:{licence:witness.licence??null},sources:witness.sources??[],refs:ctx.fragments?.places?.[place.w]?.[place.loc]?.refs??[]}};
   }
   const original=ctx.alignment?.works?.[place.w]?.original;
   if(!original)return null;
   return {label:original.label??null,language:original.language??null,version:original.versionId??null,licence:shortLicence(original.license?.label),
-    attribution:original.attribution??null,url:original.license?.url??null,revision:original.revision??null};
+    attribution:original.attribution??null,url:original.license?.url??null,revision:original.revision??null,
+    ...(ctx.custody?{custody:ctx.custody(original.versionId)}:{})};
 }
 
 /** The human locator of a place: its own label, the reading that cites exactly it, or the stand's locators module. */
@@ -133,6 +136,9 @@ export function citeEnd(place,ctx,hint=null){
   else{
     if(!cite.witness.licence)missing.push({field:'witness',problem:`the witness of ${place.w} names no licence`});
     if(place.loc===undefined&&!cite.witness.revision)missing.push({field:'witness',problem:`the witness of ${place.w} names no revision of its text`});
+    // Where the Tree's witnesses are at hand, the full source behind the edition is part of the form.
+    if(place.loc===undefined&&ctx.custody&&!cite.witness.custody)missing.push({field:'witness',problem:`no record of ${cite.witness.version} in ToS/source-witnesses`});
+    else if(place.loc===undefined&&ctx.custody&&!cite.witness.custody.publication)missing.push({field:'publication',problem:`the witness record of ${cite.witness.version} names no publication`});
   }
   cite.locator=locatorOf(ctx,place);
   if(!cite.locator)missing.push({field:'locator',problem:`no locator for this place of ${place.w}: run \`node bonsai/lib/cli.mjs locators <stand> --write\` with the corpus at hand`});
@@ -200,4 +206,48 @@ export function formedLink(proposal,decided,review,ctx,acceptedLink){
   const {card}=checked,{accepted,...rest}=made.record;
   return {record:{...rest,quotes:card.quotes,cite:{from:writtenCite(card.from),to:writtenCite(card.to)},proposed:card.proposed,
     accepted:{...accepted,reason:reason.slice(0,STATEMENT_MAX)}},card};
+}
+
+const short=hash=>typeof hash==='string'&&hash.length>16?`${hash.slice(0,12)}…`:hash;
+const placeCoordinates=place=>place.loc!==undefined?`${place.w} · ${place.loc}`:`${place.w} · ${place.u[0]===place.u[1]?place.u[0]:`${place.u[0]} – ${place.u[1]}`}${place.s!==undefined||place.e!==undefined?` · ${place.s??0}–${place.e??'∞'}`:''}`;
+const TIER_LABELS={
+  edition:['Издание','Edition'],publication:['Публикация','Publication'],editor:['Редактор или переводчик','Editor or translator'],place:['Место издания','Place'],
+  publisher:['Издатель','Publisher'],date:['Год','Year'],language:['Язык','Language'],licence:['Лицензия','Licence'],attribution:['Атрибуция','Attribution'],
+  scan:['Скан страницы','Page scan'],description:['Описание источника','Source description'],refs:['Страницы в изданиях','Pages in the editions'],
+  coordinates:['Точное место','Exact place'],readings:['Чтения стенда','Readings of the stand'],revision:['Ревизия текста (sha256)','Text revision (sha256)'],
+  version:['Версия свидетеля','Witness version'],work:['Произведение в Древе','Work in the Tree'],expression:['Выражение','Expression'],edition_id:['Издание в Древе','Edition in the Tree'],
+  item:['Экземпляр','Item'],rights:['Права','Rights'],conditions:['Условия','Conditions'],records:['Записи провенанса','Provenance records'],source:['Исходный файл','Source file'],
+  sources:['Источники транскрипции','Transcription sources'],held:['Где хранится текст','Where the text is held'],
+};
+
+/**
+ * One end of a link in three tiers, for a compact view that opens as far as the reader wants:
+ * `essence` (the quotation, the author, the work, the locator — always shown), `edition` (the edition or translation,
+ * its publication, language and licence), and `provenance` (the exact place, the Tree's identities, the text's
+ * revision, the rights and the records behind them). Each row is `{key, label, value, href?, full?}`.
+ */
+export function sourceTiers(cite,quote,locale='ru'){
+  const ru=locale==='ru',label=key=>(TIER_LABELS[key]??[key,key])[ru?0:1];
+  const row=(key,value,extra={})=>value===null||value===undefined||value===''||(Array.isArray(value)&&!value.length)?null:{key,label:label(key),value,...extra};
+  const witness=cite?.witness??{},custody=witness.custody??{},publication=custody.publication??{};
+  const essence={quote,author:pick(cite?.work?.author,locale)??null,work:pick(cite?.work?.title,locale)??null,locator:pick(cite?.locator,locale)??null};
+  const edition=[
+    row('edition',witness.label),row('publication',[publication.title,publication.edition].find(value=>value&&value!==witness.label)??null),
+    row('editor',publication.editor),row('place',publication.place),row('publisher',publication.publisher),row('date',publication.date??(witness.year!=null?String(witness.year):null)),
+    row('language',witness.language),row('licence',witness.licence,witness.url?{href:witness.url}:{}),row('attribution',witness.attribution),
+    row('scan',publication.scan,publication.scan?{href:publication.scan}:{}),row('description',publication.description),
+    row('refs',(custody.refs??[]).map(([language,text])=>`${language}: ${text}`).join(' · ')),
+  ].filter(Boolean);
+  const tree=custody.tree??{};
+  const provenance=[
+    row('coordinates',cite?.place?placeCoordinates(cite.place):null),row('readings',(cite?.readings??[]).join(', ')),
+    row('version',witness.version),row('revision',short(witness.revision),witness.revision?{full:witness.revision}:{}),row('held',witness.held),
+    row('work',tree.work),row('expression',tree.expression),row('edition_id',tree.edition),row('item',tree.item),
+    row('rights',[custody.rights?.status,custody.rights?.redistribution,tree.rights].filter(Boolean).join(' · ')),
+    row('conditions',(custody.rights?.conditions??[]).join(' ')),
+    row('source',custody.source,custody.source?{href:custody.source}:{}),
+    row('sources',(custody.sources??[]).join(' · ')),
+    row('records',custody.records?.manifest?`${custody.records.manifest.replace(/\/item\.manifest\.json$/,'/')} · ${Object.values(custody.records).map(path=>path.split('/').pop()).join(', ')}`:null),
+  ].filter(Boolean);
+  return {essence,edition,provenance};
 }

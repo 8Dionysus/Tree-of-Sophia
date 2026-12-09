@@ -9,6 +9,8 @@ import {localeText,localeValue,resolveLocale} from './locale.mjs';
 import {citationId,citedPlaces} from './research-index.mjs';
 import {referenceKey} from '../corpus-reader/model.mjs';
 import {checkTicket,checksPass} from './ticket-checks.mjs';
+import {formNote,formState,renderForm} from './canon-form-view.mjs';
+import {formOf} from '../../../../bonsai/lib/canon-forms.mjs';
 import roles from '../../../contracts/agent-roles.v1.json' with {type:'json'};
 
 export const AGENT_TIER_KEY='tos.public-research.agent-tier.v1';
@@ -329,12 +331,26 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
           if(count>1)item.append(el('span','ad-count',`×${count}`));rows.append(item);
         }
         box.append(rows);
+        // The canon form (TOS-D-0090): the person sees both places with their sources, and accepts only a filled form.
+        const notes=new Map();
+        for(const record of sample.filter(item=>formOf(item))){
+          const found=await acts.query({view:'target',address:`act:${record.id}`,limit:50}).catch(()=>null);
+          const ids=(found?.acts??[]).filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
+          if(!ids.length)continue;
+          const read=await (acts.records?acts.records(ids):Promise.all(ids.map(id=>acts.record(id)))).catch(()=>[]);
+          const note=formNote(read);if(note)notes.set(record.id,note);
+        }
+        const form=formState(sample,notes);
+        if(form.applies)box.append(renderForm(doc,form,ru()?'ru':'en'));
         const reason=el('input','ad-input');reason.placeholder=t('reasonHint');reason.id=`ad-reason-${group.group.slice(-8)}`;
         const edit=el('input','ad-input');edit.placeholder=t('edit');edit.hidden=true;edit.id=`ad-edit-${group.group.slice(-8)}`;
         const decide=el('div','ad-row');
         for(const decision of kinds.decisions){
           const go=button(t(decision),decision==='accept'?'primary':'text-button');
+          const accepting=decision==='accept'||decision==='accept-with-edit';
+          if(accepting&&!form.ok){go.disabled=true;go.setAttribute('aria-disabled','true');}
           go.addEventListener('click',async()=>{
+            if(accepting&&!form.ok)return;
             if(decision==='accept-with-edit'&&edit.hidden){edit.hidden=false;edit.focus();return;}
             if(!reason.value.trim()){reason.focus();reason.setAttribute('aria-invalid','true');return;}
             await acts.act({kind:'review',targets:[group.group],intent:`${t(decision)}: ${reason.value.trim()}`.slice(0,280),body:{decision,reason:reason.value.trim(),...(decision==='accept-with-edit'?{edit:edit.value.trim()}:{})}});

@@ -11,6 +11,7 @@ import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects} from './accepted-links.mjs';
 import {checkLinkForm,formOf,formedLink} from './canon-forms.mjs';
+import {custodyReader} from './witness-custody.mjs';
 import {loadBonsai,loadWitnessChapters,placeChecker,termPlaceReader} from './graft.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
 
@@ -33,10 +34,10 @@ async function bridgeKey(base,stand,fetch){
 }
 
 /** What the canon forms read of a stand: its modules and a reader of the original's text at a place. */
-export function formContext(root,stand){
+export function formContext(root,stand,{readPlace=null}={}){
   const {modules}=loadBonsai(root,stand);
-  const read=termPlaceReader(root,modules.alignment,modules.fragments);
-  return {collection:modules.collection,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,
+  const read=readPlace??termPlaceReader(root,modules.alignment,modules.fragments);
+  return {collection:modules.collection,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,custody:custodyReader(root),
     readPlace:(place,language)=>language?read(place,language):{error:'the witness names no language'}};
 }
 
@@ -78,7 +79,7 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand}){
 }
 
 /** One pass: every accepted proposal of the journal not yet written is written or refused, once. */
-export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,key=null,log=()=>{},refusedBefore=new Set()}){
+export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,key=null,log=()=>{},refusedBefore=new Set(),readPlace=null}){
   key??=await bridgeKey(bridge,stand,fetch);
   const call=async(path,body)=>{
     const response=await fetch(new URL(`/__bridge/v1/${path}`,bridge),{method:body===undefined?'GET':'POST',
@@ -87,7 +88,7 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
-  const ctx=formContext(root,stand);
+  const ctx=formContext(root,stand,{readPlace});
   await checkOpenForms({call,ctx,log,stand});
   const decided=(await call('query',{view:'decided',limit:1000})).proposals??[];
   const path=join(root,'bonsai',stand,'objects.json'),text=readFileSync(path,'utf8'),module=JSON.parse(text);

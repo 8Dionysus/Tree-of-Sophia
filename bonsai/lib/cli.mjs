@@ -203,7 +203,7 @@ if(command==='check'){
   const {buildLocators,formatLocators}=await import('./canon-ready.mjs');
   const {home,manifest,modules}=loadBonsai(root,names[0]);
   const read=corpusReader(join(root,option('--corpus')??'access/web/public/public-corpus'));
-  const text=formatLocators(buildLocators(modules.alignment,read)),path=join(home,'locators.json');
+  const text=formatLocators(buildLocators(modules.alignment,read,modules.collection)),path=join(home,'locators.json');
   const same=existsSync(path)&&readFileSync(path,'utf8')===text;
   console.log(`${names[0]}: the stored locators ${existsSync(path)?(same?'match':'differ from'):'are missing for'} the corpus`);
   if(rest.includes('--write')){

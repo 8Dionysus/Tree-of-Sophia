@@ -91,23 +91,60 @@ describe('the applier at the person\'s bridge',()=>{
     };
     return {fetch,appended};
   }
+  // The original's text at a place, as the corpus would give it: the tests do not need the corpus in the checkout.
+  const TEXTS={phaedo:'ἆρα μὴ ἄλλο τι ἢ τὴν τῆς ψυχῆς ἀπὸ τοῦ σώματος ἀπαλλαγήν;','on-nature':'nil igitur mors est ad nos neque pertinet hilum, quandoquidem natura animi mortalis habetur.'};
+  const readPlace=place=>TEXTS[place.w]?{text:TEXTS[place.w]}:{error:`no text of ${place.w}`};
+  const quotes={from:'ἀπὸ τοῦ σώματος ἀπαλλαγήν',to:'nil igitur mors est ad nos'};
   it('write the accepted link into the stand\'s objects, refuse the rest with a reason, and answer each once',async()=>{
     const home=checkout();
     const journal={decided:[{proposal:'p1',review:'r1',decision:'accept'},{proposal:'p2',review:'r2',decision:'accept'},{proposal:'p3',review:'r3',decision:'accept'}],
-      records:{p1:proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius}),r1:review('r1'),p2:proposal('p2',{kind:'contrasts',from:phaedo,to:{w:'nowhere',loc:'1'}}),r2:review('r2'),
+      records:{p1:proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius,quotes}),r1:review('r1'),p2:proposal('p2',{kind:'contrasts',from:phaedo,to:{w:'nowhere',loc:'1'},quotes}),r2:review('r2'),
         p3:{...proposal('p3',null),body:{category:'translation',change:{from:'дитя',to:'ребёнок'}}},r3:review('r3')}};
     const {fetch,appended}=bridge(journal);
-    const first=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
+    const first=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect(first.added.map(record=>record.form)).toEqual(['act:p1']);
     expect(first.refused.map(item=>item.proposal)).toEqual(['p2']);
+    // The written link keeps its form: both quotations, each end's locator and witness, who proposed it, and why it was accepted.
+    expect(first.added[0]).toMatchObject({quotes,cite:{from:{locator:{ru:'64c',en:'64c'},version:'retained-phaedo-grc2-baf65d8cb72f'}},
+      proposed:{by:{type:'agent',model:'any'}},accepted:{reason:'оба места читаются'}});
     const text=readFileSync(join(home,'bonsai','antiquity','objects.json'),'utf8'),module=JSON.parse(text);
     expect(formatObjects(module)).toBe(text);
     expect(module.links).toHaveLength(JSON.parse(objectsText).links.length+1);
     expect(acceptedLinksOf(module)[0]).toMatchObject({kind:'contrasts',from:phaedo,to:lucretius});
     // The journal hears of each: the page draws the link, the person reads why the other was not written.
     expect(appended.map(record=>[record.id,record.targets[0]])).toEqual([['applied-p1','act:p1'],['applied-p2','act:p2']]);
-    const again=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
+    const again=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect([again.added.length,again.refused.length,appended.length]).toEqual([0,0,2]);
+  });
+  it('refuse an accepted link whose form is not filled, and say which field is missing',async()=>{
+    const home=checkout();
+    const journal={decided:[{proposal:'p4',review:'r4',decision:'accept'},{proposal:'p5',review:'r5',decision:'accept'}],
+      records:{p4:proposal('p4',{kind:'contrasts',from:phaedo,to:lucretius}),r4:review('r4'),
+        p5:proposal('p5',{kind:'contrasts',from:phaedo,to:lucretius,quotes:{...quotes,to:'mors est nihil ad nos omnino'}}),r5:review('r5')}};
+    const {fetch,appended}=bridge(journal);
+    const result=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
+    expect(result.added).toHaveLength(0);
+    expect(result.refused.find(item=>item.proposal==='p4').reason).toMatch(/change\.link\.quotes\.from: missing/);
+    expect(result.refused.find(item=>item.proposal==='p5').reason).toMatch(/change\.link\.quotes\.to: the quotation does not stand word for word/);
+    expect(appended.map(record=>record.id)).toEqual(['applied-p4','applied-p5']);
+    expect(readFileSync(join(home,'bonsai','antiquity','objects.json'),'utf8')).toBe(objectsText);
+  });
+  it('answer each open link proposal with its form check, once per result',async()=>{
+    const home=checkout();
+    const journal={decided:[],records:{p6:proposal('p6',{kind:'contrasts',from:phaedo,to:lucretius,quotes}),p7:proposal('p7',{kind:'contrasts',from:phaedo,to:lucretius})}};
+    const {fetch:inner,appended}=bridge(journal);
+    const fetch=async(url,init={})=>{
+      const body=init.body?JSON.parse(init.body):null;
+      if(new URL(url).pathname==='/__bridge/v1/query'&&body?.view==='review')return Response.json({groups:[{group:'g6',open:['p6']},{group:'g7',open:['p7']}]});
+      return inner(url,init);
+    };
+    await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
+    const notes=appended.filter(record=>record.body?.form==='link');
+    expect(notes.map(record=>[record.targets[0],record.body.ok])).toEqual([['act:p6',true],['act:p7',false]]);
+    expect(notes[0].body.card.from.locator).toEqual({ru:'64c',en:'64c'});
+    expect(notes[1].body.problems.map(item=>item.path)).toEqual(['change.link.quotes.from','change.link.quotes.to']);
+    await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
+    expect(appended.filter(record=>record.body?.form==='link')).toHaveLength(2);
   });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);

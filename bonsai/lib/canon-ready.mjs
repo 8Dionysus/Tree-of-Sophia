@@ -17,21 +17,31 @@ export const LOCATORS_SCHEMA='tos.bonsai.locators.v1';
 // "Unit 59" numbers an edition's chunk, not a place of the work (corpus-align.mjs): it is no locator.
 const textual=reference=>typeof reference==='string'&&reference.trim()!==''&&!/^Unit \d+$/.test(reference);
 
+/** The corpus units a stand's readings cite: a link's end lies in one of them (accepted-links.mjs), so only they need a locator. */
+export function readingUnits(collection){
+  const units=new Set();
+  for(const passage of collection?.passages??[])
+    for(const cite of [...(passage.body?.cite??[]),...(passage.readingSteps??[]).flatMap(step=>step.body?.cite??[])])
+      if(Array.isArray(cite.u))for(const unit of cite.u)units.add(unit);
+  return units;
+}
+
 /**
- * The human locators of the units of each work's original, from the corpus: `{w: {version, revision, units: {unit: reference}}}`.
- * A unit without a textual reference is left out; its places stay without a locator until a reading names one.
+ * The human locators of the units the stand's readings cite in each work's original, from the corpus:
+ * `{w: {version, revision, units: {unit: reference}}}`. A unit without a textual reference is left out; its places
+ * stay without a locator until a reading names one.
  */
-export function buildLocators(alignment,read){
-  const works={};
+export function buildLocators(alignment,read,collection){
+  const works={},cited=readingUnits(collection);
   for(const [w,work] of Object.entries(alignment?.works??{}).sort(([a],[b])=>a.localeCompare(b))){
     const version=read(work.documentId)?.versions.find(item=>item.id===work.original?.versionId);
     if(!version)continue;
-    const units=Object.fromEntries(version.units.filter(unit=>textual(unit.reference)).map(unit=>[unit.id,unit.reference.trim()]));
+    const units=Object.fromEntries(version.units.filter(unit=>cited.has(unit.id)&&textual(unit.reference)).map(unit=>[unit.id,unit.reference.trim()]));
     if(Object.keys(units).length)works[w]={version:version.id,revision:version.revision??work.original.revision??null,units};
   }
   return {schema:LOCATORS_SCHEMA,posture:{
-    ru:'Человеческие локаторы мест подлинника (страница Стефана, Беккера, книга и строки, параграф) для единиц корпуса, на которые ссылается стенд. Собраны из публичного корпуса командой `node bonsai/lib/cli.mjs locators <стенд> --write`; канонические формы предложений берут отсюда локатор места, которого нет в подписи чтения.',
-    en:'The human locators of the original\'s places (a Stephanus or Bekker number, a book and lines, a section) for the corpus units the stand cites. Gathered from the public corpus by `node bonsai/lib/cli.mjs locators <stand> --write`; the canon forms of proposals take a place\'s locator from here where no reading\'s label gives it.'},works};
+    ru:'Человеческие локаторы мест подлинника (страница Стефана, Беккера, книга и строки, параграф) для единиц корпуса, которые цитируют чтения стенда: конец связи лежит в одной из них. Собраны из публичного корпуса командой `node bonsai/lib/cli.mjs locators <стенд> --write`; канонические формы предложений берут отсюда локатор места, которого нет в подписи чтения.',
+    en:'The human locators of the original\'s places (a Stephanus or Bekker number, a book and lines, a section) for the corpus units the stand\'s readings cite: a link\'s end lies in one of them. Gathered from the public corpus by `node bonsai/lib/cli.mjs locators <stand> --write`; the canon forms of proposals take a place\'s locator from here where no reading\'s label gives it.'},works};
 }
 
 /** A locators module in one stable layout: one work a line. */

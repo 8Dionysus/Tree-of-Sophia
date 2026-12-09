@@ -73,3 +73,11 @@
 .rb-group{border:1px solid var(--ps-line);border-radius:6px;padding:6px 8px;max-height:30vh;overflow:auto}
 .rb-group legend{color:var(--ps-muted);font-size:12.5px}
 .ad-sample .ad-count{margin-left:8px;color:var(--ps-gold);font-variant-numeric:tabular-nums}
+.ad-form{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-left:3px solid #ef8c62;border-radius:6px;background:#0b1626;font-size:14px}
+.ad-form[data-filled=true]{border-left-color:#7fc79a}
+.ad-form-kind{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ps-gold)}
+.ad-form-ends{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;color:var(--ps-ink);overflow-wrap:anywhere}
+.ad-form-reason{margin:0;color:var(--ps-ink)}
+.ad-form-status{margin:0;font-size:13px;color:var(--ps-muted)}
+.ad-form-missing{margin:0;padding-left:18px;font-size:13px;color:var(--ps-ink)}
+.ad-row button[disabled]{opacity:.45;cursor:not-allowed}
