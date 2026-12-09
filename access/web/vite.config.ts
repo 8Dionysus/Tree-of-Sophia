@@ -39,6 +39,24 @@ function aestheticsPlaceLabels(): Plugin {
   };
 }
 
+// The links the person accepted and landed in a stand's objects (TOS-D-0089) go into the build: only those links,
+// not the whole module. The person's bridge adds what is accepted after the build.
+function acceptedLinks(): Plugin {
+  const id = "virtual:tos-accepted-links";
+  const source = fileURLToPath(new URL("../../bonsai/antiquity/objects.json", import.meta.url));
+  return {
+    name: "tos-accepted-links",
+    resolveId: candidate => candidate === id ? "\0" + id : null,
+    load(candidate) {
+      if (candidate !== "\0" + id) return null;
+      this.addWatchFile(source);
+      const {links = []}: {links?: Array<{form?: string; accepted?: unknown}>} = JSON.parse(readFileSync(source, "utf8"));
+      const accepted = links.filter(link => String(link.form ?? "").startsWith("act:") && link.accepted);
+      return `export default ${JSON.stringify({antiquity: accepted})};`;
+    },
+  };
+}
+
 function buildFacts(): Plugin {
   const stand = fileURLToPath(new URL("../../bonsai/zarathustra", import.meta.url));
   return {
@@ -69,7 +87,7 @@ export default defineConfig(({ mode }) => {
   const android = mode === "android";
   return {
   base: "/__research/",
-  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : [])],
+  plugins: [buildFacts(), aestheticsPlaceLabels(), acceptedLinks(), ...(publicResearch || android ? [siteLayers()] : [])],
   css: { postcss: { plugins: [themePostcss()] } },
   server: {
     host: "127.0.0.1",
