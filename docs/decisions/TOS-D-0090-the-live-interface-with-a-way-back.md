@@ -72,8 +72,12 @@ TOS-D-0089 mechanically, not by convention.
 
 ## Consequences
 
-- `npm run live` needs the public-research site built once (the bridge serves
-  it) and the stands' layers present, as for the local loop.
+- `npm run live` needs the browser rules built (`local-loop.sh` stops at once
+  when they are missing) and the public-research site built once: the bridge
+  serves it, and the live server takes the stands' layers, and the public
+  corpus when `access/web/public` lacks it, from that build.
+- Every open panel refreshes itself when the interface's history changes,
+  whoever changed it.
 - Interface commits land on whatever branch the checkout has; the person keeps
   or drops them like any other commit.
 - An agent that forgets to commit leaves the change visible in the panel as
