@@ -95,6 +95,9 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
       context = await browser.newContext({viewport: head ? {width, height} : null, deviceScaleFactor: head ? 1 : undefined, locale: 'ru-RU'});
       await context.exposeBinding('__tosKitChanged', () => onChange());
       await context.addInitScript(webMcpShim);
+    }
+    // A page the person closed while the browser stays open is made again in the same context.
+    if (!page) {
       page = await context.newPage();
       page.on('close', () => { page = null; onChange(); });
       page.on('pageerror', error => { errors.push(error.message); log(`page: ${error.message}`); });
