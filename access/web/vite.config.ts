@@ -68,6 +68,23 @@ export const buildIdentity=/^${IDENTITY_MARK}(?!0{64}$)[0-9a-f]{64}$/.test(mark)
   };
 }
 
+// The dev server turns a JSON file into a JavaScript module, while a browser that sees `import(json, {with:{type:'json'}})`
+// insists on a JSON response and refuses it: under the live interface every reader that loads JSON on demand failed to
+// start. The build bundles these imports itself; the dev server takes the attribute off.
+function devJsonImports() {
+  const ATTRIBUTE = /(import\(\s*(['"])[^'"]+\.json\2)\s*,\s*\{\s*with\s*:\s*\{\s*type\s*:\s*(['"])json\3\s*\}\s*\}\s*\)/g;
+  return {
+    name: "tos-dev-json-imports",
+    apply: "serve" as const,
+    enforce: "pre" as const,
+    transform(code: string, id: string) {
+      if (!/\.(m?js|ts)$/.test(id.split("?")[0]) || !code.includes("type")) return null;
+      const out = code.replace(ATTRIBUTE, "$1)");
+      return out === code ? null : { code: out, map: null };
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const publicResearch = mode === "public-research";
   const android = mode === "android";
@@ -76,7 +93,7 @@ export default defineConfig(({ mode }) => {
   const bridge = live ? process.env.TOS_BRIDGE : undefined;
   return {
   base: "/__research/",
-  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : []),
+  plugins: [buildFacts(), aestheticsPlaceLabels(), devJsonImports(), ...(publicResearch || android ? [siteLayers()] : []),
     ...(live ? [interfaceEdits({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge}),
       // The path of initiation of the desktop application (access/app): its lessons and the scroll of what was learned.
       learnPath({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge})] : [])],
