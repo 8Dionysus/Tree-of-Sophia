@@ -94,11 +94,13 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
   }
   const starPoint=id=>{const s=scene().value,star=s.stars.find(item=>item.id===id);if(!star)throw new TypeError('Unknown star');if(!star.shown||!star.inView)throw new TypeError('The star is out of sight; turn or zoom toward it first.');return {point:client(s,star),star};};
   // A quiet spot of sky from which a drag turns the space and touches nothing: the free area's middle first, then a widening ring.
-  function quietSpot(){
+  // `lead` is where a drag begins, relative to the spot: that point must be quiet sky too, or the press would take a
+  // star or a name instead of the space. `skip` passes over spots already tried.
+  function quietSpot({lead={x:0,y:0},skip=0}={}){
     const s=view(),{viewport}=s.camera().now,mid={x:(viewport.left+viewport.right)/2,y:(viewport.top+viewport.bottom)/2};
-    for(let ring=0;ring<6;ring++)for(let k=0;k<Math.max(1,ring*8);k++){
+    for(let ring=0;ring<8;ring++)for(let k=0;k<Math.max(1,ring*8);k++){
       const angle=k/Math.max(1,ring*8)*Math.PI*2,p={x:mid.x+Math.cos(angle)*ring*38,y:mid.y+Math.sin(angle)*ring*30};
-      if(s.reach(p.x,p.y).kind==='sky')return p;
+      if(s.reach(p.x,p.y).kind==='sky'&&s.reach(p.x+lead.x,p.y+lead.y).kind==='sky'&&skip--<=0)return p;
     }
     return mid;
   }
@@ -166,17 +168,22 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       await clear();
       const s=view(),{turnPerPixel,pitchRange}=s.camera().steer,from=s.camera().target,origin=scene().value.origin;
       const goal=Math.max(pitchRange[0],Math.min(pitchRange[1],from.pitch+pitch)),dx=yaw/turnPerPixel,dy=(goal-from.pitch)/turnPerPixel;
-      const start=quietSpot(),hand=body();
+      const hand=body();
       // A turn wider than the screen allows is made in several strokes, as a person makes it.
       const room={x:Math.max(80,(s.camera().now.viewport.right-s.camera().now.viewport.left)*.42),y:Math.max(60,(s.camera().now.viewport.bottom-s.camera().now.viewport.top)*.38)};
-      const strokes=Math.max(1,Math.ceil(Math.max(Math.abs(dx)/room.x,Math.abs(dy)/room.y)));
+      const strokes=Math.max(1,Math.ceil(Math.max(Math.abs(dx)/room.x,Math.abs(dy)/room.y))),lead={x:-dx/strokes/2,y:-dy/strokes/2};
+      const stroke=async start=>{const a=client({origin},{x:start.x+lead.x,y:start.y+lead.y}),b={x:a.x+dx/strokes,y:a.y+dy/strokes};await hand.moveTo(a,{width:60});await hand.drag(b);};
+      let retried=0;
       for(let i=0;i<strokes;i++){
-        const a=client({origin},{x:start.x-dx/strokes/2,y:start.y-dy/strokes/2}),b={x:a.x+dx/strokes,y:a.y+dy/strokes};
-        await hand.moveTo(a,{width:60});await hand.drag(b);
+        const before=view().camera().target;await stroke(quietSpot({lead}));
+        // A stroke the space did not take (the press fell on something that moved under it) is made again from
+        // another quiet spot, as a person tries again.
+        const now=view().camera().target;
+        if(retried<2&&Math.abs(now.yaw-before.yaw)+Math.abs(now.pitch-before.pitch)<1e-4&&Math.abs(dx)+Math.abs(dy)>4){retried++;await view().settled(800);await stroke(quietSpot({lead,skip:retried*3}));}
       }
       await view().settled(3000);
       const after=view().camera().now;
-      return {asked:{yaw,pitch},pixels:{x:round(dx),y:round(dy)},strokes,camera:{yaw:round(after.yaw,4),pitch:round(after.pitch,4)},error:{yaw:round(after.yaw-(from.yaw+yaw),4),pitch:round(after.pitch-goal,4)}};
+      return {asked:{yaw,pitch},pixels:{x:round(dx),y:round(dy)},strokes,retried,camera:{yaw:round(after.yaw,4),pitch:round(after.pitch,4)},error:{yaw:round(after.yaw-(from.yaw+yaw),4),pitch:round(after.pitch-goal,4)}};
     },
     /** Zoom by a ratio with the wheel over a point (a star's id, a client point, or the middle of the space). */
     async zoom(ratio,{at=null}={}){
