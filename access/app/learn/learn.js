@@ -197,7 +197,9 @@ function keepClear() {
   if (!t?.width || c.right < t.left || c.left > t.right || c.top > t.bottom) return;
   const bottom = parseFloat(card.style.bottom) || 22;
   const room = innerHeight - bottom - (t.bottom + 12);
-  if (room >= 300) card.style.maxHeight = `${room}px`;
+  // Beside the tools only where the whole card fits there (on a phone the tools are a row and there is no «beside»);
+  // otherwise it shortens to the room below them, never under 160 px, and scrolls inside.
+  if (room >= 300 || t.left - 24 < c.width) card.style.maxHeight = `${Math.max(160, room)}px`;
   else card.style.right = `${Math.round(innerWidth - t.left + 12)}px`;
 }
 
