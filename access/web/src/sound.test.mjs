@@ -39,8 +39,13 @@ describe('the sound language', () => {
     expect(voiceForEvent(contract, 'journal.proposal').id).toBe('proposal');
     expect(voiceForAction(contract, 'tos.page.search')).toBeNull();
   });
-  it('is quiet by default: what waits for the person and the seal of the canon, not the sounds of moving about', () => {
-    expect(contract.defaults.mode).toBe('quiet');
+  it('answers every touch by default, in a whisper beneath what waits for the person and the seal of the canon', () => {
+    expect(contract.defaults.mode).toBe('full');
+    const loudest = voice => Math.max(...voice.notes.map(note => note.i === 'air' ? note.g / 2 : note.g));
+    const whispers = ['hover', 'touch', 'turn', 'settle', 'nearer', 'farther', 'star'].map(id => loudest(voiceById(contract, id)));
+    expect(Math.max(...whispers)).toBeLessThan(Math.min(...['proposal', 'accept'].map(id => loudest(voiceById(contract, id)))) / 3);
+    for (const name of ['space.hover', 'space.turn', 'space.settle', 'touch', 'unfold', 'fold', 'space.layer', 'sheet.open', 'sheet.close', 'door.open'])
+      expect(voiceForEvent(contract, name), name).not.toBeNull();
     expect(once('proposal', quiet).play).toBe(true);
     expect(once('accept', quiet).play).toBe(true);
     expect(once('star', quiet).play).toBe(false);

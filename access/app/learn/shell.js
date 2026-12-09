@@ -66,8 +66,14 @@ function say(text, action = null, {refused = false} = {}) {
 // the journal and the interface history itself. Quiet by default; the person's choice holds for every door.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const sound = soundContract && sm ? sm.createPlayer(soundContract, {world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
-const hear = (name, how = {}) => sound?.event(name, how);
-const sounding = (action, how = {}) => sound?.action(action, how);
+let lastVoice = 0;
+const recent = [];
+const heard = (result, what) => {
+  if (result?.play) { lastVoice = performance.now(); recent.push({what, at: Math.round(lastVoice)}); if (recent.length > 24) recent.shift(); }
+  return result;
+};
+const hear = (name, how = {}) => heard(sound?.event(name, how), name);
+const sounding = (action, how = {}) => heard(sound?.action(action, how), action);
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound?.unlock(), {capture: true, passive: true});
 document.addEventListener('tos-action', event => { const {action, by = 'person', key} = event.detail ?? {}; if (action) sounding(action, {by, key}); });
 document.addEventListener('tos-sound', event => { const {event: name, by = 'person', key} = event.detail ?? {}; if (name) hear(name, {by, key}); });
@@ -76,6 +82,49 @@ document.addEventListener('public-research-open', event => hear('reader.open', {
 let chosen = null;
 document.addEventListener('public-research-selection', event => { const id = event.detail?.id ?? null; if (id && id !== chosen) hear('space.select', {key: id}); chosen = id; });
 document.addEventListener('public-research-workspace-history', event => sounding(event.detail?.direction === 'redo' ? 'tos.page.workspace-redo' : 'tos.page.workspace-undo'));
+// Every touch of the space answers, in a whisper (the «полно» voices): a star under the pointer, the sky turned or
+// zoomed, a sheet opened or closed, a level unfolded, a lens changed; any other button ticks — unless a voice of its
+// own answered it within 60 ms.
+const STAR = '.tree-star,.edge-label';
+let hovered = null;
+document.addEventListener('pointerover', event => {
+  const star = event.target.closest?.(STAR);
+  if (!star || star === hovered) return;
+  hovered = star; hear('space.hover', {key: star.dataset.node ?? star.dataset.edge ?? star.textContent});
+}, {passive: true});
+document.addEventListener('pointerout', event => { if (event.target.closest?.(STAR) === hovered && !hovered?.contains(event.relatedTarget)) hovered = null; }, {passive: true});
+let pressed = null;
+addEventListener('pointerdown', event => {
+  const sky = event.target.closest?.(`canvas,${STAR},.tree-dot-label`);
+  pressed = sky && !event.target.closest?.('dialog') ? {x: event.clientX, y: event.clientY, turned: false} : null;
+}, {capture: true, passive: true});
+addEventListener('pointermove', event => {
+  if (!pressed || pressed.turned || !event.buttons) return;
+  if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) { pressed.turned = true; hear('space.turn'); }
+}, {capture: true, passive: true});
+addEventListener('pointerup', () => { if (pressed?.turned) setTimeout(() => hear('space.settle'), 120); pressed = null; }, {capture: true, passive: true});
+let wheelAt = 0;
+addEventListener('wheel', event => {
+  if (!event.target.closest?.(`canvas,${STAR}`) || performance.now() - wheelAt < 350) return;
+  wheelAt = performance.now(); sounding(event.deltaY < 0 ? 'space.zoom-in' : 'space.zoom-out');
+}, {capture: true, passive: true});
+document.addEventListener('toggle', event => { if (event.target.tagName === 'DETAILS') hear(event.target.open ? 'unfold' : 'fold'); }, true);
+document.addEventListener('public-research-layer', () => hear('space.layer'));
+addEventListener('click', event => {
+  const control = event.composedPath().find(node => node.matches?.('button,a[href],[role="button"],[role="tab"],[role="menuitem"],summary,select,label'));
+  if (!control || control.closest?.(STAR)) return;
+  const at = performance.now();
+  setTimeout(() => { if (lastVoice < at) hear('touch'); }, 60);
+}, {capture: true, passive: true});
+const sheets = new WeakSet();
+new MutationObserver(records => {
+  for (const record of records) {
+    const sheet = record.target;
+    if (sheet.tagName !== 'DIALOG' || sheet.closest('#tos-app-shell')) continue;
+    if (sheet.open && !sheets.has(sheet)) { sheets.add(sheet); hear('sheet.open'); }
+    else if (!sheet.open && sheets.has(sheet)) { sheets.delete(sheet); hear('sheet.close'); }
+  }
+}).observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
 const MODE_NAMES = {off: 'без звука', quiet: 'тихо', full: 'полно'};
 async function setSound(next) {
   if (!sound) return say('Звук недоступен в этом окне.');
@@ -87,7 +136,7 @@ async function setSound(next) {
 window.tosSound = {
   /** Play a voice by its event or action, as the page would; `by: 'agent'` gives the agent's colour. */
   event: (name, how) => hear(name, how), action: (action, how) => sounding(action, how),
-  get settings() { return sound?.settings ?? null; }, voices: () => soundContract?.voices.map(({id, ru, tier}) => ({id, ru, tier})) ?? [],
+  get settings() { return sound?.settings ?? null; }, heard: () => recent.slice(), voices: () => soundContract?.voices.map(({id, ru, tier}) => ({id, ru, tier})) ?? [],
 };
 
 const ITEMS = [
@@ -163,10 +212,10 @@ const ACTIONS = {
   path: () => document.dispatchEvent(new CustomEvent('tos-app-path')),
   help: () => { help.hidden ? openHelp() : closeHelp(); },
   sound: async () => {
-    const order = ['quiet', 'full', 'off'];
-    const mode = order[(order.indexOf(sound?.settings.mode ?? 'quiet') + 1) % order.length];
+    const order = ['full', 'quiet', 'off'];
+    const mode = order[(order.indexOf(sound?.settings.mode ?? 'full') + 1) % order.length];
     await setSound({mode});
-    say(`Звук: ${MODE_NAMES[mode]}${mode === 'quiet' ? ' — только то, что ждёт вас, и печать канона' : mode === 'full' ? ' — и звуки движения' : ''}. Alt+V — дальше.`);
+    say(`Звук: ${MODE_NAMES[mode]}${mode === 'quiet' ? ' — только то, что ждёт вас, и печать канона' : mode === 'full' ? ' — каждое касание отвечает шёпотом' : ''}. Alt+V — дальше.`);
     if (!help.hidden) openHelp();
   },
 };
@@ -251,7 +300,7 @@ function soundRow() {
   hand.onchange = async () => { await setSound({hand: hand.checked}); if (hand.checked) sound.play('hand', {by: 'agent'}); };
   return el('section', {className: 'sound'}, el('h3', {textContent: 'Звук'}), modes,
     el('label', {className: 'sound__volume'}, 'громкость ', volume), el('label', {}, hand, ' рука агента'),
-    el('p', {className: 'why', textContent: 'Тихо — только то, что ждёт вас, и печать канона. Полно — и звуки движения. Действия агента звучат мягче и чуть справа.'}));
+    el('p', {className: 'why', textContent: 'Полно — каждое касание отвечает шёпотом, важное звучит яснее. Тихо — только то, что ждёт вас, и печать канона. Действия агента звучат мягче и чуть справа.'}));
 }
 addEventListener('keydown', event => { if (event.key === 'Escape' && !help.hidden) { event.preventDefault(); event.stopPropagation(); closeHelp(); } }, {capture: true});
 

@@ -18,8 +18,14 @@ let resizing = 0;
 addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(paint, 150); }); paint();
 
 const GROWS = {packages: 'roots', rules: 'roots', site: 'trunk', bridge: 'trunk', live: 'crown'};
+let sound = null, awake = null;
+function wakeOnce(state) {
+  const now = !!state.ready || ['packages', 'rules', 'site', 'bridge'].every(id => state.steps.find(s => s.id === id)?.state === 'done');
+  if (awake === false && now) sound?.event('app.ready');
+  awake = now;
+}
 function render(state) {
-  current = state;
+  current = state; wakeOnce(state);
   steps.replaceChildren(...state.steps.map(step => {
     const li = document.createElement('li'); li.className = 'step'; li.dataset.state = step.state;
     li.innerHTML = '<span class="step__title"><span class="step__mark"></span><span></span></span><span class="step__detail"></span>';
@@ -45,7 +51,20 @@ function render(state) {
 new EventSource('/v1/events').onmessage = event => render(JSON.parse(event.data));
 
 const post = (path, body = {}) => fetch(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+// The sound language (TOS-D-0095): a door opened breathes, the Tree awake sounds once, any other button ticks. The
+// person's sound (mode, volume) is the one the doors keep in learn.json.
+sound = await (async () => {
+  try {
+    const [sm, contract, learn] = await Promise.all([import('/sound.mjs'), fetch('/sound.json').then(r => r.json()), fetch('/v1/learn').then(r => r.json()).catch(() => ({}))]);
+    const player = sm.createPlayer(contract, {settings: {...contract.defaults, ...(learn.sound ?? {})},
+      world: () => ({hidden: document.hidden, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches})});
+    for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => player.unlock(), {capture: true, passive: true});
+    addEventListener('click', event => { if (event.target.closest?.('button,a[href]') && !event.target.closest('.door')) player.event('touch'); }, {capture: true});
+    return player;
+  } catch { return null; }
+})();
 for (const door of document.querySelectorAll('.door')) door.addEventListener('click', () => {
+  sound?.event('door.open');
   wanted = door.dataset.mode; localStorage.setItem('tos-app-last-door', wanted); post('/v1/open', {mode: wanted});
   if (current) render(current);
 });

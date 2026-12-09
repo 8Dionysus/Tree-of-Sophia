@@ -29,8 +29,9 @@ so the sounds must not add noise.
   journal wrote it (`tos-action` from the act desk), an undo after the
   interface history took it, a proposal when the journal's open count grows,
   an interface edit when its history changes from elsewhere, a leaf when the
-  path's progress grows. Moving about (places, a layer closed, depth, a star)
-  sounds with its chord.
+  path's progress grows. Moving about sounds with its chord and with the
+  pointer: the shell hears hover, drag, wheel, clicks, `details` toggles and
+  dialogs at the document, so no stand needs code of its own.
 - All notes come from one tuning, Pythagorean Dorian on D (pure fifths and
   fourths), so the voices are one family: lyre, bronze, glass, air, wood. The
   seal of the canon (accept) is the one leitmotif and never moves; the others
@@ -40,9 +41,13 @@ so the sounds must not add noise.
   `schedule` plays on any audio context, so the palette page and its
   recordings (`access/web/tools/sound/`) use the very code the application
   plays.
-- Quiet by default. Modes: off, quiet (what waits for the person and the seal
-  of the canon), full (and the sounds of moving about); the agent's hand is a
-  separate choice. A voice repeated within a minute is quieter each time (to a
+- Every touch answers by default, in a whisper. Modes: off, quiet (what waits
+  for the person and the seal of the canon), full, the default (and a whisper
+  for each touch of the space: a star under the pointer, the sky turned,
+  settled or zoomed, a sheet opened or closed, a level of a source unfolded or
+  folded, a lens changed, any other button); the agent's hand is a separate
+  choice. (First made quiet by default; on trying it Dionysus found almost no
+  sound while exploring, so the whispers became the default.) A voice repeated within a minute is quieter each time (to a
   fifth); the same voice is not repeated within 300 ms, so a burst is one
   sound. A hidden window plays only a proposal; prefers-reduced-motion
   silences the voices that accompany motion.
