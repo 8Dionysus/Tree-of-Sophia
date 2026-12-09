@@ -776,6 +776,9 @@
 .ps-fragment-swap[aria-pressed=true]{color:var(--ps-ink,#e4e6ea)}
 .ps-fragment-absent{color:var(--ps-faint,#6f88a6);font:13px/1 var(--ps-sans,system-ui,sans-serif);cursor:default}
 .ps-fragment-wait{margin:0;padding-left:16px;color:var(--ps-faint,#6f88a6);font:12px/1.5 var(--ps-sans,system-ui,sans-serif)}
+/* A place waiting for a translation is a short line: its name, then the way to the original; such places stand close as a list. */
+.ps-fragment[data-untranslated]+.ps-fragment[data-untranslated]{margin-top:6px}
+#tree .ps-column .ps-fragment[data-untranslated] .ps-fragment-tools::before{display:none}
 
 /* The parallel reading of a chapter: the original beside the translation, row by row. */
 .ps-dialog.ps-parallel{width:min(1120px,calc(100vw - 30px));max-height:min(88vh,980px);display:none;flex-direction:column;overflow:hidden}

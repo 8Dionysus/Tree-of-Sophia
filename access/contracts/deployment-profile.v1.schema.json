@@ -402,6 +402,20 @@
           "default": 50000
         }
       }
+    },
+    "web": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The stands' pages in the person's browser: how much of the device their living map spends while nobody is looking at it.",
+      "properties": {
+        "sky_ambient_rest_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: milliseconds. Time without a pointer move, key or wheel after which the map's sky stops drawing its own life (twinkle, a chosen star's orbit, a link's spark); the next touch wakes it at once. Measured 2026-12-09 on AbyssPC in Chromium on four stands: a resting sky spends 15 to 22 ms of script per 5 s, an awake still sky 0.4 to 0.5 s.",
+          "default": 30000
+        }
+      }
     }
   },
   "required": [
