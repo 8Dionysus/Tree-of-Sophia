@@ -214,7 +214,7 @@ async function doorNumbers(mode) {
   try { accepted = (JSON.parse(readFileSync(join(root, 'bonsai', 'antiquity', 'objects.json'), 'utf8')).links ?? [])
     .filter(link => String(link.form ?? '').startsWith('act:') && link.accepted).length; } catch {}
   try { const {snapshot} = await import(join(repo, 'access', 'web', 'tools', 'interface-edits', 'edits.mjs'));
-    edits = snapshot(root).commits.filter(commit => commit.active && commit.kind !== 'undo').length; } catch {}
+    edits = snapshot(root).commits.filter(commit => commit.active && commit.kind === 'edit').length; } catch {}
   const review = running ? await mcpQuery(bridge, {view: 'review', limit: 50}) : null;
   return {mode, exists: true, running, open: review ? review.groups.reduce((sum, group) => sum + (group.open_count ?? 0), 0) : null, accepted, edits};
 }

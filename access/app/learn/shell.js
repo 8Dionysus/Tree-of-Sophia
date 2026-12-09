@@ -94,7 +94,7 @@ async function interfaceState() {
   const state = await json('/__interface/v1/state').catch(() => null);
   if (!state) return null;
   const commits = state.commits ?? [];
-  counts.inForce = commits.filter(commit => commit.active && commit.kind !== 'undo').length;
+  counts.inForce = commits.filter(commit => commit.active && commit.kind === 'edit').length;
   counts.undone = commits.find(commit => commit.active && commit.kind === 'undo')?.sha ?? null;
   return state;
 }
