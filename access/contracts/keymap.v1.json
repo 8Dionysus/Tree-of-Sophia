@@ -365,7 +365,7 @@
       "id": "frame",
       "chord": "KeyO",
       "scope": "space",
-      "action": "tos.page.open-view",
+      "action": "space.frame",
       "label": {
         "ru": "Вписать всё (обзор)",
         "en": "Fit everything (overview)"
@@ -523,7 +523,7 @@
       "id": "zoom-in",
       "chord": "Equal",
       "scope": "space",
-      "action": "tos.space.zoom",
+      "action": "space.zoom-in",
       "label": {
         "ru": "Ближе",
         "en": "Closer"
@@ -542,7 +542,7 @@
       "id": "zoom-out",
       "chord": "Minus",
       "scope": "space",
-      "action": "tos.space.zoom",
+      "action": "space.zoom-out",
       "label": {
         "ru": "Дальше",
         "en": "Farther"

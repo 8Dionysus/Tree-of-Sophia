@@ -3,6 +3,8 @@ import {actJournalTools} from '../act-journal/agent-tools.mjs';
 import {createWebMCPAdapter} from '../webmcp.ts';
 import {runResearchOperation} from './research-operations.mjs';
 import {localeValue} from './locale.mjs';
+import keymap from '../../../contracts/keymap.v1.json' with {type:'json'};
+import {chordLabel,chordText,keymapScopes,parseChord,pressChord,remapped} from '../keymap.mjs';
 import {createReference,validateReference,referenceDocumentId,referenceVersionId} from '../corpus-reader/model.mjs';
 
 const SOURCE_CURSOR='tos-bonsai-source-1.';
@@ -49,7 +51,7 @@ export async function readResearchSource({index,provider,fragments},input,{signa
 }
 
 /** Public stands expose their existing owners through the shared page registry. */
-export function connectResearchPage({index,space,experience,session,api,workspace,acts=null,actTier=()=>'propose',viewState=()=>null,viewControl=()=>null,locale,targetDocument=document}){
+export function connectResearchPage({index,space,experience,session,api,workspace,acts=null,actTier=()=>'propose',viewState=()=>null,viewControl=()=>null,controlKeys=()=>null,locale,targetDocument=document}){
   const summary=()=>workspace.summary();
   const selectedState=()=>{const state=experience.getState();return {...state,id:state.id??space.selection()?.id,revision:state.revision??index.revision};};
   const versionContext=(input={})=>experience.versionContext(input.revision??selectedState().revision);
@@ -115,6 +117,22 @@ export function connectResearchPage({index,space,experience,session,api,workspac
   ];
   extra.push({name:'tos.bonsai.view-state',description:'Read what the person sees besides the selection: presence layer (reading, research, with agents), lens, route and step, whether the workbench is open, and the passage chosen in the reader with its exact reference.',
     inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async()=>({content:[{type:'text',text:JSON.stringify(viewState()??{})}]})});
+  // The keymap (TOS-D-0093): what chords work here now, and a press that reaches the page as a person's keyboard.
+  const doc=targetDocument??globalThis.document;
+  const chordsNow=()=>{
+    const scopes=keymapScopes(doc),keys=controlKeys?.()??{};
+    return keymap.bindings.filter(binding=>scopes.includes(binding.scope)).map(binding=>{const chord=remapped(binding,keys);
+      return {id:binding.id,chord,label:chordLabel(chord).keys.join('+'),scope:binding.scope,when:binding.when,does:binding.does,agent:binding.agent,action:binding.action};});
+  };
+  extra.push({name:'tos.keys.map',description:'List the keyboard chords that work on this page now (TOS-D-0093): each with its precondition (when), its checkable result (does) and whether an agent may press it. One chord replaces finding a control and clicking it.',
+    inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async()=>({content:[{type:'text',text:JSON.stringify({scopes:keymapScopes(doc),chords:chordsNow()})}]})});
+  extra.push({name:'tos.keys.press',description:'Press one chord from tos.keys.map as a person\'s keyboard would (e.g. "Alt+KeyR" opens review with the first proposal). Answers whether an owner on the page handled it. Person-only chords (accept, reject) are refused.',
+    inputSchema:schema({chord:str},['chord']),annotations:{readOnlyHint:false,untrustedContentHint:true},execute:async({chord})=>{
+      const known=chordsNow().find(row=>parseChord(row.chord).map(chordText).includes(chord));
+      if(!known)return {isError:true,content:[{type:'text',text:JSON.stringify({error:'not-here',chord,hint:'read tos.keys.map for the chords that work now'})}]};
+      if(known.agent==='person-only')return {isError:true,content:[{type:'text',text:JSON.stringify({error:'person-only',chord,id:known.id})}]};
+      return {content:[{type:'text',text:JSON.stringify({...pressChord(doc,chord),id:known.id,does:known.does})}]};
+    }});
   // Addressed act commands sit beside the pointing ones: they name their targets and never cancel each other.
   if(acts)extra.push(...actJournalTools(acts,{tier:actTier}));
   const allowed=new Set(['tos.page.context','tos.page.cancel',...Object.keys(handlers)]);

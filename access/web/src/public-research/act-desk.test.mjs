@@ -96,3 +96,28 @@ test('a repeated change at one place stands once in the review sample, with its 
   expect(rows).toHaveLength(1);
   expect(rows[0].querySelector('.ad-count').textContent).toBe('×5');
 });
+
+test('review walks by keyboard and decides by the person\'s chords only (keymap: Alt+↑/↓, Ctrl+Enter, Ctrl+Shift+Enter)',async()=>{
+  const {document,acts,desk}=setup();
+  for(const [n,to] of [[0,'ребёнок'],[1,'младенец']])await acts.act({kind:'proposal',author:{type:'agent',id:`k${n}`,model:'m'},targets:[`affirmation:link:0${n+1}:child`],grounds:[`place:zarathustra:de:I.01#u${n}`],intent:'word',
+    body:{category:'translation',change:{field:'verb',from:'дитя',to,term:'child',to_lemma:to}}});
+  await desk.openReview();
+  const reasons=()=>[...document.querySelectorAll('.ad-group input[id^="ad-reason-"]')];
+  await vi.waitFor(()=>expect(reasons()).toHaveLength(2));
+  expect(document.activeElement).toBe(reasons()[0]);
+  const press=(init,agent=false)=>{const event=new document.defaultView.KeyboardEvent('keydown',{bubbles:true,cancelable:true,...init});
+    if(agent)Object.defineProperty(event,'tosAgent',{value:true});document.activeElement.dispatchEvent(event);return event;};
+  press({code:'ArrowDown',altKey:true});
+  expect(document.activeElement).toBe(reasons()[1]);
+  press({code:'ArrowUp',altKey:true});
+  expect(document.activeElement).toBe(reasons()[0]);
+  reasons()[0].value='the Tree\'s word';
+  expect(press({code:'Enter',ctrlKey:true},true).defaultPrevented).toBe(false);
+  const reviews=async()=>(await acts.query({view:'summary'})).by_kind.find(row=>row.kind==='review')?.count??0;
+  expect(await reviews()).toBe(0);
+  press({code:'Enter',ctrlKey:true,shiftKey:true});
+  await vi.waitFor(async()=>expect(await reviews()).toBe(1));
+  expect((await acts.query({view:'review'})).groups).toHaveLength(1);
+  await vi.waitFor(()=>expect(reasons()).toHaveLength(1));
+  await vi.waitFor(()=>expect(document.activeElement).toBe(reasons()[0]));
+});

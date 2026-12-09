@@ -53,6 +53,19 @@ export function bindingFor(keymap, event, scopes) {
   return chordsOf(keymap).find(([chord, binding]) => chord === text && scopes.includes(binding.scope))?.[1] ?? null;
 }
 
+/**
+ * The scopes a page is in now: always «anywhere»; «review» while the review sheet is open; «space» while no field has
+ * the keyboard and no sheet is open; «hub» on the application's hub.
+ */
+export function keymapScopes(doc) {
+  const scopes = ['anywhere'];
+  if (doc.documentElement?.dataset?.tosScope === 'hub') return [...scopes, 'hub'];
+  if (doc.querySelector('dialog.ad-sheet[open][data-sheet="review"]')) scopes.push('review');
+  const field = doc.activeElement?.closest?.('input,textarea,select,[contenteditable="true"]');
+  if (!field && !doc.querySelector('dialog[open]')) scopes.push('space');
+  return scopes;
+}
+
 /** The chords of each action, for the palette: action → [chord]. */
 export function chordsByAction(keymap) {
   const out = new Map();
@@ -91,19 +104,27 @@ export function keymapProblems(keymap) {
   return problems;
 }
 
-/**
- * Press a chord as a person's keyboard would: one keydown (and keyup) at the element with the keyboard. Returns whether
- * an owner handled it. `agent` marks the event so that a person-only chord is ignored.
- */
-export function pressChord(doc, text, {agent = true} = {}) {
+/** The KeyboardEvent fields of a chord, as a person's keyboard sends them; an agent's hand may press them in its own rhythm. */
+export function chordEvent(text) {
   const [{ctrl, alt, shift, code}] = parseChord(text);
-  const target = doc.activeElement ?? doc.body;
   const key = /^Key[A-Z]$/.test(code) ? (shift ? code.slice(3) : code.slice(3).toLowerCase()) : /^Digit\d$/.test(code) ? code.slice(5)
     : {Slash: '/', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Period: '.', Comma: ','}[code] ?? code;
-  const init = {key, code, ctrlKey: ctrl, altKey: alt, shiftKey: shift, bubbles: true, cancelable: true, composed: true};
+  return {key, code, ctrlKey: ctrl, altKey: alt, shiftKey: shift, bubbles: true, cancelable: true, composed: true};
+}
+
+/** Whether an owner handled a keydown: it called preventDefault. */
+export const handled = event => event.defaultPrevented;
+
+/**
+ * Press a chord at once: one keydown and keyup at the element with the keyboard. Returns whether an owner handled it.
+ * `agent` marks the event, so that a person-only chord is left alone.
+ */
+export function pressChord(doc, text, {agent = true} = {}) {
+  const init = chordEvent(text);
+  const target = doc.activeElement ?? doc.body;
   const down = new KeyboardEvent('keydown', init);
   if (agent) Object.defineProperty(down, 'tosAgent', {value: true});
   target.dispatchEvent(down);
   target.dispatchEvent(new KeyboardEvent('keyup', init));
-  return {chord: text, handled: down.defaultPrevented};
+  return {chord: text, handled: handled(down)};
 }

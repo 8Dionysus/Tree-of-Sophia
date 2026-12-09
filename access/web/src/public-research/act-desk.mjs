@@ -297,7 +297,23 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
     return {exceptions,agreeing:groups.filter(group=>group.independent_count>=2)};
   }
   async function openReview(){
-    const {body}=sheet(t('review'));
+    const {dialog,body}=sheet(t('review'));dialog.dataset.sheet='review';
+    // The keymap's review chords (access/contracts/keymap.v1.json): Alt+↑/↓ walk the waiting proposals with the keyboard
+    // in each one's reason field; Ctrl+Enter accepts and Ctrl+Shift+Enter rejects with the written reason. The decision
+    // chords are the person's: a chord an agent presses (tos.keys.press) is left alone, as the bridge refuses its review.
+    let at=0;
+    const reasons=()=>[...body.querySelectorAll('.ad-group input.ad-input[id^="ad-reason-"]')];
+    const focusAt=index=>{const fields=reasons();if(!fields.length)return;at=Math.max(0,Math.min(fields.length-1,index));
+      fields[at].focus({preventScroll:true});fields[at].closest('.ad-group')?.scrollIntoView({block:'nearest'});};
+    dialog.addEventListener('keydown',event=>{
+      if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&(event.code==='ArrowDown'||event.code==='ArrowUp')){
+        event.preventDefault();const index=reasons().indexOf(doc.activeElement);focusAt((index<0?at:index)+(event.code==='ArrowDown'?1:-1));return;}
+      if((event.ctrlKey||event.metaKey)&&!event.altKey&&event.code==='Enter'&&!event.tosAgent){
+        const field=event.target.closest?.('.ad-group input.ad-input');if(!field)return;
+        const go=field.closest('.ad-group').querySelector(`button[data-decision="${event.shiftKey?'reject':'accept'}"]`);if(!go)return;
+        event.preventDefault();at=Math.max(0,reasons().indexOf(field.closest('.ad-group').querySelector('input[id^="ad-reason-"]')));go.click();
+      }
+    });
     async function render(){
       const [review,decided]=await Promise.all([acts.query({view:'review',limit:50}),acts.query({view:'decided',limit:1000})]);
       const list=el('div','ad-groups');
@@ -333,7 +349,7 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
         const edit=el('input','ad-input');edit.placeholder=t('edit');edit.hidden=true;edit.id=`ad-edit-${group.group.slice(-8)}`;
         const decide=el('div','ad-row');
         for(const decision of kinds.decisions){
-          const go=button(t(decision),decision==='accept'?'primary':'text-button');
+          const go=button(t(decision),decision==='accept'?'primary':'text-button');go.dataset.decision=decision;
           go.addEventListener('click',async()=>{
             if(decision==='accept-with-edit'&&edit.hidden){edit.hidden=false;edit.focus();return;}
             if(!reason.value.trim()){reason.focus();reason.setAttribute('aria-invalid','true');return;}
@@ -349,6 +365,7 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
       packed.append(el('h3','ad-minor',`${t('accepted')} · ${unpacked.length}`),el('p','ad-muted',t('packetLead')));
       if(unpacked.length){const gather=button(t('packet'),'primary');gather.addEventListener('click',async()=>{const packet=await gatherPacket(unpacked);showPacket(packet);await render();});packed.append(gather);}
       body.replaceChildren(list,packed);
+      if(dialog.open&&!body.contains(doc.activeElement))focusAt(at);
     }
     const kinds=await acts.query({view:'kinds'});
     await render();
