@@ -71,11 +71,15 @@ function step(id, title, detail = '') {
   };
 }
 
+const preparing = new Set();
 /** Run a command, its output into the hub's lines; resolves on exit 0. */
 function run(command, argv, {cwd = repo, env = {}} = {}) {
   return new Promise((ok, fail) => {
     note(`$ ${command} ${argv.join(' ')}`);
-    const child = spawn(command, argv, {cwd, env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe']});
+    if (closing) return fail(new Error('приложение закрывается'));
+    // Each preparation child leads its own process group, so closing the application stops it with all it started.
+    const child = spawn(command, argv, {cwd, env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
+    preparing.add(child); child.on('exit', () => preparing.delete(child));
     child.stdout.on('data', chunk => { logFile.write(chunk); log(chunk); });
     child.stderr.on('data', chunk => { logFile.write(chunk); log(chunk); });
     child.on('error', fail);
@@ -182,10 +186,12 @@ async function openDoorNow(mode) {
     prepared ??= prepare();
     await prepared;
   } catch (error) { prepared = null; throw error; }
+  if (closing) throw new Error('приложение закрывается');
   const m = MODES[mode];
   const ground = step('ground', mode === 'practice' ? 'Полигон' : 'Ваше Древо');
   if (mode === 'practice') { ground.run('готовлю копию Древа для упражнений'); ensurePractice(); }
   await stopLoop();
+  if (closing) throw new Error('приложение закрывается');
   const live = step('live', 'Пробуждение', 'мост, живой сайт, применитель');
   live.run('поднимаю мост, живой интерфейс и применитель связей');
   mkdirSync(m.store, {recursive: true});
@@ -310,7 +316,9 @@ function openWindow() {
 let closing = false;
 async function shutdown(code) {
   if (closing) return; closing = true;
+  for (const child of preparing) { try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
   await stopLoop();
+  for (const child of preparing) { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }
   server.close();
   logFile.end();
   setTimeout(() => process.exit(code), 200);

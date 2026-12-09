@@ -83,7 +83,11 @@ const LESSONS = [
     done: async state => {
       if (state.decision === 'reject') return 'wait';
       const {links = []} = await json(`/__bridge/v1/bonsai/antiquity/links`).catch(() => ({}));
-      return links.some(link => link.form === `act:${state.proposal}` || link.accepted?.proposal === state.proposal);
+      // A replay proposes the same pair again; the applier keeps the first accepted link, so the same kind and pair count.
+      const place = p => !p ? null : JSON.stringify(p.loc !== undefined ? {w: p.w, loc: p.loc} : {w: p.w, u: [...(p.u ?? [])], ...(p.s !== undefined ? {s: p.s} : {}), ...(p.e !== undefined ? {e: p.e} : {})});
+      const lesson = context.lesson;
+      const same = lesson && (link => link.kind === lesson.kind && place(link.from) === place(lesson.from) && place(link.to) === place(lesson.to));
+      return links.some(link => link.form === `act:${state.proposal}` || link.accepted?.proposal === state.proposal || (same && same(link)));
     }},
   {id: 'interface', leaf: 'Облик', title: 'Интерфейс меняется на лету',
     text: 'Облик стенда — не канон. Агент меняет его свободно: правит исходник сайта, страница обновляется сама, а каждая правка становится точкой в истории.',
