@@ -11,7 +11,7 @@ access/app/install.sh --remove # убрать иконку (журнал, пол
 ```
 
 Установщик пишет только в домашнюю папку: `~/.local/bin/tos-app`, `~/.local/share/applications/tos-app.desktop`,
-иконку в `~/.local/share/icons`. Нужны Node, Rust (cargo) и Chromium; первый запуск сам ставит пакеты сайта,
+иконку в `~/.local/share/icons` (SVG и PNG от 16 до 512 px) и ставит её первой в док GNOME. Нужны Node, Rust (cargo) и Chromium; первый запуск сам ставит пакеты сайта,
 собирает правила браузера, стенды и мост (несколько минут один раз), дальше окно открывается за секунды.
 
 ## Что внутри

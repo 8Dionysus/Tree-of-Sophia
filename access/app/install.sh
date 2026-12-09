@@ -12,7 +12,10 @@ bin="$HOME/.local/bin/tos-app"
 desktop="${XDG_DATA_HOME:-$HOME/.local/share}/applications/tos-app.desktop"
 icon="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/tos-app.svg"
 if [[ "${1:-}" == "--remove" ]]; then
-  rm -f "$bin" "$desktop" "$icon"
+  rm -f "$bin" "$desktop" "$icon" "${XDG_DATA_HOME:-$HOME/.local/share}"/icons/hicolor/*/apps/tos-app.png
+  if command -v gsettings >/dev/null && favourites="$(gsettings get org.gnome.shell favorite-apps 2>/dev/null)"; then
+    gsettings set org.gnome.shell favorite-apps "$(sed "s/'tos-app.desktop', \{0,1\}//; s/, \]/]/" <<<"$favourites")" 2>/dev/null || true
+  fi
   update-desktop-database "$(dirname "$desktop")" 2>/dev/null || true
   echo "tos-app: removed"; exit 0
 fi
@@ -26,6 +29,14 @@ exec "$node" "$app/tos-app.mjs" "\$@"
 SH
 chmod +x "$bin"
 cp "$app/tos-app.svg" "$icon"
+# Raster sizes too: a dock or menu that does not read SVG still shows the tree.
+icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
+raster=""
+for size in 16 32 48 64 128 256 512; do
+  mkdir -p "$icons/${size}x${size}/apps"
+  if command -v magick >/dev/null; then magick -background none -density 384 "$icon" -resize "${size}x${size}" "$icons/${size}x${size}/apps/tos-app.png" && raster="$icons/256x256/apps/tos-app.png"
+  elif command -v rsvg-convert >/dev/null; then rsvg-convert -w "$size" -h "$size" "$icon" -o "$icons/${size}x${size}/apps/tos-app.png" && raster="$icons/256x256/apps/tos-app.png"; fi
+done
 cat > "$desktop" <<INI
 [Desktop Entry]
 Type=Application
@@ -36,11 +47,11 @@ Comment=Полигон с путём посвящения и ваше рабоч
 Comment[en]=The practice ground with its guided path and your own Tree: the agent proposes, you decide
 Exec=$bin
 TryExec=$bin
-Icon=tos-app
+Icon=${raster:-tos-app}
 Terminal=false
 StartupNotify=true
 StartupWMClass=tos-app
-Categories=Education;Science;
+Categories=Education;
 Keywords=Древо;София;философия;агент;Tree;Sophia;philosophy;agent;
 Actions=practice;work;
 
@@ -53,5 +64,9 @@ Name=Ваше Древо
 Exec=$bin --door work
 INI
 update-desktop-database "$(dirname "$desktop")" 2>/dev/null || true
-gtk-update-icon-cache -q "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" 2>/dev/null || true
+gtk-update-icon-cache -q -f -t "$icons" 2>/dev/null || true
+# In the dock as well, first among the favourites (GNOME); --remove takes it out again.
+if command -v gsettings >/dev/null && favourites="$(gsettings get org.gnome.shell favorite-apps 2>/dev/null)" && [[ "$favourites" != *tos-app.desktop* ]]; then
+  gsettings set org.gnome.shell favorite-apps "$(sed "s/^\[/['tos-app.desktop', /; s/, \]/]/" <<<"$favourites")" 2>/dev/null || true
+fi
 echo "tos-app: «Древо Софии» is in the applications menu ($desktop)"
