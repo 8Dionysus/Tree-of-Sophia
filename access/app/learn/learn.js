@@ -193,6 +193,12 @@ function keepClear() {
   if (controls?.width && c.left < controls.right && c.right > controls.left && c.bottom > controls.top) {
     card.style.bottom = `${Math.round(innerHeight - controls.top + 12)}px`; c = card.getBoundingClientRect();
   }
+  // Right: the open reading column (a chosen star's sheet) is what the person reads; the lesson stands left of it.
+  const column = document.querySelector('#tree .ps-column')?.getBoundingClientRect();
+  if (column?.width > 40 && getComputedStyle(document.querySelector('#tree .ps-column')).visibility !== 'hidden'
+      && c.left < column.right && c.right > column.left && column.left - 24 >= c.width) {
+    card.style.right = `${Math.round(innerWidth - column.left + 12)}px`; return;
+  }
   const t = document.querySelector('.ps-map-tools')?.getBoundingClientRect();
   if (!t?.width || c.right < t.left || c.left > t.right || c.top > t.bottom) return;
   const bottom = parseFloat(card.style.bottom) || 22;
