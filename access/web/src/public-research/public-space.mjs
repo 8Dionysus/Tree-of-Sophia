@@ -2772,6 +2772,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function placeControls(){
     const panel=controls?.element;if(!panel||panel.hidden)return;
     const wide=desktop(),foot=wide&&shell.clientWidth>=1100,area=freeArea({width:shell.clientWidth,height:shell.clientHeight})??{left:8,right:shell.clientWidth-8,top:8,bottom:shell.clientHeight-8};
+    // An open reading column is never under the card: its foot stops short of the column's edge.
+    if(!reading.hidden&&reading.offsetWidth){const edge=reading.getBoundingClientRect().left-shell.getBoundingClientRect().left-16;if(edge>area.left+260)area.right=Math.min(area.right,edge);}
     const width=foot?Math.max(260,area.right-area.left):wide?Math.min(440,Math.max(260,area.right-area.left)):shell.clientWidth-16,room=Math.max(140,area.bottom-area.top);
     panel.style.width=`${Math.round(width)}px`;panel.style.maxHeight=`${Math.round(room)}px`;
     const height=Math.min(panel.offsetHeight,room);
