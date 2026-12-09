@@ -449,6 +449,12 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       const rect=el.getBoundingClientRect();
       if(rect.width&&rect.height)uiObstacles.push({left:rect.left-bounds.left,top:rect.top-bounds.top,right:rect.right-bounds.left,bottom:rect.bottom-bounds.top});
     }
+    // A card from outside the stand (the application's lesson) marks itself `data-sky-obstacle`, also inside an open
+    // shadow root whose host carries `data-sky-obstacles`; names keep from under it too.
+    for(const el of [...document.querySelectorAll('[data-sky-obstacle]'),...[...document.querySelectorAll('[data-sky-obstacles]')].flatMap(host=>[...host.shadowRoot?.querySelectorAll('[data-sky-obstacle]')??[]])]){
+      if(el.hidden)continue;const rect=el.getBoundingClientRect();
+      if(rect.width&&rect.height)uiObstacles.push({left:rect.left-bounds.left,top:rect.top-bounds.top,right:rect.right-bounds.left,bottom:rect.bottom-bounds.top});
+    }
     // A workspace can supply its actual free area; the constructor keeps its own layout.
     const supplied=getViewport?.({width:w,height:h});
     if(supplied&&['left','right','top','bottom'].every(k=>Number.isFinite(supplied[k]))&&supplied.right-supplied.left>=120&&supplied.bottom-supplied.top>=120)targetViewport={...supplied};
@@ -1567,7 +1573,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   const TOUCHES=['pointermove','pointerdown','keydown','wheel','focus'];for(const type of TOUCHES)window.addEventListener(type,touched,{capture:true,passive:true});
 
   canvas.addEventListener('sophia-renderer-restored',kick);
-  const ro=new ResizeObserver(requestResize);ro.observe(root);paintNebula();requestResize();
+  const ro=new ResizeObserver(requestResize);ro.observe(root);addEventListener('tos-sky-obstacles',requestResize);paintNebula();requestResize();
   // Labels are measured in their type; once the page's fonts are ready they are measured again.
   const fontsLoaded=()=>{if(!disposed){fontRevision++;measureLabels=true;kick();}};
   document.fonts?.ready?.then(fontsLoaded);
@@ -1634,6 +1640,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     setCovered(value){value=!!value;if(value===covered)return;covered=value;if(covered){cancelAnimationFrame(raf);raf=0;}else{last=0;kick();}},
     motion(value){playing=value;kick()},
     moving(){return playing;},
-    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',visibility);for(const type of TOUCHES)window.removeEventListener(type,touched,{capture:true});document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
+    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();removeEventListener('tos-sky-obstacles',requestResize);document.removeEventListener('visibilitychange',visibility);for(const type of TOUCHES)window.removeEventListener(type,touched,{capture:true});document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
   };
 }

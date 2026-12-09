@@ -141,6 +141,8 @@ const shadow = host.attachShadow({mode: 'open'});
 shadow.append(el('link', {rel: 'stylesheet', href: '/__learn/learn.css'}));
 const spot = el('div', {className: 'spot', hidden: true});
 const card = el('section', {className: 'card', ariaLive: 'polite'});
+// The map keeps its names from under the card (sky.mjs reads `data-sky-obstacle` through this host).
+host.dataset.skyObstacles = ''; card.dataset.skyObstacle = '';
 const badge = el('button', {type: 'button', className: 'badge', title: 'Путь посвящения и свиток'});
 const toast = el('p', {className: 'toast', role: 'status', hidden: true});
 shadow.append(spot, card, badge, toast);
@@ -184,7 +186,16 @@ function placeSpot() {
 
 // The card keeps clear of what the stand itself shows: above the controls card at the bottom, and below the map's own
 // tools (zoom, fit) at the right — or to their left where that leaves too little room. No lesson has to be closed to zoom.
+// After the card has found its place the map is told once, only if the place changed, so its names step aside.
+let told = '';
 function keepClear() {
+  placeCard();
+  const box = card.hidden ? null : card.getBoundingClientRect();
+  const place = box ? [box.left, box.top, box.right, box.bottom].map(Math.round).join() : '';
+  if (place !== told) { told = place; dispatchEvent(new Event('tos-sky-obstacles')); }
+}
+
+function placeCard() {
   card.style.maxHeight = ''; card.style.right = ''; card.style.bottom = '';
   if (card.hidden) return;
   // Below: the stand's own card of the controls (first visit) — the lesson stands above it, not over its end.
