@@ -216,7 +216,21 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       if(typeof at==='string'){const star=shot.stars.find(item=>item.id===at);if(star)point=client(shot,star);}
       point??=client(shot,quietSpot());
       await body().moveTo(point,{width:40});await body().wheel(delta);await view().settled(3000);
-      return {asked:ratio,wheel:round(delta),zoom:{before:round(c.target.zoom,3),after:round(view().camera().target.zoom,3)}};
+      // The sky zooms about its middle, so a star the wheel turned over drifts; the hand moves the space back under it
+      // (Shift+drag, or a plain drag where dragging pans), as a person keeps what they zoom toward in place.
+      let kept=null;
+      if(typeof at==='string'){
+        const was=shot.stars.find(item=>item.id===at),now=scene().value.stars.find(item=>item.id===at),steer=view().camera().steer;
+        if(was&&now){
+          const dx=(was.x-now.x)/(steer.panPerPixel??1),dy=(was.y-now.y)/(steer.panPerPixel??1);
+          if(Math.hypot(dx,dy)>6){
+            const start=quietSpot({lead:{x:0,y:0}}),from=client(shot,start);
+            await body().moveTo(from,{width:60});await body().drag({x:from.x+dx,y:from.y+dy},{shift:steer.panShift!==false});await view().settled(2500);
+          }
+          const after=scene().value.stars.find(item=>item.id===at);kept=after?{drift:round(Math.hypot(after.x-was.x,after.y-was.y)),inView:after.inView}:null;
+        }
+      }
+      return {asked:ratio,wheel:round(delta),zoom:{before:round(c.target.zoom,3),after:round(view().camera().target.zoom,3)},kept};
     },
     /**
      * The operator's mode for a recording: off, soft (the hand puts away what is in its way before each gesture) or

@@ -1294,7 +1294,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let frameSeq=0,waiters=[],restedAt=0;const restListeners=new Set();
   function settle(){const ready=waiters;waiters=[];for(const resolve of ready)resolve(true);}
   const round=(value,digits=2)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
-  const steerNow=()=>{const c=steer();return {turnPerPixel:.0025*(c.turnSpeed??1)*(c.invertTurn?-1:1),zoomPerWheel:.0012*(c.zoomSpeed??1)*(c.invertZoom?-1:1),pitchRange:[...PITCH]};};
+  const steerNow=()=>{const c=steer();return {turnPerPixel:.0025*(c.turnSpeed??1)*(c.invertTurn?-1:1),zoomPerWheel:.0012*(c.zoomSpeed??1)*(c.invertZoom?-1:1),pitchRange:[...PITCH],panPerPixel:1,panShift:!!rotate};};
   function cameraNumbers(settled=false){
     const v=settled?{yaw:tyaw,pitch:tpitch,zoom:tzoom,pan:tpan,center:targetCenter,fit:targetFit,viewport:targetViewport,stretchY:tstretchY}:{yaw,pitch,zoom,pan,center,fit:fitScale,viewport,stretchY};
     return {...v,pan:{...v.pan},center:[...v.center],viewport:{...v.viewport},base:baseScale(v.viewport),stretchX:widen(v.viewport),axes:measured?.axes??'',focal:FOCAL};
