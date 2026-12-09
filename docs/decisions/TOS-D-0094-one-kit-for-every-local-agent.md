@@ -47,7 +47,7 @@ it ready as a tool or a playbook.
 4. **Recording is the browser's own screencast** held at a steady frame rate
    and encoded by ffmpeg, so a demo needs no desktop capture and records only
    the agent's window. The operator mode that clears the frame belongs to the
-   page (`tos.space.operator`, TOS-D-0095); the kit passes it through.
+   page (`tos.space.operator`, #592); the kit passes it through.
 
 ## Boundary
 
