@@ -334,7 +334,7 @@
         "ru": "O — оператор, тот, кто снимает",
         "en": "O for operator"
       },
-      "when": "the page carries the space of PR 592 (TOS-D-0095)",
+      "when": "the page carries the space of PR 592 with its operator mode",
       "does": "turns the operator mode round: off → soft → full → off",
       "agent": "tool:tos.space.operator",
       "owner": "access/web/src/public-research/operator-mode.mjs",
@@ -353,7 +353,7 @@
         "ru": "Shift — обратное: круг назад",
         "en": "Shift inverts: the round backwards"
       },
-      "when": "the page carries the space of PR 592 (TOS-D-0095)",
+      "when": "the page carries the space of PR 592 with its operator mode",
       "does": "turns the operator mode round backwards: full → soft → off",
       "agent": "tool:tos.space.operator",
       "owner": "access/web/src/public-research/operator-mode.mjs",
