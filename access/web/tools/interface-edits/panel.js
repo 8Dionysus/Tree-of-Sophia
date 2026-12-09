@@ -7,8 +7,8 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children.filter(child => child != null));
   return node;
 };
-const time = iso => new Date(iso).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
-const day = iso => new Date(iso).toLocaleDateString([], {day: 'numeric', month: 'short'});
+const time = iso => new Date(iso).toLocaleTimeString('ru', {hour: '2-digit', minute: '2-digit'});
+const day = iso => new Date(iso).toLocaleDateString('ru', {day: 'numeric', month: 'short'});
 
 // The panel lives in its own shadow root: the site's styles, whatever an edit makes them, do not reach it.
 const host = el('div', {id: 'tos-interface-panel'});

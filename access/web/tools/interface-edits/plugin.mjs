@@ -104,6 +104,14 @@ export function interfaceEdits({repo, bridge}) {
     name: 'tos-interface-edits',
     apply: 'serve',
     configureServer(server) {
+      // The stands at the addresses the published site gives them: /antiquity/ rather than /__research/antiquity/.
+      server.middlewares.use((req, res, next) => {
+        const stand = /^\/(?:(home|antiquity|zarathustra|aesthetics|population)\/?)?(\?.*)?$/.exec(req.url ?? '');
+        if (!stand) return next();
+        res.statusCode = 302;
+        res.setHeader('location', `/__research/${stand[1] ?? 'home'}/${stand[2] ?? ''}`);
+        res.end();
+      });
       server.middlewares.use(interfaceHandler(repo));
       if (bridge) server.middlewares.use(bridgeRelay(bridge));
     },

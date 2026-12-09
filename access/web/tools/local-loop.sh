@@ -3,15 +3,19 @@
 # journal, MCP for agents, and the bonsai's applier that writes a link the person accepts into this checkout's
 # bonsai, so the Antiquity map draws it at once, with no build and no CI.
 #
-#   access/web/tools/local-loop.sh [--build] [--port 8742] [--store DIR] [--stand antiquity]
+#   access/web/tools/local-loop.sh [--live] [--build] [--port 8742] [--store DIR] [--stand antiquity]
 #
-# --build    build the public-research site again (it is built once when missing)
-# --port     the loopback port of the bridge (TOS_PORT, default 8742)
-# --store    the person's act journal (TOS_STORE, default ~/.local/share/tos/acts)
-# --stand    the stand whose accepted links are written (default antiquity)
+# --live       the live interface (TOS-D-0090): the stands come from the dev server on --live-port (TOS_LIVE_PORT,
+#              default 8743) with the panel «Интерфейс». An agent's change of the site's source shows at once; each
+#              change is a local commit (access/web/tools/interface-edits/cli.mjs) and the panel takes it back.
+#              The canon still changes only through «Принять».
+# --build      build the public-research site again (it is built once when missing)
+# --port       the loopback port of the bridge (TOS_PORT, default 8742)
+# --store      the person's act journal (TOS_STORE, default ~/.local/share/tos/acts)
+# --stand      the stand whose accepted links are written (default antiquity)
 #
-# Everything stays on this machine: the bridge listens on 127.0.0.1 only; the applier writes only the links of the
-# stand's objects.json in this checkout and nothing into ToS/. Ctrl-C stops both.
+# Everything stays on this machine: the bridge and the dev server listen on 127.0.0.1 only; the applier writes only
+# the links of the stand's objects.json in this checkout and nothing into ToS/. Ctrl-C stops everything.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -19,13 +23,17 @@ port="${TOS_PORT:-8742}"
 store="${TOS_STORE:-${XDG_DATA_HOME:-$HOME/.local/share}/tos/acts}"
 stand="antiquity"
 build=0
+live=0
+live_port="${TOS_LIVE_PORT:-8743}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --live) live=1 ;;
+    --live-port) live_port="$2"; shift ;;
     --build) build=1 ;;
     --port) port="$2"; shift ;;
     --store) store="$2"; shift ;;
     --stand) stand="$2"; shift ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "local-loop: unknown argument $1" >&2; exit 2 ;;
   esac
   shift
@@ -66,6 +74,25 @@ done
 
 node bonsai/lib/cli.mjs apply-accepted "$stand" --bridge "$bridge_url" --follow &
 pids+=($!)
+
+if [[ $live -eq 1 ]]; then
+  (cd access/web && TOS_INTERFACE_LIVE=1 TOS_BRIDGE="$bridge_url" \
+    exec npx vite --mode public-research --host 127.0.0.1 --port "$live_port" --strictPort --clearScreen false) &
+  pids+=($!)
+  cat <<EOF
+
+  Live stand: http://127.0.0.1:$live_port/$stand/   (the panel «Интерфейс» is at the bottom left)
+  Bridge:     $bridge_url   (MCP: $bridge_url/mcp)
+
+  Tell an agent in this checkout what to change («сделай карту плотнее»). It edits access/web/src, the page shows it
+  at once, and it records the change:   node access/web/tools/interface-edits/cli.mjs commit "<the person's words>"
+  Back: «Откатить последнюю», «К этой точке», «Вернуть» in the panel, or cli.mjs undo | rollback <commit|base> | redo <commit>.
+  The canon still changes only through «Принять». Ctrl-C stops everything.
+
+EOF
+  wait -n "${pids[@]}"
+  exit
+fi
 
 cat <<EOF
 
