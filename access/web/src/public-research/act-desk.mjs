@@ -341,7 +341,7 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
           const note=formNote(read);if(note)notes.set(record.id,note);
         }
         const form=formState(sample,notes);
-        if(form.applies)box.append(renderForm(doc,form,ru()?'ru':'en'));
+        if(form.applies)box.append(renderForm(doc,form,resolveLocale(locale())));
         const reason=el('input','ad-input');reason.placeholder=t('reasonHint');reason.id=`ad-reason-${group.group.slice(-8)}`;
         const edit=el('input','ad-input');edit.placeholder=t('edit');edit.hidden=true;edit.id=`ad-edit-${group.group.slice(-8)}`;
         const decide=el('div','ad-row');

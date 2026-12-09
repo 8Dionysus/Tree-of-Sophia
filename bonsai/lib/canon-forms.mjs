@@ -227,6 +227,7 @@ const TIER_LABELS={
  * revision, the rights and the records behind them). Each row is `{key, label, value, href?, full?}`.
  */
 export function sourceTiers(cite,quote,locale='ru'){
+  // Labels in Russian or English; the stand's catalogues translate the English ones into its other languages.
   const ru=locale==='ru',label=key=>(TIER_LABELS[key]??[key,key])[ru?0:1];
   const row=(key,value,extra={})=>value===null||value===undefined||value===''||(Array.isArray(value)&&!value.length)?null:{key,label:label(key),value,...extra};
   const witness=cite?.witness??{},custody=witness.custody??{},publication=custody.publication??{};

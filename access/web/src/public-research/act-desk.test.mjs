@@ -108,6 +108,7 @@ test('a link proposal is accepted only with a filled canon form, its places show
   expect(accept().disabled).toBe(true);
   expect(document.querySelector('.ad-form').dataset.filled).toBe('false');
   expect(document.querySelector('.ad-form-missing').textContent).toContain('Quotation of place 1');
+  expect(document.querySelector('.ad-source-quote').dataset.empty).toBe('true');
   // The bonsai's applier answers a filled form with its card: the desk shows the sources and opens «Accept».
   const proposal=(await acts.query({view:'review'})).groups[0].open[0];
   await acts.act({kind:'proposal',author:{type:'agent',id:'finder',model:'m1',role:'link-finder'},targets:['antiquity:reading:phaedo-separation'],grounds:['antiquity:reading:nature-death'],intent:'link',replaces:proposal,
@@ -120,6 +121,9 @@ test('a link proposal is accepted only with a filled canon form, its places show
   await desk.openReview();
   await vi.waitFor(()=>expect(document.querySelectorAll('.ad-form[data-filled=true]').length).toBeGreaterThan(0));
   const box=document.querySelector('.ad-form[data-filled=true]').closest('.ad-group');
-  expect(box.querySelector('.ad-form-end').textContent).toBe('«ἀπὸ τοῦ σώματος ἀπαλλαγήν» — Plato, Phaedo 64c · Platonis Opera · 1905 · John Burnet (grc) · CC BY-SA 4.0');
+  expect(box.querySelector('.ad-source-quote').textContent).toBe('ἀπὸ τοῦ σώματος ἀπαλλαγήν');
+  expect(box.querySelector('.ad-source-byline').textContent).toContain('PlatoPhaedo64c');
+  expect([...box.querySelectorAll('.ad-source[data-end="1"] .ad-chip')].map(chip=>chip.textContent)).toEqual(['Platonis Opera · 1905 · John Burnet','grc','CC BY-SA 4.0']);
+  expect(box.querySelector('.ad-form-kind-word').textContent).toBe('contrasts with');
   expect(box.querySelector('.primary').disabled).toBe(false);
 });

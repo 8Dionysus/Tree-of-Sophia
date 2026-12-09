@@ -2,16 +2,39 @@
 // the work, locator, edition and licence, and «Принять» stays closed until the form is filled. The proposer's part is
 // checked here on the device; the bonsai's part (the sources, the locators, each quotation against the witness's
 // text) comes from the bonsai's applier as a note on the proposal, at the person's bridge with their checkout.
-import {citationLine,formOf,proposerProblems} from '../../../../bonsai/lib/canon-forms.mjs';
+import {formOf,proposerProblems,sourceTiers} from '../../../../bonsai/lib/canon-forms.mjs';
 import FORMS from '../../../contracts/canon-forms.v1.json' with {type:'json'};
+import {localeText} from './locale.mjs';
 
 const FIELD_LABELS=new Map(FORMS.forms.flatMap(form=>form.fields.map(field=>[field.path,field.label])));
 const labelOf=(path,locale)=>{
   const key=path.replace(/^cite\.(from|to)\./,'cite.*.');
   const label=FIELD_LABELS.get(path)??FIELD_LABELS.get(key);
   const end=/^cite\.from|quotes\.from|link\.from/.test(path)?1:/^cite\.to|quotes\.to|link\.to/.test(path)?2:0;
-  const name=label?(label[locale]??label.en):path;
-  return key.startsWith('cite.*')&&end?`${name} (${locale==='ru'?'место':'place'} ${end})`:name;
+  const name=label?(locale==='ru'?label.ru:localeText(label.en,locale)):path;
+  return key.startsWith('cite.*')&&end?`${name} (${locale==='ru'?'место':localeText('place',locale)} ${end})`:name;
+};
+
+// The checker's problems in the person's language, by their pattern; an unknown one is shown as written.
+const PROBLEMS_RU=[
+  [/^missing: copy the original's words at the place$/,()=>'нет: скопируйте слова подлинника в этом месте'],
+  [/^(\d+) characters; at least (\d+): .*$/,(_,n,min)=>`${n} знаков; нужно не меньше ${min}: что говорит каждое место и почему подходит вид связи`],
+  [/^(\d+) characters; (\d+)–(\d+) are expected$/,(_,n,a,b)=>`${n} знаков; нужно ${a}–${b}`],
+  [/^the quotation does not stand word for word in the original at this place$/,()=>'цитаты нет дословно в подлиннике этого места'],
+  [/^not one of .*$/,()=>'не из видов связей стенда'],
+  [/^not an exact place.*$/,()=>'не точное место: {w, u:[первая, последняя], s?, e?} или {w, loc}'],
+  [/^the same place as change\.link\.from$/,()=>'то же место, что и место 1'],
+  [/^no ground address$/,()=>'нет ни одного основания'],
+  [/^an agent names its model$/,()=>'агент не назвал свою модель'],
+  [/^the corpus is not in this checkout.*$/,()=>'корпуса нет в этой копии: node bonsai/lib/layers.mjs fetch access/public-corpus'],
+  [/^no locator for this place.*$/,()=>'нет локатора места: node bonsai/lib/cli.mjs locators <стенд> --write'],
+  [/^no reading of the stand cites this place.*$/,()=>'ни одно чтение стенда не цитирует это место'],
+  [/^the review gives no reason.*$/,()=>'у решения нет причины'],
+];
+export const problemText=(problem,locale)=>{
+  if(locale!=='ru')return problem;
+  for(const [pattern,say] of PROBLEMS_RU){const match=String(problem).match(pattern);if(match)return say(...match);}
+  return problem;
 };
 
 /** The newest form note the bonsai wrote on a proposal, from the acts that target it. */
@@ -49,33 +72,85 @@ const TEXT={
   who:{proposer:['предлагающий','proposer'],bonsai:['бонсай','bonsai'],review:['решение','review']},
 };
 
-/** The form as the person reads it: both ends with their sources, the reason, and what is missing. */
+const MORE={noQuote:['цитата места не дана','no quotation of the place'],edition:['Издание','Edition'],provenance:['Провенанс','Provenance'],place:['место','place']};
+
+/**
+ * One end of a link as a source card that opens as far as the reader wants: the quotation and its byline always,
+ * then the edition (publication, language, licence, scan), then the provenance (the exact place, the Tree's
+ * identities, the text's revision, the rights and their records).
+ */
+function sourceCard(doc,el,{cite,quote,place,index,locale}){
+  const ru=locale==='ru',say=pair=>ru?pair[0]:localeText(pair[1],locale);
+  const tiers=cite?sourceTiers(cite,quote,ru?'ru':locale):{essence:{quote,author:null,work:place?.w??null,locator:place?.loc??null},edition:[],provenance:[]};
+  const card=el('figure','ad-source');card.dataset.end=String(index);
+  const words=el('blockquote','ad-source-quote',tiers.essence.quote||say(MORE.noQuote));
+  if(!tiers.essence.quote)words.dataset.empty='true';
+  if(cite?.witness?.language)words.lang=cite.witness.language;
+  const byline=el('figcaption','ad-source-byline');
+  const mark=el('span','ad-source-mark',String(index));mark.setAttribute('aria-label',`${say(MORE.place)} ${index}`);
+  byline.append(mark);
+  for(const [cls,value] of [['ad-source-author',tiers.essence.author],['ad-source-work',tiers.essence.work],['ad-source-locator',tiers.essence.locator]])
+    if(value)byline.append(el('span',cls,value));
+  card.append(words,byline);
+  const chips=el('p','ad-source-chips');
+  const label=tiers.edition.find(item=>item.key==='edition')?.value??'';
+  for(const key of ['edition','date','language','licence']){
+    const row=tiers.edition.find(item=>item.key===key);
+    if(row&&!(key==='date'&&label.includes(row.value)))chips.append(el('span','ad-chip',row.value));
+  }
+  if(chips.childNodes.length)card.append(chips);
+  const tier=(name,rows)=>{
+    if(!rows.length)return null;
+    const more=el('details',`ad-source-more ad-source-${name}`),summary=el('summary','',say(MORE[name])),list=el('dl','ad-source-rows');
+    for(const row of rows){
+      const value=el('dd');
+      if(row.href){const link=el('a','',row.value);link.href=row.href;link.target='_blank';link.rel='noopener noreferrer';value.append(link);}
+      else value.textContent=row.value;
+      if(row.full)value.title=row.full;
+      if(name==='provenance'&&!['readings','conditions'].includes(row.key))value.className='ad-mono';
+      else if(String(row.value).length>140)value.className='ad-long';
+      list.append(el('dt','',ru?row.label:localeText(row.label,locale)),value);
+    }
+    more.append(summary,list);return more;
+  };
+  const edition=tier('edition',tiers.edition),provenance=tier('provenance',tiers.provenance);
+  if(edition)card.append(edition);
+  if(provenance)(edition??card).append(provenance);
+  return card;
+}
+
+/** The form as the person reads it: both ends as source cards joined by the kind, the reason, and what is missing. */
 export function renderForm(doc,state,locale='ru'){
-  const ru=locale==='ru',say=pair=>ru?pair[0]:pair[1];
+  const ru=locale==='ru',say=pair=>ru?pair[0]:localeText(pair[1],locale);
   const el=(tag,cls,text)=>{const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-  const box=el('div','ad-form');box.dataset.filled=String(state.ok);
+  const box=el('section','ad-form');box.dataset.filled=String(state.ok);
   const link=state.record?.body?.change?.link,card=state.card;
   if(link){
-    const kind=TEXT.kinds[link.kind];
-    const ends=el('ol','ad-form-ends');
-    for(const end of ['from','to']){
-      const quote=card?.quotes?.[end]??link.quotes?.[end]??'';
-      const line=card?.[end]?citationLine(card[end],quote,ru?'ru':'en'):`«${quote}» — ${link[end]?.w??'?'} ${link[end]?.loc??''}`.trim();
-      ends.append(el('li','ad-form-end',line));
-    }
-    box.append(el('p','ad-form-kind',kind?say(kind):String(link.kind??'')),ends);
+    const pair=el('div','ad-form-pair');
+    pair.append(sourceCard(doc,el,{cite:card?.from,quote:card?.quotes?.from??link.quotes?.from??'',place:link.from,index:1,locale}));
+    const kind=TEXT.kinds[link.kind],join=el('div','ad-form-kind');
+    join.append(el('span','ad-form-kind-line'),el('span','ad-form-kind-word',kind?say(kind):String(link.kind??'')),el('span','ad-form-kind-line'));
+    pair.append(join,sourceCard(doc,el,{cite:card?.to,quote:card?.quotes?.to??link.quotes?.to??'',place:link.to,index:2,locale}));
+    box.append(pair);
   }
   const statement=state.record?.body?.change?.statement;
-  if(statement){const reason=el('p','ad-form-reason');reason.append(el('span','ad-label',say(TEXT.reason)),doc.createTextNode(` ${statement}`));box.append(reason);}
-  if(state.ok)box.append(el('p','ad-form-status',say(TEXT.filled)));
+  if(statement){const reason=el('div','ad-form-reason');reason.append(el('span','ad-label',say(TEXT.reason)),el('p','',statement));box.append(reason);}
+  const status=el('div','ad-form-status');
+  if(state.ok)status.append(el('span','ad-form-dot'),el('span','',say(TEXT.filled)));
   else{
     if(state.problems.length){
-      box.append(el('p','ad-form-status',say(TEXT.missing)));
+      status.append(el('span','ad-form-dot'),el('span','',say(TEXT.missing)));
       const list=el('ul','ad-form-missing');
-      for(const item of state.problems)list.append(el('li','',`${labelOf(item.path,ru?'ru':'en')} · ${say(TEXT.who[item.who]??[item.who,item.who])}: ${item.problem}`));
-      box.append(list);
+      for(const item of state.problems){
+        const row=el('li');row.dataset.who=item.who;
+        row.append(el('strong','',labelOf(item.path,locale)),el('span','ad-form-who',say(TEXT.who[item.who]??[item.who,item.who])),el('span','',problemText(item.problem,locale)));
+        list.append(row);
+      }
+      box.append(status,list);
     }
-    if(state.pending)box.append(el('p','ad-form-status',say(TEXT.pending)));
+    if(state.pending)box.append(el('p','ad-form-pending',say(TEXT.pending)));
+    return box;
   }
+  box.append(status);
   return box;
 }

@@ -335,6 +335,18 @@ person's journal; the link is checked like the others and stays the stand's
 proposal. The module's builder keeps such links when it writes the module
 again.
 
+Such a link is written only when it fills the link form of
+[`access/contracts/canon-forms.v1.json`](../access/contracts/canon-forms.v1.json)
+([TOS-D-0090](../docs/decisions/TOS-D-0090-canon-forms-of-proposals.md)): the
+proposer gives both quotations and the reason, `lib/canon-forms.mjs` completes
+each end from the bonsai and `ToS/source-witnesses/` and checks the
+quotations, and the written link keeps `quotes`, `cite` (locator, witness
+version and revision), `proposed` and the decision's `reason`. `node
+bonsai/lib/cli.mjs canon-ready <stand>` lists what the bonsai lacks for the
+form; `locators.json` (`tos.bonsai.locators.v1`, made by `node
+bonsai/lib/cli.mjs locators <stand> --write` from the corpus) gives the human
+locator of each unit the stand's readings cite.
+
 ### Philosophical core (`tos.bonsai.core.v1`)
 
 `zarathustra/core/` holds the thought of the book as [CORE.md](CORE.md)
