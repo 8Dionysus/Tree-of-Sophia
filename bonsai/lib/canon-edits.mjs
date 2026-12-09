@@ -167,12 +167,14 @@ export function checkForm(record,ctx){
     }
   }else if(found.form.id==='caption'){
     const target=change.caption??{},use=mediaUseOf(ctx.media,target.use);
-    card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=target.basis??[];
+    // A malformed basis is the proposer's problem, already named: the record is read only by well formed fields.
+    const basis=Array.isArray(target.basis)?target.basis.filter(field=>typeof field==='string'&&field):[];
+    card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=basis;
     if(!use){bonsai('change.caption.use','no such use of an image in media.json');return {ok:false,problems,card};}
     card.record=recordTiers(use,'en');card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null};
     card.now={alt:use.use.alt??null,caption:use.use.caption??null};
-    for(const field of target.basis??[])if(at(use.work,field)===undefined)problems.push({path:'change.caption.basis',who:'proposer',problem:`the provider's record has no ${field}`});
-    card.grounds=(target.basis??[]).map(field=>({field,value:at(use.work,field)})).filter(item=>item.value!==undefined)
+    for(const field of basis)if(at(use.work,field)===undefined)problems.push({path:'change.caption.basis',who:'proposer',problem:`the provider's record has no ${field}`});
+    card.grounds=basis.map(field=>({field,value:at(use.work,field)})).filter(item=>item.value!==undefined)
       .map(item=>({field:item.field,value:typeof item.value==='object'?item.value.text??item.value.source_wording?.text??JSON.stringify(item.value):String(item.value)}));
   }
   return {ok:!problems.length,problems,card};

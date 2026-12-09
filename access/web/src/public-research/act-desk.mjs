@@ -366,7 +366,10 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
         const reason=el('input','ad-input');reason.placeholder=t('reasonHint');reason.id=`ad-reason-${group.group.slice(-8)}`;
         const edit=el('input','ad-input');edit.placeholder=t('edit');edit.hidden=true;edit.id=`ad-edit-${group.group.slice(-8)}`;
         const decide=el('div','ad-row');
+        // An edit form's words are the form itself: it is accepted as written, or corrected by a new proposal.
+        const wordsForm=form.applies&&(form.card?.form??formOf(form.record)?.form?.id)!=='link';
         for(const decision of kinds.decisions){
+          if(wordsForm&&decision==='accept-with-edit')continue;
           const go=button(t(decision),decision==='accept'?'primary':'text-button');go.dataset.decision=decision;
           const accepting=decision==='accept'||decision==='accept-with-edit';
           if(accepting&&!form.ok){go.disabled=true;go.setAttribute('aria-disabled','true');}
