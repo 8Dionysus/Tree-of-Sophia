@@ -102,6 +102,19 @@ describe('the applier writes accepted edits',()=>{
     expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:review(' ')}],refused})).toEqual([]);
     expect(refused[0].reason).toMatch(/no reason/);
   });
+  it('refuse accept-with-edit: an edit form is corrected by a new proposal',()=>{
+    const home=checkout(),local=formContext(home,'antiquity'),refused=[];
+    const edited={...review('Верно по месту'),body:{...review('Верно по месту').body,decision:'accept-with-edit',edit:'другое'}};
+    expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:edited}],refused})).toEqual([]);
+    expect(refused[0].reason).toMatch(/accept-with-edit/);
+  });
+  it('a malformed basis is named, not thrown',()=>{
+    for(const basis of [42,[42],'titles.0']){
+      const result=checkForm(record({caption:{...caption,basis}},'media'),ctx);
+      expect(result.ok).toBe(false);
+      expect(result.problems.some(item=>item.path==='change.caption.basis')).toBe(true);
+    }
+  });
 });
 
 describe('the desk shows the forms of the stand\'s words',async()=>{
