@@ -6,10 +6,12 @@
 ```sh
 access/agent-kit/install.sh            # сервер tos в Claude Code (для всех папок) и Codex, навыки tos-* в ~/.claude/skills и ~/.codex/skills
 access/agent-kit/install.sh --check    # открыть запущенный стенд без окна и показать, что получит агент
+access/agent-kit/install.sh --ask      # то же, но агент спрашивает перед каждым инструментом tos
 access/agent-kit/install.sh --remove   # убрать
 ```
 
-В самом репозитории Claude Code берёт сервер из `.mcp.json` без установки. Нужны Node 20+, Chromium и Playwright
+По умолчанию установщик разрешает инструменты `tos` без вопроса (`mcp__tos` в `~/.claude/settings.json`,
+`default_tools_approval_mode = "approve"` у сервера в Codex): у набора нет власти над данными Древа. В самом репозитории Claude Code берёт сервер из `.mcp.json` без установки. Нужны Node 20+, Chromium и Playwright
 (из пакетов сайта `access/web` или кэша npx; путь можно задать `TOS_KIT_PLAYWRIGHT`), для видео — ffmpeg.
 
 ## Что получает агент
@@ -28,7 +30,7 @@ access/agent-kit/install.sh --remove   # убрать
   папка по умолчанию `~/Видео/ToS`.
 - `tos_kit_capabilities` читает контракты в момент вопроса: клавиши (`keymap.v1.json`), команды страницы, виды актов,
   роли агентов, формы канона, правки облика.
-- Клиент, который не обновляет список инструментов на лету, зовёт любой инструмент страницы или моста через
+- Клиент, который не обновляет список инструментов на лету (так ведёт себя Codex), зовёт любой инструмент страницы или моста через
   `tos_kit_call {name: "tos.space.look"}`.
 
 ## Плейбуки

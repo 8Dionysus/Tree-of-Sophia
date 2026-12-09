@@ -4,13 +4,15 @@
 #   - the playbooks as skills: ~/.claude/skills/tos-* and ~/.codex/skills/tos-* (links into this checkout, so a
 #     `git pull` updates them; a new playbook folder is linked by the next run).
 #
-#   access/agent-kit/install.sh            install or refresh
+#   access/agent-kit/install.sh            install or refresh; the kit's tools are allowed without a prompt
+#   access/agent-kit/install.sh --ask      install, but let each agent ask before a tos tool, as for any other
 #   access/agent-kit/install.sh --remove   take it away (nothing else is touched)
 #   access/agent-kit/install.sh --check    open the running stand headless and list what an agent gets
 set -euo pipefail
 kit="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 server="$kit/server.mjs"
 mode="${1:-install}"
+trust=1; [[ "$mode" == "--ask" ]] && { trust=0; mode=install; }
 
 say() { printf 'набор агента ToS: %s\n' "$*"; }
 
@@ -33,11 +35,28 @@ command -v node >/dev/null || { say "нужен Node 20+"; exit 1; }
 if command -v claude >/dev/null; then
   claude mcp remove --scope user tos >/dev/null 2>&1 || true
   claude mcp add --scope user tos -- node "$server" >/dev/null && say "Claude Code: сервер tos (для всех папок)"
+  # The kit holds no authority over the Tree (TOS-D-0094): its tools move a window and propose; «Принять» stays the person's.
+  if (( trust )); then
+    node -e '
+      const fs=require("fs"),f=process.argv[1];let s={};try{s=JSON.parse(fs.readFileSync(f,"utf8"))}catch{}
+      s.permissions??={};s.permissions.allow??=[];if(!s.permissions.allow.includes("mcp__tos"))s.permissions.allow.push("mcp__tos");
+      fs.mkdirSync(require("path").dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(s,null,2)+"\n")' "$HOME/.claude/settings.json" \
+      && say "Claude Code: инструменты tos без вопроса (mcp__tos в ~/.claude/settings.json)"
+  fi
 else say "Claude Code не найден — пропускаю"; fi
 
 if command -v codex >/dev/null; then
   codex mcp remove tos >/dev/null 2>&1 || true
   codex mcp add tos -- node "$server" >/dev/null && say "Codex: сервер tos"
+  # Codex asks before every tool that is not read-only unless the server is approved; the window opens 1–2 min cold.
+  node -e '
+    const fs=require("fs"),f=process.argv[1],trust=process.argv[2]==="1";let s=fs.readFileSync(f,"utf8");
+    const head="[mcp_servers.tos]",at=s.indexOf(head);if(at<0)process.exit(0);
+    const end=s.indexOf("\n[",at+head.length),cut=end<0?s.length:end;
+    let block=s.slice(at,cut).split("\n").filter(l=>!/^(default_tools_approval_mode|tool_timeout_sec|startup_timeout_sec)\s*=/.test(l)).join("\n").replace(/\n+$/,"");
+    block+="\ntool_timeout_sec = 180\nstartup_timeout_sec = 20"+(trust?"\ndefault_tools_approval_mode = \"approve\"":"")+"\n";
+    fs.writeFileSync(f,s.slice(0,at)+block+s.slice(cut))' "${CODEX_HOME:-$HOME/.codex}/config.toml" "$trust" \
+    && (( trust )) && say "Codex: инструменты tos без вопроса"
 else say "Codex не найден — пропускаю"; fi
 
 for dir in "${skills_dirs[@]}"; do
