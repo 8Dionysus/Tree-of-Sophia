@@ -24,6 +24,9 @@
 // from the provider, checked against the observation's fingerprints, kept under
 // the stand's layer store (`media/`) and entered in its layers.json; `layers.mjs
 // send` or the Publish Bonsai workflow takes them on to R2.
+// `canon-ready` lists what a stand's bonsai lacks for the canon forms of proposals (`canon-ready.mjs`, TOS-D-0090):
+// every place it cites must show its work, witness, licence, locator and text; `locators` gathers the places' human
+// locators from the corpus into the stand's locators module (`--write` stores it).
 // `apply-accepted` writes into the stand's objects the links the person accepted at the act desk of their own
 // bridge on this machine (`apply-accepted.mjs`, TOS-D-0089); `--follow` keeps following the bridge.
 
@@ -191,6 +194,26 @@ if(command==='check'){
   if(layers)writeFileSync(join(home,'layers.json'),formatLayers(layers));
   write(mediaPath,result.module);write(graftPath,result.identities);
   console.log(`${stand}: ${result.imageId} shows ${option('--subject')} as ${option('--role')}; work ${result.workId}`);
+}else if(command==='canon-ready'&&names.length===1){
+  const {canonReady,readyLines}=await import('./canon-ready.mjs');
+  const report=canonReady(root,names[0]);
+  console.log(rest.includes('--json')?JSON.stringify(report,null,1):readyLines(report).join('\n'));
+  if(report.gaps.length)process.exit(1);
+}else if(command==='locators'&&names.length===1){
+  const {buildLocators,formatLocators}=await import('./canon-ready.mjs');
+  const {home,manifest,modules}=loadBonsai(root,names[0]);
+  const read=corpusReader(join(root,option('--corpus')??'access/web/public/public-corpus'));
+  const text=formatLocators(buildLocators(modules.alignment,read)),path=join(home,'locators.json');
+  const same=existsSync(path)&&readFileSync(path,'utf8')===text;
+  console.log(`${names[0]}: the stored locators ${existsSync(path)?(same?'match':'differ from'):'are missing for'} the corpus`);
+  if(rest.includes('--write')){
+    writeFileSync(path,text);
+    if(!(manifest.modules??[]).some(item=>item.id==='locators')){
+      manifest.modules.push({id:'locators',path:'locators.json',format:'tos.bonsai.locators.v1',role:{ru:'Человеческие локаторы мест подлинника для канонических форм предложений.',en:'The human locators of the original\'s places for the canon forms of proposals.'}});
+      writeFileSync(join(home,'bonsai.json'),`${JSON.stringify(manifest,null,2)}\n`);
+    }
+    console.log('stored');
+  }else if(!same)process.exit(1);
 }else if(command==='apply-accepted'&&names.length===1&&option('--bridge')){
   // Links the person accepted at the act desk of their own bridge, written into the stand's objects (TOS-D-0089).
   const {applyAccepted,followBridge}=await import('./apply-accepted.mjs');
@@ -205,6 +228,6 @@ if(command==='check'){
     console.log(`${stand}: ${added.length} written, ${refused.length} not written`);
   }
 }else{
-  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | apply-accepted <bonsai> --bridge <http://127.0.0.1:port> [--follow]');
+  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | canon-ready <bonsai> [--json] | locators <bonsai> [--write] [--corpus <dir>] | apply-accepted <bonsai> --bridge <http://127.0.0.1:port> [--follow]');
   process.exit(2);
 }

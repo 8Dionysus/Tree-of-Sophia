@@ -18,14 +18,14 @@ export const ACCEPTED_FORM_PREFIX='act:';
 const DECISIONS=new Set(['accept','accept-with-edit']);
 const MAX_WORDS=2000;
 
-const isPlace=place=>place&&typeof place==='object'&&typeof place.w==='string'&&place.w!==''
+export const isPlace=place=>place&&typeof place==='object'&&typeof place.w==='string'&&place.w!==''
   &&(typeof place.loc==='string'&&place.loc!==''
     ||Array.isArray(place.u)&&place.u.length===2&&place.u.every(unit=>typeof unit==='string'&&unit!=='')
       &&['s','e'].every(key=>place[key]===undefined||Number.isInteger(place[key])&&place[key]>=0));
 /** A place as the module keeps it: only the fields of a citation, in their order. */
-const placeOf=place=>place.loc!==undefined?{w:place.w,loc:place.loc}
+export const placeOf=place=>place.loc!==undefined?{w:place.w,loc:place.loc}
   :{w:place.w,u:[...place.u],...(place.s!==undefined?{s:place.s}:{}),...(place.e!==undefined?{e:place.e}:{})};
-const samePlace=(a,b)=>JSON.stringify(placeOf(a))===JSON.stringify(placeOf(b));
+export const samePlace=(a,b)=>JSON.stringify(placeOf(a))===JSON.stringify(placeOf(b));
 /** Whether a citation covers a place: the same work and units, and characters that overlap. */
 function covers(cite,place){
   if(!cite||cite.w!==place.w)return false;

@@ -6,15 +6,20 @@
 // It runs only in the person's own checkout, against a bridge on a loopback address, and writes only the links of
 // one stand's objects module. It never writes into `ToS/`, admits nothing, and changes no other module.
 
+import {createHash} from 'node:crypto';
 import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects} from './accepted-links.mjs';
-import {loadBonsai,loadWitnessChapters,placeChecker} from './graft.mjs';
+import {checkLinkForm,formOf,formedLink} from './canon-forms.mjs';
+import {loadBonsai,loadWitnessChapters,placeChecker,termPlaceReader} from './graft.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
 
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
 /** The one note the applier writes for a proposal. */
 export const noteId=proposal=>`applied-${proposal}`.slice(0,128);
+/** The note that carries a proposal's form check: one per distinct result, so a later check after a filled gap is a new note. */
+export const formNoteId=(proposal,result)=>`form-${createHash('sha256').update(`${proposal}\u0000${JSON.stringify(result)}`).digest('hex').slice(0,32)}`;
+const SHOWN_TEXT=600;
 export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
 
 /** The person's key to the bridge: the bridge gives it to every page of its own; a loopback client takes it so. */
@@ -27,6 +32,51 @@ async function bridgeKey(base,stand,fetch){
   return cookie.split(';')[0];
 }
 
+/** What the canon forms read of a stand: its modules and a reader of the original's text at a place. */
+export function formContext(root,stand){
+  const {modules}=loadBonsai(root,stand);
+  const read=termPlaceReader(root,modules.alignment,modules.fragments);
+  return {collection:modules.collection,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,
+    readPlace:(place,language)=>language?read(place,language):{error:'the witness names no language'}};
+}
+
+/** The form card as a note keeps it: the places' text shortened for the desk, the rest as checked. */
+const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to'].filter(end=>card[end]).map(end=>[end,{...card[end],
+  ...(card[end].text?{text:Array.from(card[end].text).slice(0,SHOWN_TEXT).join('')}:{})}]))};
+
+/**
+ * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
+ * shows its card and keeps «Принять» closed until the check passes.
+ */
+export async function checkOpenForms({call,ctx,log=()=>{},stand}){
+  const review=await call('query',{view:'review',limit:1000});
+  const ids=[...new Set((review.groups??[]).flatMap(group=>group.open??[]))];
+  if(!ids.length)return [];
+  const rows=(await call('records',{ids})).rows??[];
+  const notes=[];
+  for(const row of rows){
+    const record=row.record??row;
+    if(!record?.id||!formOf(record))continue;
+    const result=checkLinkForm(record,ctx);
+    const id=formNoteId(record.id,{ok:result.ok,problems:result.problems});
+    notes.push({record,result,id});
+  }
+  if(!notes.length)return [];
+  const known=new Set(((await call('records',{ids:notes.map(note=>note.id)})).rows??[]).filter(Boolean).map(row=>(row.record??row).id));
+  const fresh=notes.filter(note=>!known.has(note.id));
+  if(!fresh.length)return [];
+  const at=new Date().toISOString();
+  await call('acts',fresh.map(({record,result,id})=>{
+    const text=result.ok?'The link form is filled: both places, their quotations and their sources are checked.'
+      :`The link form is not filled: ${result.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`;
+    return {schema:'tos.act.v1',id,kind:'note',author:{...APPLIER_AUTHOR},targets:[`act:${record.id}`],grounds:[],intent:text.slice(0,280),
+      body:{text:text.slice(0,4000),form:'link',version:1,ok:result.ok,problems:result.problems,card:shownCard(result.card),checker:'bonsai/lib/canon-forms.mjs',stand},
+      parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}};
+  }));
+  for(const note of fresh)log(`form ${note.result.ok?'filled':'not filled'}: act:${note.record.id}`);
+  return fresh;
+}
+
 /** One pass: every accepted proposal of the journal not yet written is written or refused, once. */
 export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,key=null,log=()=>{},refusedBefore=new Set()}){
   key??=await bridgeKey(bridge,stand,fetch);
@@ -37,6 +87,8 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
+  const ctx=formContext(root,stand);
+  await checkOpenForms({call,ctx,log,stand});
   const decided=(await call('query',{view:'decided',limit:1000})).proposals??[];
   const path=join(root,'bonsai',stand,'objects.json'),text=readFileSync(path,'utf8'),module=JSON.parse(text);
   if(formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
@@ -47,14 +99,15 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   const byId=new Map(rows.map(row=>[row.record?.id??row.id,row.record??row]));
   // A proposal the applier already answered (an earlier run refused it) is not answered again.
   open=open.filter(row=>!byId.has(noteId(row.proposal)));
-  const {modules}=loadBonsai(root,stand),collection=modules.collection;
+  const {modules}=loadBonsai(root,stand);
   const candidates=[],refused=[];
   for(const row of open){
     const proposal=byId.get(row.proposal),review=byId.get(row.review);
     if(!proposal){refused.push({proposal:row.proposal,reason:'the proposal is not in the journal'});continue;}
     // Only proposals that make an exact link are this applier's; the rest stay with the change packet.
     if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
-    const made=acceptedLink(proposal,row,review,collection);
+    // The link passes its whole canon form before it is written (TOS-D-0090).
+    const made=formedLink(proposal,row,review,ctx,acceptedLink);
     if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
   }
   const {home,manifest}=loadBonsai(root,stand),registry=semanticRegistry(root);
