@@ -1,0 +1,76 @@
+// A recording of the agent's window as a person would see it: the browser's own screencast (frames come only when
+// the picture changes), held at a steady frame rate and encoded by ffmpeg. No extension, no desktop capture.
+import {spawn, execFileSync} from 'node:child_process';
+import {mkdirSync, statSync} from 'node:fs';
+import {homedir} from 'node:os';
+import {dirname, join} from 'node:path';
+
+export function videosDir() {
+  if (process.env.TOS_KIT_VIDEOS) return process.env.TOS_KIT_VIDEOS;
+  let base = null;
+  try { base = execFileSync('xdg-user-dir', ['VIDEOS'], {encoding: 'utf8'}).trim(); } catch {}
+  if (!base || base === homedir()) base = join(homedir(), 'Videos');
+  return join(base, 'ToS');
+}
+
+/** The best encoder this ffmpeg has: H.264 where it can, VP9 in WebM otherwise. */
+export function pickEncoder() {
+  let list = '';
+  try { list = execFileSync('ffmpeg', ['-hide_banner', '-encoders'], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}); }
+  catch { return null; }
+  if (/\slibx264\s/.test(list)) return {ext: 'mp4', args: ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart']};
+  if (/\slibopenh264\s/.test(list)) return {ext: 'mp4', args: ['-c:v', 'libopenh264', '-b:v', '8M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart']};
+  if (/\slibvpx-vp9\s/.test(list)) return {ext: 'webm', args: ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '30', '-row-mt', '1', '-deadline', 'realtime', '-pix_fmt', 'yuv420p']};
+  return {ext: 'mp4', args: ['-c:v', 'mpeg4', '-q:v', '2', '-pix_fmt', 'yuv420p']};
+}
+
+export function createRecorder({log = () => {}} = {}) {
+  let session = null;
+
+  async function start(page, {path, fps = 30, name = 'tos'} = {}) {
+    if (session) throw new Error(`Запись уже идёт: ${session.path}`);
+    const encoder = pickEncoder();
+    if (!encoder) throw new Error('ffmpeg не найден: запись видео недоступна (снимки tos_kit_screenshot работают).');
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const out = path ?? join(videosDir(), `${name}-${stamp}.${encoder.ext}`);
+    mkdirSync(dirname(out), {recursive: true});
+    const size = await page.evaluate(() => ({w: innerWidth, h: innerHeight, dpr: devicePixelRatio}));
+    const cdp = await page.context().newCDPSession(page);
+    const ffmpeg = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-',
+      '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-r', String(fps), ...encoder.args, out], {stdio: ['pipe', 'ignore', 'pipe']});
+    let errors = '';
+    ffmpeg.stderr.on('data', chunk => { errors += chunk; });
+    const state = {path: out, fps, frames: 0, changes: 0, started: Date.now(), latest: null, cdp, ffmpeg, errors: () => errors};
+    cdp.on('Page.screencastFrame', ({data, sessionId}) => {
+      state.latest = Buffer.from(data, 'base64');
+      state.changes += 1;
+      cdp.send('Page.screencastFrameAck', {sessionId}).catch(() => {});
+    });
+    await cdp.send('Page.startScreencast', {format: 'jpeg', quality: 92, everyNthFrame: 1,
+      maxWidth: Math.round(size.w * size.dpr), maxHeight: Math.round(size.h * size.dpr)});
+    // A steady clock: the last picture is held until the next one comes, so the video keeps real time.
+    state.timer = setInterval(() => {
+      if (!state.latest || !ffmpeg.stdin.writable) return;
+      ffmpeg.stdin.write(state.latest);
+      state.frames += 1;
+    }, 1000 / fps);
+    session = state;
+    return {recording: out, fps};
+  }
+
+  async function stop() {
+    if (!session) throw new Error('Запись не идёт.');
+    const state = session; session = null;
+    clearInterval(state.timer);
+    await state.cdp.send('Page.stopScreencast').catch(() => {});
+    await state.cdp.detach().catch(() => {});
+    const code = await new Promise(resolve => { state.ffmpeg.on('close', resolve); state.ffmpeg.stdin.end(); });
+    const seconds = (Date.now() - state.started) / 1000;
+    if (code !== 0) throw new Error(`ffmpeg завершился с кодом ${code}: ${state.errors().slice(-400)}`);
+    let bytes = 0; try { bytes = statSync(state.path).size; } catch {}
+    log(`recorded ${state.path}`);
+    return {path: state.path, seconds: Math.round(seconds * 10) / 10, frames: state.frames, picture_changes: state.changes, bytes};
+  }
+
+  return {start, stop, active: () => session ? {path: session.path, seconds: Math.round((Date.now() - session.started) / 100) / 10} : null};
+}
