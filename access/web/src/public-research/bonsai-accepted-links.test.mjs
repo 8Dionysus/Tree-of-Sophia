@@ -89,7 +89,7 @@ describe('the applier at the person\'s bridge',()=>{
       if(path==='/antiquity/')return new Response('<!doctype html>',{headers:{'set-cookie':'tos_bridge=k; Path=/; HttpOnly'}});
       if(init.headers?.cookie!=='tos_bridge=k')return Response.json({error:'bridge_person_only'},{status:403});
       if(path==='/__bridge/v1/hello')return Response.json({schema:'tos.bridge.v1',person:true,window});
-      if(path==='/__bridge/v1/query')return Response.json({proposals:journal.decided});
+      if(path==='/__bridge/v1/query'){const {limit=100,offset=0}=body;return Response.json({proposals:journal.decided.slice(offset,offset+limit)});}
       if(path==='/__bridge/v1/records'){asked.push(body.ids.length);return Response.json({rows:body.ids.slice(0,window).filter(id=>journal.records[id]).map(id=>({id,record:journal.records[id]}))});}
       if(path==='/__bridge/v1/acts'){for(const record of body){appended.push(record);journal.records[record.id]=record;}return Response.json({appended:body,failure:null});}
       return Response.json({error:'bridge_unknown'},{status:404});
@@ -121,6 +121,14 @@ describe('the applier at the person\'s bridge',()=>{
     const {added}=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
     expect(asked).toEqual([2,1]);
     expect(added[0].words).toBe('Слова человека.');
+  });
+  it('read every accepted proposal, page after page, not only the newest window',async()=>{
+    const home=checkout();
+    const filler=Array.from({length:1000},(_,i)=>({proposal:`old-${i}`,review:`rv-${i}`,decision:'reject'}));
+    const journal={decided:[...filler,{proposal:'p1',review:'r1',decision:'accept'}],records:{p1:proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius}),r1:review('r1')}};
+    const {fetch}=bridge(journal);
+    const {added}=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
+    expect(added.map(record=>record.form)).toEqual(['act:p1']);
   });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);
