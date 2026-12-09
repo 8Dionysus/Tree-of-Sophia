@@ -136,6 +136,13 @@ export function ensurePractice({fresh = false} = {}) {
     git(target, ['checkout', '-q', '--detach', head]);
     writeFileSync(join(target, '.git', 'info', 'exclude'),
       '# the practice ground shares the built parts of the person\'s checkout\n/access/deploy/cloudflare-worker/dist-public-research\n/access/web/node_modules\n/target\n');
+  } else {
+    // A newer app moves the practice ground with it, but only while nothing of the person's sits on top (the clone shares the objects).
+    const at = git(target, ['rev-parse', 'HEAD']);
+    if (at !== head) {
+      try { execFileSync('git', ['-C', target, 'merge-base', '--is-ancestor', at, head], {stdio: 'ignore'}); git(target, ['checkout', '-q', '--detach', head]); }
+      catch { /* the person's own commits stay; «Начать заново» gives a fresh ground */ }
+    }
   }
   const link = (from, to) => { if (!existsSync(to)) symlinkSync(from, to); };
   link(site, join(target, 'access', 'deploy', 'cloudflare-worker', 'dist-public-research'));
