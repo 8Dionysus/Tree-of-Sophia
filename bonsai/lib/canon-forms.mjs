@@ -22,9 +22,9 @@ export const CANON_FORMS=FORMS;
 export const QUOTE_MIN=8,QUOTE_MAX=400,STATEMENT_MIN=20,STATEMENT_MAX=2000;
 const ENDS=['from','to'];
 
-const at=(value,path)=>path.split('.').reduce((node,key)=>node?.[key],value);
-const text=value=>typeof value==='string'?value.trim():'';
-const chars=value=>Array.from(value).length;
+export const at=(value,path)=>path.split('.').reduce((node,key)=>node?.[key],value);
+export const text=value=>typeof value==='string'?value.trim():'';
+export const chars=value=>Array.from(value).length;
 
 /** The declared form a record must fill, `{form}`; `{form, missing}` when its category has a form it does not name; null when none applies. */
 export function formOf(record){
@@ -33,7 +33,11 @@ export function formOf(record){
   const forms=FORMS.forms.filter(form=>form.kind===record.kind&&form.category===body.category);
   if(!forms.length)return null;
   const form=forms.find(item=>at(body,item.discriminator)!==undefined);
-  return form?{form}:{form:forms[0],missing:forms[0].missing_discriminator};
+  if(form)return {form};
+  // A category whose form is required (a relation) cannot be accepted without it; another (a reading, a medium)
+  // without the form's field leaves as a change packet, as before.
+  const required=forms.find(item=>item.required);
+  return required?{form:required,missing:required.missing_discriminator}:null;
 }
 
 /** Text as compared for a quotation: one Unicode form, one kind of apostrophe, single spaces. */
@@ -51,6 +55,7 @@ export function proposerProblems(record){
   const found=formOf(record);
   if(!found)return [];
   if(found.missing)return [{path:found.form.discriminator,who:'proposer',problem:found.missing}];
+  if(found.form.id!=='link')return [];
   const problems=[],add=(path,problem)=>problems.push({path,who:'proposer',problem});
   const change=record.body?.change??{},link=change.link;
   if(!link||typeof link!=='object'){add('change.link','not an object');return problems;}
@@ -159,7 +164,8 @@ export function checkLinkForm(record,ctx){
   const problems=proposerProblems(record);
   const found=formOf(record);
   if(!found)return {ok:false,problems:[{path:'body.category',who:'proposer',problem:'no canon form applies'}],card:null};
-  if(found.form.id!=='link'||problems.some(item=>/^change\.link(\.(from|to))?$/.test(item.path)))return {ok:!problems.length,problems,card:null};
+  if(found.form.id!=='link')return {ok:false,problems:[{path:'body.category',who:'proposer',problem:`the ${found.form.id} form is checked by canon-edits.mjs`}],card:null};
+  if(problems.some(item=>/^change\.link(\.(from|to))?$/.test(item.path)))return {ok:!problems.length,problems,card:null};
   const change=record.body.change,link=change.link,card={form:'link',version:found.form.version,kind:link.kind,statement:text(change.statement),
     quotes:{from:normalizeQuote(link.quotes?.from),to:normalizeQuote(link.quotes?.to)},
     proposed:{by:{type:record.author?.type??null,id:record.author?.id??null,...(record.author?.model?{model:record.author.model}:{})},at:record.at??null}};
@@ -177,7 +183,7 @@ export function checkLinkForm(record,ctx){
   return {ok:!problems.length,problems,card};
 }
 
-const pick=(value,locale)=>value&&typeof value==='object'?value[locale]??value.en??value.ru??Object.values(value)[0]:value;
+export const pick=(value,locale)=>value&&typeof value==='object'?value[locale]??value.en??value.ru??Object.values(value)[0]:value;
 
 /** One end as one line: «quotation» — Author, Work, locator · edition (language) · licence. */
 export function citationLine(cite,quote,locale='ru'){

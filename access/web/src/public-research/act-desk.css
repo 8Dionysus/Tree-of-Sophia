@@ -118,3 +118,21 @@
 .ad-form-who{padding:0 6px;border-radius:4px;background:#ffffff10;font-size:11px;color:var(--ps-muted)}
 .ad-form-pending{margin:0;font-size:13px;color:var(--ps-gold)}
 .ad-row button[disabled]{opacity:.45;cursor:not-allowed}
+/* Canon forms of the stand's own words (TOS-D-0097): was → becomes, the image with its record, the fragment's edges. */
+.ad-form-edit{display:flex;flex-direction:column;gap:12px}
+.ad-form-where{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0;font-size:13px;color:var(--ps-muted)}
+.ad-diff{display:flex;flex-direction:column;border:1px solid var(--ps-line-strong);border-radius:10px;background:#070f1b;padding:6px 12px}
+.ad-diff-row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:6px 0;align-items:baseline}
+.ad-diff-row+.ad-diff-row,.ad-diff-more .ad-diff-row{border-top:1px dashed var(--ps-line)}
+.ad-diff-head{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ps-muted);padding-bottom:2px}
+.ad-diff-lang{font:500 11px/1.6 var(--ps-mono,monospace);color:var(--ps-gold);opacity:.85}
+.ad-diff-was{color:var(--ps-muted);text-decoration:line-through;text-decoration-color:#dcc69055;overflow-wrap:anywhere}
+.ad-diff-new{font:400 16px/1.45 var(--ps-serif);color:var(--ps-ink);overflow-wrap:anywhere}
+.ad-diff-was[data-empty=true],.ad-diff-new[data-empty=true]{text-decoration:none;font-style:italic;opacity:.6}
+.ad-diff-more{margin:4px 0 2px}
+.ad-form-cited,.ad-media-words,.ad-form-grounds{display:flex;flex-direction:column;gap:6px}
+.ad-media{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.ad-media-image{max-width:240px;height:auto;border-radius:8px;border:1px solid var(--ps-line-strong);background:#0b1626}
+.ad-form-edges{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0;font-size:14px;color:var(--ps-text)}
+.ad-form-edges q{font-family:var(--ps-serif);color:var(--ps-ink)}
+.ad-form-edges q::before{content:"«";color:var(--ps-gold)}.ad-form-edges q::after{content:"»";color:var(--ps-gold)}

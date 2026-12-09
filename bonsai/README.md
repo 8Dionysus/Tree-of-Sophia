@@ -347,6 +347,15 @@ form; `locators.json` (`tos.bonsai.locators.v1`, made by `node
 bonsai/lib/cli.mjs locators <stand> --write` from the corpus) gives the human
 locator of each unit the stand's readings cite.
 
+The stand's own words have forms too
+([TOS-D-0097](../docs/decisions/TOS-D-0097-canon-forms-of-the-stands-words.md)):
+a reading's title, an image's screen reader text and caption, and the
+fragment a reading shows. `lib/canon-edits.mjs` checks them and makes the
+change; the applier writes a filled one into `collection.json` or
+`media.json` in its own layout (`lib/canon-writers.mjs`), with es, de and
+zh-Hans in `locales/`, only when the stand's check finds no new problem. A use
+in `media.json` may carry `alt` and `caption` (`{ru, en}`).
+
 ### Philosophical core (`tos.bonsai.core.v1`)
 
 `zarathustra/core/` holds the thought of the book as [CORE.md](CORE.md)

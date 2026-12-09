@@ -10,9 +10,12 @@ import {createHash} from 'node:crypto';
 import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects} from './accepted-links.mjs';
-import {checkLinkForm,formOf,formedLink} from './canon-forms.mjs';
+import {formOf,formedLink,text as clean} from './canon-forms.mjs';
+import {applyEdit,checkForm} from './canon-edits.mjs';
+import {formatCollection,formatIndented} from './canon-writers.mjs';
+import {existsSync} from 'node:fs';
 import {custodyReader} from './witness-custody.mjs';
-import {loadBonsai,loadWitnessChapters,placeChecker,termPlaceReader} from './graft.mjs';
+import {checkBonsai,loadBonsai,loadWitnessChapters,placeChecker,termPlaceReader} from './graft.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
 
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
@@ -37,13 +40,13 @@ async function bridgeKey(base,stand,fetch){
 export function formContext(root,stand,{readPlace=null}={}){
   const {modules}=loadBonsai(root,stand);
   const read=readPlace??termPlaceReader(root,modules.alignment,modules.fragments);
-  return {collection:modules.collection,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,custody:custodyReader(root),
+  return {collection:modules.collection,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,media:modules.media??null,custody:custodyReader(root),
     readPlace:(place,language)=>language?read(place,language):{error:'the witness names no language'}};
 }
 
 /** The form card as a note keeps it: the places' text shortened for the desk, the rest as checked. */
-const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to'].filter(end=>card[end]).map(end=>[end,{...card[end],
-  ...(card[end].text?{text:Array.from(card[end].text).slice(0,SHOWN_TEXT).join('')}:{})}]))};
+const shorten=value=>Array.from(value).slice(0,SHOWN_TEXT).join('');
+const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to','place'].filter(end=>card[end]?.text).map(end=>[end,{...card[end],text:shorten(card[end].text)}]))};
 
 /**
  * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
@@ -58,7 +61,7 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand}){
   for(const row of rows){
     const record=row.record??row;
     if(!record?.id||!formOf(record))continue;
-    const result=checkLinkForm(record,ctx);
+    const result=checkForm(record,ctx);
     const id=formNoteId(record.id,{ok:result.ok,problems:result.problems});
     notes.push({record,result,id});
   }
@@ -68,10 +71,11 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand}){
   if(!fresh.length)return [];
   const at=new Date().toISOString();
   await call('acts',fresh.map(({record,result,id})=>{
-    const text=result.ok?'The link form is filled: both places, their quotations and their sources are checked.'
-      :`The link form is not filled: ${result.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`;
+    const form=formOf(record).form.id;
+    const text=result.ok?`The ${form} form is filled: its places, words and sources are checked.`
+      :`The ${form} form is not filled: ${result.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`;
     return {schema:'tos.act.v1',id,kind:'note',author:{...APPLIER_AUTHOR},targets:[`act:${record.id}`],grounds:[],intent:text.slice(0,280),
-      body:{text:text.slice(0,4000),form:'link',version:1,ok:result.ok,problems:result.problems,card:shownCard(result.card),checker:'bonsai/lib/canon-forms.mjs',stand},
+      body:{text:text.slice(0,4000),form,version:1,ok:result.ok,problems:result.problems,card:shownCard(result.card),checker:form==='link'?'bonsai/lib/canon-forms.mjs':'bonsai/lib/canon-edits.mjs',stand},
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}};
   }));
   for(const note of fresh)log(`form ${note.result.ok?'filled':'not filled'}: act:${note.record.id}`);
@@ -95,17 +99,20 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   if(formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
   const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));
   let open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
-  if(!open.length)return {key,added:[],refused:[]};
+  if(!open.length)return {key,added:[],edited:[],refused:[]};
   const rows=(await call('records',{ids:[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(row.proposal)]))]})).rows??[];
   const byId=new Map(rows.map(row=>[row.record?.id??row.id,row.record??row]));
   // A proposal the applier already answered (an earlier run refused it) is not answered again.
   open=open.filter(row=>!byId.has(noteId(row.proposal)));
   const {modules}=loadBonsai(root,stand);
-  const candidates=[],refused=[];
+  const candidates=[],refused=[],edits=[];
   for(const row of open){
     const proposal=byId.get(row.proposal),review=byId.get(row.review);
     if(!proposal){refused.push({proposal:row.proposal,reason:'the proposal is not in the journal'});continue;}
-    // Only proposals that make an exact link are this applier's; the rest stay with the change packet.
+    // A filled edit form (a title, an image's words, a fragment) is written below; a proposal without a form stays
+    // with the change packet.
+    const found=formOf(proposal);
+    if(found&&!found.missing&&found.form.id!=='link'){edits.push({row,proposal,review});continue;}
     if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
     // The link passes its whole canon form before it is written (TOS-D-0091).
     const made=formedLink(proposal,row,review,ctx,acceptedLink);
@@ -119,8 +126,10 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     const temporary=`${path}.tmp`;
     writeFileSync(temporary,formatObjects(result.module));renameSync(temporary,path);
   }
-  // The journal hears what became of each accepted link: the page draws it, the person sees why one was not written.
+  const edited=writeEdits({root,stand,ctx,edits,refused});
+  // The journal hears what became of each accepted change: the page draws it, the person sees why one was not written.
   const notes=[...result.added.map(record=>({proposal:record.accepted.proposal,text:`Written into bonsai/${stand}/objects.json: ${record.kind} link.`})),
+    ...edited.map(item=>({proposal:item.proposal,text:`Written into bonsai/${stand}/${item.files.join(', ')}: ${item.summary}.`})),
     ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}/objects.json: ${item.reason}.`}))];
   if(notes.length){
     const at=new Date().toISOString();
@@ -129,9 +138,55 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}})));
   }
   for(const record of result.added)log(`written: ${record.form} ${record.kind}`);
+  for(const item of edited)log(`written: act:${item.proposal} ${item.summary}`);
   for(const item of refused)log(`not written: act:${item.proposal}: ${item.reason}`);
   for(const item of refused)refusedBefore.add(item.proposal);
-  return {key,added:result.added,refused};
+  return {key,added:result.added,edited,refused};
+}
+
+/**
+ * Write the accepted edit forms into the modules that own them, each checked first: its whole form, the review's
+ * reason, and then the bonsai's own check, which must find no problem the edit adds. Each edit builds on the last.
+ */
+export function writeEdits({root,stand,ctx,edits,refused}){
+  if(!edits.length)return [];
+  const home=join(root,'bonsai',stand),{manifest}=loadBonsai(root,stand);
+  const pathOf=id=>{const module=(manifest.modules??[]).find(item=>item.id===id);return module?join(home,module.path):null;};
+  const layouts={collection:formatCollection,media:formatIndented};
+  for(const id of Object.keys(layouts)){
+    const path=pathOf(id);if(!path||!existsSync(path))continue;
+    if(layouts[id](JSON.parse(readFileSync(path,'utf8')))!==readFileSync(path,'utf8'))throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
+  }
+  const before=new Set(checkBonsai(root,stand).problems);
+  const state={collection:ctx.collection,media:ctx.media},catalogs={},touched=new Set(),done=[];
+  const catalogPath=language=>join(root,'bonsai','locales',`${language}.json`);
+  const catalog=language=>catalogs[language]??=JSON.parse(readFileSync(catalogPath(language),'utf8'));
+  for(const {row,proposal,review} of edits){
+    const checked=checkForm(proposal,{...ctx,...state});
+    if(!checked.ok){refused.push({proposal:row.proposal,reason:`the ${checked.card?.form??'edit'} form is not filled: ${checked.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`});continue;}
+    if(!clean(review?.body?.reason)){refused.push({proposal:row.proposal,reason:'the review gives no reason (review.reason)'});continue;}
+    const made=applyEdit(proposal,{...ctx,...state});
+    if(made.reason){refused.push({proposal:row.proposal,reason:made.reason});continue;}
+    // A catalogue that already translates the English words otherwise is not overwritten.
+    const clash=Object.entries(made.catalogs).flatMap(([language,entries])=>Object.entries(entries)
+      .filter(([english,words])=>Object.hasOwn(catalog(language),english)&&catalog(language)[english]!==words).map(([english])=>`${language} already translates «${english}» otherwise`));
+    if(clash.length){refused.push({proposal:row.proposal,reason:clash.join('; ')});continue;}
+    const overrides={...(made.collection?{collection:made.collection}:{}),...(made.media?{media:made.media}:{})};
+    const fresh=checkBonsai(root,stand,{overrides:{...state,...overrides}}).problems.filter(problem=>!before.has(problem));
+    if(fresh.length){refused.push({proposal:row.proposal,reason:fresh.slice(0,5).join('; ')});continue;}
+    Object.assign(state,overrides);
+    const files=Object.keys(overrides).map(id=>pathOf(id).slice(home.length+1));
+    for(const id of Object.keys(overrides))touched.add(id);
+    for(const [language,entries] of Object.entries(made.catalogs)){Object.assign(catalog(language),entries);touched.add(`locale:${language}`);files.push(`../locales/${language}.json`);}
+    done.push({proposal:row.proposal,summary:made.summary,files});
+  }
+  const write=(path,content)=>{const temporary=`${path}.tmp`;writeFileSync(temporary,content);renameSync(temporary,path);};
+  for(const id of touched){
+    if(id.startsWith('locale:')){const language=id.slice(7);write(catalogPath(language),formatIndented(catalogs[language]));}
+    else write(pathOf(id),layouts[id](state[id]));
+  }
+  Object.assign(ctx,state);
+  return done;
 }
 
 /** Follow the bridge's event stream and apply after each append, until `signal` aborts. */
