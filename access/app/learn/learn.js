@@ -189,7 +189,7 @@ function placeSpot() {
 // After the card has found its place the map is told once, only if the place changed, so its names step aside.
 let told = '';
 function keepClear() {
-  placeCard();
+  watchColumn(); placeCard();
   const box = card.hidden ? null : card.getBoundingClientRect();
   const place = box ? [box.left, box.top, box.right, box.bottom].map(Math.round).join() : '';
   if (place !== told) { told = place; dispatchEvent(new Event('tos-sky-obstacles')); }
@@ -333,6 +333,14 @@ let frame = 0;
 new MutationObserver(records => { if (records.every(record => record.target instanceof Element && !!record.target.closest(SKY))) return;
   cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); })
   .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden', 'data-reading', 'data-sheet']});
+// The reading column and the card change size without a change the observer above sees (another item in the column,
+// a lesson's next step): the card finds its place again then too.
+const sized = typeof ResizeObserver === 'function'
+  ? new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); }) : null;
+let sizedColumn = null;
+const watchColumn = () => { const column = document.querySelector('#tree .ps-column');
+  if (!sized || !column || column === sizedColumn) return; if (sizedColumn) sized.unobserve(sizedColumn); sizedColumn = column; sized.observe(column); };
+sized?.observe(card);
 addEventListener('resize', () => { placeSpot(); keepClear(); }); // Once a frame at most, and never for the map's own fading names (see the shell): a zoom ends hundreds of transitions.
 let clearing = 0; const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-rules, .tree-sky';
 for (const type of ['animationend', 'transitionend']) document.addEventListener(type, event => {
