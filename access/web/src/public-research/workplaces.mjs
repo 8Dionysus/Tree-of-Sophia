@@ -77,6 +77,7 @@ const labels={
   name:['Название','Name'],
   returned:['Рабочее место возвращено','Workplace returned'],
   kept:['Рабочее место записано','Workplace kept'],
+  vacant:['пусто: Alt, Shift и цифра записывают сюда нынешнюю расстановку','empty: Alt, Shift and the digit keep the present arrangement here'],
   benchOpen:['верстак открыт','workbench open'],
   close:['Закрыть','Close'],
 };
@@ -100,7 +101,7 @@ export function mountWorkplaces({shell,actionLayer,space,experience=null,registr
     return [pick(modeLabels[place.mode]),lens?localeValue(lens.title,locale()):'',pick(layerLabels[place.layer]),
       route?`${localeValue(route.title,locale())} · ${place.route.step}`:'',place.selection?title(place.selection.id):'',place.bench.open?t('benchOpen'):''].filter(Boolean).join(' · ');
   }
-  async function recall(slot){const place=store.get(slot);if(!place)return false;await applyWorkplace(place,context);actionLayer?.say?.(`${t('returned')}: ${named(slot,place)}`);return true;}
+  async function recall(slot){const place=store.get(slot);if(!place){actionLayer?.say?.(`${t('place')} ${slot}: ${t('vacant')}`);return false;}await applyWorkplace(place,context);actionLayer?.say?.(`${t('returned')}: ${named(slot,place)}`);return true;}
   function keep(slot,name=null){const before=store.get(slot);const place=captureWorkplace({...context,name:name??before?.name??''});store.keep(slot,place);actionLayer?.say?.(`${t('kept')}: ${named(slot,place)}`);return place;}
 
   const dialogs=[];

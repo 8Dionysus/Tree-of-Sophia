@@ -480,7 +480,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   panelClose.addEventListener('click',()=>closeColumnLayer());personalClose.addEventListener('click',closePersonal);
   panelTitle.addEventListener('click',()=>toggleSheet());columnTab.addEventListener('click',()=>openColumn());
   search.addEventListener('input',()=>{searchValue=search.value.trim();renderSearch();});
-  search.addEventListener('keydown',event=>{if(event.key==='Escape'){search.value='';searchValue='';searchResults.hidden=true;}if(event.key==='Enter')searchResults.querySelector('button')?.click();});
+  // Escape clears the search and leaves it, so the keys of the space answer again at once.
+  search.addEventListener('keydown',event=>{if(event.key==='Escape'){search.value='';searchValue='';searchResults.hidden=true;search.blur();}if(event.key==='Enter')searchResults.querySelector('button')?.click();});
   document.addEventListener('keydown',keyboard);
   // With nothing focused, arrows turn the space while the map is what was last pressed; after a press elsewhere they are the page's again.
   let mapActive=true;
