@@ -914,10 +914,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       if(n.labelFrom&&zoom*n.screen.d<n.labelFrom*(was?.9:1)&&!hot&&!near.has(n.id)){showLabel(n,null,false);continue;}
       const place=height=>{
         // A name that stands keeps its side while that side stays nearly clear: a star passing under it, or another
-        // name grazing its edge, does not move it.
+        // name grazing its edge (boxes meeting by up to 3 px, which is line spacing, not ink), does not move it; a name
+        // that would actually cover another's letters does.
         const within=around(n,height).filter(inView).sort((a,b)=>was?(b.side===n.labelSideNow)-(a.side===n.labelSideNow):0);
-        const own=was?within.find(rect=>rect.side===n.labelSideNow):null,size=rect=>(rect.right-rect.left)*(rect.bottom-rect.top);
-        if(own&&!occupied.some(o=>overlapArea(own,o)>size(own)*.12))return own;
+        const own=was?within.find(rect=>rect.side===n.labelSideNow):null;
+        if(own&&!occupied.some(o=>overlaps(own,o,-3)))return own;
         const clear=within.find(rect=>!occupied.some(o=>overlaps(rect,o))&&!meetsStar(nodeObstacles,rect,2,n.id));
         return clear||(hot?within[0]:n.prominent?within.find(rect=>!occupied.some(o=>overlaps(rect,o))):null);
       };

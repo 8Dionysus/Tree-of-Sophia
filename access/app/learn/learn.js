@@ -311,8 +311,8 @@ async function check() {
 }
 let frame = 0;
 new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); })
-  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden']});
-addEventListener('resize', () => { placeSpot(); keepClear(); }); document.addEventListener('animationend', () => requestAnimationFrame(keepClear), true); addEventListener('scroll', placeSpot, true);
+  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden', 'data-reading', 'data-sheet']});
+addEventListener('resize', () => { placeSpot(); keepClear(); }); for (const type of ['animationend', 'transitionend']) document.addEventListener(type, () => requestAnimationFrame(keepClear), true); addEventListener('scroll', placeSpot, true);
 
 (async () => {
   context = await json(`${API}context`).catch(() => context);
