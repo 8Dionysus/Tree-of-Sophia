@@ -162,6 +162,9 @@ export function writeEdits({root,stand,ctx,edits,refused}){
   const catalogPath=language=>join(root,'bonsai','locales',`${language}.json`);
   const catalog=language=>catalogs[language]??=JSON.parse(readFileSync(catalogPath(language),'utf8'));
   for(const {row,proposal,review} of edits){
+    // The words of an edit form are the form itself: a correction is a new, corrected proposal, not an edit of the
+    // decision that the applier would have to guess how to apply.
+    if(review?.body?.decision==='accept-with-edit'){refused.push({proposal:row.proposal,reason:'accept-with-edit does not apply to an edit form: propose the corrected form instead'});continue;}
     const checked=checkForm(proposal,{...ctx,...state});
     if(!checked.ok){refused.push({proposal:row.proposal,reason:`the ${checked.card?.form??'edit'} form is not filled: ${checked.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`});continue;}
     if(!clean(review?.body?.reason)){refused.push({proposal:row.proposal,reason:'the review gives no reason (review.reason)'});continue;}
