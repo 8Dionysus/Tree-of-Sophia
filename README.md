@@ -1,110 +1,27 @@
 # Tree of Sophia
 
-Tree of Sophia (ToS) is a source-grounded map of philosophy and world thought.
-It organizes works, editions, files, passages, translations, concepts,
-interpretations, contexts, and intellectual lineages into an authored,
-reviewable tree. Systems reproduce this tree as graphs, search indexes, and
-public routes.
+[Explore the Tree in your browser](https://treeofsophia.com/)
 
-Source-backed branches cite evidence. Scaffolds retain their provisional role
-until evidence exists. Nodes and relations
-record provenance, exact source routes, interpretation history, and review
-status. ToS traces how ideas
-descend, diverge, inherit, and return across languages, traditions, places,
-and time while preserving uncertainty and competing readings.
-
-## Demo
+The Tree of Sophia is an open, computable space for philosophy and its history. You can trace how a line of thought changes within a work, passes from one author to another, and reappears in a different era in a new form. Its scope reaches from Sumerian texts to the present day.
 
 https://github.com/user-attachments/assets/9a75a3a2-7033-4d86-822c-805efb07ef7a
 
-## Quick start
+## Where the Tree began
 
-Install the verified native Linux x86_64 software archive into a fresh user
-prefix using the built-in deployment profile. It needs no Python runtime. Software
-installation does not include or select a corpus.
+How do you follow a thought through an entire book when it is expressed in different chapters, in different words, and some of those distinctions disappear in translation? The Tree’s method grew out of that question. *Thus Spoke Zarathustra* is the first work on which the method is being developed end to end.
 
-```sh
-/path/to/verified/tos-access software install \
-  --archive /absolute/tos-software.zip --prefix /absolute/fresh-prefix
-/absolute/fresh-prefix/bin/tos serve 127.0.0.1:8080
-```
+## How the Tree works
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080), or use
-`/absolute/fresh-prefix/bin/tos mcp`. Without a selected owner, data capabilities
-report unavailable. Select admitted managed data explicitly with `--release-root`;
-software installation does not grant data access. Exact archive budgets, native
-receipt verification and rollback are documented in
-[`access/README.md`](access/README.md#native-fresh-prefix-installation).
+The Tree connects **the history of philosophy** with **the structure of philosophical thought**. A work has an author, a time and place, editions, and translations. Within it are questions, concepts, claims, premises, and objections. The philological engine links these to exact passages, so you can compare the original with its translations, trace a word throughout a book, and see where a translator’s choice changes how an argument reads.
 
-For source development, use the [release and validation route](docs/RELEASING.md).
-CI selects checks for the changed surface: human documentation does not rebuild
-the corpus or the software package. Shared changes and explicit full releases
-still run the full software suite. A documentation check does not publish data
-or prove that a new installable package was built.
+Different connections make different claims: “the author cites this text,” “this objection targets a premise,” and “a parallel has been proposed between these passages.” Each has its own evidence and review status. Conflicting readings can coexist, and each retains a path back to the source.
 
-## How ToS works
+The map and search are built from this structure. A reader can go from a single line to the argument it belongs to, then follow the same question into another era. Software and agents can follow those same paths, look for particular kinds of connections, and propose new ones with citations.
 
-For bibliographic works, the primary source-to-review path is:
+## Where the Tree is going
 
-`work -> expression -> edition -> item -> immutable file -> passage or region -> observation -> claim or interpretation -> review -> scoped admission, canon or explicit deferral -> derived view`
+One goal is a **shared research interface for people and agents**. Both work with the same texts and connections. An agent can propose a link directly on the map; a person can open both passages and challenge or accept it. The decision and its grounds remain part of the Tree.
 
-Physical artifacts that do not naturally enter that ladder use the parallel
-[`artifacts/` spine](ToS/source-witnesses/artifacts/README.md), and modern
-documentary, critical, or synoptic reconstructions use the parallel
-[`scholarly-composites/` spine](ToS/source-witnesses/scholarly-composites/README.md).
-Those routes identify the object, its members, representations, readings and
-interpretations separately, with exact source references and review states.
+The long-term goal is an **AI philosopher**: an agent that can pose its own questions, construct arguments, and revise its conclusions when they fail to withstand objections. Annotated texts and reviewed connections provide material for developing and testing those abilities.
 
-Every stage is identified and versioned. Witnesses ground material; doctrine
-defines node, relation, naming, and evidence law; intake holds observations
-and proposals; the review ledger records acceptance, rejection, ambiguity,
-counter-readings, and rationale; canon holds reviewed authored knowledge;
-exports derive graph, retrieval, KAG, and runtime views. Authorized, competent
-humans and agents assess source-visible knowledge under
-[Knowledge Assessment](ToS/doctrine/KNOWLEDGE_ASSESSMENT.md). Validators check mechanics. Rights, publication and canon retain their own
-owner decisions.
-Authored sources govern derived views.
-
-## How ToS grows
-
-ToS populates a world-philosophy foundation of people, works, sources and their
-contexts while preparing its mathematical core in parallel. Deeper
-philological work follows foundation readiness. [CHARTER](CHARTER.md) owns the
-research purpose; [ROADMAP](ROADMAP.md) defines the current sequence.
-
-*Thus Spoke Zarathustra* remains the first golden growth kernel, exercising
-the full source-to-review path. Its transferable method is source and review
-discipline; each work and tradition keeps its own vocabulary and ontology.
-
-## Current state
-
-Current release: `v0.6.0`.
-
-Foundation work tests heterogeneous witnesses, text representations,
-segmentation, translation alignment, provenance, bibliographic and semantic
-claims, and derived projections. Synthetic, private, model-made, and
-unreviewed records retain their declared mechanical status. Text, identity,
-translation, interpretation, rights posture, graph truth, publication
-authority, and canon require matching source evidence and owner review.
-
-## Explore
-
-| Need | Route |
-| --- | --- |
-| Understand the architecture | [CHARTER](CHARTER.md) · [DESIGN](DESIGN.md) · [BOUNDARIES](BOUNDARIES.md) |
-| Navigate model-facing tools and owner ports | [.agents/README](.agents/README.md) · [agent-surface map](.agents/agent-surface.manifest.json) · [agent-surface validation](.agents/VALIDATION.md) |
-| Install standalone access | [access](access/README.md) · [runtime contract](access/contracts/runtime-manifest.v1.json) · [web actions](access/contracts/web-actions.v1.json) |
-| Enter the philosophical tree | [ToS](ToS/README.md) · [philosophy](ToS/philosophy/) |
-| Grow a public stand's mini-Tree | [bonsai](bonsai/README.md) |
-| Inspect the evidence foundation | [doctrine](ToS/doctrine/CORPUS_FOUNDATION.md) · [source witnesses](ToS/source-witnesses/README.md) |
-| Follow the golden kernel | [contract](ToS/zarathustra/GOLDEN_GROWTH_KERNEL.md) · [public route](ToS/zarathustra/public-entry/TINY_ENTRY_ROUTE.md) · [worked capsule](ToS/zarathustra/prologue-1/TRILINGUAL_ENTRY.md) |
-| Follow derived routes | [root-map source](scripts/root_entry_map.source.json) · [bounded KAG export](mechanics/boundary-bridge/parts/derived-kag-seam/docs/KAG_EXPORT.md) |
-| Contribute and validate | [validation](VALIDATION.md) · [agent routes](AGENTS.md) · [mechanics](mechanics/README.md) · [cross-corpus map](docs/validation/README.md#cross-corpus-documentation) |
-| Track direction and decisions | [ROADMAP](ROADMAP.md) · [CHANGELOG](CHANGELOG.md) · [records](docs/decisions/README.md) · [capacity profile](docs/CAPACITY.md) · [retirement conditions](docs/RETIREMENT.md) |
-
-Meaning stays in authored sources, operations in `mechanics/`, and decisions
-and projections with their named owners.
-
-## License
-
-Apache-2.0
+[Architecture](DESIGN.md) · [Agent interfaces](.agents/README.md) · [Run locally](access/README.md) · [Apache 2.0 license](LICENSE)
