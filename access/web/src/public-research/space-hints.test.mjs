@@ -50,6 +50,15 @@ describe('a hint as the way into action',()=>{
       hints.hide();hints.showFor(star,{wait:0});
       await vi.waitFor(()=>expect(seen.at(-1)).toBe('pointer'));
       expect(hints.element.querySelector('.ps-hint-action kbd').textContent).toBe('Click');
+      // A key that turns the space ends the pointer's hint; Shift alone leaves it, and the keyboard's own hint stays.
+      document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Shift',bubbles:true}));
+      expect(hints.element.hidden).toBe(false);
+      document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+      expect(hints.element.hidden).toBe(true);
+      hints.showFor(star,{wait:0,via:'keyboard'});
+      await vi.waitFor(()=>expect(hints.element.hidden).toBe(false));
+      document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+      expect(hints.element.hidden).toBe(false);
       hints.dispose();
     }finally{vi.unstubAllGlobals();}
   });

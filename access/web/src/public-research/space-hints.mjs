@@ -75,7 +75,7 @@ function shownText(element){
  */
 export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,side=()=> 'top',moving=()=>false}={}){
   const tip=make('div','ps-hint');tip.id=`ps-hint-${++mounted}`;tip.setAttribute('role','tooltip');tip.hidden=true;root.append(tip);
-  let target=null,pending=null,timer=0,warmUntil=0,follow=0,disposed=false;
+  let target=null,pending=null,timer=0,warmUntil=0,follow=0,disposed=false,shownVia=null;
   const find=node=>node instanceof Element?node.closest(selector):null;
   const words=(element,via)=>{
     const described=describe?.(element,via);if(described!==undefined)return described;
@@ -124,7 +124,7 @@ export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,
     const content=element.isConnected?words(element,via):null;
     if(!content){hide();return;}
     if(target&&target!==element)target.removeAttribute('aria-describedby');
-    target=element;render(content);tip.hidden=false;position();track();
+    target=element;shownVia=via;render(content);tip.hidden=false;position();track();
     element.setAttribute('aria-describedby',tip.id);
   }
   function schedule(element,wait,via='pointer'){clearTimeout(timer);pending=element;timer=setTimeout(()=>{if(pending===element)show(element,via);},Math.max(0,wait));}
@@ -153,7 +153,10 @@ export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,
     if(target&&!(into&&target.contains(into)))hide();
   };
   // Escape closes the hint first, and only the hint; while a word is composed, or a dialog holds the page, it is not ours.
+  // A key that turns or moves the space ends a hint the pointer opened: the star slides away from under it, and a
+  // hint that chases it each frame is noise (and a page layout per frame). Modifiers and Tab leave it.
   const key=event=>{
+    if(event.key!=='Escape'&&!tip.hidden&&shownVia==='pointer'&&!event.isComposing&&!/^(Shift|Control|Alt|Meta|Tab|CapsLock)$/.test(event.key)){hide();return;}
     if(event.key!=='Escape'||tip.hidden||event.isComposing)return;
     let modal=null;try{modal=document.querySelector('dialog:modal');}catch{}
     if(modal&&!modal.contains(target)){hide();return;}
