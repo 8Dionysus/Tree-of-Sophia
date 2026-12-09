@@ -98,6 +98,7 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
       page = await context.newPage();
       page.on('close', () => { page = null; onChange(); });
       page.on('pageerror', error => { errors.push(error.message); log(`page: ${error.message}`); });
+      page.on('console', message => { if (message.type() === 'error') { errors.push(message.text().slice(0, 500)); if (errors.length > 50) errors.shift(); } });
     }
     await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 60000});
     last = {url, width, height, headless: head};
