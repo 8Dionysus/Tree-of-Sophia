@@ -75,7 +75,7 @@ function shownText(element){
  */
 export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,side=()=> 'top',moving=()=>false}={}){
   const tip=make('div','ps-hint');tip.id=`ps-hint-${++mounted}`;tip.setAttribute('role','tooltip');tip.hidden=true;root.append(tip);
-  let target=null,pending=null,timer=0,warmUntil=0,follow=0,disposed=false,shownVia=null;
+  let target=null,pending=null,timer=0,warmUntil=0,follow=0,disposed=false,shownVia=null,keysUntil=0;
   const find=node=>node instanceof Element?node.closest(selector):null;
   const words=(element,via)=>{
     const described=describe?.(element,via);if(described!==undefined)return described;
@@ -136,6 +136,7 @@ export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,
   // A hint that is already open hands over at once to the next thing the pointer rests on.
   const over=event=>{
     if(event.pointerType==='touch')return;
+    if(performance.now()<keysUntil)return;
     const element=find(event.target);if(!element||element===target||element===pending)return;
     schedule(element,target||performance.now()<warmUntil?60:delay);
   };
@@ -156,7 +157,10 @@ export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,
   // A key that turns or moves the space ends a hint the pointer opened: the star slides away from under it, and a
   // hint that chases it each frame is noise (and a page layout per frame). Modifiers and Tab leave it.
   const key=event=>{
-    if(event.key!=='Escape'&&!tip.hidden&&shownVia==='pointer'&&!event.isComposing&&!/^(Shift|Control|Alt|Meta|Tab|CapsLock)$/.test(event.key)){hide();return;}
+    if(event.key!=='Escape'&&!event.isComposing&&!/^(Shift|Control|Alt|Meta|Tab|CapsLock)$/.test(event.key)){
+      // Stars keep sliding under a still pointer while a key is held; none of them opens a hint until the keys rest.
+      keysUntil=performance.now()+700;if(pending&&tip.hidden){clearTimeout(timer);pending=null;}if(!tip.hidden&&shownVia==='pointer'){hide();return;}
+    }
     if(event.key!=='Escape'||tip.hidden||event.isComposing)return;
     let modal=null;try{modal=document.querySelector('dialog:modal');}catch{}
     if(modal&&!modal.contains(target)){hide();return;}
