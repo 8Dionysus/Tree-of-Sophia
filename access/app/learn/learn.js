@@ -182,17 +182,21 @@ function placeSpot() {
   spot.hidden = false;
 }
 
-// The card keeps clear of the map's own tools (zoom, fit, controls) at the right: it grows only down to below them, and
-// where that leaves too little room it stands to their left instead. The person never has to close a lesson to zoom.
+// The card keeps clear of what the stand itself shows: above the controls card at the bottom, and below the map's own
+// tools (zoom, fit) at the right — or to their left where that leaves too little room. No lesson has to be closed to zoom.
 function keepClear() {
-  card.style.maxHeight = ''; card.style.right = '';
+  card.style.maxHeight = ''; card.style.right = ''; card.style.bottom = '';
   if (card.hidden) return;
-  const tools = document.querySelector('.ps-map-tools');
-  const t = tools?.getBoundingClientRect();
-  if (!t || !t.width) return;
-  const c = card.getBoundingClientRect();
-  if (c.right < t.left || c.left > t.right || c.top > t.bottom) return;
-  const room = innerHeight - 22 - (t.bottom + 12);
+  // Below: the stand's own card of the controls (first visit) — the lesson stands above it, not over its end.
+  const controls = document.querySelector('.ps-controls:not([hidden])')?.getBoundingClientRect();
+  let c = card.getBoundingClientRect();
+  if (controls?.width && c.left < controls.right && c.right > controls.left && c.bottom > controls.top) {
+    card.style.bottom = `${Math.round(innerHeight - controls.top + 12)}px`; c = card.getBoundingClientRect();
+  }
+  const t = document.querySelector('.ps-map-tools')?.getBoundingClientRect();
+  if (!t?.width || c.right < t.left || c.left > t.right || c.top > t.bottom) return;
+  const bottom = parseFloat(card.style.bottom) || 22;
+  const room = innerHeight - bottom - (t.bottom + 12);
   if (room >= 300) card.style.maxHeight = `${room}px`;
   else card.style.right = `${Math.round(innerWidth - t.left + 12)}px`;
 }
@@ -298,9 +302,9 @@ async function check() {
   } finally { checking = false; }
 }
 let frame = 0;
-new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); }); })
-  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open']});
-addEventListener('resize', () => { placeSpot(); keepClear(); }); addEventListener('scroll', placeSpot, true);
+new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); })
+  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden']});
+addEventListener('resize', () => { placeSpot(); keepClear(); }); document.addEventListener('animationend', () => requestAnimationFrame(keepClear), true); addEventListener('scroll', placeSpot, true);
 
 (async () => {
   context = await json(`${API}context`).catch(() => context);
