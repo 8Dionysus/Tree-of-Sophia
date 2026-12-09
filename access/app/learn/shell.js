@@ -134,6 +134,9 @@ const ACTIONS = {
   },
   interface: () => { const toggle = panelToggle(); if (toggle) toggle.click(); else say('Панель интерфейса есть только в живом режиме.'); },
   'interface-undo': async () => {
+    // Asked with nothing in force, it answers in words and sends nothing (the bridge would answer 409 into the console).
+    await interfaceState();
+    if (!counts.inForce) return say('Откатывать нечего: правок облика в силе нет.');
     try {
       const answer = await json('/__interface/v1/undo', {});
       if (!answer.result?.commit) return say('Откатывать нечего: правок облика в силе нет.');
