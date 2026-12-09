@@ -157,7 +157,29 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     /** Reach the hand to a star's centre as it is drawn now. */
     async pointAt(id){if(operator?.mode()==='soft')await clear(starPoint(id).point);const {point,star}=starPoint(id);return body().moveTo(point,{width:Math.max(8,star.r*2+6)});},
     /** Reach a star and click it, as a reader opens a star. */
-    async open(id){await agent.pointAt(id);const done=await body().click();await view().settled(2500);return {...done,selected:view().scene({reach:false,labels:false,links:false}).selected};},
+    /**
+     * Reach a star and click it, as a reader opens a star, and make sure the click lands on that star: where a
+     * neighbour's centre is as near (a dense branch), the hand first brings the space nearer about the star; before
+     * pressing it checks what is under it and corrects its aim; after the click it says whether the star opened.
+     */
+    async open(id){
+      await view().settled(1500);
+      if(operator?.mode()==='soft')await clear(starPoint(id).point);
+      const s=view(),aimedAt=()=>{const shot=scene().value,star=shot.stars.find(item=>item.id===id);return star?{star,origin:shot.origin,reach:s.reach(star.x,star.y)}:null;};
+      const ours=reach=>reach.kind==='self'||(reach.kind==='star'&&reach.id===id);
+      let aim=aimedAt(),nearer=0;
+      // A star whose own centre answers for a neighbour cannot be clicked as it is drawn: zoom about it until it answers for itself.
+      while(aim&&!ours(aim.reach)&&aim.reach.kind!=='control'&&nearer<3){nearer++;await agent.zoom(1.6,{at:id});aim=aimedAt();}
+      const {point,star}=starPoint(id);
+      await body().moveTo(point,{width:Math.max(8,star.r*2+6)});
+      // Under the hand before the press: what a click here would open.
+      const under=()=>{const at=body().where(),shot=scene().value;return s.reach(at.x-shot.origin.x,at.y-shot.origin.y);};
+      let corrected=0;
+      while(!ours(under())&&corrected<2){corrected++;const again=starPoint(id);await body().moveTo(again.point,{width:Math.max(4,again.star.r)});}
+      const done=await body().click();await view().settled(2500);
+      const selected=view().scene({reach:false,labels:false,links:false}).selected;
+      return {...done,selected,opened:selected===id,nearer,corrected};
+    },
     /** Reach a client point and click it. */
     async clickAt(point){await clear(point);await body().moveTo(point);return body().click();},
     /**
