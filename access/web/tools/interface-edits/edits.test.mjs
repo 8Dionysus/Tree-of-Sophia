@@ -133,9 +133,14 @@ describe('the bridge behind the live page', () => {
     const {createServer, request} = await import('node:http');
     const {bridgeRelay} = await import('./plugin.mjs');
     const seen = [];
+    const streams = new Set();
     const bridge = createServer((req, res) => {
       if (req.url === '/home/') { res.setHeader('set-cookie', 'tos_bridge=k3y; Path=/; HttpOnly'); return res.end('<html>'); }
       if (req.url.startsWith('/__research/')) return res.end(`built ${req.url}`);
+      if (req.url === '/__bridge/v1/events') {
+        streams.add(req); req.on('close', () => streams.delete(req));
+        res.writeHead(200, {'content-type': 'text/event-stream'}); return res.write(': open\n\n');
+      }
       seen.push({url: req.url, cookie: req.headers.cookie, origin: req.headers.origin, host: req.headers.host});
       res.setHeader('content-type', 'application/json');
       res.end('{"ok":true}');
@@ -166,6 +171,15 @@ describe('the bridge behind the live page', () => {
       expect((await get('/__research/layers/sha256/ab')).text).toBe('built /__research/layers/sha256/ab');
       expect((await get('/__research/public-corpus/documents/x.json')).text).toBe('built /__research/public-corpus/documents/x.json');
       expect((await get('/__research/public-corpus/manifest.json')).status).toBe(404);
+      // A page that goes away closes its event stream at the bridge as well.
+      await new Promise(resolve => {
+        const req = request({host: '127.0.0.1', port: dev.address().port, path: '/__bridge/v1/events'}, res => {
+          res.once('data', () => { expect(streams.size).toBe(1); req.destroy(); resolve(); });
+        });
+        req.end();
+      });
+      await new Promise(resolve => setTimeout(resolve, 200));
+      expect(streams.size).toBe(0);
     } finally {
       dev.close(); bridge.close();
     }
