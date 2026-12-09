@@ -633,8 +633,8 @@
   .ps-collection-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   #tree .tree-star .star-sub{font-size:10px}
 }
-/* On the narrowest phones "Links" is its sign alone, so the map's tools keep their row. */
-/* Under 375px six tools of 44px would reach the links toggle; they keep 40px, still well over WCAG 2.5.8's 24px. */
+/* On the narrowest phones "Links" is its sign alone and the six map tools keep 40px (still well over WCAG 2.5.8's 24px),
+   so the map's tools keep their row. */
 @media(max-width:374px){#tree .ps-map-tools .icon{width:min(40px,var(--tos-tap))}#research-bar .ps-search{padding:0 8px}#tree .ps-relations .relation-toggle{gap:0;font-size:0;letter-spacing:0}#tree .ps-relations[data-filtered=true] .relation-toggle:after{margin-left:6px}}
 /* Opened whole, the legend names the forms of a star under the kinds of link. */
 #tree .ps-relation-forms .ps-legend-title{display:block;margin:16px 0 0}
