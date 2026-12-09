@@ -273,8 +273,12 @@ addEventListener('resize', () => { lift(); paintHint(); });
 // turn): measure again once it has come to rest, not only when it was inserted.
 let lifting = 0;
 const liftSoon = () => { if (!lifting) lifting = requestAnimationFrame(() => { lifting = 0; lift(); }); };
-document.addEventListener('animationend', liftSoon, true);
-document.addEventListener('transitionend', event => { if (event.propertyName === 'transform' || event.propertyName === 'opacity') liftSoon(); }, true);
+// The map's own names and stars fade and glide all the time; their ends never move a bar, and reacting to them would
+// lay out the page once more in every frame of a zoom.
+const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-sky';
+const fromSky = event => event.target instanceof Element && !!event.target.closest(SKY);
+document.addEventListener('animationend', event => { if (!fromSky(event)) liftSoon(); }, true);
+document.addEventListener('transitionend', event => { if (!fromSky(event) && (event.propertyName === 'transform' || event.propertyName === 'opacity')) liftSoon(); }, true);
 setTimeout(paintHint, 25100); setTimeout(paintHint, 90100);
 document.addEventListener('tos-learn-progress', event => { progress = {...progress, ...event.detail}; render(); });
 

@@ -331,7 +331,12 @@ async function check() {
 let frame = 0;
 new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); })
   .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden', 'data-reading', 'data-sheet']});
-addEventListener('resize', () => { placeSpot(); keepClear(); }); for (const type of ['animationend', 'transitionend']) document.addEventListener(type, () => requestAnimationFrame(keepClear), true); addEventListener('scroll', placeSpot, true);
+addEventListener('resize', () => { placeSpot(); keepClear(); }); // Once a frame at most, and never for the map's own fading names (see the shell): a zoom ends hundreds of transitions.
+let clearing = 0; const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-sky';
+for (const type of ['animationend', 'transitionend']) document.addEventListener(type, event => {
+  if (event.target instanceof Element && event.target.closest(SKY)) return;
+  if (!clearing) clearing = requestAnimationFrame(() => { clearing = 0; keepClear(); });
+}, true); addEventListener('scroll', placeSpot, true);
 
 (async () => {
   context = await json(`${API}context`).catch(() => context);
