@@ -92,6 +92,19 @@ describe('interface edits', () => {
   });
 });
 
+describe('a step back over staged work', () => {
+  it('refuses while anything is staged, so a failed revert cannot drop it', () => {
+    const other = 'access/web/src/public-research/other.css';
+    write(other, '.a{}\n'); git('add', other); git('commit', '-qm', 'other');
+    write(css, '.map{gap:4px}\n'); commitEdit(repo, {subject: 'плотнее'});
+    write(css, '.map{gap:1px}\n'); git('commit', '-qam', 'person');
+    write(other, '.a{color:red}\n'); git('add', other);
+    expect(() => undoLast(repo)).toThrow(/подготовленные/);
+    expect(read(other)).toBe('.a{color:red}\n');
+    expect(git('diff', '--cached', '--name-only')).toBe(other);
+  });
+});
+
 describe('the live API', () => {
   const call = (handler, {method = 'GET', url, host = '127.0.0.1:5173', origin, body}) => new Promise(resolve => {
     const listeners = {};
