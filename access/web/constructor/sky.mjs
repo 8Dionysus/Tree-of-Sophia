@@ -434,7 +434,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let resizePending=false;
   function requestResize(){resizePending=true;kick();}
   function resize(){
-    resizePending=false;canvasRect=null;
+    resizePending=false;
     const first=w===1;w=Math.max(1,root.clientWidth);h=Math.max(1,root.clientHeight);dpr=Math.min(devicePixelRatio||1,softwareRenderer?1:1.25);
     const cw=Math.round(w*dpr),ch=Math.round(h*dpr);if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
     if(ink>1)choosePaper();
@@ -460,6 +460,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     const supplied=getViewport?.({width:w,height:h});
     if(supplied&&['left','right','top','bottom'].every(k=>Number.isFinite(supplied[k]))&&supplied.right-supplied.left>=120&&supplied.bottom-supplied.top>=120)targetViewport={...supplied};
     if(first)viewport={...targetViewport};measureLabels=true;
+    // Read here, at the frame's start before the names move, where the page's layout is still clean.
+    canvasRect=canvas.getBoundingClientRect();
   }
   // The day's paper under the noon light: the light breathes slowly, its rays sway, and the tree's shadow lies on its ground.
   function paintDay(){
