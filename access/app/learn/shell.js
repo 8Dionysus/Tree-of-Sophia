@@ -53,11 +53,30 @@ function placeHost() {
   if (host.parentNode !== parent) parent.append(host);
 }
 
+// One voice at the bottom: a message replaces the hint while it is up, and the path's own messages come here too
+// (learn.js), so two bubbles never sit on each other.
 function say(text, action = null, {refused = false} = {}) {
   if (refused) hear('refused');
+  hint.hidden = true;
   toast.replaceChildren(...[el('span', {textContent: text}), action ? el('button', {type: 'button', className: 'link', textContent: action.label, onclick: () => { toast.hidden = true; action.run(); }}) : null].filter(Boolean));
   toast.hidden = false;
-  clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; }, action ? 9000 : 5000);
+  clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; paintHint(); }, action ? 9000 : 5000);
+}
+document.addEventListener('tos-app-say', event => say(String(event.detail?.text ?? '')));
+
+// The strip keeps out of what the stand itself shows at the bottom (the card of the controls, the legends): it rises
+// above it instead of lying on it, and the hint and the message rise with it.
+const KEEP_OUT = '.ps-controls, .ps-status-legend, .ps-highlight-legend, .ps-agents-legend, [data-app-keep-out]';
+function lift() {
+  const width = Math.max(strip.offsetWidth, 360), left = innerWidth / 2 - width / 2, right = innerWidth / 2 + width / 2;
+  let rise = 0;
+  for (const node of document.querySelectorAll(KEEP_OUT)) {
+    if (node.hidden || !node.isConnected) continue;
+    const box = node.getBoundingClientRect();
+    if (!box.width || !box.height || box.right < left || box.left > right || box.bottom < innerHeight - 160) continue;
+    rise = Math.max(rise, innerHeight - box.top + 8 - 14);
+  }
+  host.style.setProperty('--lift', `${Math.max(0, Math.round(rise))}px`);
 }
 
 // ------------------------------------------------------------------ the sound language (TOS-D-0095)
@@ -153,6 +172,7 @@ const ITEMS = [
 
 function render() {
   placeHost();
+  requestAnimationFrame(lift);
   strip.dataset.level = level();
   strip.replaceChildren(...ITEMS.filter(item => item.show?.() ?? true).map(item => {
     const count = item.count?.();
@@ -196,6 +216,9 @@ const ACTIONS = {
   },
   interface: () => { const toggle = panelToggle(); if (toggle) toggle.click(); else say('Панель интерфейса есть только в живом режиме.'); },
   'interface-undo': async () => {
+    // Asked with nothing in force, it answers in words and sends nothing (the bridge would answer 409 into the console).
+    await interfaceState();
+    if (!counts.inForce) return say('Откатывать нечего: правок облика в силе нет.');
     try {
       const answer = await json('/__interface/v1/undo', {});
       if (!answer.result?.commit) return say('Откатывать нечего: правок облика в силе нет.', null, {refused: true});
@@ -313,15 +336,25 @@ const HINTS = [
     text: () => 'Напишите причину и решите с клавиатуры: Ctrl+Enter — принять, Ctrl+Shift+Enter — отклонить. Alt+↓ — следующее.', chord: 'accept'},
   {id: 'undo', anchor: 'interface-undo', when: () => counts.inForce > 0, done: () => used('interface-undo') >= 1,
     text: () => 'Облик изменён. Любую правку можно откатить, а откат — вернуть:', chord: 'interface-undo'},
-  {id: 'palette', anchor: 'help', when: () => Date.now() - loaded > 40000, done: () => used('palette') >= 2,
+  {id: 'palette', anchor: 'help', when: () => Date.now() - loaded > 90000, done: () => used('palette') >= 2,
     text: () => 'Все действия для выбранного — в палитре, с их клавишами:', chord: 'palette'},
-  {id: 'help', anchor: 'help', when: () => Date.now() - loaded > 4000, done: () => used('help') >= 1,
+  {id: 'help', anchor: 'help', when: () => Date.now() - loaded > 25000, done: () => used('help') >= 1,
     text: () => 'Все клавиши, что работают здесь, и режим «опытный»:', chord: 'help'},
 ];
 const asideThisVisit = new Set(JSON.parse(sessionStorage.getItem('tos-app-hints-aside') ?? '[]'));
+// A hint speaks only into silence: not while the path's card teaches, not while F1 or a message is up, not while the
+// hands are busy (the last key or click less than 6 s ago), and one hint at most per page — the next one waits for the
+// next visit. Hints of the review speak at once: they answer what is on the screen now.
+let lastInput = 0, shownThisPage = null;
+for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { lastInput = Date.now(); }, {capture: true, passive: true});
+const pathCardOpen = () => !!document.getElementById('tos-learn')?.shadowRoot?.querySelector('.card:not([hidden])');
+const quiet = item => item.id === 'review' || item.id === 'decide' || Date.now() - lastInput > 6000;
 function paintHint() {
-  const current = level() === 'novice' ? HINTS.find(item => !item.done() && !progress.hints?.[item.id] && !asideThisVisit.has(item.id) && item.when()) : null;
+  const silent = level() !== 'novice' || !toast.hidden || !help.hidden || pathCardOpen();
+  const current = silent ? null : HINTS.find(item => !item.done() && !progress.hints?.[item.id] && !asideThisVisit.has(item.id)
+    && (shownThisPage === null || shownThisPage === item.id || item.id === 'review' || item.id === 'decide') && item.when() && quiet(item));
   if (!current) { hint.hidden = true; return; }
+  shownThisPage ??= current.id;
   const anchor = strip.querySelector(`[data-item="${current.anchor}"]`) ?? strip;
   hint.replaceChildren(el('p', {}, el('span', {textContent: current.text()}), ' ', kbd(chordOf(current.chord))),
     el('div', {className: 'hint__row'},
@@ -332,19 +365,34 @@ function paintHint() {
   const box = anchor.getBoundingClientRect();
   hint.style.left = `${Math.max(12, Math.min(innerWidth - 352, box.left + box.width / 2 - 170))}px`;
 }
+// The timed hints look again only when they could speak: at their hour, and when the hands have rested 6 s.
+let resting = 0;
+const hintsLeft = () => level() === 'novice' && HINTS.some(item => !item.done() && !progress.hints?.[item.id] && !asideThisVisit.has(item.id));
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!hintsLeft()) return; clearTimeout(resting); resting = setTimeout(paintHint, 6100); }, {passive: true});
 
 // ------------------------------------------------------------------ start
 const hideOwnToggle = () => { const root = document.getElementById('tos-interface-panel')?.shadowRoot;
   if (root && !root.querySelector('style[data-app]')) { const style = el('style', {textContent: '.tos-iface__toggle{display:none!important}'}); style.dataset.app = ''; root.append(style); } };
 let frame = 0;
-new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
+// The map hides and shows its own stars and names many times a frame while it moves; those changes move nothing here.
+new MutationObserver(records => { if (records.every(fromSky)) return; cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
   const wasReview = render.reviewOpen; render.reviewOpen = !!reviewSheet();
   if (wasReview && !render.reviewOpen) void refresh();
-  hideOwnToggle(); placeHost(); paintHint(); }); })
-  .observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['open']});
+  hideOwnToggle(); placeHost(); lift(); paintHint(); }); })
+  .observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'hidden']});
 addEventListener('focus', () => void refresh());
-addEventListener('resize', paintHint);
-setTimeout(paintHint, 4100); setTimeout(paintHint, 40100);
+addEventListener('resize', () => { lift(); paintHint(); });
+// What the stand shows at the bottom often arrives with an animation (the controls card slides in after the opening
+// turn): measure again once it has come to rest, not only when it was inserted.
+let lifting = 0;
+const liftSoon = () => { if (!lifting) lifting = requestAnimationFrame(() => { lifting = 0; lift(); }); };
+// The map's own names and stars fade and glide all the time; their ends never move a bar, and reacting to them would
+// lay out the page once more in every frame of a zoom.
+const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-rules, .tree-sky';
+const fromSky = event => event.target instanceof Element && !!event.target.closest(SKY);
+document.addEventListener('animationend', event => { if (!fromSky(event)) liftSoon(); }, true);
+document.addEventListener('transitionend', event => { if (!fromSky(event) && (event.propertyName === 'transform' || event.propertyName === 'opacity')) liftSoon(); }, true);
+setTimeout(paintHint, 25100); setTimeout(paintHint, 90100);
 document.addEventListener('tos-learn-progress', event => {
   const walked = Object.keys(progress.steps ?? {}).length, wasFinished = !!progress.finished;
   progress = {...progress, ...event.detail}; render();

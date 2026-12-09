@@ -25,7 +25,7 @@ const json = async (path, body) => {
 // Each lesson: its leaf's name, what to do, why, how its completion is seen, and the rule it leaves in the scroll.
 const LESSONS = [
   {id: 'welcome', leaf: 'Порог', title: 'Полигон',
-    text: 'Перед вами настоящее Древо Античности — но в копии. Здесь свой журнал и свой бонсай: что бы вы ни приняли и ни сломали, ваше рабочее Древо этого не увидит.',
+    text: 'Перед вами настоящее Древо — но в копии. Здесь свой журнал и свой бонсай: что бы вы ни приняли и ни сломали, ваше рабочее Древо этого не увидит.',
     why: 'Один раз пройти руками — быстрее, чем прочитать десять страниц. Семь шагов, около десяти минут.',
     rule: 'Полигон — копия. Ошибка здесь ничего не стоит.',
     action: {label: 'Начать путь', run: async () => true}},
@@ -141,6 +141,8 @@ const shadow = host.attachShadow({mode: 'open'});
 shadow.append(el('link', {rel: 'stylesheet', href: '/__learn/learn.css'}));
 const spot = el('div', {className: 'spot', hidden: true});
 const card = el('section', {className: 'card', ariaLive: 'polite'});
+// The map keeps its names from under the card (sky.mjs reads `data-sky-obstacle` through this host).
+host.dataset.skyObstacles = ''; card.dataset.skyObstacle = '';
 const badge = el('button', {type: 'button', className: 'badge', title: 'Путь посвящения и свиток'});
 const toast = el('p', {className: 'toast', role: 'status', hidden: true});
 shadow.append(spot, card, badge, toast);
@@ -159,6 +161,8 @@ const doneCount = () => LEAVES.filter(lesson => progress.steps[lesson.id]).lengt
 const value = (field, ...args) => typeof field === 'function' ? field(...args) : field;
 
 function say(text) {
+  // Inside the application its strip has the one voice at the bottom; the path speaks through it.
+  if (document.getElementById('tos-app-shell')) { document.dispatchEvent(new CustomEvent('tos-app-say', {detail: {text}})); return; }
   toast.textContent = text; toast.hidden = false;
   clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; }, 6000);
 }
@@ -180,14 +184,58 @@ function placeSpot() {
   spot.hidden = false;
 }
 
+// The card keeps clear of what the stand itself shows: above the controls card at the bottom, and below the map's own
+// tools (zoom, fit) at the right — or to their left where that leaves too little room. No lesson has to be closed to zoom.
+// After the card has found its place the map is told once, only if the place changed, so its names step aside.
+let told = '';
+function keepClear() {
+  watchColumn(); placeCard();
+  const box = card.hidden ? null : card.getBoundingClientRect();
+  const place = box ? [box.left, box.top, box.right, box.bottom].map(Math.round).join() : '';
+  if (place !== told) { told = place; dispatchEvent(new Event('tos-sky-obstacles')); }
+}
+
+function placeCard() {
+  card.style.maxHeight = ''; card.style.right = ''; card.style.bottom = '';
+  if (card.hidden) return;
+  // Below: the stand's own card of the controls (first visit) — the lesson stands above it, not over its end.
+  // …and above the application's strip, wherever the card has moved to (beside a column it comes over the strip).
+  const below = () => [document.querySelector('.ps-controls:not([hidden])'), document.getElementById('tos-app-shell')?.shadowRoot?.querySelector('.strip')]
+    .map(node => node?.getBoundingClientRect()).filter(box => box?.width);
+  let c = card.getBoundingClientRect();
+  const raise = () => {
+    for (const box of below()) {
+      if (!(c.left < box.right && c.right > box.left && c.bottom > box.top)) continue;
+      const bottom = Math.round(innerHeight - box.top + 12);
+      // Raised, it keeps its head on screen: the height shrinks to the room left above, and the card scrolls inside.
+      card.style.bottom = `${bottom}px`; card.style.maxHeight = `${Math.max(160, innerHeight - bottom - 22)}px`; c = card.getBoundingClientRect();
+    }
+  };
+  raise();
+  // Right: the open reading column (a chosen star's sheet) is what the person reads; the lesson stands left of it.
+  const column = document.querySelector('#tree .ps-column')?.getBoundingClientRect();
+  if (column?.width > 40 && getComputedStyle(document.querySelector('#tree .ps-column')).visibility !== 'hidden'
+      && c.left < column.right && c.right > column.left && column.left - 24 >= c.width) {
+    card.style.right = `${Math.round(innerWidth - column.left + 12)}px`; c = card.getBoundingClientRect(); raise(); return;
+  }
+  const t = document.querySelector('.ps-map-tools')?.getBoundingClientRect();
+  if (!t?.width || c.right < t.left || c.left > t.right || c.top > t.bottom) return;
+  const bottom = parseFloat(card.style.bottom) || 22;
+  const room = innerHeight - bottom - (t.bottom + 12);
+  // Beside the tools only where the whole card fits there (on a phone the tools are a row and there is no «beside»);
+  // otherwise it shortens to the room below them, never under 160 px, and scrolls inside.
+  if (room >= 300 || t.left - 24 < c.width) card.style.maxHeight = `${Math.max(160, Math.min(room, parseFloat(card.style.maxHeight) || room))}px`;
+  else card.style.right = `${Math.round(innerWidth - t.left + 12)}px`;
+}
+
 function render() {
   placeHost();
   const count = doneCount();
   badge.replaceChildren(sprout(count, 40), el('span', {className: 'badge__count', textContent: progress.finished ? 'свиток' : `${count}/${LEAVES.length}`}));
   badge.hidden = true; // the application's strip carries the sprout (Alt+L)
   card.hidden = !state.open;
-  if (state.open === 'scroll') { card.replaceChildren(...scroll()); placeSpot(); return; }
-  if (!state.open) { placeSpot(); return; }
+  if (state.open === 'scroll') { card.replaceChildren(...scroll()); placeSpot(); keepClear(); return; }
+  if (!state.open) { placeSpot(); keepClear(); return; }
   const lesson = LESSONS.find(item => item.id === state.current) ?? LESSONS[0];
   const index = LEAVES.indexOf(lesson);
   const head = el('header', {className: 'card__head'},
@@ -220,7 +268,7 @@ function render() {
     el('button', {type: 'button', className: 'link', textContent: 'Свиток', onclick: () => { state.open = 'scroll'; save(); render(); }}),
     context.hub ? el('a', {className: 'link', href: context.hub, textContent: 'К дверям'}) : null);
   card.replaceChildren(head, ...body, row, foot);
-  placeSpot();
+  placeSpot(); keepClear();
 }
 
 function quiz(lesson, item, qi) {
@@ -281,9 +329,24 @@ async function check() {
   } finally { checking = false; }
 }
 let frame = 0;
-new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); }); })
-  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open']});
-addEventListener('resize', placeSpot); addEventListener('scroll', placeSpot, true);
+// Not for the map's own stars and names, which it hides and shows many times a frame while it moves (SKY below).
+new MutationObserver(records => { if (records.every(record => record.target instanceof Element && !!record.target.closest(SKY))) return;
+  cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); })
+  .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden', 'data-reading', 'data-sheet']});
+// The reading column and the card change size without a change the observer above sees (another item in the column,
+// a lesson's next step): the card finds its place again then too.
+const sized = typeof ResizeObserver === 'function'
+  ? new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); }) : null;
+let sizedColumn = null;
+const watchColumn = () => { const column = document.querySelector('#tree .ps-column');
+  if (!sized || !column || column === sizedColumn) return; if (sizedColumn) sized.unobserve(sizedColumn); sizedColumn = column; sized.observe(column); };
+sized?.observe(card);
+addEventListener('resize', () => { placeSpot(); keepClear(); }); // Once a frame at most, and never for the map's own fading names (see the shell): a zoom ends hundreds of transitions.
+let clearing = 0; const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-rules, .tree-sky';
+for (const type of ['animationend', 'transitionend']) document.addEventListener(type, event => {
+  if (event.target instanceof Element && event.target.closest(SKY)) return;
+  if (!clearing) clearing = requestAnimationFrame(() => { clearing = 0; keepClear(); });
+}, true); addEventListener('scroll', placeSpot, true);
 
 (async () => {
   context = await json(`${API}context`).catch(() => context);

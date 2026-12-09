@@ -16,6 +16,7 @@
 // what is started — and the two doors. Only one instance runs: a second launch opens one more window of the first.
 import {spawn, execFileSync} from 'node:child_process';
 import {createServer, request as httpRequest} from 'node:http';
+import {connect} from 'node:net';
 import {existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, cpSync, readdirSync, statSync, createWriteStream} from 'node:fs';
 import {homedir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -29,7 +30,9 @@ const HUB_PORT = Number(option('--hub-port', process.env.TOS_APP_PORT ?? 8740));
 const DOOR = option('--door', null);
 const hubUrl = () => `http://127.0.0.1:${HUB_PORT}/${DOOR === 'practice' || DOOR === 'work' ? `?door=${DOOR}` : ''}`;
 const data = process.env.TOS_APP_HOME ?? join(process.env.XDG_DATA_HOME ?? join(homedir(), '.local', 'share'), 'tos');
-const state = join(process.env.XDG_STATE_HOME ?? join(homedir(), '.local', 'state'), 'tos-app');
+// A test run (TOS_APP_HOME) keeps its log beside its data, out of the person's own log.
+const state = process.env.TOS_APP_HOME ? join(process.env.TOS_APP_HOME, 'state')
+  : join(process.env.XDG_STATE_HOME ?? join(homedir(), '.local', 'state'), 'tos-app');
 mkdirSync(data, {recursive: true});
 mkdirSync(state, {recursive: true});
 
@@ -71,16 +74,54 @@ function step(id, title, detail = '') {
   };
 }
 
-/** Run a command, its output into the hub's lines; resolves on exit 0. */
-function run(command, argv, {cwd = repo, env = {}} = {}) {
+/** Run a command, its output into the hub's lines; resolves on exit 0. A `hushed` run (cargo) keeps its output to
+ *  itself unless it fails: thousands of compiler warnings are not news, an error is. */
+function run(command, argv, {cwd = repo, env = {}, hushed = false} = {}) {
   return new Promise((ok, fail) => {
     note(`$ ${command} ${argv.join(' ')}`);
     const child = spawn(command, argv, {cwd, env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe']});
-    child.stdout.on('data', chunk => { logFile.write(chunk); log(chunk); });
-    child.stderr.on('data', chunk => { logFile.write(chunk); log(chunk); });
+    const kept = [];
+    const take = chunk => { if (hushed) kept.push(chunk); else { logFile.write(chunk); log(chunk); } };
+    child.stdout.on('data', take);
+    child.stderr.on('data', take);
     child.on('error', fail);
-    child.on('exit', code => code === 0 ? ok() : fail(new Error(`${command} ${argv[0] ?? ''}: выход ${code}`)));
+    child.on('exit', code => {
+      if (code === 0) {
+        const warnings = (Buffer.concat(kept).toString('utf8').match(/^warning: /gm) ?? []).length;
+        if (warnings) note(`${command}: готово (${warnings} предупреждений компилятора не показаны)`);
+        return ok();
+      }
+      for (const chunk of kept) { logFile.write(chunk); log(chunk); }
+      fail(new Error(`${command} ${argv[0] ?? ''}: выход ${code}`));
+    });
   });
+}
+
+/** Whether something listens on a loopback port already. */
+const portTaken = port => new Promise(ok => {
+  const socket = connect({host: '127.0.0.1', port});
+  socket.once('connect', () => { socket.destroy(); ok(true); });
+  socket.once('error', () => ok(false));
+  socket.setTimeout(800, () => { socket.destroy(); ok(false); });
+});
+
+// The bridge is built again only when one of its inputs is newer than it. Cargo's own dep-info file beside the binary
+// (target/release/tos-access.d) lists every input of the build — the Rust sources and every file it embeds from
+// access/contracts, ToS/ and bonsai/ — so a few hundred stats answer what a cargo run takes seconds (minutes under
+// load) to answer. Anything unreadable means «build».
+function bridgeFresh() {
+  try {
+    const built = statSync(bridgeBin).mtimeMs;
+    const info = readFileSync(join(dirname(bridgeBin), 'tos-access.d'), 'utf8');
+    const line = info.split('\n').find(row => row.startsWith(bridgeBin + ':')) ?? info.split('\n')[0];
+    const inputs = line.slice(line.indexOf(': ') + 2).split(/(?<!\\) /).map(item => item.replace(/\\ /g, ' ').trim()).filter(Boolean);
+    if (!inputs.length) return false;
+    // The dep-info lists sources, not manifests: a changed feature or dependency in any crate's Cargo.toml counts too.
+    for (const extra of ['Cargo.lock', 'Cargo.toml']) inputs.push(join(repo, extra));
+    const crates = join(repo, 'rust', 'crates');
+    for (const crate of readdirSync(crates)) if (existsSync(join(crates, crate, 'Cargo.toml'))) inputs.push(join(crates, crate, 'Cargo.toml'));
+    return inputs.every(input => statSync(input).mtimeMs <= built);
+  } catch { return false; }
 }
 
 const answers = (port, path) => new Promise(ok => {
@@ -112,8 +153,9 @@ async function prepare() {
   else { build.run('собираю стенды и слои (один раз, несколько минут)'); await run('npm', ['run', 'build:public-research', '--prefix', 'access/web']); build.done('стенды собраны'); }
 
   const bridge = step('bridge', 'Мост', 'tos bridge');
-  bridge.run('проверяю мост');
-  await run('cargo', ['build', '--release', '--quiet', '-p', 'tos-access', '--bin', 'tos-access']);
+  if (bridgeFresh()) { bridge.done('мост готов, слушает только 127.0.0.1'); return; }
+  bridge.run('собираю мост: его исходники изменились');
+  await run('cargo', ['build', '--release', '--quiet', '-p', 'tos-access', '--bin', 'tos-access'], {hushed: true});
   bridge.done('мост готов, слушает только 127.0.0.1');
 }
 
@@ -179,6 +221,10 @@ async function openDoor(mode) {
   const ground = step('ground', mode === 'practice' ? 'Полигон' : 'Ваше Древо');
   if (mode === 'practice') { ground.run('готовлю копию Древа для упражнений'); ensurePractice(); }
   await stopLoop();
+  // A port held by something else (a loop left from before, a test) fails the loop with a line deep in the log; say it
+  // plainly here instead.
+  for (const port of [m.bridge, m.live]) if (await portTaken(port))
+    throw new Error(`порт ${port} уже занят другой программой — возможно, петля, оставшаяся от прошлого запуска или проверки. Освободите его и откройте дверь ещё раз.`);
   const live = step('live', 'Пробуждение', 'мост, живой сайт, применитель');
   live.run('поднимаю мост, живой интерфейс и применитель связей');
   mkdirSync(m.store, {recursive: true});

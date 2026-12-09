@@ -82,7 +82,7 @@ test('5,000 results of an army are reviewed as groups, the exceptions first, wit
   const groups=[...document.querySelectorAll('.ad-group')];
   expect(groups.length).toBeGreaterThan(1);
   expect(groups[0].dataset.exception).toBe('true');
-  expect(document.querySelector('.ad-review-part').textContent).toContain('Exceptions');
+  expect(document.querySelector('.ad-review-part').textContent).toContain('Read closely');
   expect(reads).toBe(1);
   expect(took).toBeLessThan(2000);
 });
