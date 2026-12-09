@@ -120,6 +120,8 @@ export function bridgeRelay(bridge, {web = null} = {}) {
       answer.pipe(res);
     });
     upstream.on('error', () => { cookie = null; if (!res.headersSent) send(res, 502, {error: 'Мост не отвечает.'}); });
+    // A page that reloads or closes lets go of its event stream at the bridge too; the bridge keeps only a few.
+    res.on('close', () => { if (!res.writableFinished) upstream.destroy(); });
     req.pipe(upstream);
   };
 }
