@@ -144,8 +144,8 @@ export function ensurePractice({fresh = false} = {}) {
   if (!existsSync(join(practiceRules, 'tos_web_rules.js'))) cpSync(rules, practiceRules, {recursive: true});
   const modules = join(target, 'access', 'web', 'node_modules');
   if (!existsSync(join(modules, 'vite'))) {
-    try { execFileSync('cp', ['-al', join(repo, 'access', 'web', 'node_modules'), modules]); }
-    catch { cpSync(join(repo, 'access', 'web', 'node_modules'), modules, {recursive: true}); }
+    try { execFileSync('cp', ['-al', join(repo, 'access', 'web', 'node_modules'), modules], {stdio: 'ignore'}); }
+    catch { rmSync(modules, {recursive: true, force: true}); cpSync(join(repo, 'access', 'web', 'node_modules'), modules, {recursive: true}); }
   }
   return target;
 }
