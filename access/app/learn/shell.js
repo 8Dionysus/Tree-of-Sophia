@@ -55,7 +55,7 @@ function placeHost() {
 
 function say(text, action = null, {refused = false} = {}) {
   if (refused) hear('refused');
-  toast.replaceChildren(el('span', {textContent: text}), action ? el('button', {type: 'button', className: 'link', textContent: action.label, onclick: () => { toast.hidden = true; action.run(); }}) : null);
+  toast.replaceChildren(...[el('span', {textContent: text}), action ? el('button', {type: 'button', className: 'link', textContent: action.label, onclick: () => { toast.hidden = true; action.run(); }}) : null].filter(Boolean));
   toast.hidden = false;
   clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; }, action ? 9000 : 5000);
 }
