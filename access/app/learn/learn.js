@@ -159,6 +159,8 @@ const doneCount = () => LEAVES.filter(lesson => progress.steps[lesson.id]).lengt
 const value = (field, ...args) => typeof field === 'function' ? field(...args) : field;
 
 function say(text) {
+  // Inside the application its strip has the one voice at the bottom; the path speaks through it.
+  if (document.getElementById('tos-app-shell')) { document.dispatchEvent(new CustomEvent('tos-app-say', {detail: {text}})); return; }
   toast.textContent = text; toast.hidden = false;
   clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; }, 6000);
 }

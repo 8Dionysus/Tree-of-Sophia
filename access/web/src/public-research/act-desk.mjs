@@ -53,7 +53,7 @@ const labels={
   'status-returned':['Вернулся','Returned'],
   'status-reviewed':['Рассмотрен','Reviewed'],
   replies:['ответов','replies'],
-  exceptions:['Исключения: группы одной модели или одного автора','Exceptions: groups of one model or one author'],
+  exceptions:['Читать внимательнее: один автор или одна модель','Read closely: one author or one model'],
   agreeing:['Независимые авторы согласны','Independent authors agree'],
   proposals:['предложений','proposals'],
   places:['мест','places'],
@@ -111,6 +111,11 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
   const ru=()=>resolveLocale(locale())==='ru';
   const pick=pair=>ru()?pair[0]:localeText(pair[1],locale());
   const t=key=>labels[key]?pick(labels[key]):key;
+  // A number with its word in the right form: «1 предложение», «3 предложения», «5 предложений».
+  const PLURAL={proposals:[['предложение','предложения','предложений'],['proposal','proposals']],places:[['место','места','мест'],['place','places']],
+    independent:[['независимый автор','независимых автора','независимых авторов'],['independent author','independent authors']]};
+  const n=(count,key)=>{const [ru3,en2]=PLURAL[key];if(!ru())return `${count} ${localeText(count===1?en2[0]:en2[1],locale())}`;
+    const tens=count%100,ones=count%10;return `${count} ${ru3[tens>10&&tens<20?2:ones===1?0:ones>=2&&ones<=4?1:2]}`;};
   const doc=shell.ownerDocument,view=doc.defaultView;
   const el=(tag,cls='',text)=>{const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   const button=(text,cls='')=>{const node=el('button',cls,text);node.type='button';return node;};
@@ -333,7 +338,7 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
         const change=sample[0]?.body?.change??{};
         const termName=(space?.actions?.terms?.()??[]).find(term=>term.id===change.term)?.original?.lemma??change.term??'';
         box.append(el('h3','',`${categoryLabels[group.category]?pick(categoryLabels[group.category]):group.category}${change.to_lemma?` · ${termName} → ${change.to_lemma}`:''}`),
-          el('p','ad-muted',`${group.open_count} ${t('proposals')} · ${group.targets_count} ${t('places')} · ${group.independent_count} ${t('independent')}${group.models.length?` (${group.models.join(', ')})`:''}`));
+          el('p','ad-muted',`${n(group.open_count,'proposals')} · ${n(group.targets_count,'places')} · ${n(group.independent_count,'independent')}${group.models.length?` (${group.models.join(', ')})`:''}`));
         const rows=el('ul','ad-sample');
         // Identical rows of the sample stand once with their count (K5): a repeated change at one place is one row.
         const lines=new Map();
@@ -362,7 +367,9 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
       }
       const packed=el('section','ad-packet');
       const unpacked=decided.proposals.filter(row=>!row.packed);
-      packed.append(el('h3','ad-minor',`${t('accepted')} · ${unpacked.length}`),el('p','ad-muted',t('packetLead')));
+      // Silence while nothing is accepted: the packet and its explanation appear only when there is something to gather.
+      if(unpacked.length){const why=el('details','ad-why');why.append(el('summary','ad-muted','?'),el('p','ad-muted',t('packetLead')));
+        packed.append(el('h3','ad-minor',`${t('accepted')} · ${unpacked.length}`),why);}
       if(unpacked.length){const gather=button(t('packet'),'primary');gather.addEventListener('click',async()=>{const packet=await gatherPacket(unpacked);showPacket(packet);await render();});packed.append(gather);}
       body.replaceChildren(list,packed);
       if(dialog.open&&!body.contains(doc.activeElement))focusAt(at);

@@ -16,6 +16,7 @@
 // what is started — and the two doors. Only one instance runs: a second launch opens one more window of the first.
 import {spawn, execFileSync} from 'node:child_process';
 import {createServer, request as httpRequest} from 'node:http';
+import {connect} from 'node:net';
 import {existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, cpSync, readdirSync, statSync, createWriteStream} from 'node:fs';
 import {homedir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -29,7 +30,9 @@ const HUB_PORT = Number(option('--hub-port', process.env.TOS_APP_PORT ?? 8740));
 const DOOR = option('--door', null);
 const hubUrl = () => `http://127.0.0.1:${HUB_PORT}/${DOOR === 'practice' || DOOR === 'work' ? `?door=${DOOR}` : ''}`;
 const data = process.env.TOS_APP_HOME ?? join(process.env.XDG_DATA_HOME ?? join(homedir(), '.local', 'share'), 'tos');
-const state = join(process.env.XDG_STATE_HOME ?? join(homedir(), '.local', 'state'), 'tos-app');
+// A test run (TOS_APP_HOME) keeps its log beside its data, out of the person's own log.
+const state = process.env.TOS_APP_HOME ? join(process.env.TOS_APP_HOME, 'state')
+  : join(process.env.XDG_STATE_HOME ?? join(homedir(), '.local', 'state'), 'tos-app');
 mkdirSync(data, {recursive: true});
 mkdirSync(state, {recursive: true});
 
@@ -71,17 +74,47 @@ function step(id, title, detail = '') {
   };
 }
 
-/** Run a command, its output into the hub's lines; resolves on exit 0. */
-function run(command, argv, {cwd = repo, env = {}} = {}) {
+/** Run a command, its output into the hub's lines; resolves on exit 0. A `hushed` run (cargo) keeps its output to
+ *  itself unless it fails: thousands of compiler warnings are not news, an error is. */
+function run(command, argv, {cwd = repo, env = {}, hushed = false} = {}) {
   return new Promise((ok, fail) => {
     note(`$ ${command} ${argv.join(' ')}`);
     const child = spawn(command, argv, {cwd, env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe']});
-    child.stdout.on('data', chunk => { logFile.write(chunk); log(chunk); });
-    child.stderr.on('data', chunk => { logFile.write(chunk); log(chunk); });
+    const kept = [];
+    const take = chunk => { if (hushed) kept.push(chunk); else { logFile.write(chunk); log(chunk); } };
+    child.stdout.on('data', take);
+    child.stderr.on('data', take);
     child.on('error', fail);
-    child.on('exit', code => code === 0 ? ok() : fail(new Error(`${command} ${argv[0] ?? ''}: выход ${code}`)));
+    child.on('exit', code => {
+      if (code === 0) {
+        const warnings = (Buffer.concat(kept).toString('utf8').match(/^warning: /gm) ?? []).length;
+        if (warnings) note(`${command}: готово (${warnings} предупреждений компилятора не показаны)`);
+        return ok();
+      }
+      for (const chunk of kept) { logFile.write(chunk); log(chunk); }
+      fail(new Error(`${command} ${argv[0] ?? ''}: выход ${code}`));
+    });
   });
 }
+
+/** Whether something listens on a loopback port already. */
+const portTaken = port => new Promise(ok => {
+  const socket = connect({host: '127.0.0.1', port});
+  socket.once('connect', () => { socket.destroy(); ok(true); });
+  socket.once('error', () => ok(false));
+  socket.setTimeout(800, () => { socket.destroy(); ok(false); });
+});
+
+// The bridge is built again only when its sources changed: the tree of rust/ and the lock file at this commit, and
+// nothing uncommitted on top. A launch with nothing new opens in seconds and with an empty log.
+function bridgeKey() {
+  try {
+    const dirty = git(repo, ['status', '--porcelain', '--', 'rust', 'Cargo.toml', 'Cargo.lock']);
+    if (dirty) return null;
+    return git(repo, ['rev-parse', 'HEAD:rust', 'HEAD:Cargo.lock']).replace(/\s+/g, ' ');
+  } catch { return null; }
+}
+const bridgeStamp = () => join(dirname(bridgeBin), '.tos-access.stamp');
 
 const answers = (port, path) => new Promise(ok => {
   const req = httpRequest({host: '127.0.0.1', port, path, method: 'GET', timeout: 1500}, res => { res.resume(); ok(res.statusCode < 400); });
@@ -112,8 +145,12 @@ async function prepare() {
   else { build.run('собираю стенды и слои (один раз, несколько минут)'); await run('npm', ['run', 'build:public-research', '--prefix', 'access/web']); build.done('стенды собраны'); }
 
   const bridge = step('bridge', 'Мост', 'tos bridge');
-  bridge.run('проверяю мост');
-  await run('cargo', ['build', '--release', '--quiet', '-p', 'tos-access', '--bin', 'tos-access']);
+  const key = bridgeKey();
+  let built = null; try { built = readFileSync(bridgeStamp(), 'utf8').trim(); } catch {}
+  if (key && built === key && existsSync(bridgeBin)) { bridge.done('мост готов, слушает только 127.0.0.1'); return; }
+  bridge.run('собираю мост: его исходники изменились');
+  await run('cargo', ['build', '--release', '--quiet', '-p', 'tos-access', '--bin', 'tos-access'], {hushed: true});
+  if (key) writeFileSync(bridgeStamp(), `${key}\n`);
   bridge.done('мост готов, слушает только 127.0.0.1');
 }
 
@@ -179,6 +216,10 @@ async function openDoor(mode) {
   const ground = step('ground', mode === 'practice' ? 'Полигон' : 'Ваше Древо');
   if (mode === 'practice') { ground.run('готовлю копию Древа для упражнений'); ensurePractice(); }
   await stopLoop();
+  // A port held by something else (a loop left from before, a test) fails the loop with a line deep in the log; say it
+  // plainly here instead.
+  for (const port of [m.bridge, m.live]) if (await portTaken(port))
+    throw new Error(`порт ${port} уже занят другой программой — возможно, петля, оставшаяся от прошлого запуска или проверки. Освободите его и откройте дверь ещё раз.`);
   const live = step('live', 'Пробуждение', 'мост, живой сайт, применитель');
   live.run('поднимаю мост, живой интерфейс и применитель связей');
   mkdirSync(m.store, {recursive: true});
