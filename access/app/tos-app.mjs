@@ -116,7 +116,10 @@ function bridgeFresh() {
     const line = info.split('\n').find(row => row.startsWith(bridgeBin + ':')) ?? info.split('\n')[0];
     const inputs = line.slice(line.indexOf(': ') + 2).split(/(?<!\\) /).map(item => item.replace(/\\ /g, ' ').trim()).filter(Boolean);
     if (!inputs.length) return false;
+    // The dep-info lists sources, not manifests: a changed feature or dependency in any crate's Cargo.toml counts too.
     for (const extra of ['Cargo.lock', 'Cargo.toml']) inputs.push(join(repo, extra));
+    const crates = join(repo, 'rust', 'crates');
+    for (const crate of readdirSync(crates)) if (existsSync(join(crates, crate, 'Cargo.toml'))) inputs.push(join(crates, crate, 'Cargo.toml'));
     return inputs.every(input => statSync(input).mtimeMs <= built);
   } catch { return false; }
 }
