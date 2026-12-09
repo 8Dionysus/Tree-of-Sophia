@@ -12,6 +12,8 @@ import {request as httpRequest} from 'node:http';
 import {fileURLToPath} from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
+// The name of the practice ground, written when it was cloned (tos-app.mjs ensurePractice); a reset gives a new one.
+const groundOf = repo => { try { return readFileSync(join(repo, '.git', 'tos-ground'), 'utf8').trim(); } catch { return null; } };
 const ROUTE = /^\/__learn\/(learn\.js|learn\.css|shell\.js|shell\.css|keymap\.mjs|keymap\.json|sound\.mjs|sound\.json|v1\/[a-z-]+)(?:\?.*)?$/;
 const LOOPBACK = /^(?:127\.0\.0\.1|localhost)(?::\d+)?$/;
 export const DEMO_FILE = 'access/web/src/public-research/public-research.css';
@@ -167,7 +169,7 @@ export function learnPath({repo, bridge, mode = process.env.TOS_APP_MODE ?? 'wor
         if (!LOOPBACK.test(host)) return send(res, 403, {error: 'Только с этой машины.'});
         if (req.method === 'POST' && req.headers.origin !== `http://${host}`) return send(res, 403, {error: 'Только со страницы этого сервера.'});
         try {
-          if (route === 'v1/context') return send(res, 200, {mode, practice, hub, lesson: practice ? lessonLink(repo) : null});
+          if (route === 'v1/context') return send(res, 200, {mode, practice, hub, lesson: practice ? lessonLink(repo) : null, ground: practice ? groundOf(repo) : null});
           if (route === 'v1/progress' && req.method === 'GET') { const progress = readProgress(); return send(res, 200, {...progress, level: levelOf(progress), chosen: progress.level ?? null}); }
           if (route === 'v1/events' && req.method === 'GET') return journalEvents(req, res, bridge);
           if (route === 'v1/progress' && req.method === 'POST') {
