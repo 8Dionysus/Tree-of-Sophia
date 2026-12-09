@@ -7,7 +7,7 @@ description: Видеть и двигаться в 3D-пространстве �
 
 Экран вычисляем: место звезды = проекция её мировой точки камерой (TOS-D-0092). Поэтому сначала считайте, потом двигайте.
 
-- **Видеть:** `tos_space_look` — звёзды в кадре, ближние первыми: `[id,label,kind,x,y,z,d,r,reach,flags]`; `reach` — что
+- **Видеть:** `tos_space_look` — звёзды в кадре, ближние первыми; колонки называет сам ответ (`columns`), среди них `reach`, `degree` (число связей) и `weight` (0..1, важность), а `top` — самые весомые id: с них удобно начинать; `reach` — что
   достанет клик (сама звезда, другая звезда, связь, контрол). Держите `token` и спрашивайте `tos_space_changes {token}`.
 - **Камера:** `tos_space_camera`; предсказание до движения: `tos_space_predict {pose|ids}`; точка под курсором: `tos_space_unproject`.
 - **Рука:** `tos_space_point`, `tos_space_open`, `tos_space_turn {yaw,pitch}`, `tos_space_zoom {ratio, at}`;
