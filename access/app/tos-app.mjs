@@ -105,16 +105,21 @@ const portTaken = port => new Promise(ok => {
   socket.setTimeout(800, () => { socket.destroy(); ok(false); });
 });
 
-// The bridge is built again only when its sources changed: the tree of rust/ and the lock file at this commit, and
-// nothing uncommitted on top. A launch with nothing new opens in seconds and with an empty log.
-function bridgeKey() {
+// The bridge is built again only when one of its inputs is newer than it. Cargo's own dep-info file beside the binary
+// (target/release/tos-access.d) lists every input of the build — the Rust sources and every file it embeds from
+// access/contracts, ToS/ and bonsai/ — so a few hundred stats answer what a cargo run takes seconds (minutes under
+// load) to answer. Anything unreadable means «build».
+function bridgeFresh() {
   try {
-    const dirty = git(repo, ['status', '--porcelain', '--', 'rust', 'Cargo.toml', 'Cargo.lock']);
-    if (dirty) return null;
-    return git(repo, ['rev-parse', 'HEAD:rust', 'HEAD:Cargo.lock']).replace(/\s+/g, ' ');
-  } catch { return null; }
+    const built = statSync(bridgeBin).mtimeMs;
+    const info = readFileSync(join(dirname(bridgeBin), 'tos-access.d'), 'utf8');
+    const line = info.split('\n').find(row => row.startsWith(bridgeBin + ':')) ?? info.split('\n')[0];
+    const inputs = line.slice(line.indexOf(': ') + 2).split(/(?<!\\) /).map(item => item.replace(/\\ /g, ' ').trim()).filter(Boolean);
+    if (!inputs.length) return false;
+    for (const extra of ['Cargo.lock', 'Cargo.toml']) inputs.push(join(repo, extra));
+    return inputs.every(input => statSync(input).mtimeMs <= built);
+  } catch { return false; }
 }
-const bridgeStamp = () => join(dirname(bridgeBin), '.tos-access.stamp');
 
 const answers = (port, path) => new Promise(ok => {
   const req = httpRequest({host: '127.0.0.1', port, path, method: 'GET', timeout: 1500}, res => { res.resume(); ok(res.statusCode < 400); });
@@ -145,12 +150,9 @@ async function prepare() {
   else { build.run('собираю стенды и слои (один раз, несколько минут)'); await run('npm', ['run', 'build:public-research', '--prefix', 'access/web']); build.done('стенды собраны'); }
 
   const bridge = step('bridge', 'Мост', 'tos bridge');
-  const key = bridgeKey();
-  let built = null; try { built = readFileSync(bridgeStamp(), 'utf8').trim(); } catch {}
-  if (key && built === key && existsSync(bridgeBin)) { bridge.done('мост готов, слушает только 127.0.0.1'); return; }
+  if (bridgeFresh()) { bridge.done('мост готов, слушает только 127.0.0.1'); return; }
   bridge.run('собираю мост: его исходники изменились');
   await run('cargo', ['build', '--release', '--quiet', '-p', 'tos-access', '--bin', 'tos-access'], {hushed: true});
-  if (key) writeFileSync(bridgeStamp(), `${key}\n`);
   bridge.done('мост готов, слушает только 127.0.0.1');
 }
 
