@@ -8,6 +8,9 @@ import { readCore } from "../../bonsai/lib/history.mjs";
 import { themePostcss } from "./src/public-research/themes.mjs";
 // The public site's build writes the site's copy of the layers into its output.
 import { siteLayers } from "./site-layers.mjs";
+// The live interface (TOS-D-0090): `npm run live` lets an agent change the stands' look in place, each change a local
+// commit, with the panel «Интерфейс» to go back.
+import { interfaceEdits } from "./tools/interface-edits/plugin.mjs";
 
 // What a page would otherwise compute before its first view, known when it is built:
 // - the research core's revision, the digest of its canonical form (bonsai/lib/history.mjs);
@@ -67,9 +70,13 @@ export const buildIdentity=/^${IDENTITY_MARK}(?!0{64}$)[0-9a-f]{64}$/.test(mark)
 export default defineConfig(({ mode }) => {
   const publicResearch = mode === "public-research";
   const android = mode === "android";
+  const live = process.env.TOS_INTERFACE_LIVE === "1";
+  // Under the live interface the person's own bridge keeps the act journal, MCP and the accepted links of the bonsai.
+  const bridge = live ? process.env.TOS_BRIDGE : undefined;
   return {
   base: "/__research/",
-  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : [])],
+  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : []),
+    ...(live ? [interfaceEdits({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge})] : [])],
   css: { postcss: { plugins: [themePostcss()] } },
   server: {
     host: "127.0.0.1",
