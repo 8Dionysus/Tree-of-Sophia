@@ -13,6 +13,13 @@ describe('the eyes of the space',()=>{
     expect(view.rows.find(row=>row[0]==='d')[8]).toBe('star:b');
     expect(view.counts).toMatchObject({stars:4,inSight:3,rows:3});
   });
+  it('weigh each star by its rank, its drawn name and its links, and name the weightiest',()=>{
+    const links=[{from:'a',to:'b'},{from:'a',to:'c'},{from:'a',to:'d'}].map((l,i)=>({id:`l${i}`,kind:'x',shown:true,label:null,...l}));
+    const view=compactScene(scene([star('a',10,10,0,{major:true,labelBox:{}}),star('b',20,20,1),star('c',30,30,2)],{links}));
+    expect(view.columns.slice(-2)).toEqual(['degree','weight']);
+    const a=view.rows.find(row=>row[0]==='a');expect(a[10]).toBe(3);expect(a[11]).toBeCloseTo(.45+.25+.3*3/8,2);
+    expect(view.top[0]).toBe('a');
+  });
   it('order by distance to a point when asked',()=>{
     const view=compactScene(scene([star('a',10,10,0),star('b',400,300,50)]),{near:{x:390,y:290}});
     expect(view.rows[0][0]).toBe('b');

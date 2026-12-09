@@ -11,7 +11,7 @@
 import {createAgentHand} from './agent-hand.mjs';
 import {CONTROL_PREFS_KEY,DEFAULT_KEYS,keyLabel,normalizePrefs} from './control-prefs.mjs';
 
-const STAR_COLUMNS=['id','label','kind','x','y','z','d','r','reach','flags'];
+const STAR_COLUMNS=['id','label','kind','x','y','z','d','r','reach','flags','degree','weight'];
 const round=(value,digits=1)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
 const reachWord=reach=>!reach?'':reach.kind==='self'?'self':reach.kind==='star'?`star:${reach.id}`:reach.kind==='link'?`link:${reach.id}`:reach.kind==='control'?`control:${reach.label||reach.tag}`:reach.kind;
 
@@ -20,13 +20,18 @@ export function compactScene(scene,{all=false,limit=120,near=null}={}){
   let stars=scene.stars.filter(star=>all||(star.shown&&star.inView));
   const rank=new Map(scene.order.map((id,i)=>[id,i]));
   stars=near?stars.sort((a,b)=>Math.hypot(a.x-near.x,a.y-near.y)-Math.hypot(b.x-near.x,b.y-near.y)):stars.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
-  const rows=stars.slice(0,limit).map(star=>[star.id,star.label,star.kind,star.x,star.y,star.z,star.d,star.r,reachWord(star.reach),[star.selected&&'selected',star.dim&&'dim',star.major&&'major',star.labelBox&&'named'].filter(Boolean).join(',')]);
+  // How much a star stands out, for an agent choosing what to look at: a major star, a star whose name is drawn and a
+  // star with many links weigh more (0..1). degree counts its links in the Tree.
+  const degree=new Map();for(const link of scene.links??[])for(const end of [link.from,link.to])degree.set(end,(degree.get(end)??0)+1);
+  const weightOf=star=>round((star.major?.45:0)+(star.labelBox?.25:0)+.3*Math.min(1,(degree.get(star.id)??0)/8),2);
+  const rows=stars.slice(0,limit).map(star=>[star.id,star.label,star.kind,star.x,star.y,star.z,star.d,star.r,reachWord(star.reach),[star.selected&&'selected',star.dim&&'dim',star.major&&'major',star.labelBox&&'named'].filter(Boolean).join(','),degree.get(star.id)??0,weightOf(star)]);
   const c=scene.camera;
   return {frame:scene.frame,size:scene.size,origin:scene.origin,
     camera:{yaw:round(c.yaw,4),pitch:round(c.pitch,4),zoom:round(c.zoom,3),pan:[round(c.pan.x),round(c.pan.y)],center:c.center.map(v=>round(v,2)),fit:round(c.fit,4),viewport:c.viewport,base:round(c.base,4),stretch:[round(c.stretchX,4),round(c.stretchY,4)],axes:c.axes,focal:c.focal},
     selected:scene.selected,selectedLink:scene.selectedLink,
     counts:{stars:scene.stars.length,inSight:scene.stars.filter(star=>star.shown&&star.inView).length,rows:rows.length,links:scene.links.filter(link=>link.shown).length},
     columns:STAR_COLUMNS,rows,
+    top:[...rows].sort((a,b)=>b[11]-a[11]).slice(0,8).map(row=>row[0]),
     links:scene.links.filter(link=>link.shown&&link.label).slice(0,limit).map(link=>[link.id,link.from,link.to,link.kind,link.label]),
     names:scene.clusters.map(cluster=>[cluster.id,cluster.title,cluster.box])};
 }
@@ -178,6 +183,9 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       while(!ours(under())&&corrected<2){corrected++;const again=starPoint(id);await body().moveTo(again.point,{width:Math.max(4,again.star.r)});}
       const done=await body().click();await view().settled(2500);
       const selected=view().scene({reach:false,labels:false,links:false}).selected;
+      // The space gathers the opened star toward its middle; the hand follows it there, as a person's eye and mouse do,
+      // so what the page shows beside the pointer stands beside the star.
+      try{const after=starPoint(id);if(Math.hypot(after.point.x-body().where().x,after.point.y-body().where().y)>12)await body().moveTo(after.point,{width:Math.max(10,after.star.r*2+6)});}catch{}
       return {...done,selected,opened:selected===id,nearer,corrected};
     },
     /** Reach a client point and click it. */
@@ -222,10 +230,14 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       if(typeof at==='string'){
         const was=shot.stars.find(item=>item.id===at),now=scene().value.stars.find(item=>item.id===at),steer=view().camera().steer;
         if(was&&now){
-          const dx=(was.x-now.x)/(steer.panPerPixel??1),dy=(was.y-now.y)/(steer.panPerPixel??1);
-          if(Math.hypot(dx,dy)>6){
-            const start=quietSpot({lead:{x:0,y:0}}),from=client(shot,start);
+          // A pan may stop short (the sky bounds it, or a large zoom scales it): the hand looks again and pans the rest, up to three strokes.
+          let current=now;
+          for(let stroke=0;stroke<3&&current;stroke++){
+            const dx=(was.x-current.x)/(steer.panPerPixel??1),dy=(was.y-current.y)/(steer.panPerPixel??1);
+            if(Math.hypot(dx,dy)<=6)break;
+            const from=client(shot,quietSpot({lead:{x:0,y:0}}));
             await body().moveTo(from,{width:60});await body().drag({x:from.x+dx,y:from.y+dy},{shift:steer.panShift!==false});await view().settled(2500);
+            current=scene().value.stars.find(item=>item.id===at);
           }
           const after=scene().value.stars.find(item=>item.id===at);kept=after?{drift:round(Math.hypot(after.x-was.x,after.y-was.y)),inView:after.inView}:null;
         }
