@@ -47,7 +47,9 @@ export function createRecorder({log = () => {}} = {}) {
       '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-r', String(fps), ...encoder.args, out], {stdio: ['pipe', 'ignore', 'pipe']});
     let errors = '';
     ffmpeg.stderr.on('data', chunk => { errors += chunk; });
-    const state = {path: out, fps, frames: 0, changes: 0, started: Date.now(), latest: null, cdp, ffmpeg, errors: () => errors};
+    // Taken at once: ffmpeg may end before stop() (an unwritable path), and a late listener would wait forever.
+    const closed = new Promise(resolve => { ffmpeg.on('close', resolve); ffmpeg.on('error', () => resolve(-1)); });
+    const state = {path: out, fps, frames: 0, changes: 0, started: Date.now(), latest: null, cdp, ffmpeg, closed, errors: () => errors};
     cdp.on('Page.screencastFrame', ({data, sessionId}) => {
       state.latest = Buffer.from(data, 'base64');
       state.changes += 1;
@@ -73,7 +75,8 @@ export function createRecorder({log = () => {}} = {}) {
     clearInterval(state.timer);
     await state.cdp.send('Page.stopScreencast').catch(() => {});
     await state.cdp.detach().catch(() => {});
-    const code = await new Promise(resolve => { state.ffmpeg.on('close', resolve); state.ffmpeg.stdin.end(); });
+    state.ffmpeg.stdin.end();
+    const code = await state.closed;
     const seconds = (Date.now() - state.started) / 1000;
     if (code !== 0) throw new Error(`ffmpeg завершился с кодом ${code}: ${state.errors().slice(-400)}`);
     let bytes = 0; try { bytes = statSync(state.path).size; } catch {}
