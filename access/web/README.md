@@ -302,6 +302,29 @@ its page names, with the modules Vite preloads for them. The limits live in
 measurement they come from; the release check and the public publication run
 it after their builds.
 
+## Live interface with rollback
+
+`npm run local` (`tools/local-loop.sh`) runs the person's local loop: the
+bridge with the act journal and MCP, the bonsai's applier of accepted links
+(TOS-D-0089), and the stands served live from source on
+`http://127.0.0.1:8742/` (TOS-D-0090). An agent may change how the Tree is
+shown — anything under `access/web` — at once and without «Принять»; the page
+reloads the change by itself. After each change the agent records it with the
+person's words:
+
+```sh
+node access/web/tools/interface-live/changes.mjs record "сделай карту плотнее" --by <agent>
+node access/web/tools/interface-live/changes.mjs list
+node access/web/tools/interface-live/changes.mjs undo
+node access/web/tools/interface-live/changes.mjs restore <commit>
+```
+
+Each change and each rollback is a local commit of `access/web` alone; the
+bonsai and `ToS/` are never in it. The «Интерфейс» panel at the bottom left of
+every live page lists the changes, «Откатить» (or Ctrl+Alt+Z) takes back the
+newest one and «Вернуть сюда» returns the interface to any earlier point. The
+Tree's data changes only through the act desk.
+
 ## Owner guides
 
 | Area | Maintained detail |

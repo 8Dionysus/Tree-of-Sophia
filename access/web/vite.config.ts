@@ -8,6 +8,8 @@ import { readCore } from "../../bonsai/lib/history.mjs";
 import { themePostcss } from "./src/public-research/themes.mjs";
 // The public site's build writes the site's copy of the layers into its output.
 import { siteLayers } from "./site-layers.mjs";
+// The live interface: served from source in front of the person's bridge, with the interface journal (TOS-D-0090).
+import { interfaceLive } from "./tools/interface-live/vite-plugin.mjs";
 
 // What a page would otherwise compute before its first view, known when it is built:
 // - the research core's revision, the digest of its canonical form (bonsai/lib/history.mjs);
@@ -69,7 +71,7 @@ export default defineConfig(({ mode }) => {
   const android = mode === "android";
   return {
   base: "/__research/",
-  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : [])],
+  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : []), interfaceLive()],
   css: { postcss: { plugins: [themePostcss()] } },
   server: {
     host: "127.0.0.1",
