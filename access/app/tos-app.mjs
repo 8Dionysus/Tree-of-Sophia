@@ -176,6 +176,8 @@ export function ensurePractice({fresh = false} = {}) {
     mkdirSync(dirname(target), {recursive: true});
     execFileSync('git', ['clone', '-q', '--shared', '--no-checkout', repo, target]);
     git(target, ['checkout', '-q', '--detach', head]);
+    // Each fresh ground has its own name: the practice page forgets a lesson in flight on an older ground.
+    writeFileSync(join(target, '.git', 'tos-ground'), `${Date.now().toString(36)}\n`);
     writeFileSync(join(target, '.git', 'info', 'exclude'),
       '# the practice ground shares the built parts of the person\'s checkout\n/access/deploy/cloudflare-worker/dist-public-research\n/access/web/node_modules\n/target\n');
   } else {
@@ -209,7 +211,12 @@ async function stopLoop() {
   try { process.kill(-child.pid, 'SIGKILL'); } catch {}
 }
 
-async function openDoor(mode) {
+// Doors open one at a time: a double click or both doors pressed while the Tree prepares wait their turn, so every loop
+// spawned is the one tracked and stopped (a request for the door already open returns at once).
+let doorTurn = Promise.resolve();
+function inTurn(work) { const run = doorTurn.then(work); doorTurn = run.catch(() => {}); return run; }
+const openDoor = mode => inTurn(() => openDoorNow(mode));
+async function openDoorNow(mode) {
   if (!MODES[mode]) throw new Error(`нет такой двери: ${mode}`);
   if (loop?.mode === mode && hub.ready) return;
   hub.ready = false; hub.error = null; hub.mode = mode; tell();
@@ -313,8 +320,10 @@ const server = createServer(async (req, res) => {
   if (req.method === 'POST' && url.pathname === '/v1/practice/reset') {
     cors();
     try {
-      if (loop?.mode === 'practice') { await stopLoop(); hub.ready = false; }
-      ensurePractice({fresh: true}); note('полигон начат заново: чистая копия Древа и пустой журнал');
+      await inTurn(async () => {
+        if (loop?.mode === 'practice') { await stopLoop(); hub.ready = false; }
+        ensurePractice({fresh: true}); note('полигон начат заново: чистая копия Древа и пустой журнал');
+      });
       return json(res, 200, view());
     } catch (error) { return json(res, 500, {error: String(error.message ?? error)}); }
   }

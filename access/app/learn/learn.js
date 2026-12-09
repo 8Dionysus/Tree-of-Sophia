@@ -295,7 +295,7 @@ function scroll() {
   if (context.practice && !progress.finished) row.append(el('button', {type: 'button', className: 'primary', textContent: 'Продолжить путь', onclick: () => { state.open = 'lesson'; save(); render(); }}));
   if (!context.practice && !progress.finished && context.hub) row.append(el('a', {className: 'primary', href: `${context.hub}?door=practice`, textContent: 'Пройти путь на полигоне'}));
   if (context.practice && progress.finished && context.hub) row.append(el('a', {className: 'primary', href: `${context.hub}?door=work`, textContent: 'К своему Древу'}));
-  if (context.practice && progress.finished) row.append(el('button', {type: 'button', className: 'quiet', textContent: 'Пройти ещё раз', onclick: () => { Object.assign(state, {current: 'welcome', open: 'lesson', proposal: null, decision: null, edit: null, quiz: {}}); save(); render(); }}));
+  if (context.practice && progress.finished) row.append(el('button', {type: 'button', className: 'quiet', textContent: 'Пройти ещё раз', onclick: () => { Object.assign(state, {current: 'welcome', open: 'lesson', proposal: null, decision: null, edit: null, quiz: {}, replay: true}); save(); render(); void watch(); }}));
   return [head, progress.finished ? el('p', {className: 'card__text', textContent: 'Семь правил, которые держат Древо. Они всегда здесь: Alt+L или росток на строке приложения.'}) : null, list, row].filter(Boolean);
 }
 
@@ -304,7 +304,7 @@ async function complete(lesson) {
   const next = LESSONS[LESSONS.indexOf(lesson) + 1];
   if (lesson.id !== 'welcome') celebrate(lesson);
   if (next) go(next.id);
-  else { await remember({finished: progress.finished ?? now()}); state.open = 'scroll'; save(); render(); }
+  else { await remember({finished: progress.finished ?? now()}); state.open = 'scroll'; state.replay = false; save(); render(); }
 }
 function go(id) { state.current = id; state.open = state.open === 'scroll' ? 'scroll' : 'lesson'; save(); render(); }
 function celebrate(lesson) {
@@ -327,6 +327,14 @@ async function check() {
       if (result === true && state.current === lesson.id) await complete(lesson);
     }
   } finally { checking = false; }
+}
+// The lessons that wait for the person's act are checked each second, only on the practice ground and only while a walk
+// is under way (the first one, or a replay of the walked path); elsewhere nothing runs while nothing changes.
+let watching = false;
+async function watch() {
+  if (watching) return; watching = true;
+  try { while (context.practice && (!progress.finished || state.replay)) { await sleep(1000); await check(); } }
+  finally { watching = false; }
 }
 let frame = 0;
 // Not for the map's own stars and names, which it hides and shows many times a frame while it moves (SKY below).
@@ -351,12 +359,17 @@ for (const type of ['animationend', 'transitionend']) document.addEventListener(
 (async () => {
   context = await json(`${API}context`).catch(() => context);
   progress = await json(`${API}progress`).catch(() => progress);
+  // A ground begun anew (the hub's reset) has no proposal or edit of an older one: the lesson in flight starts over,
+  // while the path walked stays in progress.
+  if (context.ground && state.ground !== context.ground) {
+    Object.assign(state, {ground: context.ground, current: 'welcome', proposal: null, decision: null, edit: null, quiz: {}, replay: false});
+    if (state.open === 'lesson') state.open = null;
+    save();
+  }
   const asked = new URLSearchParams(location.search).has('learn');
-  if (state.open === null && context.practice && (asked || !progress.finished) && !state.dismissed) state.open = 'lesson';
+  if (state.open === null && context.practice && (asked || !progress.finished || state.replay) && !state.dismissed) state.open = 'lesson';
   if (!context.practice && state.open === 'lesson') state.open = null;
   document.body.append(host);
   render();
-  // The lessons that wait for the person's act are checked each second, only on the practice ground and only until the
-  // path is walked; elsewhere nothing runs while nothing changes.
-  while (context.practice && !progress.finished) { await sleep(1000); await check(); }
+  void watch();
 })();
