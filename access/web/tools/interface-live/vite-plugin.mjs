@@ -58,7 +58,14 @@ export function interfaceLive({bridge=process.env.TOS_BRIDGE,repo=fileURLToPath(
     name:'tos-interface-live',
     apply:'serve',
     config(){
-      return {server:{host:'127.0.0.1',proxy:{'/__bridge/':toBridge,'/mcp':toBridge,'/__research/layers/':toBridge}}};
+      // The public corpus is served from access/web/public when it is fetched there, otherwise from the build the
+      // bridge serves; the layers are only in a build.
+      const corpusHere=req=>{
+        const relative=decodeURIComponent(String(req.url).split('?')[0]).replace(/^\/__research\//,'');
+        return !relative.includes('..')&&existsSync(join(web,'public',relative))?req.url:undefined;
+      };
+      return {server:{host:'127.0.0.1',proxy:{'/__bridge/':toBridge,'/mcp':toBridge,'/__research/layers/':toBridge,
+        '/__research/public-corpus/':{...toBridge,bypass:corpusHere}}}};
     },
     configResolved(config){base=config.base;port=config.server.port;},
     configureServer(server){
