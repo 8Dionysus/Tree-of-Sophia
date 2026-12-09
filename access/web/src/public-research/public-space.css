@@ -250,6 +250,8 @@
 #tree .ps-map-tools .icon{width:34px;height:34px;color:#a9bdd3;font-size:17px}
 #tree .ps-map-tools .icon:hover{color:#f0dfb8}
 #tree.pr-public-space .ps-relations,#tree.pr-public-space[data-journey=true] .ps-relations{position:absolute;z-index:5;left:var(--ps-map-left);right:var(--ps-map-right);bottom:44px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px;white-space:nowrap}
+/* While the card of the controls is up (first visit), the legend of the links under it waits: two layers never share one strip of the screen. */
+#tree.pr-public-space[data-controls=open] .ps-relations{visibility:hidden}
 #tree .ps-relations .relation-toggle{flex:none;padding:6px 0;color:#7f94af;font:10px/1.4 var(--ps-sans);letter-spacing:.14em;text-transform:uppercase}
 #tree .ps-relations .relation-toggle:hover{color:#f0dfb8}
 #tree .ps-relations .relation-chips{display:flex;flex-wrap:wrap;gap:4px 10px;max-width:none}

@@ -266,6 +266,12 @@ new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimati
   .observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'hidden']});
 addEventListener('focus', () => void refresh());
 addEventListener('resize', () => { lift(); paintHint(); });
+// What the stand shows at the bottom often arrives with an animation (the controls card slides in after the opening
+// turn): measure again once it has come to rest, not only when it was inserted.
+let lifting = 0;
+const liftSoon = () => { if (!lifting) lifting = requestAnimationFrame(() => { lifting = 0; lift(); }); };
+document.addEventListener('animationend', liftSoon, true);
+document.addEventListener('transitionend', event => { if (event.propertyName === 'transform' || event.propertyName === 'opacity') liftSoon(); }, true);
 setTimeout(paintHint, 25100); setTimeout(paintHint, 90100);
 document.addEventListener('tos-learn-progress', event => { progress = {...progress, ...event.detail}; render(); });
 
