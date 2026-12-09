@@ -189,6 +189,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // The record a star goes to the GPU painter in, reused from star to star.
   const STAR={};
   const AMBIENT_FRAME=1000/22,WRITTEN=Symbol('written');
+  // The sky's own life (twinkle, a chosen star's orbit, a link's spark) rests when nobody has touched the page for a
+  // while: a still window costs no frames and no power, and the first move, key or wheel wakes it at once.
+  const AMBIENT_REST=30000;let touchedAt=performance.now();
   // The interval between frames of a moving view, from what its full frames have cost on this device: at the display's
   // rate while a frame's script takes under about nine and a half milliseconds, thirty frames a second under thirteen,
   // twenty above. A pace steps only once the cost is clearly past its limit, so it never flickers between two.
@@ -1284,7 +1287,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(domFrame&&!domActive)placeStars(now,true);
     // The middle of a frame after which only the sky moves is kept, to be laid again until something changes.
     if(keptRun)layered=domActive?null:ctx.keep(...keptRun);
-    if(!still&&(playing||unsettled||layoutMoving||drag||nodeTurning||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
+    if(!still&&((playing&&now-touchedAt<AMBIENT_REST)||unsettled||layoutMoving||drag||nodeTurning||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
   }
   // `kick` is anything that changes what the frame shows; `schedule` only keeps the sky going.
   function kick(){domDirty=true;namesWanted=true;schedule();}
@@ -1559,6 +1562,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   function staleStarAt(x,y){let best=null,reach=14;for(const n of nodes){if(!n.stale||n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}return best;}
   canvas.addEventListener('pointerleave',()=>{if(!drag){if(hoverEdge)onEdgeHover?.(null);hoverEdge=null;hoverDot=-1;canvas.style.cursor='';kick();}});
   const visibility=()=>{last=0;if(document.hidden){cancelAnimationFrame(raf);raf=0}else kick()};document.addEventListener('visibilitychange',visibility);
+  const touched=()=>{const resting=performance.now()-touchedAt>=AMBIENT_REST;touchedAt=performance.now();if(resting&&playing)schedule();};
+  const TOUCHES=['pointermove','pointerdown','keydown','wheel','focus'];for(const type of TOUCHES)window.addEventListener(type,touched,{capture:true,passive:true});
 
   canvas.addEventListener('sophia-renderer-restored',kick);
   const ro=new ResizeObserver(requestResize);ro.observe(root);paintNebula();requestResize();
@@ -1628,6 +1633,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     setCovered(value){value=!!value;if(value===covered)return;covered=value;if(covered){cancelAnimationFrame(raf);raf=0;}else{last=0;kick();}},
     motion(value){playing=value;kick()},
     moving(){return playing;},
-    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',visibility);document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
+    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',visibility);for(const type of TOUCHES)window.removeEventListener(type,touched,{capture:true});document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
   };
 }
