@@ -5,7 +5,7 @@
 #   access/app/install.sh --remove   take it away again (the journal, the practice ground and learn.json stay)
 #
 # Writes only into the person's own home: ~/.local/bin/tos-app, ~/.local/share/applications/tos-app.desktop and
-# ~/.local/share/icons/hicolor/scalable/apps/tos-app.svg.
+# ~/.local/share/icons/hicolor/*/apps/tos-sophia.{svg,png} (the Tree's mark), and a place in the GNOME dock.
 set -euo pipefail
 app="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 bin="$HOME/.local/bin/tos-app"
