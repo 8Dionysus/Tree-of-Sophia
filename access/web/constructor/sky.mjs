@@ -5,6 +5,7 @@ import {FOCAL,baseScale,cameraFrame,projectPoint,unprojectPoint,inViewport} from
 import {readPaper} from './sky-paper.mjs';
 import {countStars,meetsStar,starCells} from './star-cells.mjs';
 import {scaleLabelClear} from './scale-labels.mjs';
+import deployment from '../../profiles/deployment-profile.default.v1.json' with {type:'json'};
 
 // Spatial view over a session-local graph; preserves the observatory atmosphere.
 // Options are opt-in so the constructor keeps its own behaviour: rotate:false
@@ -190,8 +191,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   const STAR={};
   const AMBIENT_FRAME=1000/22,WRITTEN=Symbol('written');
   // The sky's own life (twinkle, a chosen star's orbit, a link's spark) rests when nobody has touched the page for a
-  // while: a still window costs no frames and no power, and the first move, key or wheel wakes it at once.
-  const AMBIENT_REST=30000;let touchedAt=performance.now();
+  // while: a still window costs no frames and no power, and the first move, key or wheel wakes it at once. How long
+  // "a while" is lives in the deployment profile (web.sky_ambient_rest_ms), with the measurement behind it.
+  const AMBIENT_REST=deployment.web.sky_ambient_rest_ms;let touchedAt=performance.now();
   // The interval between frames of a moving view, from what its full frames have cost on this device: at the display's
   // rate while a frame's script takes under about nine and a half milliseconds, thirty frames a second under thirteen,
   // twenty above. A pace steps only once the cost is clearly past its limit, so it never flickers between two.
