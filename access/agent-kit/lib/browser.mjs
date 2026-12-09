@@ -77,6 +77,7 @@ export const hasScreen = () => Boolean(process.env.DISPLAY || process.env.WAYLAN
 /** One window, one page; reopened on demand. onChange fires when the page's tools change. */
 export function createWindow({repo, onChange = () => {}, log = () => {}}) {
   let browser = null, context = null, page = null, last = null;
+  const errors = [];
 
   async function open({url, width = 1600, height = 1000, headless}) {
     const playwright = await loadPlaywright(repo);
@@ -96,11 +97,11 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
       await context.addInitScript(webMcpShim);
       page = await context.newPage();
       page.on('close', () => { page = null; onChange(); });
-      page.on('pageerror', error => log(`page: ${error.message}`));
+      page.on('pageerror', error => { errors.push(error.message); log(`page: ${error.message}`); });
     }
     await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 60000});
     last = {url, width, height, headless: head};
-    await waitForTools(15000);
+    await waitForTools(Number(process.env.TOS_KIT_WAIT_MS ?? 60000));
     return status();
   }
 
@@ -130,7 +131,7 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
 
   async function status() {
     return {open: Boolean(page), url: page?.url() ?? null, title: page ? await page.title().catch(() => null) : null,
-      headless: last?.headless ?? null, page_tools: (await tools().catch(() => [])).length};
+      headless: last?.headless ?? null, page_tools: (await tools().catch(() => [])).length, page_errors: errors.slice(-5)};
   }
 
   async function close() { await browser?.close().catch(() => {}); browser = context = page = null; }

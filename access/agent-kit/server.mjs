@@ -189,7 +189,7 @@ if (process.argv.includes('--check')) {
     const opened = JSON.parse((await callTool('tos_kit_open', {stand: STANDS.includes(stand) ? stand : 'antiquity', headless: true})).content[0].text);
     const tools = await listTools();
     console.log(JSON.stringify({url: opened.url, door: opened.door, tools: tools.length, page: opened.page_tools.length, bridge: opened.bridge_tools.length,
-      playbooks: playbooks(PLAYBOOKS).map(p => p.name), names: tools.map(t => t.name)}, null, 2));
+      playbooks: playbooks(PLAYBOOKS).map(p => p.name), page_errors: opened.page_errors, names: tools.map(t => t.name)}, null, 2));
   } finally { await window.close(); }
   process.exit(0);
 }
