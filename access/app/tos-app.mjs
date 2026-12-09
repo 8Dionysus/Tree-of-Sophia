@@ -194,7 +194,7 @@ async function openDoor(mode) {
 
 // ------------------------------------------------------------------ the hub
 const files = {'/': ['hub/index.html', 'text/html'], '/hub.css': ['hub/hub.css', 'text/css'], '/hub.js': ['hub/hub.js', 'text/javascript'],
-  '/icon.svg': ['tos-app.svg', 'image/svg+xml']};
+  '/icon.svg': ['../web/public/favicon.svg', 'image/svg+xml']};
 const json = (res, status, body) => { res.writeHead(status, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}); res.end(JSON.stringify(body)); };
 const readBody = req => new Promise(ok => { let s = ''; req.on('data', c => { s += c; if (s.length > 4096) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { ok({}); } }); });
 

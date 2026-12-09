@@ -7,12 +7,11 @@ body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 .hub{position:relative;z-index:1;width:min(980px,92vw);display:grid;gap:34px}
 .hub__head{display:flex;align-items:center;gap:26px}
-.hub__tree{width:92px;height:108px;flex:none;overflow:visible}
-.hub__tree path{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;transition:stroke-dashoffset 1.4s ease}
-.hub__tree .roots path{stroke:var(--gold-deep)}
-.hub__tree circle{fill:var(--gold);opacity:0;transform-origin:center;transform-box:fill-box;transform:scale(.2);transition:opacity .8s ease,transform .8s cubic-bezier(.2,1.6,.4,1)}
-body[data-grown~=roots] .roots path,body[data-grown~=trunk] .trunk path{stroke-dashoffset:0}
-body[data-grown~=crown] .crown circle{opacity:1;transform:scale(1);filter:drop-shadow(0 0 6px #d8b46a99)}
+.hub__tree{width:104px;height:104px;flex:none;border-radius:24px;opacity:.35;filter:saturate(.4);transform:scale(.94);
+  transition:opacity 1.2s ease,filter 1.2s ease,transform 1.2s cubic-bezier(.2,1.4,.4,1),box-shadow 1.2s ease}
+body[data-grown~=roots] .hub__tree{opacity:.6}
+body[data-grown~=trunk] .hub__tree{opacity:.85;filter:none}
+body[data-grown~=crown] .hub__tree{opacity:1;transform:scale(1);box-shadow:0 0 42px -6px #e9ddb855}
 h1{font-weight:400;font-size:clamp(34px,4.4vw,54px);letter-spacing:.02em;margin:0}
 .hub__lead{margin:.35em 0 0;color:var(--muted);font-size:18px;font-style:italic}
 h2{font-weight:400;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}

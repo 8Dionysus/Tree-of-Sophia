@@ -10,9 +10,9 @@ set -euo pipefail
 app="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 bin="$HOME/.local/bin/tos-app"
 desktop="${XDG_DATA_HOME:-$HOME/.local/share}/applications/tos-app.desktop"
-icon="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/tos-app.svg"
+icon="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/tos-sophia.svg"
 if [[ "${1:-}" == "--remove" ]]; then
-  rm -f "$bin" "$desktop" "$icon" "${XDG_DATA_HOME:-$HOME/.local/share}"/icons/hicolor/*/apps/tos-app.png
+  rm -f "$bin" "$desktop" "$icon" "${XDG_DATA_HOME:-$HOME/.local/share}"/icons/hicolor/*/apps/tos-sophia.png
   if command -v gsettings >/dev/null && favourites="$(gsettings get org.gnome.shell favorite-apps 2>/dev/null)"; then
     gsettings set org.gnome.shell favorite-apps "$(sed "s/'tos-app.desktop', \{0,1\}//; s/, \]/]/" <<<"$favourites")" 2>/dev/null || true
   fi
@@ -28,14 +28,17 @@ export PATH="\$HOME/.cargo/bin:\$HOME/.local/bin:/usr/local/bin:/usr/bin:\$PATH"
 exec "$node" "$app/tos-app.mjs" "\$@"
 SH
 chmod +x "$bin"
-cp "$app/tos-app.svg" "$icon"
+# An earlier install drew an icon of its own; the Tree's mark replaces it.
+rm -f "${XDG_DATA_HOME:-$HOME/.local/share}"/icons/hicolor/*/apps/tos-app.{png,svg}
+# The Tree's own mark, the same as the site's and the Android app's icon.
+cp "$app/../web/public/favicon.svg" "$icon"
 # Raster sizes too: a dock or menu that does not read SVG still shows the tree.
 icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
 raster=""
 for size in 16 32 48 64 128 256 512; do
   mkdir -p "$icons/${size}x${size}/apps"
-  if command -v magick >/dev/null; then magick -background none -density 384 "$icon" -resize "${size}x${size}" "$icons/${size}x${size}/apps/tos-app.png" && raster="$icons/256x256/apps/tos-app.png"
-  elif command -v rsvg-convert >/dev/null; then rsvg-convert -w "$size" -h "$size" "$icon" -o "$icons/${size}x${size}/apps/tos-app.png" && raster="$icons/256x256/apps/tos-app.png"; fi
+  if command -v magick >/dev/null; then magick -background none -density 384 "$icon" -resize "${size}x${size}" "$icons/${size}x${size}/apps/tos-sophia.png" && raster="$icons/256x256/apps/tos-sophia.png"
+  elif command -v rsvg-convert >/dev/null; then rsvg-convert -w "$size" -h "$size" "$icon" -o "$icons/${size}x${size}/apps/tos-sophia.png" && raster="$icons/256x256/apps/tos-sophia.png"; fi
 done
 cat > "$desktop" <<INI
 [Desktop Entry]
@@ -47,7 +50,7 @@ Comment=Полигон с путём посвящения и ваше рабоч
 Comment[en]=The practice ground with its guided path and your own Tree: the agent proposes, you decide
 Exec=$bin
 TryExec=$bin
-Icon=${raster:-tos-app}
+Icon=${raster:-tos-sophia}
 Terminal=false
 StartupNotify=true
 StartupWMClass=tos-app
