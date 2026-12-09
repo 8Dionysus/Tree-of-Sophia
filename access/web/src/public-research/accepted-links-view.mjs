@@ -1,9 +1,9 @@
 // Links the person accepted at the act desk, drawn on the Antiquity map as soon as the applier writes them into the
-// stand's objects (TOS-D-0089). Only the person's own bridge serves them (`tos bridge --bonsai`): it reads the
-// checkout's bonsai, so a written link reaches the map without a build. The published site has no bridge and draws
-// what its build holds.
+// stand's objects (TOS-D-0089). The build carries the links landed in the stand's objects; the person's own bridge
+// (`tos bridge --bonsai`) reads the checkout's bonsai, so a link written after the build reaches the map at once.
 import {acceptedEdges} from '../../../../bonsai/lib/accepted-links.mjs';
 import {loadAntiquityCollection} from './bonsai.mjs';
+import built from 'virtual:tos-accepted-links';
 
 const KIND_LABELS={repeats:['повторяет','repeats'],varies:['варьирует','varies'],develops:['развивает','develops'],contrasts:['противопоставлено','contrasts with'],
   echoes:['отзывается','echoes'],answers:['отвечает','answers'],recalls:['напоминает','recalls'],prepares:['подготавливает','prepares']};
@@ -23,20 +23,26 @@ export function acceptedAtlasEdges(collection,links){
  * Follow the accepted links of the stand while the page is the bridge's own. Returns the way to stop.
  * `fetch` reads `/__bridge/v1/bonsai/<stand>/links`; `acts` is the page's act journal; `space` redraws the map.
  */
-export function mountAcceptedLinks({profile,library,space,acts,fetch=globalThis.fetch,setTimeout=globalThis.setTimeout,loadCollection=loadAntiquityCollection}){
+export function mountAcceptedLinks({profile,library,space,acts,fetch=globalThis.fetch,setTimeout=globalThis.setTimeout,loadCollection=loadAntiquityCollection,landed=built}){
   if(profile!=='antiquity'||!library?.atlas)return ()=>{};
   let stopped=false,stop=()=>{},timers=[];
+  const draw=async links=>{
+    const edges=acceptedAtlasEdges(await loadCollection(),links);
+    if(stopped)return;
+    const kept=library.atlas.edges.filter(edge=>!edge.accepted),before=library.atlas.edges.length;
+    library.atlas.edges.splice(0,before,...kept,...edges);
+    if(edges.length||before!==kept.length)space?.refreshAtlas?.();
+  };
   const look=async()=>{
     if(stopped)return;
     const response=await fetch(`/__bridge/v1/bonsai/${profile}/links`,{credentials:'same-origin',cache:'no-store'}).catch(()=>null);
     if(!response?.ok||stopped)return;
     const {links=[]}=await response.json().catch(()=>({}));
-    const edges=acceptedAtlasEdges(await loadCollection(),links);
-    const kept=library.atlas.edges.filter(edge=>!edge.accepted),before=library.atlas.edges.length;
-    library.atlas.edges.splice(0,before,...kept,...edges);
-    if(edges.length||before!==kept.length)space?.refreshAtlas?.();
+    await draw(links);
   };
   void (async()=>{
+    // What the build holds first; the bridge's checkout, where there is one, replaces it.
+    if(landed?.[profile]?.length)await draw(landed[profile]);
     await acts?.chosen;
     if(stopped||acts?.tier!=='bridge'||!(await acts.bridgeStatus?.().catch(()=>null))?.bonsai)return;
     await look();

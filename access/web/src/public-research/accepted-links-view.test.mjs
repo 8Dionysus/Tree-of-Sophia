@@ -18,7 +18,7 @@ describe('the accepted links on the Antiquity map',()=>{
     const acts={chosen:Promise.resolve(),tier:'bridge',bridgeStatus:async()=>({bonsai:true}),subscribe:fn=>{listener=fn;return ()=>{listener=null;};}};
     const fetch=async url=>{expect(url).toBe('/__bridge/v1/bonsai/antiquity/links');return Response.json({links:served});};
     const timers=[];
-    const stop=mountAcceptedLinks({profile:'antiquity',library,space:{refreshAtlas:()=>redrawn++},acts,fetch,loadCollection:async()=>collection,setTimeout:fn=>{timers.push(fn);return timers.length;}});
+    const stop=mountAcceptedLinks({profile:'antiquity',library,space:{refreshAtlas:()=>redrawn++},acts,fetch,landed:{},loadCollection:async()=>collection,setTimeout:fn=>{timers.push(fn);return timers.length;}});
     for(let i=0;i<5;i++)await tick();
     expect(library.atlas.edges).toHaveLength(1);
     served=[link];listener({type:'remote',added:1});
@@ -27,9 +27,11 @@ describe('the accepted links on the Antiquity map',()=>{
     expect(library.atlas.edges.map(edge=>edge.id)).toEqual(['antiquity:relation:b:x:y','antiquity:accepted:p1']);
     expect(redrawn).toBeGreaterThan(0);
     stop();expect(listener).toBe(null);
-    // The browser's own journal has no bridge and no checkout: nothing is asked.
-    const quiet=mountAcceptedLinks({profile:'antiquity',library,space:null,acts:{...acts,tier:'browser'},fetch:async()=>{throw new Error('never');},loadCollection:async()=>collection});
+    // The browser's own journal has no bridge and no checkout: nothing is asked; the links the build holds are drawn.
+    const published={atlas:{edges:[]}};
+    const quiet=mountAcceptedLinks({profile:'antiquity',library:published,space:null,acts:{...acts,tier:'browser'},fetch:async()=>{throw new Error('never');},loadCollection:async()=>collection,landed:{antiquity:[link]}});
     for(let i=0;i<5;i++)await tick();quiet();
+    expect(published.atlas.edges.map(edge=>edge.id)).toEqual(['antiquity:accepted:p1']);
     expect(mountAcceptedLinks({profile:'zarathustra',library,acts})).toBeTypeOf('function');
   });
 });
