@@ -191,7 +191,9 @@ function keepClear() {
   const controls = document.querySelector('.ps-controls:not([hidden])')?.getBoundingClientRect();
   let c = card.getBoundingClientRect();
   if (controls?.width && c.left < controls.right && c.right > controls.left && c.bottom > controls.top) {
-    card.style.bottom = `${Math.round(innerHeight - controls.top + 12)}px`; c = card.getBoundingClientRect();
+    const bottom = Math.round(innerHeight - controls.top + 12);
+    // Raised, it keeps its head on screen: the height shrinks to the room left above, and the card scrolls inside.
+    card.style.bottom = `${bottom}px`; card.style.maxHeight = `${Math.max(160, innerHeight - bottom - 22)}px`; c = card.getBoundingClientRect();
   }
   // Right: the open reading column (a chosen star's sheet) is what the person reads; the lesson stands left of it.
   const column = document.querySelector('#tree .ps-column')?.getBoundingClientRect();
@@ -205,7 +207,7 @@ function keepClear() {
   const room = innerHeight - bottom - (t.bottom + 12);
   // Beside the tools only where the whole card fits there (on a phone the tools are a row and there is no «beside»);
   // otherwise it shortens to the room below them, never under 160 px, and scrolls inside.
-  if (room >= 300 || t.left - 24 < c.width) card.style.maxHeight = `${Math.max(160, room)}px`;
+  if (room >= 300 || t.left - 24 < c.width) card.style.maxHeight = `${Math.max(160, Math.min(room, parseFloat(card.style.maxHeight) || room))}px`;
   else card.style.right = `${Math.round(innerWidth - t.left + 12)}px`;
 }
 
