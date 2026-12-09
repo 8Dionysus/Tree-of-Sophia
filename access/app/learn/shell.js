@@ -112,7 +112,8 @@ document.addEventListener('toggle', event => { if (event.target.tagName === 'DET
 document.addEventListener('public-research-layer', () => hear('space.layer'));
 addEventListener('click', event => {
   const control = event.composedPath().find(node => node.matches?.('button,a[href],[role="button"],[role="tab"],[role="menuitem"],summary,select,label'));
-  if (!control || control.closest?.(STAR)) return;
+  // A control whose result has a voice of its own (a decision, written later) gets no tick.
+  if (!control || control.closest?.(STAR) || control.matches?.('[data-decision]')) return;
   const at = performance.now();
   setTimeout(() => { if (lastVoice < at) hear('touch'); }, 60);
 }, {capture: true, passive: true});

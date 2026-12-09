@@ -28,7 +28,7 @@
   "defaults": {"mode": "full", "volume": 0.6, "hand": false},
   "manners": {
     "habituation": "Each play of a voice within the last minute lowers its next play: gain × 1/(1 + 0.4·n), never below 0.2.",
-    "spacing": "No two sounds start closer than 70 ms; the same voice not closer than 300 ms (a burst of ten proposals is one sound).",
+    "spacing": "No two sounds start closer than 70 ms, except that a whisper never holds back a quiet-tier voice; the same voice not closer than 300 ms (a burst of ten proposals is one sound).",
     "variation": "Each play moves a little: a voice with `turns` starts on one of its scale degrees, every play is detuned by up to ±4 cents, its gain by ±8 %, its notes by ±6 ms — never the same twice, always recognizable by its contour.",
     "agent": "What an agent did sounds as the same voice, softer (× 0.55), darker (low-pass at 2.4 kHz) and a little to the right, so the person hears who acted without looking.",
     "hidden": "While the window is hidden only `calls` voices play (an agent's proposal waits for the person).",

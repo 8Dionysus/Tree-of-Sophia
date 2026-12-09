@@ -69,6 +69,10 @@ describe('the sound language', () => {
     expect(plan(contract, memory, voice, quiet, at(0), random).play).toBe(true);
     expect(plan(contract, memory, voice, quiet, at(150), random)).toMatchObject({play: false, why: 'repeat'});
     expect(plan(contract, memory, voiceById(contract, 'leaf'), quiet, at(40), random)).toMatchObject({play: false, why: 'spacing'});
+    const after = newMemory();
+    expect(plan(contract, after, voiceById(contract, 'touch'), full, at(0), random).play).toBe(true);
+    expect(plan(contract, after, voiceById(contract, 'accept'), full, at(30), random).play).toBe(true);
+    expect(plan(contract, after, voiceById(contract, 'star'), full, at(60), random)).toMatchObject({play: false, why: 'spacing'});
     const habits = [];
     for (let i = 1; i <= 12; i++) habits.push(plan(contract, memory, voice, quiet, at(i * 1000), random).habit);
     for (let i = 1; i < habits.length; i++) expect(habits[i]).toBeLessThanOrEqual(habits[i - 1]);

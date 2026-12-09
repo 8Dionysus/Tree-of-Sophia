@@ -69,7 +69,7 @@ export function hashOf(text) {
 }
 
 /** The state that manners need: when each voice last played and how often in the last minute. */
-export const newMemory = () => ({last: -Infinity, voices: new Map()});
+export const newMemory = () => ({last: -Infinity, lastTier: null, voices: new Map()});
 
 /**
  * Whether a voice plays now, and how. `settings` = {mode, volume, hand}; `world` = {now (ms), hidden, reducedMotion,
@@ -86,11 +86,12 @@ export function plan(contract, memory, voice, settings, world, random = Math.ran
   if (world.reducedMotion && voice.motion) return {play: false, why: 'reduced motion'};
   const now = world.now;
   const mine = memory.voices.get(voice.id) ?? {last: -Infinity, plays: []};
-  if (now - memory.last < 70) return {play: false, why: 'spacing'};
+  // A whisper never holds back a voice that matters: spacing yields to a quiet-tier voice after a lighter one.
+  if (now - memory.last < 70 && !(voice.tier === 'quiet' && memory.lastTier !== 'quiet')) return {play: false, why: 'spacing'};
   if (now - mine.last < 300) return {play: false, why: 'repeat'};
   const recent = mine.plays.filter(at => now - at < 60000);
   const habit = Math.max(0.2, 1 / (1 + 0.4 * recent.length));
-  memory.last = now;
+  memory.last = now; memory.lastTier = voice.tier;
   memory.voices.set(voice.id, {last: now, plays: [...recent, now].slice(-16)});
   const turns = voice.turns ?? [0];
   const turn = voice.keyed && world.key != null ? hashOf(world.key) % 7 : turns[Math.floor(random() * turns.length)];
