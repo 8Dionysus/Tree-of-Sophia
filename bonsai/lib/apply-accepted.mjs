@@ -52,6 +52,17 @@ const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to','place']
  * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
  * shows its card and keeps «Принять» closed until the check passes.
  */
+/** The newest form note on a proposal, null when it has none; it throws when the bridge cannot say. */
+async function latestFormNote(call,proposal){
+  const found=await call('query',{view:'target',address:`act:${proposal}`,limit:50});
+  if(!Array.isArray(found?.acts))throw new Error('no target view');
+  const ids=found.acts.filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
+  if(!ids.length)return null;
+  const rows=(await call('records',{ids})).rows??[];
+  return rows.filter(Boolean).map(row=>row.record??row).filter(act=>act?.kind==='note'&&act.body?.form)
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
+}
+
 export async function checkOpenForms({call,ctx,log=()=>{},stand}){
   const review=await call('query',{view:'review',limit:1000});
   const ids=[...new Set((review.groups??[]).flatMap(group=>group.open??[]))];
@@ -67,7 +78,16 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand}){
   }
   if(!notes.length)return [];
   const known=new Set(((await call('records',{ids:notes.map(note=>note.id)})).rows??[]).filter(Boolean).map(row=>(row.record??row).id));
-  const fresh=notes.filter(note=>!known.has(note.id));
+  // A result is new when it differs from the proposal's latest form note, not from every note it ever had: a check
+  // that fails and then passes again (an edit made and reverted) is answered again, under an ID chained to the last.
+  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems);
+  const fresh=[];
+  for(const note of notes){
+    const latest=await latestFormNote(call,note.record.id).catch(()=>undefined);
+    if(latest===undefined){if(!known.has(note.id))fresh.push(note);continue;}
+    if(same(latest,note.result))continue;
+    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,after:latest?.id??null})}:note);
+  }
   if(!fresh.length)return [];
   const at=new Date().toISOString();
   await call('acts',fresh.map(({record,result,id})=>{

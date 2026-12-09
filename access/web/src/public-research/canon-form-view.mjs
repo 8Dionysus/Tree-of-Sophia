@@ -220,7 +220,7 @@ function captionView(doc,el,say,{state,card,locale}){
   const caption=card?.caption??change.caption;
   if(caption)words.append(el('span','ad-label',say(WORDS.caption)),diffTable(el,say,{was:card?.now?.caption,becomes:caption,locale}));
   wrap.append(words);
-  const grounds=card?.grounds??(change.basis??[]).map(field=>({field,value:null}));
+  const grounds=card?.grounds??(Array.isArray(change.basis)?change.basis:[]).filter(field=>typeof field==='string'&&field).map(field=>({field,value:null}));
   if(grounds.length){
     const list=el('dl','ad-source-rows ad-media-grounds');
     for(const item of grounds)list.append(el('dt','ad-mono',item.field),el('dd','',item.value===null||item.value===undefined?'—':shortText(typeof item.value==='string'?item.value:JSON.stringify(item.value),200)));

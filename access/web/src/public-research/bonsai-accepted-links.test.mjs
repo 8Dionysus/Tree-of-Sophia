@@ -146,6 +146,26 @@ describe('the applier at the person\'s bridge',()=>{
     await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect(appended.filter(record=>record.body?.form==='link')).toHaveLength(2);
   });
+  it('answer again when a check returns to an earlier result',async()=>{
+    const home=checkout();
+    const journal={decided:[],records:{p8:proposal('p8',{kind:'contrasts',from:phaedo,to:lucretius,quotes})}};
+    const {fetch:inner,appended}=bridge(journal);
+    const fetch=async(url,init={})=>{
+      const body=init.body?JSON.parse(init.body):null,path=new URL(url).pathname;
+      if(path==='/__bridge/v1/query'&&body?.view==='review')return Response.json({groups:[{group:'g8',open:['p8']}]});
+      if(path==='/__bridge/v1/query'&&body?.view==='target')return Response.json({acts:appended.filter(item=>item.targets.includes(body.address)).map(item=>({id:item.id,kind:item.kind}))});
+      return inner(url,init);
+    };
+    // Each pass's note is stamped after the last, so the newest is never a tie of the same millisecond.
+    const at=()=>{const notes=appended.filter(item=>item.body?.form==='link');notes.forEach((item,index)=>{item.at=`2026-12-09T00:00:0${index}.000Z`;});return notes.map(item=>item.body.ok);};
+    const pass=async()=>{await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});at();};
+    await pass();
+    journal.records.p8=proposal('p8',{kind:'contrasts',from:phaedo,to:lucretius});await pass();
+    journal.records.p8=proposal('p8',{kind:'contrasts',from:phaedo,to:lucretius,quotes});await pass();
+    expect(at()).toEqual([true,false,true]);
+    await pass();
+    expect(at()).toEqual([true,false,true]);
+  });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);
   });
