@@ -102,10 +102,10 @@ const RECORD = '\x1e';
  * `active` says the commit's change is in effect: no later active step back reverts it. `base` is the commit before the
  * oldest listed edit, the state with none of them.
  */
-export function history(repo, {limit = 300} = {}) {
+export function history(repo) {
   const format = [RECORD + '%H', '%h', '%aI', '%s', `%(trailers:key=${TRAILER},valueonly,separator=%x20)`,
     `%(trailers:key=${REVERTS},valueonly,separator=%x20)`].join(FIELD);
-  const raw = git(repo, ['log', `-n${limit}`, `--grep=^${TRAILER}: `, '--name-only', `--format=${format}`, 'HEAD'], {allowFail: true}) ?? '';
+  const raw = git(repo, ['log', `--grep=^${TRAILER}: `, '--name-only', `--format=${format}`, 'HEAD'], {allowFail: true}) ?? '';
   const commits = [];
   for (const block of raw.split(RECORD).slice(1)) {
     const [line, ...names] = block.split('\n');
