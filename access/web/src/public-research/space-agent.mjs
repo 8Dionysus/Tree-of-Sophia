@@ -9,6 +9,7 @@
 // star it reaches the star's projected centre and clicks. The page receives a person's events and answers as to a person.
 
 import {createAgentHand} from './agent-hand.mjs';
+import {CONTROL_PREFS_KEY,DEFAULT_KEYS,keyLabel,normalizePrefs} from './control-prefs.mjs';
 
 const STAR_COLUMNS=['id','label','kind','x','y','z','d','r','reach','flags'];
 const round=(value,digits=1)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
@@ -55,7 +56,17 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
   const timings={};
   const timed=(name,work)=>{const begun=performance.now(),value=work(),ms=performance.now()-begun;const t=timings[name]??={runs:0,last:0,mean:0};t.runs++;t.last=round(ms,2);t.mean=round(t.mean+(ms-t.mean)/t.runs,2);return {value,ms:round(ms,2)};};
   const view=()=>{const s=sky();if(!s?.scene)throw new TypeError('The space is not open on this page');if(watchRest&&!stopWatch)watch();return s;};
-  const body=()=>hand??=createAgentHand({doc,...handOptions});
+  // The hand keeps the device's pace: on a device that draws slowly each gesture lasts long enough to be drawn.
+  const body=()=>hand??=createAgentHand({doc,tempo:()=>{try{return sky()?.performance?.().frameMs??1000/60;}catch{return 1000/60;}},...handOptions});
+  // The keys of the stand's actions on this device (control-prefs.mjs), with the fixed keys beside them: one registry
+  // for the person's settings and the agent's hand.
+  const STAND_KEYS={palette:'Open the action palette',layer:'Switch the presence layer',search:'Search this space',frame:'Frame the whole space',bench:'Open the workbench',expand:'Expand the open card',stars:'Bring the focus to the stars',nextLink:'Next link of the chosen star',previousLink:'Previous link of the chosen star'};
+  const FIXED_KEYS=[['close','Escape',{},'Close the top layer (a reading, the bench, search, a comparison)'],['undo','KeyZ',{ctrl:true},'Undo a space action'],['redo','KeyZ',{ctrl:true,shift:true},'Redo a space action']];
+  function keys(){
+    let prefs;try{prefs=normalizePrefs(JSON.parse(globalThis.localStorage?.getItem(CONTROL_PREFS_KEY)??'null'));}catch{prefs=normalizePrefs(null);}
+    return [...Object.keys(DEFAULT_KEYS).map(action=>({action,code:prefs.keys[action],label:keyLabel(prefs.keys[action]),mods:{},does:STAND_KEYS[action]??action})),
+      ...FIXED_KEYS.map(([action,code,mods,does])=>({action,code,label:[mods.ctrl&&'Ctrl',mods.shift&&'Shift',keyLabel(code)].filter(Boolean).join('+'),mods,does}))];
+  }
   // A scene is read once per drawn frame: a second look at the same frame is the first one's.
   function scene(){
     const s=view(),frame=s.camera().frame;
@@ -106,6 +117,32 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     /** Resolves once the space rests. */
     settled(timeout){return view().settled(timeout);},
 
+    /**
+     * How fast this device runs the space now: frames per second while it moves, a frame's cost, the pace the sky chose,
+     * and what the eyes cost. All of it is read from running averages; nothing is measured anew.
+     */
+    performance(){
+      const s=view(),p=s.performance?.()??{};
+      const level=p.fps>=50?'fluent':p.fps>=28?'steady':p.fps>=18?'slow':'strained';
+      return {...p,level,sensors:JSON.parse(JSON.stringify(timings)),handFrameMs:Math.round(Math.min(200,p.frameMs??16.7)*10)/10};
+    },
+    /** The keys of the stand's actions, as the person's settings give them. */
+    keys,
+    /** Press the key of a named action (from keys()), or a physical key by its code with modifiers. */
+    async press({action=null,code=null,ctrl=false,shift=false,alt=false,meta=false}={}){
+      let mods={ctrl,shift,alt,meta};
+      if(action){const found=keys().find(item=>item.action===action);if(!found)throw new TypeError('Unknown action key');code=found.code;mods={...mods,...found.mods};}
+      if(!code)throw new TypeError('Name an action or a key code');
+      const done=await body().press(code,mods);await view().settled(1500);return done;
+    },
+    /** Pinch with two fingers about a star, a client point or the middle of the space: ratio 2 brings the space twice as near. */
+    async pinch(ratio,{at=null}={}){
+      const s=view(),c=s.camera(),shot=scene().value;let point=at&&typeof at==='object'?at:null;
+      if(typeof at==='string'){const star=shot.stars.find(item=>item.id===at);if(star)point=client(shot,star);}
+      point??=client(shot,quietSpot());
+      await body().pinch(ratio,{center:point});await view().settled(3000);
+      return {asked:ratio,zoom:{before:round(c.target.zoom,3),after:round(view().camera().target.zoom,3)}};
+    },
     hand:body,
     /** Reach the hand to a star's centre as it is drawn now. */
     async pointAt(id){const s=scene().value,star=s.stars.find(item=>item.id===id);if(!star)throw new TypeError('Unknown star');if(!star.shown||!star.inView)throw new TypeError('The star is out of sight; turn or zoom toward it first.');return body().moveTo(client(s,star),{width:Math.max(8,star.r*2+6)});},

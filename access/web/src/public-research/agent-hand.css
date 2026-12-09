@@ -7,3 +7,8 @@
 .agent-hand-name{position:absolute;left:18px;top:18px;padding:1px 6px;border-radius:8px;font:500 10.5px/1.4 Inter,system-ui,sans-serif;letter-spacing:.02em;color:#6f4f1c;background:rgba(251,243,226,.86);border:1px solid rgba(184,135,58,.35);white-space:nowrap}
 :root[data-theme="night"] .agent-hand-name,.theme-night .agent-hand-name{color:#f0d9a8;background:rgba(36,28,16,.82)}
 @media (prefers-reduced-motion: reduce){.agent-hand-ring{display:none}}
+/* Fingers: on a touch screen the hand is a soft fingertip, and a second one shows while two fingers pinch. */
+.agent-hand[data-mode="touch"] svg{display:none}
+.agent-hand[data-mode="touch"] .agent-hand-ring,.agent-hand-finger{left:-13px;top:-13px;width:26px;height:26px;background:radial-gradient(circle,rgba(251,243,226,.85) 0 38%,var(--hand-glow,rgba(214,170,92,.32)) 40%,transparent 72%);border:1.5px solid rgba(184,135,58,.55)}
+.agent-hand-finger{position:fixed;z-index:2147483000;pointer-events:none;border-radius:50%;will-change:transform;margin:0;left:-13px;top:-13px}
+.agent-hand-finger[hidden]{display:none}

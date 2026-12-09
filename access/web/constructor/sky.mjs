@@ -1268,6 +1268,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     const spent=performance.now()-started;frameCount++;drawSum+=spent;frameSum+=elapsed*1000;
     // What a full frame costs here decides how often a moving view is drawn.
     if(domFrame&&!still)motionCost+=(spent-motionCost)*.15;
+    // How fast this device draws, kept as running averages so that reading it costs nothing (performance()).
+    perf.draw+=(spent-perf.draw)*.1;if(!still&&elapsed>0&&elapsed<.25){const gap=elapsed*1000;perf.gap+=(gap-perf.gap)*.1;if(full)perf.fullGap+=(gap-perf.fullGap)*.1;}
     if(frameCount%90===0){root.dataset.drawMs=(drawSum/90).toFixed(2);root.dataset.frameMs=(frameSum/90).toFixed(2);root.dataset.frames=String(frameCount);drawSum=frameSum=0;}
     const camera=[yaw,pitch,zoom,pan.x,pan.y].map(x=>x.toFixed(3)).join(',');if(root.dataset.camera!==camera)root.dataset.camera=camera;
     // The pose names the zoom too, so a stand can show more of a chosen star the nearer the reader comes.
@@ -1288,6 +1290,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   }
   // What an agent reads of the space: the camera's numbers, and every star, link and name where the frame put them.
   // These are read from the same state the frame is drawn from and never change it (TOS-D-0092).
+  const perf={draw:4,gap:1000/60,fullGap:1000/60};
   let frameSeq=0,waiters=[],restedAt=0;const restListeners=new Set();
   function settle(){const ready=waiters;waiters=[];for(const resolve of ready)resolve(true);}
   const round=(value,digits=2)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
@@ -1701,6 +1704,15 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       return {frame:frameSeq,size:{width:round(origin.width,1),height:round(origin.height,1)},origin:{x:round(origin.left,1),y:round(origin.top,1)},camera:cameraNumbers(false),selected:selectedId,selectedLink:selectedEdgeId,
         stars,order,links:links?edges.map(e=>{const a=byId.get(e.from),b=byId.get(e.to);return {id:e.id,from:e.from,to:e.to,kind:e.kind,shown:!!(a?.shown&&b?.shown)&&!e.latent,label:e.el.hidden?null:(e.el.getAttribute('aria-label')||'').slice(0,160),labelBox:boxOf(e.el)};}):[],
         clusters:clusters.map(c=>({id:c.id,title:c.title.textContent,box:boxOf(c.el)})).filter(c=>c.box),cost:{all:round(performance.now()-begun),reach:round(cost.reach),labels:round(cost.labels)}};
+    },
+    /**
+     * How fast this device draws the space now, from running averages the frame keeps: the gap between frames while
+     * the view moves and at rest, a frame's script time, the cost of a full frame, the pace the sky chose and its renderer.
+     */
+    performance(){
+      const nav=globalThis.navigator??{};
+      return {renderer,software:softwareRenderer,fps:round(1000/Math.max(1,perf.fullGap),1),ambientFps:round(1000/Math.max(1,perf.gap),1),frameMs:round(perf.fullGap,2),drawMs:round(perf.draw,2),fullFrameMs:round(motionCost,2),
+        cap:round(1000/(softwareRenderer?1000/28:MOTION_FRAMES[pace]),0),frames:frameCount,playing,dpr:round(dpr,2),cores:nav.hardwareConcurrency??null,memoryGb:nav.deviceMemory??null,reducedMotion:reduced.matches};
     },
     /** Hear each time the space comes to rest after moving; returns a function that stops listening. */
     onRest(listener){restListeners.add(listener);return ()=>restListeners.delete(listener);},

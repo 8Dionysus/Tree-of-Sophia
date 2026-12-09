@@ -46,7 +46,16 @@ programs that prepare what the agent sees.
    computed from the camera: a turn of an angle is a drag of angle / turn per
    pixel, a zoom by a ratio is a wheel of ln(ratio) / zoom per wheel pixel.
    Every gesture is seeded and recorded; a record replays exactly.
-5. **Agents reach all of it as WebMCP tools `tos.space.*`** and, for an agent
+5. **The app knows its own speed.** The sky keeps running averages of the
+   gap between frames, a frame's script time and a full frame's cost; reading
+   them (`performance()`) measures nothing anew. The hand reads the frame time
+   and makes each reach last at least ten frames, so a slow device still draws
+   it whole.
+6. **Keys and fingers.** The hand presses the stand's keys with a typist's
+   rhythm from the person's own key settings (`control-prefs.mjs`), one registry
+   for the person and the agent, and acts with fingers as on a phone: a one-finger
+   drag and a two-finger pinch.
+7. **Agents reach all of it as WebMCP tools `tos.space.*`** and, for an agent
    driving the browser, as the page's `tosSpace`.
 
 ## Options Considered

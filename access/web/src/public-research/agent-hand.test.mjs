@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {fittsSeconds,minimumJerk,planReach,seeded} from './agent-hand.mjs';
+import {fittsSeconds,keyOf,minimumJerk,planReach,seeded} from './agent-hand.mjs';
 
 describe('the agent hand',()=>{
   it('plans the same reach from the same seed, and another from another',()=>{
@@ -32,5 +32,13 @@ describe('the agent hand',()=>{
     const r=seeded(42),values=Array.from({length:2000},()=>r.normal(0,1));
     expect(Math.max(...values.map(Math.abs))).toBeLessThanOrEqual(2.5);
     const mean=values.reduce((a,b)=>a+b,0)/values.length;expect(Math.abs(mean)).toBeLessThan(.1);
+  });
+  it('lasts long enough on a slow device for the space to draw the reach in enough frames',()=>{
+    const quick=planReach({x:0,y:0},{x:40,y:0},{seed:3,frame:1000/60}),slow=planReach({x:0,y:0},{x:40,y:0},{seed:3,frame:80,minFrames:10});
+    expect(slow.at(-1).t).toBeGreaterThanOrEqual(800);expect(quick.at(-1).t).toBeLessThan(400);
+    expect(slow.length).toBeGreaterThanOrEqual(10);
+  });
+  it('names the character a physical key gives',()=>{
+    expect(keyOf('KeyO')).toBe('o');expect(keyOf('KeyO',true)).toBe('O');expect(keyOf('Slash')).toBe('/');expect(keyOf('Escape')).toBe('Escape');expect(keyOf('Digit7')).toBe('7');
   });
 });
