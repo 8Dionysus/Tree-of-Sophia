@@ -119,7 +119,7 @@ export function connectResearchPage({index,space,experience,session,api,workspac
     inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async()=>({content:[{type:'text',text:JSON.stringify(viewState()??{})}]})});
   // The agent's eyes and body in the space (TOS-D-0092): sensors that read the sky's own numbers, and a hand that acts
   // through a person's pointer events. The same object is the page's `tosSpace` for an agent that drives the browser.
-  // The operator's mode for recordings (TOS-D-0095): Alt+O for a person, tos.space.operator for an agent, ?operator=full
+  // The operator's mode for recordings (TOS-D-0096): Alt+O for a person, tos.space.operator for an agent, ?operator=full
   // to open the stand already in a clean frame. Its soft form tidies with the same hand.
   let spaceAgent=null;
   const operator=space.sky?createOperatorMode({doc:targetDocument,sky:space.sky,hand:()=>spaceAgent?.hand()??null,locale:()=>locale(),start:modeFromAddress(targetDocument.defaultView?.location?.search??'')}):null;

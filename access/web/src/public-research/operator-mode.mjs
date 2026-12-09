@@ -1,4 +1,4 @@
-// The operator's mode: a clean frame for a recording of the agent at work (TOS-D-0095).
+// The operator's mode: a clean frame for a recording of the agent at work (TOS-D-0096).
 //
 // Two forms, both needed:
 //  · soft — the stand keeps its interface, and before each gesture the agent's hand puts away what is in the way: the

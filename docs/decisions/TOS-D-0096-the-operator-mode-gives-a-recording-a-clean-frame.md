@@ -1,8 +1,8 @@
-# TOS-D-0095 The Operator Mode Gives a Recording a Clean Frame
+# TOS-D-0096 The Operator Mode Gives a Recording a Clean Frame
 
 ## Index Metadata
 
-- Decision ID: TOS-D-0095
+- Decision ID: TOS-D-0096
 - Original date: 2026-12-09
 - Surface classes: access/web, access/webmcp
 - ToS layers: access

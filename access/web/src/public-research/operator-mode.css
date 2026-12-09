@@ -1,4 +1,4 @@
-/* The operator's mode (operator-mode.mjs, TOS-D-0095): the full mode fades the chrome out of the frame, then lets the
+/* The operator's mode (operator-mode.mjs, TOS-D-0096): the full mode fades the chrome out of the frame, then lets the
    space take its room; the note names a mode a person turned for a moment. */
 html[data-operator] :is(#research-bar,.ps-lens-rail,.ps-map-tools,.ps-controls,.ps-relations,.ps-footer,.ps-column-tab,.ps-hint,.rb-menu,.al-tray,.al-toast){transition:opacity .32s ease,visibility 0s linear 0s}
 html[data-operator=full] :is(#research-bar,.ps-lens-rail,.ps-map-tools,.ps-controls,.ps-relations,.ps-footer,.ps-column-tab,.ps-hint,.rb-menu,.al-tray,.al-toast){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
