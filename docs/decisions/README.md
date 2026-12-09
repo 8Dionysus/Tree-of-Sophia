@@ -2361,3 +2361,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0088 — Forward-Only Canonical Profile](TOS-D-0088-forward-only-canonical-profile.md), 2026-11-02, accepted by explicit operator instruction; implementation pending.
 - [TOS-D-0089 — Accepted Links Written into the Local Bonsai](TOS-D-0089-accepted-links-written-into-the-local-bonsai.md), 2026-12-09, accepted by explicit operator instruction.
 - [TOS-D-0090 — The Live Interface with a Way Back](TOS-D-0090-the-live-interface-with-a-way-back.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0093 — One Keymap for the Person and Agents](TOS-D-0093-one-keymap-for-the-person-and-agents.md), 2026-12-09, accepted by explicit operator instruction.
