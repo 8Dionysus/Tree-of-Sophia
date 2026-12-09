@@ -43,6 +43,10 @@ describe('links the person accepted at the act desk',()=>{
     expect(acceptedLink(proposal('p3',{kind:'contrasts',from:phaedo,to:{w:'nowhere',loc:'1'}}),{proposal:'p3',review:'r3',decision:'accept'},review('r3'),collection).reason).toMatch(/not cited/);
     expect(acceptedLink(proposal('p4',{kind:'contrasts',from:phaedo,to:epicurus}),{proposal:'p4',review:'r4',decision:'reject'},review('r4','reject'),collection).reason).toMatch(/does not accept/);
   });
+  it('keep the accepted words whole, however long',()=>{
+    const long='Слово '.repeat(1000).trim();
+    expect(proposedLink(proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius},long)).words).toBe(long);
+  });
   it('take the person\'s edit as the words and keep the proposed words beside them',()=>{
     const made=acceptedLink(proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius}),{proposal:'p1',review:'r1',decision:'accept-with-edit'},review('r1','accept-with-edit','Точнее: два ответа на страх смерти.'),collection);
     expect(made.record.words).toBe('Точнее: два ответа на страх смерти.');
@@ -78,18 +82,19 @@ describe('the applier at the person\'s bridge',()=>{
     symlinkSync(join(root,'ToS'),join(dir,'ToS'));
     return dir;
   }
-  function bridge(journal){
-    const appended=[];
+  function bridge(journal,window=1000){
+    const appended=[],asked=[];
     const fetch=async(url,init={})=>{
       const path=new URL(url).pathname,body=init.body?JSON.parse(init.body):undefined;
       if(path==='/antiquity/')return new Response('<!doctype html>',{headers:{'set-cookie':'tos_bridge=k; Path=/; HttpOnly'}});
       if(init.headers?.cookie!=='tos_bridge=k')return Response.json({error:'bridge_person_only'},{status:403});
+      if(path==='/__bridge/v1/hello')return Response.json({schema:'tos.bridge.v1',person:true,window});
       if(path==='/__bridge/v1/query')return Response.json({proposals:journal.decided});
-      if(path==='/__bridge/v1/records')return Response.json({rows:body.ids.filter(id=>journal.records[id]).map(id=>({id,record:journal.records[id]}))});
+      if(path==='/__bridge/v1/records'){asked.push(body.ids.length);return Response.json({rows:body.ids.slice(0,window).filter(id=>journal.records[id]).map(id=>({id,record:journal.records[id]}))});}
       if(path==='/__bridge/v1/acts'){for(const record of body){appended.push(record);journal.records[record.id]=record;}return Response.json({appended:body,failure:null});}
       return Response.json({error:'bridge_unknown'},{status:404});
     };
-    return {fetch,appended};
+    return {fetch,appended,asked};
   }
   it('write the accepted link into the stand\'s objects, refuse the rest with a reason, and answer each once',async()=>{
     const home=checkout();
@@ -108,6 +113,14 @@ describe('the applier at the person\'s bridge',()=>{
     expect(appended.map(record=>[record.id,record.targets[0]])).toEqual([['applied-p1','act:p1'],['applied-p2','act:p2']]);
     const again=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
     expect([again.added.length,again.refused.length,appended.length]).toEqual([0,0,2]);
+  });
+  it('ask for records within the bridge\'s window, so no proposal or review is lost to a cut answer',async()=>{
+    const home=checkout();
+    const journal={decided:[{proposal:'p1',review:'r1',decision:'accept-with-edit'}],records:{p1:proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius}),r1:review('r1','accept-with-edit','Слова человека.')}};
+    const {fetch,asked}=bridge(journal,2);
+    const {added}=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
+    expect(asked).toEqual([2,1]);
+    expect(added[0].words).toBe('Слова человека.');
   });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);
