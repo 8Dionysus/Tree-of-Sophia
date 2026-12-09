@@ -75,8 +75,8 @@ const KIT = [
   {name: 'tos_kit_screenshot', annotations: read, description: 'A picture of the agent window as the person sees it; saved as PNG and returned as an image.',
     inputSchema: object({path: {type: 'string'}, full_page: {type: 'boolean'}})},
   {name: 'tos_kit_record_start', annotations: {readOnlyHint: false},
-    description: `Start recording the agent window to a video (H.264 MP4 where ffmpeg has it; default folder ${videosDir()}). For a clean recording open the stand with operator: full first.`,
-    inputSchema: object({path: {type: 'string'}, fps: {type: 'integer', minimum: 10, maximum: 60}})},
+    description: `Start recording the agent window to a video (H.264 MP4 where ffmpeg has it; default folder ${videosDir()}). For a clean recording open the stand with operator: full first. idle: cut (default) leaves out the time the agent spends thinking between tool calls, so the video holds only the gestures and their settling; keep records real time.`,
+    inputSchema: object({path: {type: 'string'}, fps: {type: 'integer', minimum: 10, maximum: 60}, idle: {type: 'string', enum: ['cut', 'keep']}})},
   {name: 'tos_kit_record_stop', annotations: {readOnlyHint: false}, description: 'Stop the recording and return its file, length and frame count.', inputSchema: object()},
   {name: 'tos_kit_capabilities', annotations: read,
     description: 'What the Tree offers an agent, read from its contracts now: keys (keymap), page commands, act kinds and categories, agent roles, canon forms (what a proposal must fill), interface edits with rollback. Pass section to read one.',
@@ -152,7 +152,7 @@ async function callTool(wire, input) {
       const page = window.page();
       if (!page) throw new Error('Окно стенда закрыто: сначала tos_kit_open.');
       const stand = /\/(\w+)\/?(\?|$)/.exec(new URL(page.url()).pathname)?.[1] ?? 'tos';
-      return text(await recorder.start(page, {path: input.path, fps: input.fps, name: `tos-${stand}`}));
+      return text(await recorder.start(page, {path: input.path, fps: input.fps, idle: input.idle, name: `tos-${stand}`}));
     }
     case 'tos_kit_record_stop': return text(await recorder.stop());
     case 'tos_kit_capabilities': {
@@ -198,7 +198,7 @@ mcp = serve({
   info: {name: 'tos', title: 'Древо Софии — набор агента', version: '1.0.0'},
   instructions: INSTRUCTIONS,
   listTools,
-  callTool,
+  callTool: async (name, input) => { recorder.activity.start(); try { return await callTool(name, input); } finally { recorder.activity.end(); } },
   listPrompts: async () => playbooks(PLAYBOOKS).map(({name, description}) => ({name, description})),
   getPrompt: async name => {
     const one = playbooks(PLAYBOOKS).find(p => p.name === name);

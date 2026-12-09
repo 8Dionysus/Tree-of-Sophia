@@ -27,7 +27,14 @@ export function pickEncoder() {
 export function createRecorder({log = () => {}} = {}) {
   let session = null;
 
-  async function start(page, {path, fps = 30, name = 'tos'} = {}) {
+  // An agent thinks between its gestures; a person watching the video should not wait for it. With idle 'cut' (the
+  // default) the clock writes frames only while a tool is working and for a short tail after it, so the video is the
+  // gestures themselves; 'keep' records real time.
+  let busy = 0, lastBusy = 0;
+  const TAIL_MS = 700;
+  const activity = {start() { busy += 1; lastBusy = Date.now(); }, end() { busy = Math.max(0, busy - 1); lastBusy = Date.now(); }};
+
+  async function start(page, {path, fps = 30, name = 'tos', idle = 'cut'} = {}) {
     if (session) throw new Error(`Запись уже идёт: ${session.path}`);
     const encoder = pickEncoder();
     if (!encoder) throw new Error('ffmpeg не найден: запись видео недоступна (снимки tos_kit_screenshot работают).');
@@ -49,8 +56,10 @@ export function createRecorder({log = () => {}} = {}) {
     await cdp.send('Page.startScreencast', {format: 'jpeg', quality: 92, everyNthFrame: 1,
       maxWidth: Math.round(size.w * size.dpr), maxHeight: Math.round(size.h * size.dpr)});
     // A steady clock: the last picture is held until the next one comes, so the video keeps real time.
+    state.idle = idle; state.skipped = 0;
     state.timer = setInterval(() => {
       if (!state.latest || !ffmpeg.stdin.writable) return;
+      if (state.idle === 'cut' && !busy && Date.now() - lastBusy > TAIL_MS && state.frames > fps) { state.skipped += 1; return; }
       ffmpeg.stdin.write(state.latest);
       state.frames += 1;
     }, 1000 / fps);
@@ -69,8 +78,9 @@ export function createRecorder({log = () => {}} = {}) {
     if (code !== 0) throw new Error(`ffmpeg завершился с кодом ${code}: ${state.errors().slice(-400)}`);
     let bytes = 0; try { bytes = statSync(state.path).size; } catch {}
     log(`recorded ${state.path}`);
-    return {path: state.path, seconds: Math.round(seconds * 10) / 10, frames: state.frames, picture_changes: state.changes, bytes};
+    return {path: state.path, seconds: Math.round(state.frames / state.fps * 10) / 10, wall_seconds: Math.round(seconds * 10) / 10,
+      idle: state.idle, idle_cut_seconds: Math.round(state.skipped / state.fps * 10) / 10, frames: state.frames, picture_changes: state.changes, bytes};
   }
 
-  return {start, stop, active: () => session ? {path: session.path, seconds: Math.round((Date.now() - session.started) / 100) / 10} : null};
+  return {start, stop, activity, active: () => session ? {path: session.path, seconds: Math.round((Date.now() - session.started) / 100) / 10} : null};
 }

@@ -129,6 +129,14 @@ test('an agent opens a stand and gets its page tools, the bridge and a recording
       const stopped = JSON.parse((await kit.request('tools/call', {name: 'tos_kit_record_stop', arguments: {}})).result.content[0].text);
       assert.ok(stopped.frames >= 10, JSON.stringify(stopped));
       assert.ok(statSync(stopped.path).size > 1000);
+
+      // The agent's thinking between calls is cut from the video by default.
+      await kit.request('tools/call', {name: 'tos_kit_record_start', arguments: {fps: 20}});
+      await kit.request('tools/call', {name: 'tos_page_bump', arguments: {}});
+      await new Promise(r => setTimeout(r, 2500));
+      await kit.request('tools/call', {name: 'tos_page_bump', arguments: {}});
+      const cut = JSON.parse((await kit.request('tools/call', {name: 'tos_kit_record_stop', arguments: {}})).result.content[0].text);
+      assert.ok(cut.idle_cut_seconds > 1 && cut.seconds < cut.wall_seconds - 1, JSON.stringify(cut));
     }
 
     const prompts = (await kit.request('prompts/list')).result.prompts.map(p => p.name);
