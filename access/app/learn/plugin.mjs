@@ -161,7 +161,9 @@ export function learnPath({repo, bridge, mode = process.env.TOS_APP_MODE ?? 'wor
           if (route === 'v1/events' && req.method === 'GET') return journalEvents(req, res, bridge);
           if (route === 'v1/progress' && req.method === 'POST') {
             const file = progressFile(); mkdirSync(dirname(file), {recursive: true});
-            const merged = mergeProgress(readProgress(file), await readBody(req));
+            // The body first, then read, merge and write with no await between: overlapping updates keep each other.
+            const update = await readBody(req);
+            const merged = mergeProgress(readProgress(file), update);
             writeFileSync(file, `${JSON.stringify(merged, null, 2)}\n`);
             return send(res, 200, {...merged, level: levelOf(merged), chosen: merged.level ?? null});
           }

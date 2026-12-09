@@ -64,9 +64,8 @@ const LESSONS = [
     rule: 'Решение без причины не принимается. Ctrl+Enter — принять, с Shift — отклонить; решает только человек.',
     spot: () => lessonGroup()?.querySelector('input.ad-input') ?? lessonGroup(),
     done: async state => {
-      const decided = await bridgeDecided();
-      const mine = decided.find(item => item.proposal === state.proposal);
-      if (mine) { state.decision = mine.decision; save(); }
+      const mine = await decisionOn(state.proposal);
+      if (mine) { state.decision = mine; save(); }
       return !!mine;
     }},
   {id: 'canon', leaf: 'Плод', title: 'Канон изменился',
@@ -130,9 +129,13 @@ function lessonGroup() {
   const groups = [...sheet.querySelectorAll('.ad-group')];
   return groups.find(group => /Связь|Link/.test(group.querySelector('h3')?.textContent ?? '') && /tutor|сценарий/.test(group.textContent)) ?? groups[0] ?? null;
 }
-async function bridgeDecided() {
-  const answer = await json('/__bridge/v1/query', {view: 'decided', limit: 1000}).catch(() => ({}));
-  return answer.proposals ?? [];
+// The person's decision on one proposal, whatever it was: the history fold carries rejections too (the decided view
+// lists accepted proposals only).
+async function decisionOn(proposal) {
+  if (!proposal) return null;
+  const answer = await json('/__bridge/v1/query', {view: 'history', id: proposal}).catch(() => null);
+  const decision = answer?.decision?.decision ?? null;
+  return decision && decision !== 'defer' ? decision : null;
 }
 
 // ------------------------------------------------------------------ the guide's own surface
