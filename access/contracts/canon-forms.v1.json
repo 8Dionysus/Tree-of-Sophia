@@ -1,0 +1,472 @@
+{
+  "schema": "tos.canon.forms.v1",
+  "description": "The forms a proposal must fill before the person may accept it into a stand's data (TOS-D-0091, TOS-D-0097). A form names what the proposer writes, what the bonsai completes from its own data, and what the person's review adds. A proposal that does not pass its form cannot be accepted: the act desk keeps «Принять» closed and says which field is missing, and the bonsai's applier refuses it. A category without a form here still leaves only as a change packet.",
+  "who": {
+    "proposer": "written by the author of the proposal (an agent or the person)",
+    "bonsai": "completed by the stand's bonsai from its own modules and the witnesses it reads; a gap here is the bonsai's to fill, and `node bonsai/lib/cli.mjs canon-ready <stand>` lists it",
+    "review": "added by the person's review at the act desk"
+  },
+  "forms": [
+    {
+      "id": "link",
+      "version": 1,
+      "kind": "proposal",
+      "category": "relation",
+      "discriminator": "change.link",
+      "missing_discriminator": "A relation proposal without change.link names no exact pair of places; it cannot be accepted into a stand.",
+      "description": "A link between two exact places of texts. Each end is shown as the words of the original at that place, with the work, its author, the human locator, the edition or translation it is read in, its licence and the revision of its text; the link carries its kind and the reason the proposer gives for it.",
+      "fields": [
+        {
+          "path": "change.link.kind",
+          "who": "proposer",
+          "rule": "one of the stand's link kinds: repeats, varies, develops, contrasts, echoes, answers, recalls, prepares",
+          "label": {
+            "ru": "Вид связи",
+            "en": "Kind of link"
+          }
+        },
+        {
+          "path": "change.link.from",
+          "who": "proposer",
+          "rule": "an exact place as the stand cites it: {w, u:[first unit, last unit], s?, e?} or {w, loc}",
+          "label": {
+            "ru": "Место 1",
+            "en": "Place 1"
+          }
+        },
+        {
+          "path": "change.link.to",
+          "who": "proposer",
+          "rule": "an exact place, not the same as the first",
+          "label": {
+            "ru": "Место 2",
+            "en": "Place 2"
+          }
+        },
+        {
+          "path": "change.link.quotes.from",
+          "who": "proposer",
+          "rule": "8–400 characters copied word for word from the original at place 1; checked against the witness's text",
+          "label": {
+            "ru": "Цитата места 1",
+            "en": "Quotation of place 1"
+          }
+        },
+        {
+          "path": "change.link.quotes.to",
+          "who": "proposer",
+          "rule": "8–400 characters copied word for word from the original at place 2; checked against the witness's text",
+          "label": {
+            "ru": "Цитата места 2",
+            "en": "Quotation of place 2"
+          }
+        },
+        {
+          "path": "change.statement",
+          "who": "proposer",
+          "rule": "the reason for the link in the proposer's words, 20–2000 characters: what each place says and why the kind fits",
+          "label": {
+            "ru": "Обоснование",
+            "en": "Reason"
+          }
+        },
+        {
+          "path": "grounds",
+          "who": "proposer",
+          "rule": "at least one ground address in the act record",
+          "label": {
+            "ru": "Основания",
+            "en": "Grounds"
+          }
+        },
+        {
+          "path": "author.model",
+          "who": "proposer",
+          "rule": "an agent names its model (act-record.v1)",
+          "label": {
+            "ru": "Модель агента",
+            "en": "Agent's model"
+          }
+        },
+        {
+          "path": "cite.*.work",
+          "who": "bonsai",
+          "rule": "the work's title and author, from the stand's collection",
+          "label": {
+            "ru": "Произведение и автор",
+            "en": "Work and author"
+          }
+        },
+        {
+          "path": "cite.*.locator",
+          "who": "bonsai",
+          "rule": "the human locator of the place (a Stephanus or Bekker number, a book and lines, a section), from the place's own label, the reading that cites it, or the stand's locators module",
+          "label": {
+            "ru": "Место в издании",
+            "en": "Locator"
+          }
+        },
+        {
+          "path": "cite.*.witness",
+          "who": "bonsai",
+          "rule": "the edition or translation the place is read in: its label, language, licence, attribution and the sha256 revision of its text",
+          "label": {
+            "ru": "Издание и лицензия",
+            "en": "Edition and licence"
+          }
+        },
+        {
+          "path": "cite.*.text",
+          "who": "bonsai",
+          "rule": "the original's text at the place, read from the witness, which holds the quotation",
+          "label": {
+            "ru": "Текст места",
+            "en": "Text of the place"
+          }
+        },
+        {
+          "path": "cite.*.readings",
+          "who": "bonsai",
+          "rule": "the stand's readings that cite the place; the two ends lie on two readings",
+          "label": {
+            "ru": "Чтения стенда",
+            "en": "Readings of the stand"
+          }
+        },
+        {
+          "path": "review.reason",
+          "who": "review",
+          "rule": "the person's reason for the decision",
+          "label": {
+            "ru": "Причина решения",
+            "en": "Reason for the decision"
+          }
+        }
+      ],
+      "written": "{kind, from, to, form: act:<proposal>, words, quotes:{from,to}, cite:{from,to}: {locator, version, revision}, proposed:{by, model?, at}, accepted:{proposal, review, decision, reason, at}}",
+      "required": true
+    },
+    {
+      "id": "title",
+      "version": 1,
+      "kind": "proposal",
+      "category": "reading",
+      "discriminator": "change.title",
+      "required": false,
+      "description": "A new title of one of the stand's readings or of a step of a reading, in every language the stand speaks. The person sees the old and the new title beside the place the reading shows, with its source.",
+      "fields": [
+        {
+          "path": "change.title.reading",
+          "who": "proposer",
+          "rule": "the ID of a reading of the stand's collection",
+          "label": {
+            "ru": "Чтение",
+            "en": "Reading"
+          }
+        },
+        {
+          "path": "change.title.step",
+          "who": "proposer",
+          "rule": "optional: the ID of a step of that reading",
+          "label": {
+            "ru": "Шаг чтения",
+            "en": "Step of the reading"
+          }
+        },
+        {
+          "path": "change.title.from",
+          "who": "proposer",
+          "rule": "the title as it stands now, {ru, en}; a stale title is refused",
+          "label": {
+            "ru": "Было",
+            "en": "Was"
+          }
+        },
+        {
+          "path": "change.title.to",
+          "who": "proposer",
+          "rule": "the new title in every language of the stand (en, ru, es, de, zh-Hans), 2–120 characters each, different from the old",
+          "label": {
+            "ru": "Станет",
+            "en": "Becomes"
+          }
+        },
+        {
+          "path": "change.statement",
+          "who": "proposer",
+          "rule": "the reason, 20–2000 characters: what the place says that the old title misses",
+          "label": {
+            "ru": "Обоснование",
+            "en": "Reason"
+          }
+        },
+        {
+          "path": "grounds",
+          "who": "proposer",
+          "rule": "at least one ground address",
+          "label": {
+            "ru": "Основания",
+            "en": "Grounds"
+          }
+        },
+        {
+          "path": "author.model",
+          "who": "proposer",
+          "rule": "an agent names its model",
+          "label": {
+            "ru": "Модель агента",
+            "en": "Agent's model"
+          }
+        },
+        {
+          "path": "cite.place",
+          "who": "bonsai",
+          "rule": "the place the reading shows, with its source in tiers",
+          "label": {
+            "ru": "Место чтения",
+            "en": "Place of the reading"
+          }
+        },
+        {
+          "path": "review.reason",
+          "who": "review",
+          "rule": "the person's reason for the decision",
+          "label": {
+            "ru": "Причина решения",
+            "en": "Reason for the decision"
+          }
+        }
+      ],
+      "written": "collection.json: the title {ru, en}; bonsai/locales/<es|de|zh-Hans>.json: the new English title's translation"
+    },
+    {
+      "id": "caption",
+      "version": 1,
+      "kind": "proposal",
+      "category": "media",
+      "discriminator": "change.caption",
+      "required": false,
+      "description": "The words of an image on a card: the text a screen reader speaks (what is seen), and optionally a visible caption, in every language of the stand, grounded in the provider's own record of the work.",
+      "fields": [
+        {
+          "path": "change.caption.use",
+          "who": "proposer",
+          "rule": "the use of the image: {subject, image, role} as media.json binds it",
+          "label": {
+            "ru": "Изображение",
+            "en": "Image"
+          }
+        },
+        {
+          "path": "change.caption.alt",
+          "who": "proposer",
+          "rule": "what is seen, for a screen reader, in every language of the stand, 10–250 characters each",
+          "label": {
+            "ru": "Текст для экранного чтения",
+            "en": "Screen reader text"
+          }
+        },
+        {
+          "path": "change.caption.caption",
+          "who": "proposer",
+          "rule": "optional: a visible caption in every language of the stand, up to 200 characters each",
+          "label": {
+            "ru": "Подпись",
+            "en": "Caption"
+          }
+        },
+        {
+          "path": "change.caption.basis",
+          "who": "proposer",
+          "rule": "the fields of the provider's record the words rest on, such as titles.0, made.0, dating, holder",
+          "label": {
+            "ru": "Опора в записи",
+            "en": "Basis in the record"
+          }
+        },
+        {
+          "path": "change.statement",
+          "who": "proposer",
+          "rule": "the reason, 20–2000 characters",
+          "label": {
+            "ru": "Обоснование",
+            "en": "Reason"
+          }
+        },
+        {
+          "path": "grounds",
+          "who": "proposer",
+          "rule": "at least one ground address",
+          "label": {
+            "ru": "Основания",
+            "en": "Grounds"
+          }
+        },
+        {
+          "path": "author.model",
+          "who": "proposer",
+          "rule": "an agent names its model",
+          "label": {
+            "ru": "Модель агента",
+            "en": "Agent's model"
+          }
+        },
+        {
+          "path": "cite.record",
+          "who": "bonsai",
+          "rule": "the work's provider record and the image's rights, in tiers",
+          "label": {
+            "ru": "Запись поставщика",
+            "en": "Provider record"
+          }
+        },
+        {
+          "path": "review.reason",
+          "who": "review",
+          "rule": "the person's reason for the decision",
+          "label": {
+            "ru": "Причина решения",
+            "en": "Reason for the decision"
+          }
+        }
+      ],
+      "written": "media.json: the use's alt and caption {ru, en}; bonsai/locales/<es|de|zh-Hans>.json: their translations"
+    },
+    {
+      "id": "fragment",
+      "version": 1,
+      "kind": "proposal",
+      "category": "reading",
+      "discriminator": "change.fragment",
+      "required": false,
+      "description": "New bounds of the fragment a reading shows: the place it cites in the original. The proposer proves the new bounds with the words the fragment opens and closes with; the person sees the old and the new fragment with their sources.",
+      "fields": [
+        {
+          "path": "change.fragment.reading",
+          "who": "proposer",
+          "rule": "the ID of a reading of the stand's collection",
+          "label": {
+            "ru": "Чтение",
+            "en": "Reading"
+          }
+        },
+        {
+          "path": "change.fragment.step",
+          "who": "proposer",
+          "rule": "optional: the ID of a step of that reading",
+          "label": {
+            "ru": "Шаг чтения",
+            "en": "Step of the reading"
+          }
+        },
+        {
+          "path": "change.fragment.index",
+          "who": "proposer",
+          "rule": "optional: which of its citations, from 0",
+          "label": {
+            "ru": "Номер цитаты",
+            "en": "Citation number"
+          }
+        },
+        {
+          "path": "change.fragment.from",
+          "who": "proposer",
+          "rule": "the place cited now; a stale place is refused",
+          "label": {
+            "ru": "Было",
+            "en": "Was"
+          }
+        },
+        {
+          "path": "change.fragment.to",
+          "who": "proposer",
+          "rule": "the new exact place, in the same work",
+          "label": {
+            "ru": "Станет",
+            "en": "Becomes"
+          }
+        },
+        {
+          "path": "change.fragment.opening",
+          "who": "proposer",
+          "rule": "8–200 characters the new fragment opens with, word for word",
+          "label": {
+            "ru": "Начало фрагмента",
+            "en": "Opening of the fragment"
+          }
+        },
+        {
+          "path": "change.fragment.closing",
+          "who": "proposer",
+          "rule": "8–200 characters the new fragment closes with, word for word",
+          "label": {
+            "ru": "Конец фрагмента",
+            "en": "Closing of the fragment"
+          }
+        },
+        {
+          "path": "change.statement",
+          "who": "proposer",
+          "rule": "the reason, 20–2000 characters",
+          "label": {
+            "ru": "Обоснование",
+            "en": "Reason"
+          }
+        },
+        {
+          "path": "grounds",
+          "who": "proposer",
+          "rule": "at least one ground address",
+          "label": {
+            "ru": "Основания",
+            "en": "Grounds"
+          }
+        },
+        {
+          "path": "author.model",
+          "who": "proposer",
+          "rule": "an agent names its model",
+          "label": {
+            "ru": "Модель агента",
+            "en": "Agent's model"
+          }
+        },
+        {
+          "path": "cite.*.text",
+          "who": "bonsai",
+          "rule": "the original's text at the old and the new place",
+          "label": {
+            "ru": "Текст места",
+            "en": "Text of the place"
+          }
+        },
+        {
+          "path": "cite.*.locator",
+          "who": "bonsai",
+          "rule": "the human locator of each place",
+          "label": {
+            "ru": "Место в издании",
+            "en": "Locator"
+          }
+        },
+        {
+          "path": "review.reason",
+          "who": "review",
+          "rule": "the person's reason for the decision",
+          "label": {
+            "ru": "Причина решения",
+            "en": "Reason for the decision"
+          }
+        }
+      ],
+      "written": "collection.json: the reading's citation"
+    }
+  ],
+  "locales": [
+    "en",
+    "ru",
+    "es",
+    "de",
+    "zh-Hans"
+  ]
+}
