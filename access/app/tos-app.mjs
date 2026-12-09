@@ -141,7 +141,7 @@ export function ensurePractice({fresh = false} = {}) {
     const at = git(target, ['rev-parse', 'HEAD']);
     if (at !== head) {
       try { execFileSync('git', ['-C', target, 'merge-base', '--is-ancestor', at, head], {stdio: 'ignore'}); git(target, ['checkout', '-q', '--detach', head]); }
-      catch { /* the person's own commits stay; «Начать заново» gives a fresh ground */ }
+      catch { /* the person's own commits stay; «Начать полигон заново» gives a fresh ground */ }
     }
   }
   const link = (from, to) => { if (!existsSync(to)) symlinkSync(from, to); };
