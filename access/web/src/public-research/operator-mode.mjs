@@ -22,14 +22,14 @@ export const OPERATOR_CHROME=Object.freeze(['#research-bar','.ps-lens-rail','.ps
 
 /**
  * The layers the soft mode puts away. `always`: whenever the hand acts; otherwise only when the layer covers the point
- * the hand reaches for. `close`: a selector of the layer's own close inside it, the word Escape, or a selector outside it.
+ * the hand reaches for. A modal layer comes first: while it is open nothing behind it takes a click. `close`: a selector of the layer's own close inside it, the word Escape, or a selector outside it.
  */
 export const OPERATOR_LAYERS=Object.freeze([
-  {id:'controls',kind:'hint',selector:'.ps-controls',close:'.ps-controls-close',always:true},
   {id:'palette',kind:'menu',selector:'dialog.al-palette[open]',close:'Escape',always:true},
   {id:'capabilities',kind:'menu',selector:'dialog.al-capabilities[open]',close:'Escape',always:true},
   {id:'settings',kind:'menu',selector:'dialog.al-settings[open]',close:'Escape',always:true},
   {id:'more',kind:'menu',selector:'.rb-menu',close:'outside:.rb-more',always:true},
+  {id:'controls',kind:'hint',selector:'.ps-controls',close:'.ps-controls-close',always:true},
   {id:'results',kind:'results',selector:'.ps-search-results',close:'Escape',always:false},
   {id:'card',kind:'card',selector:'.ps-panel',close:'label:close|закрыть',always:false},
 ]);
@@ -116,7 +116,12 @@ export function createOperatorMode({doc=document,sky=()=>null,hand=()=>null,loca
       if(!layer.node.isConnected||!visible(layer.node))continue;
       if(!body){left.push(layer.id);continue;}
       if(layer.close&&typeof layer.close==='object'){await body.moveTo({x:layer.close.x,y:layer.close.y},{width:Math.max(10,layer.close.width)});await body.click();}
-      else if(layer.close==='Escape')await body.press('Escape');
+      else if(layer.close==='Escape'){
+        await body.press('Escape');
+        // A modal dialog closes on a person's Escape by the browser itself, which a dispatched key does not reach: the
+        // dialog is closed as that Escape would close it.
+        if(layer.node.open&&typeof layer.node.close==='function'){layer.node.dispatchEvent(new win.Event('cancel',{cancelable:true}));if(layer.node.open)layer.node.close();}
+      }
       else{left.push(layer.id);continue;}
       await new Promise(resolve=>win.requestAnimationFrame(()=>resolve()));
       (visible(layer.node)?left:closed).push(layer.id);

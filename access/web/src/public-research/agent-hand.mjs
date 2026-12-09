@@ -111,7 +111,13 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
     const now=held??target();
     if(now!==over){
       if(over){send(over,'pointerout',{relatedTarget:now});send(over,'mouseout',{relatedTarget:now});}
+      // enter and leave do not bubble and are not made from over and out: each element the pointer leaves or enters
+      // gets its own, outermost entered last, as the browser sends them for a person's mouse.
+      const chain=node=>{const list=[];for(let item=node;item&&item.nodeType===1;item=item.parentElement)list.push(item);return list;};
+      const was=chain(over),is=chain(now),stay=new Set(is.filter(item=>was.includes(item)));
+      for(const item of was)if(!stay.has(item)){send(item,'pointerleave',{bubbles:false,relatedTarget:now});send(item,'mouseleave',{bubbles:false,relatedTarget:now});}
       if(now){send(now,'pointerover',{relatedTarget:over});send(now,'mouseover',{relatedTarget:over});}
+      for(const item of is.reverse())if(!stay.has(item)){send(item,'pointerenter',{bubbles:false,relatedTarget:over});send(item,'mouseenter',{bubbles:false,relatedTarget:over});}
       over=now;
     }
     return now;
