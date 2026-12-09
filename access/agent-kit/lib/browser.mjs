@@ -84,7 +84,9 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
     const head = headless ?? (process.env.TOS_KIT_HEADLESS ? process.env.TOS_KIT_HEADLESS !== '0' : !hasScreen());
     if (!browser || !browser.isConnected()) {
       browser = await playwright.chromium.launch({headless: head, ...(executablePath ? {executablePath} : {}),
-        args: [`--window-size=${width},${height}`, '--class=tos-agent', '--no-first-run', '--no-default-browser-check', '--disable-infobars']});
+        args: [`--window-size=${width},${height}`, '--class=tos-agent', '--no-first-run', '--no-default-browser-check', '--disable-infobars',
+          // The sky is drawn by WebGL; without these Chromium on Linux often falls back to software drawing.
+          '--ignore-gpu-blocklist', '--enable-gpu-rasterization']});
       browser.on('disconnected', () => { browser = context = page = null; onChange(); });
       context = null;
     }
