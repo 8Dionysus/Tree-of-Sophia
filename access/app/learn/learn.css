@@ -1,0 +1,64 @@
+/* The path of initiation: a quiet guide in the corner, a gold ring on what it speaks of, a sapling that grows. */
+:host{all:initial;--night:#111a22f2;--ink:#ece5d6;--muted:#a59d8c;--gold:#d8b46a;--leaf:#8fc0a0;--line:#e8e1d226;
+  font-family:Georgia,'Times New Roman',serif;color:var(--ink)}
+*{box-sizing:border-box}
+.card{position:fixed;right:22px;bottom:22px;z-index:2147483600;width:min(400px,calc(100vw - 44px));max-height:calc(100vh - 44px);overflow:auto;
+  padding:18px 20px 14px;border-radius:18px;background:linear-gradient(170deg,#18242ff5,#0f171ef5);border:1px solid var(--line);
+  box-shadow:0 24px 60px -20px #000c,0 0 0 1px #d8b46a14 inset;backdrop-filter:blur(8px);animation:rise .5s cubic-bezier(.2,1.2,.4,1)}
+.card[hidden]{display:none}
+.card.is-glow{animation:glow 1.6s ease}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes glow{30%{box-shadow:0 24px 60px -20px #000c,0 0 0 2px #d8b46a,0 0 40px #d8b46a66}}
+.card__head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.card__head>div{flex:1}
+.card__kicker{margin:0;color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+h2{margin:.15em 0 0;font-weight:400;font-size:22px;line-height:1.2}
+.card__text{margin:.5em 0;font-size:15.5px;line-height:1.55}
+.card__why{margin:.4em 0 .7em;font-size:14px;line-height:1.5;color:#cfc6b4;font-style:italic;border-left:2px solid #d8b46a66;padding-left:10px}
+.card__keys{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:.6em 0;font-size:14px;color:#cfc6b4}
+kbd{font:600 13px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:6px;border:1px solid #d8b46a88;border-bottom-width:3px;color:var(--gold);background:#d8b46a12}
+.card__row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 6px}
+.card__waiting{color:var(--muted);font-size:13px;font-style:italic;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45}}
+.card__foot{display:flex;gap:16px;justify-content:flex-end;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+button,a{font:inherit}
+.primary{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;background:linear-gradient(180deg,#e2c07a,#c49a4a);color:#1a1207;font-size:15px;
+  box-shadow:0 6px 18px -8px #d8b46acc;transition:transform .15s,filter .15s}
+.primary:hover,.primary:focus-visible{transform:translateY(-1px);filter:brightness(1.07)}
+.primary:disabled{opacity:.6;cursor:progress}
+.quiet{all:unset;cursor:pointer;padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:#d4ccbb;font-size:14px}
+.quiet:hover{border-color:#d8b46a88}
+.link{all:unset;cursor:pointer;color:var(--muted);font-size:13px;border-bottom:1px dotted #a59d8c88}
+.link:hover{color:var(--ink)}
+.icon{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--muted);font-size:20px}
+.icon:hover{background:#ffffff10;color:var(--ink)}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;margin:10px 0;display:grid;gap:6px}
+.quiz legend{padding:0 6px;font-size:14px;color:var(--gold)}
+.quiz__option{all:unset;cursor:pointer;padding:7px 10px;border-radius:9px;border:1px solid transparent;font-size:14.5px;background:#ffffff08}
+.quiz__option:hover{border-color:#d8b46a66}
+.quiz__option.is-right{border-color:var(--leaf);background:#8fc0a01f}
+.quiz__option.is-wrong{border-color:#d27a6a;background:#d27a6a1a}
+.quiz__right,.quiz__wrong{margin:2px 2px 0;font-size:13px;font-style:italic}
+.quiz__right{color:var(--leaf)}.quiz__wrong{color:#f0a493}
+.badge{all:unset;cursor:pointer;position:fixed;right:22px;bottom:22px;z-index:2147483600;display:flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:999px;
+  background:#111a22e6;border:1px solid var(--line);box-shadow:0 10px 30px -12px #000c;color:var(--muted);font-size:13px;transition:border-color .2s}
+.badge:hover{border-color:#d8b46a88;color:var(--ink)}
+.badge[hidden]{display:none}
+.sprout{flex:none;overflow:visible}
+.sprout .stem{fill:none;stroke:#9a7124;stroke-width:2;stroke-linecap:round}
+.sprout .leaf{fill:#ffffff14;stroke:#a59d8c55;stroke-width:.8;transition:fill .8s,stroke .8s}
+.sprout .leaf.on{fill:var(--leaf);stroke:#cfe8d6;filter:drop-shadow(0 0 3px #8fc0a0aa)}
+.sprout .bloom{fill:var(--gold);filter:drop-shadow(0 0 5px #d8b46a)}
+.spot{position:fixed;z-index:2147483500;pointer-events:none;border-radius:14px;border:2px solid var(--gold);
+  box-shadow:0 0 0 4px #d8b46a33,0 0 32px #d8b46a66;transition:all .35s cubic-bezier(.2,1,.4,1);animation:ring 2.2s ease-in-out infinite}
+.spot[hidden]{display:none}
+@keyframes ring{50%{box-shadow:0 0 0 8px #d8b46a1a,0 0 44px #d8b46a88}}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483601;margin:0;max-width:min(640px,80vw);padding:10px 18px;border-radius:999px;
+  background:#111a22f2;border:1px solid #d8b46a66;color:var(--ink);font-size:14.5px;box-shadow:0 16px 40px -16px #000d;animation:rise .4s ease}
+.toast[hidden]{display:none}
+.scroll{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px;counter-reset:leaf}
+.scroll li{display:grid;grid-template-columns:86px 1fr;gap:10px;font-size:14px;line-height:1.45;color:#8d8676;padding:6px 0;border-bottom:1px dashed #e8e1d214}
+.scroll li strong{font-weight:400;color:#7d776a}
+.scroll li.is-learned{color:var(--ink)}
+.scroll li.is-learned strong{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

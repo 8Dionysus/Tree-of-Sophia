@@ -189,6 +189,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // The record a star goes to the GPU painter in, reused from star to star.
   const STAR={};
   const AMBIENT_FRAME=1000/22,WRITTEN=Symbol('written');
+  // The sky's own life (twinkle, a chosen star's orbit, a link's spark) rests when nobody has touched the page for a
+  // while: a still window costs no frames and no power, and the first move, key or wheel wakes it at once.
+  const AMBIENT_REST=30000;let touchedAt=performance.now();
   // The interval between frames of a moving view, from what its full frames have cost on this device: at the display's
   // rate while a frame's script takes under about nine and a half milliseconds, thirty frames a second under thirteen,
   // twenty above. A pace steps only once the cost is clearly past its limit, so it never flickers between two.
@@ -236,6 +239,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let dots=[],dotX=new Float32Array(0),dotY=new Float32Array(0),dotShown=new Uint8Array(0),hoverDot=-1;
   const dotLabel=document.createElement('span');dotLabel.className='tree-dot-label';dotLabel.hidden=true;Object.assign(dotLabel.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});layer.append(dotLabel);
   let viewport={left:0,right:1,top:0,bottom:1},targetViewport={...viewport},uiObstacles=[];
+  let canvasRect=null; // the canvas's place on the page, read once per layout (see pointer())
   const colorOf=n=>hex(n.color,({work:'#a8cde5',part:'#88aaca',chapter:'#b2aedc',fragment:'#dac697',dossier:'#c7a5e6',concept:'#f4cf87',interpretation:'#ba9be5',question:'#83cec7',note:'#b9c7d5',excerpt:'#dfc18e',figure:'#b9c9e5',symbol:'#91ccc5',tradition:'#b5abd3'}[n.kind]||'#bdcfdf'));
   function refresh(state,labels={}){
     const old=new Map(nodes.map(n=>[n.id,n])),oldEdges=new Map(edges.map(e=>[e.id,e])),before=new Map(nodes.map(n=>[n.id,[...n.p]]));
@@ -446,10 +450,18 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       const rect=el.getBoundingClientRect();
       if(rect.width&&rect.height)uiObstacles.push({left:rect.left-bounds.left,top:rect.top-bounds.top,right:rect.right-bounds.left,bottom:rect.bottom-bounds.top});
     }
+    // A card from outside the stand (the application's lesson) marks itself `data-sky-obstacle`, also inside an open
+    // shadow root whose host carries `data-sky-obstacles`; names keep from under it too.
+    for(const el of [...document.querySelectorAll('[data-sky-obstacle]'),...[...document.querySelectorAll('[data-sky-obstacles]')].flatMap(host=>[...host.shadowRoot?.querySelectorAll('[data-sky-obstacle]')??[]])]){
+      if(el.hidden)continue;const rect=el.getBoundingClientRect();
+      if(rect.width&&rect.height)uiObstacles.push({left:rect.left-bounds.left,top:rect.top-bounds.top,right:rect.right-bounds.left,bottom:rect.bottom-bounds.top});
+    }
     // A workspace can supply its actual free area; the constructor keeps its own layout.
     const supplied=getViewport?.({width:w,height:h});
     if(supplied&&['left','right','top','bottom'].every(k=>Number.isFinite(supplied[k]))&&supplied.right-supplied.left>=120&&supplied.bottom-supplied.top>=120)targetViewport={...supplied};
     if(first)viewport={...targetViewport};measureLabels=true;
+    // Read here, at the frame's start before the names move, where the page's layout is still clean.
+    canvasRect=canvas.getBoundingClientRect();
   }
   // The day's paper under the noon light: the light breathes slowly, its rays sway, and the tree's shadow lies on its ground.
   function paintDay(){
@@ -911,10 +923,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       if(n.labelFrom&&zoom*n.screen.d<n.labelFrom*(was?.9:1)&&!hot&&!near.has(n.id)){showLabel(n,null,false);continue;}
       const place=height=>{
         // A name that stands keeps its side while that side stays nearly clear: a star passing under it, or another
-        // name grazing its edge, does not move it.
+        // name grazing its edge (boxes meeting by up to 3 px, which is line spacing, not ink), does not move it; a name
+        // that would actually cover another's letters does.
         const within=around(n,height).filter(inView).sort((a,b)=>was?(b.side===n.labelSideNow)-(a.side===n.labelSideNow):0);
-        const own=was?within.find(rect=>rect.side===n.labelSideNow):null,size=rect=>(rect.right-rect.left)*(rect.bottom-rect.top);
-        if(own&&!occupied.some(o=>overlapArea(own,o)>size(own)*.12))return own;
+        const own=was?within.find(rect=>rect.side===n.labelSideNow):null;
+        if(own&&!occupied.some(o=>overlaps(own,o,-3)))return own;
         const clear=within.find(rect=>!occupied.some(o=>overlaps(rect,o))&&!meetsStar(nodeObstacles,rect,2,n.id));
         return clear||(hot?within[0]:n.prominent?within.find(rect=>!occupied.some(o=>overlaps(rect,o))):null);
       };
@@ -1284,7 +1297,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(domFrame&&!domActive)placeStars(now,true);
     // The middle of a frame after which only the sky moves is kept, to be laid again until something changes.
     if(keptRun)layered=domActive?null:ctx.keep(...keptRun);
-    if(!still&&(playing||unsettled||layoutMoving||drag||nodeTurning||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
+    if(!still&&((playing&&now-touchedAt<AMBIENT_REST)||unsettled||layoutMoving||drag||nodeTurning||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
   }
   // `kick` is anything that changes what the frame shows; `schedule` only keeps the sky going.
   function kick(){domDirty=true;namesWanted=true;schedule();}
@@ -1447,7 +1460,10 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   };
   // The wheel zooms over the sky and over what lies on it: stars, link labels and a scale's names.
   for(const target of [canvas,layer,edgeLayer,clusterLayer])target.addEventListener('wheel',wheel,{passive:false});
-  const pointer=e=>{const rect=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};};
+  // The canvas's place on the page is read once per layout, not per pointer event: reading it after the names have
+  // moved forces the browser to lay out the whole page in the middle of a drag (measured: ~38 ms per 2 s turn).
+  const forgetCanvasRect=()=>{canvasRect=null;};addEventListener('scroll',forgetCanvasRect,{capture:true,passive:true});
+  const pointer=e=>{const rect=canvasRect??=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};};
   // One drag from where it began: a measured layout and Shift (or the pan button) move the view, the rest turns it.
   function dragBy(state,dx,dy){
     introPending=false;introUntil=0;
@@ -1559,9 +1575,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   function staleStarAt(x,y){let best=null,reach=14;for(const n of nodes){if(!n.stale||n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}return best;}
   canvas.addEventListener('pointerleave',()=>{if(!drag){if(hoverEdge)onEdgeHover?.(null);hoverEdge=null;hoverDot=-1;canvas.style.cursor='';kick();}});
   const visibility=()=>{last=0;if(document.hidden){cancelAnimationFrame(raf);raf=0}else kick()};document.addEventListener('visibilitychange',visibility);
+  const touched=()=>{const resting=performance.now()-touchedAt>=AMBIENT_REST;touchedAt=performance.now();if(resting&&playing)schedule();};
+  const TOUCHES=['pointermove','pointerdown','keydown','wheel','focus'];for(const type of TOUCHES)window.addEventListener(type,touched,{capture:true,passive:true});
 
   canvas.addEventListener('sophia-renderer-restored',kick);
-  const ro=new ResizeObserver(requestResize);ro.observe(root);paintNebula();requestResize();
+  const ro=new ResizeObserver(requestResize);ro.observe(root);addEventListener('tos-sky-obstacles',requestResize);paintNebula();requestResize();
   // Labels are measured in their type; once the page's fonts are ready they are measured again.
   const fontsLoaded=()=>{if(!disposed){fontRevision++;measureLabels=true;kick();}};
   document.fonts?.ready?.then(fontsLoaded);
@@ -1628,6 +1646,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     setCovered(value){value=!!value;if(value===covered)return;covered=value;if(covered){cancelAnimationFrame(raf);raf=0;}else{last=0;kick();}},
     motion(value){playing=value;kick()},
     moving(){return playing;},
-    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',visibility);document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
+    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();removeEventListener('tos-sky-obstacles',requestResize);removeEventListener('scroll',forgetCanvasRect,{capture:true});document.removeEventListener('visibilitychange',visibility);for(const type of TOUCHES)window.removeEventListener(type,touched,{capture:true});document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
   };
 }

@@ -24,6 +24,7 @@
 .ad-check[data-level=block] .ad-check-mark{color:#ef8c62}
 .ad-save{align-self:flex-start}
 .ad-muted{margin:0;font-size:13px;color:var(--ps-muted)}
+.ad-why{display:inline-block;margin-left:8px}.ad-why>summary{display:inline;cursor:pointer;list-style:none;padding:0 6px;border-radius:999px;border:1px solid currentColor;font-size:11px;opacity:.7}.ad-why>summary::-webkit-details-marker{display:none}.ad-why[open]{display:block;margin:4px 0 8px}
 .ad-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .ad-column{display:flex;flex-direction:column;gap:8px;min-width:0}
 .ad-ticket{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--ps-line-strong);border-radius:8px;background:#070f1b;min-width:0}

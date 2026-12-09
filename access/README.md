@@ -75,7 +75,21 @@ One command starts the whole local loop — site, bridge and applier:
 
 ```sh
 access/web/tools/local-loop.sh            # http://127.0.0.1:8742/antiquity/
+access/web/tools/local-loop.sh --live     # http://127.0.0.1:8743/antiquity/ — the live interface
 ```
+
+With `--live` the stands come from the dev server: an agent's change of the
+site's source shows on the open page at once, each change is a local commit
+(`access/web/tools/interface-edits/cli.mjs commit "<words>"`), and the panel
+«Интерфейс» takes one step back, goes back to a point or returns a step back.
+The canon's paths never enter those commits
+([TOS-D-0090](../docs/decisions/TOS-D-0090-the-live-interface-with-a-way-back.md)).
+
+Without a terminal: `access/app/install.sh` puts «Древо Софии» into the
+applications menu. Its window raises this loop by itself and stops it when it
+closes, and offers a practice ground — a copy of the checkout with its own
+journal — with a guided path through proposing, reading provenance, deciding,
+the written link and the interface's way back ([access/app](app/README.md)).
 Prepared-reader flags belong to the explicit prepared route below and are
 refused by source-backed diagnostics. The installed product is the native
 software archive and its `bin/tos` entrypoint; there is no maintained Python
