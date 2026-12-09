@@ -25,3 +25,5 @@ One goal is a **shared research interface for people and agents**. Both work wit
 The long-term goal is an **AI philosopher**: an agent that can pose its own questions, construct arguments, and revise its conclusions when they fail to withstand objections. Annotated texts and reviewed connections provide material for developing and testing those abilities.
 
 [Architecture](DESIGN.md) · [Agent interfaces](.agents/README.md) · [Run locally](access/README.md) · [Apache 2.0 license](LICENSE)
+
+[Source entry](ToS/zarathustra/public-entry/TINY_ENTRY_ROUTE.md) · [Trilingual Zarathustra](ToS/zarathustra/prologue-1/TRILINGUAL_ENTRY.md) · [Map source](scripts/root_entry_map.source.json) · [KAG export](mechanics/boundary-bridge/parts/derived-kag-seam/docs/KAG_EXPORT.md) · [Validation](VALIDATION.md)
