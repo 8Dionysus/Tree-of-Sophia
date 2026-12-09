@@ -149,7 +149,7 @@ export function learnPath({repo, bridge, mode = process.env.TOS_APP_MODE ?? 'wor
         if (route === 'shell.js') return send(res, 200, readFileSync(join(here, 'shell.js'), 'utf8'), 'text/javascript; charset=utf-8');
         if (route === 'shell.css') return send(res, 200, readFileSync(join(here, 'shell.css'), 'utf8'), 'text/css; charset=utf-8');
         if (route === 'keymap.mjs') return send(res, 200, readFileSync(join(repo, 'access', 'web', 'src', 'keymap.mjs'), 'utf8'), 'text/javascript; charset=utf-8');
-        if (route === 'keymap.json') return send(res, 200, readFileSync(join(repo, 'access', 'contracts', 'keymap.v1.json'), 'utf8'));
+        if (route === 'keymap.json') return send(res, 200, JSON.parse(readFileSync(join(repo, 'access', 'contracts', 'keymap.v1.json'), 'utf8')));
         const host = req.headers.host ?? '';
         if (!LOOPBACK.test(host)) return send(res, 403, {error: 'Только с этой машины.'});
         if (req.method === 'POST' && req.headers.origin !== `http://${host}`) return send(res, 403, {error: 'Только со страницы этого сервера.'});

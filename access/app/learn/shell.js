@@ -93,13 +93,14 @@ const panelToggle = () => document.getElementById('tos-interface-panel')?.shadow
 async function interfaceState() {
   const state = await json('/__interface/v1/state').catch(() => null);
   if (!state) return null;
-  counts.inForce = state.commits.filter(commit => commit.active && commit.kind !== 'undo').length;
-  counts.undone = state.commits.find(commit => commit.active && commit.kind === 'undo')?.sha ?? null;
+  const commits = state.commits ?? [];
+  counts.inForce = commits.filter(commit => commit.active && commit.kind !== 'undo').length;
+  counts.undone = commits.find(commit => commit.active && commit.kind === 'undo')?.sha ?? null;
   return state;
 }
 async function reviewCount() {
   const review = await json('/__bridge/v1/query', {view: 'review', limit: 50}).catch(() => null);
-  if (review) counts.open = review.groups.reduce((sum, group) => sum + (group.open_count ?? 0), 0);
+  if (review?.groups) counts.open = review.groups.reduce((sum, group) => sum + (group.open_count ?? 0), 0);
 }
 async function refresh() { await Promise.all([reviewCount(), interfaceState()]); render(); }
 
@@ -222,7 +223,7 @@ function paintHint() {
 
 // ------------------------------------------------------------------ start
 const hideOwnToggle = () => { const root = document.getElementById('tos-interface-panel')?.shadowRoot;
-  if (root && !root.querySelector('style[data-app]')) root.append(el('style', {textContent: '.tos-iface__toggle{display:none!important}', dataset: {app: ''}})); };
+  if (root && !root.querySelector('style[data-app]')) { const style = el('style', {textContent: '.tos-iface__toggle{display:none!important}'}); style.dataset.app = ''; root.append(style); } };
 let frame = 0;
 new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
   const wasReview = render.reviewOpen; render.reviewOpen = !!reviewSheet();
