@@ -122,16 +122,21 @@ describe('the bridge behind the live page', () => {
     const seen = [];
     const bridge = createServer((req, res) => {
       if (req.url === '/home/') { res.setHeader('set-cookie', 'tos_bridge=k3y; Path=/; HttpOnly'); return res.end('<html>'); }
+      if (req.url.startsWith('/__research/')) return res.end(`built ${req.url}`);
       seen.push({url: req.url, cookie: req.headers.cookie, origin: req.headers.origin, host: req.headers.host});
       res.setHeader('content-type', 'application/json');
       res.end('{"ok":true}');
     });
     await new Promise(resolve => bridge.listen(0, '127.0.0.1', resolve));
     const bridgeUrl = `http://127.0.0.1:${bridge.address().port}`;
-    const relay = bridgeRelay(bridgeUrl);
+    write('access/web/public/public-corpus/manifest.json', '{}');
+    const relay = bridgeRelay(bridgeUrl, {web: join(repo, 'access/web')});
     const dev = createServer((req, res) => relay(req, res, () => { res.statusCode = 404; res.end(); }));
     await new Promise(resolve => dev.listen(0, '127.0.0.1', resolve));
     const devHost = `127.0.0.1:${dev.address().port}`;
+    const get = path => new Promise(resolve => request({host: '127.0.0.1', port: dev.address().port, path}, res => {
+      let text = ''; res.on('data', chunk => { text += chunk; }); res.on('end', () => resolve({status: res.statusCode, text}));
+    }).end());
     const post = origin => new Promise(resolve => {
       const req = request({host: '127.0.0.1', port: dev.address().port, path: '/__bridge/v1/acts', method: 'POST',
         headers: {origin, 'content-type': 'application/json'}}, res => {
@@ -144,6 +149,10 @@ describe('the bridge behind the live page', () => {
       expect(seen).toEqual([{url: '/__bridge/v1/acts', cookie: 'tos_bridge=k3y', origin: bridgeUrl, host: bridgeUrl.slice(7)}]);
       expect((await post('https://evil.example')).status).toBe(403);
       expect(seen).toHaveLength(1);
+      // The layers and a corpus file missing here come from the build the bridge serves; one fetched here stays here.
+      expect((await get('/__research/layers/sha256/ab')).text).toBe('built /__research/layers/sha256/ab');
+      expect((await get('/__research/public-corpus/documents/x.json')).text).toBe('built /__research/public-corpus/documents/x.json');
+      expect((await get('/__research/public-corpus/manifest.json')).status).toBe(404);
     } finally {
       dev.close(); bridge.close();
     }

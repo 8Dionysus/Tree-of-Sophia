@@ -97,6 +97,6 @@ toggle.addEventListener('click', () => {
   render();
   if (open) call('state');
 });
-// An agent commits from its own shell; the panel follows while it is open.
-setInterval(() => { if (open && !busy && document.visibilityState === 'visible') call('state'); }, 2500);
+// An agent commits from its own shell; the server tells the panel, which refreshes itself.
+new EventSource(API + 'events').addEventListener('changed', () => { if (!busy) call('state'); });
 call('state');

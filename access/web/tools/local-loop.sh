@@ -50,6 +50,11 @@ if [[ ! -d access/web/node_modules ]]; then
   echo "local-loop: installing the site's packages"
   npm ci --prefix access/web --no-audit --no-fund
 fi
+if [[ ! -f access/deploy/cloudflare-worker/generated/tos_web_rules.js ]]; then
+  echo "local-loop: the browser rules are not built (access/deploy/cloudflare-worker/generated);" >&2
+  echo "  build them as access/web/INTERFACE_PLAN.md shows (cargo build -p tos-web-rules --features wasm, wasm-bindgen)" >&2
+  exit 1
+fi
 if [[ $build -eq 1 || ! -f "$site/home/index.html" ]]; then
   echo "local-loop: building the stands (once; a link accepted later needs no build)"
   npm run build:public-research --prefix access/web
