@@ -1,0 +1,102 @@
+// The applier of accepted links (TOS-D-0089), Node only: it follows the person's bridge (`tos bridge`) on this
+// machine, reads the proposals the person accepted, and writes each exact link between two places into the stand's
+// `objects.json` (bonsai/lib/accepted-links.mjs), checked like every link of the module. A note in the person's
+// journal says what was written or why not, and the stand's page, hearing of that note, draws the link.
+//
+// It runs only in the person's own checkout, against a bridge on a loopback address, and writes only the links of
+// one stand's objects module. It never writes into `ToS/`, admits nothing, and changes no other module.
+
+import {readFileSync,renameSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects} from './accepted-links.mjs';
+import {loadBonsai,loadWitnessChapters,placeChecker} from './graft.mjs';
+import {objectsIssues,semanticRegistry} from './objects.mjs';
+
+const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
+/** The one note the applier writes for a proposal. */
+export const noteId=proposal=>`applied-${proposal}`.slice(0,128);
+export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
+
+/** The person's key to the bridge: the bridge gives it to every page of its own; a loopback client takes it so. */
+async function bridgeKey(base,stand,fetch){
+  const url=new URL(base);
+  if(!LOOPBACK.has(url.hostname))throw new Error(`the bridge must be on a loopback address, not ${url.hostname}`);
+  const response=await fetch(new URL(`/${stand}/`,url),{redirect:'manual'});
+  const cookie=(response.headers.getSetCookie?.()??[response.headers.get('set-cookie')]).find(value=>value?.startsWith('tos_bridge='));
+  if(!cookie)throw new Error(`the bridge at ${base} gave no key for /${stand}/`);
+  return cookie.split(';')[0];
+}
+
+/** One pass: every accepted proposal of the journal not yet written is written or refused, once. */
+export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,key=null,log=()=>{},refusedBefore=new Set()}){
+  key??=await bridgeKey(bridge,stand,fetch);
+  const call=async(path,body)=>{
+    const response=await fetch(new URL(`/__bridge/v1/${path}`,bridge),{method:body===undefined?'GET':'POST',
+      headers:{cookie:key,...(body===undefined?{}:{'content-type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body)});
+    const value=await response.json().catch(()=>null);
+    if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
+    return value;
+  };
+  const decided=(await call('query',{view:'decided',limit:1000})).proposals??[];
+  const path=join(root,'bonsai',stand,'objects.json'),text=readFileSync(path,'utf8'),module=JSON.parse(text);
+  if(formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
+  const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));
+  let open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
+  if(!open.length)return {key,added:[],refused:[]};
+  const rows=(await call('records',{ids:[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(row.proposal)]))]})).rows??[];
+  const byId=new Map(rows.map(row=>[row.record?.id??row.id,row.record??row]));
+  // A proposal the applier already answered (an earlier run refused it) is not answered again.
+  open=open.filter(row=>!byId.has(noteId(row.proposal)));
+  const {modules}=loadBonsai(root,stand),collection=modules.collection;
+  const candidates=[],refused=[];
+  for(const row of open){
+    const proposal=byId.get(row.proposal),review=byId.get(row.review);
+    if(!proposal){refused.push({proposal:row.proposal,reason:'the proposal is not in the journal'});continue;}
+    // Only proposals that make an exact link are this applier's; the rest stay with the change packet.
+    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
+    const made=acceptedLink(proposal,row,review,collection);
+    if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
+  }
+  const {home,manifest}=loadBonsai(root,stand),registry=semanticRegistry(root);
+  const check=value=>objectsIssues(value,registry,placeChecker(loadWitnessChapters(home,manifest),modules.fragments??null));
+  const result=addAcceptedLinks(module,candidates,check);
+  for(const item of result.refused)refused.push({proposal:item.record.accepted.proposal,reason:item.reason});
+  if(result.added.length){
+    const temporary=`${path}.tmp`;
+    writeFileSync(temporary,formatObjects(result.module));renameSync(temporary,path);
+  }
+  // The journal hears what became of each accepted link: the page draws it, the person sees why one was not written.
+  const notes=[...result.added.map(record=>({proposal:record.accepted.proposal,text:`Written into bonsai/${stand}/objects.json: ${record.kind} link.`})),
+    ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}/objects.json: ${item.reason}.`}))];
+  if(notes.length){
+    const at=new Date().toISOString();
+    await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
+      targets:[`act:${note.proposal}`],grounds:[],intent:note.text.slice(0,280),body:{text:note.text,applier:'bonsai/lib/apply-accepted.mjs',stand},
+      parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}})));
+  }
+  for(const record of result.added)log(`written: ${record.form} ${record.kind}`);
+  for(const item of refused)log(`not written: act:${item.proposal}: ${item.reason}`);
+  for(const item of refused)refusedBefore.add(item.proposal);
+  return {key,added:result.added,refused};
+}
+
+/** Follow the bridge's event stream and apply after each append, until `signal` aborts. */
+export async function followBridge({root,stand,bridge,fetch=globalThis.fetch,log=console.log,signal,retryMs=2000}){
+  const refusedBefore=new Set();let key=null;
+  const pass=async()=>{try{({key}=await applyAccepted({root,stand,bridge,fetch,key,log,refusedBefore}));}catch(error){key=null;log(`apply: ${error.message}`);}};
+  while(!signal?.aborted){
+    try{
+      key??=await bridgeKey(bridge,stand,fetch);
+      await pass();
+      const response=await fetch(new URL('/__bridge/v1/events',bridge),{headers:{cookie:key,accept:'text/event-stream'},signal});
+      if(!response.ok||!response.body)throw new Error(`events: ${response.status}`);
+      const decoder=new TextDecoder();let buffer='';
+      for await(const chunk of response.body){
+        buffer+=decoder.decode(chunk,{stream:true});
+        let end;
+        while((end=buffer.indexOf('\n\n'))>=0){const event=buffer.slice(0,end);buffer=buffer.slice(end+2);if(event.startsWith('event: acts'))await pass();}
+      }
+    }catch(error){if(signal?.aborted)break;key=null;log(`bridge: ${error.message}; again in ${retryMs} ms`);}
+    await new Promise(resolve=>setTimeout(resolve,retryMs));
+  }
+}

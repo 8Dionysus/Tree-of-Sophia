@@ -66,6 +66,16 @@ posture is `local_only`. Its pages may use the orientation sensor and the
 microphone, which the published site keeps closed. The deployment profile's `bridge` fields bound its
 connections, event streams, request bodies, store windows and the review queue
 by which it paces agents' tickets and proposals.
+
+With `--bonsai <checkout>/bonsai` the bridge also reads the links the person
+accepted from the stands' objects in that checkout, and the Antiquity page
+draws each one as soon as the bonsai's applier writes it
+([TOS-D-0089](../docs/decisions/TOS-D-0089-accepted-links-written-into-the-local-bonsai.md)).
+One command starts the whole local loop — site, bridge and applier:
+
+```sh
+access/web/tools/local-loop.sh            # http://127.0.0.1:8742/antiquity/
+```
 Prepared-reader flags belong to the explicit prepared route below and are
 refused by source-backed diagnostics. The installed product is the native
 software archive and its `bin/tos` entrypoint; there is no maintained Python

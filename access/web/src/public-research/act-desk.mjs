@@ -1,7 +1,9 @@
 // The act desk: tickets on any subject or passage with checks on the device, the board of tickets, the review of
 // returned proposals in groups, the change packet of what was accepted, handing anything over in the right
 // format, and connecting an agent with its tier. Everything it writes is an act of the person's own journal;
-// none of it changes the stand, its bonsai or the Tree. Accepted changes leave as a packet for the owner's route.
+// none of it changes the stand, its bonsai or the Tree. Accepted changes leave as a packet for the owner's route;
+// at the person's bridge with their checkout's bonsai, an accepted link with an exact pair of places is written by
+// the bonsai's applier instead (bonsai/lib/apply-accepted.mjs, TOS-D-0089).
 import './act-desk.css';
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
 import {citationId,citedPlaces} from './research-index.mjs';
@@ -67,7 +69,7 @@ const labels={
   nothingOpen:['Открытых предложений нет','No open proposals'],
   accepted:['Принято и ещё не в пакете','Accepted and not yet in a packet'],
   packet:['Собрать пакет правок','Gather a change packet'],
-  packetLead:['Пакет ничего не меняет сам. Его применяет агент в репозитории маршрутом владельца: входы сборки, terms.json, проверка бонсая; свидетели остаются как есть.','The packet changes nothing by itself. An agent in the repository applies it through the owner\'s route: assembly inputs, terms.json, the bonsai check; the witnesses stay as they are.'],
+  packetLead:['Пакет ничего не меняет сам. Его применяет агент в репозитории маршрутом владельца: входы сборки, terms.json, проверка бонсая; свидетели остаются как есть. Связь с точной парой мест, принятая у вашего моста с бонсаем вашей копии, записывается в бонсай сразу и появляется на карте.','The packet changes nothing by itself. An agent in the repository applies it through the owner\'s route: assembly inputs, terms.json, the bonsai check; the witnesses stay as they are. A link with an exact pair of places, accepted at your bridge with your checkout\'s bonsai, is written into the bonsai at once and appears on the map.'],
   copyJson:['Копировать JSON','Copy JSON'],
   copyMarkdown:['Копировать Markdown','Copy Markdown'],
   copy:['Копировать','Copy'],

@@ -325,6 +325,16 @@ that address it; a term is a lexeme and each of its uses an occurrence of it.
 The first branches repeat the collection's branches and are typed there.
 Nothing here is admitted to the Tree.
 
+A link the person accepted at the act desk of their own bridge is written into
+these links by `lib/apply-accepted.mjs` (`node bonsai/lib/cli.mjs
+apply-accepted <stand> --bridge <url> [--follow]`,
+[TOS-D-0089](../docs/decisions/TOS-D-0089-accepted-links-written-into-the-local-bonsai.md)):
+`{kind, from, to, form: "act:<proposal>", words, accepted}`, with the person's
+edit as its words where they made one. `form` names the proposal in the
+person's journal; the link is checked like the others and stays the stand's
+proposal. The module's builder keeps such links when it writes the module
+again.
+
 ### Philosophical core (`tos.bonsai.core.v1`)
 
 `zarathustra/core/` holds the thought of the book as [CORE.md](CORE.md)

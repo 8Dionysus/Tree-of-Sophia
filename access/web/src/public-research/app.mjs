@@ -20,6 +20,7 @@ import {openActStore} from '../act-journal/store.mjs';
 import {openActJournal} from '../act-journal/bridge.mjs';
 import {mirrorWorkspace} from '../act-journal/workspace-mirror.mjs';
 import {mountPublicAgentBridge} from './agent-bridge.mjs';
+import {mountAcceptedLinks} from './accepted-links-view.mjs';
 import {createPublicResearchOwners, mountPublicWorkspaceView} from './workspace-view.mjs';
 import {initializePublicReaderRules} from './bootstrap.mjs';
 import {createPublicSpace} from './space-library.mjs';
@@ -164,6 +165,7 @@ let returnGateway;
 let talk;
 let branches;
 let stopWorkspaceMirror;
+let stopAcceptedLinks;
 let appDisposed=false;
 let saveTimer = null;
 let questionTouched = false;
@@ -559,6 +561,8 @@ async function start() {
   pageAgent=connectResearchPage({index:publicSpace.index,space:spaceView,experience,session:cognitive,api:window.tosPublicResearch,workspace:publicOwners.workspace,acts:actJournal,actTier:()=>actDesk?.tier()??'propose',viewState:()=>actionLayer?.context()??null,viewControl:()=>actionLayer,locale:()=>locale});
   actionLayer=mountActionLayer({shell:spaceView.root,header,space:spaceView,experience,registry:pageAgent.registry,acts:actJournal,api:window.tosPublicResearch,locale:()=>locale,controls:controlPrefs});
   actDesk=mountActDesk({shell:spaceView.root,actionLayer,space:spaceView,acts:actJournal,registry:pageAgent.registry,api:window.tosPublicResearch,locale:()=>locale,profile});
+  // At the person's bridge, links accepted at the desk reach the map once the bonsai's applier writes them (TOS-D-0089).
+  stopAcceptedLinks=mountAcceptedLinks({profile,library:publicSpace.library,space:spaceView,acts:actJournal});
   mountAndroidSurface({stand:profile,getAddress:()=>{
     if(location.hash)return location.href;
     return actionLayer.linkTo(actionLayer.currentTarget());
@@ -621,7 +625,7 @@ function disposeApp() {
   actDesk?.destroy();
   actionLayer?.destroy();
   pageAgent?.destroy();
-  void stopWorkspaceMirror?.();
+  void stopWorkspaceMirror?.();stopAcceptedLinks?.();
   actJournal?.dispose();
   cognitive?.destroy();
   knowing?.destroy();knowing=null;

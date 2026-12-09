@@ -24,6 +24,8 @@
 // from the provider, checked against the observation's fingerprints, kept under
 // the stand's layer store (`media/`) and entered in its layers.json; `layers.mjs
 // send` or the Publish Bonsai workflow takes them on to R2.
+// `apply-accepted` writes into the stand's objects the links the person accepted at the act desk of their own
+// bridge on this machine (`apply-accepted.mjs`, TOS-D-0089); `--follow` keeps following the bridge.
 
 import {readFileSync,writeFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -189,7 +191,20 @@ if(command==='check'){
   if(layers)writeFileSync(join(home,'layers.json'),formatLayers(layers));
   write(mediaPath,result.module);write(graftPath,result.identities);
   console.log(`${stand}: ${result.imageId} shows ${option('--subject')} as ${option('--role')}; work ${result.workId}`);
+}else if(command==='apply-accepted'&&names.length===1&&option('--bridge')){
+  // Links the person accepted at the act desk of their own bridge, written into the stand's objects (TOS-D-0089).
+  const {applyAccepted,followBridge}=await import('./apply-accepted.mjs');
+  const [stand]=names,bridge=option('--bridge');
+  if(rest.includes('--follow')){
+    const controller=new AbortController();
+    for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>controller.abort());
+    console.log(`${stand}: following the bridge at ${bridge}; accepted links go into bonsai/${stand}/objects.json`);
+    await followBridge({root,stand,bridge,signal:controller.signal,log:line=>console.log(`${stand}: ${line}`)});
+  }else{
+    const {added,refused}=await applyAccepted({root,stand,bridge,log:line=>console.log(`${stand}: ${line}`)});
+    console.log(`${stand}: ${added.length} written, ${refused.length} not written`);
+  }
 }else{
-  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>]');
+  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | apply-accepted <bonsai> --bridge <http://127.0.0.1:port> [--follow]');
   process.exit(2);
 }

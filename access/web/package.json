@@ -12,6 +12,7 @@
     "budget": "node tools/first-view-budget.mjs dist",
     "budget:public-research": "node tools/first-view-budget.mjs ../deploy/cloudflare-worker/dist-public-research",
     "test": "vitest run",
+    "local": "bash tools/local-loop.sh",
     "typecheck": "tsc --noEmit",
     "prebuild:public-research": "node ../../bonsai/lib/history.mjs capture ../..",
     "prebuild": "node ../../bonsai/lib/history.mjs capture ../.."
