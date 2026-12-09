@@ -7,6 +7,9 @@ import {copyText,shareableUrl} from '../platform/android.mjs';
 import {localeText,resolveLocale} from './locale.mjs';
 import {encodeReadingRoute} from '../corpus-reader/route.mjs';
 import {PRESETS,keyLabel} from './control-prefs.mjs';
+import {chordLabel} from '../keymap.mjs';
+// A chord of the keymap (access/contracts/keymap.v1.json) as the palette writes it: «Alt+R».
+const chordWords=chord=>chordLabel(chord).keys.join('+');
 import pageCommands from '../../../contracts/page-commands.v1.json' with {type:'json'};
 import actCommands from '../../../contracts/act-commands.v1.json' with {type:'json'};
 import knowledgeApi from '../../../contracts/knowledge-api.v1.json' with {type:'json'};
@@ -217,7 +220,7 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
     {id:'own-sky',label:'ownSky',for:['any'],when:()=>Boolean(space?.actions?.ownSky?.().available),active:()=>Boolean(space?.actions?.ownSky?.().on),run:()=>space.actions.toggleOwnSky()},
     {id:'connect',label:'connect',for:['star'],when:()=>Boolean(space?.actions?.connectFrom),run:target=>space.actions.connectFrom(target.id)},
     {id:'compare',label:'compare',for:['star'],command:'tos.page.compare',run:target=>registry?registry.invoke('tos.page.compare',{item_id:target.id}):space?.compare?.(target.id)},
-    {id:'bench',label:'bench',for:['star','link'],command:'tos.page.lay-on-bench',when:()=>space?.actions?.canLayOnBench?.(),run:()=>registry?registry.invoke('tos.page.lay-on-bench',{}):space?.actions?.layOnBench?.()},
+    {id:'bench',label:'bench',for:['star','link'],command:'tos.page.lay-on-bench',key:()=>keyLabel(keys().bench??'KeyB'),when:()=>space?.actions?.canLayOnBench?.(),run:()=>registry?registry.invoke('tos.page.lay-on-bench',{}):space?.actions?.layOnBench?.()},
     {id:'copy-link',label:'copyLink',for:['star','link','passage'],when:target=>target.type!=='passage'||Boolean(target.passage),run:target=>copy(linkTo(target))},
     {id:'copy-quote',label:'copyQuote',for:['passage'],run:target=>copy(target.passage
       ?`«${target.passage.quote}» — ${[target.passage.title,target.passage.versionLabel].filter(Boolean).join(', ')}\n${linkTo(target)}`
@@ -273,7 +276,8 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
       const item=el('li','al-palette-item');item.setAttribute('role','option');item.id=`al-option-${index}`;
       item.setAttribute('aria-selected',String(index===cursor));if(action.active?.())item.dataset.active='true';
       item.append(el('span','al-palette-label',actionText(action)));
-      if(action.key)item.append(el('kbd','al-palette-key',typeof action.key==='function'?action.key():action.key));
+      const key=action.key?(typeof action.key==='function'?action.key():action.key):action.chord?chordWords(action.chord):'';
+      if(key)item.append(el('kbd','al-palette-key',key));
       item.addEventListener('pointerdown',event=>event.preventDefault());
       item.addEventListener('click',()=>{cursor=index;void runCurrent();});
       return item;

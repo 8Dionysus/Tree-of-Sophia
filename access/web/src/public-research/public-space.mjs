@@ -480,7 +480,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   panelClose.addEventListener('click',()=>closeColumnLayer());personalClose.addEventListener('click',closePersonal);
   panelTitle.addEventListener('click',()=>toggleSheet());columnTab.addEventListener('click',()=>openColumn());
   search.addEventListener('input',()=>{searchValue=search.value.trim();renderSearch();});
-  search.addEventListener('keydown',event=>{if(event.key==='Escape'){search.value='';searchValue='';searchResults.hidden=true;}if(event.key==='Enter')searchResults.querySelector('button')?.click();});
+  // Escape clears the search and leaves it, so the keys of the space answer again at once.
+  search.addEventListener('keydown',event=>{if(event.key==='Escape'){search.value='';searchValue='';searchResults.hidden=true;search.blur();}if(event.key==='Enter')searchResults.querySelector('button')?.click();});
   document.addEventListener('keydown',keyboard);
   // With nothing focused, arrows turn the space while the map is what was last pressed; after a press elsewhere they are the page's again.
   let mapActive=true;
@@ -2772,12 +2773,18 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function placeControls(){
     const panel=controls?.element;if(!panel||panel.hidden)return;
     const wide=desktop(),foot=wide&&shell.clientWidth>=1100,area=freeArea({width:shell.clientWidth,height:shell.clientHeight})??{left:8,right:shell.clientWidth-8,top:8,bottom:shell.clientHeight-8};
+    // An open reading column is never under the card: its foot stops short of the column's edge.
+    if(!reading.hidden&&reading.offsetWidth){const edge=reading.getBoundingClientRect().left-shell.getBoundingClientRect().left-16;if(edge>area.left+260)area.right=Math.min(area.right,edge);}
     const width=foot?Math.max(260,area.right-area.left):wide?Math.min(440,Math.max(260,area.right-area.left)):shell.clientWidth-16,room=Math.max(140,area.bottom-area.top);
     panel.style.width=`${Math.round(width)}px`;panel.style.maxHeight=`${Math.round(room)}px`;
     const height=Math.min(panel.offsetHeight,room);
     panel.style.bottom='auto';panel.style.left=`${Math.round(wide?Math.max(8,area.left):8)}px`;
     panel.style.top=`${Math.round(foot?shell.clientHeight-height-10:Math.max(8,Math.min(shell.clientHeight-height-8,area.bottom-height)))}px`;
   }
+  // The reading column opens and closes from many paths, and the first render of a chosen star places the card before
+  // the column shows: the card follows the column itself.
+  const columnWatch=typeof MutationObserver==='function'?new MutationObserver(()=>{if(controls?.open)placeControls();}):null;
+  columnWatch?.observe(reading,{attributes:true,attributeFilter:['hidden']});
   function openControlsOnce(){
     clearTimeout(controlsTimer);controlsTimer=0;
     if(destroyed||controlsDone||controls.open)return;
@@ -2839,6 +2846,6 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     connectFrom:id=>{beginConnect(graphIdForMaterial(index?.get(id)?.materialId??id));return true;},
     // A route starts at its beginning, or at a given step (1-based), as a workplace returns it (workplaces.mjs).
     startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools};
-  return {root:shell,index,selection:researchSelection,actions:actionApi,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+  return {root:shell,index,refreshAtlas:()=>{if(!destroyed)refreshSky();},selection:researchSelection,actions:actionApi,sky:()=>sky,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
+    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }

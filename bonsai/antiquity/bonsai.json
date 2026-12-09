@@ -206,6 +206,15 @@
         "ru": "Где лежат копии файлов изображений стенда: хеш каждого файла, который хранится в R2; рабочая копия получает их по этим хешам.",
         "en": "Where the stand's copies of image files live: the digest of every file, kept in R2; a checkout fetches them by these digests."
       }
+    },
+    {
+      "id": "locators",
+      "path": "locators.json",
+      "format": "tos.bonsai.locators.v1",
+      "role": {
+        "ru": "Человеческие локаторы мест подлинника для канонических форм предложений.",
+        "en": "The human locators of the original's places for the canon forms of proposals."
+      }
     }
   ],
   "lenses": {

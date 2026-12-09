@@ -1,0 +1,947 @@
+{
+  "schema_version": "tos.keymap.v1",
+  "owner": "access/web",
+  "decision": "TOS-D-0093",
+  "purpose": "One registry of keyboard chords for the person, the command palette and agents. A chord names one action with a precondition and a result that can be checked; an agent may press the same chord through tos.keys.press and get the same result as a person.",
+  "keys_are_physical": "A chord names KeyboardEvent.code (KeyR, Slash, Digit1), so it keeps its place in any layout: Alt+R is Alt+К in the Russian layout. The label shows both letters.",
+  "touch": "Every action names its touch form beside its chord (a visible control or a gesture: tap, long press, swipe, pinch, pull), so Android and touch screens take the same registry. On the desktop today the chords and the visible controls are implemented; the gestures are the reserved touch forms, to be implemented on Android without renaming an action.",
+  "lightness": "The application's own layer (the strip, the help, the hints, the hub) loads no library, keeps no animation running while nothing changes, follows prefers-reduced-motion and polls nothing: numbers come by server-sent events or on focus.",
+  "grammar": [
+    {
+      "family": "space",
+      "chord": "a bare key",
+      "means": "a verb on what is in sight: the sky, the open card, the chosen link",
+      "works": "when no field has the keyboard and no sheet is open"
+    },
+    {
+      "family": "space-strong",
+      "chord": "Shift + the same key",
+      "means": "the stronger form of the same verb",
+      "works": "as its bare key"
+    },
+    {
+      "family": "text-history",
+      "chord": "Ctrl (⌘ on a Mac) + key",
+      "means": "the universal verbs of text and history: the palette, undo and redo, confirm in a sheet",
+      "works": "anywhere; never a Ctrl chord the browser already owns"
+    },
+    {
+      "family": "places",
+      "chord": "Alt + letter",
+      "means": "go to a place of the application: review, interface, the hub, the path, and back",
+      "works": "anywhere, also while a field has the keyboard"
+    },
+    {
+      "family": "places-inverse",
+      "chord": "Alt + Shift + letter",
+      "means": "the inverse of the Alt chord with the same letter",
+      "works": "as its Alt chord"
+    },
+    {
+      "family": "workplaces",
+      "chord": "Alt + digit",
+      "means": "a saved arrangement of the space; with Shift keep the present one there; Alt+0 lists them",
+      "works": "when no field has the keyboard"
+    },
+    {
+      "family": "walk",
+      "chord": "Alt + ↑ / ↓",
+      "means": "the previous or next item of the open list (proposals in review)",
+      "works": "inside the sheet that owns the list, also in its fields"
+    },
+    {
+      "family": "close",
+      "chord": "Escape",
+      "means": "close one layer, the nearest",
+      "works": "anywhere"
+    },
+    {
+      "family": "help",
+      "chord": "F1",
+      "means": "every chord that works here and now",
+      "works": "anywhere"
+    }
+  ],
+  "scopes": {
+    "anywhere": "the whole window",
+    "space": "the stand's space when no field has the keyboard and no sheet is open",
+    "review": "the review sheet of the act desk is open",
+    "hub": "the application's hub (access/app/hub)"
+  },
+  "agents": {
+    "press": "An agent presses a chord with tos.keys.press {chord}; the page receives the same keydown a person's keyboard sends and answers whether an owner handled it. tos.keys.map lists the chords that work in the present scope.",
+    "person_only": "A chord marked person-only decides for the person (accept, reject). The page ignores it when an agent presses it, as the bridge refuses an agent's review act."
+  },
+  "bindings": [
+    {
+      "id": "palette",
+      "chord": "Ctrl+KeyK",
+      "scope": "anywhere",
+      "action": "action-layer.palette",
+      "label": {
+        "ru": "Палитра команд",
+        "en": "Command palette"
+      },
+      "mnemonic": {
+        "ru": "K — команды",
+        "en": "K for commands"
+      },
+      "when": "always",
+      "does": "opens or closes the list of every action for what is chosen, each with its chord",
+      "agent": "press",
+      "owner": "access/web/src/public-research/action-layer.mjs",
+      "remap": "palette",
+      "touch": "long press on a star, a link or an empty place of the sky"
+    },
+    {
+      "id": "help",
+      "chord": "F1",
+      "scope": "anywhere",
+      "action": "tos.app.keys",
+      "label": {
+        "ru": "Все клавиши здесь",
+        "en": "Every key here"
+      },
+      "mnemonic": {
+        "ru": "F1 — помощь",
+        "en": "F1 for help"
+      },
+      "when": "always",
+      "does": "shows the chords that work in the present scope, by family",
+      "agent": "tool:tos.keys.map",
+      "owner": "access/app/learn/shell.js",
+      "touch": "the «?» button of the application strip"
+    },
+    {
+      "id": "escape",
+      "chord": "Escape",
+      "scope": "anywhere",
+      "action": "tos.page.cancel",
+      "label": {
+        "ru": "Закрыть ближайший слой",
+        "en": "Close the nearest layer"
+      },
+      "mnemonic": {
+        "ru": "Esc — выйти на шаг",
+        "en": "Esc steps out"
+      },
+      "when": "a layer is open",
+      "does": "closes exactly one layer: a sheet, the reader, the bench, the search results, the card",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "swipe down on a sheet, or Android Back"
+    },
+    {
+      "id": "review",
+      "chord": "Alt+KeyR",
+      "scope": "anywhere",
+      "action": "tos.app.review",
+      "label": {
+        "ru": "Рассмотрение: что ждёт решения",
+        "en": "Review: what waits for a decision"
+      },
+      "mnemonic": {
+        "ru": "R — review, рассмотрение",
+        "en": "R for review"
+      },
+      "when": "the page has an act journal",
+      "does": "opens the review sheet with the first waiting proposal and the keyboard in its reason field",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "tap «Решения» on the application strip"
+    },
+    {
+      "id": "review-next",
+      "chord": "Alt+ArrowDown",
+      "scope": "review",
+      "action": "tos.app.review-next",
+      "label": {
+        "ru": "Следующее предложение",
+        "en": "Next proposal"
+      },
+      "mnemonic": {
+        "ru": "↓ — дальше по списку",
+        "en": "↓ down the list"
+      },
+      "when": "the review sheet is open",
+      "does": "moves the keyboard to the reason field of the next waiting proposal",
+      "agent": "press",
+      "owner": "access/web/src/public-research/act-desk.mjs",
+      "touch": "swipe left on a proposal"
+    },
+    {
+      "id": "review-previous",
+      "chord": "Alt+ArrowUp",
+      "scope": "review",
+      "action": "tos.app.review-previous",
+      "label": {
+        "ru": "Предыдущее предложение",
+        "en": "Previous proposal"
+      },
+      "mnemonic": {
+        "ru": "↑ — назад по списку",
+        "en": "↑ up the list"
+      },
+      "when": "the review sheet is open",
+      "does": "moves the keyboard to the reason field of the previous waiting proposal",
+      "agent": "press",
+      "owner": "access/web/src/public-research/act-desk.mjs",
+      "touch": "swipe right on a proposal"
+    },
+    {
+      "id": "accept",
+      "chord": "Ctrl+Enter",
+      "scope": "review",
+      "action": "tos.act.decide.accept",
+      "label": {
+        "ru": "Принять с этой причиной",
+        "en": "Accept with this reason"
+      },
+      "mnemonic": {
+        "ru": "Ctrl+Enter — подтвердить",
+        "en": "Ctrl+Enter confirms"
+      },
+      "when": "the keyboard is in a proposal's reason field and the reason is written",
+      "does": "records the person's acceptance with the reason; an accepted link enters the local bonsai; the keyboard moves to the next proposal",
+      "agent": "person-only",
+      "owner": "access/web/src/public-research/act-desk.mjs",
+      "touch": "the «Принять» button (enabled when the reason is written)"
+    },
+    {
+      "id": "reject",
+      "chord": "Ctrl+Shift+Enter",
+      "scope": "review",
+      "action": "tos.act.decide.reject",
+      "label": {
+        "ru": "Отклонить с этой причиной",
+        "en": "Reject with this reason"
+      },
+      "mnemonic": {
+        "ru": "Shift — обратное: отказ",
+        "en": "Shift inverts: reject"
+      },
+      "when": "the keyboard is in a proposal's reason field and the reason is written",
+      "does": "records the person's rejection with the reason; the canon does not change; the keyboard moves to the next proposal",
+      "agent": "person-only",
+      "owner": "access/web/src/public-research/act-desk.mjs",
+      "touch": "the «Отклонить» button (enabled when the reason is written)"
+    },
+    {
+      "id": "interface",
+      "chord": "Alt+KeyI",
+      "scope": "anywhere",
+      "action": "tos.app.interface",
+      "label": {
+        "ru": "Правки интерфейса",
+        "en": "Interface edits"
+      },
+      "mnemonic": {
+        "ru": "I — interface, облик",
+        "en": "I for interface"
+      },
+      "when": "the page is served live (npm run live or the application)",
+      "does": "opens or closes the panel of interface edits with the way back",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "tap «Облик» on the application strip"
+    },
+    {
+      "id": "interface-undo",
+      "chord": "Alt+KeyZ",
+      "scope": "anywhere",
+      "action": "tos.app.interface-undo",
+      "label": {
+        "ru": "Откатить последнюю правку облика",
+        "en": "Undo the last interface edit"
+      },
+      "mnemonic": {
+        "ru": "Z — отмена, как Ctrl+Z, но для облика",
+        "en": "Z undoes, for the interface"
+      },
+      "when": "an interface edit is in force",
+      "does": "records a rollback commit of the last edit in force; the page reloads itself; the canon is not touched",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "the ↶ button beside «Облик»"
+    },
+    {
+      "id": "interface-redo",
+      "chord": "Alt+Shift+KeyZ",
+      "scope": "anywhere",
+      "action": "tos.app.interface-redo",
+      "label": {
+        "ru": "Вернуть откаченную правку",
+        "en": "Bring back the undone edit"
+      },
+      "mnemonic": {
+        "ru": "Shift — обратное: вернуть",
+        "en": "Shift inverts: redo"
+      },
+      "when": "the last interface commit is a rollback in force",
+      "does": "cancels that rollback with a new commit",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "«Вернуть» in the toast after an undo, or in the panel"
+    },
+    {
+      "id": "hub",
+      "chord": "Alt+KeyH",
+      "scope": "anywhere",
+      "action": "tos.app.hub",
+      "label": {
+        "ru": "Пульт приложения",
+        "en": "The application's hub"
+      },
+      "mnemonic": {
+        "ru": "H — home, домой",
+        "en": "H for home"
+      },
+      "when": "the page runs inside the application",
+      "does": "goes to the hub: both doors, their numbers and the path",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "tap the door mark at the start of the strip, or Android Back on the top page"
+    },
+    {
+      "id": "path",
+      "chord": "Alt+KeyL",
+      "scope": "anywhere",
+      "action": "tos.app.path",
+      "label": {
+        "ru": "Путь посвящения и свиток",
+        "en": "The path and the scroll"
+      },
+      "mnemonic": {
+        "ru": "L — learn, учиться",
+        "en": "L for learn"
+      },
+      "when": "the page runs inside the application",
+      "does": "opens or closes the path of initiation on the practice ground, or the scroll of learned rules on your Tree",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "tap the sprout on the strip"
+    },
+    {
+      "id": "operator",
+      "chord": "Alt+KeyO",
+      "scope": "anywhere",
+      "action": "tos.space.operator",
+      "label": {
+        "ru": "Операторский режим для записи",
+        "en": "Operator mode for recording"
+      },
+      "mnemonic": {
+        "ru": "O — оператор, тот, кто снимает",
+        "en": "O for operator"
+      },
+      "when": "the page carries the space of PR 592 with its operator mode",
+      "does": "turns the operator mode round: off → soft → full → off",
+      "agent": "tool:tos.space.operator",
+      "owner": "access/web/src/public-research/operator-mode.mjs",
+      "touch": "the address parameter ?operator=full; no gesture yet"
+    },
+    {
+      "id": "operator-back",
+      "chord": "Alt+Shift+KeyO",
+      "scope": "anywhere",
+      "action": "tos.space.operator",
+      "label": {
+        "ru": "Операторский режим назад",
+        "en": "Operator mode backwards"
+      },
+      "mnemonic": {
+        "ru": "Shift — обратное: круг назад",
+        "en": "Shift inverts: the round backwards"
+      },
+      "when": "the page carries the space of PR 592 with its operator mode",
+      "does": "turns the operator mode round backwards: full → soft → off",
+      "agent": "tool:tos.space.operator",
+      "owner": "access/web/src/public-research/operator-mode.mjs",
+      "touch": "the address parameter ?operator=off|soft|full"
+    },
+    {
+      "id": "sound",
+      "chord": "Alt+KeyV",
+      "scope": "anywhere",
+      "action": "tos.app.sound",
+      "label": {
+        "ru": "Звук: полно → тихо → без звука",
+        "en": "Sound: full → quiet → off"
+      },
+      "mnemonic": {
+        "ru": "V — voice; в русской раскладке М — музыка",
+        "en": "V for voice"
+      },
+      "when": "always",
+      "does": "steps the sound mode of the sound contract (access/contracts/sound.v1.json) and says which; the choice holds for every door",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "the sound row of the «?» sheet"
+    },
+    {
+      "id": "layer",
+      "chord": "KeyL",
+      "scope": "space",
+      "action": "tos.page.set-layer",
+      "label": {
+        "ru": "Следующий слой присутствия",
+        "en": "Next presence layer"
+      },
+      "mnemonic": {
+        "ru": "L — layer, слой",
+        "en": "L for layer"
+      },
+      "when": "the space is open",
+      "does": "reading → research → with agents → reading",
+      "agent": "press",
+      "owner": "access/web/src/public-research/action-layer.mjs",
+      "remap": "layer",
+      "touch": "the layer button in the stand's bar"
+    },
+    {
+      "id": "search",
+      "chord": "Slash",
+      "scope": "space",
+      "action": "tos.page.search",
+      "label": {
+        "ru": "Искать в пространстве",
+        "en": "Search the space"
+      },
+      "mnemonic": {
+        "ru": "/ — как в большинстве программ",
+        "en": "/ as in most programs"
+      },
+      "when": "the space is open",
+      "does": "puts the keyboard in the space's search field",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "remap": "search",
+      "touch": "tap the search field"
+    },
+    {
+      "id": "frame",
+      "chord": "KeyO",
+      "scope": "space",
+      "action": "space.frame",
+      "label": {
+        "ru": "Вписать всё (обзор)",
+        "en": "Fit everything (overview)"
+      },
+      "mnemonic": {
+        "ru": "O — overview, обзор",
+        "en": "O for overview"
+      },
+      "when": "the space is open",
+      "does": "turns the camera to show every star in sight",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "remap": "frame",
+      "touch": "double tap on an empty place of the sky"
+    },
+    {
+      "id": "bench",
+      "chord": "KeyB",
+      "scope": "space",
+      "action": "tos.page.lay-on-bench",
+      "label": {
+        "ru": "На верстак",
+        "en": "To the workbench"
+      },
+      "mnemonic": {
+        "ru": "B — bench, верстак",
+        "en": "B for bench"
+      },
+      "when": "a card is open, or nothing is",
+      "does": "lays the open card on the workbench, or opens the workbench",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "remap": "bench",
+      "touch": "«На верстак» in the card"
+    },
+    {
+      "id": "bench-open",
+      "chord": "Shift+KeyB",
+      "scope": "space",
+      "action": "tos.page.research-workspace",
+      "label": {
+        "ru": "Открыть верстак",
+        "en": "Open the workbench"
+      },
+      "mnemonic": {
+        "ru": "Shift — сильнее: сразу верстак",
+        "en": "Shift is stronger: the bench itself"
+      },
+      "when": "the space is open",
+      "does": "opens the workbench whatever is open",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "the workbench button in the stand's bar"
+    },
+    {
+      "id": "expand",
+      "chord": "KeyF",
+      "scope": "space",
+      "action": "tos.page.inspect-selection",
+      "label": {
+        "ru": "Карточка во весь экран",
+        "en": "The card over the whole screen"
+      },
+      "mnemonic": {
+        "ru": "F — full, во весь",
+        "en": "F for full"
+      },
+      "when": "a card is open",
+      "does": "spreads the card over the screen, or folds it back",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "remap": "expand",
+      "touch": "pull the card up"
+    },
+    {
+      "id": "stars",
+      "chord": "KeyG",
+      "scope": "space",
+      "action": "tos.page.select",
+      "label": {
+        "ru": "Клавиатуру — к звёздам",
+        "en": "Keyboard to the stars"
+      },
+      "mnemonic": {
+        "ru": "G — go, к звёздам",
+        "en": "G to go to the stars"
+      },
+      "when": "the space is open",
+      "does": "brings the keyboard focus to the stars; arrows then move it to the nearest star that way",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "remap": "stars",
+      "touch": "tap a star"
+    },
+    {
+      "id": "next-link",
+      "chord": "BracketRight",
+      "scope": "space",
+      "action": "tos.page.show-neighborhood",
+      "label": {
+        "ru": "Следующая связь звезды",
+        "en": "Next link of the star"
+      },
+      "mnemonic": {
+        "ru": "] — вперёд",
+        "en": "] forward"
+      },
+      "when": "a star is chosen",
+      "does": "walks to the next link of the chosen star; Enter crosses it",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "remap": "nextLink",
+      "touch": "swipe left on the chosen star's card"
+    },
+    {
+      "id": "previous-link",
+      "chord": "BracketLeft",
+      "scope": "space",
+      "action": "tos.page.show-neighborhood",
+      "label": {
+        "ru": "Предыдущая связь звезды",
+        "en": "Previous link of the star"
+      },
+      "mnemonic": {
+        "ru": "[ — назад",
+        "en": "[ back"
+      },
+      "when": "a star is chosen",
+      "does": "walks to the previous link of the chosen star",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "remap": "previousLink",
+      "touch": "swipe right on the chosen star's card"
+    },
+    {
+      "id": "cross-link",
+      "chord": "Enter",
+      "scope": "space",
+      "action": "tos.page.select",
+      "label": {
+        "ru": "Перейти по связи",
+        "en": "Cross the link"
+      },
+      "mnemonic": {
+        "ru": "Enter — войти",
+        "en": "Enter goes in"
+      },
+      "when": "a link is being walked",
+      "does": "chooses the star at the link's other end",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "tap the link"
+    },
+    {
+      "id": "zoom-in",
+      "chord": "Equal",
+      "scope": "space",
+      "action": "space.zoom-in",
+      "label": {
+        "ru": "Ближе",
+        "en": "Closer"
+      },
+      "mnemonic": {
+        "ru": "+ — ближе",
+        "en": "+ closer"
+      },
+      "when": "the space is open",
+      "does": "zooms the camera in by 1.25",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "pinch out"
+    },
+    {
+      "id": "zoom-out",
+      "chord": "Minus",
+      "scope": "space",
+      "action": "space.zoom-out",
+      "label": {
+        "ru": "Дальше",
+        "en": "Farther"
+      },
+      "mnemonic": {
+        "ru": "− — дальше",
+        "en": "− farther"
+      },
+      "when": "the space is open",
+      "does": "zooms the camera out by 1.25",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "pinch in"
+    },
+    {
+      "id": "menu",
+      "chord": "Shift+F10",
+      "scope": "space",
+      "action": "action-layer.palette",
+      "label": {
+        "ru": "Действия для звезды или связи",
+        "en": "Actions for the star or link"
+      },
+      "mnemonic": {
+        "ru": "как контекстное меню",
+        "en": "as the context menu"
+      },
+      "when": "a star or link is chosen or focused",
+      "does": "opens the palette anchored at it",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "long press on the star or link"
+    },
+    {
+      "id": "workspace-undo",
+      "chord": "Ctrl+KeyZ",
+      "scope": "space",
+      "action": "tos.page.workspace-undo",
+      "label": {
+        "ru": "Отменить шаг исследования",
+        "en": "Undo a research step"
+      },
+      "mnemonic": {
+        "ru": "Ctrl+Z — как везде",
+        "en": "Ctrl+Z as everywhere"
+      },
+      "when": "the workspace has a step to undo",
+      "does": "undoes the last step of the research workspace",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "the undo button of the workbench"
+    },
+    {
+      "id": "workspace-redo",
+      "chord": "Ctrl+Shift+KeyZ",
+      "scope": "space",
+      "action": "tos.page.workspace-redo",
+      "label": {
+        "ru": "Повторить шаг исследования",
+        "en": "Redo a research step"
+      },
+      "mnemonic": {
+        "ru": "Shift — обратное",
+        "en": "Shift inverts"
+      },
+      "when": "a step was undone",
+      "does": "redoes it",
+      "agent": "press",
+      "owner": "access/web/src/public-research/public-space.mjs",
+      "touch": "the redo button of the workbench"
+    },
+    {
+      "id": "workplace",
+      "chord": "Alt+Digit1..9",
+      "scope": "space",
+      "action": "workplaces.recall",
+      "label": {
+        "ru": "Вернуть рабочее место",
+        "en": "Return a workplace"
+      },
+      "mnemonic": {
+        "ru": "цифра — номер места",
+        "en": "the digit is the slot"
+      },
+      "when": "the slot keeps an arrangement",
+      "does": "returns the camera, lens and panels kept in that slot",
+      "agent": "press",
+      "owner": "access/web/src/public-research/workplaces.mjs",
+      "touch": "tap a workplace in the list"
+    },
+    {
+      "id": "workplace-keep",
+      "chord": "Alt+Shift+Digit1..9",
+      "scope": "space",
+      "action": "workplaces.keep",
+      "label": {
+        "ru": "Сохранить рабочее место",
+        "en": "Keep a workplace"
+      },
+      "mnemonic": {
+        "ru": "Shift — обратное: положить",
+        "en": "Shift inverts: keep"
+      },
+      "when": "the space is open",
+      "does": "keeps the present arrangement in that slot",
+      "agent": "press",
+      "owner": "access/web/src/public-research/workplaces.mjs",
+      "touch": "«Сохранить сюда» in the list of workplaces"
+    },
+    {
+      "id": "workplaces",
+      "chord": "Alt+Digit0",
+      "scope": "space",
+      "action": "workplaces.list",
+      "label": {
+        "ru": "Все рабочие места",
+        "en": "Every workplace"
+      },
+      "mnemonic": {
+        "ru": "0 — все сразу",
+        "en": "0 for all"
+      },
+      "when": "the space is open",
+      "does": "lists the kept workplaces",
+      "agent": "press",
+      "owner": "access/web/src/public-research/workplaces.mjs",
+      "touch": "the workplaces button"
+    },
+    {
+      "id": "hub-practice",
+      "chord": "Digit1",
+      "scope": "hub",
+      "action": "tos.app.open-practice",
+      "label": {
+        "ru": "Открыть полигон",
+        "en": "Open the practice ground"
+      },
+      "mnemonic": {
+        "ru": "1 — первая дверь",
+        "en": "1 the first door"
+      },
+      "when": "the hub is shown",
+      "does": "starts the practice ground if needed and opens it",
+      "agent": "press",
+      "owner": "access/app/hub/hub.js",
+      "touch": "tap the door «Полигон»"
+    },
+    {
+      "id": "hub-work",
+      "chord": "Digit2",
+      "scope": "hub",
+      "action": "tos.app.open-work",
+      "label": {
+        "ru": "Открыть ваше Древо",
+        "en": "Open your Tree"
+      },
+      "mnemonic": {
+        "ru": "2 — вторая дверь",
+        "en": "2 the second door"
+      },
+      "when": "the hub is shown",
+      "does": "starts your Tree if needed and opens it",
+      "agent": "press",
+      "owner": "access/app/hub/hub.js",
+      "touch": "tap the door «Ваше Древо»"
+    },
+    {
+      "id": "hub-last",
+      "chord": "Enter",
+      "scope": "hub",
+      "action": "tos.app.open-last",
+      "label": {
+        "ru": "Открыть последнюю дверь",
+        "en": "Open the last door"
+      },
+      "mnemonic": {
+        "ru": "Enter — туда, где были",
+        "en": "Enter goes back where you were"
+      },
+      "when": "the hub is shown",
+      "does": "opens the door used last",
+      "agent": "press",
+      "owner": "access/app/hub/hub.js",
+      "touch": "tap the highlighted door"
+    }
+  ],
+  "reserved": [
+    {
+      "chord": "Alt+KeyT",
+      "for": "the board of tickets",
+      "mnemonic": "T — tickets"
+    },
+    {
+      "chord": "Alt+KeyJ",
+      "for": "the act journal and its history",
+      "mnemonic": "J — journal"
+    },
+    {
+      "chord": "Alt+KeyA",
+      "for": "the agents at work and their presence",
+      "mnemonic": "A — agents"
+    },
+    {
+      "chord": "Alt+KeyS",
+      "for": "the agent's view of the space (tos.space)",
+      "mnemonic": "S — space"
+    },
+    {
+      "chord": "Alt+KeyC",
+      "for": "compare two subjects",
+      "mnemonic": "C — compare"
+    },
+    {
+      "chord": "Alt+KeyN",
+      "for": "a note at the chosen place",
+      "mnemonic": "N — note"
+    },
+    {
+      "chord": "Alt+KeyP",
+      "for": "a proposal of the person's own",
+      "mnemonic": "P — propose"
+    },
+    {
+      "chord": "Alt+KeyK",
+      "for": "the canon forms of what is chosen",
+      "mnemonic": "K — kanon"
+    },
+    {
+      "chord": "Alt+KeyM",
+      "for": "the map of the stand (lenses)",
+      "mnemonic": "M — map"
+    },
+    {
+      "chord": "Alt+KeyB",
+      "for": "the sources of the chosen place",
+      "mnemonic": "B — books"
+    },
+    {
+      "chord": "Alt+KeyX",
+      "for": "the agent's hand: follow or stop",
+      "mnemonic": "X — hand"
+    },
+    {
+      "chord": "Ctrl+Alt+Enter",
+      "for": "accept with an edit in review",
+      "mnemonic": "Alt — with a change"
+    }
+  ],
+  "forbidden": [
+    {
+      "owner": "GNOME",
+      "note": "every Super chord, too",
+      "chords": [
+        "Alt+Tab",
+        "Alt+Shift+Tab",
+        "Alt+Backquote",
+        "Alt+Space",
+        "Alt+Print",
+        "Alt+F1",
+        "Alt+F2",
+        "Alt+F3",
+        "Alt+F4",
+        "Alt+F5",
+        "Alt+F6",
+        "Alt+F7",
+        "Alt+F8",
+        "Alt+F9",
+        "Alt+F10",
+        "Ctrl+Alt+ArrowUp",
+        "Ctrl+Alt+ArrowDown",
+        "Ctrl+Alt+ArrowLeft",
+        "Ctrl+Alt+ArrowRight",
+        "Ctrl+Alt+KeyT",
+        "Ctrl+Alt+Delete",
+        "Ctrl+Alt+Tab"
+      ]
+    },
+    {
+      "owner": "Chromium",
+      "chords": [
+        "Alt+KeyF",
+        "Alt+KeyE",
+        "Alt+KeyD",
+        "Alt+ArrowLeft",
+        "Alt+ArrowRight",
+        "Alt+Home",
+        "Ctrl+Tab",
+        "Ctrl+Shift+Tab",
+        "Ctrl+Equal",
+        "Ctrl+Minus",
+        "Ctrl+Digit0",
+        "Ctrl+KeyT",
+        "Ctrl+KeyN",
+        "Ctrl+KeyW",
+        "Ctrl+KeyQ",
+        "Ctrl+KeyR",
+        "Ctrl+KeyL",
+        "Ctrl+KeyD",
+        "Ctrl+KeyF",
+        "Ctrl+KeyG",
+        "Ctrl+KeyH",
+        "Ctrl+KeyJ",
+        "Ctrl+KeyO",
+        "Ctrl+KeyP",
+        "Ctrl+KeyS",
+        "Ctrl+KeyU",
+        "Ctrl+KeyE",
+        "Ctrl+Shift+KeyI",
+        "Ctrl+Shift+KeyJ",
+        "Ctrl+Shift+KeyC",
+        "Ctrl+Shift+KeyN",
+        "Ctrl+Shift+KeyT",
+        "Ctrl+Shift+KeyQ",
+        "Ctrl+Shift+KeyW",
+        "Ctrl+Shift+KeyB",
+        "Ctrl+Shift+KeyO",
+        "Ctrl+Shift+KeyM",
+        "Ctrl+Shift+Delete",
+        "F3",
+        "F5",
+        "F6",
+        "F7",
+        "F11",
+        "F12"
+      ]
+    },
+    {
+      "owner": "text fields",
+      "chords": [
+        "Ctrl+KeyA",
+        "Ctrl+KeyC",
+        "Ctrl+KeyV",
+        "Ctrl+KeyX",
+        "Ctrl+KeyY",
+        "Ctrl+Backspace",
+        "Ctrl+Delete",
+        "Ctrl+ArrowLeft",
+        "Ctrl+ArrowRight",
+        "Ctrl+Shift+ArrowLeft",
+        "Ctrl+Shift+ArrowRight"
+      ]
+    }
+  ],
+  "authority_limit": "A chord only calls an owner the page already has. It writes no source, and the decision chords record the person's own review act, which no agent can press."
+}
