@@ -49,7 +49,10 @@ export function createRecorder({log = () => {}} = {}) {
     ffmpeg.stderr.on('data', chunk => { errors += chunk; });
     // Taken at once: ffmpeg may end before stop() (an unwritable path), and a late listener would wait forever.
     const closed = new Promise(resolve => { ffmpeg.on('close', resolve); ffmpeg.on('error', () => resolve(-1)); });
-    const state = {path: out, fps, frames: 0, changes: 0, started: Date.now(), latest: null, cdp, ffmpeg, closed, errors: () => errors};
+    // ffmpeg can end while a frame is on its way (EPIPE): note it, stop feeding it, and let stop() report the failure.
+    let broken = null;
+    ffmpeg.stdin.on('error', error => { broken = error; });
+    const state = {path: out, fps, frames: 0, changes: 0, started: Date.now(), latest: null, cdp, ffmpeg, closed, errors: () => errors, broken: () => broken};
     cdp.on('Page.screencastFrame', ({data, sessionId}) => {
       state.latest = Buffer.from(data, 'base64');
       state.changes += 1;
@@ -60,7 +63,7 @@ export function createRecorder({log = () => {}} = {}) {
     // A steady clock: the last picture is held until the next one comes, so the video keeps real time.
     state.idle = idle; state.skipped = 0;
     state.timer = setInterval(() => {
-      if (!state.latest || !ffmpeg.stdin.writable) return;
+      if (!state.latest || broken || !ffmpeg.stdin.writable) return;
       if (state.idle === 'cut' && !busy && Date.now() - lastBusy > TAIL_MS && state.frames > fps) { state.skipped += 1; return; }
       ffmpeg.stdin.write(state.latest);
       state.frames += 1;
@@ -78,7 +81,7 @@ export function createRecorder({log = () => {}} = {}) {
     state.ffmpeg.stdin.end();
     const code = await state.closed;
     const seconds = (Date.now() - state.started) / 1000;
-    if (code !== 0) throw new Error(`ffmpeg завершился с кодом ${code}: ${state.errors().slice(-400)}`);
+    if (code !== 0 || state.broken()) throw new Error(`ffmpeg завершился с кодом ${code}${state.broken() ? ` (${state.broken().code ?? state.broken().message})` : ''}: ${state.errors().slice(-400)}`);
     let bytes = 0; try { bytes = statSync(state.path).size; } catch {}
     log(`recorded ${state.path}`);
     return {path: state.path, seconds: Math.round(state.frames / state.fps * 10) / 10, wall_seconds: Math.round(seconds * 10) / 10,
