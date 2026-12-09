@@ -691,6 +691,7 @@ impl Bridge {
             "pace": {"step_ms": self.profile.pace_step_ms, "max_ms": self.profile.pace_max_ms},
             "streams": self.streams.load(Ordering::Relaxed),
             "bonsai": self.bonsai.is_some(),
+            "window": self.profile.max_window_records,
         })
     }
 
@@ -2148,6 +2149,10 @@ mod tests {
         assert_eq!(get(address, "/__bridge/v1/bonsai/../links", &key).0, 404);
         let (_, _, body) = get(address, "/__bridge/v1/hello", &key);
         assert!(body.contains("\"bonsai\":true"));
+        assert!(body.contains(&format!(
+            "\"window\":{}",
+            default_profile().max_window_records
+        )));
         let _ = std::fs::remove_dir_all(&f.dir);
     }
 
