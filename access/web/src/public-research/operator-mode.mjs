@@ -31,7 +31,8 @@ export const OPERATOR_LAYERS=Object.freeze([
   {id:'more',kind:'menu',selector:'.rb-menu',close:'outside:.rb-more',always:true},
   {id:'controls',kind:'hint',selector:'.ps-controls',close:'.ps-controls-close',always:true},
   {id:'results',kind:'results',selector:'.ps-search-results',close:'Escape',always:false},
-  {id:'card',kind:'card',selector:'.ps-panel',close:'label:close|закрыть',always:false},
+  // The card's close carries data-layer-close (public-space.mjs), whatever language names it.
+  {id:'card',kind:'card',selector:'.ps-panel',close:'[data-layer-close]',always:false},
 ]);
 
 const WORDS={

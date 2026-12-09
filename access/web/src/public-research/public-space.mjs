@@ -314,7 +314,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // The reading column holds the space's overview, an open branch or route, or the chosen star.
   // On a narrow screen it becomes a sheet whose top bar always stays in reach.
   const reading=el('aside','reading ps-panel ps-column');reading.hidden=true;
-  const panelTop=el('div','reading-top'),panelTitle=button('','eyebrow ps-column-title'),panelClose=button('×','icon');panelClose.setAttribute('aria-label',t('close'));
+  const panelTop=el('div','reading-top'),panelTitle=button('','eyebrow ps-column-title'),panelClose=button('×','icon');panelClose.setAttribute('aria-label',t('close'));panelClose.dataset.layerClose='';
   // The card of a star or a link expands over the whole screen and folds back beside the sky.
   const panelBench=button('','icon ps-bench-toggle'),panelTools=el('div','ps-column-tools');panelBench.hidden=true;panelBench.addEventListener('click',()=>toggleBench());
   // The card goes onto the workbench, where it is worked on beside the text, the word and the reader's own thought.
@@ -332,7 +332,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   reading.append(panelTop,trailBar,lensControls,deck,panelContent);
   const columnTab=button('','ps-column-tab');columnTab.hidden=true;columnTab.append(el('span',''));
   const personal=el('aside','reading ps-panel ps-personal');personal.hidden=true;
-  const personalTop=el('div','reading-top');const personalClose=button('×','icon');personalClose.setAttribute('aria-label',t('close'));personalTop.append(el('span','eyebrow',t('research')),personalClose);
+  const personalTop=el('div','reading-top');const personalClose=button('×','icon');personalClose.setAttribute('aria-label',t('close'));personalClose.dataset.layerClose='';personalTop.append(el('span','eyebrow',t('research')),personalClose);
   const personalContent=el('div','ps-personal-content');
   if(question)personalContent.append(question);
   if(saveState)personalContent.append(saveState);

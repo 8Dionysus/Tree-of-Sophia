@@ -5,7 +5,7 @@ import {mark} from './agent-hand.mjs';
 
 function page(){
   const window=new Window({url:'http://localhost/antiquity/'});const document=window.document;
-  document.body.innerHTML='<header id="research-bar"></header><section id="tree"><nav class="ps-lens-rail"></nav><section class="ps-controls"><button class="ps-controls-close">Понятно</button></section><aside class="ps-panel"><button aria-label="Закрыть">×</button></aside></section>';
+  document.body.innerHTML='<header id="research-bar"></header><section id="tree"><nav class="ps-lens-rail"></nav><section class="ps-controls"><button class="ps-controls-close">Понятно</button></section><aside class="ps-panel"><button aria-label="Schließen" data-layer-close>×</button></aside></section>';
   // happy-dom lays nothing out: each element gets a box from its data-box (left,top,right,bottom).
   const boxes={'ps-controls':[200,700,1200,850],'ps-controls-close':[230,790,290,820],'ps-panel':[960,80,1380,840],'ps-panel-close':[1290,95,1320,120]};
   window.HTMLElement.prototype.getBoundingClientRect=function(){
