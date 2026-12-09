@@ -315,11 +315,9 @@ new EventSource(`${API}events`).addEventListener('acts', () => void (async () =>
   await reviewCount(); render();
   if (!first && counts.open > before) hear('journal.proposal', {by: 'agent'});
 })());
-let firstChange = true;
+// The interface stream tells only of changes (it opens with nothing); one the person made here sounded already.
 new EventSource('/__interface/v1/events').addEventListener('changed', () => void interfaceState().then(() => {
   render();
-  // The first message of the stream is the state as it is; one the person made here sounded already (undo, redo).
-  if (!firstChange && Date.now() - ownChange > 2500) hear('interface.changed', {by: 'agent'});
-  firstChange = false;
+  if (Date.now() - ownChange > 2500) hear('interface.changed', {by: 'agent'});
 }));
 if (!sessionStorage.getItem('tos-app-woke')) { sessionStorage.setItem('tos-app-woke', '1'); setTimeout(() => hear('app.ready'), 400); }
