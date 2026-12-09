@@ -182,13 +182,28 @@ function placeSpot() {
   spot.hidden = false;
 }
 
+// The card keeps clear of the map's own tools (zoom, fit, controls) at the right: it grows only down to below them, and
+// where that leaves too little room it stands to their left instead. The person never has to close a lesson to zoom.
+function keepClear() {
+  card.style.maxHeight = ''; card.style.right = '';
+  if (card.hidden) return;
+  const tools = document.querySelector('.ps-map-tools');
+  const t = tools?.getBoundingClientRect();
+  if (!t || !t.width) return;
+  const c = card.getBoundingClientRect();
+  if (c.right < t.left || c.left > t.right || c.top > t.bottom) return;
+  const room = innerHeight - 22 - (t.bottom + 12);
+  if (room >= 300) card.style.maxHeight = `${room}px`;
+  else card.style.right = `${Math.round(innerWidth - t.left + 12)}px`;
+}
+
 function render() {
   placeHost();
   const count = doneCount();
   badge.replaceChildren(sprout(count, 40), el('span', {className: 'badge__count', textContent: progress.finished ? 'свиток' : `${count}/${LEAVES.length}`}));
   badge.hidden = true; // the application's strip carries the sprout (Alt+L)
   card.hidden = !state.open;
-  if (state.open === 'scroll') { card.replaceChildren(...scroll()); placeSpot(); return; }
+  if (state.open === 'scroll') { card.replaceChildren(...scroll()); placeSpot(); keepClear(); return; }
   if (!state.open) { placeSpot(); return; }
   const lesson = LESSONS.find(item => item.id === state.current) ?? LESSONS[0];
   const index = LEAVES.indexOf(lesson);
@@ -222,7 +237,7 @@ function render() {
     el('button', {type: 'button', className: 'link', textContent: 'Свиток', onclick: () => { state.open = 'scroll'; save(); render(); }}),
     context.hub ? el('a', {className: 'link', href: context.hub, textContent: 'К дверям'}) : null);
   card.replaceChildren(head, ...body, row, foot);
-  placeSpot();
+  placeSpot(); keepClear();
 }
 
 function quiz(lesson, item, qi) {
@@ -285,7 +300,7 @@ async function check() {
 let frame = 0;
 new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); }); })
   .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open']});
-addEventListener('resize', placeSpot); addEventListener('scroll', placeSpot, true);
+addEventListener('resize', () => { placeSpot(); keepClear(); }); addEventListener('scroll', placeSpot, true);
 
 (async () => {
   context = await json(`${API}context`).catch(() => context);

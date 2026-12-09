@@ -224,6 +224,9 @@
 #tree .ps-path-scale{display:flex;justify-content:space-between;margin-top:4px;color:#7f93a9;font:11px/1.3 var(--ps-sans)}
 #tree .ps-measure-list{margin:0 0 12px;color:#a9b8c9;font:12.5px/1.6 var(--ps-sans)}
 #tree .ps-main-actions{display:grid;gap:1px;margin:0 0 12px}
+#tree .ps-main-actions,#tree .ps-rail-title{transition:opacity .25s ease}
+#tree .ps-lens-rail:not(:hover):not(:focus-within) .ps-main-actions{opacity:.5}
+#tree .ps-lens-rail:not(:hover):not(:focus-within) .ps-rail-title:nth-of-type(2){opacity:.6}
 #tree .ps-top-action{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border-left:1px solid transparent;border-radius:0 4px 4px 0;color:#a9b8c9;font:12.5px/1.3 var(--ps-sans);text-align:left;transition:background .2s,color .2s}
 #tree .ps-top-action:hover{color:#f0dfb8;background:linear-gradient(90deg,#d0b77b10,transparent)}
 #tree .ps-top-action[aria-pressed=true]{color:#e9d5ad;border-color:#c6ae7c;background:linear-gradient(90deg,#d0b77b13,transparent)}
