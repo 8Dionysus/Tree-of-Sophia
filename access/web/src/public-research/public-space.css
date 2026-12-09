@@ -209,7 +209,7 @@
 #tree .ps-media-thumb img{display:block;width:auto;height:auto;max-width:160px;max-height:120px;border:1px solid #8ea2ba30;background:#0b1626}
 #tree .ps-media-thumb:focus-visible{outline:2px solid #dcc690;outline-offset:3px}
 #tree .ps-media-missing,.ps-media-viewer .ps-media-missing{margin:0 0 8px;color:#8ea2ba;font:12.5px/1.55 var(--ps-sans)}
-.ps-media-viewer{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#04070e;color:#e4e6ea;font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.ps-media-viewer{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border:0;background:#04070e;color:#e4e6ea;font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
 .ps-media-viewer[open]{display:flex;flex-direction:column}
 .ps-media-viewer::backdrop{background:#04070e}
 .ps-media-viewer .ps-media-stage{position:relative;flex:1;min-height:0}
@@ -645,12 +645,12 @@
   #tree .ps-compare-bar{left:10px;right:10px;top:calc(var(--rb-h,56px) + 100px);max-height:48dvh;padding:12px}
   #tree .ps-compare-columns{grid-template-columns:1fr;gap:7px}
   #tree .ps-pick-mode{top:calc(var(--rb-h,56px) + 100px);left:12px;right:12px;width:auto;justify-content:space-between}
-  .ps-dialog{max-height:calc(100dvh - 24px);margin:auto}
+  .ps-dialog{max-height:calc(100dvh - 24px - var(--ps-safe-t) - var(--ps-safe-b));margin:auto}
   .ps-dialog .dialog-top{padding:10px 16px}
-  .ps-dialog .dialog-content{max-height:calc(100dvh - 100px);padding:16px;overflow:auto}
+  .ps-dialog .dialog-content{max-height:calc(100dvh - 100px - var(--ps-safe-t) - var(--ps-safe-b));padding:16px;overflow:auto}
   .ps-dialog-intro,.ps-field,.ps-branch span,.ps-branch small{font-size:13px}
-  .ps-dialog:has(.ps-collection){max-height:calc(100dvh - 20px)}
-  .ps-dialog .dialog-content.ps-collection{max-height:calc(100dvh - 105px)}
+  .ps-dialog:has(.ps-collection){max-height:calc(100dvh - 20px - var(--ps-safe-t) - var(--ps-safe-b))}
+  .ps-dialog .dialog-content.ps-collection{max-height:calc(100dvh - 105px - var(--ps-safe-t) - var(--ps-safe-b))}
   .ps-collection-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   #tree .tree-star .star-sub{font-size:10px}
 }

@@ -3,7 +3,7 @@
    the reader's own work; the window in which the work goes on carries the gold line at its tab. */
 
 #tree .bn{--bn-source:#8fb0d8;--bn-word:#9fc7b4;--bn-reading:var(--ps-gold);--bn-mine:#e3ab8f;--bn-panel:#0a1424c7;--bn-raise:#0c1829f2;
-  position:fixed;z-index:34;inset:var(--rb-h,64px) 0 0 0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  position:fixed;z-index:34;inset:var(--rb-h,64px) 0 0 0;box-sizing:border-box;padding:0 var(--ps-safe-r,0px) var(--ps-safe-b,0px) var(--ps-safe-l,0px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   background:linear-gradient(170deg,#08111e,#050b15);color:var(--ps-text);font-family:var(--ps-sans);outline:none}
 #tree .bn[hidden]{display:none}
 #tree .bn button{font-family:inherit;cursor:pointer}
