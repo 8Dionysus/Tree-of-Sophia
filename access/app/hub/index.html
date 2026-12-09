@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-tos-scope="hub">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -26,15 +26,17 @@
 
   <section class="doors" aria-label="Куда войти">
     <button class="door" data-mode="practice" type="button">
-      <span class="door__glyph" aria-hidden="true">✦</span>
+      <span class="door__top"><span class="door__glyph" aria-hidden="true">✦</span><kbd class="door__key" title="клавиша 1">1</kbd></span>
       <span class="door__name">Полигон</span>
       <span class="door__what">Путь посвящения: семь шагов на настоящем Древе Античности, в копии, где ничего нельзя сломать.</span>
+      <span class="door__numbers" data-numbers="practice"></span>
       <span class="door__meta" id="learn-meta">≈ 10 минут · ваш бонсай и журнал не трогаются</span>
     </button>
     <button class="door" data-mode="work" type="button">
-      <span class="door__glyph" aria-hidden="true">❦</span>
+      <span class="door__top"><span class="door__glyph" aria-hidden="true">❦</span><kbd class="door__key" title="клавиша 2">2</kbd></span>
       <span class="door__name">Ваше Древо</span>
       <span class="door__what">Рабочее Древо: ваш журнал, ваш бонсай. Канон меняется только когда вы нажимаете «Принять».</span>
+      <span class="door__numbers" data-numbers="work"></span>
       <span class="door__meta">мост 127.0.0.1 · живой интерфейс с откатом</span>
     </button>
   </section>
@@ -43,7 +45,7 @@
     <button type="button" class="link" id="reset">Начать полигон заново</button>
     <button type="button" class="link" id="details">Что происходит</button>
     <button type="button" class="link" id="quit">Закрыть и погасить всё</button>
-    <span class="hub__keys">F11 — выйти из полного экрана</span>
+    <span class="hub__keys"><kbd>1</kbd> <kbd>2</kbd> — двери · <kbd>Enter</kbd> — где были · <kbd>F11</kbd> — полный экран · в Древе <kbd>F1</kbd> — все клавиши</span>
   </footer>
   <pre id="lines" class="lines" hidden></pre>
 </main>

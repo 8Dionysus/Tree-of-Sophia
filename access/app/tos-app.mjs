@@ -192,6 +192,34 @@ async function openDoor(mode) {
   hub.ready = true; tell();
 }
 
+// ------------------------------------------------------------------ the numbers of each door
+// What the hub shows on a door: what waits for a decision (from the door's bridge, when it runs), the links the person
+// accepted into that door's bonsai, and the interface edits in force. Read on demand, never on a timer.
+function mcpQuery(port, args) {
+  return new Promise(ok => {
+    const body = JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'tos.act.query', arguments: args}});
+    const req = httpRequest({host: '127.0.0.1', port, path: '/mcp', method: 'POST', timeout: 1500,
+      headers: {'content-type': 'application/json', 'content-length': Buffer.byteLength(body), host: `127.0.0.1:${port}`}}, res => {
+      let text = ''; res.on('data', c => { text += c; });
+      res.on('end', () => { try { ok(JSON.parse(JSON.parse(text).result.content[0].text)); } catch { ok(null); } });
+    });
+    req.on('error', () => ok(null)); req.on('timeout', () => { req.destroy(); ok(null); }); req.end(body);
+  });
+}
+async function doorNumbers(mode) {
+  const {repo: root, bridge} = MODES[mode];
+  if (!existsSync(join(root, '.git'))) return {mode, exists: false};
+  const running = hub.mode === mode && hub.ready;
+  let accepted = 0, edits = null;
+  try { accepted = (JSON.parse(readFileSync(join(root, 'bonsai', 'antiquity', 'objects.json'), 'utf8')).links ?? [])
+    .filter(link => String(link.form ?? '').startsWith('act:') && link.accepted).length; } catch {}
+  try { const {snapshot} = await import(join(repo, 'access', 'web', 'tools', 'interface-edits', 'edits.mjs'));
+    edits = snapshot(root).commits.filter(commit => commit.active && commit.kind !== 'undo').length; } catch {}
+  const review = running ? await mcpQuery(bridge, {view: 'review', limit: 50}) : null;
+  return {mode, exists: true, running, open: review ? review.groups.reduce((sum, group) => sum + (group.open_count ?? 0), 0) : null, accepted, edits};
+}
+const doors = async () => ({work: await doorNumbers('work'), practice: await doorNumbers('practice')});
+
 // ------------------------------------------------------------------ the hub
 const files = {'/': ['hub/index.html', 'text/html'], '/hub.css': ['hub/hub.css', 'text/css'], '/hub.js': ['hub/hub.js', 'text/javascript'],
   '/icon.svg': ['../web/public/favicon.svg', 'image/svg+xml']};
@@ -213,6 +241,7 @@ const server = createServer(async (req, res) => {
     return res.end(readFileSync(join(here, file)));
   }
   if (url.pathname === '/v1/state') { cors(); return json(res, 200, view()); }
+  if (url.pathname === '/v1/doors') return json(res, 200, await doors());
   if (url.pathname === '/v1/learn') { try { return json(res, 200, JSON.parse(readFileSync(join(data, 'learn.json'), 'utf8'))); } catch { return json(res, 200, {steps: {}, finished: null}); } }
   if (url.pathname === '/v1/events') {
     res.writeHead(200, {'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive'});

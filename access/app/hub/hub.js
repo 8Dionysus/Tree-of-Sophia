@@ -3,24 +3,19 @@ const $ = id => document.getElementById(id);
 const steps = $('steps'), error = $('error'), lines = $('lines');
 let current = null, wanted = null;
 
-// A quiet sky: stars that breathe, slower than reading.
+// A quiet sky, drawn once: the window costs nothing while it waits.
 const sky = $('sky'), ctx = sky.getContext('2d');
-let stars = [];
-function size() {
+function paint() {
   sky.width = innerWidth * devicePixelRatio; sky.height = innerHeight * devicePixelRatio;
-  stars = Array.from({length: Math.round(innerWidth * innerHeight / 5200)}, () => ({x: Math.random() * sky.width, y: Math.random() * sky.height,
-    r: (Math.random() * 1.1 + .25) * devicePixelRatio, p: Math.random() * Math.PI * 2, s: .3 + Math.random() * .7, gold: Math.random() < .12}));
-}
-function paint(t) {
-  ctx.clearRect(0, 0, sky.width, sky.height);
-  for (const s of stars) {
-    const a = .25 + .55 * (0.5 + 0.5 * Math.sin(s.p + t / 1000 * s.s * .6));
-    ctx.fillStyle = s.gold ? `rgba(216,180,106,${a})` : `rgba(232,225,210,${a * .8})`;
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  let seed = 7; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0, n = Math.round(innerWidth * innerHeight / 5200); i < n; i++) {
+    const gold = random() < .12, a = .2 + .6 * random();
+    ctx.fillStyle = gold ? `rgba(216,180,106,${a})` : `rgba(232,225,210,${a * .8})`;
+    ctx.beginPath(); ctx.arc(random() * sky.width, random() * sky.height, (random() * 1.1 + .25) * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
   }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(paint);
 }
-addEventListener('resize', size); size(); requestAnimationFrame(paint);
+let resizing = 0;
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(paint, 150); }); paint();
 
 const GROWS = {packages: 'roots', rules: 'roots', site: 'trunk', bridge: 'trunk', live: 'crown'};
 function render(state) {
@@ -51,18 +46,52 @@ new EventSource('/v1/events').onmessage = event => render(JSON.parse(event.data)
 
 const post = (path, body = {}) => fetch(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
 for (const door of document.querySelectorAll('.door')) door.addEventListener('click', () => {
-  wanted = door.dataset.mode; post('/v1/open', {mode: wanted});
+  wanted = door.dataset.mode; localStorage.setItem('tos-app-last-door', wanted); post('/v1/open', {mode: wanted});
   if (current) render(current);
 });
+
+// The hub's chords (access/contracts/keymap.v1.json, scope «hub»): 1 and 2 open the doors, Enter the door used last.
+addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+  const mode = {Digit1: 'practice', Digit2: 'work', Numpad1: 'practice', Numpad2: 'work'}[event.code]
+    ?? (event.code === 'Enter' && !event.target.closest?.('button,a') ? localStorage.getItem('tos-app-last-door') ?? (level === 'expert' ? 'work' : 'practice') : null);
+  if (!mode) return;
+  event.preventDefault();
+  document.querySelector(`.door[data-mode="${mode}"]`)?.click();
+});
+
+// The numbers of each door: what waits for a decision, what was accepted into its bonsai, the interface edits in force.
+const plural = (n, one, few, many) => { const t = n % 10, h = n % 100; return `${n} ${t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many}`; };
+async function numbers() {
+  const doors = await fetch('/v1/doors').then(r => r.json()).catch(() => null);
+  if (!doors) return;
+  for (const [mode, door] of Object.entries(doors)) {
+    const place = document.querySelector(`[data-numbers="${mode}"]`); if (!place) continue;
+    if (!door.exists) { place.textContent = mode === 'practice' ? 'копия появится при первом входе' : ''; continue; }
+    const parts = [];
+    if (door.open !== null) parts.push(`<b class="${door.open ? 'is-hot' : ''}">${plural(door.open, 'ждёт решения', 'ждут решения', 'ждут решения')}</b>`);
+    parts.push(plural(door.accepted, 'связь принята', 'связи приняты', 'связей принято'));
+    if (door.edits !== null) parts.push(plural(door.edits, 'правка облика', 'правки облика', 'правок облика'));
+    place.innerHTML = parts.join(' · ');
+  }
+}
+addEventListener('focus', numbers);
 $('reset').addEventListener('click', async () => { $('reset').textContent = 'Полигон чист'; await post('/v1/practice/reset'); localStorage.removeItem('tos-learn-progress'); });
 $('details').addEventListener('click', () => { lines.hidden = !lines.hidden; });
 $('quit').addEventListener('click', () => { post('/v1/quit'); document.body.innerHTML = '<p style="margin:auto;color:#a59d8c;font-style:italic">Древо уснуло. Окно можно закрыть.</p>'; setTimeout(() => window.close(), 600); });
 
-// The path once walked stays walked: the hub shows it.
+// The path once walked stays walked, and the level follows it unless the person chose (F1 in the Tree): a novice is led
+// to the practice ground first, an expert to their own Tree.
+let level = 'novice';
 fetch('/v1/learn').then(r => r.ok ? r.json() : null).then(progress => {
+  level = progress?.level ?? (progress?.finished ? 'expert' : 'novice');
+  document.body.dataset.level = level;
+  const first = document.querySelector(`.door[data-mode="${localStorage.getItem('tos-app-last-door') ?? (level === 'expert' ? 'work' : 'practice')}"]`);
+  first?.classList.add('is-first'); if (!new URLSearchParams(location.search).get('door')) first?.focus({preventScroll: true});
   if (!progress?.finished) return;
   const meta = $('learn-meta'); meta.textContent = `Путь пройден ${new Date(progress.finished).toLocaleDateString('ru')} · свиток всегда под рукой`; meta.classList.add('is-done');
 }).catch(() => {});
+void numbers();
 // Opened with ?door=…: straight through.
 const door = new URLSearchParams(location.search).get('door');
 if (door) document.querySelector(`.door[data-mode="${door}"]`)?.click();

@@ -40,11 +40,11 @@ const LESSONS = [
       return true;
     }}},
   {id: 'desk', leaf: 'Стол', title: 'Откройте «Рассмотрение»',
-    text: 'Всё, что ждёт вашего решения, собирается на столе рассмотрения. Откройте его так, как будете открывать всегда: командой.',
-    keys: ['Ctrl', 'K'], then: 'наберите «рассм» и нажмите Enter',
-    why: 'Ctrl+K — палитра команд: любое действие стенда без мыши.',
-    rule: 'Ctrl+K — команды. Всё, что ждёт решения, — в «Рассмотрении».',
-    hint: {label: 'Открыть палитру за меня', run: () => palette()},
+    text: 'Всё, что ждёт вашего решения, собирается на столе рассмотрения. Откройте его так, как будете открывать всегда — одним сочетанием, из любого места, даже из поля ввода.',
+    keys: ['Alt', 'R'], then: 'R — review; в русской раскладке это Alt+К. Или «Решения» на строке внизу',
+    why: 'Число рядом с «Решения» на строке — сколько предложений ждёт. Всё остальное, что умеет стенд, — в палитре Ctrl+K, с клавишами рядом.',
+    rule: 'Alt+R — рассмотрение, откуда угодно. Ctrl+K — все остальные действия.',
+    hint: {label: 'Открыть за меня', run: () => window.tosPublicResearch?.desk?.openReview()},
     done: () => !!reviewSheet()},
   {id: 'provenance', leaf: 'Корень', title: 'Прочтите, откуда это',
     text: 'Прежде чем решать — кто предлагает и на каком основании. В карточке: вид правки («Связь»), сколько предложений, мест и независимых авторов, имя модели и сами места.',
@@ -58,9 +58,10 @@ const LESSONS = [
         right: 'Верно. До «Принять» канон не меняется.', wrong: 'Нет: предложение ждёт решения сколько угодно.'},
     ]},
   {id: 'decide', leaf: 'Слово', title: 'Решите',
-    text: 'Напишите причину своими словами — у какого места и почему — и нажмите «Принять». Можно и «Отклонить»: это тоже решение, и тоже урок.',
-    why: 'Без причины стол решения не примет: причина остаётся в журнале рядом с решением.',
-    rule: 'Решение без причины не принимается. Причина остаётся в журнале навсегда.',
+    text: 'Напишите причину своими словами — у какого места и почему — и решите прямо с клавиатуры: Ctrl+Enter — принять, Ctrl+Shift+Enter — отклонить. Отказ — тоже решение, и тоже урок.',
+    keys: ['Ctrl', 'Enter'], then: 'принять; с Shift — отклонить; Alt+↓ — к следующему предложению',
+    why: 'Без причины стол решения не примет: причина остаётся в журнале рядом с решением. Эти два сочетания агенту не доступны — решает только человек.',
+    rule: 'Решение без причины не принимается. Ctrl+Enter — принять, с Shift — отклонить; решает только человек.',
     spot: () => lessonGroup()?.querySelector('input.ad-input') ?? lessonGroup(),
     done: async state => {
       const decided = await bridgeDecided();
@@ -92,15 +93,16 @@ const LESSONS = [
     action: {label: 'Попросить: «золотую черту под панелью»', run: async state => {
       const answer = await json(`${API}interface`, {});
       state.edit = answer.commit; save();
-      say('Правка записана коммитом интерфейса. Панель «Интерфейс» внизу слева показывает её первой.');
+      say('Правка записана коммитом интерфейса. «Облик» на строке внизу (Alt+I) показывает её первой.');
       return true;
     }},
     spot: () => document.getElementById('research-bar')},
   {id: 'rollback', leaf: 'Возврат', title: 'Откатите',
-    text: 'Откройте панель «Интерфейс» внизу слева и нажмите «Откатить последнюю». Черта исчезнет — а сам откат станет записью, которую можно вернуть.',
-    why: 'Обратите внимание: панель отдельно говорит, что канон здесь не откатывается — он меняется только через «Принять».',
-    rule: 'Откат — тоже запись: его можно отменить кнопкой «Вернуть».',
-    spot: () => document.getElementById('tos-interface-panel'),
+    text: 'Нажмите Alt+Z — откатить последнюю правку облика (или ↶ на строке внизу). Черта исчезнет — а сам откат станет записью, которую можно вернуть: Alt+Shift+Z.',
+    keys: ['Alt', 'Z'], then: 'Z — как отмена; Shift — обратное: вернуть',
+    why: 'Канон так не откатывается: он меняется только через «Принять». Alt+I открывает всю историю облика — к любой точке.',
+    rule: 'Alt+Z — откат облика, Alt+Shift+Z — вернуть. Канон меняется только через «Принять».',
+    spot: () => document.getElementById('tos-app-shell')?.shadowRoot?.querySelector('[data-item="interface-undo"]') ?? null,
     done: async state => {
       const snapshot = await json('/__interface/v1/state').catch(() => null);
       const edit = snapshot?.commits?.find(commit => commit.sha === state.edit || commit.subject?.startsWith('Учебная правка'));
@@ -115,7 +117,11 @@ const state = Object.assign({current: 'welcome', proposal: null, decision: null,
 let progress = {steps: {}, finished: null};
 let context = {practice: false, hub: null};
 function save() { localStorage.setItem(LOCAL, JSON.stringify(state)); }
-async function remember(update) { progress = await json(`${API}progress`, update).catch(() => ({...progress, ...update, steps: {...progress.steps, ...update.steps}})); }
+async function remember(update) {
+  progress = await json(`${API}progress`, update).catch(() => ({...progress, ...update, steps: {...progress.steps, ...update.steps}}));
+  // The application's strip shows the path's leaves.
+  document.dispatchEvent(new CustomEvent('tos-learn-progress', {detail: {steps: progress.steps, finished: progress.finished}}));
+}
 
 // ------------------------------------------------------------------ the page
 const reviewSheet = () => [...document.querySelectorAll('dialog.ad-sheet[open]')].find(dialog => /Рассмотрение|Review/.test(dialog.querySelector('h2')?.textContent ?? ''));
@@ -127,9 +133,6 @@ function lessonGroup() {
 async function bridgeDecided() {
   const answer = await json('/__bridge/v1/query', {view: 'decided', limit: 1000}).catch(() => ({}));
   return answer.proposals ?? [];
-}
-function palette() {
-  for (const type of ['keydown']) document.dispatchEvent(new KeyboardEvent(type, {key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true}));
 }
 
 // ------------------------------------------------------------------ the guide's own surface
@@ -181,7 +184,7 @@ function render() {
   placeHost();
   const count = doneCount();
   badge.replaceChildren(sprout(count, 40), el('span', {className: 'badge__count', textContent: progress.finished ? 'свиток' : `${count}/${LEAVES.length}`}));
-  badge.hidden = !!state.open;
+  badge.hidden = true; // the application's strip carries the sprout (Alt+L)
   card.hidden = !state.open;
   if (state.open === 'scroll') { card.replaceChildren(...scroll()); placeSpot(); return; }
   if (!state.open) { placeSpot(); return; }
@@ -245,7 +248,7 @@ function scroll() {
   if (!context.practice && !progress.finished && context.hub) row.append(el('a', {className: 'primary', href: `${context.hub}?door=practice`, textContent: 'Пройти путь на полигоне'}));
   if (context.practice && progress.finished && context.hub) row.append(el('a', {className: 'primary', href: `${context.hub}?door=work`, textContent: 'К своему Древу'}));
   if (context.practice && progress.finished) row.append(el('button', {type: 'button', className: 'quiet', textContent: 'Пройти ещё раз', onclick: () => { Object.assign(state, {current: 'welcome', open: 'lesson', proposal: null, decision: null, edit: null, quiz: {}}); save(); render(); }}));
-  return [head, progress.finished ? el('p', {className: 'card__text', textContent: 'Семь правил, которые держат Древо. Они всегда здесь — в значке внизу справа.'}) : null, list, row].filter(Boolean);
+  return [head, progress.finished ? el('p', {className: 'card__text', textContent: 'Семь правил, которые держат Древо. Они всегда здесь: Alt+L или росток на строке приложения.'}) : null, list, row].filter(Boolean);
 }
 
 async function complete(lesson) {
@@ -261,7 +264,9 @@ function celebrate(lesson) {
   card.classList.remove('is-glow'); void card.offsetWidth; card.classList.add('is-glow');
 }
 
-badge.onclick = () => { state.open = progress.finished || !context.practice ? 'scroll' : 'lesson'; save(); render(); };
+const openPath = () => { state.open = state.open ? null : progress.finished || !context.practice ? 'scroll' : 'lesson'; save(); render(); };
+badge.onclick = openPath;
+document.addEventListener('tos-app-path', openPath);
 
 // ------------------------------------------------------------------ watching the page
 let checking = false;
@@ -288,5 +293,7 @@ addEventListener('resize', placeSpot); addEventListener('scroll', placeSpot, tru
   if (!context.practice && state.open === 'lesson') state.open = null;
   document.body.append(host);
   render();
-  for (;;) { await sleep(1000); await check(); placeSpot(); }
+  // The lessons that wait for the person's act are checked each second, only on the practice ground and only until the
+  // path is walked; elsewhere nothing runs while nothing changes.
+  while (context.practice && !progress.finished) { await sleep(1000); await check(); }
 })();

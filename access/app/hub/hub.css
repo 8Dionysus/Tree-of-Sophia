@@ -34,7 +34,15 @@ h2{font-weight:400;font-size:15px;letter-spacing:.18em;text-transform:uppercase;
 .door:hover,.door:focus-visible{transform:translateY(-3px);border-color:#d8b46a88;box-shadow:0 18px 40px -18px #d8b46a55}
 .door[aria-busy=true]{border-color:var(--gold)}
 .door[aria-busy=true] .door__glyph{animation:spin 3s linear infinite}
+.door__top{display:flex;align-items:center;justify-content:space-between}
 .door__glyph{color:var(--gold);font-size:28px;line-height:1;width:max-content}
+kbd{font:600 12px ui-monospace,Menlo,monospace;padding:1px 7px;border-radius:6px;border:1px solid #d8b46a55;border-bottom-width:2px;color:var(--gold);background:#d8b46a0d}
+.door__key{opacity:.7}
+.door.is-first{border-color:#d8b46a66}
+.door__numbers{color:#d4ccbb;font-size:14px;min-height:1.3em}
+.door__numbers b{font-weight:400}
+.door__numbers b.is-hot{color:var(--gold)}
+body[data-level=expert] .door__what{display:none}
 .door__name{font-size:28px}
 .door__what{color:#d4ccbb;font-size:16px;line-height:1.5}
 .door__meta{color:var(--muted);font-size:13px;letter-spacing:.02em}

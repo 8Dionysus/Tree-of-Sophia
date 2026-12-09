@@ -27,3 +27,17 @@ describe('the path of initiation',()=>{
     expect(mergeProgress(later,{steps:{},finished:'2030-01-01T00:00:00Z'}).finished).toBe('2026-12-09T03:10:00Z');
   });
 });
+
+it('uses only grow, a hint set aside stays aside, the level is the person\'s latest choice or follows the path', async () => {
+  const {mergeProgress, levelOf} = await import('../../../app/learn/plugin.mjs');
+  let p = mergeProgress({}, {uses: {review: 2}, hints: {palette: '2026-12-09T00:00:00Z'}});
+  p = mergeProgress(p, {uses: {review: 1, help: 1}, hints: {palette: '2027-01-01T00:00:00Z'}});
+  expect(p.uses).toEqual({review: 2, help: 1});
+  expect(p.hints.palette).toBe('2026-12-09T00:00:00Z');
+  expect(levelOf(p)).toBe('novice');
+  expect(levelOf(mergeProgress(p, {finished: '2026-12-09T01:00:00Z'}))).toBe('expert');
+  p = mergeProgress(p, {level: 'expert'});
+  expect(levelOf(p)).toBe('expert');
+  expect(mergeProgress(p, {uses: {x: 1}}).level).toBe('expert');
+  expect(levelOf(mergeProgress(p, {level: 'novice'}))).toBe('novice');
+});
