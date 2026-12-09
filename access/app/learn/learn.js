@@ -329,10 +329,12 @@ async function check() {
   } finally { checking = false; }
 }
 let frame = 0;
-new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); })
+// Not for the map's own stars and names, which it hides and shows many times a frame while it moves (SKY below).
+new MutationObserver(records => { if (records.every(record => record.target instanceof Element && !!record.target.closest(SKY))) return;
+  cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { placeHost(); placeSpot(); keepClear(); }); })
   .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden', 'data-reading', 'data-sheet']});
 addEventListener('resize', () => { placeSpot(); keepClear(); }); // Once a frame at most, and never for the map's own fading names (see the shell): a zoom ends hundreds of transitions.
-let clearing = 0; const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-sky';
+let clearing = 0; const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-rules, .tree-sky';
 for (const type of ['animationend', 'transitionend']) document.addEventListener(type, event => {
   if (event.target instanceof Element && event.target.closest(SKY)) return;
   if (!clearing) clearing = requestAnimationFrame(() => { clearing = 0; keepClear(); });

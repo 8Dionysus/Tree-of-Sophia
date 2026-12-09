@@ -262,7 +262,8 @@ for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if
 const hideOwnToggle = () => { const root = document.getElementById('tos-interface-panel')?.shadowRoot;
   if (root && !root.querySelector('style[data-app]')) { const style = el('style', {textContent: '.tos-iface__toggle{display:none!important}'}); style.dataset.app = ''; root.append(style); } };
 let frame = 0;
-new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
+// The map hides and shows its own stars and names many times a frame while it moves; those changes move nothing here.
+new MutationObserver(records => { if (records.every(fromSky)) return; cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
   const wasReview = render.reviewOpen; render.reviewOpen = !!reviewSheet();
   if (wasReview && !render.reviewOpen) void refresh();
   hideOwnToggle(); placeHost(); lift(); paintHint(); }); })
@@ -275,7 +276,7 @@ let lifting = 0;
 const liftSoon = () => { if (!lifting) lifting = requestAnimationFrame(() => { lifting = 0; lift(); }); };
 // The map's own names and stars fade and glide all the time; their ends never move a bar, and reacting to them would
 // lay out the page once more in every frame of a zoom.
-const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-sky';
+const SKY = '.tree-stars, .tree-clusters, .edge-labels, .tree-rules, .tree-sky';
 const fromSky = event => event.target instanceof Element && !!event.target.closest(SKY);
 document.addEventListener('animationend', event => { if (!fromSky(event)) liftSoon(); }, true);
 document.addEventListener('transitionend', event => { if (!fromSky(event) && (event.propertyName === 'transform' || event.propertyName === 'opacity')) liftSoon(); }, true);
