@@ -14,6 +14,12 @@ const MOUSE={pointerId:1,pointerType:'mouse',isPrimary:true,width:1,height:1,pre
 // the browser counts as active, and it always counts the primary one (1); the second finger is never captured.
 const FINGERS=[{pointerId:1,pointerType:'touch',isPrimary:true,width:18,height:18},{pointerId:2,pointerType:'touch',isPrimary:false,width:18,height:18}];
 
+/**
+ * Every event the hand sends says so (`event.tosAgent`). The page answers it as it answers a person, except where only
+ * a person may act: a decision on the act desk refuses it, so the agent's hand can never accept a proposal into canon.
+ */
+export const mark=event=>{Object.defineProperty(event,'tosAgent',{value:true});return event;};
+
 /** A small, seeded generator (mulberry32): the hand's only source of variation. */
 export function seeded(seed){
   let a=seed>>>0;
@@ -98,7 +104,7 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
   function send(node,type,extra={},finger=null){
     const pointer=type.startsWith('pointer'),Kind=pointer?win.PointerEvent:type==='wheel'?win.WheelEvent:win.MouseEvent;
     const base=finger??(input==='touch'?FINGERS[0]:MOUSE),pressed=finger?finger.down:buttons;
-    return node.dispatchEvent(new Kind(type,init(pointer?{...base,pressure:pressed?.5:0,buttons:pressed?1:0,...extra}:extra)));
+    return node.dispatchEvent(mark(new Kind(type,init(pointer?{...base,pressure:pressed?.5:0,buttons:pressed?1:0,...extra}:extra))));
   }
   // The pointer enters and leaves what it passes over, as a mouse's does; a held button keeps sending to where it went down.
   function hover(){
@@ -200,7 +206,7 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
       const node=doc.activeElement&&doc.activeElement!==doc.body?doc.activeElement:doc.body;
       const mods=[ctrl&&['Control','ControlLeft'],shift&&['Shift','ShiftLeft'],alt&&['Alt','AltLeft'],meta&&['Meta','MetaLeft']].filter(Boolean);
       const name=key??keyOf(code,shift),state={ctrlKey:ctrl,shiftKey:shift,altKey:alt,metaKey:meta};
-      const kb=(type,k,c)=>node.dispatchEvent(new win.KeyboardEvent(type,{key:k,code:c,bubbles:true,cancelable:true,composed:true,view:win,...state}));
+      const kb=(type,k,c)=>node.dispatchEvent(mark(new win.KeyboardEvent(type,{key:k,code:c,bubbles:true,cancelable:true,composed:true,view:win,...state})));
       await wait(random.between(60,140));
       for(const [k,c] of mods){kb('keydown',k,c);await wait(random.between(35,80));}
       kb('keydown',name,code);

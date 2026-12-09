@@ -332,7 +332,9 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
         const decide=el('div','ad-row');
         for(const decision of kinds.decisions){
           const go=button(t(decision),decision==='accept'?'primary':'text-button');
-          go.addEventListener('click',async()=>{
+          go.addEventListener('click',async event=>{
+            // A decision is the person's (TOS-D-0092): the agent's hand marks its events and cannot make one.
+            if(event?.tosAgent){reason.setAttribute('aria-invalid','true');return;}
             if(decision==='accept-with-edit'&&edit.hidden){edit.hidden=false;edit.focus();return;}
             if(!reason.value.trim()){reason.focus();reason.setAttribute('aria-invalid','true');return;}
             await acts.act({kind:'review',targets:[group.group],intent:`${t(decision)}: ${reason.value.trim()}`.slice(0,280),body:{decision,reason:reason.value.trim(),...(decision==='accept-with-edit'?{edit:edit.value.trim()}:{})}});

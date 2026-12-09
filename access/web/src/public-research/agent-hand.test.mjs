@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {fittsSeconds,keyOf,minimumJerk,planReach,seeded} from './agent-hand.mjs';
+import {fittsSeconds,keyOf,mark,minimumJerk,planReach,seeded} from './agent-hand.mjs';
 
 describe('the agent hand',()=>{
   it('plans the same reach from the same seed, and another from another',()=>{
@@ -40,5 +40,9 @@ describe('the agent hand',()=>{
   });
   it('names the character a physical key gives',()=>{
     expect(keyOf('KeyO')).toBe('o');expect(keyOf('KeyO',true)).toBe('O');expect(keyOf('Slash')).toBe('/');expect(keyOf('Escape')).toBe('Escape');expect(keyOf('Digit7')).toBe('7');
+  });
+  it('marks every event it sends as the agent’s, and the mark cannot be taken off',()=>{
+    const event=mark(new Event('click'));expect(event.tosAgent).toBe(true);
+    expect(()=>{'use strict';event.tosAgent=false;}).toThrow();expect(event.tosAgent).toBe(true);
   });
 });
