@@ -1,0 +1,144 @@
+import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {afterEach,describe,expect,it} from 'vitest';
+import {applyEdit,checkForm,formProblems} from '../../../../bonsai/lib/canon-edits.mjs';
+import {formOf} from '../../../../bonsai/lib/canon-forms.mjs';
+import {formatCollection,formatIndented} from '../../../../bonsai/lib/canon-writers.mjs';
+import {formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
+
+const root=new URL('../../../../',import.meta.url).pathname;
+const ctx=formContext(root,'antiquity');
+const fragments=ctx.fragments.places.outlines;
+const record=(change,category='reading',extra={})=>({id:'e1',kind:'proposal',author:{type:'agent',id:'editor',model:'m1'},grounds:['antiquity:reading:apology-judge'],
+  targets:['antiquity:reading:apology-judge'],at:'2026-12-09T21:00:00.000Z',body:{category,change:{statement:'Заголовок должен называть то, что место говорит само: правило для судьи.',...change}},...extra});
+const title={reading:'apology-judge',from:{ru:'На что должен смотреть судья',en:'What a judge should attend to'},
+  to:{ru:'Правило судьи: смотреть на правду',en:'The judge\'s rule: attend to the truth','es':'La regla del juez: atender a la verdad','de':'Die Regel des Richters: auf die Wahrheit achten','zh-Hans':'法官的准则：关注真相'}};
+const use={subject:'plato',image:'rijksmuseum:RP-P-2007-359/whole',role:'author-portrait'};
+const words=(ru,en)=>({ru,en,es:`${en} (es)`,de:`${en} (de)`,'zh-Hans':`${en}（中）`});
+const caption={use,alt:words('Гравюра: погрудный портрет Платона в профиль, с бородой','Engraving: a bust portrait of Plato in profile, bearded'),basis:['titles.0','made.0','dating']};
+const opening=text=>text.replace(/\s+/g,' ').trim().slice(0,30),closing=text=>text.replace(/\s+/g,' ').trim().slice(-30);
+const fragment={reading:'outlines-balance',index:1,from:{w:'outlines',loc:'I.29'},to:{w:'outlines',loc:'I.11'},opening:opening(fragments['I.11'].texts.grc),closing:closing(fragments['I.11'].texts.grc)};
+
+describe('the canon forms of the stand\'s own words',()=>{
+  it('keep the collection and media modules byte for byte in their builders\' layouts',()=>{
+    for(const [file,format] of [['collection.json',formatCollection],['media.json',formatIndented]]){
+      const text=readFileSync(join(root,'bonsai','antiquity',file),'utf8');expect(format(JSON.parse(text))).toBe(text);
+    }
+  });
+  it('apply only where the proposal names the form; a relation without a link stays required',()=>{
+    expect(formOf(record({title})).form.id).toBe('title');
+    expect(formOf(record({caption},'media')).form.id).toBe('caption');
+    expect(formOf(record({fragment})).form.id).toBe('fragment');
+    expect(formOf(record({}))).toBeNull();
+    expect(formOf(record({},'relation')).missing).toBeTruthy();
+  });
+  it('ask for every language of the stand, the old title as it stands, and the reason',()=>{
+    expect(formProblems(record({title}))).toEqual([]);
+    const {['zh-Hans']:dropped,...four}=title.to;
+    expect(formProblems(record({title:{...title,to:four}})).map(item=>item.path)).toEqual(['change.title.to.zh-Hans']);
+    const stale=checkForm(record({title:{...title,from:{ru:'Старый',en:'Old'}}}),ctx);
+    expect(stale.problems.map(item=>item.path)).toEqual(['change.title.from']);
+    const ok=checkForm(record({title}),ctx);
+    expect(ok.ok).toBe(true);
+    expect(ok.card).toMatchObject({form:'title',from:title.from,to:title.to,place:{work:{title:{ru:'Апология Сократа'}}}});
+  });
+  it('ground an image\'s words in the provider\'s record and refuse a field the record lacks',()=>{
+    const ok=checkForm(record({caption},'media'),ctx);
+    expect(ok.problems).toEqual([]);
+    expect(ok.card.grounds.map(item=>item.field)).toEqual(['titles.0','made.0','dating']);
+    expect(ok.card.record.edition.map(row=>row.key)).toEqual(expect.arrayContaining(['holder','inventory','rights']));
+    const wrong=checkForm(record({caption:{...caption,basis:['inscription']}},'media'),ctx);
+    expect(wrong.problems.map(item=>item.problem)).toEqual(['the provider\'s record has no inscription']);
+    expect(formProblems(record({caption:{...caption,alt:{ru:'коротко'}}},'media')).map(item=>item.path)).toEqual(expect.arrayContaining(['change.caption.alt.ru','change.caption.alt.en']));
+  });
+  it('prove a fragment\'s new bounds by its opening and closing words',()=>{
+    const ok=checkForm(record({fragment}),ctx);
+    expect(ok.problems).toEqual([]);
+    expect(ok.card.to.locator).toBeTruthy();
+    const wrong=checkForm(record({fragment:{...fragment,closing:'οὐδὲν τούτων ἀληθές ἐστιν'}}),ctx);
+    expect(wrong.problems.map(item=>item.path)).toEqual(['change.fragment.closing']);
+    expect(formProblems(record({fragment:{...fragment,to:{w:'letters',loc:'1.1'}}})).map(item=>item.problem)).toContain('another work: a fragment keeps its work');
+  });
+  it('make the change on copies, with the translations for the bonsai\'s catalogues',()=>{
+    const made=applyEdit(record({title}),ctx);
+    expect(made.collection.passages.find(item=>item.id==='apology-judge').title).toEqual({ru:title.to.ru,en:title.to.en});
+    expect(made.catalogs.de).toEqual({[title.to.en]:title.to.de});
+    expect(ctx.collection.passages.find(item=>item.id==='apology-judge').title).toEqual(title.from);
+  });
+});
+
+describe('the applier writes accepted edits',()=>{
+  let dir=null;
+  afterEach(()=>{if(dir)rmSync(dir,{recursive:true,force:true});dir=null;});
+  function checkout(){
+    dir=mkdtempSync(join(tmpdir(),'tos-edits-'));
+    const stand=join(dir,'bonsai','antiquity');mkdirSync(stand,{recursive:true});mkdirSync(join(dir,'bonsai','locales'));
+    for(const name of readdirSync(join(root,'bonsai','antiquity')))
+      if(['collection.json','media.json'].includes(name))copyFileSync(join(root,'bonsai','antiquity',name),join(stand,name));else symlinkSync(join(root,'bonsai','antiquity',name),join(stand,name));
+    for(const name of readdirSync(join(root,'bonsai','locales')))copyFileSync(join(root,'bonsai','locales',name),join(dir,'bonsai','locales',name));
+    for(const name of readdirSync(join(root,'bonsai')))if(!['antiquity','locales'].includes(name))symlinkSync(join(root,'bonsai',name),join(dir,'bonsai',name));
+    for(const name of ['ToS','access'])symlinkSync(join(root,name),join(dir,name));
+    return dir;
+  }
+  const review=reason=>({id:'r1',body:{decision:'accept',reason}});
+  it('write a title, an image\'s words and a fragment into their modules and catalogues, each checked',()=>{
+    const home=checkout(),local=formContext(home,'antiquity'),refused=[];
+    const edits=[record({title}),{...record({caption},'media'),id:'e2'},{...record({fragment}),id:'e3'},{...record({title:{...title,from:{ru:'x',en:'y'}}}),id:'e4'}]
+      .map(proposal=>({row:{proposal:proposal.id},proposal,review:review('место говорит это прямо')}));
+    const done=writeEdits({root:home,stand:'antiquity',ctx:local,edits,refused});
+    expect(done.map(item=>item.proposal)).toEqual(['e1','e2','e3']);
+    expect(refused.map(item=>item.proposal)).toEqual(['e4']);
+    const collection=JSON.parse(readFileSync(join(home,'bonsai','antiquity','collection.json'),'utf8'));
+    expect(collection.passages.find(item=>item.id==='apology-judge').title.en).toBe(title.to.en);
+    expect(collection.passages.find(item=>item.id==='outlines-balance').body.cite[1]).toEqual({w:'outlines',loc:'I.11'});
+    const media=JSON.parse(readFileSync(join(home,'bonsai','antiquity','media.json'),'utf8'));
+    expect(media.uses.find(item=>item.subject==='plato'&&item.role==='author-portrait').alt).toEqual({ru:caption.alt.ru,en:caption.alt.en});
+    expect(JSON.parse(readFileSync(join(home,'bonsai','locales','es.json'),'utf8'))[caption.alt.en]).toBe(caption.alt.es);
+    expect(formatCollection(collection)).toBe(readFileSync(join(home,'bonsai','antiquity','collection.json'),'utf8'));
+  });
+  it('refuse an edit without the review\'s reason',()=>{
+    const home=checkout(),local=formContext(home,'antiquity'),refused=[];
+    expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:review(' ')}],refused})).toEqual([]);
+    expect(refused[0].reason).toMatch(/no reason/);
+  });
+});
+
+describe('the desk shows the forms of the stand\'s words',async()=>{
+  const {Window}=await import('happy-dom');
+  const {formState,renderForm}=await import('./canon-form-view.mjs');
+  const show=(proposal,locale='ru')=>{
+    const result=checkForm(proposal,ctx);
+    const note={kind:'note',at:'2026-12-09T21:01:00.000Z',body:{form:result.card?.form,ok:result.ok,problems:result.problems,card:result.card}};
+    const state=formState([proposal],new Map([[proposal.id,note]]));
+    const doc=new Window().document;
+    return {state,box:renderForm(doc,state,locale)};
+  };
+  it('a title as was → becomes over the place its reading cites',()=>{
+    const {state,box}=show(record({title}));
+    expect(state.ok).toBe(true);
+    expect(box.dataset.form).toBe('title');
+    expect(box.querySelector('.ad-diff-row[data-lang=ru] .ad-diff-new').textContent).toBe(title.to.ru);
+    expect(box.querySelectorAll('.ad-diff-more .ad-diff-row')).toHaveLength(4);
+    expect(box.querySelector('.ad-form-cited .ad-source')).not.toBeNull();
+    expect(box.querySelector('.ad-form-status').textContent).toMatch(/заголовок на всех языках/);
+  });
+  it('an image\'s words over the image and its record',()=>{
+    const {state,box}=show(record({caption},'media'));
+    expect(state.ok).toBe(true);
+    const img=box.querySelector('.ad-media-image');
+    expect(img.getAttribute('src')).toMatch(/\/full\/240,\/0\/default\.jpg$/);
+    expect(img.getAttribute('alt')).toBe(caption.alt.ru);
+    expect([...box.querySelectorAll('.ad-media-grounds dt')].map(node=>node.textContent)).toEqual(['titles.0','made.0','dating']);
+    expect(box.querySelector('.ad-source-edition summary').textContent).toBe('Запись поставщика');
+  });
+  it('a fragment as the old place and the new, with its edges; a short alt keeps «Принять» closed',()=>{
+    const {state,box}=show(record({fragment}));
+    expect(state.ok).toBe(true);
+    expect(box.querySelectorAll('.ad-source')).toHaveLength(2);
+    expect(box.querySelectorAll('.ad-form-edges q')).toHaveLength(2);
+    const short=show(record({caption:{...caption,alt:{...caption.alt,de:'kurz'}}},'media'));
+    expect(short.state.ok).toBe(false);
+    expect(short.box.querySelector('.ad-form-missing li strong').textContent).toBe('Текст для экранного чтения (de)');
+  });
+});

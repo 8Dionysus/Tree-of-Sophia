@@ -13,9 +13,10 @@
 
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {LINK_KINDS} from './objects-kinds.mjs';
 
 export const OBJECTS_SCHEMA='tos.bonsai.objects.v1';
-export const LINK_KINDS=Object.freeze(['repeats','varies','develops','contrasts','echoes','answers','recalls','prepares']);
+export {LINK_KINDS};
 
 /** The Tree's entity and relation registries in this checkout: type lineage through parents and the ends of each relation. */
 export function semanticRegistry(root){
