@@ -1,0 +1,12 @@
+/* The operator's mode (operator-mode.mjs, TOS-D-0095): the full mode fades the chrome out of the frame, then lets the
+   space take its room; the note names a mode a person turned for a moment. */
+html[data-operator] :is(#research-bar,.ps-lens-rail,.ps-map-tools,.ps-controls,.ps-relations,.ps-footer,.ps-column-tab,.ps-hint,.rb-menu,.al-tray,.al-toast){transition:opacity .32s ease,visibility 0s linear 0s}
+html[data-operator=full] :is(#research-bar,.ps-lens-rail,.ps-map-tools,.ps-controls,.ps-relations,.ps-footer,.ps-column-tab,.ps-hint,.rb-menu,.al-tray,.al-toast){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
+html[data-operator=full][data-operator-clear] :is(#research-bar,.ps-lens-rail,.ps-map-tools,.ps-controls,.ps-relations,.ps-footer,.ps-column-tab,.ps-hint,.rb-menu,.al-tray,.al-toast){display:none!important}
+.operator-note{position:fixed;left:50%;bottom:28px;z-index:2147483000;margin:0;padding:8px 16px;border-radius:999px;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  font:500 13px/1.3 Inter,system-ui,sans-serif;letter-spacing:.01em;color:#f6ecd6;background:rgba(36,30,22,.82);box-shadow:0 6px 24px rgba(30,22,10,.18);backdrop-filter:blur(6px);transition:opacity .25s ease,transform .25s ease}
+.operator-note[data-shown]{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){html[data-operator] :is(#research-bar,.ps-lens-rail,.ps-map-tools,.ps-controls,.ps-relations,.ps-footer,.ps-column-tab,.ps-hint,.rb-menu,.al-tray,.al-toast),.operator-note{transition:none}}
+/* In the clean frame the title stands where the bar stood, at the window's upper left. */
+html[data-operator=full] #tree.pr-public-space .ps-orientation{transition:left .32s ease,top .32s ease}
+html[data-operator=full][data-operator-clear] #tree.pr-public-space .ps-orientation{left:40px;top:32px}

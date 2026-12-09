@@ -51,7 +51,7 @@ export function sceneDiff(before,after,{moved=2}={}){
  * Eyes and a body for one stand. `sky()` returns the stand's sky (constructor/sky.mjs); `context(id)` may add what the
  * Tree says of a star (its kind and owner) to a focus view.
  */
-export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOptions={},watchRest=true}={}){
+export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOptions={},watchRest=true,operator=null}={}){
   let hand=null,cached=null,kept=new Map(),stamp=0;
   const timings={};
   const timed=(name,work)=>{const begun=performance.now(),value=work(),ms=performance.now()-begun;const t=timings[name]??={runs:0,last:0,mean:0};t.runs++;t.last=round(ms,2);t.mean=round(t.mean+(ms-t.mean)/t.runs,2);return {value,ms:round(ms,2)};};
@@ -86,6 +86,13 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
   }
   if(watchRest)watch();
   const client=(s,point)=>({x:s.origin.x+point.x,y:s.origin.y+point.y});
+  // In the operator's soft mode the hand first puts away what is in the way of its gesture (operator-mode.mjs);
+  // when anything went, the space is let settle, since a closed card gives the stars their room back.
+  async function clear(around=null){
+    if(operator?.mode()!=='soft')return null;
+    const done=await operator.tidy({around});if(done.closed.length)await view().settled(2500);return done;
+  }
+  const starPoint=id=>{const s=scene().value,star=s.stars.find(item=>item.id===id);if(!star)throw new TypeError('Unknown star');if(!star.shown||!star.inView)throw new TypeError('The star is out of sight; turn or zoom toward it first.');return {point:client(s,star),star};};
   // A quiet spot of sky from which a drag turns the space and touches nothing: the free area's middle first, then a widening ring.
   function quietSpot(){
     const s=view(),{viewport}=s.camera().now,mid={x:(viewport.left+viewport.right)/2,y:(viewport.top+viewport.bottom)/2};
@@ -137,6 +144,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     },
     /** Pinch with two fingers about a star, a client point or the middle of the space: ratio 2 brings the space twice as near. */
     async pinch(ratio,{at=null}={}){
+      if(operator?.mode()==='soft')await clear(typeof at==='string'?starPoint(at).point:at&&typeof at==='object'?at:null);
       const s=view(),c=s.camera(),shot=scene().value;let point=at&&typeof at==='object'?at:null;
       if(typeof at==='string'){const star=shot.stars.find(item=>item.id===at);if(star)point=client(shot,star);}
       point??=client(shot,quietSpot());
@@ -145,16 +153,17 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     },
     hand:body,
     /** Reach the hand to a star's centre as it is drawn now. */
-    async pointAt(id){const s=scene().value,star=s.stars.find(item=>item.id===id);if(!star)throw new TypeError('Unknown star');if(!star.shown||!star.inView)throw new TypeError('The star is out of sight; turn or zoom toward it first.');return body().moveTo(client(s,star),{width:Math.max(8,star.r*2+6)});},
+    async pointAt(id){if(operator?.mode()==='soft')await clear(starPoint(id).point);const {point,star}=starPoint(id);return body().moveTo(point,{width:Math.max(8,star.r*2+6)});},
     /** Reach a star and click it, as a reader opens a star. */
     async open(id){await agent.pointAt(id);const done=await body().click();await view().settled(2500);return {...done,selected:view().scene({reach:false,labels:false,links:false}).selected};},
     /** Reach a client point and click it. */
-    async clickAt(point){await body().moveTo(point);return body().click();},
+    async clickAt(point){await clear(point);await body().moveTo(point);return body().click();},
     /**
      * Turn the space by angles (radians) with a drag across quiet sky: the drag's length is the angle divided by the
      * turn a pixel makes, so the turn is known before the hand moves.
      */
     async turn({yaw=0,pitch=0}={}){
+      await clear();
       const s=view(),{turnPerPixel,pitchRange}=s.camera().steer,from=s.camera().target,origin=scene().value.origin;
       const goal=Math.max(pitchRange[0],Math.min(pitchRange[1],from.pitch+pitch)),dx=yaw/turnPerPixel,dy=(goal-from.pitch)/turnPerPixel;
       const start=quietSpot(),hand=body();
@@ -172,6 +181,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     /** Zoom by a ratio with the wheel over a point (a star's id, a client point, or the middle of the space). */
     async zoom(ratio,{at=null}={}){
       if(!(ratio>0))throw new TypeError('Choose a zoom ratio above zero');
+      if(operator?.mode()==='soft')await clear(typeof at==='string'?starPoint(at).point:at&&typeof at==='object'?at:null);
       const s=view(),c=s.camera(),delta=-Math.log(ratio)/c.steer.zoomPerWheel,shot=scene().value;
       let point=at&&typeof at==='object'?at:null;
       if(typeof at==='string'){const star=shot.stars.find(item=>item.id===at);if(star)point=client(shot,star);}
@@ -179,6 +189,15 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       await body().moveTo(point,{width:40});await body().wheel(delta);await view().settled(3000);
       return {asked:ratio,wheel:round(delta),zoom:{before:round(c.target.zoom,3),after:round(view().camera().target.zoom,3)}};
     },
+    /**
+     * The operator's mode for a recording: off, soft (the hand puts away what is in its way before each gesture) or
+     * full (a clean frame: the space, its title, the open card and the hand). Without a mode, the mode as it is.
+     */
+    operator(mode){if(!operator)throw new TypeError('The operator mode is not on this page');return mode?operator.set(mode):operator.state();},
+    /** The layers on screen that the soft mode would put away, and which of them are in the way of a point. */
+    clutter(around=null){if(!operator)return {found:[],inTheWay:[]};const view=operator.clutter({around});const plain=({id,kind,always,box,close})=>({id,kind,always,box,close});return {found:view.found.map(plain),inTheWay:view.inTheWay.map(plain)};},
+    /** Put away with the hand what is in the way of a point (or the hints and menus, without one). */
+    tidy(around=null){if(!operator)return Promise.resolve({closed:[],left:[]});return operator.tidy({around});},
     /** The record of the hand's gestures, which `replay` makes again exactly. */
     record(){return hand?hand.record():[];},
     replay(items){return body().replay(items);},

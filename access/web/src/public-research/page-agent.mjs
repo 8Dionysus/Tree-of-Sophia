@@ -4,6 +4,7 @@ import {createWebMCPAdapter} from '../webmcp.ts';
 import {runResearchOperation} from './research-operations.mjs';
 import {localeValue} from './locale.mjs';
 import {createSpaceAgent} from './space-agent.mjs';
+import {createOperatorMode,modeFromAddress} from './operator-mode.mjs';
 import {createReference,validateReference,referenceDocumentId,referenceVersionId} from '../corpus-reader/model.mjs';
 
 const SOURCE_CURSOR='tos-bonsai-source-1.';
@@ -118,7 +119,11 @@ export function connectResearchPage({index,space,experience,session,api,workspac
     inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async()=>({content:[{type:'text',text:JSON.stringify(viewState()??{})}]})});
   // The agent's eyes and body in the space (TOS-D-0092): sensors that read the sky's own numbers, and a hand that acts
   // through a person's pointer events. The same object is the page's `tosSpace` for an agent that drives the browser.
-  const spaceAgent=space.sky?createSpaceAgent({sky:space.sky,doc:targetDocument,context:id=>{const item=index.get?.(id);return item?{kind:item.kind,title:localeValue(item.title,locale())}:null;}}):null;
+  // The operator's mode for recordings (TOS-D-0095): Alt+O for a person, tos.space.operator for an agent, ?operator=full
+  // to open the stand already in a clean frame. Its soft form tidies with the same hand.
+  let spaceAgent=null;
+  const operator=space.sky?createOperatorMode({doc:targetDocument,sky:space.sky,hand:()=>spaceAgent?.hand()??null,locale:()=>locale(),start:modeFromAddress(targetDocument.defaultView?.location?.search??'')}):null;
+  spaceAgent=space.sky?createSpaceAgent({sky:space.sky,doc:targetDocument,operator,context:id=>{const item=index.get?.(id);return item?{kind:item.kind,title:localeValue(item.title,locale())}:null;}}):null;
   if(spaceAgent){
     const json=value=>({content:[{type:'text',text:JSON.stringify(value)}]});
     const spaceTool=(name,description,inputSchema,run,readOnlyHint=false)=>extra.push({name,description,inputSchema,annotations:{readOnlyHint,untrustedContentHint:true},execute:async input=>json(await run(input??{}))});
@@ -142,6 +147,9 @@ export function connectResearchPage({index,space,experience,session,api,workspac
     spaceTool('tos.space.pinch','Pinch with two fingers (touch) by a ratio about a star (at: star id), a window point, or the middle; 2 brings the space twice as near.',schema({ratio:{type:'number',exclusiveMinimum:0},at:{}},['ratio']),input=>spaceAgent.pinch(input.ratio,{at:input.at??null}));
     spaceTool('tos.space.record','The agent hand gestures so far, each with its seed; tos.space.replay makes them again exactly.',schema({}),()=>spaceAgent.record(),true);
     spaceTool('tos.space.replay','Make recorded gestures again, with their seeds.',schema({items:{type:'array',items:{type:'object'},maxItems:500}},['items']),input=>spaceAgent.replay(input.items));
+    spaceTool('tos.space.operator','The operator mode for a recording. off: the usual stand. soft: before each gesture the agent hand puts away what is in its way (the controls card, an open menu or palette, a card or search results over the point it reaches for) with the layer\'s own close or Escape. full: a clean frame, only the space, its title, the open card or reading, the review sheet and the hand. Without mode, the mode as it is, what the full mode hides and the layers on screen. A person turns it with Alt+O; ?operator=full opens a stand in it.',schema({mode:{type:'string',enum:['off','soft','full']}}),input=>spaceAgent.operator(input.mode));
+    spaceTool('tos.space.clutter','The layers on screen that the soft operator mode puts away (kind hint, menu, results, card), each with its box and its close (a window point, or Escape); with x,y, which of them are in the way of that point.',schema({x:{type:'number'},y:{type:'number'}}),input=>spaceAgent.clutter(Number.isFinite(input.x)&&Number.isFinite(input.y)?{x:input.x,y:input.y}:null),true);
+    spaceTool('tos.space.tidy','Put away with the agent hand, as a person would, what is in the way of a window point (x,y), or the hints and open menus without one.',schema({x:{type:'number'},y:{type:'number'}}),input=>spaceAgent.tidy(Number.isFinite(input.x)&&Number.isFinite(input.y)?{x:input.x,y:input.y}:null));
     if(targetDocument.defaultView)targetDocument.defaultView.tosSpace=spaceAgent;
   }
   // Addressed act commands sit beside the pointing ones: they name their targets and never cancel each other.
@@ -149,5 +157,5 @@ export function connectResearchPage({index,space,experience,session,api,workspac
   const allowed=new Set(['tos.page.context','tos.page.cancel',...Object.keys(handlers)]);
   const adapter=createWebMCPAdapter(registry,targetDocument,allowed,extra);
   void adapter.start();
-  return {registry,adapter,space:spaceAgent,refresh:()=>registry.notifyStateChange(),destroy(){disposed=true;adapter.stop();registry.cancel();spaceAgent?.dispose();if(targetDocument.defaultView?.tosSpace===spaceAgent)delete targetDocument.defaultView.tosSpace;}};
+  return {registry,adapter,space:spaceAgent,refresh:()=>registry.notifyStateChange(),destroy(){disposed=true;adapter.stop();registry.cancel();spaceAgent?.dispose();operator?.dispose();if(targetDocument.defaultView?.tosSpace===spaceAgent)delete targetDocument.defaultView.tosSpace;}};
 }
