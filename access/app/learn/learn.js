@@ -229,7 +229,7 @@ function render() {
   badge.hidden = true; // the application's strip carries the sprout (Alt+L)
   card.hidden = !state.open;
   if (state.open === 'scroll') { card.replaceChildren(...scroll()); placeSpot(); keepClear(); return; }
-  if (!state.open) { placeSpot(); return; }
+  if (!state.open) { placeSpot(); keepClear(); return; }
   const lesson = LESSONS.find(item => item.id === state.current) ?? LESSONS[0];
   const index = LEAVES.indexOf(lesson);
   const head = el('header', {className: 'card__head'},
