@@ -16,7 +16,6 @@ import {LINK_KINDS} from './objects-kinds.mjs';
 
 export const ACCEPTED_FORM_PREFIX='act:';
 const DECISIONS=new Set(['accept','accept-with-edit']);
-const MAX_WORDS=2000;
 
 export const isPlace=place=>place&&typeof place==='object'&&typeof place.w==='string'&&place.w!==''
   &&(typeof place.loc==='string'&&place.loc!==''
@@ -76,7 +75,7 @@ export function proposedLink(record){
   if(readings!==undefined&&!(Array.isArray(readings)&&readings.length===2&&readings.every(id=>typeof id==='string'&&id)))return {reason:'readings must name two readings'};
   const words=String(change.statement??'').trim();
   if(!words)return {reason:'the link has no words (change.statement)'};
-  return {link:{kind:link.kind,from:placeOf(link.from),to:placeOf(link.to),...(readings?{readings:[...readings]}:{})},words:words.slice(0,MAX_WORDS)};
+  return {link:{kind:link.kind,from:placeOf(link.from),to:placeOf(link.to),...(readings?{readings:[...readings]}:{})},words};
 }
 
 /**
@@ -90,7 +89,8 @@ export function acceptedLink(proposal,decided,review,collection){
   const {link,words}=made;
   const pair=readingPair(collection,link);
   if(pair.reason)return {reason:pair.reason};
-  const edit=decided.decision==='accept-with-edit'?String(review?.body?.edit??'').trim().slice(0,MAX_WORDS):'';
+  // The words are kept whole as the person accepted them; the journal's own rules already bound a record's size.
+  const edit=decided.decision==='accept-with-edit'?String(review?.body?.edit??'').trim():'';
   return {record:{kind:link.kind,from:link.from,to:link.to,form:`${ACCEPTED_FORM_PREFIX}${proposal.id}`,
     words:edit||words,...(edit?{proposed_words:words}:{}),...(link.readings?{readings:link.readings}:{}),
     accepted:{proposal:proposal.id,review:decided.review,decision:decided.decision,at:review?.at??null}}};
