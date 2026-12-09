@@ -24,7 +24,7 @@
 // from the provider, checked against the observation's fingerprints, kept under
 // the stand's layer store (`media/`) and entered in its layers.json; `layers.mjs
 // send` or the Publish Bonsai workflow takes them on to R2.
-// `canon-ready` lists what a stand's bonsai lacks for the canon forms of proposals (`canon-ready.mjs`, TOS-D-0090):
+// `canon-ready` lists what a stand's bonsai lacks for the canon forms of proposals (`canon-ready.mjs`, TOS-D-0091):
 // every place it cites must show its work, witness, licence, locator and text; `locators` gathers the places' human
 // locators from the corpus into the stand's locators module (`--write` stores it).
 // `apply-accepted` writes into the stand's objects the links the person accepted at the act desk of their own

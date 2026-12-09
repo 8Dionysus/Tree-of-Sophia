@@ -1,4 +1,4 @@
-// The canon form of a proposal at the act desk (TOS-D-0090): the person sees each end of a link as its quotation with
+// The canon form of a proposal at the act desk (TOS-D-0091): the person sees each end of a link as its quotation with
 // the work, locator, edition and licence, and «Принять» stays closed until the form is filled. The proposer's part is
 // checked here on the device; the bonsai's part (the sources, the locators, each quotation against the witness's
 // text) comes from the bonsai's applier as a note on the proposal, at the person's bridge with their checkout.

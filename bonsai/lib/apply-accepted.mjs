@@ -107,7 +107,7 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!proposal){refused.push({proposal:row.proposal,reason:'the proposal is not in the journal'});continue;}
     // Only proposals that make an exact link are this applier's; the rest stay with the change packet.
     if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
-    // The link passes its whole canon form before it is written (TOS-D-0090).
+    // The link passes its whole canon form before it is written (TOS-D-0091).
     const made=formedLink(proposal,row,review,ctx,acceptedLink);
     if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
   }

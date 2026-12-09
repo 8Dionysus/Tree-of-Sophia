@@ -1,4 +1,4 @@
-// Whether a stand's bonsai is ready for the canon forms (TOS-D-0090): «канон начинается с канона». Every field the
+// Whether a stand's bonsai is ready for the canon forms (TOS-D-0091): «канон начинается с канона». Every field the
 // bonsai completes for a proposal — the work and its author, the witness with its licence and text revision, the
 // human locator of a place, the original's text — must already stand in the bonsai or be made by one command. This
 // report lists each gap with the command or the file that fills it; `locators` builds the one module a stand needs

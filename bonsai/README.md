@@ -337,7 +337,7 @@ again.
 
 Such a link is written only when it fills the link form of
 [`access/contracts/canon-forms.v1.json`](../access/contracts/canon-forms.v1.json)
-([TOS-D-0090](../docs/decisions/TOS-D-0090-canon-forms-of-proposals.md)): the
+([TOS-D-0091](../docs/decisions/TOS-D-0091-canon-forms-of-proposals.md)): the
 proposer gives both quotations and the reason, `lib/canon-forms.mjs` completes
 each end from the bonsai and `ToS/source-witnesses/` and checks the
 quotations, and the written link keeps `quotes`, `cite` (locator, witness

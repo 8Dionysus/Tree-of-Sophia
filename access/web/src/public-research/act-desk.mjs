@@ -331,7 +331,7 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
           if(count>1)item.append(el('span','ad-count',`×${count}`));rows.append(item);
         }
         box.append(rows);
-        // The canon form (TOS-D-0090): the person sees both places with their sources, and accepts only a filled form.
+        // The canon form (TOS-D-0091): the person sees both places with their sources, and accepts only a filled form.
         const notes=new Map();
         for(const record of sample.filter(item=>formOf(item))){
           const found=await acts.query({view:'target',address:`act:${record.id}`,limit:50}).catch(()=>null);

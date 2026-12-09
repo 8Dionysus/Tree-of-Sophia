@@ -1,6 +1,6 @@
 {
   "schema": "tos.canon.forms.v1",
-  "description": "The forms a proposal must fill before the person may accept it into a stand's data (TOS-D-0090). A form names what the proposer writes, what the bonsai completes from its own data, and what the person's review adds. A proposal that does not pass its form cannot be accepted: the act desk keeps «Принять» closed and says which field is missing, and the bonsai's applier refuses it. A category without a form here still leaves only as a change packet.",
+  "description": "The forms a proposal must fill before the person may accept it into a stand's data (TOS-D-0091). A form names what the proposer writes, what the bonsai completes from its own data, and what the person's review adds. A proposal that does not pass its form cannot be accepted: the act desk keeps «Принять» closed and says which field is missing, and the bonsai's applier refuses it. A category without a form here still leaves only as a change packet.",
   "who": {
     "proposer": "written by the author of the proposal (an agent or the person)",
     "bonsai": "completed by the stand's bonsai from its own modules and the witnesses it reads; a gap here is the bonsai's to fill, and `node bonsai/lib/cli.mjs canon-ready <stand>` lists it",
