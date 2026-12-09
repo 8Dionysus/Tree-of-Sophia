@@ -46,7 +46,8 @@ export function mountAcceptedLinks({profile,library,space,acts,fetch=globalThis.
     await acts?.chosen;
     if(stopped||acts?.tier!=='bridge'||!(await acts.bridgeStatus?.().catch(()=>null))?.bonsai)return;
     await look();
-    stop=acts.subscribe(()=>{for(const timer of timers)clearTimeout(timer);timers=LOOKS.map(ms=>setTimeout(()=>void look(),ms));});
+    // Looks already set are kept: a busy journal (an army appends every few hundred ms) cannot postpone them for ever.
+    stop=acts.subscribe(()=>{if(timers.length)return;timers=LOOKS.map((ms,index)=>setTimeout(()=>{if(index===LOOKS.length-1)timers=[];void look();},ms));});
   })();
   return ()=>{stopped=true;stop();for(const timer of timers)clearTimeout(timer);};
 }
