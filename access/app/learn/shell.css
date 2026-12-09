@@ -51,3 +51,8 @@ h3{margin:0 0 8px;font-weight:400;font-size:13px;letter-spacing:.12em;text-trans
 .help__foot{padding:10px 22px 16px;border-top:1px solid var(--line);display:flex;gap:18px;align-items:center;justify-content:space-between}
 .help__foot p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sound{padding:10px 22px 12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.sound h3{margin:0;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.sound label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.sound input[type=range]{accent-color:#d8b46a;width:120px}.sound input[type=checkbox]{accent-color:#d8b46a}
+.sound .why{flex-basis:100%;margin:0}

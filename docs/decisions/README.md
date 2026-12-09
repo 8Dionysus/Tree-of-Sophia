@@ -2362,3 +2362,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0089 — Accepted Links Written into the Local Bonsai](TOS-D-0089-accepted-links-written-into-the-local-bonsai.md), 2026-12-09, accepted by explicit operator instruction.
 - [TOS-D-0090 — The Live Interface with a Way Back](TOS-D-0090-the-live-interface-with-a-way-back.md), 2026-12-09, accepted by explicit operator instruction.
 - [TOS-D-0093 — One Keymap for the Person and Agents](TOS-D-0093-one-keymap-for-the-person-and-agents.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0095 — The Sound Language](TOS-D-0095-the-sound-language.md), 2026-12-09, accepted by explicit operator instruction.

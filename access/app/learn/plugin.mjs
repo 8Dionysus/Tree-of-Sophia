@@ -12,7 +12,7 @@ import {request as httpRequest} from 'node:http';
 import {fileURLToPath} from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const ROUTE = /^\/__learn\/(learn\.js|learn\.css|shell\.js|shell\.css|keymap\.mjs|keymap\.json|v1\/[a-z-]+)(?:\?.*)?$/;
+const ROUTE = /^\/__learn\/(learn\.js|learn\.css|shell\.js|shell\.css|keymap\.mjs|keymap\.json|sound\.mjs|sound\.json|v1\/[a-z-]+)(?:\?.*)?$/;
 const LOOPBACK = /^(?:127\.0\.0\.1|localhost)(?::\d+)?$/;
 export const DEMO_FILE = 'access/web/src/public-research/public-research.css';
 export const DEMO_MARK = '/* Учебная правка полигона: золотая черта под верхней панелью. */';
@@ -48,9 +48,20 @@ export function mergeProgress(old, update) {
   for (const [id, count] of Object.entries(update.uses ?? {})) if (Number.isSafeInteger(count) && count > (uses[id] ?? 0)) uses[id] = Math.min(count, 1e6);
   const hints = {...(old.hints ?? {})};
   for (const [id, at] of Object.entries(update.hints ?? {})) if (typeof at === 'string' && !hints[id]) hints[id] = at;
+  const sound = soundSettings({...(soundSettings(old.sound ?? {}) ?? {}), ...(soundSettings(update.sound ?? {}) ?? {})});
   const level = LEVELS.includes(update.level) ? update.level : update.level === null ? null : LEVELS.includes(old.level) ? old.level : null;
-  return {schema: 'tos.learn.v1', steps, quiz, uses, hints, level,
+  return {schema: 'tos.learn.v1', steps, quiz, uses, hints, level, ...(sound ? {sound} : {}),
     finished: old.finished ?? (typeof update.finished === 'string' ? update.finished : null)};
+}
+
+/** The person's sound (TOS-D-0095), one for every door: a mode of the sound contract, a volume 0..1, the agent's hand. */
+export const SOUND_MODES = ['off', 'quiet', 'full'];
+export function soundSettings(value) {
+  const out = {};
+  if (SOUND_MODES.includes(value.mode)) out.mode = value.mode;
+  if (typeof value.volume === 'number' && value.volume >= 0 && value.volume <= 1) out.volume = Math.round(value.volume * 100) / 100;
+  if (typeof value.hand === 'boolean') out.hand = value.hand;
+  return Object.keys(out).length ? out : null;
 }
 
 /** The level the application shows: the person's choice, else novice until the path is walked. */
@@ -149,6 +160,8 @@ export function learnPath({repo, bridge, mode = process.env.TOS_APP_MODE ?? 'wor
         if (route === 'shell.js') return send(res, 200, readFileSync(join(here, 'shell.js'), 'utf8'), 'text/javascript; charset=utf-8');
         if (route === 'shell.css') return send(res, 200, readFileSync(join(here, 'shell.css'), 'utf8'), 'text/css; charset=utf-8');
         if (route === 'keymap.mjs') return send(res, 200, readFileSync(join(repo, 'access', 'web', 'src', 'keymap.mjs'), 'utf8'), 'text/javascript; charset=utf-8');
+        if (route === 'sound.mjs') return send(res, 200, readFileSync(join(repo, 'access', 'web', 'src', 'sound.mjs'), 'utf8'), 'text/javascript; charset=utf-8');
+        if (route === 'sound.json') return send(res, 200, JSON.parse(readFileSync(join(repo, 'access', 'contracts', 'sound.v1.json'), 'utf8')));
         if (route === 'keymap.json') return send(res, 200, JSON.parse(readFileSync(join(repo, 'access', 'contracts', 'keymap.v1.json'), 'utf8')));
         const host = req.headers.host ?? '';
         if (!LOOPBACK.test(host)) return send(res, 403, {error: 'Только с этой машины.'});

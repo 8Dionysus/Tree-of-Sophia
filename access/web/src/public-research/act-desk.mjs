@@ -354,6 +354,8 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
             if(decision==='accept-with-edit'&&edit.hidden){edit.hidden=false;edit.focus();return;}
             if(!reason.value.trim()){reason.focus();reason.setAttribute('aria-invalid','true');return;}
             await acts.act({kind:'review',targets:[group.group],intent:`${t(decision)}: ${reason.value.trim()}`.slice(0,280),body:{decision,reason:reason.value.trim(),...(decision==='accept-with-edit'?{edit:edit.value.trim()}:{})}});
+            // The decision is written: the application may sound it (TOS-D-0095), from the act, not from the button.
+            doc.dispatchEvent(new (doc.defaultView?.CustomEvent??CustomEvent)('tos-action',{detail:{action:`tos.act.decide.${decision}`,by:'person',key:group.group}}));
             await render();
           });
           decide.append(go);

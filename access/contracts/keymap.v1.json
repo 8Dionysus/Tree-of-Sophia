@@ -322,6 +322,25 @@
       "touch": "tap the sprout on the strip"
     },
     {
+      "id": "sound",
+      "chord": "Alt+KeyV",
+      "scope": "anywhere",
+      "action": "tos.app.sound",
+      "label": {
+        "ru": "Звук: тихо → полно → без звука",
+        "en": "Sound: quiet → full → off"
+      },
+      "mnemonic": {
+        "ru": "V — voice; в русской раскладке М — музыка",
+        "en": "V for voice"
+      },
+      "when": "always",
+      "does": "steps the sound mode of the sound contract (access/contracts/sound.v1.json) and says which; the choice holds for every door",
+      "agent": "press",
+      "owner": "access/app/learn/shell.js",
+      "touch": "the sound row of the «?» sheet"
+    },
+    {
       "id": "layer",
       "chord": "KeyL",
       "scope": "space",

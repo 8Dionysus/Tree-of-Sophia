@@ -293,7 +293,9 @@ function openWindow() {
   mkdirSync(profile, {recursive: true});
   // A profile of its own makes the window its own process: when it closes, the application ends.
   const win = spawn(exe, [`--app=${url}`, `--user-data-dir=${profile}`, '--class=tos-app', '--no-first-run', '--no-default-browser-check',
-    '--disable-features=Translate', '--window-size=1480,980', '--start-fullscreen'], {stdio: 'ignore'});
+    '--disable-features=Translate', '--window-size=1480,980', '--start-fullscreen',
+    // The sound language (TOS-D-0095) speaks when the Tree wakes, before any key: the app's own window may play at once.
+    '--autoplay-policy=no-user-gesture-required'], {stdio: 'ignore'});
   win.on('exit', () => { note('окно закрыто: гашу мост и живой сайт'); shutdown(0); });
   return win;
 }
@@ -312,7 +314,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   if (await answers(HUB_PORT, '/v1/state')) {
     // Already running: one more window of the same application.
     const exe = browser();
-    if (exe) spawn(exe, [`--app=${hubUrl()}`, `--user-data-dir=${join(data, 'app-profile')}`, '--class=tos-app'], {detached: true, stdio: 'ignore'}).unref();
+    if (exe) spawn(exe, [`--app=${hubUrl()}`, `--user-data-dir=${join(data, 'app-profile')}`, '--class=tos-app', '--autoplay-policy=no-user-gesture-required'], {detached: true, stdio: 'ignore'}).unref();
     process.exit(0);
   }
   server.listen(HUB_PORT, '127.0.0.1', () => {

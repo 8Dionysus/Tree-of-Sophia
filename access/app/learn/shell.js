@@ -21,7 +21,8 @@ const json = async (path, body) => {
   return data;
 };
 
-const [keymap, km] = await Promise.all([json('/__learn/keymap.json'), import('/__learn/keymap.mjs')]);
+const [keymap, km, soundContract, sm] = await Promise.all([json('/__learn/keymap.json'), import('/__learn/keymap.mjs'),
+  json('/__learn/sound.json').catch(() => null), import('/__learn/sound.mjs').catch(() => null)]);
 let context = {practice: false, hub: null};
 let progress = {level: 'novice', uses: {}, hints: {}};
 const counts = {open: 0, inForce: 0, undone: null, last: null};
@@ -52,11 +53,42 @@ function placeHost() {
   if (host.parentNode !== parent) parent.append(host);
 }
 
-function say(text, action = null) {
+function say(text, action = null, {refused = false} = {}) {
+  if (refused) hear('refused');
   toast.replaceChildren(el('span', {textContent: text}), action ? el('button', {type: 'button', className: 'link', textContent: action.label, onclick: () => { toast.hidden = true; action.run(); }}) : null);
   toast.hidden = false;
   clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; }, action ? 9000 : 5000);
 }
+
+// ------------------------------------------------------------------ the sound language (TOS-D-0095)
+// A voice follows what happened: an act written, an edit in force or rolled back, a leaf learned. The page's owners
+// say what happened with a `tos-action` event ({action, by}) or a `tos-sound` event ({event, by, key}); the shell hears
+// the journal and the interface history itself. Quiet by default; the person's choice holds for every door.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const sound = soundContract && sm ? sm.createPlayer(soundContract, {world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
+const hear = (name, how = {}) => sound?.event(name, how);
+const sounding = (action, how = {}) => sound?.action(action, how);
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound?.unlock(), {capture: true, passive: true});
+document.addEventListener('tos-action', event => { const {action, by = 'person', key} = event.detail ?? {}; if (action) sounding(action, {by, key}); });
+document.addEventListener('tos-sound', event => { const {event: name, by = 'person', key} = event.detail ?? {}; if (name) hear(name, {by, key}); });
+document.addEventListener('public-research-open', event => hear('reader.open', {key: event.detail?.id}));
+// The stand says what is chosen at every paint; a star sounds only when the choice changes.
+let chosen = null;
+document.addEventListener('public-research-selection', event => { const id = event.detail?.id ?? null; if (id && id !== chosen) hear('space.select', {key: id}); chosen = id; });
+document.addEventListener('public-research-workspace-history', event => sounding(event.detail?.direction === 'redo' ? 'tos.page.workspace-redo' : 'tos.page.workspace-undo'));
+const MODE_NAMES = {off: 'без звука', quiet: 'тихо', full: 'полно'};
+async function setSound(next) {
+  if (!sound) return say('Звук недоступен в этом окне.');
+  sound.set(next);
+  progress = {...progress, sound: sound.settings};
+  progress = await json(`${API}progress`, {sound: sound.settings}).catch(() => progress);
+  if (next.mode && next.mode !== 'off') sound.play('sound-on', {force: next.mode === 'full'});
+}
+window.tosSound = {
+  /** Play a voice by its event or action, as the page would; `by: 'agent'` gives the agent's colour. */
+  event: (name, how) => hear(name, how), action: (action, how) => sounding(action, how),
+  get settings() { return sound?.settings ?? null; }, voices: () => soundContract?.voices.map(({id, ru, tier}) => ({id, ru, tier})) ?? [],
+};
 
 const ITEMS = [
   {id: 'hub', show: () => !!context.hub, label: () => context.practice ? 'Полигон' : 'Ваше Древо', glyph: () => context.practice ? '◐' : '●',
@@ -116,20 +148,31 @@ const ACTIONS = {
   'interface-undo': async () => {
     try {
       const answer = await json('/__interface/v1/undo', {});
-      if (!answer.result?.commit) return say('Откатывать нечего: правок облика в силе нет.');
+      if (!answer.result?.commit) return say('Откатывать нечего: правок облика в силе нет.', null, {refused: true});
+      ownChange = Date.now(); sounding('tos.app.interface-undo');
       await interfaceState(); render();
       say('Правка облика откачена. Страница обновится сама.', {label: 'Вернуть · Alt+Shift+Z', run: () => ACTIONS['interface-redo']()});
-    } catch (error) { say(`Откат не сделан: ${error.message}`); }
+    } catch (error) { say(`Откат не сделан: ${error.message}`, null, {refused: true}); }
   },
   'interface-redo': async () => {
     await interfaceState();
-    if (!counts.undone) return say('Возвращать нечего: откатов в силе нет.');
-    try { await json('/__interface/v1/redo', {sha: counts.undone}); await interfaceState(); render(); say('Правка вернулась.'); }
-    catch (error) { say(`Не вернулось: ${error.message}`); }
+    if (!counts.undone) return say('Возвращать нечего: откатов в силе нет.', null, {refused: true});
+    try { await json('/__interface/v1/redo', {sha: counts.undone}); ownChange = Date.now(); sounding('tos.app.interface-redo'); await interfaceState(); render(); say('Правка вернулась.'); }
+    catch (error) { say(`Не вернулось: ${error.message}`, null, {refused: true}); }
   },
   path: () => document.dispatchEvent(new CustomEvent('tos-app-path')),
   help: () => { help.hidden ? openHelp() : closeHelp(); },
+  sound: async () => {
+    const order = ['quiet', 'full', 'off'];
+    const mode = order[(order.indexOf(sound?.settings.mode ?? 'quiet') + 1) % order.length];
+    await setSound({mode});
+    say(`Звук: ${MODE_NAMES[mode]}${mode === 'quiet' ? ' — только то, что ждёт вас, и печать канона' : mode === 'full' ? ' — и звуки движения' : ''}. Alt+V — дальше.`);
+    if (!help.hidden) openHelp();
+  },
 };
+// The places that open with a breath of air (in «полно»): the sound of the binding's action, after it is done.
+const PLACE_SOUNDS = new Set(['review', 'interface', 'path', 'help', 'hub']);
+let ownChange = 0;
 
 let pending = {};
 let flushing = null;
@@ -139,9 +182,9 @@ function count(id) {
   clearTimeout(flushing);
   flushing = setTimeout(async () => { const uses = pending; pending = {}; progress = {...await json(`${API}progress`, {uses}).catch(() => progress), uses: {...progress.uses}}; }, 800);
 }
-async function go(id) {
+async function go(id, by = 'person') {
   count(id);
-  try { await ACTIONS[id](); } finally { render(); }
+  try { await ACTIONS[id](); if (PLACE_SOUNDS.has(id)) sounding(binding(id)?.action, {by}); } finally { render(); }
 }
 
 // Every chord of the keymap counts as a use (that is how a hint knows it is learned); the application's own chords
@@ -152,9 +195,13 @@ addEventListener('keydown', event => {
   const chord = km.eventChord(event);
   const found = keymap.bindings.find(item => item.scope !== 'hub' && scopes.includes(item.scope) && km.parseChord(km.remapped(item, personKeys())).map(km.chordText).includes(chord));
   if (!found) return;
-  if (!ACTIONS[found.id]) { count(found.id); return; }
+  const by = event.tosAgent ? 'agent' : 'person';
+  // A chord the page's owners do: its voice sounds with the key (only «полно» voices: moving about). What changes the
+  // canon or history sounds from its result instead (the desk's and the workspace's own events).
+  if (!ACTIONS[found.id]) { count(found.id); if (sound && sm.voiceForAction(soundContract, found.action)?.tier === 'full') sounding(found.action, {by}); return; }
+  if (found.agent === 'person-only' && event.tosAgent) return;
   event.preventDefault(); event.stopPropagation();
-  void go(found.id);
+  void go(found.id, by);
 }, {capture: true});
 
 // ------------------------------------------------------------------ F1: every chord that works here
@@ -186,11 +233,26 @@ function openHelp() {
   const foot = el('footer', {className: 'help__foot'},
     el('p', {textContent: 'Клавиши стоят на месте в любой раскладке: Alt+R — это и Alt+К. Клавиши пространства можно переназначить: Ctrl+K → «Настройки управления». Агент жмёт те же сочетания (tos.keys.press), кроме решений.'}),
     context.hub ? el('a', {className: 'link', href: `${context.hub}?door=practice`, textContent: 'Пройти путь на полигоне'}) : null);
-  help.replaceChildren(head, el('div', {className: 'help__body'}, ...sections.filter(Boolean)), foot);
+  help.replaceChildren(head, el('div', {className: 'help__body'}, ...sections.filter(Boolean)), soundRow(), foot);
   help.hidden = false;
   help.querySelector('.level.is-on')?.focus();
 }
 function closeHelp() { help.hidden = true; }
+function soundRow() {
+  if (!sound) return null;
+  const now = sound.settings;
+  const modes = el('div', {className: 'levels', role: 'radiogroup', ariaLabel: 'Звук'},
+    ...Object.entries(soundContract.modes).map(([id, mode]) => el('button', {type: 'button', className: `level${now.mode === id ? ' is-on' : ''}`, role: 'radio',
+      ariaChecked: String(now.mode === id), textContent: mode.ru, onclick: async () => { await setSound({mode: id}); openHelp(); }})));
+  const volume = el('input', {type: 'range', min: 0, max: 1, step: 0.05, value: now.volume, ariaLabel: 'Громкость'});
+  volume.oninput = () => sound.set({volume: Number(volume.value)});
+  volume.onchange = async () => { await setSound({volume: Number(volume.value)}); sound.play('sound-on', {force: true}); };
+  const hand = el('input', {type: 'checkbox', checked: !!now.hand});
+  hand.onchange = async () => { await setSound({hand: hand.checked}); if (hand.checked) sound.play('hand', {by: 'agent'}); };
+  return el('section', {className: 'sound'}, el('h3', {textContent: 'Звук'}), modes,
+    el('label', {className: 'sound__volume'}, 'громкость ', volume), el('label', {}, hand, ' рука агента'),
+    el('p', {className: 'why', textContent: 'Тихо — только то, что ждёт вас, и печать канона. Полно — и звуки движения. Действия агента звучат мягче и чуть справа.'}));
+}
 addEventListener('keydown', event => { if (event.key === 'Escape' && !help.hidden) { event.preventDefault(); event.stopPropagation(); closeHelp(); } }, {capture: true});
 
 // ------------------------------------------------------------------ hints: one at a time, only while useful
@@ -233,13 +295,31 @@ new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimati
 addEventListener('focus', () => void refresh());
 addEventListener('resize', paintHint);
 setTimeout(paintHint, 4100); setTimeout(paintHint, 40100);
-document.addEventListener('tos-learn-progress', event => { progress = {...progress, ...event.detail}; render(); });
+document.addEventListener('tos-learn-progress', event => {
+  const walked = Object.keys(progress.steps ?? {}).length, wasFinished = !!progress.finished;
+  progress = {...progress, ...event.detail}; render();
+  if (progress.finished && !wasFinished) hear('path.finished');
+  else if (Object.keys(progress.steps ?? {}).length > walked) hear('path.step');
+});
 
 context = await json(`${API}context`).catch(() => context);
 progress = await json(`${API}progress`).catch(() => progress);
+sound?.set({...soundContract.defaults, ...(progress.sound ?? {})});
 document.body.append(host);
 hideOwnToggle();
 render();
 void refresh();
-new EventSource(`${API}events`).addEventListener('acts', () => void reviewCount().then(render));
-new EventSource('/__interface/v1/events').addEventListener('changed', () => void interfaceState().then(render));
+let firstActs = true;
+new EventSource(`${API}events`).addEventListener('acts', () => void (async () => {
+  const before = counts.open, first = firstActs; firstActs = false;
+  await reviewCount(); render();
+  if (!first && counts.open > before) hear('journal.proposal', {by: 'agent'});
+})());
+let firstChange = true;
+new EventSource('/__interface/v1/events').addEventListener('changed', () => void interfaceState().then(() => {
+  render();
+  // The first message of the stream is the state as it is; one the person made here sounded already (undo, redo).
+  if (!firstChange && Date.now() - ownChange > 2500) hear('interface.changed', {by: 'agent'});
+  firstChange = false;
+}));
+if (!sessionStorage.getItem('tos-app-woke')) { sessionStorage.setItem('tos-app-woke', '1'); setTimeout(() => hear('app.ready'), 400); }
