@@ -10,7 +10,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 describe('the accepted links on the Antiquity map',()=>{
   it('join the two readings that cite the link\'s places, with its words',()=>{
     expect(acceptedAtlasEdges(collection,[link])).toEqual([{id:'antiquity:accepted:p1',from:'antiquity:reading:phaedo-separation',to:'antiquity:reading:nature-death',
-      kind:'contrasts',accepted:true,label:{ru:'Принято: противопоставлено',en:'Accepted: contrasts with'},body:{ru:link.words,en:link.words,cite:[link.from,link.to]}}]);
+      kind:'contrasts',accepted:true,label:{ru:'противопоставлено',en:'contrasts with'},body:{ru:link.words,en:link.words,cite:[link.from,link.to]}}]);
   });
   it('reach the map at the person\'s bridge after each act, without a build, and nowhere else',async()=>{
     let served=[],listener=null,redrawn=0;

@@ -15,7 +15,7 @@ export function acceptedAtlasEdges(collection,links){
   return acceptedEdges(collection,{links}).map(edge=>{
     const [ru,en]=KIND_LABELS[edge.kind]??[edge.kind,edge.kind];
     return {id:`antiquity:${edge.id}`,from:`antiquity:reading:${edge.fromReading}`,to:`antiquity:reading:${edge.toReading}`,kind:edge.kind,accepted:true,
-      label:{ru:`Принято: ${ru}`,en:`Accepted: ${en}`},body:{ru:edge.words,en:edge.words,cite:[edge.link.from,edge.link.to]}};
+      label:{ru,en},body:{ru:edge.words,en:edge.words,cite:[edge.link.from,edge.link.to]}};
   });
 }
 
