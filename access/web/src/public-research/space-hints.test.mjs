@@ -59,6 +59,12 @@ describe('a hint as the way into action',()=>{
       await vi.waitFor(()=>expect(hints.element.hidden).toBe(false));
       document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
       expect(hints.element.hidden).toBe(false);
+      // A pressed star gives no pointer hint while the pointer stays on it: its card already says it.
+      hints.hide();
+      star.dispatchEvent(new window.PointerEvent('pointerdown',{bubbles:true}));
+      hints.showFor(star,{wait:0});
+      await new Promise(r=>setTimeout(r,30));
+      expect(hints.element.hidden).toBe(true);
       hints.dispose();
     }finally{vi.unstubAllGlobals();}
   });

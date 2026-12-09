@@ -199,18 +199,24 @@ function placeCard() {
   card.style.maxHeight = ''; card.style.right = ''; card.style.bottom = '';
   if (card.hidden) return;
   // Below: the stand's own card of the controls (first visit) — the lesson stands above it, not over its end.
-  const controls = document.querySelector('.ps-controls:not([hidden])')?.getBoundingClientRect();
+  // …and above the application's strip, wherever the card has moved to (beside a column it comes over the strip).
+  const below = () => [document.querySelector('.ps-controls:not([hidden])'), document.getElementById('tos-app-shell')?.shadowRoot?.querySelector('.strip')]
+    .map(node => node?.getBoundingClientRect()).filter(box => box?.width);
   let c = card.getBoundingClientRect();
-  if (controls?.width && c.left < controls.right && c.right > controls.left && c.bottom > controls.top) {
-    const bottom = Math.round(innerHeight - controls.top + 12);
-    // Raised, it keeps its head on screen: the height shrinks to the room left above, and the card scrolls inside.
-    card.style.bottom = `${bottom}px`; card.style.maxHeight = `${Math.max(160, innerHeight - bottom - 22)}px`; c = card.getBoundingClientRect();
-  }
+  const raise = () => {
+    for (const box of below()) {
+      if (!(c.left < box.right && c.right > box.left && c.bottom > box.top)) continue;
+      const bottom = Math.round(innerHeight - box.top + 12);
+      // Raised, it keeps its head on screen: the height shrinks to the room left above, and the card scrolls inside.
+      card.style.bottom = `${bottom}px`; card.style.maxHeight = `${Math.max(160, innerHeight - bottom - 22)}px`; c = card.getBoundingClientRect();
+    }
+  };
+  raise();
   // Right: the open reading column (a chosen star's sheet) is what the person reads; the lesson stands left of it.
   const column = document.querySelector('#tree .ps-column')?.getBoundingClientRect();
   if (column?.width > 40 && getComputedStyle(document.querySelector('#tree .ps-column')).visibility !== 'hidden'
       && c.left < column.right && c.right > column.left && column.left - 24 >= c.width) {
-    card.style.right = `${Math.round(innerWidth - column.left + 12)}px`; return;
+    card.style.right = `${Math.round(innerWidth - column.left + 12)}px`; c = card.getBoundingClientRect(); raise(); return;
   }
   const t = document.querySelector('.ps-map-tools')?.getBoundingClientRect();
   if (!t?.width || c.right < t.left || c.left > t.right || c.top > t.bottom) return;

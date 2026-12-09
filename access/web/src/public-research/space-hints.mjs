@@ -75,7 +75,7 @@ function shownText(element){
  */
 export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,side=()=> 'top',moving=()=>false}={}){
   const tip=make('div','ps-hint');tip.id=`ps-hint-${++mounted}`;tip.setAttribute('role','tooltip');tip.hidden=true;root.append(tip);
-  let target=null,pending=null,timer=0,warmUntil=0,follow=0,disposed=false,shownVia=null,keysUntil=0;
+  let target=null,pending=null,timer=0,warmUntil=0,follow=0,disposed=false,shownVia=null,keysUntil=0,pressedKey=null,pressedUntil=0;
   const find=node=>node instanceof Element?node.closest(selector):null;
   const words=(element,via)=>{
     const described=describe?.(element,via);if(described!==undefined)return described;
@@ -121,6 +121,7 @@ export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,
   function track(){cancelAnimationFrame(follow);follow=0;if(!target||!moving(target))return;const step=()=>{if(!target)return;position();follow=requestAnimationFrame(step);};follow=requestAnimationFrame(step);}
   function show(element,via='pointer'){
     clearTimeout(timer);pending=null;
+    if(via==='pointer'&&pressedKey!=null&&performance.now()<pressedUntil&&keyOf(element)===pressedKey)return;
     const content=element.isConnected?words(element,via):null;
     if(!content){hide();return;}
     if(target&&target!==element)target.removeAttribute('aria-describedby');
@@ -137,11 +138,12 @@ export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,
   const over=event=>{
     if(event.pointerType==='touch')return;
     if(performance.now()<keysUntil)return;
+    if(pressedKey!=null&&performance.now()<pressedUntil&&keyOf(find(event.target))===pressedKey)return;
     const element=find(event.target);if(!element||element===target||element===pending)return;
     schedule(element,target||performance.now()<warmUntil?60:delay);
   };
   const out=event=>{
-    const element=find(event.target);if(!element||(element!==target&&element!==pending))return;
+    const element=find(event.target);if(element&&keyOf(element)===pressedKey&&!(event.relatedTarget instanceof Node&&element.contains(event.relatedTarget)))pressedKey=null;if(!element||(element!==target&&element!==pending))return;
     if(event.relatedTarget instanceof Node&&element.contains(event.relatedTarget))return;
     hide();
   };
@@ -166,7 +168,10 @@ export function mountHints(root,{selector='[data-hint]',describe=null,delay=380,
     if(modal&&!modal.contains(target)){hide();return;}
     event.preventDefault();event.stopImmediatePropagation();hide();
   };
-  const press=()=>hide();
+  // A pressed star opens its card; its hint would only repeat the card beside it. The same star (also redrawn under a
+  // still pointer) gives no pointer hint again until the pointer has left it, or 2.5 s have passed.
+  const keyOf=element=>element?.dataset?.node??element?.dataset?.edge??element??null;
+  const press=event=>{const element=find(event?.target);if(element){pressedKey=keyOf(element);pressedUntil=performance.now()+2500;}hide();};
   root.addEventListener('pointerover',over);root.addEventListener('pointerout',out);
   root.addEventListener('focusin',focusIn);root.addEventListener('focusout',focusOut);
   root.addEventListener('pointerdown',press,{capture:true});root.addEventListener('wheel',press,{passive:true,capture:true});
