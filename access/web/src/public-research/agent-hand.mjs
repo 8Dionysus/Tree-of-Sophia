@@ -106,6 +106,14 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
     const base=finger??(input==='touch'?FINGERS[0]:MOUSE),pressed=finger?finger.down:buttons;
     return node.dispatchEvent(mark(new Kind(type,init(pointer?{...base,pressure:pressed?.5:0,buttons:pressed?1:0,...extra}:extra))));
   }
+  // A button that goes down and is not held back moves keyboard focus, as a browser does: to the nearest focusable
+  // control under the pointer, or away from whatever had it when the pointer lands on something that takes none.
+  const FOCUSABLE='a[href],area[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[contenteditable]:not([contenteditable="false"]),[tabindex]';
+  function focusAt(node){
+    const control=node?.closest?.(FOCUSABLE);
+    if(control){if(doc.activeElement!==control)control.focus({preventScroll:true});return;}
+    const active=doc.activeElement;if(active&&active!==doc.body&&!active.contains?.(node))active.blur?.();
+  }
   // The pointer enters and leaves what it passes over, as a mouse's does; a held button keeps sending to where it went down.
   function hover(){
     const now=held??target();
@@ -150,7 +158,7 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
     click({seed:given=null}={}){return queue(async()=>{
       const used=given??nextSeed(),random=seeded(used);log('click',{},used);
       await wait(random.between(70,150));
-      const node=target();buttons=1;send(node,'pointerdown',{button:0});if(input!=='touch')send(node,'mousedown',{button:0});
+      const node=target();buttons=1;const down=send(node,'pointerdown',{button:0});if(input!=='touch'?send(node,'mousedown',{button:0}):down)focusAt(node);
       await wait(input==='touch'?random.between(50,95):random.between(65,120));
       buttons=0;send(node,'pointerup',{button:0});if(input!=='touch')send(node,'mouseup',{button:0});send(node,'click',{button:0});
       return hand.where();
@@ -160,7 +168,7 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
       const used=given??nextSeed(),random=seeded(used);log('drag',{to:{x:to.x,y:to.y},button,shift},used);
       await wait(random.between(60,130));
       const node=target();buttons=button===2?2:button===1?4:1;held=node;
-      send(node,'pointerdown',{button,shiftKey:shift});if(input!=='touch')send(node,'mousedown',{button,shiftKey:shift});
+      const down=send(node,'pointerdown',{button,shiftKey:shift});if(input!=='touch'?send(node,'mousedown',{button,shiftKey:shift}):down)focusAt(node);
       await wait(random.between(40,90));
       // A drag is a slower, steadier reach than a pointing one: the hand carries something.
       await travel(reach(at,to,{width:40,seed:used^0x5bd1e995,pace:pace*.8}));
