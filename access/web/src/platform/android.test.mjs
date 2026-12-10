@@ -8,21 +8,59 @@ test('Android Back reaches the page keyboard handler and respects its cancellati
   document.body.append(input);
   input.focus();
 
+  // The page closes one open layer per Escape and lets keys typed into a field pass.
+  let layerOpen = true;
   const keyboard = vi.fn(event => {
-    if (event.key === 'Escape' && !event.target.closest('input')) event.preventDefault();
+    if (event.key !== 'Escape' || event.target.closest('input') || !layerOpen) return;
+    layerOpen = false;
+    event.preventDefault();
   });
-  document.addEventListener('keydown', keyboard, {once: true});
+  document.addEventListener('keydown', keyboard);
   mountAndroidSurface();
 
   try {
     expect(window.tosAndroidBack()).toBe(true);
-    expect(keyboard).toHaveBeenCalledOnce();
+    expect(layerOpen).toBe(false);
+    expect(keyboard.mock.calls.map(([event]) => event.target)).toEqual([input, document.body]);
     expect(window.tosAndroidBack()).toBe(false);
   } finally {
     document.removeEventListener('keydown', keyboard);
     delete window.tosAndroidBack;
     delete document.documentElement.dataset.tosAndroid;
     input.remove();
+    vi.unstubAllEnvs();
+  }
+});
+
+test('Android Back reaches a layer that listens for Escape on its own root', async () => {
+  vi.stubEnv('MODE', 'android');
+  const { mountAndroidSurface } = await import('./android.mjs');
+  const reader = document.createElement('section');
+  const control = document.createElement('button');
+  reader.append(control);
+  document.body.append(reader);
+  control.focus();
+
+  let open = true;
+  reader.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !open) return;
+    event.stopPropagation();
+    event.preventDefault();
+    open = false;
+  });
+  const page = vi.fn();
+  document.addEventListener('keydown', page);
+  mountAndroidSurface();
+
+  try {
+    expect(window.tosAndroidBack()).toBe(true);
+    expect(open).toBe(false);
+    expect(page).not.toHaveBeenCalled();
+  } finally {
+    document.removeEventListener('keydown', page);
+    delete window.tosAndroidBack;
+    delete document.documentElement.dataset.tosAndroid;
+    reader.remove();
     vi.unstubAllEnvs();
   }
 });

@@ -53,6 +53,8 @@
 }
 /* The bar stands over the page in every mode: the reference and the learning sky begin under it. */
 #public-reader-host .experience-pane{padding-top:calc(var(--rb-h,0px) + 1rem)}
+/* Brought into view, the calculations stand clear of the page's fixed bar. */
+#public-reader-host .experience-operations{scroll-margin-top:calc(var(--rb-h,0px) + .5rem)}
 #public-reader-host .experience-pane.is-cognitive{padding-top:var(--rb-h,0px)}
 #public-reader-host .experience-version-notice{position:fixed;z-index:39;top:calc(var(--rb-h,0px) + 8px);left:50%;width:auto;max-width:min(36rem,calc(100vw - 2rem));margin:0;padding:.45rem .8rem;transform:translateX(-50%);border:1px solid #c9ad7355;border-radius:.4rem;background:#14110cf0;color:#e7c99a;font:.8rem/1.4 system-ui,sans-serif}
 #public-reader-host .experience-version-notice[hidden]{display:none}
