@@ -46,7 +46,7 @@ if (( auto )); then
 # The Tree of Sophia application: the release in use is $apphome/current; it follows main by itself (TOS-D-0103).
 export PATH="\$HOME/.cargo/bin:\$HOME/.local/bin:/usr/local/bin:/usr/bin:\$PATH"
 export CARGO_TARGET_DIR="$cargo_target"
-$keep_env# A release built and checked while the application was closed is taken now, before the window opens.
+${keep_env}# A release built and checked while the application was closed is taken now, before the window opens.
 "$node" "$apphome/current/access/app/update.mjs" switch --quiet || true
 release="\$(readlink -f "$apphome/current")"
 started=\$SECONDS
@@ -59,7 +59,7 @@ exit \$code
 SH
   if command -v systemctl >/dev/null && systemctl --user show-environment >/dev/null 2>&1; then
     mkdir -p "$units"
-    cat > "$units/tos-app-update.service" <<INI
+    cat > "$units/tos-app-update.service.tmp" <<INI
 [Unit]
 Description=Древо Софии: собрать и проверить новую версию из main
 After=network-online.target
@@ -68,13 +68,13 @@ After=network-online.target
 Type=oneshot
 Environment=PATH=$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=CARGO_TARGET_DIR=$cargo_target
-$unit_envExecStart=$node $apphome/current/access/app/update.mjs run --quiet
+${unit_env}ExecStart=$node $apphome/current/access/app/update.mjs run --quiet
 Nice=19
 IOSchedulingClass=idle
 CPUSchedulingPolicy=idle
 TimeoutStartSec=3h
 INI
-    cat > "$units/tos-app-update.timer" <<INI
+    cat > "$units/tos-app-update.timer.tmp" <<INI
 [Unit]
 Description=Древо Софии: следить за main
 
@@ -87,6 +87,9 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 INI
+    # Written whole or not at all: an empty unit file is a mask to systemd.
+    mv "$units/tos-app-update.service.tmp" "$units/tos-app-update.service"
+    mv "$units/tos-app-update.timer.tmp" "$units/tos-app-update.timer"
     systemctl --user daemon-reload
     systemctl --user enable --now tos-app-update.timer >/dev/null 2>&1 || true
   fi
@@ -99,7 +102,7 @@ else
 #!/usr/bin/env bash
 # The Tree of Sophia application (access/app/tos-app.mjs in $app/../..).
 export PATH="\$HOME/.cargo/bin:\$HOME/.local/bin:/usr/local/bin:/usr/bin:\$PATH"
-$keep_env
+${keep_env}
 exec "$node" "$app/tos-app.mjs" "\$@"
 SH
 fi
