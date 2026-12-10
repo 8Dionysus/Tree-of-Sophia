@@ -43,10 +43,14 @@ const sid=value=>`sid-${sha(typeof value==='string'?value:canonical(value)).slic
  * The occurrence identity a place stands for, whatever stand cites it: one place, one candidate, so two stands that
  * accept links at the same words meet at one occurrence.
  */
-export const occurrenceOf=place=>`tos.occurrence.candidate.${sid(identityPlace(place))}`;
-/** What identifies a place: its work and units with characters, or its work and locator; a chapter label is not part of it. */
-const identityPlace=place=>place.loc!==undefined?{w:place.w,loc:place.loc}
-  :{w:place.w,u:[...place.u],...(place.s!==undefined?{s:place.s}:{}),...(place.e!==undefined?{e:place.e}:{})};
+export const occurrenceOf=(place,work)=>`tos.occurrence.candidate.${sid(identityPlace(place,work))}`;
+/**
+ * What identifies a place: its work as the Tree knows it, then its units with characters or its locator; a chapter
+ * label is not part of it. `work` is the Tree's work identity, or, where the stand's graft map gives none, the stand's
+ * own work ID qualified by the stand (`<stand>:<id>`), since a bonsai's IDs are its own.
+ */
+const identityPlace=(place,work)=>place.loc!==undefined?{w:work,loc:place.loc}
+  :{w:work,u:[...place.u],...(place.s!==undefined?{s:place.s}:{}),...(place.e!==undefined?{e:place.e}:{})};
 /** The accepted links a stand keeps: in its objects module, or, for a stand without one, in its accepted module. */
 export const acceptedOfStand=modules=>acceptedLinksOf(modules?.objects??modules?.accepted);
 
@@ -77,7 +81,7 @@ const makerOf=by=>by?.type==='human'?{maker_type:'human',agent_ref:`agent:${by.i
 function endOf(stand,link,end,{custody,works}){
   const place=placeOf(link[end]),cite=link.cite?.[end]??{},quote=link.quotes?.[end]??null;
   const tree=cite.version&&custody?custody(cite.version)?.tree??null:null;
-  const work=tree?.work??works?.[place.w]??null;
+  const work=tree?.work??works?.[place.w]??null,occurrence=occurrenceOf(place,work??`${stand}:${place.w}`);
   // A place in a public corpus work is addressed by the Tree's own text units; a place of another work is held by
   // the stand only, and the Tree has no unit for it yet.
   const anchor=place.u?place.u[0]:null;
@@ -85,8 +89,8 @@ function endOf(stand,link,end,{custody,works}){
   // every witness revision its claims were read in, so a later revision never stands for an earlier reading.
   const witness={...(cite.version?{version:cite.version}:{}),...(cite.revision?{revision:cite.revision}:{}),...(cite.held?{held:`bonsai/${stand}/${cite.held}`}:{})};
   return {witness,
-    occurrence:occurrenceOf(place),place,quote,
-    record:{schema:'tos.scion.occurrence.v1',occurrence:occurrenceOf(place),status:'to-mint',place,
+    occurrence,place,quote,
+    record:{schema:'tos.scion.occurrence.v1',occurrence,status:'to-mint',place,
       ...(anchor?{text_units:[...new Set(place.u)],...(place.s!==undefined||place.e!==undefined?{characters:{start:place.s??0,end:place.e??null}}:{})}:{}),
       ...(cite.locator?{locator:cite.locator}:{}),
       witnesses:[witness],
@@ -95,7 +99,7 @@ function endOf(stand,link,end,{custody,works}){
         :'the place is held by the stand only; the Tree has no text unit for it until its witness is admitted to the corpus',
       quotes:quote?[quote]:[],stands:[stand]},
     evidence:[...(cite.version?[`witness:${cite.version}`]:[]),...(work?[work]:[]),...(tree?.expression?[tree.expression]:[]),...(tree?.edition?[tree.edition]:[])],
-    anchor:anchor??occurrenceOf(place),
+    anchor:anchor??occurrence,
   };
 }
 

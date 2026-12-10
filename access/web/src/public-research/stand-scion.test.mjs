@@ -36,8 +36,11 @@ describe('the scion of the stands (TOS-D-0101)',()=>{
     expect(pass.manifest).toMatchObject({canon_effect:false,review_status:'unreviewed',counts:{accepted:1,claims:1,occurrences:2,residue:0}});
     const [claim]=pass.claims;
     expect(claim).toMatchObject({schema_version:'tos_semantic_relation_claim_v1',predicate:'text_place_contrasts',review_status:'unreviewed',
-      assertion_layer:'semantic_interpretation',subject_ref:occurrenceOf(seneca),object:occurrenceOf(sextus),
+      assertion_layer:'semantic_interpretation',
       maker:{maker_type:'model',agent_ref:'agent:finder@m1'},qualifiers:{statement_language:'ru',statement_script:'Cyrl'}});
+    const at=place=>pass.occurrences.find(item=>JSON.stringify(item.place)===JSON.stringify(place)).occurrence;
+    expect([claim.subject_ref,claim.object]).toEqual([at(seneca),at(sextus)]);
+    expect(claim.subject_ref).not.toBe(claim.object);
     expect(claim.supporting_quotes.map(quote=>quote.exact)).toEqual([quotes.from.trim(),quotes.to.trim()].map(value=>value.replace(/\s+/g,' ')));
     expect(claim.evidence_refs).toEqual(expect.arrayContaining(['bonsai/antiquity/objects.json','act:p1','act:r-p1']));
     const validator=treeContracts(root),contract='https://tree-of-sophia.local/ToS/contracts/semantic-relation-claim.schema.json';
@@ -60,10 +63,18 @@ describe('the scion of the stands (TOS-D-0101)',()=>{
     expect(pass.occurrences[0].stands).toEqual(['alpha','beta']);
     expect(scionFiles(scionOf({stands:[...stands].reverse(),relations:registry.relations}))).toEqual(scionFiles(pass));
   });
+  it('keeps apart places of different works that two stands name by the same local ID',()=>{
+    const other=stand('beta',[written('p8','contrasts')]);
+    other.modules={...other.modules,identities:{...other.modules.identities,works:{...other.modules.identities?.works,letters:{tree:'tos.work.someone-else.letters',status:'resolved'}}}};
+    const pass=scionOf({stands:[stand('alpha',[written('p9','contrasts')]),other],relations:registry.relations});
+    const ids=pass.occurrences.filter(item=>item.place.loc===seneca.loc);
+    expect(ids).toHaveLength(2);
+    expect(occurrenceOf(seneca,'tos.work.someone-else.letters')).toBe(ids.find(item=>item.tree.work==='tos.work.someone-else.letters').occurrence);
+  });
   it('keeps every witness revision a place was read in, and each claim its own',()=>{
     const later=written('p7','varies');later.cite={...later.cite,from:{...later.cite.from,revision:'r-later'}};
     const pass=scionOf({stands:[stand('antiquity',[written('p6','contrasts'),later])],relations:registry.relations});
-    const from=pass.occurrences.find(item=>item.occurrence===occurrenceOf(seneca));
+    const from=pass.occurrences.find(item=>item.place.loc===seneca.loc);
     expect(from.witnesses.map(item=>item.revision??null)).toEqual(expect.arrayContaining([null,'r-later']));
     const claim=pass.claims.find(item=>item.predicate==='text_place_varies');
     expect(claim.qualifiers.witness_bindings.subject.revision).toBe('r-later');
