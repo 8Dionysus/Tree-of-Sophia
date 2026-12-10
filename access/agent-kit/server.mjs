@@ -175,6 +175,7 @@ async function callTool(wire, input) {
     case 'tos_kit_close': {
       // The window goes even when the recording fails to finish; the failure is still reported.
       let finished = null, failed = null;
+      await recorder.settled();
       try { finished = recorder.active() ? await recorder.stop() : null; } catch (error) { failed = error.message; }
       await window.close();
       door = null;
@@ -215,7 +216,7 @@ mcp = serve({
   },
 }, {log});
 
-const shutdown = async () => { if (recorder.active()) await recorder.stop().catch(() => {}); await window.close(); process.exit(0); };
+const shutdown = async () => { await recorder.settled(); if (recorder.active()) await recorder.stop().catch(() => {}); await window.close(); process.exit(0); };
 process.stdin.on('end', shutdown);
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);

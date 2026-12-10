@@ -108,7 +108,8 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
   // ------------------------------------------------------------ presence layer (A1)
   const validLayer=value=>LAYERS.includes(value)?value:'reading';
   let layer=validLayer(new URLSearchParams(view.location.search).get(LAYER_PARAM));
-  // The bar holds one button that walks the layers; the menu under "more" holds all three.
+  // The bar holds one button that walks the layers, shown only while a layer other than reading is on (action-layer.css);
+  // the menu under "more" holds all three.
   const layerControl=button('','al-layer-current');
   on(layerControl,'click',()=>setLayer(LAYERS[(LAYERS.indexOf(layer)+1)%LAYERS.length]));
   const layerGroup=el('div','al-layers');layerGroup.setAttribute('role','radiogroup');

@@ -273,8 +273,8 @@ async function applyStand({root,stand,ctx,sink,items,write,log}){
     // A filled edit form (a title, an image's words, a fragment) is written below; a proposal without a form stays
     // with the change packet.
     if(found&&!found.missing&&found.form.id!=='link'){edits.push({row,proposal,review});continue;}
-    // Only proposals that make an exact link are written as links; the rest stay with the change packet.
-    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
+    // Only proposals of a missing link are written as links; any other relation change stays with the change packet.
+    if(proposal.body?.category!=='relation'||proposal.body?.variant!=='missing'||!proposal.body?.change?.link)continue;
     if(!sink){refused.push({proposal:row.proposal,reason:`the stand ${stand} keeps no links between places (no objects or accepted module)`});continue;}
     // The link passes its whole canon form before it is written (TOS-D-0091).
     const made=formedLink(proposal,row,review,ctx,acceptedLink);

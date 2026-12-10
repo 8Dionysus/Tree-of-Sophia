@@ -3,6 +3,9 @@
 .al-layer-current{width:30px;height:30px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--ps-line-strong);border-radius:999px;background:none;color:var(--ps-muted);font-size:15px;line-height:1;cursor:pointer}
 .al-layer-current:hover{color:var(--ps-ink)}
 .al-layer-current:not([data-layer=reading]){border-color:#dcc69080;color:var(--ps-gold)}
+/* In the reading layer, the page's ordinary state, the bar shows no layer at all; the button stands only to say another
+   layer is on (research, or agents at work), and the menu under "more" holds all three. */
+.al-layer-current[data-layer=reading]{display:none}
 .al-layers{display:flex;flex-direction:column;gap:2px;padding:4px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--ps-line)}
 .al-layer{display:flex;align-items:center;gap:10px;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--ps-text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 .al-layer:hover{background:#ffffff0a;color:var(--ps-ink)}
@@ -71,9 +74,9 @@
    above the tools' row, over an open card above the tools that stand on it, and while a card or a panel fills the
    screen only work still running shows, low over the tool bar. */
 @media (max-width:760px){
-  .al-tray{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-  #tree[data-sheet=peek]:not([data-column=overview]) .al-tray{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
-  #tree[data-sheet=open] .al-tray{bottom:calc(120px + min(44dvh,420px))}
-  #tree:is([data-sheet=full],[data-column=personal]) .al-tray{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .al-tray{bottom:calc(110px + var(--ps-nav,0px))}
+  #tree[data-sheet=peek]:not([data-column=overview]) .al-tray{bottom:calc(170px + var(--ps-nav,0px))}
+  #tree[data-sheet=open] .al-tray{bottom:calc(120px + min(44dvh,420px) + var(--ps-nav,0px))}
+  #tree:is([data-sheet=full],[data-column=personal]) .al-tray{bottom:calc(64px + var(--ps-nav,0px))}
   #tree:is([data-sheet=full],[data-column=personal]) .al-tray[data-running=false]{display:none}
 }

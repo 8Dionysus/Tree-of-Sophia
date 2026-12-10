@@ -256,7 +256,10 @@ export function applyEdit(record,ctx){
     if(!node)return {reason:`no reading ${target.reading}`};
     const done=(summary)=>({[where.module]:module,modules:{[where.module]:module},catalogs,summary});
     if(found.form.id==='title'){
-      node[where.field??'title']=two(target.to);addWords(target.to);
+      // The new words replace Russian and English only: the rest of the entry's words (a name's original spelling,
+      // its own language) stay as they were.
+      const field=where.field??'title',now=node[field]&&typeof node[field]==='object'?node[field]:{};
+      node[field]={...now,...two(target.to)};addWords(target.to);
       return done(`${where.field&&where.field!=='title'?where.field:'title'} of ${target.reading}${target.step?`/${target.step}`:''}`);
     }
     const index=target.index??0,cites=fragmentCites({...where,node});
