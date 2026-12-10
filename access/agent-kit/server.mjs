@@ -17,7 +17,7 @@ import {dirname, join, resolve} from 'node:path';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {serve, text, wireName} from './lib/mcp.mjs';
 import {createWindow} from './lib/browser.mjs';
-import {createRecorder, videosDir} from './lib/record.mjs';
+import {createRecorder, freshName, videosDir} from './lib/record.mjs';
 import {capabilities, playbooks} from './lib/capabilities.mjs';
 import {DOORS, STANDS, findDoor, standUrl} from './lib/targets.mjs';
 
@@ -149,7 +149,7 @@ async function callTool(wire, input) {
       const page = window.page();
       if (!page) throw new Error('Окно стенда закрыто: сначала tos_kit_open.');
       const png = await page.screenshot({fullPage: Boolean(input.full_page)});
-      const path = input.path ?? join(videosDir(), 'снимки', `tos-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`);
+      const path = input.path ?? freshName(join(videosDir(), 'снимки'), 'tos', 'png');
       mkdirSync(dirname(path), {recursive: true});
       writeFileSync(path, png);
       return {content: [{type: 'image', data: png.toString('base64'), mimeType: 'image/png'}, {type: 'text', text: JSON.stringify({path})}]};

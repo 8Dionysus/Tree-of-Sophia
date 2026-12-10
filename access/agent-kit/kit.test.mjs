@@ -123,6 +123,10 @@ test('an agent opens a stand and gets its page tools, the bridge and a recording
     assert.equal(missing.result.isError, true);
 
     const shot = await kit.request('tools/call', {name: 'tos_kit_screenshot', arguments: {path: join(videos, 'shot.png')}});
+    // Two default-named pictures in the same second stay two files.
+    const [a, b] = await Promise.all([1, 2].map(() => kit.request('tools/call', {name: 'tos_kit_screenshot', arguments: {}})));
+    const named = r => r.result.content.find(c => c.type === 'text')?.text ?? '';
+    assert.notEqual(named(a), named(b));
     assert.equal(shot.result.content[0].type, 'image');
     assert.ok(existsSync(join(videos, 'shot.png')));
 

@@ -1,9 +1,19 @@
 // A recording of the agent's window as a person would see it: the browser's own screencast (frames come only when
 // the picture changes), held at a steady frame rate and encoded by ffmpeg. No extension, no desktop capture.
 import {spawn, execFileSync} from 'node:child_process';
-import {mkdirSync, statSync} from 'node:fs';
+import {existsSync, mkdirSync, statSync} from 'node:fs';
 import {homedir} from 'node:os';
 import {dirname, join} from 'node:path';
+
+/** A default file name that two calls in the same second never share: the time, then a number if the name is taken. */
+export function freshName(dir, base, ext) {
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  for (let n = 1; ; n += 1) {
+    const candidate = join(dir, `${base}-${stamp}${n > 1 ? `-${n}` : ''}.${ext}`);
+    if (!existsSync(candidate) && !claimed.has(candidate)) { claimed.add(candidate); return candidate; }
+  }
+}
+const claimed = new Set();
 
 export function videosDir() {
   if (process.env.TOS_KIT_VIDEOS) return process.env.TOS_KIT_VIDEOS;
@@ -47,8 +57,7 @@ export function createRecorder({log = () => {}} = {}) {
   async function begin(page, {path, fps = 30, name = 'tos', idle = 'cut'} = {}) {
     const encoder = pickEncoder();
     if (!encoder) throw new Error('ffmpeg не найден: запись видео недоступна (снимки tos_kit_screenshot работают).');
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    const out = path ?? join(videosDir(), `${name}-${stamp}.${encoder.ext}`);
+    const out = path ?? freshName(videosDir(), name, encoder.ext);
     mkdirSync(dirname(out), {recursive: true});
     const size = await page.evaluate(() => ({w: innerWidth, h: innerHeight, dpr: devicePixelRatio}));
     const cdp = await page.context().newCDPSession(page);
