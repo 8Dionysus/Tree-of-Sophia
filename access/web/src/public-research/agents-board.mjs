@@ -71,6 +71,7 @@ const labels={
   badgeAgents:['Агентов за 15 минут: {0}','Agents in the last 15 minutes: {0}'],
   badgeWaiting:['Ждут рассмотрения: {0}','Waiting for review: {0}'],
   badgeHint:['Долгое нажатие открывает доску','A long press opens the board'],
+  reviewChip:['Рассмотреть: {0}','Review: {0}'],
 };
 
 export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null,locale=()=> 'ru',view=globalThis}){
@@ -179,6 +180,10 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
     badge.className='al-agents-badge';badge.hidden=true;badge.setAttribute('aria-hidden','true');
     note.className='al-agents-note';note.hidden=true;note.id=`al-agents-note-${Math.random().toString(36).slice(2)}`;
     toggle.append(badge);shell.append(note);toggle.setAttribute('aria-describedby',note.id);
+    // Proposals waiting for the person stand as one chip above the tool bar: a tap opens the review, where each is
+    // accepted, declined or returned. It shows only while something waits and the person's review desk is here.
+    const chip=actDesk?.openReview?doc.createElement('button'):null;
+    if(chip){chip.type='button';chip.className='al-review-chip';chip.hidden=true;chip.addEventListener('click',()=>actDesk.openReview());shell.append(chip);}
     let busy=false,timer=0,stopped=false;
     const count=async()=>{
       if(busy||stopped||!toggle.isConnected||doc.hidden)return;busy=true;
@@ -189,6 +194,7 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
         const agents=Number(presence?.agents)||0,waiting=Number.isFinite(review?.open_total)?review.open_total:(review?.groups??[]).reduce((sum,group)=>sum+(group.open?.length??0),0);
         badge.hidden=!agents&&!waiting;badge.dataset.waiting=String(waiting>0);
         badge.textContent=waiting?(waiting>99?'99+':String(waiting)):String(agents);
+        if(chip){chip.hidden=!waiting;chip.textContent=t('reviewChip').replace('{0}',waiting>99?'99+':String(waiting));}
         note.textContent=[t('badgeAgents').replace('{0}',agents),t('badgeWaiting').replace('{0}',waiting),t('badgeHint')].join('. ');
       }catch{badge.hidden=true;}finally{busy=false;}
     };
@@ -196,7 +202,7 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
     const unsubscribe=acts.subscribe?.(soon)??(()=>{});const clock=view.setInterval(()=>void count(),30000);
     const openBoard=event=>{event.preventDefault();open();};
     toggle.addEventListener('contextmenu',openBoard);doc.addEventListener('visibilitychange',soon);
-    badgeStop=()=>{stopped=true;unsubscribe();view.clearTimeout(timer);view.clearInterval(clock);toggle.removeEventListener('contextmenu',openBoard);doc.removeEventListener('visibilitychange',soon);badge.remove();note.remove();toggle.removeAttribute('aria-describedby');};
+    badgeStop=()=>{stopped=true;unsubscribe();view.clearTimeout(timer);view.clearInterval(clock);toggle.removeEventListener('contextmenu',openBoard);doc.removeEventListener('visibilitychange',soon);badge.remove();note.remove();chip?.remove();toggle.removeAttribute('aria-describedby');};
     void count();
   }
   // The star's card opens the board where its agents are (C3).
