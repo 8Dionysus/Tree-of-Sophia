@@ -20,7 +20,7 @@ const anchor=(stand,id)=>profiles[stand].anchors.find(item=>item.id===id);
 const words=(ru,en)=>({ru,en,es:`${en} (es)`,de:`${en} (de)`,'zh-Hans':`${en}（中）`});
 const agent={type:'agent',id:'link-finder-1',model:'claude-opus-5-5',role:'link-finder'};
 const proposal=(id,change,category='relation',extra={})=>({schema:'tos.act.v1',id,kind:'proposal',author:agent,targets:[],grounds:['journal:test'],intent:'quest',
-  body:{category,change:{statement:'Оба места говорят об одном и том же движении мысли, и вид связи это называет.',...change}},parents:[],at:'2026-12-10T03:00:00.000Z',...extra});
+  body:{category,...(category==='relation'?{variant:'missing'}:{}),change:{statement:'Оба места говорят об одном и том же движении мысли, и вид связи это называет.',...change}},parents:[],at:'2026-12-10T03:00:00.000Z',...extra});
 const review=id=>({id,kind:'review',at:'2026-12-10T03:05:00.000Z',body:{decision:'accept',reason:'обе цитаты стоят в своих местах'}});
 // Zarathustra reads its own book from its witnesses: the quotation is the original's words, cut from the place's text.
 const zText=place=>contexts.zarathustra.readPlace(place).text;

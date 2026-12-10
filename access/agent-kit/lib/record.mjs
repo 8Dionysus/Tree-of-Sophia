@@ -46,13 +46,15 @@ export function createRecorder({log = () => {}} = {}) {
 
   // Calls come in concurrently over stdio: the slot is taken before the first await, so a second start is refused
   // instead of leaving an encoder and a capture running that no stop() can reach.
-  let starting = false;
+  let starting = null;
   async function start(page, options) {
     if (session) throw new Error(`Запись уже идёт: ${session.path}`);
     if (starting) throw new Error('Запись уже запускается.');
-    starting = true;
-    try { return await begin(page, options); } finally { starting = false; }
+    starting = begin(page, options);
+    try { return await starting; } finally { starting = null; }
   }
+  // Whoever closes the window first waits for a start under way, so the session it makes can be stopped too.
+  const settled = async () => { await starting?.catch(() => {}); };
 
   async function begin(page, {path, fps = 30, name = 'tos', idle = 'cut'} = {}) {
     const encoder = pickEncoder();
@@ -116,5 +118,5 @@ export function createRecorder({log = () => {}} = {}) {
       idle: state.idle, idle_cut_seconds: Math.round(state.skipped / state.fps * 10) / 10, frames: state.frames, dropped_frames: state.dropped, picture_changes: state.changes, bytes};
   }
 
-  return {start, stop, activity, active: () => session ? {path: session.path, seconds: Math.round((Date.now() - session.started) / 100) / 10} : null};
+  return {start, stop, settled, activity, active: () => session ? {path: session.path, seconds: Math.round((Date.now() - session.started) / 100) / 10} : null};
 }

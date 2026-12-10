@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {createPlayer, hashOf, newMemory, pitch, plan, schedule, seeded, soundProblems, voiceById, voiceForAction, voiceForEvent} from './sound.mjs';
 import {keymapProblems} from './keymap.mjs';
-import {mergeProgress} from '../../app/learn/plugin.mjs';
+import {mergeProgress} from './shell/progress.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL(`../../contracts/${name}`, import.meta.url), 'utf8'));
 const contract = read('sound.v1.json');
@@ -119,12 +119,13 @@ describe('the sound language', () => {
     expect(player.play('accept')).toMatchObject({play: false, why: 'no audio'});
     expect(player.action('tos.page.search')).toMatchObject({play: false, why: 'silent'});
   });
-  it('waits for held audio as long as the deployment profile says, and no longer', async () => {
-    for (const [late, plays] of [[300, true], [900, false]]) {
+  it('waits for held audio as long as the deployment profile says, no longer, and not past a change of settings', async () => {
+    for (const [late, plays, silenced] of [[300, true, false], [900, false, false], [300, false, true]]) {
       let clock = 0, ctx;
       class Held { constructor() { ctx = Object.assign(fakeContext(), {state: 'suspended', resume: () => new Promise(done => setTimeout(() => { clock = late; ctx.state = 'running'; done(); }, 0))}); return ctx; } }
       const player = createPlayer(contract, {settings: full, resumeMs: 800, AudioContextClass: Held, now: () => clock, random: seeded(1)});
       expect(player.play('accept')).toMatchObject({play: true, pending: true});
+      if (silenced) player.set({mode: 'off'});
       await new Promise(done => setTimeout(done, 5));
       expect(ctx.made.some(n => n.kind === 'osc')).toBe(plays);
     }
