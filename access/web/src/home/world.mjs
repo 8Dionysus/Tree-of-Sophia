@@ -71,6 +71,26 @@ export function worldFrame(tree,{yaw=REST.yaw,pitch=REST.pitch,zoom=REST.zoom,fo
   return cameraFrame({yaw,pitch,zoom,center:middle,fit,viewport,stretchX:1,stretchY:1});
 }
 
+/**
+ * Names that would cover each other move apart: the nearer name (larger z) keeps its place, a farther one steps down
+ * (or up, whichever is shorter) just clear of it. `boxes`: {id, x, y, w, h, side, z}; returns id → vertical shift.
+ */
+export function settleLabels(boxes,gap=6){
+  const placed=[],shift={};
+  const span=box=>box.side==='left'?[box.x-box.w,box.x]:[box.x,box.x+box.w];
+  for(const box of [...boxes].sort((a,b)=>b.z-a.z)){
+    let dy=0;
+    for(let round=0;round<boxes.length;round++){
+      const [l,r]=span(box),hit=placed.find(other=>{const [ol,or]=span(other);return l<or&&r>ol&&box.y+dy<other.y+other.dy+other.h&&box.y+dy+box.h>other.y+other.dy;});
+      if(!hit)break;
+      const down=hit.y+hit.dy+hit.h+gap-(box.y+dy),up=hit.y+hit.dy-gap-box.h-(box.y+dy);
+      dy+=Math.abs(up)<down?up:down;
+    }
+    shift[box.id]=dy;placed.push({...box,dy});
+  }
+  return shift;
+}
+
 /** Where every name of the world stands on the screen in a frame: each stand at its branch tip, the crown, the path. */
 export function worldLabels(tree,frame){
   return tree.branches.map(branch=>{const point=projectPoint(frame,branch.label);return {id:branch.id,x:point.x,y:point.y,z:point.z,d:point.d};});
@@ -107,7 +127,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   let pose={...rest,focus:null,lean:0},from=null,to=null,tweenStart=0,tweenMs=0;
   let grown=reducedMotion?1:0,growStart=0,frameRequest=0,focused=null,hovered=null;
   let quests=new Map(),path=null,next=null,dragging=null;
-  const listeners=new Set();
+  const listeners=new Set(),sizes=new Map();
 
   // ── the names: one link per stand at its branch tip, its detail unfolding only when the branch is chosen
   const items=new Map(tree.branches.map(branch=>{
@@ -141,6 +161,8 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       parts.link.setAttribute('aria-label',[c.title(stand),parts.summary.textContent,waiting?c.waiting(waiting):'',next?.stand===id?next.text:''].filter(Boolean).join('. '));
       parts.reason.hidden=next?.stand!==id;parts.reason.textContent=next?.stand===id?next.text:'';
     }
+    // A closed name's size, for keeping names apart (settleLabels): measured here, not in every frame.
+    for(const [id,parts] of items){const box=parts.name.getBoundingClientRect();if(box.width)sizes.set(id,{w:box.width+28,h:box.height+12});}
     if(path&&path.total&&path.done<path.total){stones.hidden=false;stones.textContent=c.path(path.done,path.total);}else stones.hidden=true;
     draw();
   }
@@ -184,7 +206,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   // ── drawing
   // A limb as one filled ribbon, tapering from w0 to w1 (world units), lit on the side the light comes from and
   // sunk toward the night by its depth: one fill, so nothing overlaps itself.
-  function strokeCurve(frame,curve,w0,w1,color,shade=1,upTo=1,steps=18,rounded=false){
+  function strokeCurve(frame,curve,w0,w1,color,shade=1,upTo=1,steps=18,rounded=false,knot=!rounded){
     const end=Math.max(2,Math.round(steps*Math.max(.1,upTo))),points=[];
     for(let i=0;i<=end;i++){const t=upTo*i/end,p=projectPoint(frame,bezier(curve,t));points.push({x:p.x*ratio,y:p.y*ratio,w:Math.max(.35,lerp(w0,w1,t)*p.k*ratio*.5),z:p.z});}
     const left=[],right=[];
@@ -206,7 +228,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const tip=points.at(-1);context.arc(tip.x,tip.y,tip.w,Math.atan2(left.at(-1)[1]-tip.y,left.at(-1)[0]-tip.x),Math.atan2(right.at(-1)[1]-tip.y,right.at(-1)[0]-tip.x),false);
     for(const point of right.reverse())context.lineTo(...point);
     // A limb grows out of its parent: its root end is round too, a knot where it joins.
-    const root=points[0];if(!rounded)context.arc(root.x,root.y,root.w,Math.atan2(right.at(-1)[1]-root.y,right.at(-1)[0]-root.x),Math.atan2(left[0][1]-root.y,left[0][0]-root.x),false);
+    const root=points[0];if(knot)context.arc(root.x,root.y,root.w,Math.atan2(right.at(-1)[1]-root.y,right.at(-1)[0]-root.x),Math.atan2(left[0][1]-root.y,left[0][0]-root.x),false);
     context.closePath();context.fill();
     // The lit edge: a hair of light along the side that faces up and left.
     if(points[0].w>1.2){
@@ -229,7 +251,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     pool.addColorStop(0,rgba(colors.day?colors.muted:colors.accent,colors.day?.18:.10));pool.addColorStop(1,rgba(colors.ground,0));
     context.save();context.translate(groundCenter.x*ratio,groundCenter.y*ratio);context.scale(1,ry/rx);context.fillStyle=pool;
     context.beginPath();context.arc(0,0,rx*ratio,0,TAU);context.fill();context.restore();
-    for(const root of tree.roots)strokeCurve(frame,root,7,.8,wood,.75,clamp(grow*3,0,1),10);
+    for(const root of tree.roots)strokeCurve(frame,root,7,.8,wood,.75,clamp(grow*3,0,1),10,false,false);
     // The path of initiation: its stones along the ground, walked ones lit, the next one ringed.
     if(path?.total){
       const placed=pathStones(path.total);
@@ -282,16 +304,20 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const top=projectPoint(frame,tree.crown);
     crown.style.opacity=String(clamp(grown*2-1,0,1));
     const nearest=Math.max(...worldLabels(tree,frame).map(label=>label.z)),trunkX=projectPoint(frame,bezier(tree.trunk,.6)).x;
-    for(const label of worldLabels(tree,frame)){
+    const labels=worldLabels(tree,frame),chosen=hovered??focused;
+    for(const label of labels)label.side=label.x>=trunkX?'right':'left';
+    // The names' own sizes, measured when their words change; an open name stands above the rest and is not moved.
+    const shift=settleLabels(labels.filter(label=>label.id!==chosen).map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
+    for(const label of labels){
       const parts=items.get(label.id),branch=tree.branches.find(item=>item.id===label.id);
       const begin=.25+.35*branch.index/Math.max(1,tree.branches.length-1),shown=clamp((ease(clamp(grown,0,1))-begin-.22)/.16,0,1);
-      parts.item.style.transform=`translate(${label.x.toFixed(1)}px,${label.y.toFixed(1)}px)`;
+      parts.item.style.transform=`translate(${label.x.toFixed(1)}px,${(label.y+(shift[label.id]??0)).toFixed(1)}px)`;
       // A name stands on the side its branch reaches to, so it never covers the branch's own leaves.
-      parts.item.dataset.side=label.x>=trunkX?'right':'left';
-      parts.item.style.opacity=String(shown*clamp(.55+(label.z-nearest+400)/700,.45,1));
-      parts.item.style.zIndex=String(Math.round(1000+label.z));
-      const open=(hovered??focused)===label.id;if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));parts.item.classList.toggle('is-open',open);
-      parts.item.classList.toggle('is-next',next?.stand===label.id);
+      parts.item.dataset.side=label.side;
+      const open=chosen===label.id;
+      parts.item.style.opacity=String(shown*(open?1:clamp(.55+(label.z-nearest+400)/700,.45,1)));
+      parts.item.style.zIndex=String(open?5000:Math.round(1000+label.z));
+      if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));parts.item.classList.toggle('is-open',open);
     }
     const ground=pathStones(Math.max(1,path?.total??1)),last=projectPoint(frame,ground[Math.min(path?.done??0,ground.length-1)]);
     stones.style.transform=`translate(${last.x.toFixed(1)}px,${(last.y+14).toFixed(1)}px)`;
@@ -377,6 +403,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   const observer=new ResizeObserver(resize);observer.observe(host);
   const themeWatch=new MutationObserver(()=>{readColors();draw();});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme','class','style']});
   readColors();resize();words();
+  document.fonts?.ready?.then(()=>words());
   if(!reducedMotion)request();else queueMicrotask(()=>emit('grown'));
 
   // ── the handle: the page sets what waits, the path and the next step; an agent reads and moves the same world

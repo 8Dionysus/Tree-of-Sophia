@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {graftRings,readWorld,worldInputs} from '../../tools/world/stands.mjs';
 import {growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
-import {facingYaw,restYaw,worldFrame,worldLabels,LIMITS} from './world.mjs';
+import {facingYaw,restYaw,settleLabels,worldFrame,worldLabels,LIMITS} from './world.mjs';
 import {nextStep,questsByStand,rememberPlace,readWalk} from './world-memory.mjs';
 import {projectPoint} from '../../constructor/sky-camera.mjs';
 import {WORLD,STANDS} from '../public-research/stands.mjs';
@@ -93,6 +93,11 @@ describe('the world on screen',()=>{
       expect(projectPoint(frame,branch.label)).toMatchObject({x:label.x,y:label.y});
     }
     expect(LIMITS.zoom[0]).toBeLessThan(1);
+  });
+  it('moves a farther name clear of a nearer one it would cover, and leaves names apart where they stand',()=>{
+    const shift=settleLabels([{id:'near',x:100,y:100,w:120,h:30,side:'right',z:50},{id:'far',x:110,y:110,w:120,h:30,side:'right',z:-50},{id:'away',x:600,y:100,w:120,h:30,side:'left',z:0}]);
+    expect(shift.near).toBe(0);expect(shift.away).toBe(0);
+    expect(Math.abs(shift.far)).toBeGreaterThanOrEqual(26);
   });
 });
 
