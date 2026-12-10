@@ -532,7 +532,9 @@ async function start() {
   window.tosPublicResearch = Object.freeze({profile, getQuestion: () => question.value, setQuestion, ensureCurrentQuestion,
     refreshQuestion, subscribeQuestion(listener) { questionListeners.add(listener); return () => questionListeners.delete(listener); },
     open: openAddress, openLibrary:()=>entry.open(), reader: entry.reader, provider, notebook: entry.notebook,
-    get acts(){return actJournal;}});
+    get acts(){return actJournal;},
+    // The application's own layer (access/app) reaches the desk and the palette through these, never their insides.
+    get desk(){return actDesk??null;}, get actions(){return actionLayer??null;}});
   publicOwners = createPublicResearchOwners();
   spaceView = mountPublicResearchSpace({host:readerRoot,header,profile,locale:()=>locale,library:publicSpace.library,
     bindings:publicSpace.bindings,documentBindings:publicSpace.documentBindings,groundTargets:publicSpace.groundTargets,routeGroundTargets:publicSpace.routeGroundTargets,graphPredecessors:publicSpace.graphPredecessors,api:window.tosPublicResearch,
@@ -558,7 +560,7 @@ async function start() {
   // The person's bridge serves this page from their own machine and keeps the journal; otherwise the browser does.
   actJournal=openActJournal({browser:()=>createActJournal({store:openActStore()})});
   stopWorkspaceMirror=publicOwners.workspace?mirrorWorkspace(publicOwners.workspace,actJournal,{sessionId:'local'}):null;
-  pageAgent=connectResearchPage({index:publicSpace.index,space:spaceView,experience,session:cognitive,api:window.tosPublicResearch,workspace:publicOwners.workspace,acts:actJournal,actTier:()=>actDesk?.tier()??'propose',viewState:()=>actionLayer?.context()??null,viewControl:()=>actionLayer,locale:()=>locale});
+  pageAgent=connectResearchPage({index:publicSpace.index,space:spaceView,experience,session:cognitive,api:window.tosPublicResearch,workspace:publicOwners.workspace,acts:actJournal,actTier:()=>actDesk?.tier()??'propose',viewState:()=>actionLayer?.context()??null,viewControl:()=>actionLayer,controlKeys:()=>controlPrefs?.get?.().keys,locale:()=>locale});
   actionLayer=mountActionLayer({shell:spaceView.root,header,space:spaceView,experience,registry:pageAgent.registry,acts:actJournal,api:window.tosPublicResearch,locale:()=>locale,controls:controlPrefs});
   actDesk=mountActDesk({shell:spaceView.root,actionLayer,space:spaceView,acts:actJournal,registry:pageAgent.registry,api:window.tosPublicResearch,locale:()=>locale,profile});
   // At the person's bridge, links accepted at the desk reach the map once the bonsai's applier writes them (TOS-D-0089).
@@ -595,13 +597,15 @@ async function start() {
     getSession:()=>cognitive?.context?.()?.session_id??null,exportWork:()=>workspaceView?.exportAll?.()});
   ({branches,talk,returnGateway,skyAgents,highlight,heldView,skyWindow,agentField,offline,agentsBoard,collector,deviceHandoff,workplaces,mediaWall,researchTrail}=surfaces);
   if(!androidBuild)requestAnimationFrame(()=>requestAnimationFrame(()=>window.tosCosmos?.done()));
+  // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
+  if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));
 }
 
 const onPublicSpaceLocale=event=>setLanguage(event.detail?.locale);
 const onSwitchProfile=event=>void switchProfiles(event);
 function disposeApp() {
   if(appDisposed)return;
-  appDisposed=true;clearTimeout(saveTimer);
+  appDisposed=true;clearTimeout(saveTimer);window.tosShell?.dispose();
   for(const node of leaveLinks())node.removeEventListener('click',onSwitchProfile);
   header.removeEventListener('public-space-locale',onPublicSpaceLocale);
   question.removeEventListener('input',scheduleQuestionSave);

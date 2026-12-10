@@ -25,6 +25,7 @@ import {corpusReader} from './corpus-align.mjs';
 import {mediaIssues,mediaNamesIssues} from './media.mjs';
 import {fieldCites,fieldIssues,fieldSubjects,libraryIssues} from './field.mjs';
 import {populationIssues} from './population.mjs';
+import {ACCEPTED_MODULE,acceptedModuleIssues,standProfile} from './stand-profile.mjs';
 
 export const MANIFEST_SCHEMA='tos.bonsai.v1';
 const json=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -224,6 +225,14 @@ export function checkBonsai(root,id,{validator=treeContracts(root),relations,ide
   }
   let registry=null;
   if(modules.objects||modules.core||modules.field||modules.population){try{registry=semanticRegistry(root);}catch(error){problems.push(`entity registry: ${error.message}`);}}
+  // The links the person accepted on a stand without an objects module (TOS-D-0099): each joins two places the
+  // stand cites, on two of its entries.
+  if(modules.accepted){
+    const coreAt=(manifest.modules??[]).find(module=>module.id==='core');
+    const profile=standProfile({stand:id,manifest,modules:{...modules,...(coreAt?{core:loadCore(join(home,dirname(coreAt.path)))}:{})}});
+    if(modules.accepted.schema!==ACCEPTED_MODULE.schema)problems.push(`accepted: schema is not ${ACCEPTED_MODULE.schema}`);
+    problems.push(...acceptedModuleIssues(modules.accepted,profile,placeChecker(chapters,modules.fragments??null)).map(issue=>`accepted: ${issue}`));
+  }
   if(modules.objects&&registry)problems.push(...objectsIssues(modules.objects,registry,placeChecker(chapters,modules.fragments??null)).map(issue=>`objects: ${issue}`));
   // The core of a field (bonsai/CORE.md, "A core across works"): its areas, concepts, conceptions and links.
   if(modules.library)problems.push(...libraryIssues(modules.library).map(issue=>`library: ${issue}`));

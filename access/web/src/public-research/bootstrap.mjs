@@ -37,7 +37,7 @@ export function installPublicReaderRules(runtime) {
 
 export function initializePublicReaderRules() {
   ready ??= (async () => {
-    await initRules(new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm', import.meta.url));
+    await initRules({module_or_path: new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm', import.meta.url)});
     installPublicReaderRules(rules);
   })();
   return ready;

@@ -1,0 +1,57 @@
+/* The hub of the application: the night of the stands, the Tree waking, two doors. */
+:root{color-scheme:dark;--night:#0d141b;--ink:#e8e1d2;--muted:#a59d8c;--gold:#d8b46a;--gold-deep:#9a7124;--leaf:#8fc0a0;--line:#e8e1d21f;
+  font-family:Georgia,'Times New Roman',serif;background:var(--night);color:var(--ink)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 40%,#16222d 0%,#0d141b 70%,#080c10 100%)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.hub{position:relative;z-index:1;width:min(980px,92vw);display:grid;gap:34px}
+.hub__head{display:flex;align-items:center;gap:26px}
+.hub__tree{width:104px;height:104px;flex:none;border-radius:24px;opacity:.35;filter:saturate(.4);transform:scale(.94);
+  transition:opacity 1.2s ease,filter 1.2s ease,transform 1.2s cubic-bezier(.2,1.4,.4,1),box-shadow 1.2s ease}
+body[data-grown~=roots] .hub__tree{opacity:.6}
+body[data-grown~=trunk] .hub__tree{opacity:.85;filter:none}
+body[data-grown~=crown] .hub__tree{opacity:1;transform:scale(1);box-shadow:0 0 42px -6px #e9ddb855}
+h1{font-weight:400;font-size:clamp(34px,4.4vw,54px);letter-spacing:.02em;margin:0}
+.hub__lead{margin:.35em 0 0;color:var(--muted);font-size:18px;font-style:italic}
+h2{font-weight:400;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1100px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#ffffff06;transition:border-color .4s,background .4s}
+.step__title{display:flex;align-items:center;gap:8px;font-size:17px}
+.step__mark{width:10px;height:10px;border-radius:50%;border:1px solid var(--muted);flex:none}
+.step__detail{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.35}
+.step[data-state=running]{border-color:#d8b46a66}
+.step[data-state=running] .step__mark{border-color:var(--gold);animation:pulse 1.2s ease-in-out infinite}
+.step[data-state=done] .step__mark{background:var(--leaf);border-color:var(--leaf);box-shadow:0 0 8px #8fc0a088}
+.step[data-state=failed]{border-color:#d27a6a88}
+.step[data-state=failed] .step__mark{background:#d27a6a;border-color:#d27a6a}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #d8b46a22;background:#d8b46a55}}
+.hub__error{color:#f0a493;margin:12px 0 0;font-size:15px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.door{all:unset;cursor:pointer;display:grid;gap:8px;padding:26px 28px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(160deg,#ffffff0d,#ffffff03);transition:transform .25s ease,border-color .25s,box-shadow .25s}
+.door:hover,.door:focus-visible{transform:translateY(-3px);border-color:#d8b46a88;box-shadow:0 18px 40px -18px #d8b46a55}
+.door[aria-busy=true]{border-color:var(--gold)}
+.door[aria-busy=true] .door__glyph{animation:spin 3s linear infinite}
+.door__top{display:flex;align-items:center;justify-content:space-between}
+.door__glyph{color:var(--gold);font-size:28px;line-height:1;width:max-content}
+kbd{font:600 12px ui-monospace,Menlo,monospace;padding:1px 7px;border-radius:6px;border:1px solid #d8b46a55;border-bottom-width:2px;color:var(--gold);background:#d8b46a0d}
+.door__key{opacity:.7}
+.door.is-first{border-color:#d8b46a66}
+.door__numbers{color:#d4ccbb;font-size:14px;min-height:1.3em}
+.door__numbers b{font-weight:400}
+.door__numbers b.is-hot{color:var(--gold)}
+body[data-level=expert] .door__what{display:none}
+.door__name{font-size:28px}
+.door__what{color:#d4ccbb;font-size:16px;line-height:1.5}
+.door__meta{color:var(--muted);font-size:13px;letter-spacing:.02em}
+.door[data-mode=practice] .door__meta.is-done{color:var(--leaf)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hub__foot{display:flex;gap:22px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.link{all:unset;cursor:pointer;color:var(--muted);border-bottom:1px dotted #a59d8c88}
+.link:hover,.link:focus-visible{color:var(--ink)}
+.hub__keys{margin-left:auto;opacity:.7}
+.lines{margin:0;max-height:24vh;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;color:#a59d8ccc;background:#00000044;border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+@media (max-width:760px){.doors{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
