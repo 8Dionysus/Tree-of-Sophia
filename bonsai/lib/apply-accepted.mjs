@@ -117,6 +117,28 @@ export function recordReader(call){
   };
 }
 
+/**
+ * Appends acts in batches whose serialized size stays inside the bridge's request limit (`body` in hello, the
+ * profile's `max_body_bytes`): one request over it is refused whole with 413, and a pass that cannot write its form
+ * notes would never reach the accepted changes behind them. An act larger than the room alone goes alone.
+ */
+export function actWriter(call){
+  let room=null;
+  return async acts=>{
+    room??=Math.max(1024,Math.floor((Number((await call('hello').catch(()=>null))?.body)||4194304)*0.75));
+    const answers=[];
+    let batch=[],size=2;
+    const send=async()=>{if(batch.length)answers.push(await call('acts',batch));batch=[];size=2;};
+    for(const act of acts){
+      const bytes=Buffer.byteLength(JSON.stringify(act))+1;
+      if(batch.length&&size+bytes>room)await send();
+      batch.push(act);size+=bytes;
+    }
+    await send();
+    return answers;
+  };
+}
+
 /** The newest form note on a proposal, null when it has none; it throws when the bridge cannot say. */
 async function latestFormNote(call,proposal,records=recordReader(call)){
   const found=await call('query',{view:'target',address:`act:${proposal}`,limit:50});
@@ -128,7 +150,7 @@ async function latestFormNote(call,proposal,records=recordReader(call)){
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 }
 
-export async function checkOpenForms({call,contexts,owner,log=()=>{},records=recordReader(call)}){
+export async function checkOpenForms({call,contexts,owner,log=()=>{},records=recordReader(call),write=actWriter(call)}){
   // Every open group, a page at a time: checking a proposal does not move its group, so one page would keep
   // returning the same groups and leave the rest unchecked.
   const groups=[];
@@ -167,7 +189,7 @@ export async function checkOpenForms({call,contexts,owner,log=()=>{},records=rec
   }
   if(!fresh.length)return [];
   const at=new Date().toISOString();
-  await call('acts',fresh.map(({record,result,id,stand})=>{
+  await write(fresh.map(({record,result,id,stand})=>{
     const form=formOf(record).form.id;
     const text=result.ok?`The ${form} form is filled: its places, words and sources are checked.`
       :`The ${form} form is not filled: ${result.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`;
@@ -206,8 +228,8 @@ export async function applyAccepted({root,stand=null,bridge,fetch=globalThis.fet
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
-  const records=recordReader(call),profiles=profilesOf(contexts),owner=record=>standOfProposal(record,profiles,{known});
-  await checkOpenForms({call,contexts,owner,log,records});
+  const records=recordReader(call),write=actWriter(call),profiles=profilesOf(contexts),owner=record=>standOfProposal(record,profiles,{known});
+  await checkOpenForms({call,contexts,owner,log,records,write});
   // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
   // pages, so a single window would never reach older ones.
   const decided=[];
@@ -237,7 +259,7 @@ export async function applyAccepted({root,stand=null,bridge,fetch=globalThis.fet
   for(const [home,items] of Object.entries(byStand)){
     const fresh=items.filter(item=>!byId.has(noteId(home,item.row.proposal)));
     if(!fresh.length)continue;
-    const done=await applyStand({root,stand:home,ctx:contexts[home],sink:sinks[home],items:fresh,call,log});
+    const done=await applyStand({root,stand:home,ctx:contexts[home],sink:sinks[home],items:fresh,write,log});
     result.added.push(...done.added);result.edited.push(...done.edited);result.refused.push(...done.refused);
   }
   for(const item of result.refused)refusedBefore.add(item.proposal);
@@ -245,7 +267,7 @@ export async function applyAccepted({root,stand=null,bridge,fetch=globalThis.fet
 }
 
 /** Write one stand's accepted proposals: its links into its links module, its edit forms into their modules. */
-async function applyStand({root,stand,ctx,sink,items,call,log}){
+async function applyStand({root,stand,ctx,sink,items,write,log}){
   const candidates=[],refused=[],edits=[];
   for(const {row,proposal,review,found} of items){
     // A filled edit form (a title, an image's words, a fragment) is written below; a proposal without a form stays
@@ -276,10 +298,10 @@ async function applyStand({root,stand,ctx,sink,items,call,log}){
   // The journal hears what became of each accepted change: the page draws it, the person sees why one was not written.
   const notes=[...added.map(record=>({proposal:record.accepted.proposal,text:`Written into bonsai/${stand}/${file}: ${record.kind} link.`})),
     ...edited.map(item=>({proposal:item.proposal,text:`Written into bonsai/${stand}/${item.files.join(', ')}: ${item.summary}.`})),
-    ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}/${file}: ${item.reason}.`}))];
+    ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}: ${item.reason}.`}))];
   if(notes.length){
     const at=new Date().toISOString();
-    await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(stand,note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
+    await write(notes.map(note=>({schema:'tos.act.v1',id:noteId(stand,note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
       targets:[`act:${note.proposal}`],grounds:[],intent:note.text.slice(0,280),body:{text:note.text,applier:'bonsai/lib/apply-accepted.mjs',stand},
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}})));
   }

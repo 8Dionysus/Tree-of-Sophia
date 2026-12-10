@@ -8,6 +8,7 @@
 // angle / turnPerPixel pixels; to zoom by a ratio it turns the wheel by ln(ratio) / (.0012 · zoomSpeed); to open a
 // star it reaches the star's projected centre and clicks. The page receives a person's events and answers as to a person.
 
+import deployment from '../../../profiles/deployment-profile.default.v1.json' with {type:'json'};
 import {createAgentHand} from './agent-hand.mjs';
 import {CONTROL_PREFS_KEY,DEFAULT_KEYS,keyLabel,normalizePrefs} from './control-prefs.mjs';
 
@@ -56,6 +57,9 @@ export function sceneDiff(before,after,{moved=2}={}){
  * Eyes and a body for one stand. `sky()` returns the stand's sky (constructor/sky.mjs); `context(id)` may add what the
  * Tree says of a star (its kind and owner) to a focus view.
  */
+// How many of its last looks the eyes keep for tos.space.changes: measured, in the deployment profile.
+const SCENE_HISTORY=deployment.web.agent_scene_history;
+
 export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOptions={},watchRest=true,operator=null}={}){
   let hand=null,cached=null,kept=new Map(),stamp=0;
   const timings={};
@@ -91,7 +95,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     if(cached?.frame===frame&&cached.page===page)return {value:cached,ms:0,cached:true};
     const read=timed('scene',()=>s.scene());cached=read.value;cached.page=pageKey();
     // The last few scenes are kept so that a diff can be asked against a scene the agent already holds.
-    const token=`s${++stamp}`;cached.token=token;kept.set(token,cached);if(kept.size>8)kept.delete(kept.keys().next().value);
+    const token=`s${++stamp}`;cached.token=token;kept.set(token,cached);if(kept.size>SCENE_HISTORY)kept.delete(kept.keys().next().value);
     return {...read,cached:false};
   }
   // The eyes keep watch on their own: each time the space comes to rest, the scene is read in the browser's idle time,
@@ -208,6 +212,8 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
      * turn a pixel makes, so the turn is known before the hand moves.
      */
     async turn({yaw=0,pitch=0}={}){
+      // A measured layout (a timeline, a flat map) does not turn: a drag there pans it, so the hand makes no stroke.
+      if(view().camera().measured)throw new TypeError('This layout is measured and does not turn; pan or zoom it instead.');
       await clear();
       const s=view(),{turnPerPixel,pitchRange}=s.camera().steer,from=s.camera().target,origin=scene().value.origin;
       const goal=Math.max(pitchRange[0],Math.min(pitchRange[1],from.pitch+pitch)),dx=yaw/turnPerPixel,dy=(goal-from.pitch)/turnPerPixel;

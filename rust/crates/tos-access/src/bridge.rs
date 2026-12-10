@@ -698,6 +698,7 @@ impl Bridge {
             "streams": self.streams.load(Ordering::Relaxed),
             "bonsai": self.bonsai.is_some(),
             "window": self.profile.max_window_records,
+            "body": self.profile.max_body_bytes,
         })
     }
 

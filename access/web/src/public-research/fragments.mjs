@@ -584,9 +584,11 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
    * Append a form: the places it cites, then its own words. Returns the
    * element appended, or null when the form neither says nor shows anything.
    */
-  function render(parent,value,{className='body',tag='p',grounds=false}={}){
+  function render(parent,value,{className='body',tag='p',grounds=false,unless=''}={}){
     const cites=citesOf(value),own=local(value).trim();
     if(!cites.length&&!own)return null;
+    // Words that only repeat what already heads the card add nothing to it.
+    if(!cites.length&&unless&&own.toLocaleLowerCase()===String(unless).trim().toLocaleLowerCase())return null;
     const box=el('div','ps-authored');
     if(grounds&&(own||grounds==='places')){
       // In the book the stand's own words lead and the places they rest on stand beside them: each place shows
