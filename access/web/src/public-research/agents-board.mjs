@@ -184,8 +184,9 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
       if(busy||stopped||!toggle.isConnected||doc.hidden)return;busy=true;
       try{
         const now=Date.now();
-        const [presence,review]=await Promise.all([acts.query({view:'presence',now_ms:now,window_ms:BOARD_WINDOW_MS,limit:1}),acts.query({view:'review',limit:50})]);
-        const agents=Number(presence?.agents)||0,waiting=(review?.groups??[]).reduce((sum,group)=>sum+(group.open?.length??0),0);
+        const [presence,review]=await Promise.all([acts.query({view:'presence',now_ms:now,window_ms:BOARD_WINDOW_MS,limit:1}),acts.query({view:'review',limit:1})]);
+        // The view counts every open proposal before it trims groups and their samples.
+        const agents=Number(presence?.agents)||0,waiting=Number.isFinite(review?.open_total)?review.open_total:(review?.groups??[]).reduce((sum,group)=>sum+(group.open?.length??0),0);
         badge.hidden=!agents&&!waiting;badge.dataset.waiting=String(waiting>0);
         badge.textContent=waiting?(waiting>99?'99+':String(waiting)):String(agents);
         note.textContent=[t('badgeAgents').replace('{0}',agents),t('badgeWaiting').replace('{0}',waiting),t('badgeHint')].join('. ');
