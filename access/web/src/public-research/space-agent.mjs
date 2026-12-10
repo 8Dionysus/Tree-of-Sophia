@@ -116,6 +116,8 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     if(operator?.mode()!=='soft')return null;
     const done=await operator.tidy({around});if(done.closed.length)await view().settled(2500);return done;
   }
+  // A finger reaches by the page's touch rules (a name opens its own star), a mouse by its aim.
+  const touching=()=>body().setInput()==='touch';
   const starPoint=id=>{const s=scene().value,star=s.stars.find(item=>item.id===id);if(!star)throw new TypeError('Unknown star');if(!star.shown||!star.inView)throw new TypeError('The star is out of sight; turn or zoom toward it first.');return {point:client(s,star),star};};
   // A quiet spot of sky from which a drag turns the space and touches nothing: the free area's middle first, then a widening ring.
   // `lead` is where a drag begins, relative to the spot: that point must be quiet sky too, or the press would take a
@@ -190,7 +192,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     async open(id){
       await view().settled(1500);
       if(operator?.mode()==='soft')await clear(starPoint(id).point);
-      const s=view(),aimedAt=()=>{const shot=scene().value,star=shot.stars.find(item=>item.id===id);return star?{star,origin:shot.origin,reach:s.reach(star.x,star.y)}:null;};
+      const s=view(),aimedAt=()=>{const shot=scene().value,star=shot.stars.find(item=>item.id===id);return star?{star,origin:shot.origin,reach:s.reach(star.x,star.y,{touch:touching()})}:null;};
       const ours=reach=>reach.kind==='self'||((reach.kind==='star'||reach.kind==='dot')&&reach.id===id);
       let aim=aimedAt(),nearer=0;
       // A star whose own centre answers for a neighbour cannot be clicked as it is drawn: zoom about it until it answers for itself.
@@ -198,7 +200,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       const {point,star}=starPoint(id);
       await body().moveTo(point,{width:Math.max(8,star.r*2+6)});
       // Under the hand before the press: what a click here would open.
-      const under=()=>{const at=body().where(),shot=scene().value;return s.reach(at.x-shot.origin.x,at.y-shot.origin.y);};
+      const under=()=>{const at=body().where(),shot=scene().value;return s.reach(at.x-shot.origin.x,at.y-shot.origin.y,{touch:touching()});};
       let corrected=0;
       while(!ours(under())&&corrected<AIM_CORRECTIONS){corrected++;const again=starPoint(id);await body().moveTo(again.point,{width:Math.max(4,again.star.r)});}
       // Still another star, a dot or a control under the hand: no click, since it would open what was not asked.

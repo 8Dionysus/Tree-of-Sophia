@@ -241,8 +241,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let dots=[],dotX=new Float32Array(0),dotY=new Float32Array(0),dotShown=new Uint8Array(0),hoverDot=-1;
   const dotLabel=document.createElement('span');dotLabel.className='tree-dot-label';dotLabel.hidden=true;Object.assign(dotLabel.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});layer.append(dotLabel);
   let viewport={left:0,right:1,top:0,bottom:1},targetViewport={...viewport},uiObstacles=[];
-  // The links the last frame drew beside a pointed or chosen star (latent links show only then), for scene().
-  let drawnFocus=new Set(),drawnKept=new Set();
   let canvasRect=null; // the canvas's place on the page, read once per layout (see pointer())
   const colorOf=n=>hex(n.color,({work:'#a8cde5',part:'#88aaca',chapter:'#b2aedc',fragment:'#dac697',dossier:'#c7a5e6',concept:'#f4cf87',interpretation:'#ba9be5',question:'#83cec7',note:'#b9c7d5',excerpt:'#dfc18e',figure:'#b9c9e5',symbol:'#91ccc5',tradition:'#b5abd3'}[n.kind]||'#bdcfdf'));
   function refresh(state,labels={}){
@@ -1117,7 +1115,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     for(const edge of edges)edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight?1:0,warmBy);
     // The light waits a moment for the view to come round to the link, then runs along it.
     const sweep=settle||measured?1:clamp((now-edgeChosenAt-220)/600,0,1),swept=sweep*sweep*(3-2*sweep);if(sweep<1)layoutMoving=true;
-    drawnFocus=focusEdges;drawnKept=keptEdges;
     for(const edge of edges){
       const from=byId.get(edge.from)?.screen,to=byId.get(edge.to)?.screen;if(!from||!to)continue;
       const hot=edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight,neighbor=focusEdges.has(edge.id)||keptEdges.has(edge.id);
@@ -1373,13 +1370,18 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const k of cells.get(`${cx+i},${cy+j}`)??[]){const d=Math.hypot(dotX[k]-x,dotY[k]-y);if(d<reach){reach=d;best=k;}}
     return best;
   }
-  function reachAt(x,y,own=null,covers=null,aims=null,dotAims=null){
+  function reachAt(x,y,own=null,covers=null,aims=null,dotAims=null,touch=false){
     const covered=!covers||covers.some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);
     const o=covered?root.getBoundingClientRect():null,hit=covered?document.elementFromPoint?.(o.left+x,o.top+y):canvas;
     if(!hit)return {kind:'outside'};
     const edge=hit.closest?.('[data-edge]');if(edge&&root.contains(edge))return {kind:'link',id:edge.dataset.edge};
     const onSky=hit===canvas||hit===root||!!hit.closest?.('.tree-star,.tree-cluster,.tree-plane');
     if(!onSky){const named=hit.closest?.('[aria-label],[data-zone],button,a')??hit;return {kind:'control',label:(named.getAttribute?.('aria-label')||named.textContent||'').trim().slice(0,60),tag:named.tagName?.toLowerCase()};}
+    // A finger has no aim: a tap on a star's name opens that name's star, a tap on a star's disc the star whose centre
+    // lies nearest within 26 px, as the page's touch click does.
+    if(touch){const starEl=hit.closest?.('.tree-star'),owner=starEl?nodes.find(n=>n.el===starEl):null;
+      if(owner&&hit!==starEl)return owner.id===own?{kind:'self'}:{kind:'star',id:owner.id};
+      if(owner){let best=owner,reach=26;for(const n of nodes){if(n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}return best.id===own?{kind:'self'}:{kind:'star',id:best.id};}}
     const best=nearestAimed(x,y,aims??aimGrid());
     if(best)return best===own?{kind:'self'}:{kind:'star',id:best};
     // Past the stars the canvas's own click takes a drawn link first, then the nearest dot: the same order here.
@@ -1762,10 +1764,12 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
         stars.push(item);
       });
       // Front to back: the nearer a star is drawn, the earlier it comes; stars at one depth keep their drawing order.
+      // A link is shown when the last frame drew any of it, even with a star beyond the free area (a clipped measured link).
+      const drawnLinks=new Set(edgeHits.map(hit=>hit.id));
       const order=[...stars].sort((a,b)=>b.z-a.z).map(star=>star.id);
       const byId=new Map(stars.map(star=>[star.id,star]));
       return {frame:frameSeq,size:{width:round(origin.width,1),height:round(origin.height,1)},origin:{x:round(origin.left,1),y:round(origin.top,1)},camera:cameraNumbers(false),selected:selectedId,selectedLink:selectedEdgeId,
-        stars,order,links:links?edges.map(e=>{const a=byId.get(e.from),b=byId.get(e.to);return {id:e.id,from:e.from,to:e.to,kind:e.kind,shown:!!(a?.shown&&b?.shown)&&(!e.latent||e.id===hoverEdge||e.id===selectedEdgeId||!!e.highlight||drawnFocus.has(e.id)||drawnKept.has(e.id)),label:e.el.hidden?null:(e.el.getAttribute('aria-label')||'').slice(0,160),labelBox:boxOf(e.el)};}):[],
+        stars,order,links:links?edges.map(e=>{return {id:e.id,from:e.from,to:e.to,kind:e.kind,shown:drawnLinks.has(e.id),label:e.el.hidden?null:(e.el.getAttribute('aria-label')||'').slice(0,160),labelBox:boxOf(e.el)};}):[],
         clusters:clusters.map(c=>({id:c.id,title:c.title.textContent,box:boxOf(c.el)})).filter(c=>c.box),cost:{all:round(performance.now()-begun),reach:round(cost.reach),labels:round(cost.labels)}};
     },
     /**
@@ -1780,7 +1784,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     /** Hear each time the space comes to rest after moving; returns a function that stops listening. */
     onRest(listener){restListeners.add(listener);return ()=>restListeners.delete(listener);},
     /** What a pointer at a screen point (sky coordinates) would reach. */
-    reach(x,y){return reachAt(x,y,null);},
+    /** What a click (or, with touch, a tap) at a point in the space would reach. */
+    reach(x,y,{touch=false}={}){return reachAt(x,y,null,null,null,null,touch);},
     /** Resolves once the camera and layout rest (true), or after the time limit (false). */
     settled(timeout=4000){return new Promise(resolve=>{const timer=setTimeout(()=>{waiters=waiters.filter(item=>item!==done);resolve(false);},timeout);const done=value=>{clearTimeout(timer);resolve(value);};waiters.push(done);kick();});},
     /** Turn, tilt, zoom and pan to a pose at once, easing there as a hand would; a measured layout only zooms and pans. */
