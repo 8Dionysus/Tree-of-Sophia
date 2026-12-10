@@ -39,6 +39,18 @@ describe('interface edits', () => {
     expect(commits).toMatchObject([{subject: 'сделай карту плотнее', kind: 'edit', active: true}]);
   });
 
+  it('records a staged rename and a removal of interface files', () => {
+    const old = 'access/web/src/public-research/old.css';
+    write(old, '.o{}\n'); write('access/web/src/gone.mjs', 'x\n'); git('add', '-A'); git('commit', '-qm', 'more');
+    git('mv', old, 'access/web/src/public-research/new.css');
+    git('rm', '-q', 'access/web/src/gone.mjs');
+    const result = commitEdit(repo, {subject: 'переименуй стиль'});
+    expect(result.commit).toBeTruthy();
+    expect(git('status', '--porcelain')).toBe('');
+    expect(git('show', '--name-status', '--format=', 'HEAD').split('\n').sort())
+      .toEqual(['D\taccess/web/src/gone.mjs', 'R100\taccess/web/src/public-research/old.css\taccess/web/src/public-research/new.css']);
+  });
+
   it('refuses when a change outside the interface is already staged', () => {
     write(css, '.map{gap:4px}\n');
     write(objects, '{"links":[1]}\n');

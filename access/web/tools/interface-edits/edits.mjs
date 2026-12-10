@@ -8,6 +8,8 @@
 // commit: they change only through «Принять» at the act desk (TOS-D-0089). An agent's change there is left as it is and
 // named in the answer.
 import {execFileSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
 
 export const TRAILER = 'ToS-Interface';
 export const REVERTS = 'ToS-Interface-Reverts';
@@ -89,7 +91,10 @@ export function commitEdit(repo, {subject}) {
     {paths: state.stagedOutside});
   const left = {canon: state.canon, other: state.other};
   if (!state.interface.length) return {commit: null, files: [], ...left};
-  git(repo, ['add', '-A', '--', ...state.interface]);
+  // A path gone from both the tree and the index (a staged deletion, the old name of a staged rename) is already staged.
+  const indexed = new Set(git(repo, ['ls-files', '--cached', '-z', '--', ...state.interface]).split('\0').filter(Boolean));
+  const stageable = state.interface.filter(path => existsSync(join(repo, path)) || indexed.has(path));
+  if (stageable.length) git(repo, ['add', '-A', '--', ...stageable]);
   git(repo, ['commit', '--quiet', '-m', message(subject, 'edit')]);
   return {commit: head(repo), files: state.interface, ...left};
 }
