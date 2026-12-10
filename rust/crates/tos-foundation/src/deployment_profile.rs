@@ -604,6 +604,10 @@ pub struct WebProfile {
     pub agent_turn_retries: u64,
     pub agent_pan_strokes: u64,
     pub agent_quiet_rings: u64,
+    pub agent_look_rows: u64,
+    pub agent_predict_points: u64,
+    pub agent_replay_gestures: u64,
+    pub agent_settle_max_ms: u64,
 }
 impl WebProfile {
     fn read(value: &JsonValue, default: &JsonValue) -> Result<Self> {
@@ -618,6 +622,10 @@ impl WebProfile {
                 "agent_turn_retries",
                 "agent_pan_strokes",
                 "agent_quiet_rings",
+                "agent_look_rows",
+                "agent_predict_points",
+                "agent_replay_gestures",
+                "agent_settle_max_ms",
             ],
         )?;
         let defaults = object_unchecked(default)?;
@@ -668,6 +676,30 @@ impl WebProfile {
                 member(object, "agent_quiet_rings")
                     .unwrap_or(member(defaults, "agent_quiet_rings").unwrap()),
                 "agent_quiet_rings",
+                1,
+            )?,
+            agent_look_rows: number(
+                member(object, "agent_look_rows")
+                    .unwrap_or(member(defaults, "agent_look_rows").unwrap()),
+                "agent_look_rows",
+                1,
+            )?,
+            agent_predict_points: number(
+                member(object, "agent_predict_points")
+                    .unwrap_or(member(defaults, "agent_predict_points").unwrap()),
+                "agent_predict_points",
+                1,
+            )?,
+            agent_replay_gestures: number(
+                member(object, "agent_replay_gestures")
+                    .unwrap_or(member(defaults, "agent_replay_gestures").unwrap()),
+                "agent_replay_gestures",
+                1,
+            )?,
+            agent_settle_max_ms: number(
+                member(object, "agent_settle_max_ms")
+                    .unwrap_or(member(defaults, "agent_settle_max_ms").unwrap()),
+                "agent_settle_max_ms",
                 1,
             )?,
         })

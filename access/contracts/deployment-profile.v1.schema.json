@@ -463,6 +463,34 @@
           "maximum": 18446744073709551615,
           "description": "Unit: rings. How far tos.space.turn and zoom look for quiet sky to press on: the free area's middle, then rings 38 px wide and 30 px high around it (ring n has 8n points); with none quiet the gesture is refused rather than pressed on a star or a name. Measured 2026-12-10 in Chromium at 1400\u00d7860: on Aesthetics, Antiquity and Population the middle or the first two rings were quiet; 8 rings reach 266 by 210 px.",
           "default": 8
+        },
+        "agent_look_rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: rows. The most stars tos.space.look returns in one view, and the most ids tos.space.predict takes. Measured 2026-12-10 in Chromium: the largest stand, Population, holds 3,475 stars and dots; all of them come to about 0.5 MB of rows and a look of 25 to 75 ms.",
+          "default": 4000
+        },
+        "agent_predict_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: world points. The most free points tos.space.predict projects in one call, beside stars. Measured 2026-12-10 in Chromium: a prediction of 200 points takes under 1 ms; agents ask for a few corners or a route of tens.",
+          "default": 200
+        },
+        "agent_replay_gestures": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: gestures. The most recorded gestures tos.space.replay makes again in one call. Measured 2026-12-10 in Chromium: a gesture lasts 0.3 to 1.5 s at a person's pace, so 500 make a replay of a few minutes, the length of a recorded session.",
+          "default": 500
+        },
+        "agent_settle_max_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: milliseconds. The longest tos.space.settle may wait for the camera and layout to rest. Measured 2026-12-10 in Chromium: the sky rests in 0.3 to 2.5 s after a gesture; a first view on a slow software renderer took up to 6 s.",
+          "default": 20000
         }
       }
     }
