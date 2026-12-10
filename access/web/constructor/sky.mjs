@@ -262,7 +262,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     nodes=state.nodes.map(item=>{
       let n=old.get(item.id);old.delete(item.id);
       if(!n){
-        const el=document.createElement('button');el.type='button';el.className='tree-star';el.dataset.node=item.id;
+        // A new star's name stays quiet until a frame has placed it: painted before that, every new name would stand in a
+        // heap at the corner of the page for a frame.
+        const el=document.createElement('button');el.type='button';el.className='tree-star';el.dataset.node=item.id;el.dataset.quiet='true';
         const label=document.createElement('span');el.append(label);layer.append(el);
         // A new star may rise out of another one (a thought out of what it is about) and move to its own place.
         const origin=typeof item.from==='string'?before.get(item.from):Array.isArray(item.from)&&item.from.length===3&&item.from.every(Number.isFinite)?item.from:null;
@@ -674,6 +676,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // faded out leaves the page's painting with the end of its fade (style.css), so the browser lays out its layers
   // from the names that show.
   const APPEAR_MS=110,GLIDE='opacity .25s,color .25s,visibility .25s,left .24s cubic-bezier(.2,.7,.2,1),top .24s cubic-bezier(.2,.7,.2,1)';
+  // A name that leaves fades for as long as its style says (style.css); one that yields to another name standing where it
+  // stood goes in a blink, so that the two are never read over each other.
+  const FADE_MS=250,YIELD_MS=80,YIELD='opacity .08s linear,visibility .08s,color .25s';
   // A group's name that yields stands over at most this many stars.
   const GROUP_CROWD=3;
   // A group's name stands at one of five places above and below its stars.
@@ -812,8 +817,19 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     // The chosen star, the stars it links to and the links between them are always named. They take their places
     // first, their links' names next, and only then do the other names look for the room that is left.
     const priority=n=>n.id===selectedId?100:kept.has(n.id)?95:n.id===hover?90:n.prominent?80:near.has(n.id)?70:n.major?50:10;
+    // The names still fading where they stood, as their stars now lie: a new name waits for that room until they have gone.
+    const shifted=(b,from,{x,y})=>box(b.left+x-from.x,b.top+y-from.y,b.right-b.left,b.bottom-b.top);
+    const leaving=[];
+    for(const n of nodes)if(n.leaving){if(now<n.leaving.until&&!n.labelShown&&!n.el.hidden)leaving.push(shifted(n.leaving.box,n.leaving.at,n.screen));else n.leaving=null;}
+    const leave=n=>{
+      const b=n.labelBox,at=n.boxAt;if(!b||!at)return;
+      const here=shifted(b,at,n.screen),crowded=!instant&&occupied.some(o=>overlaps(here,o,-3));
+      if(crowded){setStyle(n.label,'transition',YIELD);n.labelGlide=null;}
+      n.leaving={box:here,at:{x:n.screen.x,y:n.screen.y},until:now+(crowded?YIELD_MS:FADE_MS)};leaving.push(here);
+    };
     const showLabel=(n,chosen,short,full=false)=>{
       const {x,y}=n.screen;setData(n.el,'short',String(short));const visible=!!chosen&&!n.el.hidden;
+      if(n.labelShown&&!visible)leave(n);else if(visible)n.leaving=null;
       // A whole name wraps over up to three lines; another keeps its own clamp.
       if(full!==n.fullShown){n.fullShown=full;const target=n.subtitle&&n.titleEl?n.titleEl:n.label;Object.assign(target.style,full?{whiteSpace:'normal',display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:'3',overflow:'hidden'}:{...n.clampStyle,overflow:'',...(n.subtitle&&n.titleEl?{display:n.labelLines>1?'-webkit-box':'block',overflow:'hidden'}:{})});}
       n.labelBox=visible?chosen:null;n.boxAt=visible?{x,y}:null;setData(n.el,'quiet',String(!visible));setStyle(n.label,'opacity',visible?'1':'0');setStyle(n.label,'pointerEvents',visible?'auto':'none');
@@ -940,6 +956,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       // Without room for its source line, a star keeps its name rather than losing both.
       let chosen=place(n.labelHeight),short=false;
       if(!chosen&&n.subtitle&&n.titleHeight){chosen=place(n.titleHeight);short=!!chosen;}
+      // A new name never comes in over one still fading where it stood: it keeps that room and comes once the other has gone.
+      if(chosen&&!was&&!hot&&!instant&&leaving.some(o=>overlaps(chosen,o,-3))){if(n.wantSince==null)n.wantSince=now;occupied.push(chosen);labelsSettling=true;showLabel(n,null,false);continue;}
       // A new name stands once it has had its room for a moment; meanwhile that room is kept for it.
       if(!chosen)n.wantSince=null;
       else if(!was&&!hot&&!n.prominent&&!near.has(n.id)&&n.labelSeen&&!instant){if(n.wantSince==null)n.wantSince=now;if(now-n.wantSince<APPEAR_MS){occupied.push(chosen);labelsSettling=true;showLabel(n,null,false);continue;}}
