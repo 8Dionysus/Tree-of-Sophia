@@ -22,6 +22,9 @@ describe('the accepted links on the Antiquity map',()=>{
     for(let i=0;i<5;i++)await tick();
     expect(library.atlas.edges).toHaveLength(1);
     served=[link];listener({type:'remote',added:1});
+    // A busy journal keeps the looks already set instead of putting them off.
+    listener({type:'remote',added:1});listener({type:'remote',added:1});
+    expect(timers).toHaveLength(2);
     for(const fn of timers.splice(0))fn();
     for(let i=0;i<5;i++)await tick();
     expect(library.atlas.edges.map(edge=>edge.id)).toEqual(['antiquity:relation:b:x:y','antiquity:accepted:p1']);
