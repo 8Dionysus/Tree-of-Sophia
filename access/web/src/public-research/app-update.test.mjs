@@ -144,6 +144,19 @@ test('a subject listed upstream is not enough: the commit\'s own files must be i
   expect(readFileSync(join(readlinkSync(join(root, 'home/app/current')), 'personal.txt'), 'utf8')).toBe('mine\n');
 });
 
+test('what the release\'s own build writes stays as built, the person\'s older copy of it is not carried', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  const k = publish('K', dir => write(dir, 'gen.json', '{"revision":"old"}\n'));
+  git(current, 'fetch', '-q', 'origin', 'main');
+  write(current, 'gen.json', '{"revision":"theirs, from older sources"}\n'); write(current, 'gen-record.json', 'older\n');
+  process.env.TOS_UPDATE_PREPARE = 'printf \'{"revision":"built"}\\n\' > gen.json && printf built > gen-record.json';
+  try { expect(await update.stage()).toEqual({state: 'staged', sha: k}); } finally { process.env.TOS_UPDATE_PREPARE = 'true'; }
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: k});
+  const release = readlinkSync(join(root, 'home/app/current'));
+  expect(readFileSync(join(release, 'gen.json'), 'utf8')).toBe('{"revision":"built"}\n');
+  expect(readFileSync(join(release, 'gen-record.json'), 'utf8')).toBe('built');
+});
+
 test('the application is open while its window is, not while a port answers', async () => {
   expect(update.windowOpen()).toBe(false);
   const window = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', '--', `--user-data-dir=${join(root, 'home', 'app-profile')}`], {stdio: 'ignore'});

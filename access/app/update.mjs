@@ -279,7 +279,8 @@ export function carryTree(from, to, base, seen = {}) {
   for (const commit of commits) {
     if (sh('git', ['cherry-pick', '--allow-empty', '--keep-redundant-commits', commit], {cwd: to, allow: true, extra: who}).status === 0) {
       // What main already holds leaves an empty commit behind: drop it.
-      if (git(to, 'diff', '--name-only', 'HEAD~1', 'HEAD') === '') { sh('git', ['reset', '--quiet', '--hard', 'HEAD~1'], {cwd: to}); continue; }
+      // (--soft: what the release's build wrote in its working tree stays.)
+      if (git(to, 'diff', '--name-only', 'HEAD~1', 'HEAD') === '') { sh('git', ['reset', '--quiet', '--soft', 'HEAD~1'], {cwd: to}); continue; }
       const message = git(to, 'log', '-1', '--format=%B');
       const renamed = message.replace(new RegExp(`^(${REVERTS}:)(.*)$`, 'gm'), (line, key, refs) => key + refs.replace(/[0-9a-f]{7,40}/g, ref => {
         for (const [old, copy] of moved) if (old.startsWith(ref)) return copy.slice(0, ref.length);
@@ -296,13 +297,18 @@ export function carryTree(from, to, base, seen = {}) {
     }
     undo(); throw failure('conflict', `ваша правка ${commit.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', commit)}» не ложится на новую версию`);
   }
-  const patch = sh('git', ['diff', '--binary', 'HEAD'], {cwd: from}).stdout;
+  // What the release's own build wrote (the research core's revision record, generated files) is derived from its
+  // sources and stays as built; the person's copy of such a file is the same output for older sources.
+  const built = sh('git', ['status', '--porcelain', '-z', '--untracked-files=all'], {cwd: to}).stdout.split('\0').filter(Boolean)
+    .map(line => line.slice(3));
+  const patch = sh('git', ['diff', '--binary', 'HEAD', '--', '.', ...built.map(path => `:(exclude,literal)${path}`)], {cwd: from}).stdout;
   if (patch.trim()) {
     const file = join(to, '.git-carry.patch');
     writeFileSync(file, patch);
-    const applied = gitOk(to, 'apply', '--3way', '--whitespace=nowarn', file);
+    const result = sh('git', ['apply', '--3way', '--whitespace=nowarn', file], {cwd: to, allow: true});
     rmSync(file, {force: true});
-    if (!applied || git(to, 'diff', '--name-only', '--diff-filter=U')) { undo(); throw failure('conflict', 'ваши незакоммиченные изменения (бонсай) не ложатся на новую версию'); }
+    if (result.status !== 0) say(`git apply: ${(result.stderr || '').trim().split('\n').slice(-4).join(' | ')}`);
+    if (result.status !== 0 || git(to, 'diff', '--name-only', '--diff-filter=U')) { undo(); throw failure('conflict', 'ваши незакоммиченные изменения (бонсай) не ложатся на новую версию'); }
     sh('git', ['reset', '--quiet'], {cwd: to});
   }
   // A new file of the person's that the other version also has with other contents: neither is chosen silently.
@@ -310,6 +316,7 @@ export function carryTree(from, to, base, seen = {}) {
     .filter(path => {
       const there = join(to, path);
       if (!existsSync(there)) return true;
+      if (built.includes(path)) return false; // the release generated it itself
       if (lstatSync(there).isFile() && readFileSync(there).equals(readFileSync(join(from, path)))) return false;
       undo(); throw failure('conflict', `ваш новый файл ${path} есть и в другой версии, с другим содержимым`);
     });
