@@ -47,12 +47,14 @@ if (( auto )); then
 export PATH="\$HOME/.cargo/bin:\$HOME/.local/bin:/usr/local/bin:/usr/bin:\$PATH"
 export CARGO_TARGET_DIR="$cargo_target"
 ${keep_env}# A release built and checked while the application was closed is taken now, before the window opens.
-"$node" "$apphome/current/access/app/update.mjs" switch --quiet || true
+# The mark running/<pid> keeps the timer from moving the release under the open application, whatever its hub port.
+"$node" "$apphome/current/access/app/update.mjs" switch --hold \$\$ --quiet || true
+trap 'rm -f "$apphome/running/\$\$"' EXIT
 release="\$(readlink -f "$apphome/current")"
 started=\$SECONDS
 "$node" "\$release/access/app/tos-app.mjs" "\$@"; code=\$?
 # A release that does not even start, just after a move, gives way to the one before.
-if (( code != 0 && SECONDS - started < 30 )) && "$node" "\$release/access/app/update.mjs" rollback --if-fresh --quiet; then
+if (( code != 0 && SECONDS - started < 30 )) && "$node" "\$release/access/app/update.mjs" rollback --if-fresh --hold \$\$ --quiet; then
   exec "$node" "\$(readlink -f "$apphome/current")/access/app/tos-app.mjs" "\$@"
 fi
 exit \$code

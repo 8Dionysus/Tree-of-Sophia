@@ -63,15 +63,33 @@ const isHubUp = () => new Promise(done => {
   req.on('error', () => done(false)); req.on('timeout', () => { req.destroy(); done(false); }); req.end();
 });
 
-function lock() {
+function lock(phase = 'switch') {
   const place = join(home(), '.lock');
   mkdirSync(home(), {recursive: true});
   try { mkdirSync(place); } catch {
     // A lock older than three hours belongs to an updater that died.
     try { if (Date.now() - lstatSync(place).mtimeMs < 3 * 3600 * 1000) return null; rmSync(place, {recursive: true, force: true}); mkdirSync(place); } catch { return null; }
   }
+  writeFileSync(join(place, 'phase'), phase);
   return () => rmSync(place, {recursive: true, force: true});
 }
+const lockPhase = () => { try { return readFileSync(join(home(), '.lock', 'phase'), 'utf8'); } catch { return null; } };
+
+/** A running application: its launcher leaves a mark (running/<pid>), whatever port its hub took; the hub is asked too. */
+const running = () => join(home(), 'running');
+export function holdRelease(pid) { mkdirSync(running(), {recursive: true}); writeFileSync(join(running(), String(pid)), ''); }
+function othersRunning(hold) {
+  let marks = [];
+  try { marks = readdirSync(running()); } catch { return false; }
+  return marks.some(mark => {
+    if (mark === String(hold)) return false;
+    try { process.kill(Number(mark), 0); return true; } catch (error) {
+      if (error.code === 'EPERM') return true;
+      rmSync(join(running(), mark), {force: true}); return false;
+    }
+  });
+}
+const isOpen = async hold => othersRunning(hold) || await isHubUp();
 
 function freeMemoryKb() {
   try { return Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity); } catch { return Infinity; }
@@ -142,7 +160,7 @@ function canFollow(dir) {
 
 /** Fetch main and build its newest commit in a release of its own; the release in use is not touched. */
 export async function stage({force = false} = {}) {
-  const cfg = config(), release = lock();
+  const cfg = config(), release = lock('stage');
   if (!release) return {state: 'busy'};
   try {
     const current = link('current');
@@ -248,16 +266,18 @@ export function carryTree(from, to, base, seen = {}) {
 }
 
 /** Move to the staged release while the application is closed: carry the Tree, swap the links, keep the one before. */
-export async function switchRelease() {
+export async function switchRelease({hold} = {}) {
   const staged = ({staged} = readState()) => staged && existsSync(staged.path) && resolve(staged.path) !== resolve(link('current') ?? '');
   if (!staged()) return {state: 'nothing'};
-  if (await isHubUp()) return {state: 'open'};
+  if (await isOpen(hold)) return {state: 'open'};
   const release = lock();
-  if (!release) return {state: 'busy'};
+  if (!release) return {state: 'busy', phase: lockPhase()};
   try {
-    // Another launcher or the timer may have moved while this one waited: read the state again under the lock.
+    // Another launcher or the timer may have moved while this one waited: read the state again under the lock,
+    // and see again whether an application has started meanwhile.
     const state = readState();
     if (!staged(state)) return {state: 'nothing'};
+    if (othersRunning(hold)) return {state: 'open'};
     const current = link('current'), next = state.staged.path;
     // What the application wrote out of git since the staging (corpus layers, witness payloads) comes along as well.
     let carried;
@@ -289,13 +309,14 @@ function prune() {
 }
 
 /** Back to the release before; the version left is not staged again until main moves on. */
-export async function rollback({ifFresh = false} = {}) {
+export async function rollback({ifFresh = false, hold} = {}) {
   const before = readState();
   if (!link('previous') || !existsSync(link('previous')) || !before.previous) return {state: 'nothing'};
   if (ifFresh && Date.now() - Date.parse(before.current?.since ?? 0) > FRESH_MS) return {state: 'stale'};
-  if (await isHubUp()) return {state: 'open'};
+  if (await isOpen(hold)) return {state: 'open'};
   const release = lock();
   if (!release) return {state: 'busy'};
+  if (othersRunning(hold)) { release(); return {state: 'open'}; }
   // Read again under the lock: a move or another way back may have happened meanwhile.
   const state = readState(), previous = link('previous');
   if (!previous || !existsSync(previous) || !state.previous || resolve(previous) === resolve(link('current') ?? '')) { release(); return {state: 'nothing'}; }
@@ -342,9 +363,20 @@ if (process.argv[1] && realArgv() === realpathSync(fileURLToPath(import.meta.url
   const run = {
     init: () => init(rest[0] ?? process.cwd(), {releases: option('--releases')}),
     stage: () => stage({force: rest.includes('--force')}),
-    switch: () => switchRelease(),
+    switch: async () => {
+      // The launcher (--hold its pid) marks the application as starting first, then takes a waiting release; a move
+      // in progress is waited for (it takes a minute at most), a build is not: the build's own switch sees the mark.
+      const hold = option('--hold');
+      if (!hold) return switchRelease();
+      holdRelease(hold);
+      for (const until = Date.now() + 10 * 60 * 1000; ;) {
+        const moved = await switchRelease({hold});
+        if (moved.state !== 'busy' || moved.phase === 'stage' || Date.now() > until) return moved;
+        await new Promise(done => setTimeout(done, 1000));
+      }
+    },
     run: async () => { const staged = await stage(); const moved = await switchRelease(); return {staged, moved}; },
-    rollback: () => rollback({ifFresh: rest.includes('--if-fresh')}),
+    rollback: () => rollback({ifFresh: rest.includes('--if-fresh'), hold: option('--hold')}),
     status: () => ({...summary(), current: link('current'), previous: link('previous')}),
   }[command];
   if (!run) { console.error(`update.mjs: нет команды ${command}`); process.exit(2); }

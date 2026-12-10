@@ -46,8 +46,14 @@ test('a new commit of main is built beside the checkout and taken with the perso
   write(checkout, 'data/late/witness.json', 'after staging'); rmSync(join(checkout, 'data/old.bin'));
   // A layer rewritten by rename after the staging (bonsai/lib/layers.mjs writeAtomically) breaks the hard link.
   writeFileSync(join(checkout, 'data/corpus.bin.tmp'), 'corpus v2'); renameSync(join(checkout, 'data/corpus.bin.tmp'), join(checkout, 'data/corpus.bin'));
-  // Two launchers at once: one moves, the other finds nothing left to do.
-  expect(await Promise.all([update.switchRelease(), update.switchRelease()])).toEqual([{state: 'switched', sha: b}, {state: 'nothing'}]);
+  // An application started by a launcher (its mark), on whatever hub port: the release stays under it.
+  update.holdRelease(process.ppid);
+  expect(await update.switchRelease()).toEqual({state: 'open'});
+  // Two launchers at once (the second's mark is the same here): one moves, the other finds nothing left to do.
+  const hold = String(process.ppid);
+  expect(await Promise.all([update.switchRelease({hold}), update.switchRelease({hold})])).toEqual([{state: 'switched', sha: b}, {state: 'nothing'}]);
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(release);
+  rmSync(join(root, 'home/app/running'), {recursive: true, force: true});
   expect(readFileSync(join(release, 'data/late/witness.json'), 'utf8')).toBe('after staging');
   expect(readFileSync(join(release, 'data/corpus.bin'), 'utf8')).toBe('corpus v2');
   expect(existsSync(join(release, 'data/old.bin'))).toBe(false);
