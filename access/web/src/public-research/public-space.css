@@ -1144,4 +1144,6 @@
 @media(max-width:760px){
   #tree .al-review-chip:not([hidden]){position:absolute;z-index:7;left:50%;bottom:calc(62px + var(--ps-nav));translate:-50% 0;display:inline-flex;align-items:center;min-height:var(--tos-tap);padding:0 16px;border:1px solid #e1c69766;border-radius:999px;background:#081321f2;color:#e1c697;font:13px/1.2 var(--ps-sans);box-shadow:0 6px 24px #0209138c}
   #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .al-review-chip,#tree:has(.ps-footer[data-open=true]) .al-review-chip{visibility:hidden}
+  /* Above a folded card's top bar the chip moves up beside the map's row, at the left, clear of the links toggle and the collecting button. */
+  #tree.pr-public-space[data-sheet=peek]:not([data-column=overview]) .al-review-chip:not([hidden]){left:calc(10px + var(--ps-safe-l));translate:none;bottom:calc(172px + var(--ps-nav))}
 }
