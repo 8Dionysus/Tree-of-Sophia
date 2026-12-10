@@ -46,9 +46,22 @@ const toast = el('p', {className: 'toast', role: 'status', hidden: true});
 const help = el('section', {className: 'help', role: 'dialog', ariaLabel: 'Клавиши', hidden: true});
 shadow.append(hint, strip, toast, help);
 
+// The topmost modal is the one opened last (the top layer is not queryable); the strip and the guide live in it.
+const openedDialogs = [];
+new MutationObserver(records => {
+  for (const {target} of records) {
+    if (target.localName !== 'dialog') continue;
+    const at = openedDialogs.indexOf(target); if (at >= 0) openedDialogs.splice(at, 1);
+    if (target.open) openedDialogs.push(target);
+  }
+}).observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
+const isModal = dialog => { try { return dialog.matches(':modal'); } catch { return false; } };
+const topModal = () => [...document.querySelectorAll('dialog[open]')].filter(isModal)
+  .sort((a, b) => openedDialogs.indexOf(a) - openedDialogs.indexOf(b)).at(-1) ?? null;
+
 function placeHost() {
   // A modal sheet makes the rest of the page inert; the strip moves into it to stay at hand, and back when it closes.
-  const modal = [...document.querySelectorAll('dialog[open]')].find(dialog => { try { return dialog.matches(':modal'); } catch { return false; } });
+  const modal = topModal();
   const parent = modal ?? document.body;
   if (host.parentNode !== parent) parent.append(host);
 }
@@ -149,12 +162,16 @@ new MutationObserver(records => {
   }
 }).observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
 const MODE_NAMES = {off: 'без звука', quiet: 'тихо', full: 'полно'};
+let soundChanges = 0;
 async function setSound(next) {
   if (!sound) return say('Звук недоступен в этом окне.');
   sound.set(next);
-  progress = {...progress, sound: sound.settings};
-  progress = await json(`${API}progress`, {sound: sound.settings}).catch(() => progress);
+  // The confirmation answers this choice at once, under it; a later choice is never overridden by an earlier one.
   if (next.mode && next.mode !== 'off') sound.play('sound-on', {force: next.mode === 'full'});
+  const mine = ++soundChanges;
+  progress = {...progress, sound: sound.settings};
+  const saved = await json(`${API}progress`, {sound: sound.settings}).catch(() => null);
+  if (saved && mine === soundChanges) progress = saved;
 }
 window.tosSound = {
   /** Play a voice by its event or action, as the page would; `by: 'agent'` gives the agent's colour. */
