@@ -69,7 +69,8 @@
 #research-bar .ps-locale-select{max-width:120px;min-height:34px;padding:5px 22px 5px 9px;border:1px solid #8296ad3a;border-radius:6px;background:#0a1324;color:#e1c697;font:12px/1.4 var(--ps-sans)}
 /* The history steps are two quiet arrows; their names are read by a screen reader and shown in the narrow menu. */
 #research-bar .experience-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;margin:0}
-#research-bar .rb-step{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#a9b6c8;font:15px/1 var(--ps-sans);cursor:pointer}
+/* The bar's steps keep no margin of the reference book's steps, which share their class name. */
+#research-bar .rb-step{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#a9b6c8;font:15px/1 var(--ps-sans);cursor:pointer}
 #research-bar .rb-step:hover:not(:disabled){background:#8aa0b81f;color:#eef0f3}
 #research-bar .rb-step:disabled{opacity:.32;cursor:default}
 #research-bar .rb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -117,12 +118,17 @@
   #research-bar .ps-search-results{position:fixed;top:calc(var(--rb-h) - 2px);left:8px;right:8px;width:auto;max-height:min(62dvh,560px)}
   #research-bar .pr-toolbar{position:absolute;top:calc(100% - 2px);right:10px;z-index:3;display:none;flex-direction:column;align-items:stretch;gap:10px;width:min(300px,calc(100vw - 20px));margin:0;padding:12px;border:1px solid var(--ps-line-strong);border-radius:10px;background:var(--ps-glass);box-shadow:0 18px 50px #000b}
   #research-bar[data-menu=open] .pr-toolbar{display:flex}
+  /* A short screen, or large type, scrolls the menu within itself rather than past the screen's edge. */
+  #research-bar .pr-toolbar{max-height:calc(100dvh - var(--rb-h) - 12px);overflow-y:auto;overscroll-behavior:contain}
+  #research-bar .pr-toolbar>*{flex-shrink:0}
   #research-bar .rb-more{margin-left:auto}
-  #research-bar .pr-spaces{display:flex}
-  #research-bar .pr-spaces>*{flex:1;min-height:34px}
+  /* Under "more" the four stands stand two by two: their names in any language keep within the menu. */
+  #research-bar .pr-spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px}
+  #research-bar .pr-spaces>*{min-width:0;min-height:38px;border-radius:11px;overflow:hidden;text-overflow:ellipsis}
   #research-bar .corpus-open{min-height:40px}
-  #research-bar .ps-language{width:100%;margin:0}
-  #research-bar .ps-locale-select{width:100%;max-width:none;min-height:38px}
+  /* The language and the theme share a row while their names fit, and take a row each when they do not. */
+  #research-bar .ps-language{width:100%;margin:0;flex-wrap:wrap}
+  #research-bar .ps-locale-select{flex:1 0 auto;width:auto;max-width:100%;min-height:38px}
   #research-bar .experience-tools{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-top:10px;border-top:1px solid var(--ps-line)}
   #research-bar .rb-step{width:auto;height:38px;border:1px solid var(--ps-line);border-radius:6px;font-size:14px}
   #research-bar .rb-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font:13px/1 var(--ps-sans)}
@@ -1016,3 +1022,32 @@
 @media (max-width:760px){#tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-controls{display:none}}
 /* A card whose places all lack the chosen language says so once, at the first place. */
 #tree .ps-fragment:has(.ps-fragment-wait)~.ps-fragment .ps-fragment-wait{display:none}
+
+/* ── a phone's rows that slide sideways: the lenses and the tool bar fade only at an edge with more beyond it ── */
+@property --ps-fade-start{syntax:'<length>';inherits:false;initial-value:0px}
+@property --ps-fade-end{syntax:'<length>';inherits:false;initial-value:0px}
+@keyframes ps-scroll-edges{from{--ps-fade-start:0px;--ps-fade-end:36px}10%{--ps-fade-start:36px}90%{--ps-fade-end:36px}to{--ps-fade-start:36px;--ps-fade-end:0px}}
+@media(max-width:760px){
+  /* The tool bar's frame belongs to the bar, so a fading end shows the tools going on under it, not the frame breaking. */
+  #tree.pr-public-space .ps-footer{box-sizing:border-box;border:1px solid #8296ad2b;border-radius:6px;background:#081321}
+  #tree .ps-footer .footer-tools{border:0;border-radius:5px;background:transparent}
+  @supports (animation-timeline:scroll()){
+    #tree .ps-lens-rail .lens-list,#tree .ps-footer .footer-tools{
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--ps-fade-start),#000 calc(100% - var(--ps-fade-end)),transparent);
+      mask-image:linear-gradient(90deg,transparent,#000 var(--ps-fade-start),#000 calc(100% - var(--ps-fade-end)),transparent);
+      animation:ps-scroll-edges linear both;animation-timeline:scroll(self inline)}
+  }
+}
+/* A narrow phone's card keeps every tool of its top bar in reach: the tools close up and the caption gives way. */
+@media(max-width:400px){
+  #tree .ps-column>.reading-top{gap:4px;padding-left:12px}
+  #tree .ps-column>.reading-top>.eyebrow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tree .ps-column-tools{flex:none;gap:0}
+  #tree .ps-column .reading-top .icon,#tree .ps-column .reading-top .ps-bench-toggle{width:36px;min-width:36px}
+}
+/* A phone's library keeps its close button in reach: the language and the theme take a row of their own beneath the title. */
+@media(max-width:600px){
+  .ps-dialog .dialog-top:has(>.ps-language){flex-wrap:wrap;row-gap:10px}
+  .ps-dialog .dialog-top>.ps-language{order:1;flex:1 0 100%;margin:0}
+  :is(#tree,body) .ps-dialog .dialog-top>.ps-language .ps-locale-select{flex:1 1 0;min-width:0;max-width:none}
+}
