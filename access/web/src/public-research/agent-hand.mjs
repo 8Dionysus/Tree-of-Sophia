@@ -100,7 +100,9 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
   const wait=ms=>new Promise(resolve=>win.setTimeout(resolve,Math.max(0,ms)));
   const frame=()=>new Promise(resolve=>win.requestAnimationFrame(()=>resolve()));
   const target=()=>doc.elementFromPoint(at.x,at.y)??doc.body;
-  const init=(extra={})=>({bubbles:true,cancelable:true,composed:true,view:win,clientX:at.x,clientY:at.y,screenX:at.x,screenY:at.y,buttons,...extra});
+  // The keys held through a gesture (Shift for a pan) stay held on every event it sends, as a person's finger stays on the key.
+  let heldKeys={};
+  const init=(extra={})=>({bubbles:true,cancelable:true,composed:true,view:win,clientX:at.x,clientY:at.y,screenX:at.x,screenY:at.y,buttons,...heldKeys,...extra});
   function send(node,type,extra={},finger=null){
     const pointer=type.startsWith('pointer'),Kind=pointer?win.PointerEvent:type==='wheel'?win.WheelEvent:win.MouseEvent;
     const base=finger??(input==='touch'?FINGERS[0]:MOUSE),pressed=finger?finger.down:buttons;
@@ -167,14 +169,14 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
     drag(to,{button=0,shift=false,seed:given=null}={}){return queue(async()=>{
       const used=given??nextSeed(),random=seeded(used);log('drag',{to:{x:to.x,y:to.y},button,shift},used);
       await wait(random.between(60,130));
-      const node=target();buttons=button===2?2:button===1?4:1;held=node;
+      const node=target();buttons=button===2?2:button===1?4:1;held=node;heldKeys=shift?{shiftKey:true}:{};
       const down=send(node,'pointerdown',{button,shiftKey:shift});if(input!=='touch'?send(node,'mousedown',{button,shiftKey:shift}):down)focusAt(node);
       await wait(random.between(40,90));
       // A drag is a slower, steadier reach than a pointing one: the hand carries something.
       await travel(reach(at,to,{width:40,seed:used^0x5bd1e995,pace:pace*.8}));
       // The hand comes to rest before it lets go, so that the space does not coast on.
       await wait(random.between(90,160));
-      buttons=0;send(node,'pointerup',{button,shiftKey:shift});if(input!=='touch'){send(node,'mouseup',{button,shiftKey:shift});held=null;hover();}else held=null;
+      buttons=0;send(node,'pointerup',{button,shiftKey:shift});if(input!=='touch')send(node,'mouseup',{button,shiftKey:shift});heldKeys={};held=null;if(input!=='touch')hover();
       return hand.where();
     });},
     /** Turn the wheel where the hand is: `delta` pixels in notches of a mouse wheel, a person's beat apart. */
