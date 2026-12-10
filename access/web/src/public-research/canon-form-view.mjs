@@ -9,6 +9,7 @@ import {formOf,sourceTiers} from '../../../../bonsai/lib/canon-forms.mjs';
 import {formProblems,RECORD_LABELS} from '../../../../bonsai/lib/canon-edits.mjs';
 import FORMS from '../../../contracts/canon-forms.v1.json' with {type:'json'};
 import {localeText} from './locale.mjs';
+import {imageSources} from './media-view.mjs';
 import {bonsaiTranslation} from '../../../../bonsai/lib/locales.mjs';
 
 const FIELD_LABELS=new Map(FORMS.forms.flatMap(form=>form.fields.map(field=>[field.path,field.label])));
@@ -60,6 +61,7 @@ const PROBLEMS_RU=[
   [/^the reading has no citation (\d+)$/,(_,n)=>`у чтения нет цитаты ${n}`],
   [/^no reading (\S+).* in the collection$/,(_,id)=>`в коллекции нет чтения ${id}`],
   [/^no canon form applies$/,()=>'ни одна каноническая форма не подходит'],
+  [/^the reading names its places «(.*)» \/ «(.*)»: give its locator after the change$/,(_,now)=>`чтение называет свои места «${now}»: укажите его место в издании после правки`],
 ];
 export const problemText=(problem,locale)=>{
   if(locale!=='ru')return problem;
@@ -154,7 +156,7 @@ function sourceCard(doc,el,{cite,quote,place,index,locale}){
 
 const WORDS={was:['Было','Was'],becomes:['Станет','Becomes'],alt:['Текст для экранного чтения','Screen reader text'],caption:['Подпись','Caption'],
   grounds:['Опора в записи','Basis in the record'],record:['Запись поставщика','Provider record'],reading:['Чтение','Reading'],
-  citation:['цитата','citation'],opening:['начинается','opens'],closing:['кончается','closes'],cited:['Место чтения','Place of the reading']};
+  citation:['цитата','citation'],opening:['начинается','opens'],closing:['кончается','closes'],cited:['Место чтения','Place of the reading'],locator:['Место чтения в издании','Locator of the reading']};
 const LANGS=['ru','en','es','de','zh-Hans'];
 const shortText=(value,limit=320)=>{const all=Array.from(String(value??''));return all.length>limit?`${all.slice(0,limit).join('').trimEnd()}…`:all.join('');};
 const localized=(value,locale)=>value&&typeof value==='object'?(value[locale]??value.en??value.ru??''):'';
@@ -204,8 +206,10 @@ function captionView(doc,el,say,{state,card,locale}){
   const wrap=el('div','ad-form-edit');wrap.dataset.form='caption';
   const figure=el('figure','ad-media');
   const image=card?.image;
-  if(image?.service){
-    const img=el('img','ad-media-image');img.src=`${String(image.service).replace(/\/$/,'')}/full/240,/0/default.jpg`;
+  // The image as the stand shows it: an IIIF service fitted to the card, or the preview the stand keeps in its layers.
+  const sources=image&&(image.api==='file'?image.preview?.sha256&&image.file?.sha256:image.service)?imageSources(image,{box:240}):null;
+  if(sources){
+    const img=el('img','ad-media-image');img.src=sources.src;if(sources.srcset)img.srcset=sources.srcset;if(sources.crossOrigin)img.crossOrigin=sources.crossOrigin;
     img.alt=localized(card?.alt??change.alt,ru?'ru':locale);img.loading='lazy';img.decoding='async';
     if(image.width&&image.height){img.width=240;img.height=Math.round(240*image.height/image.width);}
     figure.append(img);
@@ -251,7 +255,7 @@ function captionView(doc,el,say,{state,card,locale}){
 }
 
 function fragmentView(doc,el,say,{state,card,locale}){
-  const change=state.record?.body?.change?.fragment??{};
+  const change=state.record?.body?.change?.fragment??{},ru=locale==='ru';
   const wrap=el('div','ad-form-edit');wrap.dataset.form='fragment';
   const where=el('p','ad-form-where');
   const index=card?.index??change.index??0;
@@ -267,6 +271,14 @@ function fragmentView(doc,el,say,{state,card,locale}){
   if(closing)edges.append(el('span','ad-label',say(WORDS.closing)),el('q','',closing));
   wrap.append(where,pair);
   if(edges.childNodes.length)wrap.append(edges);
+  // The reading's locator moves with its fragment: what it says now and after.
+  const meta=card?.meta;
+  if(meta?.now){
+    const line=el('p','ad-form-edges');
+    line.append(el('span','ad-label',say(WORDS.locator)),el('span','ad-diff-was',localized(meta.now,ru?'ru':'en')),el('span','',' → '),
+      el('span','ad-diff-new',meta.next?localized(meta.next,ru?'ru':'en'):'—'));
+    wrap.append(line);
+  }
   return wrap;
 }
 

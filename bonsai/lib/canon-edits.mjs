@@ -87,6 +87,16 @@ export function readingOf(collection,reading,step){
 }
 const shown=(value,limit=320)=>{const all=Array.from(String(value??''));return all.length>limit?`${all.slice(0,limit).join('').trimEnd()}…`:all.join('');};
 
+/** The reading's locator after a fragment changes: the proposer's words, else the new place's own locator. */
+function nextMeta(node,cites,target,cite){
+  if(!node.meta)return null;
+  if(text(target.meta?.ru)&&text(target.meta?.en))return {ru:text(target.meta.ru),en:text(target.meta.en)};
+  if(cites.length>1)return null;
+  const locator=cite?.locator;
+  if(typeof locator==='string'&&locator)return {ru:locator,en:locator};
+  return locator&&text(locator.ru)&&text(locator.en)?{ru:text(locator.ru),en:text(locator.en)}:null;
+}
+
 /** The use of an image media.json binds, its image and its work. */
 export function mediaUseOf(media,use){
   const index=(media?.uses??[]).findIndex(item=>item.subject===use?.subject&&item.image===use?.image&&item.role===use?.role);
@@ -158,10 +168,18 @@ export function checkForm(record,ctx){
       if(!current){bonsai('change.fragment.index',`the reading has no citation ${index}`);return {ok:false,problems,card};}
       if(isPlace(target.from)&&!samePlace(current,target.from))problems.push({path:'change.fragment.from',who:'proposer',problem:`the reading cites ${JSON.stringify(placeOf(current))} now`});
       card.index=index;
-      const before=citeEnd(current,ctx).cite;card.from=before;
+      // The reading names its places in `meta`, and the stand binds the reading to its source by it: it changes with
+      // the fragment. One place gives it from the new place's locator; several need the proposer's words.
+      if(where.node.meta&&cites.length>1&&(!text(target.meta?.ru)||!text(target.meta?.en)))
+        problems.push({path:'change.fragment.meta',who:'proposer',problem:`the reading names its places «${where.node.meta.ru??''}» / «${where.node.meta.en??''}»: give its locator after the change`});
+      card.meta={now:where.node.meta??null,next:null};
+      // The words being replaced are shown with their sources too, so the person sees what goes.
+      const {cite:before,missing:gone}=citeEnd(current,ctx,target.reading);card.from=before;
+      for(const item of gone.filter(entry=>entry.field!=='readings'))bonsai(`cite.from.${item.field}`,item.problem);
       if(isPlace(target.to)){
         const {cite,missing}=citeEnd(target.to,ctx,target.reading);
         card.to=cite;card.opening=normalizeQuote(target.opening);card.closing=normalizeQuote(target.closing);
+        card.meta.next=nextMeta(where.node,cites,target,cite);
         for(const item of missing.filter(entry=>entry.field!=='readings'))bonsai(`cite.to.${item.field}`,item.problem);
         if(cite.text){
           const body=normalizeQuote(cite.text);
@@ -176,7 +194,8 @@ export function checkForm(record,ctx){
     const basis=Array.isArray(target.basis)?target.basis.filter(field=>typeof field==='string'&&field):[];
     card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=basis;
     if(!use){bonsai('change.caption.use','no such use of an image in media.json');return {ok:false,problems,card};}
-    card.record=recordTiers(use,'en');card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null};
+    card.record=recordTiers(use,'en');const kept=file=>file?.sha256?{sha256:file.sha256,width:file.width??null,height:file.height??null}:null;
+    card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null,file:kept(use.image?.file),preview:kept(use.image?.preview)};
     card.now={alt:use.use.alt??null,caption:use.use.caption??null};
     for(const field of basis)if(at(use.work,field)===undefined||at(use.work,field)===null)problems.push({path:'change.caption.basis',who:'proposer',problem:`the provider's record has no ${field}`});
     card.grounds=basis.map(field=>({field,value:at(use.work,field)})).filter(item=>item.value!==undefined&&item.value!==null)
@@ -204,7 +223,10 @@ export function applyEdit(record,ctx){
     }
     const index=target.index??0;
     if(!where.node.body?.cite?.[index])return {reason:`no citation ${index}`};
+    const meta=nextMeta(where.node,where.node.body.cite,target,citeEnd(target.to,ctx,target.reading).cite);
+    if(where.node.meta&&!meta)return {reason:`the locator of ${target.reading} after the change is not known`};
     where.node.body.cite[index]=placeOf(target.to);
+    if(meta)where.node.meta=meta;
     return {collection,catalogs,summary:`fragment of ${target.reading}${target.step?`/${target.step}`:''}`};
   }
   if(found.form.id==='caption'){
