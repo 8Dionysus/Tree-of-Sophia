@@ -46,6 +46,19 @@ function render(state) {
     wanted = null; location.href = state.url + learn;
   }
   if (state.error) wanted = null;
+  showVersion(state.update);
+}
+
+// The version in use and the updater's word (TOS-D-0103): a new one waits for the next launch, a failed one is named.
+function showVersion(update) {
+  const place = $('version'); place.hidden = !update; if (!update) return;
+  const date = value => value ? new Date(value).toLocaleString('ru', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  const parts = [`версия ${update.version}${update.since ? ` от ${date(update.since)}` : ''}`];
+  if (update.staged) parts.push(`новая ${update.staged} готова — откроется при следующем запуске`);
+  else if (update.failed) parts.push(`${update.failed.version} не принята: ${update.failed.reason}`);
+  else if (update.checked_at) parts.push(`обновления проверены ${date(update.checked_at)}`);
+  place.textContent = parts.join(' · ');
+  place.classList.toggle('is-new', !!update.staged); place.classList.toggle('is-failed', !update.staged && !!update.failed);
 }
 
 new EventSource('/v1/events').onmessage = event => render(JSON.parse(event.data));

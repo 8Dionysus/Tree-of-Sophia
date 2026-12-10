@@ -2372,3 +2372,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0099 — The Quest Journal on Every Stand](TOS-D-0099-the-quest-journal-on-every-stand.md), 2026-12-10, accepted by explicit operator instruction.
 - [TOS-D-0100 — The Site's Address Is the World of the Tree](TOS-D-0100-the-sites-address-is-the-world-of-the-tree.md), 2026-12-10, accepted by explicit operator instruction.
 - [TOS-D-0101 — The Scion: What a Stand Accepted Goes to the Tree's Intake](TOS-D-0101-the-scion-accepted-in-a-stand-goes-to-the-trees-intake.md), 2026-12-10, accepted by explicit operator instruction.
+- [TOS-D-0103 — The Application Follows Main by Itself](TOS-D-0103-the-application-follows-main-by-itself.md), 2026-12-10, accepted by explicit operator instruction.
