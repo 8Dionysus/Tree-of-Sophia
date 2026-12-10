@@ -372,7 +372,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     draw();
     return turn?moveTo({yaw:facingYaw(tree,id,pose.yaw),pitch:clamp(pose.pitch,.08,.3),zoom:Math.max(pose.zoom,1.06),focus:middle,lean:.22}):Promise.resolve();
   }
-  function frameAll(){cancelEntry();focused=null;onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
+  function frameAll(){cancelEntry();focused=null;if(document.activeElement?.closest?.('.world-link'))document.activeElement.blur();onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
   function step(delta){
     touched=true;cancelEntry();
     const ids=tree.branches.map(branch=>branch.id),at=ids.indexOf(focused);

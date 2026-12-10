@@ -27,7 +27,9 @@ export function mountWorldKeys({world,doc=document}){
     // turning, the focus may lag on the name before; Enter then goes to the chosen branch, not to that name.
     if(binding.action==='tos.world.enter'){
       const link=doc.activeElement?.closest?.('.world-link'),chosen=world.look().focused;
-      if(link&&(!chosen||link.dataset.stand===chosen))return;
+      if(link&&link.dataset.stand===chosen)return;
+      // In the overview nothing is chosen: Enter on a name left focused from before opens nothing.
+      if(!chosen){event.preventDefault();return;}
     }
     event.preventDefault();act(doc,binding.action,event.tosAgent?'agent':'person');void run[binding.action]();
   };

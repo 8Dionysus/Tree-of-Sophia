@@ -248,6 +248,7 @@ describe('the camera in a person\'s hands',()=>{
       const enter=()=>{const event=new window.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true});link.dispatchEvent(event);return event.defaultPrevented;};
       expect(enter()).toBe(true);expect(entered).toEqual(['zarathustra']);
       focused='antiquity';expect(enter()).toBe(false);expect(entered).toEqual(['zarathustra']);
+      focused=null;expect(enter()).toBe(true);expect(entered).toEqual(['zarathustra']);
       stop();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
