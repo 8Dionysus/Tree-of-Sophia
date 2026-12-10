@@ -313,6 +313,8 @@ addEventListener('resize', placeSpot); addEventListener('scroll', placeSpot, tru
   const asked = new URLSearchParams(location.search).has('learn');
   if (state.open === null && context.practice && (asked || !progress.finished || state.replay) && !state.dismissed) state.open = 'lesson';
   if (!context.practice && state.open === 'lesson') state.open = null;
+  // A lesson open on a path already walked (?learn=1 from the hub, a ground begun anew) is a replay: its checks run.
+  if (context.practice && progress.finished && state.open === 'lesson' && !state.replay) { state.replay = true; save(); }
   document.body.append(host);
   render();
   void watch();
