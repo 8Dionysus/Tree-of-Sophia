@@ -178,7 +178,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;
     sky=null;draw();
   }
-  const viewport=()=>({left:0,right:width,top:Math.min(96,height*.13),bottom:height-Math.min(28,height*.04)});
+  const viewport=()=>({left:0,right:width,top:Math.min(96,height*.13),bottom:height-Math.min(68,height*.08)});
   const frameOf=(p=pose)=>worldFrame(tree,p,viewport());
 
   // ── drawing
@@ -206,7 +206,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const tip=points.at(-1);context.arc(tip.x,tip.y,tip.w,Math.atan2(left.at(-1)[1]-tip.y,left.at(-1)[0]-tip.x),Math.atan2(right.at(-1)[1]-tip.y,right.at(-1)[0]-tip.x),false);
     for(const point of right.reverse())context.lineTo(...point);
     // A limb grows out of its parent: its root end is round too, a knot where it joins.
-    const root=points[0];context.arc(root.x,root.y,root.w,Math.atan2(right.at(-1)[1]-root.y,right.at(-1)[0]-root.x),Math.atan2(left[0][1]-root.y,left[0][0]-root.x),false);
+    const root=points[0];if(!rounded)context.arc(root.x,root.y,root.w,Math.atan2(right.at(-1)[1]-root.y,right.at(-1)[0]-root.x),Math.atan2(left[0][1]-root.y,left[0][0]-root.x),false);
     context.closePath();context.fill();
     // The lit edge: a hair of light along the side that faces up and left.
     if(points[0].w>1.2){

@@ -23,7 +23,9 @@ selection, revision and context requirements.
 
 ## Public research space
 
-The published `/` welcomes visitors to the stands; `/zarathustra/` opens
+The published `/` is the world of the Tree ([TOS-D-0100](../../docs/decisions/TOS-D-0100-the-sites-address-is-the-world-of-the-tree.md)):
+one Tree with a branch for every stand its bonsai declare, leaves lit where the Tree already holds a stand's
+identities, what waits for the person and the next step inside it; `/zarathustra/` opens
 Zarathustra and `/antiquity/` opens Antiquity. Both share the constructor's Rust graph, sky, lenses, typed
 relations, comparisons and personal branches, plus the public corpus reader and
 research workspace. Prepared readings are proposals. A bibliographic pointer

@@ -2369,3 +2369,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0096 — The Operator Mode Gives a Recording a Clean Frame](TOS-D-0096-the-operator-mode-gives-a-recording-a-clean-frame.md), 2026-12-09, accepted by explicit operator instruction.
 - [TOS-D-0097 — Canon Forms of the Stand's Words](TOS-D-0097-canon-forms-of-the-stands-words.md), 2026-12-09, accepted by explicit operator instruction.
 - [TOS-D-0098 — The Tree's Shell on Every Page](TOS-D-0098-the-trees-shell-on-every-page.md), 2026-12-10, accepted by explicit operator instruction.
+- [TOS-D-0100 — The Site's Address Is the World of the Tree](TOS-D-0100-the-sites-address-is-the-world-of-the-tree.md), 2026-12-10, accepted by explicit operator instruction.
