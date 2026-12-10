@@ -91,6 +91,11 @@ for b, branch in enumerate(c['branches']):
 # A saying a later work quotes from an earlier one recalls it (the one classifier kind outside the stand's vocabulary).
 KIND = {'cites': 'recalls'}
 link_list = [{'kind': KIND.get(l['kind'], l['kind']), 'from': l['ends'][0], 'to': l['ends'][-1], 'form': l['path']} for l in links if l.get('kind') and len(l.get('ends') or []) == 2 and l['path'].startswith('collection.')]
+# Links the person accepted at the act desk (bonsai/lib/apply-accepted.mjs, TOS-D-0089) are kept as they were written.
+try:
+    link_list += [l for l in json.load(open(f'{REPO}/bonsai/antiquity/objects.json'))['links'] if str(l.get('form', '')).startswith('act:') and l.get('accepted')]
+except FileNotFoundError:
+    pass
 module = {
     'schema': 'tos.bonsai.objects.v1',
     'posture': {

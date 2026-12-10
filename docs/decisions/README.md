@@ -2359,3 +2359,15 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0086 — Research Registers: Memory, Research Layer and Claims](TOS-D-0086-research-registers-memory-layer-and-claims.md), 2026-11-20, accepted by explicit operator instruction.
 - [TOS-D-0087 — The Population in the Research Space](TOS-D-0087-the-population-in-the-research-space.md), 2026-11-20, accepted by explicit operator instruction.
 - [TOS-D-0088 — Forward-Only Canonical Profile](TOS-D-0088-forward-only-canonical-profile.md), 2026-11-02, accepted by explicit operator instruction; implementation pending.
+- [TOS-D-0089 — Accepted Links Written into the Local Bonsai](TOS-D-0089-accepted-links-written-into-the-local-bonsai.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0090 — The Live Interface with a Way Back](TOS-D-0090-the-live-interface-with-a-way-back.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0091 — Canon Forms of Proposals](TOS-D-0091-canon-forms-of-proposals.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0092 — The Agent Sees and Moves in the Space as a Reader Does](TOS-D-0092-the-agent-sees-and-moves-in-the-space.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0093 — One Keymap for the Person and Agents](TOS-D-0093-one-keymap-for-the-person-and-agents.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0094 — One Kit for Every Local Agent](TOS-D-0094-one-kit-for-every-local-agent.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0095 — The Sound Language](TOS-D-0095-the-sound-language.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0096 — The Operator Mode Gives a Recording a Clean Frame](TOS-D-0096-the-operator-mode-gives-a-recording-a-clean-frame.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0097 — Canon Forms of the Stand's Words](TOS-D-0097-canon-forms-of-the-stands-words.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0098 — The Tree's Shell on Every Page](TOS-D-0098-the-trees-shell-on-every-page.md), 2026-12-10, accepted by explicit operator instruction.
+- [TOS-D-0099 — The Quest Journal on Every Stand](TOS-D-0099-the-quest-journal-on-every-stand.md), 2026-12-10, accepted by explicit operator instruction.
+- [TOS-D-0101 — The Scion: What a Stand Accepted Goes to the Tree's Intake](TOS-D-0101-the-scion-accepted-in-a-stand-goes-to-the-trees-intake.md), 2026-12-10, accepted by explicit operator instruction.

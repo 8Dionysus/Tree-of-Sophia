@@ -24,6 +24,16 @@
 // from the provider, checked against the observation's fingerprints, kept under
 // the stand's layer store (`media/`) and entered in its layers.json; `layers.mjs
 // send` or the Publish Bonsai workflow takes them on to R2.
+// `canon-ready` lists what a stand's bonsai lacks for the canon forms of proposals (`canon-ready.mjs`, TOS-D-0091):
+// every place it cites must show its work, witness, licence, locator and text; `locators` gathers the places' human
+// locators from the corpus into the stand's locators module (`--write` stores it).
+// `apply-accepted` writes every filled form the person accepted at the act desk of their own bridge on this machine
+// into the stand it belongs to (`apply-accepted.mjs`, TOS-D-0089, TOS-D-0099); without a bonsai named it follows
+// every stand; `--follow` keeps following the bridge.
+// After each pass, the scion is reconciled with the stands (`--no-scion` leaves it).
+// `scion` gathers the links the person accepted in every stand into one pass of unreviewed candidates for the Tree,
+// `ToS/candidate-intake/stand-scions/` (`scion.mjs`, TOS-D-0101): it reports whether the stored pass matches the
+// stands, `--write` stores it, `--check` fails when it differs.
 
 import {readFileSync,writeFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -189,7 +199,61 @@ if(command==='check'){
   if(layers)writeFileSync(join(home,'layers.json'),formatLayers(layers));
   write(mediaPath,result.module);write(graftPath,result.identities);
   console.log(`${stand}: ${result.imageId} shows ${option('--subject')} as ${option('--role')}; work ${result.workId}`);
+}else if(command==='canon-ready'&&names.length===1){
+  const {canonReady,readyLines}=await import('./canon-ready.mjs');
+  const report=canonReady(root,names[0]);
+  console.log(rest.includes('--json')?JSON.stringify(report,null,1):readyLines(report).join('\n'));
+  if(report.gaps.length)process.exit(1);
+}else if(command==='locators'&&names.length===1){
+  const {buildLocators,formatLocators}=await import('./canon-ready.mjs');
+  const {home,manifest,modules}=loadBonsai(root,names[0]);
+  const read=corpusReader(join(root,option('--corpus')??'access/web/public/public-corpus'));
+  const text=formatLocators(buildLocators(modules.alignment,read,modules.collection)),path=join(home,'locators.json');
+  const same=existsSync(path)&&readFileSync(path,'utf8')===text;
+  console.log(`${names[0]}: the stored locators ${existsSync(path)?(same?'match':'differ from'):'are missing for'} the corpus`);
+  if(rest.includes('--write')){
+    writeFileSync(path,text);
+    if(!(manifest.modules??[]).some(item=>item.id==='locators')){
+      manifest.modules.push({id:'locators',path:'locators.json',format:'tos.bonsai.locators.v1',role:{ru:'Человеческие локаторы мест подлинника для канонических форм предложений.',en:'The human locators of the original\'s places for the canon forms of proposals.'}});
+      writeFileSync(join(home,'bonsai.json'),`${JSON.stringify(manifest,null,2)}\n`);
+    }
+    console.log('stored');
+  }else if(!same)process.exit(1);
+}else if(command==='scion'&&names.length===0){
+  // What the person accepted in any stand, as unreviewed candidates for the Tree (TOS-D-0101).
+  const {readScion,scionDrift,writeScion,SCION_DIR}=await import('./scion.mjs');
+  const pass=await readScion(root),{counts}=pass.manifest;
+  console.log(`scion: ${counts.accepted} accepted links in the stands, ${counts.claims} candidate claims, ${counts.occurrences} occurrences, ${counts.residue} kept by the stands`);
+  if(rest.includes('--write')){const changed=writeScion(root,pass);console.log(changed.length?`stored in ${SCION_DIR}: ${changed.join(' ')}`:`${SCION_DIR} already matches`);}
+  else{const drift=scionDrift(root,pass);console.log(drift.length?`${SCION_DIR} differs: ${drift.join(' ')}`:`${SCION_DIR} matches the stands`);if(drift.length&&rest.includes('--check'))process.exit(1);}
+}else if(command==='apply-accepted'&&names.length<=1&&option('--bridge')){
+  // The quest journal's applier (TOS-D-0089, TOS-D-0099): every filled form the person accepted at their own bridge,
+  // written into the stand it belongs to. Without a bonsai named, every stand of the checkout is followed.
+  const {applyAccepted,followBridge}=await import('./apply-accepted.mjs');
+  const [stand=null]=names,bridge=option('--bridge'),tag=stand??'journal';
+  // A written link goes on, as a candidate, to the Tree's intake (TOS-D-0101). The scion is reconciled with the stands
+  // on start, after a pass that writes and after a pass that fails (it may fail after writing), and at the end; it
+  // never depends on the journal hearing of the write. Writing an unchanged pass changes nothing.
+  const scion=rest.includes('--no-scion')?null:async()=>{try{const {readScion,writeScion}=await import('./scion.mjs');const changed=writeScion(root,await readScion(root));
+    if(changed.length)console.log(`${tag}: scion written (${changed.join(' ')})`);}catch(error){console.log(`${tag}: scion: ${error.message}`);}};
+  // The lines of one pass come together; the scion is reconciled once after them.
+  let queued=false,running=Promise.resolve();
+  const reconcile=()=>{if(scion&&!queued){queued=true;running=running.then(()=>{queued=false;return scion();});}};
+  const log=line=>{console.log(`${tag}: ${line}`);if(/^(written|not written|apply|bridge): /.test(line))reconcile();};
+  reconcile();
+  if(rest.includes('--follow')){
+    const controller=new AbortController();
+    for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>controller.abort());
+    console.log(`${tag}: following the bridge at ${bridge}; accepted forms go into ${stand?`bonsai/${stand}/`:'the bonsai of their stands'}`);
+    await followBridge({root,stand,bridge,signal:controller.signal,log});
+    reconcile();await running;
+  }else{
+    let result;
+    try{result=await applyAccepted({root,stand,bridge,log});}finally{reconcile();await running;}
+    const {added,edited,refused}=result;
+    console.log(`${tag}: ${added.length+edited.length} written, ${refused.length} not written`);
+  }
 }else{
-  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>]');
+  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | canon-ready <bonsai> [--json] | locators <bonsai> [--write] [--corpus <dir>] | apply-accepted [<bonsai>] --bridge <http://127.0.0.1:port> [--follow] [--no-scion] | scion [--write|--check]');
   process.exit(2);
 }

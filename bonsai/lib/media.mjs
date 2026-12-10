@@ -183,7 +183,10 @@ export function mediaIssues(module,{subjects=null,identities=null,digest=null,la
   uses.forEach((use,index)=>{
     const at=`use ${index}`;
     if(!object(use)){issues.push(`${at}: not an object`);return;}
-    if(Object.keys(use).some(key=>!['subject','image','role'].includes(key)))issues.push(`${at}: unknown field`);
+    if(Object.keys(use).some(key=>!['subject','image','role','alt','caption'].includes(key)))issues.push(`${at}: unknown field`);
+    // The words of the image on its card, accepted through the caption form (TOS-D-0097): the text a screen reader
+    // speaks and a visible caption, each in the stand's two authored languages.
+    for(const key of ['alt','caption'])if(use[key]!==undefined&&!(object(use[key])&&text(use[key].ru)&&text(use[key].en)&&Object.keys(use[key]).every(language=>['ru','en'].includes(language))))issues.push(`${at}: ${key} is not {ru, en}`);
     if(!text(use.subject))issues.push(`${at}: subject`);
     else if(subjects&&!subjects.has(use.subject))issues.push(`${at}: ${use.subject} is not a subject of the stand`);
     if(!images[use.image])issues.push(`${at}: image ${use.image} is not an image of this module`);
@@ -329,7 +332,8 @@ export function readMedia(module,names=null){
     module,names,
     forSubject:subject=>uses
       .filter(use=>use.subject===subject&&images[use.image]&&works[images[use.image].work])
-      .map(use=>({role:use.role,image:{id:use.image,...images[use.image]},work:{id:images[use.image].work,...works[images[use.image].work]},names}))
+      .map(use=>({role:use.role,image:{id:use.image,...images[use.image]},work:{id:images[use.image].work,...works[images[use.image].work]},names,
+        ...(use.alt?{alt:use.alt}:{}),...(use.caption?{caption:use.caption}:{})}))
       .sort((a,b)=>MEDIA_ROLES.indexOf(a.role)-MEDIA_ROLES.indexOf(b.role)),
   };
 }

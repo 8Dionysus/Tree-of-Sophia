@@ -7,7 +7,10 @@
 //! follows the journal through an event stream, and agents reach it through
 //! MCP with the permission tiers of `access/contracts/act-commands.v1.json`.
 //! It writes nothing into the Tree's sources or a stand, admits nothing and
-//! claims no review or canon: its posture is `local_only`.
+//! claims no review or canon: its posture is `local_only`. With `--bonsai` it
+//! reads the links the person accepted from the stands' objects in their own
+//! checkout, which the bonsai's applier writes (TOS-D-0089), so the page draws
+//! them without a rebuild.
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,
@@ -459,6 +462,7 @@ pub struct Bridge {
     snapshotting: Arc<std::sync::atomic::AtomicBool>,
     site: PathBuf,
     store_dir: PathBuf,
+    bonsai: Option<PathBuf>,
     token: String,
     hosts: Vec<String>,
     origins: Vec<String>,
@@ -544,6 +548,7 @@ impl Bridge {
             snapshotting: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             site: site.to_owned(),
             store_dir: store_dir.to_owned(),
+            bonsai: None,
             token: random_token().map_err(|e| format!("bridge token: {e}"))?,
             origins: hosts.iter().map(|host| format!("http://{host}")).collect(),
             hosts,
@@ -552,6 +557,54 @@ impl Bridge {
             connections: AtomicUsize::new(0),
             streams: AtomicUsize::new(0),
         })
+    }
+
+    /// Read the accepted links of the stands' objects from the person's own checkout (`bonsai/` of it).
+    pub fn with_bonsai(mut self, bonsai: Option<PathBuf>) -> Self {
+        self.bonsai = bonsai;
+        self
+    }
+
+    /// The links of a stand's objects (or accepted) module written from the person's accepted
+    /// proposals (`form` `act:…`).
+    fn accepted_links(&self, stand: &str) -> Response {
+        let Some(bonsai) = &self.bonsai else {
+            return Response::json(404, &json!({"error": "bridge_no_bonsai"}));
+        };
+        if stand.is_empty()
+            || stand.len() > 48
+            || !stand.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
+        {
+            return Response::json(404, &json!({"error": "bridge_unknown"}));
+        }
+        // A stand keeps its accepted links in its objects module, or, without one, in its
+        // accepted module (TOS-D-0099): both are read, in that order.
+        let mut links: Vec<Value> = Vec::new();
+        for name in ["objects.json", "accepted.json"] {
+            let module: Value = match std::fs::read(bonsai.join(stand).join(name)) {
+                Ok(bytes) => match serde_json::from_slice(&bytes) {
+                    Ok(value) => value,
+                    Err(_) => {
+                        return Response::json(500, &json!({"error": "bridge_bonsai_objects"}));
+                    }
+                },
+                Err(_) => continue,
+            };
+            links.extend(
+                module["links"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|link| {
+                        link["form"]
+                            .as_str()
+                            .is_some_and(|form| form.starts_with("act:"))
+                            && link["accepted"].is_object()
+                    })
+                    .cloned(),
+            );
+        }
+        Response::json(200, &json!({"stand": stand, "links": links}))
     }
 
     /// Append under the journal's lock, then wait outside it until the store holds the records on disk.
@@ -643,6 +696,9 @@ impl Bridge {
             "queue": {"open": state.queue(), "soft": self.profile.review_queue_soft, "max": self.profile.review_queue_max},
             "pace": {"step_ms": self.profile.pace_step_ms, "max_ms": self.profile.pace_max_ms},
             "streams": self.streams.load(Ordering::Relaxed),
+            "bonsai": self.bonsai.is_some(),
+            "window": self.profile.max_window_records,
+            "body": self.profile.max_body_bytes,
         })
     }
 
@@ -1259,6 +1315,9 @@ impl Bridge {
                 let status = self.status(&mut state);
                 Response::json(200, &status)
             }
+            ("GET", api) if api.starts_with("bonsai/") && api.ends_with("/links") => {
+                self.accepted_links(&api["bonsai/".len()..api.len() - "/links".len()])
+            }
             _ => Response::json(404, &json!({"error": "bridge_unknown"})),
         }
     }
@@ -1454,7 +1513,7 @@ pub fn serve(listener: TcpListener, bridge: Arc<Bridge>) -> std::io::Result<()> 
 
 // ---------------------------------------------------------------- command
 
-const USAGE: &str = "usage: tos bridge [LOOPBACK:PORT] --site BUILT_SITE_DIR --store STORE_DIR\n       tos bridge mcp --connect LOOPBACK:PORT   MCP over stdio, relayed to a running bridge\n";
+const USAGE: &str = "usage: tos bridge [LOOPBACK:PORT] --site BUILT_SITE_DIR --store STORE_DIR [--bonsai CHECKOUT_BONSAI_DIR]\n       tos bridge mcp --connect LOOPBACK:PORT   MCP over stdio, relayed to a running bridge\n";
 
 fn loopback(text: &str) -> Option<SocketAddr> {
     let address: SocketAddr = text.parse().ok()?;
@@ -1516,8 +1575,8 @@ pub fn run_if_requested(
         return None;
     }
     let mut rest = args[1..].iter();
-    let (mut address, mut site, mut store, mut connect, mut relay_mode) =
-        (None, None, None, None, false);
+    let (mut address, mut site, mut store, mut bonsai, mut connect, mut relay_mode) =
+        (None, None, None, None, None, false);
     while let Some(arg) = rest.next() {
         match arg.as_str() {
             "--help" | "-h" => {
@@ -1526,6 +1585,7 @@ pub fn run_if_requested(
             }
             "--site" => site = rest.next().map(PathBuf::from),
             "--store" => store = rest.next().map(PathBuf::from),
+            "--bonsai" => bonsai = rest.next().map(PathBuf::from),
             "--connect" => connect = rest.next().cloned(),
             "mcp" if !relay_mode && address.is_none() => relay_mode = true,
             other if address.is_none() && !other.starts_with("--") => {
@@ -1582,8 +1642,16 @@ pub fn run_if_requested(
     };
     let bound = listener.local_addr().unwrap_or(address);
     let started = Instant::now();
+    if let Some(dir) = bonsai.as_deref().filter(|dir| !dir.is_dir()) {
+        let _ = writeln!(
+            stderr,
+            "tos bridge: --bonsai {} is not a directory",
+            dir.display()
+        );
+        return Some(2);
+    }
     let bridge = match Bridge::open(&site, &store, bound, profile.clone()) {
-        Ok(bridge) => Arc::new(bridge),
+        Ok(bridge) => Arc::new(bridge.with_bonsai(bonsai)),
         Err(error) => {
             let _ = writeln!(stderr, "tos bridge: {error}");
             return Some(1);
@@ -2038,6 +2106,71 @@ mod tests {
             (0, 41)
         );
         assert!(fourth.restored().note.is_some());
+        let _ = std::fs::remove_dir_all(&f.dir);
+    }
+
+    #[test]
+    fn the_page_reads_the_accepted_links_of_a_stand_from_the_named_bonsai() {
+        let f = fixture("bonsai", None);
+        let key = cookie(f.address);
+        // Without --bonsai the bridge reads no stand.
+        assert_eq!(
+            get(f.address, "/__bridge/v1/bonsai/antiquity/links", &key).0,
+            404
+        );
+        let bonsai = f.dir.join("bonsai");
+        std::fs::create_dir_all(bonsai.join("antiquity")).unwrap();
+        std::fs::write(
+            bonsai.join("antiquity/objects.json"),
+            json!({"links": [
+                {"kind": "develops", "from": {"w": "a", "loc": "1"}, "to": {"w": "b", "loc": "2"}, "form": "collection.passages[0].body"},
+                {"kind": "echoes", "from": {"w": "a", "loc": "1"}, "to": {"w": "c", "loc": "3"}, "form": "act:p1", "words": "w", "accepted": {"proposal": "p1"}}
+            ]})
+            .to_string(),
+        )
+        .unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let bridge = Bridge::open(
+            &f.dir.join("site"),
+            &f.dir.join("store2"),
+            address,
+            default_profile(),
+        )
+        .unwrap()
+        .with_bonsai(Some(bonsai.clone()));
+        std::thread::spawn(move || serve(listener, Arc::new(bridge)));
+        let key = cookie(address);
+        assert_eq!(
+            get(address, "/__bridge/v1/bonsai/antiquity/links", "").0,
+            403
+        );
+        let (status, _, body) = get(address, "/__bridge/v1/bonsai/antiquity/links", &key);
+        assert_eq!(status, 200);
+        let out: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(out["links"].as_array().unwrap().len(), 1);
+        assert_eq!(out["links"][0]["form"], "act:p1");
+        // A stand without an objects module keeps its accepted links in accepted.json (TOS-D-0099).
+        std::fs::create_dir_all(bonsai.join("aesthetics")).unwrap();
+        std::fs::write(
+            bonsai.join("aesthetics/accepted.json"),
+            r#"{"schema":"tos.bonsai.accepted.v1","links":[{"kind":"echoes","form":"act:a1","accepted":{"proposal":"a1"}},{"kind":"echoes","form":"act:a2"}]}"#,
+        )
+        .unwrap();
+        let (status, _, body) = get(address, "/__bridge/v1/bonsai/aesthetics/links", &key);
+        let out: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!((status, out["links"].as_array().unwrap().len()), (200, 1));
+        assert_eq!(out["links"][0]["form"], "act:a1");
+        // A stand the checkout does not hold has no links; a path outside the stands is refused.
+        let (status, _, body) = get(address, "/__bridge/v1/bonsai/population/links", &key);
+        assert_eq!((status, body.contains("[]")), (200, true));
+        assert_eq!(get(address, "/__bridge/v1/bonsai/../links", &key).0, 404);
+        let (_, _, body) = get(address, "/__bridge/v1/hello", &key);
+        assert!(body.contains("\"bonsai\":true"));
+        assert!(body.contains(&format!(
+            "\"window\":{}",
+            default_profile().max_window_records
+        )));
         let _ = std::fs::remove_dir_all(&f.dir);
     }
 

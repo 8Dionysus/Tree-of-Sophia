@@ -206,7 +206,7 @@ impl ActJournal {
     }
 
     /// The review queue by group: most open proposals first, then the oldest.
-    pub(super) fn review(&self, limit: usize) -> JsonValue {
+    pub(super) fn review(&self, limit: usize, offset: usize) -> JsonValue {
         self.clean_review_index();
         let kept = self.review_index.borrow();
         let mut groups: Vec<(u32, &GroupTrack, u64)> = self
@@ -231,6 +231,7 @@ impl ActJournal {
         groups.sort_by(|a, b| b.1.open.len().cmp(&a.1.open.len()).then(a.2.cmp(&b.2)));
         let rows = groups
             .iter()
+            .skip(offset)
             .take(limit)
             .map(|(group, track, _)| {
                 let mut models: Vec<&str> =
@@ -270,8 +271,8 @@ impl ActJournal {
     }
 
     /// Proposals the person accepted, newest decision first, each with its review and
-    /// whether a live change packet already names it.
-    pub(super) fn decided(&self, limit: usize) -> JsonValue {
+    /// whether a live change packet already names it; `offset` skips that many of the newest.
+    pub(super) fn decided(&self, limit: usize, offset: usize) -> JsonValue {
         self.clean_review_index();
         let kept = self.review_index.borrow();
         let unpacked = kept
@@ -287,6 +288,7 @@ impl ActJournal {
                 array(
                     kept.accepted
                         .iter()
+                        .skip(offset)
                         .take(limit)
                         .map(|(_, proposal, review, decision)| {
                             object(vec![

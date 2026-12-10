@@ -1,13 +1,18 @@
 import { defineConfig, type Plugin } from "vite";
 import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 // The research core's revision is the same digest the history capture records for it.
 import { readCore } from "../../bonsai/lib/history.mjs";
 // Every light theme of the public site is the night's stylesheets in its own colours, added at build time.
 import { themePostcss } from "./src/public-research/themes.mjs";
 // The public site's build writes the site's copy of the layers into its output.
 import { siteLayers } from "./site-layers.mjs";
+// The live interface (TOS-D-0090): `npm run live` lets an agent change the stands' look in place, each change a local
+// commit, with the panel «Интерфейс» to go back.
+import { interfaceEdits } from "./tools/interface-edits/plugin.mjs";
+import { learnPath } from "../app/learn/plugin.mjs";
 
 // What a page would otherwise compute before its first view, known when it is built:
 // - the research core's revision, the digest of its canonical form (bonsai/lib/history.mjs);
@@ -39,6 +44,34 @@ function aestheticsPlaceLabels(): Plugin {
   };
 }
 
+// The links the person accepted and landed in a stand's bonsai (TOS-D-0089, TOS-D-0099) go into the build: only those
+// links, not the whole module, for every stand that keeps any — in its objects module or its accepted module. The
+// person's bridge adds what is accepted after the build.
+function acceptedLinks(): Plugin {
+  const id = "virtual:tos-accepted-links";
+  const bonsai = fileURLToPath(new URL("../../bonsai/", import.meta.url));
+  return {
+    name: "tos-accepted-links",
+    resolveId: candidate => candidate === id ? "\0" + id : null,
+    load(candidate) {
+      if (candidate !== "\0" + id) return null;
+      const landed: Record<string, unknown[]> = {};
+      for (const stand of readdirSync(bonsai).sort()) {
+        if (!existsSync(join(bonsai, stand, "bonsai.json"))) continue;
+        for (const name of ["objects.json", "accepted.json"]) {
+          const source = join(bonsai, stand, name);
+          if (!existsSync(source)) continue;
+          this.addWatchFile(source);
+          const {links = []}: {links?: Array<{form?: string; accepted?: unknown}>} = JSON.parse(readFileSync(source, "utf8"));
+          const accepted = links.filter(link => String(link.form ?? "").startsWith("act:") && link.accepted);
+          if (accepted.length) (landed[stand] ??= []).push(...accepted);
+        }
+      }
+      return `export default ${JSON.stringify(landed)};`;
+    },
+  };
+}
+
 function buildFacts(): Plugin {
   const stand = fileURLToPath(new URL("../../bonsai/zarathustra", import.meta.url));
   return {
@@ -64,12 +97,35 @@ export const buildIdentity=/^${IDENTITY_MARK}(?!0{64}$)[0-9a-f]{64}$/.test(mark)
   };
 }
 
+// The dev server turns a JSON file into a JavaScript module, while a browser that sees `import(json, {with:{type:'json'}})`
+// insists on a JSON response and refuses it: under the live interface every reader that loads JSON on demand failed to
+// start. The build bundles these imports itself; the dev server takes the attribute off.
+function devJsonImports() {
+  const ATTRIBUTE = /(import\(\s*(['"])[^'"]+\.json\2)\s*,\s*\{\s*with\s*:\s*\{\s*type\s*:\s*(['"])json\3\s*\}\s*\}\s*\)/g;
+  return {
+    name: "tos-dev-json-imports",
+    apply: "serve" as const,
+    enforce: "pre" as const,
+    transform(code: string, id: string) {
+      if (!/\.(m?js|ts)$/.test(id.split("?")[0]) || !code.includes("type")) return null;
+      const out = code.replace(ATTRIBUTE, "$1)");
+      return out === code ? null : { code: out, map: null };
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const publicResearch = mode === "public-research";
   const android = mode === "android";
+  const live = process.env.TOS_INTERFACE_LIVE === "1";
+  // Under the live interface the person's own bridge keeps the act journal, MCP and the accepted links of the bonsai.
+  const bridge = live ? process.env.TOS_BRIDGE : undefined;
   return {
   base: "/__research/",
-  plugins: [buildFacts(), aestheticsPlaceLabels(), ...(publicResearch || android ? [siteLayers()] : [])],
+  plugins: [buildFacts(), aestheticsPlaceLabels(), acceptedLinks(), devJsonImports(), ...(publicResearch || android ? [siteLayers()] : []),
+    ...(live ? [interfaceEdits({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge}),
+      // The path of initiation of the desktop application (access/app): its lessons and the scroll of what was learned.
+      learnPath({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge})] : [])],
   css: { postcss: { plugins: [themePostcss()] } },
   server: {
     host: "127.0.0.1",
