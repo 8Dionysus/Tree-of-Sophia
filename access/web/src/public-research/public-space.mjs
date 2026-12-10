@@ -1377,17 +1377,24 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       const b=button('', 'lens');b.setAttribute('aria-pressed',String(lens===item.id));b.dataset.positions=kind;b.dataset.lens=item.id;if(overflow&&rank>=4)b.dataset.extra='true';
       b.append(hasIcon(item.id)?iconElement(document,item.id,'lens-icon',18):el('span','lens-icon',item.icon),el('span','lens-name',tr(item.title,locale())));
       setHint(b,tr(item.description,locale()));
-      b.addEventListener('click',event=>{previewLens(null);lens=item.id;delete lensRail.dataset.open;const refocus=event.detail===0||lensList.contains(document.activeElement);
+      // A lens chosen by a pointer is lit at once, and the space is drawn for it after that frame is painted.
+      b.addEventListener('click',event=>{
+        if(event.detail>0&&typeof requestAnimationFrame==='function'&&item.id!==lens){const turn=++lensTurn,refocus=lensList.contains(document.activeElement);
+          for(const other of lensList.querySelectorAll('.lens'))other.setAttribute('aria-pressed',String(other===b||(other.dataset.more!==undefined&&b.dataset.extra==='true')));
+          afterPaint(()=>{if(turn===lensTurn&&!destroyed)chooseLens(item,refocus);});return;}
+        lensTurn++;chooseLens(item,event.detail===0||lensList.contains(document.activeElement));});
+      function chooseLens(item,refocus){previewLens(null);lens=item.id;delete lensRail.dataset.open;
       // An open branch reads on the tree, on the scale of time and on the map of places; other lenses look at the whole space.
       if(route&&!['tree','time','space'].includes(lens)){route=null;routeStepNode=null;shell.dataset.journey='false';}browsingRoutes=false;persistView();paintLenses();reflect();frameSky();
       // A chosen star the new lens does not show is let go, so its card does not speak of a star that is gone;
       // one it shows is brought into the free area.
       if(selected&&!shownView?.nodes?.some(node=>node.id===selected))closePanel();else if(selected)sky?.reveal(selected);
       // The lenses are drawn again; the keyboard stays on the one it chose.
-      if(refocus){const pressed=lensList.querySelector('.lens[aria-pressed="true"]');(pressed?.dataset.extra&&lensRail.dataset.open!=='true'?lensList.querySelector('[data-more]'):pressed)?.focus({preventScroll:true});}});
+      if(refocus){const pressed=lensList.querySelector('.lens[aria-pressed="true"]');(pressed?.dataset.extra&&lensRail.dataset.open!=='true'?lensList.querySelector('[data-more]'):pressed)?.focus({preventScroll:true});}}
       // Pointing at a lens, or reaching it by the keyboard, lights in the space the stars it would show.
-      b.addEventListener('pointerenter',()=>lensAt.enter(item.id));b.addEventListener('pointerleave',()=>lensAt.leave(item.id));
-      b.addEventListener('focus',()=>lensAt.focus(item.id));b.addEventListener('blur',()=>lensAt.blur(item.id));
+      // Only a hovering pointer or the keyboard previews a lens: a finger's tap chooses it, and a preview first would only delay the answer.
+      b.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')lensAt.enter(item.id);});b.addEventListener('pointerleave',()=>lensAt.leave(item.id));
+      b.addEventListener('focus',()=>{if(b.matches?.(':focus-visible')!==false)lensAt.focus(item.id);});b.addEventListener('blur',()=>lensAt.blur(item.id));
       lensList.append(b);}
     if(overflow){
       const chosenExtra=lenses.findIndex(item=>item.id===lens)>=4,more=button('','lens lens-more');more.dataset.more='true';
@@ -1949,7 +1956,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function selectNode(id,{fromMap=false}={}){
     if(interaction==='connect'){const nextId=id;if(!connectIds.length){connectIds=[nextId];renderInteraction();return;}if(nextId===connectIds[0])return;connectIds=[connectIds[0],nextId];interaction=null;renderInteraction();openRelationDialog();return;}
     if(interaction==='compare'){if(!compareIds.includes(id))compareIds.push(id);if(compareIds.length===2){interaction=null;renderInteraction();renderComparison();}else renderInteraction();return;}
-    selectActual(id,{reveal:!fromMap});
+    selectActual(id,{reveal:!fromMap,paintFirst:fromMap});
   }
   function renderInteraction(){
     modeBanner.hidden=!interaction;const first=(interaction==='connect'?connectIds:compareIds)[0];
@@ -1965,7 +1972,14 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function previewMaterial(materialId){measureOpen=false;const id=graphIdForMaterial(materialId);selected=id;selectedEdge=null;browsingRoutes=false;searchValue='';search.value='';searchResults.hidden=true;search.blur();personal.hidden=true;columnOpen=true;sky?.selectEdge(null);if(graphState().nodes.some(item=>item.id===id)){sky?.select(id);sky?.reveal(id);}reflect();sky?.refresh();}
   // Choosing a star on the map leaves the map where it is. Choosing it from a list,
   // a link or a step brings it into view only if it would otherwise stay hidden.
-  function selectActual(id,{reveal=false}={}){const changed=id!==selected;measureOpen=false;selected=id;selectedEdge=null;browsingRoutes=false;personal.hidden=true;columnOpen=true;
+  // A star tapped on the map lights at once, and its card is laid after that frame is painted: the response to the
+  // finger comes first, the reading a moment after (INP, the time from an input to the next paint).
+  let selectTurn=0,lensTurn=0;
+  const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
+  function selectActual(id,{reveal=false,paintFirst=false}={}){
+    const turn=++selectTurn;
+    if(paintFirst&&id!==selected&&typeof requestAnimationFrame==='function'){sky?.select(id);sky?.selectEdge(null);afterPaint(()=>{if(turn===selectTurn&&!destroyed)selectActual(id,{reveal});});return;}
+    const changed=id!==selected;measureOpen=false;selected=id;selectedEdge=null;browsingRoutes=false;personal.hidden=true;columnOpen=true;
     // In a lens that groups, the map is drawn again so that the chosen star's whole neighbourhood is on it; on the
     // Population's tree a chosen member is drawn again as a star, out of the dots.
     if(changed&&(profile==='population'||(!measuredLens(lens)&&(core||lens!=='tree'))))refreshSky();
@@ -1976,9 +1990,9 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     if(changed){reading.scrollTop=0;panelContent.scrollTop=0;}
     renderOrientation();sky?.refresh();if(reveal||!desktop())sky?.reveal(id);}
   // A chosen link brings its stars into the view and turns the space toward them.
-  function selectEdge(id){measureOpen=false;selectedEdge=id;selected=null;browsingRoutes=false;personal.hidden=true;columnOpen=true;sky?.select(null);sky?.selectEdge(id);renderColumn();renderOrientation();refreshSky();}
+  function selectEdge(id){selectTurn++;measureOpen=false;selectedEdge=id;selected=null;browsingRoutes=false;personal.hidden=true;columnOpen=true;sky?.select(null);sky?.selectEdge(id);renderColumn();renderOrientation();refreshSky();}
   function openPanel(){columnOpen=true;renderColumn();sky?.refresh();}
-  function closePanel(){const leaving=!!selected&&!route;selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);
+  function closePanel(){selectTurn++;const leaving=!!selected&&!route;selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);
     // Leaving a chosen star on the tree, the view steps back to the whole tree, turned as the reader left it.
     if(leaving&&(treeView()||gatherView()))sky?.frame?.();if(!route)columnOpen=false;
     // A member let go on the Population's tree goes back among the dots.
