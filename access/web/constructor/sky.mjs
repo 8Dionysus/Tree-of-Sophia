@@ -1331,6 +1331,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // The boxes of what lies over the sky and takes a pointer: the stand's panels and bars in the sky's own element, and
   // whatever the page lays over it from outside. A point outside all of them needs no hit test: it is the sky's.
   const SKY_LAYERS=new Set(['tree-sky','tree-rings','tree-rules','tree-stars','tree-clusters','edge-labels']);
+  // A modal dialog (showModal) makes the whole page beneath it inert, past its own box: then every place is hit-tested.
+  function modalOpen(){
+    if(root.closest?.('[inert]'))return true;
+    try{return !!document.querySelector('dialog:modal');}catch{return !!document.querySelector('dialog[open][aria-modal="true"]');}
+  }
   function coverBoxes(){
     const o=root.getBoundingClientRect(),boxes=[],add=el=>{
       if(el.hidden||SKY_LAYERS.has(el.classList?.[0]))return;const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return;
@@ -1338,6 +1343,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       // A layer that lets the pointer through may still hold controls that do not: it counts, and the hit test decides.
       boxes.push({left:r.left-o.left,top:r.top-o.top,right:r.right-o.left,bottom:r.bottom-o.top});
     };
+    if(modalOpen())return [{left:-Infinity,top:-Infinity,right:Infinity,bottom:Infinity}];
     for(const el of root.children)add(el);
     for(const el of document.body.children)if(!el.contains(root)&&el.nodeType===1){const position=getComputedStyle(el).position;if(position==='fixed'||position==='absolute'||position==='sticky')add(el);}
     return boxes;

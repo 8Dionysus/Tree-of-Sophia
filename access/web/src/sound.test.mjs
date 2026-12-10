@@ -17,10 +17,12 @@ function fakeContext() {
   const made = [];
   const param = () => { const p = {value: 0, calls: []}; for (const name of ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', 'setTargetAtTime'])
     p[name] = (...args) => { if (!args.every(Number.isFinite)) throw new Error(`${name}(${args}) is not finite`); p.calls.push([name, ...args]); return p; }; return p; };
-  const node = kind => { const n = {kind, connect: () => n, start: (...a) => { n.start = a; }, stop: t => { n.stopAt = t; }, frequency: param(), detune: param(), gain: param(), Q: param(), pan: param()}; made.push(n); return n; };
+  const node = kind => { const n = {kind, connect: () => n, start: (...a) => { n.start = a; }, stop: t => { n.stopAt = t; }, frequency: param(), detune: param(), gain: param(), Q: param(), pan: param(),
+    threshold: param(), knee: param(), ratio: param(), attack: param(), release: param()}; made.push(n); return n; };
   return {made, sampleRate: 48000, currentTime: 0, destination: node('destination'),
     createOscillator: () => node('osc'), createGain: () => node('gain'), createBiquadFilter: () => node('filter'), createStereoPanner: () => node('pan'),
-    createBufferSource: () => node('source'), createBuffer: (c, length) => ({getChannelData: () => new Float32Array(length)})};
+    createBufferSource: () => node('source'), createConvolver: () => node('convolver'), createDynamicsCompressor: () => node('compressor'),
+    createBuffer: (c, length) => ({getChannelData: () => new Float32Array(length)})};
 }
 
 describe('the sound language', () => {
@@ -116,6 +118,16 @@ describe('the sound language', () => {
     const player = createPlayer(contract, {AudioContextClass: null});
     expect(player.play('accept')).toMatchObject({play: false, why: 'no audio'});
     expect(player.action('tos.page.search')).toMatchObject({play: false, why: 'silent'});
+  });
+  it('waits for held audio as long as the deployment profile says, and no longer', async () => {
+    for (const [late, plays] of [[300, true], [900, false]]) {
+      let clock = 0, ctx;
+      class Held { constructor() { ctx = Object.assign(fakeContext(), {state: 'suspended', resume: () => new Promise(done => setTimeout(() => { clock = late; ctx.state = 'running'; done(); }, 0))}); return ctx; } }
+      const player = createPlayer(contract, {settings: full, resumeMs: 800, AudioContextClass: Held, now: () => clock, random: seeded(1)});
+      expect(player.play('accept')).toMatchObject({play: true, pending: true});
+      await new Promise(done => setTimeout(done, 5));
+      expect(ctx.made.some(n => n.kind === 'osc')).toBe(plays);
+    }
   });
   it('keeps the person\'s sound in the progress, for every door', () => {
     const first = mergeProgress({steps: {}}, {sound: {mode: 'full', volume: 0.333}});

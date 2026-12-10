@@ -55,8 +55,9 @@ const post = (path, body = {}) => fetch(path, {method: 'POST', headers: {'conten
 // person's sound (mode, volume) is the one the doors keep in learn.json.
 sound = await (async () => {
   try {
-    const [sm, contract, learn] = await Promise.all([import('/sound.mjs'), fetch('/sound.json').then(r => r.json()), fetch('/v1/learn').then(r => r.json()).catch(() => ({}))]);
-    const player = sm.createPlayer(contract, {settings: {...contract.defaults, ...(learn.sound ?? {})},
+    const [sm, contract, learn, deployment] = await Promise.all([import('/sound.mjs'), fetch('/sound.json').then(r => r.json()),
+      fetch('/v1/learn').then(r => r.json()).catch(() => ({})), fetch('/deployment.json').then(r => r.json()).catch(() => ({}))]);
+    const player = sm.createPlayer(contract, {settings: {...contract.defaults, ...(learn.sound ?? {})}, resumeMs: deployment.web?.sound_resume_ms,
       world: () => ({hidden: document.hidden, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches})});
     for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => player.unlock(), {capture: true, passive: true});
     addEventListener('click', event => { if (event.target.closest?.('button,a[href]') && !event.target.closest('.door')) player.event('touch'); }, {capture: true});

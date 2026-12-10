@@ -160,6 +160,12 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     expect([...box.querySelectorAll('.ad-media-grounds dt')].map(node=>node.textContent)).toEqual(['titles.0','made.0','dating']);
     expect(box.querySelector('.ad-source-edition summary').textContent).toBe('Запись поставщика');
   });
+  it('the Was column reads another language\'s words from the bonsai\'s catalogue',async()=>{
+    const {loadBonsaiCatalog}=await import('../../../../bonsai/lib/locales.mjs');
+    await loadBonsaiCatalog('de');
+    const {box}=show(record({title}),'de');
+    expect(box.querySelector('.ad-diff-row[data-lang=de] .ad-diff-was').textContent).toBe('Worauf ein Richter achten soll');
+  });
   it('a fragment as the old place and the new, with its edges; a short alt keeps «Принять» closed',()=>{
     const {state,box}=show(record({fragment}));
     expect(state.ok).toBe(true);
