@@ -119,12 +119,15 @@ describe('the sound language', () => {
     expect(player.play('accept')).toMatchObject({play: false, why: 'no audio'});
     expect(player.action('tos.page.search')).toMatchObject({play: false, why: 'silent'});
   });
-  it('waits for held audio as long as the deployment profile says, and no longer', async () => {
-    for (const [late, plays] of [[300, true], [900, false]]) {
+  it('waits for held audio as long as the deployment profile says, no longer, and not past a change of settings or a hidden window', async () => {
+    for (const [late, plays, silenced, hides] of [[300, true, false, false], [900, false, false, false], [300, false, true, false], [300, false, false, true]]) {
+      const page = {hidden: false};
       let clock = 0, ctx;
       class Held { constructor() { ctx = Object.assign(fakeContext(), {state: 'suspended', resume: () => new Promise(done => setTimeout(() => { clock = late; ctx.state = 'running'; done(); }, 0))}); return ctx; } }
-      const player = createPlayer(contract, {settings: full, resumeMs: 800, AudioContextClass: Held, now: () => clock, random: seeded(1)});
+      const player = createPlayer(contract, {settings: full, resumeMs: 800, world: () => page, AudioContextClass: Held, now: () => clock, random: seeded(1)});
       expect(player.play('accept')).toMatchObject({play: true, pending: true});
+      if (silenced) player.set({mode: 'off'});
+      if (hides) page.hidden = true;
       await new Promise(done => setTimeout(done, 5));
       expect(ctx.made.some(n => n.kind === 'osc')).toBe(plays);
     }

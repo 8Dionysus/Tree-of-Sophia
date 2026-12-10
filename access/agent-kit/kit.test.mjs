@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn, execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
-import {mkdtempSync, existsSync, statSync} from 'node:fs';
+import {mkdtempSync, existsSync, statSync, readdirSync, readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -28,6 +28,20 @@ test('capabilities come from the contracts in the checkout', () => {
   assert.ok(all.page_commands.some(command => command.id === 'tos.page.context'));
   assert.ok(all.agent_roles.length > 0);
   assert.match(all.authority, /Принять/);
+});
+
+// A playbook names tools by their mirrored (wire) names; a wrong spelling fails the agent at that step.
+test('every tool a playbook names is one the stands register', () => {
+  const registered = new Set();
+  const walk = dir => { for (const entry of readdirSync(dir, {withFileTypes: true})) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) walk(path);
+    else if (/\.(m?js|ts)$/.test(entry.name)) for (const [, name] of readFileSync(path, 'utf8').matchAll(/['"`](tos\.[A-Za-z0-9._-]+)/g)) registered.add(wireName(name));
+  } };
+  walk(join(repo, 'access', 'web', 'src'));
+  for (const one of playbooks(join(here, 'playbooks')))
+    for (const [name] of one.body.matchAll(/tos_[A-Za-z0-9_-]+/g))
+      if (!name.endsWith('_') && !name.startsWith('tos_kit_')) assert.ok(registered.has(name), `${one.name}: ${name} is not a registered tool`);
 });
 
 test('every playbook is a skill with a name and a description', () => {

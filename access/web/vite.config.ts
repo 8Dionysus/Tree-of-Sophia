@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from "vite";
 import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 // The research core's revision is the same digest the history capture records for it.
 import { readCore } from "../../bonsai/lib/history.mjs";
 // Every light theme of the public site is the night's stylesheets in its own colours, added at build time.
@@ -46,20 +47,30 @@ function aestheticsPlaceLabels(): Plugin {
   };
 }
 
-// The links the person accepted and landed in a stand's objects (TOS-D-0089) go into the build: only those links,
-// not the whole module. The person's bridge adds what is accepted after the build.
+// The links the person accepted and landed in a stand's bonsai (TOS-D-0089, TOS-D-0099) go into the build: only those
+// links, not the whole module, for every stand that keeps any — in its objects module or its accepted module. The
+// person's bridge adds what is accepted after the build.
 function acceptedLinks(): Plugin {
   const id = "virtual:tos-accepted-links";
-  const source = fileURLToPath(new URL("../../bonsai/antiquity/objects.json", import.meta.url));
+  const bonsai = fileURLToPath(new URL("../../bonsai/", import.meta.url));
   return {
     name: "tos-accepted-links",
     resolveId: candidate => candidate === id ? "\0" + id : null,
     load(candidate) {
       if (candidate !== "\0" + id) return null;
-      this.addWatchFile(source);
-      const {links = []}: {links?: Array<{form?: string; accepted?: unknown}>} = JSON.parse(readFileSync(source, "utf8"));
-      const accepted = links.filter(link => String(link.form ?? "").startsWith("act:") && link.accepted);
-      return `export default ${JSON.stringify({antiquity: accepted})};`;
+      const landed: Record<string, unknown[]> = {};
+      for (const stand of readdirSync(bonsai).sort()) {
+        if (!existsSync(join(bonsai, stand, "bonsai.json"))) continue;
+        for (const name of ["objects.json", "accepted.json"]) {
+          const source = join(bonsai, stand, name);
+          if (!existsSync(source)) continue;
+          this.addWatchFile(source);
+          const {links = []}: {links?: Array<{form?: string; accepted?: unknown}>} = JSON.parse(readFileSync(source, "utf8"));
+          const accepted = links.filter(link => String(link.form ?? "").startsWith("act:") && link.accepted);
+          if (accepted.length) (landed[stand] ??= []).push(...accepted);
+        }
+      }
+      return `export default ${JSON.stringify(landed)};`;
     },
   };
 }

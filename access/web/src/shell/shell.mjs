@@ -21,7 +21,7 @@ import deployment from '../../../profiles/deployment-profile.default.v1.json' wi
 import * as km from '../keymap.mjs';
 import * as sm from '../sound.mjs';
 import {loadLocale, localeValue, resolveLocale} from '../public-research/locale.mjs';
-import {progressStore} from './progress.mjs';
+import {progressStore, safeLocalStorage} from './progress.mjs';
 import css from './shell.css?inline';
 
 export const SHELL_ID = 'tos-app-shell';
@@ -103,7 +103,7 @@ const el = (tag, props = {}, ...children) => {
  * Mount the shell once per page. `acts` and `desk` are the page's act journal and review desk when it has them (a
  * stand); `locale` the page's interface language. Returns the shell's interface, also at `window.tosShell`.
  */
-export async function mountTreeShell({acts = null, desk = null, locale = () => document.documentElement.lang || 'en', app = appContext(), storage = globalThis.localStorage} = {}) {
+export async function mountTreeShell({acts = null, desk = null, locale = () => document.documentElement.lang || 'en', app = appContext(), storage = safeLocalStorage()} = {}) {
   if (window.tosShell) { window.tosShell.connect({acts, desk}); return window.tosShell; }
   const lang = () => resolveLocale(locale());
   const t = (key, ...values) => localeValue(W[key], lang()).replace(/\{(\d+)\}/g, (match, index) => index < values.length ? String(values[index]) : match);
@@ -140,10 +140,23 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   const help = el('section', {className: 'help', role: 'dialog', hidden: true});
   shadow.append(hint, strip, toast, help);
 
+  // The topmost modal is the one opened last (the top layer is not queryable); the strip and the guide live in it.
+  const openedDialogs = [];
+  observe(records => {
+    for (const {target} of records) {
+      if (target.localName !== 'dialog') continue;
+      const at = openedDialogs.indexOf(target); if (at >= 0) openedDialogs.splice(at, 1);
+      if (target.open) openedDialogs.push(target);
+    }
+  }, document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
+  const isModal = dialog => { try { return dialog.matches(':modal'); } catch { return false; } };
+  const topModal = () => [...document.querySelectorAll('dialog[open]')].filter(isModal)
+    .sort((a, b) => openedDialogs.indexOf(a) - openedDialogs.indexOf(b)).at(-1) ?? null;
+
   function placeHost() {
     if (life.signal.aborted) return;
     // A modal sheet makes the rest of the page inert; the strip moves into it to stay at hand, and back when it closes.
-    const modal = [...document.querySelectorAll('dialog[open]')].find(dialog => { try { return dialog.matches(':modal'); } catch { return false; } });
+    const modal = topModal();
     const parent = modal ?? document.body;
     if (host.parentNode !== parent) parent.append(host);
   }
@@ -175,9 +188,12 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   // ---------------------------------------------------------------- the sound language (TOS-D-0095)
   // A voice follows what happened. The page's owners say what happened with a `tos-action` event ({action, by}) or a
   // `tos-sound` event ({event, by, key}); the shell hears the journal and the interface history itself.
+  // Silent until the person's saved sound is read (below, with the progress); then their mode, or the contract's default.
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sound = typeof AudioContext === 'function' || typeof webkitAudioContext === 'function'
-    ? sm.createPlayer(soundContract, {resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
+    ? sm.createPlayer(soundContract, {settings: {...soundContract.defaults, mode: 'off'}, resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
+  // The shell's own measures (a turn, a settle, a zoom, a tick) are the contract's `listening`.
+  const listen = soundContract?.listening ?? {};
   let lastVoice = 0;
   const recent = [];
   const heard = (result, what) => {
@@ -194,7 +210,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   on(document, 'public-research-selection', event => { const id = event.detail?.id ?? null; if (id && id !== chosen) hear('space.select', {key: id}); chosen = id; });
   on(document, 'public-research-workspace-history', event => sounding(event.detail?.direction === 'redo' ? 'tos.page.workspace-redo' : 'tos.page.workspace-undo'));
   // Every touch of the space answers, in a whisper (the «полно» voices); any other control ticks — unless a voice of
-  // its own answered it within 60 ms.
+  // its own answered it first (listening.touch_after_ms).
   const STAR = '.tree-star,.edge-label';
   let hovered = null;
   on(document, 'pointerover', event => {
@@ -210,12 +226,12 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   }, {capture: true, passive: true});
   on(window, 'pointermove', event => {
     if (!pressed || pressed.turned || !event.buttons) return;
-    if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) { pressed.turned = true; hear('space.turn'); }
+    if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > listen.turn_px) { pressed.turned = true; hear('space.turn'); }
   }, {capture: true, passive: true});
-  on(window, 'pointerup', () => { if (pressed?.turned) setTimeout(() => hear('space.settle'), 120); pressed = null; }, {capture: true, passive: true});
+  on(window, 'pointerup', () => { if (pressed?.turned) setTimeout(() => hear('space.settle'), listen.settle_after_ms); pressed = null; }, {capture: true, passive: true});
   let wheelAt = 0;
   on(window, 'wheel', event => {
-    if (!event.target.closest?.(`canvas,${STAR}`) || performance.now() - wheelAt < 350) return;
+    if (!event.target.closest?.(`canvas,${STAR}`) || performance.now() - wheelAt < listen.wheel_ms) return;
     wheelAt = performance.now(); sounding(event.deltaY < 0 ? 'space.zoom-in' : 'space.zoom-out');
   }, {capture: true, passive: true});
   on(document, 'toggle', event => { if (event.target.tagName === 'DETAILS') hear(event.target.open ? 'unfold' : 'fold'); }, true);
@@ -224,7 +240,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     const control = event.composedPath().find(node => node.matches?.('button,a[href],[role="button"],[role="tab"],[role="menuitem"],summary,select,label'));
     if (!control || control.closest?.(STAR) || control.matches?.('[data-decision]')) return;
     const at = performance.now();
-    setTimeout(() => { if (lastVoice < at) hear('touch'); }, 60);
+    setTimeout(() => { if (lastVoice < at) hear('touch'); }, listen.touch_after_ms);
   }, {capture: true, passive: true});
   const sheets = new WeakSet();
   observe(records => {
@@ -236,12 +252,16 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     }
   }, document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
   const modeName = mode => localeValue({ru: soundContract.modes[mode]?.ru, en: soundContract.modes[mode]?.en}, lang()).toLowerCase();
+  let soundChanges = 0;
   async function setSound(next) {
     if (!sound) return say(t('noSound'));
     sound.set(next);
-    progress = {...progress, sound: sound.settings};
-    progress = await store.write({sound: sound.settings}).catch(() => progress);
+    // The confirmation answers this choice at once, under it; a later choice is never overridden by an earlier one.
     if (next.mode && next.mode !== 'off') sound.play('sound-on', {force: next.mode === 'full'});
+    const mine = ++soundChanges;
+    progress = {...progress, sound: sound.settings};
+    const saved = await store.write({sound: sound.settings}).catch(() => null);
+    if (saved && mine === soundChanges) progress = saved;
     render();
   }
   window.tosSound = {
@@ -413,8 +433,10 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     [SHELL_OWNER]: item => available().includes(item.id),
     'access/web/src/public-research/act-desk.mjs': () => reviewHere(),
     'access/web/src/public-research/operator-mode.mjs': () => document.documentElement.dataset.tosOperator !== undefined,
+    'access/web/src/public-research/action-layer.mjs': () => !!window.tosPublicResearch?.actions,
   };
-  const ownerHere = item => OWNED[item.owner]?.(item) ?? true;
+  // The research page's own owners (the space, its workplaces) are here only on a page that has one; the home has none.
+  const ownerHere = item => OWNED[item.owner]?.(item) ?? (item.owner.startsWith('access/web/src/public-research/') ? !!window.tosPublicResearch : true);
   function openHelp() {
     const scopes = km.keymapScopes(document);
     const keys = personKeys();
@@ -520,9 +542,9 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   on(document, 'tos-learn-progress', event => {
     const walked = Object.keys(progress.steps ?? {}).length, wasFinished = !!progress.finished;
     progress = {...progress, ...event.detail}; render();
-    // The last leaf and the scroll arrive as two saves a moment apart: a leaf waits 250 ms, so the scroll replaces it.
+    // The last leaf and the scroll arrive as two saves a moment apart: a leaf waits (listening.leaf_wait_ms), so the scroll replaces it.
     if (progress.finished && !wasFinished) { clearTimeout(leafSound); hear('path.finished'); }
-    else if (Object.keys(progress.steps ?? {}).length > walked) { clearTimeout(leafSound); leafSound = setTimeout(() => hear('path.step'), 250); }
+    else if (Object.keys(progress.steps ?? {}).length > walked) { clearTimeout(leafSound); leafSound = setTimeout(() => hear('path.step'), listen.leaf_wait_ms); }
   });
 
   // A proposal arriving while the page is open sounds once (an agent's colour); the first count only sets the number.
@@ -553,9 +575,9 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     const stream = new EventSource('/__interface/v1/events'); streams.push(stream);
     stream.addEventListener('changed', () => void interfaceState().then(() => {
       render();
-      if (Date.now() - ownChange > 2500) hear('interface.changed', {by: 'agent'});
+      if (Date.now() - ownChange > listen.own_change_ms) hear('interface.changed', {by: 'agent'});
     }));
-    try { if (!sessionStorage.getItem('tos-app-woke')) { sessionStorage.setItem('tos-app-woke', '1'); setTimeout(() => hear('app.ready'), 400); } } catch { /* no session storage */ }
+    try { if (!sessionStorage.getItem('tos-app-woke')) { sessionStorage.setItem('tos-app-woke', '1'); setTimeout(() => hear('app.ready'), listen.wake_after_ms); } } catch { /* no session storage */ }
   }
 
   const api = Object.freeze({

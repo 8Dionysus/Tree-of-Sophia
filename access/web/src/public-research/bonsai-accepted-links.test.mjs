@@ -28,6 +28,8 @@ describe('links the person accepted at the act desk',()=>{
     expect(proposedLink(proposal('p3',{kind:'contrasts',from:{w:'phaedo'},to:epicurus})).reason).toMatch(/exact place/);
     expect(proposedLink(proposal('p4',{kind:'contrasts',from:phaedo,to:lucretius},' ')).reason).toMatch(/words/);
     expect(proposedLink({...proposal('p5',{kind:'contrasts',from:phaedo,to:lucretius}),body:{category:'translation',change:{from:'a',to:'b'}}}).reason).toMatch(/not a relation/);
+    const verb=proposal('p6',{kind:'contrasts',from:phaedo,to:lucretius});
+    expect(proposedLink({...verb,body:{...verb.body,variant:'verb'}}).reason).toMatch(/not a missing link/);
   });
   it('find the readings that cite a place, and keep the two ends of a link on two readings',()=>{
     expect(readingsOfPlace(collection,phaedo)).toContain('phaedo-separation');
@@ -227,6 +229,14 @@ describe('the applier at the person\'s bridge',()=>{
     const other={...proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius}),targets:['aesthetics:area:x'],grounds:['aesthetics:area:y']};
     const named=proposal('p2',{kind:'contrasts',from:phaedo,to:lucretius,stand:'zarathustra'});
     const journal={decided:[{proposal:'p1',review:'r1',decision:'accept'},{proposal:'p2',review:'r2',decision:'accept'}],records:{p1:other,r1:review('r1'),p2:named,r2:review('r2')}};
+    const {fetch,appended}=bridge(journal);
+    const result=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
+    expect([result.added.length,result.refused.length,appended.length]).toEqual([0,0,0]);
+  });
+  it('leave a corrected verb, grounds or superfluous link to the change packet, without a note',async()=>{
+    const home=checkout();
+    const made=['verb','grounds','superfluous'].map((variant,i)=>{const p=proposal(`p${i}`,{kind:'contrasts',from:phaedo,to:lucretius});return {...p,body:{...p.body,variant}};});
+    const journal={decided:made.map((p,i)=>({proposal:p.id,review:`r${i}`,decision:'accept'})),records:Object.fromEntries(made.flatMap((p,i)=>[[p.id,p],[`r${i}`,review(`r${i}`)]]))};
     const {fetch,appended}=bridge(journal);
     const result=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
     expect([result.added.length,result.refused.length,appended.length]).toEqual([0,0,0]);

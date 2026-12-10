@@ -117,8 +117,8 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
     const active=doc.activeElement;if(active&&active!==doc.body&&!active.contains?.(node))active.blur?.();
   }
   // The pointer enters and leaves what it passes over, as a mouse's does; a held button keeps sending to where it went down.
-  function hover(){
-    const now=held??target();
+  function hover(away=false){
+    const now=away?null:held??target();
     if(now!==over){
       if(over){send(over,'pointerout',{relatedTarget:now});send(over,'mouseout',{relatedTarget:now});}
       // enter and leave do not bubble and are not made from over and out: each element the pointer leaves or enters
@@ -236,7 +236,10 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
       return {code,key:name,target:node.tagName?.toLowerCase()??null};
     });},
     /** Switch between a mouse and fingers. */
-    setInput(value){if(value==='touch'||value==='mouse'){input=value;el.dataset.mode=value;log('input',{value},0);}return input;},
+    setInput(value){if(value==='touch'||value==='mouse'){
+      // The mouse is put aside when a finger takes over: it leaves what it was over, so nothing stays aimed or hovered.
+      if(value==='touch'&&input!=='touch'&&over)hover(true);
+      input=value;el.dataset.mode=value;log('input',{value},0);}return input;},
     input:()=>input,
     /** Every gesture made so far, with its seed and its time from the hand's start. */
     record(){return record.map(item=>({...item}));},

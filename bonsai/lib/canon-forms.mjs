@@ -85,19 +85,35 @@ export function shortLicence(value){
 }
 const shortEdition=value=>String(value??'').split(' (')[0].trim().slice(0,160);
 
-/** The work and its author as the stand names them, from its collection or its places of other works. */
-function workOf(ctx,w){
+/**
+ * The work and its author as the stand names them: from its collection, its places of other works, its field's
+ * library, or the witnesses module that shows its own book (TOS-D-0099: whichever of these modules the stand has).
+ */
+function workOf(ctx,w,place=null){
   const entity=(ctx.collection?.entities??[]).find(item=>item.kind==='work'&&item.id===w);
   if(entity){
     const author=(ctx.collection.entities??[]).find(item=>item.id===entity.author);
     return {id:w,title:entity.title??null,author:author?.title??null};
   }
   const work=ctx.fragments?.works?.[w];
-  return work?{id:w,title:work.title??null,author:work.author??null}:null;
+  if(work)return {id:w,title:work.title??null,author:work.author??null};
+  const held=ctx.library?.works?.[w];
+  if(held){const agent=ctx.library.agents?.[held.agents?.[0]];return {id:w,title:held.title??null,author:agent?.name??null};}
+  if(place?.c&&ctx.witnesses?.work)return {id:w,title:ctx.witnesses.work.title??null,author:ctx.witnesses.work.author??null};
+  return null;
 }
 
 /** The edition or translation a place is read in: the original's witness, its licence and the revision of its text. */
 function witnessOf(ctx,place){
+  // A place of the stand's own book (a chapter of its witnesses): the original the witnesses module shows.
+  if(place.c&&ctx.witnesses?.witnesses&&!ctx.alignment?.works?.[place.w]){
+    const manifest=ctx.witnesses,pivot=manifest.pivot,witness=manifest.witnesses?.[pivot];
+    if(!witness)return null;
+    const part=String(place.c).split('.')[0],source=(witness.sources??[]).find(item=>item.part===part)??null;
+    return {label:witness.label??null,language:pivot,version:`${manifest.work?.id??place.w}:${pivot}:${place.c}`,licence:shortLicence(witness.licence??manifest.licence?.id),
+      attribution:pickAny(witness.edition)??null,url:manifest.licence?.url??null,revision:source?.sha256??null,held:'witnesses',
+      custody:{publication:{edition:pickAny(witness.edition)??null,scan:source?.url??null,holding:source?.holding??null},rights:{licence:manifest.licence?.id??null},sources:(witness.sources??[]).map(item=>item.url).filter(Boolean),refs:[],tree:{expression:(witness.tree??[])[Number(romanIndex(part))]??null}}};
+  }
   if(place.loc!==undefined){
     const work=ctx.fragments?.works?.[place.w],witness=work?.witnesses?.[work?.original];
     if(!witness)return null;
@@ -113,7 +129,14 @@ function witnessOf(ctx,place){
     ...(ctx.custody?{custody:ctx.custody(original.versionId)}:{})};
 }
 
-/** The human locator of a place: its own label, the reading that cites exactly it, or the stand's locators module. */
+const pickAny=value=>value&&typeof value==='object'?value.en??value.ru??Object.values(value)[0]:value??null;
+const ROMAN={I:0,II:1,III:2,IV:3,V:4,VI:5};
+const romanIndex=part=>ROMAN[part]??-1;
+
+/**
+ * The human locator of a place: its own label, the entry that cites exactly it (a reading's `meta`, a conception's
+ * `locus`), the chapter of the stand's witnesses, or the stand's locators module.
+ */
 function locatorOf(ctx,place){
   if(place.loc!==undefined){
     const label=ctx.fragments?.places?.[place.w]?.[place.loc]?.label;
@@ -121,6 +144,12 @@ function locatorOf(ctx,place){
   }
   const passage=(ctx.collection?.passages??[]).find(item=>(item.body?.cite??[]).some(cite=>samePlace(cite,place)));
   if(passage?.meta)return passage.meta;
+  const anchor=(ctx.profile?.anchors??[]).find(item=>item.locator&&item.cites.some(cite=>samePlace(cite,place)));
+  if(anchor)return anchor.locator;
+  if(place.c){
+    const chapter=(ctx.witnesses?.chapters??[]).find(item=>item.key===place.c);
+    if(chapter){const titles=chapter.titles??{};return {ru:`${place.c} · ${titles.ru??titles.de??''}`.trim(),en:`${place.c} · ${titles.en??titles.de??''}`.trim()};}
+  }
   const units=ctx.locators?.works?.[place.w]?.units;
   const first=units?.[place.u[0]],last=units?.[place.u[1]];
   if(first)return first===last||!last?first:`${first}–${last}`;
@@ -134,21 +163,21 @@ function locatorOf(ctx,place){
  */
 export function citeEnd(place,ctx,hint=null){
   const missing=[],cite={place:placeOf(place)};
-  cite.work=workOf(ctx,place.w);
-  if(!cite.work?.title)missing.push({field:'work',problem:`the stand names no work ${place.w} in its collection`});
+  cite.work=workOf(ctx,place.w,place);
+  if(!cite.work?.title)missing.push({field:'work',problem:`the stand names no work ${place.w} in its collection, library, witnesses or places of other works`});
   cite.witness=witnessOf(ctx,place);
   if(!cite.witness?.label)missing.push({field:'witness',problem:`no witness of ${place.w} in the stand's alignment or places of other works`});
   else{
     if(!cite.witness.licence)missing.push({field:'witness',problem:`the witness of ${place.w} names no licence`});
     if(place.loc===undefined&&!cite.witness.revision)missing.push({field:'witness',problem:`the witness of ${place.w} names no revision of its text`});
     // Where the Tree's witnesses are at hand, the full source behind the edition is part of the form.
-    if(place.loc===undefined&&ctx.custody&&!cite.witness.custody)missing.push({field:'witness',problem:`no record of ${cite.witness.version} in ToS/source-witnesses`});
+    if(place.loc===undefined&&ctx.custody&&!cite.witness.custody&&cite.witness.held!=='witnesses')missing.push({field:'witness',problem:`no record of ${cite.witness.version} in ToS/source-witnesses`});
     else if(place.loc===undefined&&ctx.custody&&!cite.witness.custody.publication)missing.push({field:'publication',problem:`the witness record of ${cite.witness.version} names no publication`});
   }
   cite.locator=locatorOf(ctx,place);
   if(!cite.locator)missing.push({field:'locator',problem:`no locator for this place of ${place.w}: run \`node bonsai/lib/cli.mjs locators <stand> --write\` with the corpus at hand`});
-  cite.readings=readingsOfPlace(ctx.collection,place,hint);
-  if(!cite.readings.length)missing.push({field:'readings',problem:`no reading of the stand cites this place of ${place.w}`});
+  cite.readings=readingsOfPlace(ctx.profile??ctx.collection,place,hint);
+  if(!cite.readings.length)missing.push({field:'readings',problem:`no entry of the stand cites this place of ${place.w}`});
   const read=ctx.readPlace?.(place,cite.witness?.language);
   if(read?.text)cite.text=read.text;
   else missing.push({field:'text',problem:read?.unchecked?'the corpus is not in this checkout: `node bonsai/lib/layers.mjs fetch access/public-corpus`':read?.error??'the text of the place is not at hand'});
@@ -177,7 +206,7 @@ export function checkLinkForm(record,ctx){
       problems.push({path:`change.link.quotes.${end}`,who:'proposer',problem:'the quotation does not stand word for word in the original at this place'});
   }
   if(card.from.readings.length&&card.to.readings.length){
-    const pair=readingPair(ctx.collection,link);
+    const pair=readingPair(ctx.profile??ctx.collection,link);
     if(pair.reason)problems.push({path:'cite.to.readings',who:'bonsai',problem:pair.reason});
   }
   return {ok:!problems.length,problems,card};
@@ -189,7 +218,7 @@ export const pick=(value,locale)=>value&&typeof value==='object'?value[locale]??
 export function citationLine(cite,quote,locale='ru'){
   const work=[pick(cite.work?.author,locale),pick(cite.work?.title,locale)].filter(Boolean).join(', ');
   const where=[work,pick(cite.locator,locale)].filter(Boolean).join(' ');
-  const witness=[cite.witness?.label,cite.witness?.language?`(${cite.witness.language})`:null].filter(Boolean).join(' ');
+  const witness=[pick(cite.witness?.label,locale),cite.witness?.language?`(${cite.witness.language})`:null].filter(Boolean).join(' ');
   return [`«${quote}»`,[where,witness,cite.witness?.licence].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
 }
 
@@ -207,7 +236,7 @@ export function formedLink(proposal,decided,review,ctx,acceptedLink){
   if(!checked.ok)return {reason:`the link form is not filled: ${checked.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`,problems:checked.problems};
   const reason=text(review?.body?.reason);
   if(!reason)return {reason:'the review gives no reason (review.reason)'};
-  const made=acceptedLink(proposal,decided,review,ctx.collection);
+  const made=acceptedLink(proposal,decided,review,ctx.profile??ctx.collection);
   if(!made.record)return made;
   const {card}=checked,{accepted,...rest}=made.record;
   return {record:{...rest,quotes:card.quotes,cite:{from:writtenCite(card.from),to:writtenCite(card.to)},proposed:card.proposed,
@@ -217,7 +246,7 @@ export function formedLink(proposal,decided,review,ctx,acceptedLink){
 const short=hash=>typeof hash==='string'&&hash.length>16?`${hash.slice(0,12)}…`:hash;
 const placeCoordinates=place=>place.loc!==undefined?`${place.w} · ${place.loc}`:`${place.w} · ${place.u[0]===place.u[1]?place.u[0]:`${place.u[0]} – ${place.u[1]}`}${place.s!==undefined||place.e!==undefined?` · ${place.s??0}–${place.e??'∞'}`:''}`;
 const TIER_LABELS={
-  edition:['Издание','Edition'],publication:['Публикация','Publication'],editor:['Редактор или переводчик','Editor or translator'],place:['Место издания','Place'],
+  edition:['Издание','Edition'],holding:['Где хранится экземпляр','Holding'],publication:['Публикация','Publication'],editor:['Редактор или переводчик','Editor or translator'],place:['Место издания','Place'],
   publisher:['Издатель','Publisher'],date:['Год','Year'],language:['Язык','Language'],licence:['Лицензия','Licence'],attribution:['Атрибуция','Attribution'],
   scan:['Скан страницы','Page scan'],description:['Описание источника','Source description'],refs:['Страницы в изданиях','Pages in the editions'],
   coordinates:['Точное место','Exact place'],readings:['Чтения стенда','Readings of the stand'],revision:['Ревизия текста (sha256)','Text revision (sha256)'],
@@ -239,7 +268,8 @@ export function sourceTiers(cite,quote,locale='ru'){
   const witness=cite?.witness??{},custody=witness.custody??{},publication=custody.publication??{};
   const essence={quote,author:pick(cite?.work?.author,locale)??null,work:pick(cite?.work?.title,locale)??null,locator:pick(cite?.locator,locale)??null};
   const edition=[
-    row('edition',witness.label),row('publication',[publication.title,publication.edition].find(value=>value&&value!==witness.label)??null),
+    row('edition',pick(witness.label,locale)),row('publication',[publication.title,publication.edition].find(value=>value&&value!==witness.label&&value!==pick(witness.label,locale))??null),
+    row('holding',publication.holding),
     row('editor',publication.editor),row('place',publication.place),row('publisher',publication.publisher),row('date',publication.date??(witness.year!=null?String(witness.year):null)),
     row('language',witness.language),row('licence',witness.licence,witness.url?{href:witness.url}:{}),row('attribution',witness.attribution),
     row('scan',publication.scan,publication.scan?{href:publication.scan}:{}),row('description',publication.description),

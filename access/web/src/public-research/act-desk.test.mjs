@@ -142,7 +142,7 @@ test('a link proposal is accepted only with a filled canon form, its places show
   const groups=(await acts.query({view:'review'})).groups,filled=groups.flatMap(group=>group.open).find(id=>id!==proposal);
   const cite=(locator,label,language)=>({work:{title:{en:'Phaedo'},author:{en:'Plato'}},locator:{en:locator},witness:{label,language,licence:'CC BY-SA 4.0'}});
   await acts.act({kind:'note',author:{type:'human',id:'local-person',session:'bonsai-apply'},targets:[`act:${filled}`],grounds:[],intent:'form filled',
-    body:{text:'The link form is filled.',form:'link',version:1,ok:true,problems:[],card:{kind:'contrasts',quotes:{from:'ἀπὸ τοῦ σώματος ἀπαλλαγήν',to:'nil igitur mors est ad nos'},
+    body:{text:'The link form is filled.',form:'link',version:1,ok:true,checker:'bonsai/lib/canon-forms.mjs',problems:[],card:{kind:'contrasts',quotes:{from:'ἀπὸ τοῦ σώματος ἀπαλλαγήν',to:'nil igitur mors est ad nos'},
       from:cite('64c','Platonis Opera · 1905 · John Burnet','grc'),to:cite('III 830–842','Lucretius','la')}}});
   await desk.openReview();
   await vi.waitFor(()=>expect(document.querySelectorAll('.ad-form[data-filled=true]').length).toBeGreaterThan(0));

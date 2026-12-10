@@ -46,6 +46,16 @@ fi
 
 command -v node >/dev/null || { say "нужен Node 20+"; exit 1; }
 
+# The window needs Playwright; the site's packages do not carry it. Only playwright-core (no browser download: the
+# kit drives the system Chromium), into a folder of its own outside the checkout. Skipped when one is already found.
+deps="$(node --input-type=module -e "import('$kit/lib/browser.mjs').then(m => console.log(m.depsDir()))")"
+if ! node --input-type=module -e "import('$kit/lib/browser.mjs').then(m => m.loadPlaywright('$kit/../..')).then(() => process.exit(0), () => process.exit(1))"; then
+  spec="$(node --input-type=module -e "import('$kit/lib/browser.mjs').then(m => console.log(m.PLAYWRIGHT_CORE))")"
+  mkdir -p "$deps"
+  npm install --prefix "$deps" --no-audit --no-fund --silent "$spec" && say "Playwright: $spec → $deps" \
+    || say "Playwright не поставился (нет сети?): окно стенда будет недоступно, пока его нет"
+else say "Playwright: найден"; fi
+
 if command -v claude >/dev/null; then
   claude mcp remove --scope user tos >/dev/null 2>&1 || true
   claude mcp add --scope user tos -- node "$server" >/dev/null && say "Claude Code: сервер tos (для всех папок)"

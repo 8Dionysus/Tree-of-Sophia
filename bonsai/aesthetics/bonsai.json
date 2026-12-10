@@ -148,6 +148,16 @@
         "ru": "Где лежат копии файлов изображений стенда: хеш каждого файла, который хранится в R2; рабочая копия получает их по этим хешам.",
         "en": "Where the stand's copies of image files live: the digest of every file, kept in R2; a checkout fetches them by these digests."
       }
+    },
+    {
+      "id": "accepted",
+      "path": "accepted.json",
+      "format": "tos.bonsai.accepted.v1",
+      "spec": "access/contracts/stand-anchors.v1.json",
+      "role": {
+        "ru": "Связи между местами текстов, которые человек принял в квестовом журнале (TOS-D-0099): у стенда нет модуля объектов, поэтому принятое лежит здесь, в той же записи, что и в objects.json других стендов. Пополняется только через «Принять» с заполненной формой.",
+        "en": "Links between places of texts the person accepted in the quest journal (TOS-D-0099): the stand has no objects module, so what was accepted is kept here, in the same record the objects module of other stands keeps. It grows only through «Принять» with a filled form."
+      }
     }
   ],
   "lenses": {

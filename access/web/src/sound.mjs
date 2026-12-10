@@ -26,6 +26,9 @@ export function soundProblems(contract, keymap = null) {
   const problems = [];
   const tiers = new Set(['quiet', 'full', 'hand']);
   const seen = new Map();
+  // The shell's measures of a gesture: every one present, a positive number.
+  for (const key of ['turn_px', 'settle_after_ms', 'wheel_ms', 'touch_after_ms', 'leaf_wait_ms', 'own_change_ms', 'wake_after_ms'])
+    if (!(contract.listening?.[key] > 0)) problems.push(`listening.${key}: missing`);
   for (const voice of contract.voices) {
     if (seen.has(voice.id)) problems.push(`${voice.id}: twice`);
     seen.set(voice.id, voice);
@@ -82,8 +85,8 @@ export function plan(contract, memory, voice, settings, world, random = Math.ran
   const tierOn = voice.tier === 'hand' ? !!settings.hand && mode.plays.length > 0 : mode.plays.includes(voice.tier);
   if (!tierOn) return {play: false, why: `mode ${settings.mode}`};
   if (!(settings.volume > 0)) return {play: false, why: 'volume 0'};
-  if (world.hidden && !voice.calls) return {play: false, why: 'hidden'};
-  if (world.reducedMotion && voice.motion) return {play: false, why: 'reduced motion'};
+  const barred = worldBars(voice, world);
+  if (barred) return {play: false, why: barred};
   const now = world.now;
   const {spacing_ms: spacing = 70, repeat_ms: repeat = 300, habit_window_ms: window = 60000, habit_step: step = 0.4, habit_floor: floor = 0.2} = contract.timing ?? {};
   const mine = memory.voices.get(voice.id) ?? {last: -Infinity, plays: []};
@@ -268,6 +271,9 @@ export function schedule(ctx, out, contract, voice, at, how = {gain: 1, turn: 0,
 
 // ------------------------------------------------------------------ the live player
 
+/** What the page's state forbids a voice: a hidden window keeps only what calls the person; reduced motion, motion. */
+const worldBars = (voice, world) => world.hidden && !voice.calls ? 'hidden' : world.reducedMotion && voice.motion ? 'reduced motion' : null;
+
 /**
  * The page's player. `settings` = {mode, volume, hand}; `world()` gives {hidden, reducedMotion}. Nothing sounds until
  * `unlock()` (a key or a touch of the page); without Web Audio the player is silent and says so. `resumeMs` is how long a
@@ -276,7 +282,7 @@ export function schedule(ctx, out, contract, voice, at, how = {gain: 1, turn: 0,
  */
 export function createPlayer(contract, {settings = {...contract.defaults}, world = () => ({}), resumeMs = Infinity, AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
   now = () => globalThis.performance?.now?.() ?? Date.now(), random = Math.random} = {}) {
-  let ctx = null, output = null;
+  let ctx = null, output = null, epoch = 0;
   const memory = newMemory();
   const state = {...contract.defaults, ...settings};
   const player = {
@@ -289,6 +295,8 @@ export function createPlayer(contract, {settings = {...contract.defaults}, world
       return true;
     },
     set(next) {
+      // A voice still waiting for the audio was chosen under the old settings: a change cancels it.
+      epoch += 1;
       Object.assign(state, next);
       if (output && next.volume !== undefined) output.setVolume(state.volume);
       return {...state};
@@ -304,8 +312,8 @@ export function createPlayer(contract, {settings = {...contract.defaults}, world
       if (ctx.state === 'running') { schedule(ctx, output.input, contract, voice, ctx.currentTime + 0.01, decision); return decision; }
       // A new context starts a moment later; one the browser still holds (no key or touch yet) would keep the sound
       // and play it late, out of place — so a voice waits `resumeMs` for the audio and is dropped after.
-      const asked = now();
-      void ctx.resume().then(() => { if (ctx.state === 'running' && now() - asked < resumeMs) schedule(ctx, output.input, contract, voice, ctx.currentTime + 0.01, decision); });
+      const asked = now(), chosen = epoch;
+      void ctx.resume().then(() => { if (ctx.state === 'running' && epoch === chosen && !worldBars(voice, world()) && now() - asked < resumeMs) schedule(ctx, output.input, contract, voice, ctx.currentTime + 0.01, decision); });
       return {...decision, pending: true};
     },
     action(action, how = {}) { const voice = voiceForAction(contract, action); return voice ? player.play(voice.id, how) : {play: false, why: 'silent'}; },
