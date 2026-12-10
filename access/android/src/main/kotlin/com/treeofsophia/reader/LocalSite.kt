@@ -112,6 +112,12 @@ internal class LocalSite(private val assets: AssetManager) {
             return uri.buildUpon().authority("treeofsophia.com").build()
         }
 
+        /** The page a local address shows: "" for the choice of stands, a stand's path, or null for anything else. */
+        fun page(address: String?): String? {
+            val uri = address?.let(Uri::parse) ?: return null
+            return (uri.path?.trimEnd('/') ?: "").takeIf { isLocal(uri) && it in routes }
+        }
+
         private fun empty() = ByteArrayInputStream(ByteArray(0))
 
     }
