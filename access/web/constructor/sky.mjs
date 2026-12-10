@@ -427,7 +427,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     const paper=ink>1?readPaper(canvas,root):null;
     if(ctx.setPaper(paper)&&paper)canvas.dataset.paper='true';
   }
-  let resizePending=false;
+  let resizePending=false,measuredFor='';
   function requestResize(){resizePending=true;kick();}
   function resize(){
     resizePending=false;
@@ -449,7 +449,10 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     // A workspace can supply its actual free area; the constructor keeps its own layout.
     const supplied=getViewport?.({width:w,height:h});
     if(supplied&&['left','right','top','bottom'].every(k=>Number.isFinite(supplied[k]))&&supplied.right-supplied.left>=120&&supplied.bottom-supplied.top>=120)targetViewport={...supplied};
-    if(first)viewport={...targetViewport};measureLabels=true;
+    // Names are measured again only when the screen's size or the journey's label width changes: a sheet or bar that only
+    // moves the free area leaves every name as wide as it was, and measuring them all would hold the frame after a tap.
+    const measureFor=`${w}x${h}:${journey}`;
+    if(first)viewport={...targetViewport};if(measureFor!==measuredFor){measuredFor=measureFor;measureLabels=true;}
   }
   // The day's paper under the noon light: the light breathes slowly, its rays sway, and the tree's shadow lies on its ground.
   function paintDay(){
