@@ -42,7 +42,7 @@ async function bridgeKey(base,stand,fetch){
 export function formContext(root,stand,{readPlace=null}={}){
   const {modules}=loadBonsai(root,stand);
   const read=readPlace??termPlaceReader(root,modules.alignment,modules.fragments);
-  return {collection:modules.collection,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,media:modules.media??null,custody:custodyReader(root),
+  return {collection:modules.collection,routes:modules['first-branches']??null,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,media:modules.media??null,custody:custodyReader(root),
     readPlace:(place,language)=>language?read(place,language):{error:'the witness names no language'}};
 }
 
@@ -261,13 +261,14 @@ export function writeEdits({root,stand,ctx,edits,refused}){
   if(!edits.length)return [];
   const home=join(root,'bonsai',stand),{manifest}=loadBonsai(root,stand);
   const pathOf=id=>{const module=(manifest.modules??[]).find(item=>item.id===id);return module?join(home,module.path):null;};
-  const layouts={collection:formatCollection,media:formatIndented};
+  const layouts={collection:formatCollection,media:formatIndented,'first-branches':value=>`${JSON.stringify(value)}\n`};
   for(const id of Object.keys(layouts)){
     const path=pathOf(id);if(!path||!existsSync(path))continue;
     if(layouts[id](JSON.parse(readFileSync(path,'utf8')))!==readFileSync(path,'utf8'))throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
   }
   const before=new Set(checkBonsai(root,stand).problems);
-  const state={collection:ctx.collection,media:ctx.media},catalogs={},touched=new Set(),done=[];
+  const state=Object.fromEntries(Object.entries({collection:ctx.collection,media:ctx.media,'first-branches':ctx.routes}).filter(([,value])=>value!==undefined&&value!==null)),catalogs={},touched=new Set(),done=[];
+  const view=()=>({...ctx,...state,routes:state['first-branches']??ctx.routes??null});
   const catalogPath=language=>join(root,'bonsai','locales',`${language}.json`);
   const catalog=language=>catalogs[language]??=JSON.parse(readFileSync(catalogPath(language),'utf8'));
   // Decisions are applied in the order they were made, so a later decision on the same words is the one that stands.
@@ -276,16 +277,16 @@ export function writeEdits({root,stand,ctx,edits,refused}){
     // The words of an edit form are the form itself: a correction is a new, corrected proposal, not an edit of the
     // decision that the applier would have to guess how to apply.
     if(review?.body?.decision==='accept-with-edit'){refused.push({proposal:row.proposal,reason:'accept-with-edit does not apply to an edit form: propose the corrected form instead'});continue;}
-    const checked=checkForm(proposal,{...ctx,...state});
+    const checked=checkForm(proposal,view());
     if(!checked.ok){refused.push({proposal:row.proposal,reason:`the ${checked.card?.form??'edit'} form is not filled: ${checked.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`});continue;}
     if(!clean(review?.body?.reason)){refused.push({proposal:row.proposal,reason:'the review gives no reason (review.reason)'});continue;}
-    const made=applyEdit(proposal,{...ctx,...state});
+    const made=applyEdit(proposal,view());
     if(made.reason){refused.push({proposal:row.proposal,reason:made.reason});continue;}
     // A catalogue that already translates the English words otherwise is not overwritten.
     const clash=Object.entries(made.catalogs).flatMap(([language,entries])=>Object.entries(entries)
       .filter(([english,words])=>Object.hasOwn(catalog(language),english)&&catalog(language)[english]!==words).map(([english])=>`${language} already translates «${english}» otherwise`));
     if(clash.length){refused.push({proposal:row.proposal,reason:clash.join('; ')});continue;}
-    const overrides={...(made.collection?{collection:made.collection}:{}),...(made.media?{media:made.media}:{})};
+    const overrides={...(made.collection?{collection:made.collection}:{}),...(made.media?{media:made.media}:{}),...(made.routes?{'first-branches':made.routes}:{})};
     const fresh=checkBonsai(root,stand,{overrides:{...state,...overrides}}).problems.filter(problem=>!before.has(problem));
     if(fresh.length){refused.push({proposal:row.proposal,reason:fresh.slice(0,5).join('; ')});continue;}
     Object.assign(state,overrides);
@@ -299,7 +300,7 @@ export function writeEdits({root,stand,ctx,edits,refused}){
     if(id.startsWith('locale:')){const language=id.slice(7);write(catalogPath(language),formatIndented(catalogs[language]));}
     else write(pathOf(id),layouts[id](state[id]));
   }
-  Object.assign(ctx,state);
+  Object.assign(ctx,{collection:state.collection,media:state.media,routes:state['first-branches']??ctx.routes});
   return done;
 }
 

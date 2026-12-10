@@ -78,7 +78,7 @@ describe('the applier writes accepted edits',()=>{
     dir=mkdtempSync(join(tmpdir(),'tos-edits-'));
     const stand=join(dir,'bonsai',standId);mkdirSync(stand,{recursive:true});mkdirSync(join(dir,'bonsai','locales'));
     for(const name of readdirSync(join(root,'bonsai',standId)))
-      if(['collection.json','media.json'].includes(name))copyFileSync(join(root,'bonsai',standId,name),join(stand,name));else symlinkSync(join(root,'bonsai',standId,name),join(stand,name));
+      if(['collection.json','media.json','first-branches.json'].includes(name))copyFileSync(join(root,'bonsai',standId,name),join(stand,name));else symlinkSync(join(root,'bonsai',standId,name),join(stand,name));
     for(const name of readdirSync(join(root,'bonsai','locales')))copyFileSync(join(root,'bonsai','locales',name),join(dir,'bonsai','locales',name));
     for(const name of readdirSync(join(root,'bonsai')))if(![standId,'locales'].includes(name))symlinkSync(join(root,'bonsai',name),join(dir,'bonsai',name));
     for(const name of ['ToS','access'])symlinkSync(join(root,name),join(dir,name));
@@ -99,6 +99,17 @@ describe('the applier writes accepted edits',()=>{
     expect(media.uses.find(item=>item.subject==='plato'&&item.role==='author-portrait').alt).toEqual({ru:caption.alt.ru,en:caption.alt.en});
     expect(JSON.parse(readFileSync(join(home,'bonsai','locales','es.json'),'utf8'))[caption.alt.en]).toBe(caption.alt.es);
     expect(formatCollection(collection)).toBe(readFileSync(join(home,'bonsai','antiquity','collection.json'),'utf8'));
+  });
+  it('write a route title into the first branches in their layout',()=>{
+    const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
+    const to={ru:'Проверить границы знания',en:'Test the limits of knowledge',es:'Probar los límites del saber',de:'Die Grenzen des Wissens prüfen','zh-Hans':'检验知识的界限'};
+    const proposal=record({title:{reading:'apology-21d',from:{ru:'Сдержать уверенность',en:'Restrain confidence'},to}});
+    const done=writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal,review:review('карта показывает этот заголовок')}],refused});
+    expect(refused).toEqual([]);
+    expect(done[0].files).toEqual(['first-branches.json','../locales/es.json','../locales/de.json','../locales/zh-Hans.json']);
+    const text=readFileSync(join(home,'bonsai','antiquity','first-branches.json'),'utf8'),routes=JSON.parse(text);
+    expect(routes.branches.flatMap(branch=>branch.nodes).find(node=>node.id==='apology-21d').title.en).toBe(to.en);
+    expect(`${JSON.stringify(routes)}\n`).toBe(text);
   });
   it('refuse an edit without the review\'s reason',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
@@ -287,5 +298,22 @@ describe('a step that lives in the argument too',()=>{
     const after=moved.collection?.passages.find(item=>item.id==='outlines-balance');
     expect(after.argument.steps.find(item=>item.id==='practice').body.cite[1]).toEqual({w:'outlines',loc:'I.10'});
     expect(after.readingSteps.find(item=>item.id==='practice').body.cite[1]).toEqual({w:'outlines',loc:'I.10'});
+  });
+});
+
+describe('a reading shown on the map by its route title',()=>{
+  it('changes the route title its form names, and the route module keeps its layout',()=>{
+    const to={ru:'Проверить границы знания',en:'Test the limits of knowledge',es:'Probar los límites del saber',de:'Die Grenzen des Wissens prüfen','zh-Hans':'检验知识的界限'};
+    const proposal=record({title:{reading:'apology-21d',from:{ru:'Сдержать уверенность',en:'Restrain confidence'},to}});
+    const result=checkForm(proposal,ctx);
+    expect(result.problems.filter(item=>item.path==='change.title.from')).toEqual([]);
+    expect(result.card.on).toBe('route');
+    const made=applyEdit(proposal,ctx);
+    expect(made.collection).toBeUndefined();
+    const nodes=made.routes.branches.flatMap(branch=>branch.nodes).filter(node=>node.id==='apology-21d');
+    expect(nodes.length).toBeGreaterThan(0);
+    for(const node of nodes)expect(node.title).toEqual({ru:to.ru,en:to.en});
+    const wrong=checkForm(record({title:{reading:'apology-21d',from:{ru:'Нет',en:'No'},to}}),ctx);
+    expect(wrong.problems.find(item=>item.path==='change.title.from').problem).toMatch(/on the map «Сдержать уверенность»/);
   });
 });

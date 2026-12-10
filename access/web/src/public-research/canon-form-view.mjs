@@ -43,6 +43,7 @@ const PROBLEMS_RU=[
   [/^empty$/,()=>'пусто'],
   [/^missing: the title as it stands now$/,()=>'нет: заголовок, как он стоит сейчас'],
   [/^the same as the title now$/,()=>'то же, что сейчас'],
+  [/^the title is now «(.*)» \/ «(.*)»; on the map «(.*)» \/ «(.*)»$/,(_,ru,en,mru,men)=>`сейчас заголовок «${ru}» / «${en}»; на карте «${mru}» / «${men}»`],
   [/^the title is now «(.*)» \/ «(.*)»$/,(_,ru,en)=>`сейчас заголовок «${ru}» / «${en}»`],
   [/^not an object of languages.*$/,()=>'нужны все языки стенда: ru, en, es, de, zh-Hans'],
   [/^more than (\d+) characters$/,(_,n)=>`больше ${n} знаков`],

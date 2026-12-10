@@ -78,6 +78,10 @@ export function formProblems(record){
 }
 
 /** A reading of the collection and, when named, its step: where a title or a fragment lives. */
+const sameWords=(a,b)=>text(a?.ru)===text(b?.ru)&&text(a?.en)===text(b?.en);
+/** The reading's nodes on the routes of the first branches, and the title they show. */
+const routeNodesOf=(routes,reading)=>(routes?.branches??[]).flatMap(branch=>(branch.nodes??[]).filter(node=>node.id===reading));
+const routeTitleOf=(routes,reading)=>routeNodesOf(routes,reading)[0]?.title??null;
 export function readingOf(collection,reading,step){
   const passage=(collection?.passages??[]).find(item=>item.id===reading);
   if(!passage)return null;
@@ -152,10 +156,13 @@ export function checkForm(record,ctx){
     card.reading.title=where.node.title??null;
     const cites=where.node.body?.cite??[];
     if(found.form.id==='title'){
-      const now=where.node.title??{};
-      if(target.from&&(text(target.from.ru)!==text(now.ru)||text(target.from.en)!==text(now.en)))
-        problems.push({path:'change.title.from',who:'proposer',problem:`the title is now «${now.ru??''}» / «${now.en??''}»`});
-      card.from=now;card.to=target.to??null;
+      // A reading on a route of the first branches is shown on the map by its route title: the form changes the title
+      // its `from` names, the reading's own or the route's, and the card says which.
+      const now=where.node.title??{},route=target.step?null:routeTitleOf(ctx.routes,target.reading);
+      const on=target.from&&!sameWords(target.from,now)&&route&&sameWords(target.from,route)?'route':'reading';
+      if(target.from&&on==='reading'&&!sameWords(target.from,now))
+        problems.push({path:'change.title.from',who:'proposer',problem:route?`the title is now «${now.ru??''}» / «${now.en??''}»; on the map «${route.ru??''}» / «${route.en??''}»`:`the title is now «${now.ru??''}» / «${now.en??''}»`});
+      card.from=on==='route'?route:now;card.to=target.to??null;card.on=on;
       // The title names what its reading's place says: that place must stand with all its sources, like a link's end.
       const place=cites[0];
       if(!place)bonsai('cite.place','the reading cites no place');
@@ -231,6 +238,12 @@ export function applyEdit(record,ctx){
     // article prefers. The twin with the same ID takes the same change, or the article would keep showing the old words.
     const twin=target.step?(where.passage.argument?.steps??[]).find(item=>item.id===target.step)??null:null;
     if(found.form.id==='title'){
+      const now=where.node.title??{},nodes=target.step?[]:routeNodesOf(ctx.routes,target.reading);
+      if(nodes.length&&sameWords(target.from,nodes[0].title)&&!sameWords(target.from,now)){
+        const routes=structuredClone(ctx.routes);addWords(target.to);
+        for(const node of routeNodesOf(routes,target.reading))if(sameWords(node.title,target.from))node.title=two(target.to);
+        return {routes,catalogs,summary:`route title of ${target.reading}`};
+      }
       where.node.title=two(target.to);addWords(target.to);
       if(twin)twin.title=two(target.to);
       return {collection,catalogs,summary:`title of ${target.reading}${target.step?`/${target.step}`:''}`};
