@@ -90,7 +90,7 @@ describe('the applier writes accepted edits',()=>{
     const edits=[record({title}),{...record({caption},'media'),id:'e2'},{...record({fragment}),id:'e3'},{...record({title:{...title,from:{ru:'x',en:'y'}}}),id:'e4'}]
       .map(proposal=>({row:{proposal:proposal.id},proposal,review:review('место говорит это прямо')}));
     const done=writeEdits({root:home,stand:'antiquity',ctx:local,edits,refused});
-    expect(done.map(item=>item.proposal)).toEqual(['e1','e2','e3']);
+    expect(done.map(item=>item.proposal).sort()).toEqual(['e1','e2','e3']);
     expect(refused.map(item=>item.proposal)).toEqual(['e4']);
     const collection=JSON.parse(readFileSync(join(home,'bonsai','antiquity','collection.json'),'utf8'));
     expect(collection.passages.find(item=>item.id==='apology-judge').title.en).toBe(title.to.en);
@@ -104,6 +104,18 @@ describe('the applier writes accepted edits',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
     expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:review(' ')}],refused})).toEqual([]);
     expect(refused[0].reason).toMatch(/no reason/);
+  });
+  it('apply competing decisions in the order they were made',()=>{
+    const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
+    const later={...caption,alt:words('Гравюра Бойвена: Платон в профиль, с бородой','Boyvin\'s engraving: Plato in profile, bearded')};
+    // The journal answers newest first: the later decision comes first.
+    const edits=[
+      {row:{proposal:'c2'},proposal:{...record({caption:later},'media'),id:'c2'},review:{...review('Точнее'),at:'2026-12-09T22:00:00.000Z'}},
+      {row:{proposal:'c1'},proposal:{...record({caption},'media'),id:'c1'},review:{...review('Верно'),at:'2026-12-09T21:00:00.000Z'}},
+    ];
+    writeEdits({root:home,stand:'antiquity',ctx:local,edits,refused});
+    const media=JSON.parse(readFileSync(join(home,'bonsai','antiquity','media.json'),'utf8'));
+    expect(media.uses.find(item=>item.subject==='plato'&&item.role==='author-portrait').alt.en).toBe(later.alt.en);
   });
   it('refuse accept-with-edit: an edit form is corrected by a new proposal',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];

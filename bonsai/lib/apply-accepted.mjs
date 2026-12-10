@@ -210,7 +210,9 @@ export function writeEdits({root,stand,ctx,edits,refused}){
   const state={collection:ctx.collection,media:ctx.media},catalogs={},touched=new Set(),done=[];
   const catalogPath=language=>join(root,'bonsai','locales',`${language}.json`);
   const catalog=language=>catalogs[language]??=JSON.parse(readFileSync(catalogPath(language),'utf8'));
-  for(const {row,proposal,review} of edits){
+  // Decisions are applied in the order they were made, so a later decision on the same words is the one that stands.
+  const ordered=edits.map((edit,index)=>({edit,index})).sort((a,b)=>String(a.edit.review?.at??'').localeCompare(String(b.edit.review?.at??''))||b.index-a.index).map(item=>item.edit);
+  for(const {row,proposal,review} of ordered){
     // The words of an edit form are the form itself: a correction is a new, corrected proposal, not an edit of the
     // decision that the applier would have to guess how to apply.
     if(review?.body?.decision==='accept-with-edit'){refused.push({proposal:row.proposal,reason:'accept-with-edit does not apply to an edit form: propose the corrected form instead'});continue;}
