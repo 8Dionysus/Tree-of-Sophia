@@ -21,6 +21,7 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync,
 import {homedir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {summary as updateSummary} from './update.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -41,6 +42,8 @@ export const MODES = {
   practice: {title: 'Полигон', repo: join(data, 'practice', 'checkout'), bridge: 8744, live: 8745, store: join(data, 'practice', 'acts')},
 };
 const bridgeBin = join(repo, 'target', 'release', 'tos-access');
+// The updater (TOS-D-0103) shares one cargo target among its releases; each release still keeps its own bridge binary.
+const cargoTarget = process.env.CARGO_TARGET_DIR ? resolve(process.env.CARGO_TARGET_DIR) : join(repo, 'target');
 const site = join(repo, 'access', 'deploy', 'cloudflare-worker', 'dist-public-research');
 const rules = join(repo, 'access', 'deploy', 'cloudflare-worker', 'generated');
 
@@ -55,7 +58,7 @@ const hub = {
 const listeners = new Set();
 const tell = () => { const text = `data: ${JSON.stringify(view())}\n\n`; for (const res of listeners) res.write(text); };
 const view = () => ({...hub, lines: hub.lines.slice(-14), url: hub.mode ? `http://127.0.0.1:${MODES[hub.mode].live}/antiquity/` : null,
-  practiceExists: existsSync(join(MODES.practice.repo, '.git'))});
+  practiceExists: existsSync(join(MODES.practice.repo, '.git')), update: updateSummary()});
 const log = line => {
   for (const part of String(line).split('\n')) if (part.trim()) hub.lines.push(part.replace(/\x1b\[[0-9;]*m/g, '').slice(0, 240));
   if (hub.lines.length > 400) hub.lines.splice(0, hub.lines.length - 200);
@@ -148,7 +151,7 @@ async function prepare() {
     await run('cargo', ['build', '--locked', '--release', '-q', '-p', 'tos-web-rules', '--features', 'wasm', '--target', 'wasm32-unknown-unknown']);
     const bindgen = process.env.TOS_WASM_BINDGEN ?? findBindgen();
     if (!bindgen) throw new Error('нужен wasm-bindgen 0.2.128 (access/web/INTERFACE_PLAN.md)');
-    await run(bindgen, ['--target', 'web', '--out-name', 'tos_web_rules', '--out-dir', rules, join(repo, 'target', 'wasm32-unknown-unknown', 'release', 'tos_web_rules.wasm')]);
+    await run(bindgen, ['--target', 'web', '--out-name', 'tos_web_rules', '--out-dir', rules, join(cargoTarget, 'wasm32-unknown-unknown', 'release', 'tos_web_rules.wasm')]);
     rulesStep.done('правила браузера собраны');
   }
 
@@ -160,6 +163,10 @@ async function prepare() {
   if (bridgeFresh()) { bridge.done('мост готов, слушает только 127.0.0.1'); return; }
   bridge.run('собираю мост: его исходники изменились');
   await run('cargo', ['build', '--release', '--quiet', '-p', 'tos-access', '--bin', 'tos-access'], {hushed: true});
+  if (cargoTarget !== join(repo, 'target')) {
+    mkdirSync(dirname(bridgeBin), {recursive: true});
+    for (const file of ['tos-access', 'tos-access.d']) cpSync(join(cargoTarget, 'release', file), join(dirname(bridgeBin), file));
+  }
   bridge.done('мост готов, слушает только 127.0.0.1');
 }
 
@@ -387,6 +394,10 @@ async function shutdown(code) {
 }
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => shutdown(0));
 
+if (args.includes('--prepare')) {
+  // The updater builds a new release with this (TOS-D-0103): the same preparation as a launch, without a window or hub.
+  try { await prepare(); logFile.end(); process.exit(0); } catch (error) { console.error(String(error.message ?? error)); process.exit(1); }
+}
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('tos-app.mjs')) {
   if (await answers(HUB_PORT, '/v1/state')) {
     // Already running: one more window of the same application.

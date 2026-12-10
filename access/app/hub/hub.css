@@ -52,6 +52,9 @@ body[data-level=expert] .door__what{display:none}
 .link{all:unset;cursor:pointer;color:var(--muted);border-bottom:1px dotted #a59d8c88}
 .link:hover,.link:focus-visible{color:var(--ink)}
 .hub__keys{margin-left:auto;opacity:.7}
+.hub__version{font-size:.85em;opacity:.65;max-width:42ch}
+.hub__version.is-new{color:var(--leaf);opacity:1}
+.hub__version.is-failed{color:#d9a066;opacity:.9}
 .lines{margin:0;max-height:24vh;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;color:#a59d8ccc;background:#00000044;border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
 @media (max-width:760px){.doors{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

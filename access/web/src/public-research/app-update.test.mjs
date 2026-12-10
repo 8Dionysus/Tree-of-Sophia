@@ -1,0 +1,76 @@
+// The application's updater (TOS-D-0103) on throwaway repositories: a new commit of main is built in a release of its
+// own, the person's Tree (their commits, uncommitted changes, new files, local data) moves with it, a failed build or a
+// conflict leaves them where they were, and the release before stays for a way back.
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdtempSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {afterAll, beforeAll, expect, test} from 'vitest';
+
+const root = mkdtempSync(join(tmpdir(), 'tos-update-'));
+const origin = join(root, 'origin.git'), checkout = join(root, 'checkout'), seed = join(root, 'seed'), releases = join(root, 'releases');
+const git = (cwd, ...argv) => execFileSync('git', argv, {cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
+const write = (dir, file, text) => { mkdirSync(join(dir, file, '..'), {recursive: true}); writeFileSync(join(dir, file), text); };
+const commit = (dir, message) => { git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', message); return git(dir, 'rev-parse', 'HEAD'); };
+const publish = (message, change) => { change(seed); const sha = commit(seed, message); git(seed, 'push', '-q', 'origin', 'HEAD:main'); return sha; };
+let update;
+
+beforeAll(async () => {
+  Object.assign(process.env, {TOS_APP_HOME: join(root, 'home'), TOS_APP_PORT: '1', TOS_UPDATE_PREPARE: 'true', TOS_UPDATE_CHECK: 'test -f ok.txt',
+    GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t'});
+  git(root, 'init', '-q', '--bare', '-b', 'main', origin);
+  git(root, 'clone', '-q', origin, seed);
+  write(seed, '.gitignore', 'data/\n'); write(seed, 'tree.json', '{"links":[]}\n'); write(seed, 'ok.txt', 'ok\n');
+  commit(seed, 'A'); git(seed, 'push', '-q', 'origin', 'HEAD:main');
+  git(root, 'clone', '-q', origin, checkout);
+  // The person's Tree: local data out of git, an interface edit as a commit, an accepted link not committed, a new file.
+  write(checkout, 'data/corpus.bin', 'corpus'); write(checkout, 'ui.css', 'gold line\n'); commit(checkout, 'Учебная правка');
+  write(checkout, 'tree.json', '{"links":["phaedo-lucretius"]}\n'); write(checkout, 'note.txt', 'mine\n');
+  update = await import('../../../app/update.mjs');
+  update.init(checkout, {releases});
+});
+afterAll(() => rmSync(root, {recursive: true, force: true}));
+
+test('a new commit of main is built beside the checkout and taken with the person\'s whole Tree', async () => {
+  const b = publish('B', dir => write(dir, 'b.txt', 'b\n'));
+  expect(await update.stage()).toEqual({state: 'staged', sha: b});
+  const release = update.readState().staged.path;
+  expect(statSync(join(release, 'data/corpus.bin')).ino).toBe(statSync(join(checkout, 'data/corpus.bin')).ino);
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(checkout);
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: b});
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(release);
+  expect(readlinkSync(join(root, 'home/app/previous'))).toBe(checkout);
+  expect(git(release, 'rev-parse', 'HEAD~1')).toBe(b);
+  expect(readFileSync(join(release, 'ui.css'), 'utf8')).toBe('gold line\n');
+  expect(readFileSync(join(release, 'tree.json'), 'utf8')).toContain('phaedo-lucretius');
+  expect(git(release, 'status', '--porcelain')).toContain('tree.json');
+  expect(readFileSync(join(release, 'note.txt'), 'utf8')).toBe('mine\n');
+  expect(update.summary()).toMatchObject({version: b.slice(0, 7), staged: null, failed: null});
+  expect(await update.stage()).toEqual({state: 'current', sha: b});
+});
+
+test('a commit that does not pass its check is not taken, and the release in use stays', async () => {
+  const before = readlinkSync(join(root, 'home/app/current'));
+  const c = publish('C', dir => rmSync(join(dir, 'ok.txt')));
+  expect(await update.stage()).toEqual({state: 'failed', sha: c});
+  expect(existsSync(join(releases, c.slice(0, 12)))).toBe(false);
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(before);
+  expect(update.summary().failed.version).toBe(c.slice(0, 7));
+  expect(await update.stage()).toEqual({state: 'failed', sha: c});
+});
+
+test('a commit the person\'s Tree does not lie on cleanly is not taken', async () => {
+  const before = readlinkSync(join(root, 'home/app/current'));
+  const d = publish('D', dir => { write(dir, 'ok.txt', 'ok\n'); write(dir, 'ui.css', 'another line\n'); });
+  expect(await update.stage()).toEqual({state: 'staged', sha: d});
+  expect(await update.switchRelease()).toEqual({state: 'failed'});
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(before);
+  expect(update.summary().failed.reason).toContain('Учебная правка');
+});
+
+test('the way back returns to the release before and leaves the version it left', async () => {
+  const left = update.readState().current.base;
+  expect(await update.rollback()).toEqual({state: 'rolled-back'});
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(checkout);
+  expect(update.summary().failed).toMatchObject({version: left.slice(0, 7), reason: 'возвращено вручную'});
+});

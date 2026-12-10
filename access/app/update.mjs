@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+// The application updates itself (TOS-D-0103): it follows the main branch, builds each new commit in a release of its
+// own beside the one in use, checks it, and moves to it only while the application is closed. The release in use is
+// never touched: a build or check that fails leaves the person on what works, and the one before stays for a way back.
+//
+//   node access/app/update.mjs stage      fetch main; build and check a new commit in its own release (any time)
+//   node access/app/update.mjs switch     move to the staged release, carrying the person's own Tree, if the app is closed
+//   node access/app/update.mjs run        stage, then switch (the timer runs this)
+//   node access/app/update.mjs rollback   back to the release before (--if-fresh: only just after a move)
+//   node access/app/update.mjs status     what is in use, staged, failed
+//   node access/app/update.mjs init <checkout> [--releases <dir>]   start following main from this checkout (install.sh)
+//
+// The person's own Tree lives in the checkout: accepted links written into the bonsai, interface edits as commits
+// (TOS-D-0089, TOS-D-0090). A move carries all of it to the new release: the commits not in main are picked onto it,
+// the uncommitted changes and new files are applied, the local data (corpus layers, witness payloads) is hard-linked.
+// If anything of the person's would not carry cleanly, the move does not happen and the hub says why.
+import {spawnSync} from 'node:child_process';
+import {existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {request} from 'node:http';
+import {homedir} from 'node:os';
+import {basename, dirname, join, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const env = process.env;
+export const DATA = () => env.TOS_APP_HOME ?? join(env.XDG_DATA_HOME ?? join(homedir(), '.local', 'share'), 'tos');
+export const STATE = () => env.TOS_APP_HOME ? join(env.TOS_APP_HOME, 'state')
+  : join(env.XDG_STATE_HOME ?? join(homedir(), '.local', 'state'), 'tos-app');
+const home = () => join(DATA(), 'app');
+const configFile = () => join(home(), 'config.json');
+const stateFile = () => join(STATE(), 'update.json');
+const logFile = () => join(STATE(), 'update.log');
+const HUB_PORT = Number(env.TOS_APP_PORT ?? 8740);
+/** Built here, never carried: each release builds its own (TOS-D-0103). */
+export const NOT_CARRIED = ['target', 'access/deploy/cloudflare-worker/dist-public-research', 'access/deploy/cloudflare-worker/generated',
+  'access/web/node_modules', 'access/deploy/cloudflare-worker/node_modules', 'access/deploy/cloudflare-worker/.wrangler'];
+const FRESH_MS = 10 * 60 * 1000;     // a rollback --if-fresh only this soon after a move
+const MIN_MEMORY_KB = 3 * 1024 * 1024; // a build waits while less memory is free
+
+const readJson = (file, fallback) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fallback; } };
+const writeJson = (file, value) => { mkdirSync(dirname(file), {recursive: true}); writeFileSync(`${file}.tmp`, `${JSON.stringify(value, null, 2)}\n`); renameSync(`${file}.tmp`, file); };
+export const readState = () => readJson(stateFile(), {});
+const saveState = update => { const next = {...readState(), ...update}; writeJson(stateFile(), next); return next; };
+const say = line => { mkdirSync(STATE(), {recursive: true}); writeFileSync(logFile(), `${new Date().toISOString()} ${line}\n`, {flag: 'a'}); if (!quiet) console.log(line); };
+let quiet = false;
+
+function sh(command, argv, {cwd, allow = false, extra = {}} = {}) {
+  const result = spawnSync(command, argv, {cwd, encoding: 'utf8', env: {...env, ...extra}, maxBuffer: 256 * 1024 * 1024});
+  if (result.status !== 0 && !allow) throw new Error(`${command} ${argv.slice(0, 3).join(' ')}: ${(result.stderr || result.stdout || '').trim().split('\n').slice(-3).join(' ') || `exit ${result.status}`}`);
+  return result;
+}
+const git = (cwd, ...argv) => sh('git', argv, {cwd}).stdout.trim();
+const gitOk = (cwd, ...argv) => sh('git', argv, {cwd, allow: true}).status === 0;
+
+/** The checkout in use and the one before: two symbolic links in the application's home. */
+const link = name => { try { return readlinkSync(join(home(), name)); } catch { return null; } };
+function point(name, target) {
+  const place = join(home(), name), temp = `${place}.${process.pid}`;
+  rmSync(temp, {force: true}); symlinkSync(target, temp); renameSync(temp, place);
+}
+
+const isHubUp = () => new Promise(done => {
+  const req = request({host: '127.0.0.1', port: HUB_PORT, path: '/v1/state', timeout: 1500}, res => { res.resume(); done(true); });
+  req.on('error', () => done(false)); req.on('timeout', () => { req.destroy(); done(false); }); req.end();
+});
+
+function lock() {
+  const place = join(home(), '.lock');
+  mkdirSync(home(), {recursive: true});
+  try { mkdirSync(place); } catch {
+    // A lock older than three hours belongs to an updater that died.
+    try { if (Date.now() - lstatSync(place).mtimeMs < 3 * 3600 * 1000) return null; rmSync(place, {recursive: true, force: true}); mkdirSync(place); } catch { return null; }
+  }
+  return () => rmSync(place, {recursive: true, force: true});
+}
+
+function freeMemoryKb() {
+  try { return Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity); } catch { return Infinity; }
+}
+
+/** Start following main from a checkout: it becomes the release in use; new releases go beside it. */
+export function init(checkout, {releases} = {}) {
+  checkout = resolve(checkout);
+  const common = resolve(checkout, git(checkout, 'rev-parse', '--git-common-dir'));
+  const source = basename(common) === '.git' ? dirname(common) : common;
+  const config = {source, remote: 'origin', branch: 'main', releases: resolve(releases ?? join(dirname(checkout), 'tos-app-releases')),
+    cargo_target: null};
+  config.cargo_target = join(config.releases, '.cargo-target');
+  mkdirSync(config.releases, {recursive: true});
+  writeJson(configFile(), config);
+  if (!link('current')) { mkdirSync(home(), {recursive: true}); point('current', checkout); }
+  const state = readState();
+  if (!state.current) saveState({current: {path: link('current'), base: git(checkout, 'rev-parse', 'HEAD'), since: new Date().toISOString()}});
+  return config;
+}
+
+const config = () => { const value = readJson(configFile(), null); if (!value) throw new Error(`не настроено: ${configFile()} (access/app/install.sh)`); return value; };
+
+/** Hard-link what the checkout keeps out of git (corpus layers, witness payloads) into a new release; builds stay behind. */
+export function carryLocalData(from, to) {
+  const listed = git(from, 'ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z').split('\0').filter(Boolean)
+    .map(path => path.replace(/\/$/, ''))
+    .filter(path => !NOT_CARRIED.some(skip => path === skip || path.startsWith(`${skip}/`)) && !existsSync(join(to, path)));
+  for (let i = 0; i < listed.length; i += 200) {
+    const batch = listed.slice(i, i + 200);
+    if (sh('cp', ['-al', '--parents', '-t', to, ...batch], {cwd: from, allow: true}).status !== 0)
+      sh('cp', ['-a', '--reflink=auto', '--parents', '-t', to, ...batch], {cwd: from});
+  }
+  // The site's packages come along while the lock file is the same; otherwise the release installs its own.
+  const lockFile = 'access/web/package-lock.json', modules = 'access/web/node_modules';
+  if (existsSync(join(from, modules)) && !existsSync(join(to, modules)) && existsSync(join(to, lockFile))
+    && readFileSync(join(from, lockFile), 'utf8') === readFileSync(join(to, lockFile), 'utf8'))
+    sh('cp', ['-al', join(from, modules), join(to, modules)], {allow: true});
+  return listed.length;
+}
+
+/** Fetch main and build its newest commit in a release of its own; the release in use is not touched. */
+export async function stage({force = false} = {}) {
+  const cfg = config(), release = lock();
+  if (!release) return {state: 'busy'};
+  try {
+    const current = link('current');
+    sh('git', ['fetch', '--quiet', cfg.remote, cfg.branch], {cwd: cfg.source});
+    const target = git(cfg.source, 'rev-parse', 'FETCH_HEAD');
+    const state = saveState({checked_at: new Date().toISOString(), main: target});
+    if (state.current?.base === target) return {state: 'current', sha: target};
+    if (state.staged?.sha === target && existsSync(state.staged.path)) return {state: 'staged', sha: target};
+    if (!force && state.failed?.sha === target) return {state: 'failed', sha: target};
+    if (freeMemoryKb() < MIN_MEMORY_KB) { say('обновление ждёт: мало свободной памяти'); return {state: 'waiting'}; }
+    const dir = join(cfg.releases, target.slice(0, 12));
+    if (existsSync(dir)) { sh('git', ['worktree', 'remove', '--force', dir], {cwd: cfg.source, allow: true}); rmSync(dir, {recursive: true, force: true}); }
+    say(`готовлю ${target.slice(0, 12)} из ${cfg.remote}/${cfg.branch}`);
+    try {
+      sh('git', ['worktree', 'add', '--quiet', '--detach', dir, target], {cwd: cfg.source});
+      carryLocalData(current, dir);
+      prepare(dir, cfg); check(dir);
+    } catch (error) {
+      sh('git', ['worktree', 'remove', '--force', dir], {cwd: cfg.source, allow: true}); rmSync(dir, {recursive: true, force: true});
+      saveState({failed: {sha: target, at: new Date().toISOString(), reason: String(error.message ?? error).slice(0, 600)}});
+      say(`не собралось ${target.slice(0, 12)}: ${error.message ?? error}; остаюсь на прежней версии`);
+      return {state: 'failed', sha: target};
+    }
+    saveState({staged: {sha: target, path: dir, built_at: new Date().toISOString()}, failed: null});
+    say(`${target.slice(0, 12)} собрано и проверено: откроется при следующем запуске`);
+    return {state: 'staged', sha: target};
+  } finally { release(); }
+}
+
+function prepare(dir, cfg) {
+  const extra = {CARGO_TARGET_DIR: cfg.cargo_target};
+  if (env.TOS_UPDATE_PREPARE) return sh('sh', ['-c', env.TOS_UPDATE_PREPARE], {cwd: dir, extra});
+  sh(process.execPath, [join(dir, 'access', 'app', 'tos-app.mjs'), '--prepare'], {cwd: dir, extra});
+}
+
+/** The release is whole: the application's scripts parse, the bridge and the stands are built, the app's own tests pass. */
+function check(dir) {
+  if (env.TOS_UPDATE_CHECK) return sh('sh', ['-c', env.TOS_UPDATE_CHECK], {cwd: dir});
+  const app = join(dir, 'access', 'app');
+  for (const file of ['tos-app.mjs', 'update.mjs', 'learn/plugin.mjs', 'learn/shell.js', 'learn/learn.js', 'hub/hub.js'])
+    if (existsSync(join(app, file))) sh(process.execPath, ['--check', join(app, file)]);
+  for (const built of ['target/release/tos-access', 'access/deploy/cloudflare-worker/dist-public-research/antiquity/index.html'])
+    if (!existsSync(join(dir, built))) throw new Error(`нет ${built}`);
+  const tests = ['src/keymap.test.mjs', 'src/public-research/learn-path.test.mjs', 'src/public-research/act-desk.test.mjs']
+    .filter(file => existsSync(join(dir, 'access', 'web', file)));
+  if (tests.length) sh('npx', ['vitest', 'run', ...tests], {cwd: join(dir, 'access', 'web')});
+}
+
+/** Pick the person's commits onto the new release and apply their uncommitted Tree; on any conflict, leave it as built. */
+export function carryTree(from, to, base) {
+  const commits = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(Boolean);
+  const undo = () => { sh('git', ['cherry-pick', '--abort'], {cwd: to, allow: true}); sh('git', ['reset', '--quiet', '--hard', base], {cwd: to, allow: true}); };
+  for (const commit of commits) {
+    if (gitOk(to, 'cherry-pick', '--allow-empty', '--keep-redundant-commits', commit)) {
+      // What main already holds leaves an empty commit behind: drop it.
+      if (git(to, 'diff', '--name-only', 'HEAD~1', 'HEAD') === '') sh('git', ['reset', '--quiet', '--hard', 'HEAD~1'], {cwd: to});
+      continue;
+    }
+    undo(); throw new Error(`ваша правка ${commit.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', commit)}» не ложится на новую версию`);
+  }
+  const patch = sh('git', ['diff', '--binary', 'HEAD'], {cwd: from}).stdout;
+  if (patch.trim()) {
+    const file = join(to, '.git-carry.patch');
+    writeFileSync(file, patch);
+    const applied = gitOk(to, 'apply', '--3way', '--whitespace=nowarn', file);
+    rmSync(file, {force: true});
+    if (!applied || git(to, 'diff', '--name-only', '--diff-filter=U')) { undo(); throw new Error('ваши незакоммиченные изменения (бонсай) не ложатся на новую версию'); }
+    sh('git', ['reset', '--quiet'], {cwd: to});
+  }
+  const fresh = git(from, 'ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
+  for (let i = 0; i < fresh.length; i += 200) sh('cp', ['-a', '--parents', '-t', to, ...fresh.slice(i, i + 200)], {cwd: from});
+  return {commits: commits.length, patch: !!patch.trim(), files: fresh.length};
+}
+
+/** Move to the staged release while the application is closed: carry the Tree, swap the links, keep the one before. */
+export async function switchRelease() {
+  const state = readState();
+  if (!state.staged || !existsSync(state.staged.path)) return {state: 'nothing'};
+  if (await isHubUp()) return {state: 'open'};
+  const release = lock();
+  if (!release) return {state: 'busy'};
+  try {
+    const current = link('current'), next = state.staged.path;
+    try { carryTree(current, next, state.staged.sha); } catch (error) {
+      saveState({staged: null, failed: {sha: state.staged.sha, at: new Date().toISOString(), reason: String(error.message ?? error)}});
+      sh('git', ['worktree', 'remove', '--force', next], {cwd: config().source, allow: true}); rmSync(next, {recursive: true, force: true});
+      say(`не перешёл на ${state.staged.sha.slice(0, 12)}: ${error.message}; остаюсь на прежней версии`);
+      return {state: 'failed'};
+    }
+    point('previous', current); point('current', next);
+    saveState({previous: state.current, current: {path: next, base: state.staged.sha, since: new Date().toISOString()}, staged: null});
+    say(`перешёл на ${state.staged.sha.slice(0, 12)}; прежняя версия оставлена для отката`);
+    prune();
+    return {state: 'switched', sha: state.staged.sha};
+  } finally { release(); }
+}
+
+/** Only the release in use and the one before stay; the first checkout (outside the releases) is never removed. */
+function prune() {
+  const cfg = config(), keep = new Set([link('current'), link('previous')].filter(Boolean).map(path => resolve(path)));
+  for (const name of readdirSync(cfg.releases)) {
+    const dir = join(cfg.releases, name);
+    if (name.startsWith('.') || keep.has(resolve(dir))) continue;
+    sh('git', ['worktree', 'remove', '--force', dir], {cwd: cfg.source, allow: true}); rmSync(dir, {recursive: true, force: true});
+  }
+  sh('git', ['worktree', 'prune'], {cwd: cfg.source, allow: true});
+}
+
+/** Back to the release before; the version left is not staged again until main moves on. */
+export async function rollback({ifFresh = false} = {}) {
+  const state = readState(), previous = link('previous');
+  if (!previous || !existsSync(previous) || !state.previous) return {state: 'nothing'};
+  if (ifFresh && Date.now() - Date.parse(state.current?.since ?? 0) > FRESH_MS) return {state: 'stale'};
+  if (await isHubUp()) return {state: 'open'};
+  const current = link('current');
+  point('current', previous); point('previous', current);
+  saveState({current: state.previous, previous: state.current,
+    failed: {sha: state.current.base, at: new Date().toISOString(), reason: ifFresh ? 'не запустилось после обновления' : 'возвращено вручную'}});
+  say(`вернулся на ${String(state.previous.base).slice(0, 12)}`);
+  return {state: 'rolled-back'};
+}
+
+/** What the hub shows: the version in use, whether a new one waits, what failed. */
+export function summary() {
+  const state = readState();
+  if (!state.current) return null;
+  return {version: String(state.current.base ?? '').slice(0, 7), since: state.current.since ?? null, checked_at: state.checked_at ?? null,
+    staged: state.staged ? state.staged.sha.slice(0, 7) : null, failed: state.failed ? {version: state.failed.sha.slice(0, 7), reason: state.failed.reason} : null,
+    previous: state.previous ? String(state.previous.base ?? '').slice(0, 7) : null};
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [command = 'status', ...rest] = process.argv.slice(2);
+  quiet = rest.includes('--quiet');
+  const option = name => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
+  const run = {
+    init: () => init(rest[0] ?? process.cwd(), {releases: option('--releases')}),
+    stage: () => stage({force: rest.includes('--force')}),
+    switch: () => switchRelease(),
+    run: async () => { const staged = await stage(); const moved = await switchRelease(); return {staged, moved}; },
+    rollback: () => rollback({ifFresh: rest.includes('--if-fresh')}),
+    status: () => ({...summary(), current: link('current'), previous: link('previous')}),
+  }[command];
+  if (!run) { console.error(`update.mjs: нет команды ${command}`); process.exit(2); }
+  try {
+    const result = await run();
+    if (!quiet) console.log(JSON.stringify(result, null, 2));
+    process.exit(command === 'rollback' && result?.state !== 'rolled-back' ? 1 : 0);
+  } catch (error) { say(`ошибка: ${error.message ?? error}`); process.exit(1); }
+}
