@@ -597,13 +597,15 @@ async function start() {
     getSession:()=>cognitive?.context?.()?.session_id??null,exportWork:()=>workspaceView?.exportAll?.()});
   ({branches,talk,returnGateway,skyAgents,highlight,heldView,skyWindow,agentField,offline,agentsBoard,collector,deviceHandoff,workplaces,mediaWall,researchTrail}=surfaces);
   if(!androidBuild)requestAnimationFrame(()=>requestAnimationFrame(()=>window.tosCosmos?.done()));
+  // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
+  if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));
 }
 
 const onPublicSpaceLocale=event=>setLanguage(event.detail?.locale);
 const onSwitchProfile=event=>void switchProfiles(event);
 function disposeApp() {
   if(appDisposed)return;
-  appDisposed=true;clearTimeout(saveTimer);
+  appDisposed=true;clearTimeout(saveTimer);window.tosShell?.dispose();
   for(const node of leaveLinks())node.removeEventListener('click',onSwitchProfile);
   header.removeEventListener('public-space-locale',onPublicSpaceLocale);
   question.removeEventListener('input',scheduleQuestionSave);

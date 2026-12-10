@@ -90,6 +90,16 @@ applications menu. Its window raises this loop by itself and stops it when it
 closes, and offers a practice ground — a copy of the checkout with its own
 journal — with a guided path through proposing, reading provenance, deciding,
 the written link and the interface's way back ([access/app](app/README.md)).
+
+### The agent kit
+
+[`agent-kit/`](agent-kit/README.md) ([TOS-D-0094](../docs/decisions/TOS-D-0094-one-kit-for-every-local-agent.md))
+gives a command-line agent (Claude Code, Codex) everything above in one MCP
+server, `tos`: it opens a stand in the agent's own window, mirrors every WebMCP
+tool the page registers and the bridge's `tos.act.*`, records the window and
+reads the contracts. `access/agent-kit/install.sh` registers it with both agents
+and links the playbooks as skills; inside this checkout `.mcp.json` names it.
+
 Prepared-reader flags belong to the explicit prepared route below and are
 refused by source-backed diagnostics. The installed product is the native
 software archive and its `bin/tos` entrypoint; there is no maintained Python
