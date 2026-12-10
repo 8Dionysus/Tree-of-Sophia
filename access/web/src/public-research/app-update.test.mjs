@@ -1,7 +1,7 @@
 // The application's updater (TOS-D-0103) on throwaway repositories: a new commit of main is built in a release of its
 // own, the person's Tree (their commits, uncommitted changes, new files, local data) moves with it, a failed build or a
 // conflict leaves them where they were, and the release before stays for a way back.
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -132,4 +132,13 @@ test('commits that main took in by a squash merge are not the person\'s edits', 
   expect(readFileSync(join(release, 'feature.txt'), 'utf8')).toBe('one\ntwo, fixed\n');
   expect(git(release, 'log', '--format=%s', `${f}..HEAD`)).not.toContain('Feature part');
   expect(readFileSync(join(release, 'ui.css'), 'utf8')).toBe('gold line\nsecond\nthird\n');
+});
+
+test('the application is open while its window is, not while a port answers', async () => {
+  expect(update.windowOpen()).toBe(false);
+  const window = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', '--', `--user-data-dir=${join(root, 'home', 'app-profile')}`], {stdio: 'ignore'});
+  await new Promise(done => setTimeout(done, 300));
+  expect(update.windowOpen()).toBe(true);
+  window.kill(); await new Promise(done => window.on('exit', done));
+  expect(update.windowOpen()).toBe(false);
 });

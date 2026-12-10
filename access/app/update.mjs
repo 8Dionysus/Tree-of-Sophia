@@ -16,7 +16,6 @@
 // If anything of the person's would not carry cleanly, the move does not happen and the hub says why.
 import {spawnSync} from 'node:child_process';
 import {existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
-import {request} from 'node:http';
 import {homedir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -29,7 +28,6 @@ const home = () => join(DATA(), 'app');
 const configFile = () => join(home(), 'config.json');
 const stateFile = () => join(STATE(), 'update.json');
 const logFile = () => join(STATE(), 'update.log');
-const HUB_PORT = Number(env.TOS_APP_PORT ?? 8740);
 /** Built here, never carried: each release builds its own (TOS-D-0103). */
 export const NOT_CARRIED = ['target', 'access/deploy/cloudflare-worker/dist-public-research', 'access/deploy/cloudflare-worker/generated',
   'access/web/node_modules', 'access/deploy/cloudflare-worker/node_modules', 'access/deploy/cloudflare-worker/.wrangler'];
@@ -58,11 +56,6 @@ function point(name, target) {
   rmSync(temp, {force: true}); symlinkSync(target, temp); renameSync(temp, place);
 }
 
-const isHubUp = () => new Promise(done => {
-  const req = request({host: '127.0.0.1', port: HUB_PORT, path: '/v1/state', timeout: 1500}, res => { res.resume(); done(true); });
-  req.on('error', () => done(false)); req.on('timeout', () => { req.destroy(); done(false); }); req.end();
-});
-
 function lock(phase = 'switch') {
   const place = join(home(), '.lock');
   mkdirSync(home(), {recursive: true});
@@ -89,7 +82,20 @@ function othersRunning(hold) {
     }
   });
 }
-const isOpen = async hold => othersRunning(hold) || await isHubUp();
+/**
+ * Whether the application's window is open: its own Chromium (the profile app-profile) runs. A hub left without its
+ * window is not an open application (tos-app.mjs ends such a hub itself).
+ */
+export function windowOpen() {
+  const mark = `--user-data-dir=${join(DATA(), 'app-profile')}`;
+  let pids = [];
+  try { pids = readdirSync('/proc').filter(name => /^\d+$/.test(name)); } catch { return false; }
+  return pids.some(pid => {
+    try { const argv = readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0'); return argv.includes(mark) && !argv.some(arg => arg.startsWith('--type=')); }
+    catch { return false; }
+  });
+}
+const isOpen = async hold => othersRunning(hold) || windowOpen();
 
 function freeMemoryKb() {
   try { return Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity); } catch { return Infinity; }

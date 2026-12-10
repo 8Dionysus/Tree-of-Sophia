@@ -21,7 +21,7 @@ import {existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, writeFileS
 import {homedir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {summary as updateSummary} from './update.mjs';
+import {summary as updateSummary, windowOpen} from './update.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -384,7 +384,16 @@ function openWindow() {
     '--disable-features=Translate', '--window-size=1480,980', '--start-fullscreen',
     // The sound language (TOS-D-0095) speaks when the Tree wakes, before any key: the app's own window may play at once.
     '--autoplay-policy=no-user-gesture-required'], {stdio: 'ignore'});
-  win.on('exit', () => { note('окно закрыто: гашу мост и живой сайт'); shutdown(0); });
+  // The window is the application: when no window of its profile is left, everything goes down. The browser may hand
+  // the window to a process of its own or outlive it, so the process's exit alone is not the sign; its absence is.
+  const opened = Date.now();
+  let missing = 0;
+  const watch = setInterval(() => {
+    if (Date.now() - opened < 10000) return;
+    missing = windowOpen() ? 0 : missing + 1;
+    if (missing >= 2) { clearInterval(watch); note('окно закрыто: гашу мост и живой сайт'); shutdown(0); }
+  }, 3000);
+  win.on('exit', () => { if (!windowOpen()) { clearInterval(watch); note('окно закрыто: гашу мост и живой сайт'); shutdown(0); } });
   return win;
 }
 
@@ -405,6 +414,11 @@ if (args.includes('--prepare')) {
   try { await prepare(); logFile.end(); process.exit(0); } catch (error) { console.error(String(error.message ?? error)); process.exit(1); }
 }
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('tos-app.mjs')) {
+  if (await answers(HUB_PORT, '/v1/state') && !windowOpen() && !args.includes('--no-window')) {
+    // A hub left behind without its window (an older version did not end it): end it, then start afresh.
+    await new Promise(done => { const req = httpRequest({host: '127.0.0.1', port: HUB_PORT, path: '/v1/quit', method: 'POST'}, res => { res.resume(); done(); }); req.on('error', done); req.end(); });
+    for (let i = 0; i < 50 && await answers(HUB_PORT, '/v1/state'); i++) await new Promise(done => setTimeout(done, 200));
+  }
   if (await answers(HUB_PORT, '/v1/state')) {
     // Already running: one more window of the same application.
     const exe = browser();
