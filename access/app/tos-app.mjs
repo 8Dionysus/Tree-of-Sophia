@@ -17,7 +17,7 @@
 import {spawn, execFileSync} from 'node:child_process';
 import {createServer, request as httpRequest} from 'node:http';
 import {connect} from 'node:net';
-import {existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, cpSync, readdirSync, statSync, createWriteStream} from 'node:fs';
+import {existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, writeFileSync, rmSync, symlinkSync, cpSync, readdirSync, statSync, createWriteStream} from 'node:fs';
 import {homedir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -199,7 +199,13 @@ export function ensurePractice({fresh = false} = {}) {
       catch { /* the person's own commits stay; «Начать полигон заново» gives a fresh ground */ }
     }
   }
-  const link = (from, to) => { if (!existsSync(to)) symlinkSync(from, to); };
+  // A link made by an earlier release of the app points into that release: it follows the app to the one in use (TOS-D-0103).
+  const link = (from, to) => {
+    let place = null; try { place = lstatSync(to); } catch { /* not there yet */ }
+    if (place && !(place.isSymbolicLink() && readlinkSync(to) !== from)) return;
+    if (place) rmSync(to, {force: true});
+    mkdirSync(dirname(to), {recursive: true}); symlinkSync(from, to);
+  };
   link(site, join(target, 'access', 'deploy', 'cloudflare-worker', 'dist-public-research'));
   // The dev server serves only files under its own roots: the browser rules and the packages are copies, not links.
   const practiceRules = join(target, 'access', 'deploy', 'cloudflare-worker', 'generated');

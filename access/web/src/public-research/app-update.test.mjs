@@ -2,7 +2,7 @@
 // own, the person's Tree (their commits, uncommitted changes, new files, local data) moves with it, a failed build or a
 // conflict leaves them where they were, and the release before stays for a way back.
 import {execFileSync} from 'node:child_process';
-import {existsSync, mkdtempSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterAll, beforeAll, expect, test} from 'vitest';
@@ -25,6 +25,7 @@ beforeAll(async () => {
   git(root, 'clone', '-q', origin, checkout);
   // The person's Tree: local data out of git, an interface edit as a commit, an accepted link not committed, a new file.
   write(checkout, 'data/corpus.bin', 'corpus'); write(checkout, 'ui.css', 'gold line\n'); commit(checkout, 'Учебная правка');
+  write(checkout, 'ui.css', 'gold line\nsecond\n'); commit(checkout, 'Вторая правка');
   write(checkout, 'skin.css', 'warm\n'); git(checkout, 'add', '-A'); git(checkout, 'commit', '-q', '-m', 'Облик\n\nToS-Interface: edit');
   const edit = git(checkout, 'rev-parse', 'HEAD');
   git(checkout, 'revert', '--no-edit', '--no-commit', 'HEAD');
@@ -42,14 +43,17 @@ test('a new commit of main is built beside the checkout and taken with the perso
   expect(statSync(join(release, 'data/corpus.bin')).ino).toBe(statSync(join(checkout, 'data/corpus.bin')).ino);
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(checkout);
   write(checkout, 'data/late/witness.json', 'after staging');
+  // A layer rewritten by rename after the staging (bonsai/lib/layers.mjs writeAtomically) breaks the hard link.
+  writeFileSync(join(checkout, 'data/corpus.bin.tmp'), 'corpus v2'); renameSync(join(checkout, 'data/corpus.bin.tmp'), join(checkout, 'data/corpus.bin'));
   expect(await update.switchRelease()).toEqual({state: 'switched', sha: b});
   expect(readFileSync(join(release, 'data/late/witness.json'), 'utf8')).toBe('after staging');
+  expect(readFileSync(join(release, 'data/corpus.bin'), 'utf8')).toBe('corpus v2');
   // The carried undo names the carried edit, so the interface still sees the edit as undone.
   expect(git(release, 'log', '-1', '--format=%B', 'HEAD')).toContain(`ToS-Interface-Reverts: ${git(release, 'rev-parse', 'HEAD~1')}`);
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(release);
   expect(readlinkSync(join(root, 'home/app/previous'))).toBe(checkout);
-  expect(git(release, 'rev-parse', 'HEAD~3')).toBe(b);
-  expect(readFileSync(join(release, 'ui.css'), 'utf8')).toBe('gold line\n');
+  expect(git(release, 'rev-parse', 'HEAD~4')).toBe(b);
+  expect(readFileSync(join(release, 'ui.css'), 'utf8')).toBe('gold line\nsecond\n');
   expect(readFileSync(join(release, 'tree.json'), 'utf8')).toContain('phaedo-lucretius');
   expect(git(release, 'status', '--porcelain')).toContain('tree.json');
   expect(readFileSync(join(release, 'note.txt'), 'utf8')).toBe('mine\n');
@@ -88,10 +92,12 @@ test('a new file of the person\'s that main now holds with other contents stops 
 test('the way back returns to the release before, with what the person did since, and leaves the version it left', async () => {
   const left = update.readState().current.base, release = readlinkSync(join(root, 'home/app/current'));
   write(release, 'tree.json', '{"links":["phaedo-lucretius","phaedo-plotinus"]}\n'); write(release, 'after.txt', 'later\n');
+  write(release, 'ui.css', 'gold line\nsecond\nthird\n'); commit(release, 'Третья правка');
   expect(await update.rollback()).toEqual({state: 'rolled-back'});
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(checkout);
   expect(readFileSync(join(checkout, 'tree.json'), 'utf8')).toContain('phaedo-plotinus');
   expect(readFileSync(join(checkout, 'after.txt'), 'utf8')).toBe('later\n');
+  expect(readFileSync(join(checkout, 'ui.css'), 'utf8')).toBe('gold line\nsecond\nthird\n');
   expect(readFileSync(join(checkout, 'note.txt'), 'utf8')).toBe('mine\n');
   expect(update.summary().failed).toMatchObject({version: left.slice(0, 7), reason: 'возвращено вручную'});
 });

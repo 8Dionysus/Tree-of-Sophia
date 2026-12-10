@@ -95,12 +95,21 @@ export function init(checkout, {releases} = {}) {
 
 const config = () => { const value = readJson(configFile(), null); if (!value) throw new Error(`не настроено: ${configFile()} (access/app/install.sh)`); return value; };
 
+/** Missing there, or replaced here since (a write by rename breaks the hard link) and newer than what is there. */
+function fresher(source, there) {
+  let other; try { other = lstatSync(there); } catch { return true; }
+  const own = lstatSync(source);
+  if (own.ino === other.ino || own.isDirectory() || other.isDirectory() || own.mtimeMs <= other.mtimeMs) return false;
+  rmSync(there, {force: true});
+  return true;
+}
+
 /** Hard-link what the checkout keeps out of git (corpus layers, witness payloads) into a new release; builds stay behind. */
 export function carryLocalData(from, to) {
   // File by file, so that what appeared inside an already carried folder comes along on a second pass too.
   const listed = git(from, 'ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.',
     ...NOT_CARRIED.map(skip => `:(exclude)${skip}`)).split('\0').filter(Boolean)
-    .filter(path => !NOT_CARRIED.some(skip => path === skip || path.startsWith(`${skip}/`)) && !existsSync(join(to, path)));
+    .filter(path => !NOT_CARRIED.some(skip => path === skip || path.startsWith(`${skip}/`)) && fresher(join(from, path), join(to, path)));
   for (let i = 0; i < listed.length; i += 200) {
     const batch = listed.slice(i, i + 200);
     if (sh('cp', ['-al', '--parents', '-t', to, ...batch], {cwd: from, allow: true}).status !== 0)
@@ -167,13 +176,13 @@ function check(dir) {
 }
 
 /** Pick the person's commits onto the new release and apply their uncommitted Tree; on any conflict, leave it as built. */
-export function carryTree(from, to, base) {
+export function carryTree(from, to, base, seen = {}) {
   const commits = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(Boolean);
   const start = git(to, 'rev-parse', 'HEAD');
   // Commits are made here as the interface's own edits are: with a fallback committer where the machine names none.
   const who = gitOk(to, 'config', 'user.email') ? {} : {GIT_COMMITTER_NAME: env.GIT_COMMITTER_NAME ?? 'ToS interface',
     GIT_COMMITTER_EMAIL: env.GIT_COMMITTER_EMAIL ?? 'interface@tos.local'};
-  const moved = new Map(); // old commit → its copy, so that an undo still names the edit it undoes
+  const moved = new Map(Object.entries(seen)); // old commit → its copy, so that an undo still names the edit it undoes
   const undo = () => { sh('git', ['cherry-pick', '--abort'], {cwd: to, allow: true}); sh('git', ['reset', '--quiet', '--hard', start], {cwd: to, allow: true}); };
   for (const commit of commits) {
     if (sh('git', ['cherry-pick', '--allow-empty', '--keep-redundant-commits', commit], {cwd: to, allow: true, extra: who}).status === 0) {
@@ -213,7 +222,7 @@ export function carryTree(from, to, base) {
       undo(); throw new Error(`ваш новый файл ${path} есть и в другой версии, с другим содержимым`);
     });
   for (let i = 0; i < fresh.length; i += 200) sh('cp', ['-a', '--parents', '-t', to, ...fresh.slice(i, i + 200)], {cwd: from});
-  return {commits: commits.length, patch: !!patch.trim(), files: fresh.length};
+  return {commits: commits.length, patch: !!patch.trim(), files: fresh.length, moved: Object.fromEntries(moved), head: git(to, 'rev-parse', 'HEAD')};
 }
 
 /** Move to the staged release while the application is closed: carry the Tree, swap the links, keep the one before. */
@@ -226,14 +235,17 @@ export async function switchRelease() {
   try {
     const current = link('current'), next = state.staged.path;
     // What the application wrote out of git since the staging (corpus layers, witness payloads) comes along as well.
-    try { carryLocalData(current, next); carryTree(current, next, state.staged.sha); } catch (error) {
+    let carried;
+    try { carryLocalData(current, next); carried = carryTree(current, next, state.staged.sha); } catch (error) {
       saveState({staged: null, failed: {sha: state.staged.sha, at: new Date().toISOString(), reason: String(error.message ?? error)}});
       sh('git', ['worktree', 'remove', '--force', next], {cwd: config().source, allow: true}); rmSync(next, {recursive: true, force: true});
       say(`не перешёл на ${state.staged.sha.slice(0, 12)}: ${error.message}; остаюсь на прежней версии`);
       return {state: 'failed'};
     }
     point('previous', current); point('current', next);
-    saveState({previous: state.current, current: {path: next, base: state.staged.sha, since: new Date().toISOString()}, staged: null});
+    // Where the carried Tree ends and which copy stands for which commit: a way back carries only what came after.
+    saveState({previous: state.current, current: {path: next, base: state.staged.sha, since: new Date().toISOString(),
+      tree: carried.head, moved: carried.moved}, staged: null});
     say(`перешёл на ${state.staged.sha.slice(0, 12)}; прежняя версия оставлена для отката`);
     prune();
     return {state: 'switched', sha: state.staged.sha};
@@ -265,7 +277,8 @@ export async function rollback({ifFresh = false} = {}) {
     // (its own state was carried forward at the move), then the Tree is carried onto it; a conflict refuses the rollback.
     sh('git', ['reset', '--quiet', '--hard', 'HEAD'], {cwd: previous});
     sh('git', ['clean', '--quiet', '-fd'], {cwd: previous});
-    carryTree(current, previous, state.current.base);
+    const back = Object.fromEntries(Object.entries(state.current.moved ?? {}).map(([old, copy]) => [copy, old]));
+    carryTree(current, previous, state.current.tree ?? state.current.base, back);
     carryLocalData(current, previous);
   } catch (error) {
     say(`не вернулся: ${error.message}; остаюсь на ${String(state.current.base).slice(0, 12)}`);
