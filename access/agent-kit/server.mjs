@@ -86,7 +86,12 @@ const KIT = [
   {name: 'tos_kit_close', annotations: {readOnlyHint: false}, description: 'Close the agent window (a running recording is finished first).', inputSchema: object()},
 ];
 
-async function pageTools() { return window.tools().catch(() => []); }
+// The act journal belongs to the bridge: there the person's pause, read-only tier and pacing hold for agents
+// (agent_append). The page's own tos.act.* would write through /__bridge/v1/acts past those controls, so the kit
+// never mirrors or calls them; without a running bridge an agent cannot append at all.
+const viaBridgeOnly = name => name.startsWith('tos.act.');
+
+async function pageTools() { return (await window.tools().catch(() => [])).filter(t => !viaBridgeOnly(t.name)); }
 
 async function listTools() {
   const [page, bridge] = await Promise.all([pageTools(), refreshBridge()]);
@@ -109,6 +114,7 @@ async function callTree(name, input) {
   const bridge = await refreshBridge(true);
   const tool = bridge.find(t => t.name === name);
   if (tool) return rpc(tool.url, 'tools/call', {name, arguments: input});
+  if (viaBridgeOnly(name)) throw new Error(`${name} идёт только через мост (там действуют пауза, уровень и темп агентов). Мост не отвечает: запустите приложение «Древо Софии» или \`tos bridge\`.`);
   throw new Error(`Нет инструмента ${name}. Страница: ${page.map(t => t.name).join(', ') || 'закрыта'}; мост: ${bridge.map(t => t.name).join(', ') || 'не запущен'}.`);
 }
 

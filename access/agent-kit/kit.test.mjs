@@ -48,6 +48,9 @@ const PAGE = `<!doctype html><title>stand</title><body style="background:#123"><
     annotations:{readOnlyHint:true}, execute: async()=>({content:[{type:'text',text:JSON.stringify({stars:[['s1','Федон']]})}]})},{signal:ctl.signal});
   document.modelContext.registerTool({name:'tos.space.operator',description:'operator',inputSchema:{type:'object',properties:{mode:{type:'string'}}},
     execute: async({mode})=>{ document.body.dataset.operator = mode ?? 'off'; return {content:[{type:'text',text:JSON.stringify({mode})}]}; }});
+  // The page's own act journal writes past the bridge's agent controls: the kit must not use it.
+  document.modelContext.registerTool({name:'tos.act.manifest',description:'page copy',inputSchema:{type:'object',properties:{}},
+    execute: async()=>({content:[{type:'text',text:JSON.stringify({from:'page'})}]})});
   setTimeout(()=>document.modelContext.registerTool({name:'tos.page.bump',description:'later',inputSchema:{type:'object',properties:{}},
     execute: async()=>{ n += 1; document.getElementById('n').textContent = n; return {content:[{type:'text',text:String(n)}]}; }}), 300);
 </script>`;
@@ -114,6 +117,8 @@ test('an agent opens a stand and gets its page tools, the bridge and a recording
     assert.deepEqual(JSON.parse(look.result.content[0].text), {stars: [['s1', 'Федон']]});
     const viaCall = await kit.request('tools/call', {name: 'tos_kit_call', arguments: {name: 'tos.act.manifest'}});
     assert.equal(JSON.parse(viaCall.result.content[0].text).asked, 'tos.act.manifest');
+    const direct = await kit.request('tools/call', {name: 'tos_act_manifest', arguments: {}});
+    assert.equal(JSON.parse(direct.result.content[0].text).tier, 'propose', 'act tools go through the bridge, not the page');
     const missing = await kit.request('tools/call', {name: 'tos_space_nothing', arguments: {}});
     assert.equal(missing.result.isError, true);
 
