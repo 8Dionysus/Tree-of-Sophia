@@ -27,8 +27,9 @@
 // `canon-ready` lists what a stand's bonsai lacks for the canon forms of proposals (`canon-ready.mjs`, TOS-D-0091):
 // every place it cites must show its work, witness, licence, locator and text; `locators` gathers the places' human
 // locators from the corpus into the stand's locators module (`--write` stores it).
-// `apply-accepted` writes into the stand's objects the links the person accepted at the act desk of their own
-// bridge on this machine (`apply-accepted.mjs`, TOS-D-0089); `--follow` keeps following the bridge.
+// `apply-accepted` writes every filled form the person accepted at the act desk of their own bridge on this machine
+// into the stand it belongs to (`apply-accepted.mjs`, TOS-D-0089, TOS-D-0099); without a bonsai named it follows
+// every stand; `--follow` keeps following the bridge.
 
 import {readFileSync,writeFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -214,20 +215,21 @@ if(command==='check'){
     }
     console.log('stored');
   }else if(!same)process.exit(1);
-}else if(command==='apply-accepted'&&names.length===1&&option('--bridge')){
-  // Links the person accepted at the act desk of their own bridge, written into the stand's objects (TOS-D-0089).
+}else if(command==='apply-accepted'&&names.length<=1&&option('--bridge')){
+  // The quest journal's applier (TOS-D-0089, TOS-D-0099): every filled form the person accepted at their own bridge,
+  // written into the stand it belongs to. Without a bonsai named, every stand of the checkout is followed.
   const {applyAccepted,followBridge}=await import('./apply-accepted.mjs');
-  const [stand]=names,bridge=option('--bridge');
+  const [stand=null]=names,bridge=option('--bridge'),tag=stand??'journal';
   if(rest.includes('--follow')){
     const controller=new AbortController();
     for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>controller.abort());
-    console.log(`${stand}: following the bridge at ${bridge}; accepted links go into bonsai/${stand}/objects.json`);
-    await followBridge({root,stand,bridge,signal:controller.signal,log:line=>console.log(`${stand}: ${line}`)});
+    console.log(`${tag}: following the bridge at ${bridge}; accepted forms go into ${stand?`bonsai/${stand}/`:'the bonsai of their stands'}`);
+    await followBridge({root,stand,bridge,signal:controller.signal,log:line=>console.log(`${tag}: ${line}`)});
   }else{
-    const {added,refused}=await applyAccepted({root,stand,bridge,log:line=>console.log(`${stand}: ${line}`)});
-    console.log(`${stand}: ${added.length} written, ${refused.length} not written`);
+    const {added,edited,refused}=await applyAccepted({root,stand,bridge,log:line=>console.log(`${tag}: ${line}`)});
+    console.log(`${tag}: ${added.length+edited.length} written, ${refused.length} not written`);
   }
 }else{
-  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | canon-ready <bonsai> [--json] | locators <bonsai> [--write] [--corpus <dir>] | apply-accepted <bonsai> --bridge <http://127.0.0.1:port> [--follow]');
+  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | canon-ready <bonsai> [--json] | locators <bonsai> [--write] [--corpus <dir>] | apply-accepted [<bonsai>] --bridge <http://127.0.0.1:port> [--follow]');
   process.exit(2);
 }

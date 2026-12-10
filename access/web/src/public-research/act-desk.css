@@ -122,6 +122,7 @@
 /* Canon forms of the stand's own words (TOS-D-0097): was → becomes, the image with its record, the fragment's edges. */
 .ad-form-edit{display:flex;flex-direction:column;gap:12px}
 .ad-form-where{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0;font-size:13px;color:var(--ps-muted)}
+.ad-form-entry{color:var(--ps-text)!important;font-size:14px;letter-spacing:.005em}
 .ad-diff{display:flex;flex-direction:column;border:1px solid var(--ps-line-strong);border-radius:10px;background:#070f1b;padding:6px 12px}
 .ad-diff-row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:6px 0;align-items:baseline}
 .ad-diff-row+.ad-diff-row,.ad-diff-more .ad-diff-row{border-top:1px dashed var(--ps-line)}
