@@ -8,7 +8,7 @@
 .pr-agent-source p, .pr-agent-proposal p { margin: 8px 0; color: #c1c7c1; font: 13px/1.65 system-ui, sans-serif; white-space: pre-wrap; }
 .pr-agent-source .pr-agent-selection { color: #e5d59e; }
 .pr-agent-source .pr-agent-context { max-height: 8.4em; overflow: auto; color: #aeb8b4; }
-.pr-agent-truncated { color: #899493; font-size: 10px; }
+.pr-agent-truncated { color: #899493; font-size: 11px; }
 .pr-agent-source code { color: #99aaa7; font-size: 11px; overflow-wrap: anywhere; }
 .pr-agent-empty, .pr-agent-status { color: #899493; font: 12px/1.55 system-ui, sans-serif; }
 .pr-agent-buttons { display: flex; flex-wrap: wrap; gap: 9px; margin: 13px 0; }
@@ -24,10 +24,10 @@
 .pr-agent-file { display: block; margin: 10px 0 14px; color: #aeb8b4; font: 12px/1.5 system-ui, sans-serif; }
 .pr-agent-select { display: flex; align-items: start; gap: 10px; color: #d9c895; font-size: 12px; }
 .pr-agent-select input { margin: 2px 0 0; accent-color: #d5bd80; }
-.pr-agent-proposal h4 { margin: 12px 0 6px; color: #bfc9c0; font: 600 10px/1.4 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.pr-agent-proposal h4 { margin: 12px 0 6px; color: #bfc9c0; font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .pr-agent-citations { display: grid; gap: 5px; }
 .pr-agent-citation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pr-agent-citation small { color: #8b9b96; font-size: 10px; }
+.pr-agent-citation small { color: #8b9b96; font-size: 11px; }
 .pr-agent-cite { border: 0; padding: 0; color: #e5d59e; background: transparent; text-align: left; cursor: pointer; font: 12px/1.5 system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .pr-agent-stale { color: #f1aa91; font: 12px/1.5 system-ui, sans-serif; }
 .pr-agent-uncertainty, .pr-agent-objection { border-left: 2px solid #c5aa6d; padding-left: 10px; color: #b5b8b3; }
