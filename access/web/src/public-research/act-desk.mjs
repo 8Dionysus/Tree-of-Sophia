@@ -6,6 +6,7 @@
 // the bonsai's applier instead (bonsai/lib/apply-accepted.mjs, TOS-D-0089).
 import './act-desk.css';
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
+import {speechRecognition} from '../platform/android.mjs';
 import {citationId,citedPlaces} from './research-index.mjs';
 import {referenceKey} from '../corpus-reader/model.mjs';
 import {checkTicket,checksPass} from './ticket-checks.mjs';
@@ -224,7 +225,7 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
     proposeToggle.addEventListener('change',()=>{changeBox.hidden=!proposeToggle.checked;paintChecks();});
     observation.addEventListener('input',paintChecks);
     // Dictation uses the browser's own speech recognition where the page may use the microphone.
-    const Recognition=view.SpeechRecognition??view.webkitSpeechRecognition;
+    const Recognition=speechRecognition(view);
     if(!Recognition)dictate.hidden=true;
     dictate.addEventListener('click',()=>{
       try{const recognition=new Recognition();recognition.lang=SPEECH_LANGUAGES.get(resolveLocale(locale()))??'ru-RU';recognition.interimResults=false;
