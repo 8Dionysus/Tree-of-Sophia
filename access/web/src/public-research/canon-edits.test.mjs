@@ -124,7 +124,7 @@ describe('the applier writes accepted edits',()=>{
     expect(text).toContain('{"w":"outlines","loc":"I.11"}');
   });
   it('a malformed basis is named, not thrown',()=>{
-    for(const basis of [42,[42],'titles.0']){
+    for(const basis of [42,[42],'titles.0',['dating.calendar']]){
       const result=checkForm(record({caption:{...caption,basis}},'media'),ctx);
       expect(result.ok).toBe(false);
       expect(result.problems.some(item=>item.path==='change.caption.basis')).toBe(true);
