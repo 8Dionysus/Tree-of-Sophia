@@ -598,10 +598,28 @@ impl BridgeProfile {
 pub struct WebProfile {
     pub sky_ambient_rest_ms: u64,
     pub sound_resume_ms: u64,
+    pub agent_scene_history: u64,
+    pub agent_zoom_nearer_steps: u64,
+    pub agent_aim_corrections: u64,
+    pub agent_turn_retries: u64,
+    pub agent_pan_strokes: u64,
+    pub agent_quiet_rings: u64,
 }
 impl WebProfile {
     fn read(value: &JsonValue, default: &JsonValue) -> Result<Self> {
-        let object = object(value, &["sky_ambient_rest_ms", "sound_resume_ms"])?;
+        let object = object(
+            value,
+            &[
+                "sky_ambient_rest_ms",
+                "sound_resume_ms",
+                "agent_scene_history",
+                "agent_zoom_nearer_steps",
+                "agent_aim_corrections",
+                "agent_turn_retries",
+                "agent_pan_strokes",
+                "agent_quiet_rings",
+            ],
+        )?;
         let defaults = object_unchecked(default)?;
         Ok(Self {
             sky_ambient_rest_ms: number(
@@ -614,6 +632,42 @@ impl WebProfile {
                 member(object, "sound_resume_ms")
                     .unwrap_or(member(defaults, "sound_resume_ms").unwrap()),
                 "sound_resume_ms",
+                1,
+            )?,
+            agent_scene_history: number(
+                member(object, "agent_scene_history")
+                    .unwrap_or(member(defaults, "agent_scene_history").unwrap()),
+                "agent_scene_history",
+                1,
+            )?,
+            agent_zoom_nearer_steps: number(
+                member(object, "agent_zoom_nearer_steps")
+                    .unwrap_or(member(defaults, "agent_zoom_nearer_steps").unwrap()),
+                "agent_zoom_nearer_steps",
+                1,
+            )?,
+            agent_aim_corrections: number(
+                member(object, "agent_aim_corrections")
+                    .unwrap_or(member(defaults, "agent_aim_corrections").unwrap()),
+                "agent_aim_corrections",
+                1,
+            )?,
+            agent_turn_retries: number(
+                member(object, "agent_turn_retries")
+                    .unwrap_or(member(defaults, "agent_turn_retries").unwrap()),
+                "agent_turn_retries",
+                1,
+            )?,
+            agent_pan_strokes: number(
+                member(object, "agent_pan_strokes")
+                    .unwrap_or(member(defaults, "agent_pan_strokes").unwrap()),
+                "agent_pan_strokes",
+                1,
+            )?,
+            agent_quiet_rings: number(
+                member(object, "agent_quiet_rings")
+                    .unwrap_or(member(defaults, "agent_quiet_rings").unwrap()),
+                "agent_quiet_rings",
                 1,
             )?,
         })
@@ -719,6 +773,8 @@ mod tests {
         assert_eq!((bridge.pace_max_ms, bridge.max_connections), (1000, 256));
         assert_eq!(default.web.sky_ambient_rest_ms, 30_000);
         assert_eq!(default.web.sound_resume_ms, 800);
+        assert_eq!(default.web.agent_scene_history, 8);
+        assert_eq!(default.web.agent_aim_corrections, 2);
         let web = parse_deployment_profile(
             br#"{"schema_version":"tos_deployment_profile_v1","web":{"sky_ambient_rest_ms":60000}}"#,
         )

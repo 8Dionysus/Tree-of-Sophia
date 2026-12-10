@@ -15,7 +15,10 @@ holds the shared readers, the Tree-contract check and the export. Stands under
 
 - A bonsai proposes for its stand. It never writes into `ToS/` and
   admits nothing; its export is a packet of candidate records and claims for
-  the Tree's own source-owner routes, every claim unreviewed.
+  the Tree's own source-owner routes, every claim unreviewed. The one route
+  into `ToS/` is the scion (`lib/scion.mjs`, TOS-D-0101): what the person
+  accepted in any stand, written only into
+  `ToS/candidate-intake/stand-scions/` as unreviewed candidates.
 - Every dating is a Tree `historicalDate` value — a date, an interval, an
   order relative to another dated situation, or an explicit unknown — with its
   certainty and the source's own wording, in astronomical years. A display

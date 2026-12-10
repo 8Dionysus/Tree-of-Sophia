@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # The local loop of the act desk in one command (TOS-D-0089): the person's bridge serving the built stands, their act
-# journal, MCP for agents, and the bonsai's applier that writes a link the person accepts into this checkout's
-# bonsai, so the Antiquity map draws it at once, with no build and no CI.
+# journal (the quest journal), MCP for agents, and the bonsai's applier that writes what the person accepts into this
+# checkout's bonsai — on every stand, each proposal into its own (TOS-D-0099) — so the map draws it at once, with no
+# build and no CI.
 #
-#   access/web/tools/local-loop.sh [--live] [--build] [--port 8742] [--store DIR] [--stand antiquity]
+#   access/web/tools/local-loop.sh [--live] [--build] [--port 8742] [--store DIR] [--stand antiquity] [--only STAND]
 #
 # --live       the live interface (TOS-D-0090): the stands come from the dev server on --live-port (TOS_LIVE_PORT,
 #              default 8743) with the panel «Интерфейс». An agent's change of the site's source shows at once; each
@@ -12,16 +13,18 @@
 # --build      build the public-research site again (it is built once when missing)
 # --port       the loopback port of the bridge (TOS_PORT, default 8742)
 # --store      the person's act journal (TOS_STORE, default ~/.local/share/tos/acts)
-# --stand      the stand whose accepted links are written (default antiquity)
+# --stand      the stand the page opens on (default antiquity); the applier follows every stand regardless
+# --only       write accepted forms of this stand only (default: every stand)
 #
 # Everything stays on this machine: the bridge and the dev server listen on 127.0.0.1 only; the applier writes only
-# the links of the stand's objects.json in this checkout and nothing into ToS/. Ctrl-C stops everything.
+# what the forms name in the stands' bonsai of this checkout and nothing into ToS/. Ctrl-C stops everything.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 port="${TOS_PORT:-8742}"
 store="${TOS_STORE:-${XDG_DATA_HOME:-$HOME/.local/share}/tos/acts}"
 stand="antiquity"
+only=""
 build=0
 live=0
 live_port="${TOS_LIVE_PORT:-8743}"
@@ -33,7 +36,8 @@ while [[ $# -gt 0 ]]; do
     --port) port="$2"; shift ;;
     --store) store="$2"; shift ;;
     --stand) stand="$2"; shift ;;
-    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --only) only="$2"; shift ;;
+    -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "local-loop: unknown argument $1" >&2; exit 2 ;;
   esac
   shift
@@ -85,7 +89,7 @@ for _ in $(seq 1 100); do
   sleep 0.1
 done
 
-node bonsai/lib/cli.mjs apply-accepted "$stand" --bridge "$bridge_url" --follow &
+node bonsai/lib/cli.mjs apply-accepted ${only:+"$only"} --bridge "$bridge_url" --follow &
 pids+=($!)
 
 if [[ $live -eq 1 ]]; then
@@ -112,10 +116,11 @@ cat <<EOF
   Stand:   $bridge_url/$stand/
   MCP:     $bridge_url/mcp   (stdio: $bin bridge mcp --connect 127.0.0.1:$port)
   Journal: $store
-  Bonsai:  $repo/bonsai/$stand/objects.json  (accepted links are written here; review them with git diff)
+  Bonsai:  $repo/bonsai/   (accepted forms are written into the stand they belong to; review them with git diff)
 
-  An agent proposes a link (category «relation», change.link with both places); you accept it in «Рассмотрение»;
-  the link is written into the bonsai and appears on the map. Ctrl-C stops everything.
+  An agent proposes (a link between two places, a title, an image's words, a fragment) on any stand; you accept it
+  in «Рассмотрение» once its form is filled; it is written into that stand's bonsai and appears on its map.
+  Ctrl-C stops everything.
 
 EOF
 wait -n "${pids[@]}"

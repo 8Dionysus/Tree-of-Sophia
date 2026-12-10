@@ -374,7 +374,9 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
           const go=button(t(decision),decision==='accept'?'primary':'text-button');go.dataset.decision=decision;
           const accepting=decision==='accept'||decision==='accept-with-edit';
           if(accepting&&!form.ok){go.disabled=true;go.setAttribute('aria-disabled','true');}
-          go.addEventListener('click',async()=>{
+          go.addEventListener('click',async event=>{
+            // A decision is the person's (TOS-D-0092): the agent's hand marks its events and cannot make one.
+            if(event?.tosAgent){reason.setAttribute('aria-invalid','true');return;}
             if(accepting&&!form.ok)return;
             if(decision==='accept-with-edit'&&edit.hidden){edit.hidden=false;edit.focus();return;}
             if(!reason.value.trim()){reason.focus();reason.setAttribute('aria-invalid','true');return;}
