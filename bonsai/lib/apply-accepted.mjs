@@ -70,7 +70,8 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!proposal)continue;
     // Only proposals that make an exact link for this stand are this applier's; the rest stay with the change packet
     // or with the applier of their own stand.
-    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
+    // Only proposals of a missing link are written; any other relation change stays with the change packet, unanswered.
+    if(proposal.body?.category!=='relation'||proposal.body?.variant!=='missing'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
     const made=acceptedLink(proposal,row,review,collection);
     if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
   }
