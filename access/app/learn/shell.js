@@ -83,8 +83,9 @@ function lift() {
 // A voice follows what happened: an act written, an edit in force or rolled back, a leaf learned. The page's owners
 // say what happened with a `tos-action` event ({action, by}) or a `tos-sound` event ({event, by, key}); the shell hears
 // the journal and the interface history itself. Quiet by default; the person's choice holds for every door.
+// Silent until the person's saved sound is read (below, with the progress); then their mode, or the contract's default.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const sound = soundContract && sm ? sm.createPlayer(soundContract, {resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
+const sound = soundContract && sm ? sm.createPlayer(soundContract, {settings: {...soundContract.defaults, mode: 'off'}, resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
 // The shell's own measures (a turn, a settle, a zoom, a tick) are the contract's `listening`.
 const listen = soundContract?.listening ?? {};
 let lastVoice = 0;

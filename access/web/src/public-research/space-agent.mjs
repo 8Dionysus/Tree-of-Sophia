@@ -60,7 +60,7 @@ export function sceneDiff(before,after,{moved=2}={}){
 // How many of its last looks the eyes keep for tos.space.changes: measured, in the deployment profile.
 const SCENE_HISTORY=deployment.web.agent_scene_history;
 // How often a gesture tries again before it gives up: measured, in the deployment profile.
-const {agent_zoom_nearer_steps:NEARER_STEPS,agent_aim_corrections:AIM_CORRECTIONS,agent_turn_retries:TURN_RETRIES,agent_pan_strokes:PAN_STROKES}=deployment.web;
+const {agent_zoom_nearer_steps:NEARER_STEPS,agent_aim_corrections:AIM_CORRECTIONS,agent_turn_retries:TURN_RETRIES,agent_pan_strokes:PAN_STROKES,agent_quiet_rings:QUIET_RINGS}=deployment.web;
 
 export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOptions={},watchRest=true,operator=null}={}){
   let hand=null,cached=null,kept=new Map(),stamp=0;
@@ -120,13 +120,14 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
   // A quiet spot of sky from which a drag turns the space and touches nothing: the free area's middle first, then a widening ring.
   // `lead` is where a drag begins, relative to the spot: that point must be quiet sky too, or the press would take a
   // star or a name instead of the space. `skip` passes over spots already tried.
-  function quietSpot({lead={x:0,y:0},skip=0}={}){
+  function quietSpot({lead={x:0,y:0},skip=0,strict=false}={}){
     const s=view(),{viewport}=s.camera().now,mid={x:(viewport.left+viewport.right)/2,y:(viewport.top+viewport.bottom)/2};
-    for(let ring=0;ring<8;ring++)for(let k=0;k<Math.max(1,ring*8);k++){
+    for(let ring=0;ring<QUIET_RINGS;ring++)for(let k=0;k<Math.max(1,ring*8);k++){
       const angle=k/Math.max(1,ring*8)*Math.PI*2,p={x:mid.x+Math.cos(angle)*ring*38,y:mid.y+Math.sin(angle)*ring*30};
       if(s.reach(p.x,p.y).kind==='sky'&&s.reach(p.x+lead.x,p.y+lead.y).kind==='sky'&&skip--<=0)return p;
     }
-    return mid;
+    // A wheel may turn over a star as well (it zooms all the same); a drag may not, so it gets no spot.
+    return strict?null:mid;
   }
 
   const agent={
@@ -228,11 +229,11 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       const stroke=async start=>{const a=client({origin},{x:start.x+lead.x,y:start.y+lead.y}),b={x:a.x+dx/strokes,y:a.y+dy/strokes};await hand.moveTo(a,{width:60});await hand.drag(b);};
       let retried=0;
       for(let i=0;i<strokes;i++){
-        const before=view().camera().target;await stroke(quietSpot({lead}));
+        const before=view().camera().target,spot=quietSpot({lead,strict:true});if(!spot)throw new TypeError('No quiet sky to drag from; zoom out or tidy the screen first.');await stroke(spot);
         // A stroke the space did not take (the press fell on something that moved under it) is made again from
         // another quiet spot, as a person tries again.
         const now=view().camera().target;
-        if(retried<TURN_RETRIES&&Math.abs(now.yaw-before.yaw)+Math.abs(now.pitch-before.pitch)<1e-4&&Math.abs(dx)+Math.abs(dy)>4){retried++;await view().settled(800);await stroke(quietSpot({lead,skip:retried*3}));}
+        if(retried<TURN_RETRIES&&Math.abs(now.yaw-before.yaw)+Math.abs(now.pitch-before.pitch)<1e-4&&Math.abs(dx)+Math.abs(dy)>4){retried++;await view().settled(800);const again=quietSpot({lead,skip:retried*3,strict:true});if(again)await stroke(again);}
       }
       await view().settled(3000);
       const after=view().camera().now;
@@ -258,7 +259,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
           for(let stroke=0;stroke<PAN_STROKES&&current;stroke++){
             const dx=(was.x-current.x)/(steer.panPerPixel??1),dy=(was.y-current.y)/(steer.panPerPixel??1);
             if(Math.hypot(dx,dy)<=6)break;
-            const from=client(shot,quietSpot({lead:{x:0,y:0}}));
+            const spot=quietSpot({strict:true});if(!spot)break;const from=client(shot,spot);
             await body().moveTo(from,{width:60});await body().drag({x:from.x+dx,y:from.y+dy},{shift:steer.panShift!==false});await view().settled(2500);
             current=scene().value.stars.find(item=>item.id===at);
           }

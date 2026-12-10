@@ -456,6 +456,13 @@
           "maximum": 18446744073709551615,
           "description": "Unit: strokes. How many Shift-drags tos.space.zoom({at}) makes to bring the star back under the point it was zoomed about. Measured 2026-12-10 in Chromium: one stroke left 1 to 2 px of drift at 2.5\u00d7, a second one where the sky bounded the first.",
           "default": 3
+        },
+        "agent_quiet_rings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: rings. How far tos.space.turn and zoom look for quiet sky to press on: the free area's middle, then rings 38 px wide and 30 px high around it (ring n has 8n points); with none quiet the gesture is refused rather than pressed on a star or a name. Measured 2026-12-10 in Chromium at 1400\u00d7860: on Aesthetics, Antiquity and Population the middle or the first two rings were quiet; 8 rings reach 266 by 210 px.",
+          "default": 8
         }
       }
     }
