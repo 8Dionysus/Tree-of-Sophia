@@ -64,6 +64,12 @@ describe('the sound language', () => {
     expect(once('place', full, {reducedMotion: true}).play).toBe(false);
     expect(once('star', full, {reducedMotion: true}).play).toBe(true);
   });
+  it('reads its timing from the contract', () => {
+    const slow = {...contract, timing: {...contract.timing, repeat_ms: 2000}}, memory = newMemory(), voice = voiceById(contract, 'proposal');
+    expect(plan(slow, memory, voice, quiet, at(0)).play).toBe(true);
+    expect(plan(slow, memory, voice, quiet, at(1500))).toMatchObject({play: false, why: 'repeat'});
+    expect(plan(contract, newMemory(), voice, quiet, at(0)).play).toBe(true);
+  });
   it('makes a burst one sound and a frequent voice fade, never to nothing', () => {
     const memory = newMemory(), voice = voiceById(contract, 'proposal'), random = seeded(9);
     expect(plan(contract, memory, voice, quiet, at(0), random).play).toBe(true);

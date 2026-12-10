@@ -117,8 +117,14 @@ describe('the applier writes accepted edits',()=>{
     expect(result.ok).toBe(false);
     expect(result.problems).toContainEqual(expect.objectContaining({path:'cite.place.text',who:'bonsai'}));
   });
+  it('an authored string that looks like a placeholder stays a string',()=>{
+    const collection={passages:[{id:'x',title:{ru:'@@cite0@@',en:'@@cite999999@@'},body:{cite:[{w:'outlines',loc:'I.11'}]}}]};
+    const text=formatCollection(collection);
+    expect(JSON.parse(text)).toEqual(collection);
+    expect(text).toContain('{"w":"outlines","loc":"I.11"}');
+  });
   it('a malformed basis is named, not thrown',()=>{
-    for(const basis of [42,[42],'titles.0']){
+    for(const basis of [42,[42],'titles.0',['dating.calendar']]){
       const result=checkForm(record({caption:{...caption,basis}},'media'),ctx);
       expect(result.ok).toBe(false);
       expect(result.problems.some(item=>item.path==='change.caption.basis')).toBe(true);
