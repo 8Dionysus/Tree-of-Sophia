@@ -56,8 +56,10 @@ export function chronicleOf(rows, {proposalOfReview = new Map(), rules = contrac
           // A review decides a whole group: every proposal it accepted is a thread of its own.
           const decided = [proposalOfReview.get(record.id) ?? []].flat();
           const proposals = decided.length ? decided.map(id => records.get(id)) : [undefined];
+          // Accepted with an edit, the thread reads as the person corrected it (as bonsai/lib/accepted-links.mjs does).
+          const edit = record.body?.decision === 'accept-with-edit' ? words(record.body?.edit ?? '') : '';
           for (const proposal of proposals)
-            threads.push({...found, statement: words(proposal?.body?.change?.statement ?? proposal?.intent ?? ''), places: [...(proposal?.grounds ?? proposal?.targets ?? [])]});
+            threads.push({...found, statement: edit || words(proposal?.body?.change?.statement ?? proposal?.intent ?? ''), places: [...(proposal?.grounds ?? proposal?.targets ?? [])]});
         }
       }
     }

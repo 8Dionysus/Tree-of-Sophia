@@ -43,6 +43,16 @@ describe('a group review and a burst of acts',()=>{
     const chronicle=chronicleOf(rows,{proposalOfReview:new Map([['v1',['p1','p2']]])});
     expect(chronicle.threads.map(thread=>thread.statement)).toEqual(['Первая','Вторая']);
   });
+
+  it('shows a link accepted with an edit in the person\'s own wording',()=>{
+    const rows=[
+      row({id:'p1',kind:'proposal',author:agent,body:{change:{statement:'Как предложил агент'}}}),
+      row({id:'v1',kind:'review',author:person,body:{decision:'accept-with-edit',edit:' Как поправил человек ',reason:'точнее'}}),
+    ];
+    const chronicle=chronicleOf(rows,{proposalOfReview:new Map([['v1',['p1']]])});
+    expect(chronicle.threads[0].statement).toBe('Как поправил человек');
+    expect(newlyEarned(chronicle,{}).find(item=>item.milestone.id==='first-thread').mark.epigraph).toBe('Как поправил человек');
+  });
 });
 
 describe('milestones are earned once, with an epigraph from the act itself',()=>{
