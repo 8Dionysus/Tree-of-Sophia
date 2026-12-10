@@ -1398,7 +1398,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       // one it shows is brought into the free area.
       if(selected&&!shownView?.nodes?.some(node=>node.id===selected))closePanel();else if(selected)sky?.reveal(selected);
       // The lenses are drawn again; the keyboard stays on the one it chose.
-      if(refocus){const pressed=lensList.querySelector('.lens[aria-pressed="true"]');(pressed?.dataset.extra&&lensRail.dataset.open!=='true'?lensList.querySelector('[data-more]'):pressed)?.focus({preventScroll:true});}}
+      // A chosen lens folded out of sight (a phone's closed overflow) hands the keyboard to More; a visible one keeps it.
+      if(refocus){const pressed=lensList.querySelector('.lens[aria-pressed="true"]');(pressed&&!pressed.getClientRects().length?lensList.querySelector('[data-more]'):pressed)?.focus({preventScroll:true});}}
       // Pointing at a lens, or reaching it by the keyboard, lights in the space the stars it would show.
       // Only a hovering pointer or the keyboard previews a lens: a finger's tap chooses it, and a preview first would only delay the answer.
       b.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')lensAt.enter(item.id);});b.addEventListener('pointerleave',()=>lensAt.leave(item.id));
