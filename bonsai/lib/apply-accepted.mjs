@@ -87,22 +87,25 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordRe
   const notes=[];
   for(const row of rows){
     const record=row.record??row;
-    if(!record?.id||!formOf(record))continue;
+    // Only the owning stand's applier checks a proposal: another stand's modules would fail it for not being theirs.
+    if(!record?.id||!formOf(record)||!proposalForStand(record,stand))continue;
     const result=checkForm(record,ctx);
-    const id=formNoteId(record.id,{ok:result.ok,problems:result.problems});
+    const id=formNoteId(record.id,{ok:result.ok,problems:result.problems,card:shownCard(result.card)});
     notes.push({record,result,id});
   }
   if(!notes.length)return [];
   const known=new Set((await records(notes.map(note=>note.id))).filter(Boolean).map(row=>(row.record??row).id));
   // A result is new when it differs from the proposal's latest form note, not from every note it ever had: a check
   // that fails and then passes again (an edit made and reverted) is answered again, under an ID chained to the last.
-  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems);
+  // The card is part of the result: words replaced or sources changed under an open proposal are shown again.
+  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems)
+    &&JSON.stringify(note.body?.card??null)===JSON.stringify(shownCard(result.card)??null);
   const fresh=[];
   for(const note of notes){
     const latest=await latestFormNote(call,note.record.id,records).catch(()=>undefined);
     if(latest===undefined){if(!known.has(note.id))fresh.push(note);continue;}
     if(same(latest,note.result))continue;
-    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,after:latest?.id??null})}:note);
+    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,card:shownCard(note.result.card),after:latest?.id??null})}:note);
   }
   if(!fresh.length)return [];
   const at=new Date().toISOString();
@@ -156,7 +159,7 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     // A filled edit form (a title, an image's words, a fragment) is written below; a proposal without a form stays
     // with the change packet.
     const found=formOf(proposal);
-    if(found&&!found.missing&&found.form.id!=='link'){edits.push({row,proposal,review});continue;}
+    if(found&&!found.missing&&found.form.id!=='link'){if(proposalForStand(proposal,stand))edits.push({row,proposal,review});continue;}
     // Only proposals that make an exact link for this stand are this applier's; the rest stay with the change packet
     // or with the applier of their own stand.
     if(proposal.body?.category!=='relation'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
