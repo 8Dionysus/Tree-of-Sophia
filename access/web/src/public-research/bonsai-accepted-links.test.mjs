@@ -3,7 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterEach,describe,expect,it} from 'vitest';
 import {acceptedEdges,acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects,proposedLink,readingsOfPlace} from '../../../../bonsai/lib/accepted-links.mjs';
-import {applyAccepted} from '../../../../bonsai/lib/apply-accepted.mjs';
+import {applyAccepted,noteId} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 const collection=JSON.parse(readFileSync(join(root,'bonsai','antiquity','collection.json'),'utf8'));
@@ -89,7 +89,7 @@ describe('the applier at the person\'s bridge',()=>{
       if(path==='/antiquity/')return new Response('<!doctype html>',{headers:{'set-cookie':'tos_bridge=k; Path=/; HttpOnly'}});
       if(init.headers?.cookie!=='tos_bridge=k')return Response.json({error:'bridge_person_only'},{status:403});
       if(path==='/__bridge/v1/hello')return Response.json({schema:'tos.bridge.v1',person:true,window});
-      if(path==='/__bridge/v1/query')return Response.json({proposals:journal.decided});
+      if(path==='/__bridge/v1/query'){const {limit=100,offset=0}=body;return Response.json({proposals:journal.decided.slice(offset,offset+limit)});}
       if(path==='/__bridge/v1/records'){asked.push(body.ids.length);return Response.json({rows:body.ids.slice(0,window).filter(id=>journal.records[id]).map(id=>({id,record:journal.records[id]}))});}
       if(path==='/__bridge/v1/acts'){for(const record of body){appended.push(record);journal.records[record.id]=record;}return Response.json({appended:body,failure:null});}
       return Response.json({error:'bridge_unknown'},{status:404});
@@ -151,6 +151,26 @@ describe('the applier at the person\'s bridge',()=>{
     await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect(appended.filter(record=>record.body?.form==='link')).toHaveLength(2);
   });
+  it('answer again when a check returns to an earlier result',async()=>{
+    const home=checkout();
+    const journal={decided:[],records:{p8:proposal('p8',{kind:'contrasts',from:phaedo,to:lucretius,quotes})}};
+    const {fetch:inner,appended}=bridge(journal);
+    const fetch=async(url,init={})=>{
+      const body=init.body?JSON.parse(init.body):null,path=new URL(url).pathname;
+      if(path==='/__bridge/v1/query'&&body?.view==='review')return Response.json({groups:[{group:'g8',open:['p8']}]});
+      if(path==='/__bridge/v1/query'&&body?.view==='target')return Response.json({acts:appended.filter(item=>item.targets.includes(body.address)).map(item=>({id:item.id,kind:item.kind}))});
+      return inner(url,init);
+    };
+    // Each pass's note is stamped after the last, so the newest is never a tie of the same millisecond.
+    const at=()=>{const notes=appended.filter(item=>item.body?.form==='link');notes.forEach((item,index)=>{item.at=`2026-12-09T00:00:0${index}.000Z`;});return notes.map(item=>item.body.ok);};
+    const pass=async()=>{await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});at();};
+    await pass();
+    journal.records.p8=proposal('p8',{kind:'contrasts',from:phaedo,to:lucretius});await pass();
+    journal.records.p8=proposal('p8',{kind:'contrasts',from:phaedo,to:lucretius,quotes});await pass();
+    expect(at()).toEqual([true,false,true]);
+    await pass();
+    expect(at()).toEqual([true,false,true]);
+  });
   it('ask for records within the bridge\'s window, so no proposal or review is lost to a cut answer',async()=>{
     const home=checkout();
     const journal={decided:[{proposal:'p1',review:'r1',decision:'accept-with-edit'}],records:{p1:proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius,quotes}),r1:review('r1','accept-with-edit','Слова человека.')}};
@@ -158,6 +178,20 @@ describe('the applier at the person\'s bridge',()=>{
     const {added}=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect(asked).toEqual([2,1]);
     expect(added[0].words).toBe('Слова человека.');
+  });
+  it('read every accepted proposal, page after page, not only the newest window',async()=>{
+    const home=checkout();
+    const filler=Array.from({length:1000},(_,i)=>({proposal:`old-${i}`,review:`rv-${i}`,decision:'reject'}));
+    const journal={decided:[...filler,{proposal:'p1',review:'r1',decision:'accept'}],records:{p1:proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius,quotes}),r1:review('r1')}};
+    const {fetch}=bridge(journal);
+    const {added}=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
+    expect(added.map(record=>record.form)).toEqual(['act:p1']);
+  });
+  it('give each proposal its own note, however long its ID',()=>{
+    const a=`p-${'x'.repeat(122)}a`,b=`p-${'x'.repeat(122)}b`;
+    expect(noteId('p1')).toBe('applied-p1');
+    expect(noteId(a)).not.toBe(noteId(b));
+    for(const id of [noteId(a),noteId(b)])expect(id).toMatch(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
   });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);
