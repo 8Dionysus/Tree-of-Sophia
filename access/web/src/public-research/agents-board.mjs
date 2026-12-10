@@ -68,6 +68,9 @@ const labels={
   close:['Закрыть','Close'],
   ago:['{0} с назад','{0} s ago'],
   agoMin:['{0} мин назад','{0} min ago'],
+  badgeAgents:['Агентов за 15 минут: {0}','Agents in the last 15 minutes: {0}'],
+  badgeWaiting:['Ждут рассмотрения: {0}','Waiting for review: {0}'],
+  badgeHint:['Долгое нажатие открывает доску','A long press opens the board'],
 };
 
 export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null,locale=()=> 'ru',view=globalThis}){
@@ -166,6 +169,36 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
     return win;
   }
 
+  // On a phone the agents' toggle at the foot of the screen carries the board in small: how many agents worked in the
+  // last 15 minutes, and a gold count of the proposals waiting for the person. A long press (the context menu, so also
+  // Shift+F10 from the keyboard) opens the board itself. Read from the journal like the board; it changes nothing.
+  const toggle=shell.querySelector?.('.al-agents-toggle');
+  let badgeStop=()=>{};
+  if(toggle){
+    const doc=shell.ownerDocument,badge=doc.createElement('span'),note=doc.createElement('span');
+    badge.className='al-agents-badge';badge.hidden=true;badge.setAttribute('aria-hidden','true');
+    note.className='al-agents-note';note.hidden=true;note.id=`al-agents-note-${Math.random().toString(36).slice(2)}`;
+    toggle.append(badge);shell.append(note);toggle.setAttribute('aria-describedby',note.id);
+    let busy=false,timer=0,stopped=false;
+    const count=async()=>{
+      if(busy||stopped||!toggle.isConnected||doc.hidden)return;busy=true;
+      try{
+        const now=Date.now();
+        const [presence,review]=await Promise.all([acts.query({view:'presence',now_ms:now,window_ms:BOARD_WINDOW_MS,limit:1}),acts.query({view:'review',limit:1})]);
+        // The view counts every open proposal before it trims groups and their samples.
+        const agents=Number(presence?.agents)||0,waiting=Number.isFinite(review?.open_total)?review.open_total:(review?.groups??[]).reduce((sum,group)=>sum+(group.open?.length??0),0);
+        badge.hidden=!agents&&!waiting;badge.dataset.waiting=String(waiting>0);
+        badge.textContent=waiting?(waiting>99?'99+':String(waiting)):String(agents);
+        note.textContent=[t('badgeAgents').replace('{0}',agents),t('badgeWaiting').replace('{0}',waiting),t('badgeHint')].join('. ');
+      }catch{badge.hidden=true;}finally{busy=false;}
+    };
+    const soon=()=>{if(timer)return;timer=view.setTimeout(()=>{timer=0;void count();},800);};
+    const unsubscribe=acts.subscribe?.(soon)??(()=>{});const clock=view.setInterval(()=>void count(),30000);
+    const openBoard=event=>{event.preventDefault();open();};
+    toggle.addEventListener('contextmenu',openBoard);doc.addEventListener('visibilitychange',soon);
+    badgeStop=()=>{stopped=true;unsubscribe();view.clearTimeout(timer);view.clearInterval(clock);toggle.removeEventListener('contextmenu',openBoard);doc.removeEventListener('visibilitychange',soon);badge.remove();note.remove();toggle.removeAttribute('aria-describedby');};
+    void count();
+  }
   // The star's card opens the board where its agents are (C3).
   const fromCard=()=>open();
   space?.root?.addEventListener?.('public-research-agents-board',fromCard);
@@ -173,5 +206,5 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
     {id:'agents-board',text:()=>t('board'),for:['any'],run:()=>open()},
     {id:'agents-board-window',text:()=>`${t('board')} · ${t('detach')}`,for:['any'],run:()=>openWindow()},
   ]);
-  return {open,openWindow,render,replay,destroy(){space?.root?.removeEventListener?.('public-research-agents-board',fromCard);remove?.();for(const entry of [...live])entry.stop();for(const dialog of dialogs.splice(0)){if(dialog.open)dialog.close();dialog.remove();}}};
+  return {open,openWindow,render,replay,destroy(){badgeStop();space?.root?.removeEventListener?.('public-research-agents-board',fromCard);remove?.();for(const entry of [...live])entry.stop();for(const dialog of dialogs.splice(0)){if(dialog.open)dialog.close();dialog.remove();}}};
 }
