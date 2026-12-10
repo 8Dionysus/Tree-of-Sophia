@@ -21,10 +21,11 @@ import {objectsIssues,semanticRegistry} from './objects.mjs';
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
 
 /** The one note the applier writes for a proposal. */
-export const noteId=proposal=>`applied-${proposal}`.slice(0,128);
+export const noteId=proposal=>{const plain=`applied-${proposal}`;return plain.length<=128?plain:`applied-sha256-${createHash('sha256').update(proposal).digest('hex')}`;};
 /** The note that carries a proposal's form check: one per distinct result, so a later check after a filled gap is a new note. */
 export const formNoteId=(proposal,result)=>`form-${createHash('sha256').update(`${proposal}\u0000${JSON.stringify(result)}`).digest('hex').slice(0,32)}`;
 const SHOWN_TEXT=600;
+const DECIDED_PAGE=1000;
 export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
 
 /** The person's key to the bridge: the bridge gives it to every page of its own; a loopback client takes it so. */
@@ -129,7 +130,14 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   };
   const ctx=formContext(root,stand,{readPlace}),records=recordReader(call);
   await checkOpenForms({call,ctx,log,stand,records});
-  const decided=(await call('query',{view:'decided',limit:1000})).proposals??[];
+  // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
+  // pages, so a single window would never reach older ones.
+  const decided=[];
+  for(let offset=0;;offset+=DECIDED_PAGE){
+    const page=(await call('query',{view:'decided',limit:DECIDED_PAGE,offset})).proposals??[];
+    decided.push(...page);
+    if(page.length<DECIDED_PAGE)break;
+  }
   const path=join(root,'bonsai',stand,'objects.json'),text=readFileSync(path,'utf8'),module=JSON.parse(text);
   if(formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
   const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));

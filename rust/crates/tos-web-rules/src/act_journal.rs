@@ -1476,7 +1476,17 @@ impl ActJournal {
             "presence" => self.presence(number("now_ms")?, number("window_ms")?, limit),
             "history" => self.history(self.act_index(text("id")?).ok_or("act_query_unknown")?),
             "kinds" => self.kinds(),
-            "decided" => self.decided(limit),
+            "decided" => {
+                // The accepted proposals are read in pages: `offset` skips the newest already read.
+                let offset = match get(&request, "offset") {
+                    None => 0,
+                    Some(value) => integer(value)
+                        .filter(|n| *n >= 0)
+                        .and_then(|n| usize::try_from(n).ok())
+                        .ok_or("act_query_invalid:offset")?,
+                };
+                self.decided(limit, offset)
+            }
             "squads" => self.squads_view(number("now_ms")?, number("window_ms")?, limit),
             _ => return Err("act_query_invalid:view".to_owned()),
         };
@@ -2240,6 +2250,19 @@ mod tests {
         let decided = query(&j, r#"{"view":"decided"}"#);
         assert_eq!(num(&decided, "total"), 13);
         assert_eq!(num(&decided, "unpacked"), 13);
+        // Pages of the accepted proposals: an offset skips the newest already read, and the pages cover them all.
+        let page = |offset: usize| {
+            let value = query(
+                &j,
+                &format!(r#"{{"view":"decided","limit":5,"offset":{offset}}}"#),
+            );
+            match get(&value, "proposals") {
+                Some(JsonValue::Array(items)) => items.len(),
+                _ => usize::MAX,
+            }
+        };
+        assert_eq!((page(0), page(5), page(10), page(15)), (5, 5, 3, 0));
+        assert!(j.query(br#"{"view":"decided","offset":-1}"#).is_err());
         let packet = record(
             "cp1",
             "change-packet",
