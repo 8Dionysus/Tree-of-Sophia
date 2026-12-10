@@ -1359,7 +1359,18 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const n of cells.get(`${cx+i},${cy+j}`)??[]){const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n.id;}}
     return best;
   }
-  function reachAt(x,y,own=null,covers=null,aims=null){
+  // The dots in view, in cells as wide as a pointer's reach for them, so that a scene finds the nearest among a few.
+  function dotGrid(){
+    const size=finePointer.matches?8:16,cells=new Map();
+    for(let i=0;i<dots.length;i++){if(!dotShown[i])continue;const key=`${Math.floor(dotX[i]/size)},${Math.floor(dotY[i]/size)}`;let cell=cells.get(key);if(!cell)cells.set(key,cell=[]);cell.push(i);}
+    return {size,cells};
+  }
+  function nearestDotIn(x,y,{size,cells}){
+    let best=-1,reach=size;const cx=Math.floor(x/size),cy=Math.floor(y/size);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const k of cells.get(`${cx+i},${cy+j}`)??[]){const d=Math.hypot(dotX[k]-x,dotY[k]-y);if(d<reach){reach=d;best=k;}}
+    return best;
+  }
+  function reachAt(x,y,own=null,covers=null,aims=null,dotAims=null){
     const covered=!covers||covers.some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);
     const o=covered?root.getBoundingClientRect():null,hit=covered?document.elementFromPoint?.(o.left+x,o.top+y):canvas;
     if(!hit)return {kind:'outside'};
@@ -1368,6 +1379,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(!onSky){const named=hit.closest?.('[aria-label],[data-zone],button,a')??hit;return {kind:'control',label:(named.getAttribute?.('aria-label')||named.textContent||'').trim().slice(0,60),tag:named.tagName?.toLowerCase()};}
     const best=nearestAimed(x,y,aims??aimGrid());
     if(best)return best===own?{kind:'self'}:{kind:'star',id:best};
+    // Past the stars a click chooses the nearest dot within a pointer's reach, as the canvas's own click does.
+    const dot=dotAims?nearestDotIn(x,y,dotAims):nearestDot(x,y,finePointer.matches?8:16);
+    if(dot>=0)return dots[dot].id===own?{kind:'self'}:{kind:'dot',id:dots[dot].id};
     return {kind:'sky'};
   }
   // `kick` is anything that changes what the frame shows; `schedule` only keeps the sky going.
@@ -1713,7 +1727,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       // A turn reframes the space (turnFit): the predicted pose takes the fit that turn would take.
       const fit=Number.isFinite(pose?.fit)?pose.fit:turned&&!measured&&frontFit&&nodes.length?fitFor(Number.isFinite(pose.yaw)?pose.yaw:rest.yaw,clamp(Number.isFinite(pose.pitch)?pose.pitch:rest.pitch,...PITCH)):rest.fit;
       const frame=cameraFrame({...rest,...(pose??{}),fit,axes:measured?.axes??''});
-      const stars=(Array.isArray(ids)?ids.map(id=>nodes.find(n=>n.id===id)).filter(Boolean):nodes).map(n=>{const p=projectPoint(frame,n.target);return {id:n.id,x:round(p.x,1),y:round(p.y,1),z:round(p.z,1),d:round(p.d,3),inView:inViewport(frame.viewport,p)};});
+      const stars=(Array.isArray(ids)?ids.map(id=>nodes.find(n=>n.id===id)??dots.find(dot=>dot.id===id)).filter(Boolean):nodes).map(n=>{const p=projectPoint(frame,n.target);return {id:n.id,x:round(p.x,1),y:round(p.y,1),z:round(p.z,1),d:round(p.d,3),inView:inViewport(frame.viewport,p)};});
       return {camera:{yaw:frame.yaw,pitch:frame.pitch,zoom:frame.zoom,pan:frame.pan,center:frame.center,fit:frame.fit},stars,points:(points??[]).map(point=>{const p=projectPoint(frame,point);return {world:point,x:round(p.x,1),y:round(p.y,1),z:round(p.z,1),d:round(p.d,3)};})};
     },
     /** The world point under a screen point at a camera depth (the inverse of the projection). */
@@ -1723,16 +1737,24 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
      * nearer), perspective factor, whether it is shown, in the free area, and what a pointer at its centre would reach.
      */
     scene({reach=true,labels=true,links=true}={}){
-      const begun=performance.now(),cost={reach:0,labels:0},origin=root.getBoundingClientRect(),frame=currentFrame(),covers=reach?coverBoxes():null,aims=reach?aimGrid():null;
+      const begun=performance.now(),cost={reach:0,labels:0},origin=root.getBoundingClientRect(),frame=currentFrame(),covers=reach?coverBoxes():null,aims=reach?aimGrid():null,dotAims=reach&&dots.length?dotGrid():null;
       const stars=nodes.map(n=>{
         const at=n.screen??project(n.p),shown=!n.el.hidden&&!n.outside;
         const star={id:n.id,label:(n.el.getAttribute('aria-label')||n.label?.textContent||'').trim(),kind:n.kind??null,world:n.p.map(v=>round(v,2)),x:round(at.x,1),y:round(at.y,1),z:round(at.z??0,1),d:round(at.d??1,3),r:round(starRadius(n),1),shown,inView:inViewport(frame.viewport,at),dim:!!n.dimmed,major:!!n.major,selected:n.id===selectedId};
         let t=performance.now();
         if(labels&&n.labelShown){const box=boxOf(n.label);if(box)star.labelBox=box;}
         cost.labels+=performance.now()-t;t=performance.now();
-        if(reach&&shown&&star.inView)star.reach=reachAt(at.x,at.y,n.id,covers,aims);
+        if(reach&&shown&&star.inView)star.reach=reachAt(at.x,at.y,n.id,covers,aims,dotAims);
         cost.reach+=performance.now()-t;
         return star;
+      });
+      // The dots a view draws (members shown as points on Population) are in the scene too, as small stars marked dot:
+      // a reader sees and clicks them, and a click gives the dot a star.
+      dots.forEach((dot,i)=>{
+        const at={x:dotX[i],y:dotY[i]},p=project(dot.p),shown=!!dotShown[i];
+        const item={id:dot.id,label:dot.title,kind:'dot',dot:true,world:dot.p.map(v=>round(v,2)),x:round(at.x,1),y:round(at.y,1),z:round(p.z??0,1),d:round(p.d??1,3),r:1.5,shown,inView:shown&&inViewport(frame.viewport,at),dim:false,major:false,selected:dot.id===selectedId};
+        const t=performance.now();if(reach&&item.inView)item.reach=reachAt(at.x,at.y,dot.id,covers,aims,dotAims);cost.reach+=performance.now()-t;
+        stars.push(item);
       });
       // Front to back: the nearer a star is drawn, the earlier it comes; stars at one depth keep their drawing order.
       const order=[...stars].sort((a,b)=>b.z-a.z).map(star=>star.id);

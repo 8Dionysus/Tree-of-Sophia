@@ -13,6 +13,12 @@ describe('the eyes of the space',()=>{
     expect(view.rows.find(row=>row[0]==='d')[8]).toBe('star:b');
     expect(view.counts).toMatchObject({stars:4,inSight:3,rows:3});
   });
+  it('see the dots a view draws as small stars marked dot, and name a dot a pointer would reach',()=>{
+    const view=compactScene(scene([star('a',10,10,0,{reach:{kind:'dot',id:'m'}}),star('m',12,10,0,{kind:'dot',dot:true,r:1.5})]));
+    const flags=view.columns.indexOf('flags'),reach=view.columns.indexOf('reach');
+    expect(view.rows.find(row=>row[0]==='m')[flags]).toBe('dot');
+    expect(view.rows.find(row=>row[0]==='a')[reach]).toBe('dot:m');
+  });
   it('weigh each star by its rank, its drawn name and its links, and name the weightiest',()=>{
     const links=[{from:'a',to:'b'},{from:'a',to:'c'},{from:'a',to:'d'}].map((l,i)=>({id:`l${i}`,kind:'x',shown:true,label:null,...l}));
     const view=compactScene(scene([star('a',10,10,0,{major:true,labelBox:{}}),star('b',20,20,1),star('c',30,30,2)],{links}));
