@@ -128,7 +128,12 @@ export function scionOf({stands,relations}){
     const links=acceptedOfStand(stand.modules),module=stand.modules?.objects?'objects.json':'accepted.json';
     // A stand that has accepted nothing yet adds nothing, so a new stand or module leaves the pass as it is.
     if(!links.length)continue;
-    inputs.push({stand:stand.id,module:`bonsai/${stand.id}/${module}`,accepted:links.length,digest:`sha256:${sha(canonical(links))}`});
+    // What the links resolved to (each end's occurrence and Tree identities) is digested beside the links: a corrected
+    // graft map, witnesses module or Tree witness record changes the candidates and so changes the recorded input.
+    const resolved=[];
+    const input={stand:stand.id,module:`bonsai/${stand.id}/${module}`,accepted:links.length,digest:`sha256:${sha(canonical(links))}`,
+      resolution:{sources:[`bonsai/${stand.id}/identities.json`,...(stand.modules?.witnesses?[`bonsai/${stand.id}/witnesses.json`]:[]),'ToS/source-witnesses'],digest:null}};
+    inputs.push(input);
     const works=Object.fromEntries(Object.entries(stand.modules?.identities?.works??{}).filter(([,entry])=>typeof entry?.tree==='string').map(([key,entry])=>[key,entry.tree]));
     for(const link of links){
       const proposal=link.accepted.proposal,where={stand:stand.id,proposal,form:link.form,kind:link.kind};
@@ -145,6 +150,7 @@ export function scionOf({stands,relations}){
       }
       const context={custody:stand.custody,works,witnesses:stand.modules?.witnesses??null};
       const ends={from:endOf(stand.id,link,'from',context),to:endOf(stand.id,link,'to',context)};
+      for(const end of Object.values(ends))resolved.push([end.occurrence,end.record.tree]);
       for(const end of Object.values(ends)){
         const seen=occurrences.get(end.occurrence);
         if(!seen){occurrences.set(end.occurrence,end.record);continue;}
@@ -173,6 +179,7 @@ export function scionOf({stands,relations}){
         ...(link.proposed_words?{proposed_words:link.proposed_words,accepted_words:words}:{}),
         posture:'The person admitted the link into the stand. It is not an assessment of the Tree: no grant, competence or policy is bound to it.'});
     }
+    input.resolution.digest=`sha256:${sha(canonical(resolved))}`;
   }
   const byId=(a,b)=>String(a.claim_id??a.occurrence??a.proposal).localeCompare(String(b.claim_id??b.occurrence??b.proposal));
   const records=[...occurrences.values()].map(record=>({...record,quotes:[...record.quotes].sort(),stands:[...record.stands].sort(),

@@ -69,6 +69,7 @@ describe('the scion of the stands (TOS-D-0101)',()=>{
     const pass=scionOf({stands:[stand('alpha',[written('p9','contrasts')]),other],relations:registry.relations});
     const ids=pass.occurrences.filter(item=>item.place.loc===seneca.loc);
     expect(ids).toHaveLength(2);
+    expect(pass.manifest.inputs.find(item=>item.stand==='beta').resolution.digest).not.toBe(pass.manifest.inputs.find(item=>item.stand==='alpha').resolution.digest);
     expect(occurrenceOf(seneca,'tos.work.someone-else.letters')).toBe(ids.find(item=>item.tree.work==='tos.work.someone-else.letters').occurrence);
   });
   it('names the Tree\'s expression of a witness the stand holds itself',()=>{
