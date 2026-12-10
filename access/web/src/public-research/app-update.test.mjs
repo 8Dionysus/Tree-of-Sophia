@@ -120,3 +120,16 @@ test('the way back returns to the release before, with what the person did since
   expect(readFileSync(join(checkout, 'note.txt'), 'utf8')).toBe('mine\n');
   expect(update.summary().failed).toMatchObject({version: left.slice(0, 7), reason: 'возвращено вручную'});
 });
+
+test('commits that main took in by a squash merge are not the person\'s edits', async () => {
+  // A pull request's commits sit in the checkout; main got them as one squash commit, with a later fix on top.
+  write(checkout, 'feature.txt', 'one\n'); commit(checkout, 'Feature part one of the request');
+  write(checkout, 'feature.txt', 'one\ntwo\n'); commit(checkout, 'Feature part two of the request');
+  const f = publish('Feature (#9)\n\n* Feature part one of the request\n\n* Feature part two of the request', dir => { write(dir, 'feature.txt', 'one\ntwo, fixed\n'); write(dir, 'note.txt', 'mine\n'); });
+  expect(await update.stage()).toEqual({state: 'staged', sha: f});
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: f});
+  const release = readlinkSync(join(root, 'home/app/current'));
+  expect(readFileSync(join(release, 'feature.txt'), 'utf8')).toBe('one\ntwo, fixed\n');
+  expect(git(release, 'log', '--format=%s', `${f}..HEAD`)).not.toContain('Feature part');
+  expect(readFileSync(join(release, 'ui.css'), 'utf8')).toBe('gold line\nsecond\nthird\n');
+});

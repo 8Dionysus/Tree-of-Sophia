@@ -33,7 +33,7 @@ const HUB_PORT = Number(env.TOS_APP_PORT ?? 8740);
 /** Built here, never carried: each release builds its own (TOS-D-0103). */
 export const NOT_CARRIED = ['target', 'access/deploy/cloudflare-worker/dist-public-research', 'access/deploy/cloudflare-worker/generated',
   'access/web/node_modules', 'access/deploy/cloudflare-worker/node_modules', 'access/deploy/cloudflare-worker/.wrangler'];
-const REVERTS = 'ToS-Interface-Reverts'; // access/web/tools/interface-edits/edits.mjs
+const TRAILER = 'ToS-Interface', REVERTS = 'ToS-Interface-Reverts'; // access/web/tools/interface-edits/edits.mjs
 const FRESH_MS = 10 * 60 * 1000;     // a rollback --if-fresh only this soon after a move
 
 const readJson = (file, fallback) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fallback; } };
@@ -183,11 +183,11 @@ export async function stage({force = false} = {}) {
       sh('git', ['worktree', 'add', '--quiet', '--detach', dir, target], {cwd: cfg.source});
       carryLocalData(current, dir);
       // A version without the updater would open the application instead of preparing it, and could not update further.
-      if (!canFollow(dir)) throw new Error('в этой версии нет обновителя (access/app/update.mjs, tos-app.mjs --prepare)');
+      if (!canFollow(dir)) throw failure('no-updater', 'в этой версии нет обновителя (access/app/update.mjs, tos-app.mjs --prepare)');
       prepare(dir, cfg); check(dir);
     } catch (error) {
       sh('git', ['worktree', 'remove', '--force', dir], {cwd: cfg.source, allow: true}); rmSync(dir, {recursive: true, force: true});
-      saveState({failed: {sha: target, at: new Date().toISOString(), reason: String(error.message ?? error).slice(0, 600)}});
+      saveState({failed: {sha: target, at: new Date().toISOString(), kind: error.kind ?? 'build', reason: String(error.message ?? error).slice(0, 600)}});
       say(`не собралось ${target.slice(0, 12)}: ${error.message ?? error}; остаюсь на прежней версии`);
       return {state: 'failed', sha: target};
     }
@@ -216,12 +216,38 @@ function check(dir) {
   if (tests.length) sh('npx', ['vitest', 'run', ...tests], {cwd: join(dir, 'access', 'web')});
 }
 
+const failure = (kind, message) => Object.assign(new Error(message), {kind});
+
+/**
+ * Commits of the checkout that the new version already holds, though not as these commits: the same patch (a rebase),
+ * the same tree, or a squash merge whose message lists the commit (GitHub writes «* subject» for each). The person's
+ * own interface edits are never taken for these.
+ */
+function landed(from, target) {
+  const since = gitOk(from, 'merge-base', 'HEAD', target) ? git(from, 'merge-base', 'HEAD', target) : null;
+  if (!since) return () => false;
+  const same = new Set(git(from, 'cherry', target, 'HEAD').split('\n').filter(line => line.startsWith('- ')).map(line => line.slice(2)));
+  const trees = new Set(git(from, 'log', '--format=%T', `${since}..${target}`).split('\n').filter(Boolean));
+  const listed = new Set(git(from, 'log', '--format=%B', `${since}..${target}`).split('\n')
+    .map(line => /^\* (.{12,})$/.exec(line.trim())?.[1]?.trim()).filter(Boolean));
+  return commit => {
+    if (same.has(commit) || trees.has(git(from, 'rev-parse', `${commit}^{tree}`))) return true;
+    const message = git(from, 'log', '-1', '--format=%B', commit);
+    return !new RegExp(`^${TRAILER}:`, 'm').test(message) && listed.has(message.split('\n')[0].trim());
+  };
+}
+
 /** Pick the person's commits onto the new release and apply their uncommitted Tree; on any conflict, leave it as built. */
 export function carryTree(from, to, base, seen = {}) {
   // A merge of the person's own would not replay faithfully: such a history is not moved rather than moved incomplete.
-  const merge = git(from, 'rev-list', '--merges', '-1', `${base}..HEAD`);
-  if (merge) throw new Error(`ваша история содержит слияние ${merge.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', merge)}»; перенос остановлен, чтобы ничего не потерять`);
-  const commits = git(from, 'rev-list', '--reverse', `${base}..HEAD`).split('\n').filter(Boolean);
+  // A merge that only brought main in (its other parents are in the new version) carries nothing of theirs.
+  for (const merge of git(from, 'rev-list', '--merges', `${base}..HEAD`).split('\n').filter(Boolean)) {
+    const others = git(from, 'rev-list', '--parents', '-1', merge).split(' ').slice(2);
+    if (!others.every(parent => gitOk(from, 'merge-base', '--is-ancestor', parent, base)))
+      throw failure('merge', `ваша история содержит слияние ${merge.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', merge)}»; перенос остановлен, чтобы ничего не потерять`);
+  }
+  const done = landed(from, base);
+  const commits = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(commit => commit && !done(commit));
   const start = git(to, 'rev-parse', 'HEAD');
   // Commits are made here as the interface's own edits are: with a fallback committer where the machine names none.
   const who = gitOk(to, 'config', 'user.email') ? {} : {GIT_COMMITTER_NAME: env.GIT_COMMITTER_NAME ?? 'ToS interface',
@@ -246,7 +272,7 @@ export function carryTree(from, to, base, seen = {}) {
       moved.set(commit, git(to, 'rev-parse', 'HEAD'));
       continue;
     }
-    undo(); throw new Error(`ваша правка ${commit.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', commit)}» не ложится на новую версию`);
+    undo(); throw failure('conflict', `ваша правка ${commit.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', commit)}» не ложится на новую версию`);
   }
   const patch = sh('git', ['diff', '--binary', 'HEAD'], {cwd: from}).stdout;
   if (patch.trim()) {
@@ -254,7 +280,7 @@ export function carryTree(from, to, base, seen = {}) {
     writeFileSync(file, patch);
     const applied = gitOk(to, 'apply', '--3way', '--whitespace=nowarn', file);
     rmSync(file, {force: true});
-    if (!applied || git(to, 'diff', '--name-only', '--diff-filter=U')) { undo(); throw new Error('ваши незакоммиченные изменения (бонсай) не ложатся на новую версию'); }
+    if (!applied || git(to, 'diff', '--name-only', '--diff-filter=U')) { undo(); throw failure('conflict', 'ваши незакоммиченные изменения (бонсай) не ложатся на новую версию'); }
     sh('git', ['reset', '--quiet'], {cwd: to});
   }
   // A new file of the person's that the other version also has with other contents: neither is chosen silently.
@@ -263,7 +289,7 @@ export function carryTree(from, to, base, seen = {}) {
       const there = join(to, path);
       if (!existsSync(there)) return true;
       if (lstatSync(there).isFile() && readFileSync(there).equals(readFileSync(join(from, path)))) return false;
-      undo(); throw new Error(`ваш новый файл ${path} есть и в другой версии, с другим содержимым`);
+      undo(); throw failure('conflict', `ваш новый файл ${path} есть и в другой версии, с другим содержимым`);
     });
   for (let i = 0; i < fresh.length; i += 200) sh('cp', ['-a', '--parents', '-t', to, ...fresh.slice(i, i + 200)], {cwd: from});
   return {commits: commits.length, patch: !!patch.trim(), files: fresh.length, moved: Object.fromEntries(moved), head: git(to, 'rev-parse', 'HEAD')};
@@ -286,7 +312,7 @@ export async function switchRelease({hold} = {}) {
     // What the application wrote out of git since the staging (corpus layers, witness payloads) comes along as well.
     let carried;
     try { carryLocalData(current, next); carried = carryTree(current, next, state.staged.sha); } catch (error) {
-      saveState({staged: null, failed: {sha: state.staged.sha, at: new Date().toISOString(), reason: String(error.message ?? error)}});
+      saveState({staged: null, failed: {sha: state.staged.sha, at: new Date().toISOString(), kind: error.kind ?? 'conflict', reason: String(error.message ?? error)}});
       sh('git', ['worktree', 'remove', '--force', next], {cwd: config().source, allow: true}); rmSync(next, {recursive: true, force: true});
       say(`не перешёл на ${state.staged.sha.slice(0, 12)}: ${error.message}; остаюсь на прежней версии`);
       return {state: 'failed'};
@@ -344,7 +370,7 @@ export async function rollback({ifFresh = false, hold} = {}) {
   release();
   // The release returned to now ends where this carry ended: a later way back replays only what comes after.
   saveState({current: {...state.previous, tree: carried.head, moved: carried.moved}, previous: state.current,
-    failed: {sha: state.current.base, at: new Date().toISOString(), reason: ifFresh ? 'не запустилось после обновления' : 'возвращено вручную'}});
+    failed: {sha: state.current.base, at: new Date().toISOString(), kind: ifFresh ? 'rollback-auto' : 'rollback-manual', reason: ifFresh ? 'не запустилось после обновления' : 'возвращено вручную'}});
   say(`вернулся на ${String(state.previous.base).slice(0, 12)}`);
   return {state: 'rolled-back'};
 }
@@ -354,7 +380,7 @@ export function summary() {
   const state = readState();
   if (!state.current) return null;
   return {version: String(state.current.base ?? '').slice(0, 7), since: state.current.since ?? null, checked_at: state.checked_at ?? null,
-    staged: state.staged ? state.staged.sha.slice(0, 7) : null, failed: state.failed ? {version: state.failed.sha.slice(0, 7), reason: state.failed.reason} : null,
+    staged: state.staged ? state.staged.sha.slice(0, 7) : null, failed: state.failed ? {version: state.failed.sha.slice(0, 7), kind: state.failed.kind ?? 'build', reason: state.failed.reason} : null,
     previous: state.previous ? String(state.previous.base ?? '').slice(0, 7) : null};
 }
 

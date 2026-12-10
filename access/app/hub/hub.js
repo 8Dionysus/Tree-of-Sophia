@@ -49,16 +49,27 @@ function render(state) {
   showVersion(state.update);
 }
 
-// The version in use and the updater's word (TOS-D-0103): a new one waits for the next launch, a failed one is named.
+// The version in use and the updater's word (TOS-D-0103), in one short line; the details (versions, the exact reason)
+// are in the line's hint and in the updater's log.
+const UPDATE_WORDS = {
+  build: 'новая версия не собралась — работает прежняя',
+  'no-updater': 'новая версия пропущена: в ней нет самообновления',
+  conflict: 'новая версия ждёт: ваши правки расходятся с ней — работает прежняя',
+  merge: 'новая версия ждёт: в ваших правках есть слияние — работает прежняя',
+  'rollback-manual': 'вы вернулись на прежнюю версию',
+  'rollback-auto': 'новая версия не запустилась — вернулись на прежнюю',
+};
 function showVersion(update) {
   const place = $('version'); place.hidden = !update; if (!update) return;
   const date = value => value ? new Date(value).toLocaleString('ru', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
-  const parts = [`версия ${update.version}${update.since ? ` от ${date(update.since)}` : ''}`];
-  if (update.staged) parts.push(`новая ${update.staged} готова — откроется при следующем запуске`);
-  else if (update.failed) parts.push(`${update.failed.version} не принята: ${update.failed.reason}`);
+  const parts = [update.since ? `версия от ${date(update.since)}` : 'версия'];
+  const hint = [`версия ${update.version}`];
+  if (update.staged) { parts.push('новая готова — откроется при следующем запуске'); hint.push(`новая ${update.staged}`); }
+  else if (update.failed) { parts.push(UPDATE_WORDS[update.failed.kind] ?? UPDATE_WORDS.build); hint.push(`${update.failed.version}: ${update.failed.reason}`); }
   else if (update.checked_at) parts.push(`обновления проверены ${date(update.checked_at)}`);
   place.textContent = parts.join(' · ');
-  place.classList.toggle('is-new', !!update.staged); place.classList.toggle('is-failed', !update.staged && !!update.failed);
+  place.title = hint.join('\n');
+  place.classList.toggle('is-new', !!update.staged); place.classList.toggle('is-failed', !update.staged && !!update.failed && update.failed.kind !== 'rollback-manual');
 }
 
 new EventSource('/v1/events').onmessage = event => render(JSON.parse(event.data));
