@@ -133,7 +133,9 @@
         "en": "The look is kept as yours: «Restore my look» in the chronicle brings it back in one press, whatever changes later."
       },
       "voice_event": "milestone.own-look",
-      "app_only": true
+      "app_only": true,
+      "door": "app:work",
+      "door_means": "A look of one's own is the working Tree's: the practice ground is a separate clone that is reset, so its commits cannot be restored elsewhere. The mark keeps the door it was earned at, and its way back is offered only there."
     }
   ],
   "authority_limit": "The chronicle reads the journal and the interface history and writes only the person's progress. It never appends an act, never decides, and never changes the canon."

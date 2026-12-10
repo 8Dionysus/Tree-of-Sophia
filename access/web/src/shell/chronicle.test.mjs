@@ -76,8 +76,9 @@ describe('milestones are earned once, with an epigraph from the act itself',()=>
     const id=CHRONICLE_CONTRACT.milestones.find(item=>item.when?.look==='kept').id;
     const look={sha:'abc1234',subject:'Карточка шире, шрифт крупнее'};
     expect(newlyEarned(chronicleOf([]),{}, {look,now}).map(item=>item.milestone.id)).not.toContain(id);
-    const [earned]=newlyEarned(chronicleOf([]),{}, {look,now,live:true});
-    expect(earned).toMatchObject({milestone:{id},mark:{sha:'abc1234',epigraph:'Карточка шире, шрифт крупнее'}});
+    expect(newlyEarned(chronicleOf([]),{}, {look,now,live:true,door:'app:practice'})).toEqual([]);
+    const [earned]=newlyEarned(chronicleOf([]),{}, {look,now,live:true,door:'app:work'});
+    expect(earned).toMatchObject({milestone:{id},mark:{sha:'abc1234',source:'app:work',epigraph:'Карточка шире, шрифт крупнее'}});
     const state={commits:[
       {sha:'new',kind:'edit',active:true,at:'2026-12-10T08:55:00Z',subject:'свежая'},
       {sha:'old',kind:'edit',active:true,at:'2026-12-10T08:00:00Z',subject:'устоялась'},
@@ -161,7 +162,7 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     const shadowRoot=host.attachShadow({mode:'open'});
     const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(Boolean));return node;};
     const store={write:async patch=>(progress=mergeProgress(progress,patch))};
-    const chronicle=mountChronicle({shadow:shadowRoot,el,lang:()=> 'ru',store,getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:true,door:'app:study'});
+    const chronicle=mountChronicle({shadow:shadowRoot,el,lang:()=> 'ru',store,getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:true,door:'app:work'});
     await chronicle.interfaceState({commits:[{sha:'abc',kind:'edit',active:true,at:'2026-12-10T08:59:00Z',subject:'Мой облик'}]});
     expect(progress.marks?.['own-look']).toBeUndefined();
     await vi.advanceTimersByTimeAsync(9*60*1000+100);

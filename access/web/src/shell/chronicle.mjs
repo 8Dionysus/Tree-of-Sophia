@@ -97,16 +97,16 @@ function actOf(id, chronicle) {
  * The milestones newly earned: not yet among `marks`, their condition met by the chronicle or by a kept look
  * (`look`: {sha, subject} of the newest edit of the interface in force long enough). Each with the mark to keep.
  */
-export function newlyEarned(chronicle, marks = {}, {look = null, now = new Date(), live = false, rules = contract} = {}) {
+export function newlyEarned(chronicle, marks = {}, {look = null, now = new Date(), live = false, door = null, rules = contract} = {}) {
   const at = now.toISOString(), out = [];
   for (const milestone of rules.milestones) {
-    if (marks[milestone.id] || (milestone.app_only && !live)) continue;
+    if (marks[milestone.id] || (milestone.app_only && !live) || (milestone.door && milestone.door !== door)) continue;
     const when = milestone.when ?? {};
     let met = false, mark = {at};
     if (when.contribution === 'remark') met = chronicle.remarks.length > 0;
     else if (when.contribution) met = chronicle.reasons.some(item => item.type === when.contribution);
     else if (when.fruit) met = chronicle.remarks.some(item => item.fruits.length > 0);
-    else if (when.look === 'kept' && look?.sha) { met = true; mark = {at, sha: look.sha, epigraph: words(look.subject, 400)}; }
+    else if (when.look === 'kept' && look?.sha) { met = true; mark = {at, sha: look.sha, source: door, epigraph: words(look.subject, 400)}; }
     if (!met) continue;
     if (!mark.epigraph) { const epigraph = words(epigraphOf(milestone.id, chronicle), 400); if (epigraph) mark.epigraph = epigraph; }
     const act = actOf(milestone.id, chronicle); if (act) mark.act = act;
@@ -207,7 +207,7 @@ export function mountChronicle(ctx) {
 
   /** Write the milestones newly earned; a milestone of this visit sounds and rises (in play) or glows (elsewhere). */
   async function award({announce}) {
-    const earned = newlyEarned(chronicle, marks(), {look, live});
+    const earned = newlyEarned(chronicle, marks(), {look, live, door});
     if (!earned.length) return;
     const update = Object.fromEntries(earned.map(item => [item.milestone.id, item.mark]));
     ctx.setProgress(await store.write({marks: update}).catch(() => ({...ctx.getProgress(), marks: {...marks(), ...update}})));
@@ -276,8 +276,8 @@ export function mountChronicle(ctx) {
 
   /** The application's interface history: a look kept long enough earns «Свой облик». */
   async function interfaceState(state) {
-    if (!live || !state) return;
     const milestone = contract.milestones.find(item => item.when?.look === 'kept');
+    if (!live || !state || !milestone || (milestone.door && milestone.door !== door)) return;
     const keptMs = milestone?.kept_after_ms ?? 600000;
     clearTimeout(lookTimer);
     look = keptLook(state, {keptMs});
@@ -322,7 +322,7 @@ export function mountChronicle(ctx) {
           el('h4', {textContent: localeValue({ru: item.ru, en: item.en}, lang())}),
           mark.epigraph ? el('blockquote', {className: 'epigraph', textContent: mark.epigraph}) : null,
           el('p', {className: 'gift'}, el('span', {className: 'gift__name', textContent: `${t('gift')}. `}), localeValue({ru: item.gift.ru, en: item.gift.en}, lang())),
-          item.gift.action === 'restore-look' && mark.sha ? el('button', {type: 'button', className: 'level is-on', textContent: t('restore'), onclick: () => void restoreLook(mark.sha)}) : null); }))
+          item.gift.action === 'restore-look' && mark.sha && mark.source === door ? el('button', {type: 'button', className: 'level is-on', textContent: t('restore'), onclick: () => void restoreLook(mark.sha)}) : null); }))
       : el('p', {className: 'why', textContent: t('empty')});
     const sections = [];
     if (gifted('remarks') && chronicle.remarks.length) sections.push(el('section', {className: 'family'}, el('h3', {textContent: t('remarks')}),
