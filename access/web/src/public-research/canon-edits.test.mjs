@@ -5,7 +5,7 @@ import {afterEach,describe,expect,it} from 'vitest';
 import {applyEdit,checkForm,formProblems} from '../../../../bonsai/lib/canon-edits.mjs';
 import {formOf} from '../../../../bonsai/lib/canon-forms.mjs';
 import {formatCollection,formatIndented} from '../../../../bonsai/lib/canon-writers.mjs';
-import {formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
+import {applyAccepted,formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 // The corpus is not in every checkout: a unit place reads a stand-in text, a fragment place its own text.
@@ -74,13 +74,13 @@ describe('the canon forms of the stand\'s own words',()=>{
 describe('the applier writes accepted edits',()=>{
   let dir=null;
   afterEach(()=>{if(dir)rmSync(dir,{recursive:true,force:true});dir=null;});
-  function checkout(){
+  function checkout(standId='antiquity'){
     dir=mkdtempSync(join(tmpdir(),'tos-edits-'));
-    const stand=join(dir,'bonsai','antiquity');mkdirSync(stand,{recursive:true});mkdirSync(join(dir,'bonsai','locales'));
-    for(const name of readdirSync(join(root,'bonsai','antiquity')))
-      if(['collection.json','media.json'].includes(name))copyFileSync(join(root,'bonsai','antiquity',name),join(stand,name));else symlinkSync(join(root,'bonsai','antiquity',name),join(stand,name));
+    const stand=join(dir,'bonsai',standId);mkdirSync(stand,{recursive:true});mkdirSync(join(dir,'bonsai','locales'));
+    for(const name of readdirSync(join(root,'bonsai',standId)))
+      if(['collection.json','media.json'].includes(name))copyFileSync(join(root,'bonsai',standId,name),join(stand,name));else symlinkSync(join(root,'bonsai',standId,name),join(stand,name));
     for(const name of readdirSync(join(root,'bonsai','locales')))copyFileSync(join(root,'bonsai','locales',name),join(dir,'bonsai','locales',name));
-    for(const name of readdirSync(join(root,'bonsai')))if(!['antiquity','locales'].includes(name))symlinkSync(join(root,'bonsai',name),join(dir,'bonsai',name));
+    for(const name of readdirSync(join(root,'bonsai')))if(![standId,'locales'].includes(name))symlinkSync(join(root,'bonsai',name),join(dir,'bonsai',name));
     for(const name of ['ToS','access'])symlinkSync(join(root,name),join(dir,name));
     return dir;
   }
@@ -104,6 +104,24 @@ describe('the applier writes accepted edits',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
     expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:review(' ')}],refused})).toEqual([]);
     expect(refused[0].reason).toMatch(/no reason/);
+  });
+  it('a stand without an objects module takes its image words',async()=>{
+    const home=checkout('aesthetics'),appended=[];
+    const proposal={...record({caption},'media'),id:'a1',targets:['aesthetics:subject:plato'],grounds:['aesthetics:subject:plato']};
+    const journal={a1:proposal,ra1:{...review('Верно по записи'),id:'ra1',at:'2026-12-09T22:00:00.000Z'}};
+    const fetch=async(url,init={})=>{
+      const path=new URL(url).pathname,body=init.body?JSON.parse(init.body):undefined;
+      if(path==='/aesthetics/')return new Response('<!doctype html>',{headers:{'set-cookie':'tos_bridge=k; Path=/; HttpOnly'}});
+      if(path==='/__bridge/v1/hello')return Response.json({window:1000});
+      if(path==='/__bridge/v1/query')return Response.json(body.view==='decided'?{proposals:[{proposal:'a1',review:'ra1',decision:'accept'}]}:{groups:[]});
+      if(path==='/__bridge/v1/records')return Response.json({rows:body.ids.filter(id=>journal[id]).map(id=>({id,record:journal[id]}))});
+      if(path==='/__bridge/v1/acts'){appended.push(...body);return Response.json({appended:body,failure:null});}
+      return Response.json({error:'unknown'},{status:404});
+    };
+    const {edited}=await applyAccepted({root:home,stand:'aesthetics',bridge:'http://127.0.0.1:8742',fetch,readPlace});
+    expect(edited.map(item=>item.proposal)).toEqual(['a1']);
+    const media=JSON.parse(readFileSync(join(home,'bonsai','aesthetics','media.json'),'utf8'));
+    expect(media.uses.find(item=>item.subject==='plato').alt.en).toBe(caption.alt.en);
   });
   it('apply competing decisions in the order they were made',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];

@@ -44,6 +44,11 @@ it('mounts Aesthetics and opens its four lenses',async()=>{
         expect(scene.clusters.filter(item=>item.variant==='lane').map(item=>item.title)).toEqual(['Группа A','Группа B','Группа C','Группа D']);
       }
     }
+    // A search result says its name once: a concept whose body is its own name shows the name alone.
+    const search=view.root.ownerDocument.querySelector('.ps-search');search.value='прекрас';search.dispatchEvent(new window.Event('input'));
+    const results=[...view.root.ownerDocument.querySelectorAll('.ps-result')];expect(results.length).toBeGreaterThan(2);
+    for(const result of results){const name=result.querySelector('strong')?.textContent.trim().toLocaleLowerCase(),body=result.querySelector(':scope>span')?.textContent.trim().toLocaleLowerCase();expect(body,name).not.toBe(name);}
+    expect(results.some(result=>!result.querySelector(':scope>span'))).toBe(true);
   }finally{view.destroy();vi.unstubAllGlobals();window.happyDOM.abort();}
 });
 

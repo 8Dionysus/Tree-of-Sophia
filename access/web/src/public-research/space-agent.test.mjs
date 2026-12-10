@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {compactScene,sceneDiff} from './space-agent.mjs';
+import {compactScene,createSpaceAgent,sceneDiff} from './space-agent.mjs';
 
 const camera={yaw:0,pitch:0,zoom:1,pan:{x:0,y:0},center:[0,0,0],fit:1,viewport:{left:0,right:800,top:0,bottom:600},base:1,stretchX:1,stretchY:1,axes:'',focal:1250};
 const star=(id,x,y,z,extra={})=>({id,label:id.toUpperCase(),kind:'concept',world:[0,0,0],x,y,z,d:1,r:3,shown:true,inView:true,dim:false,major:false,selected:false,reach:{kind:'self'},...extra});
@@ -37,5 +37,10 @@ describe('the eyes of the space',()=>{
     expect(diff.entered).toEqual(['c']);expect(diff.left).toEqual([]);
     expect(diff.moved).toEqual([['b',40,0,4]]);
     expect(diff.camera).toMatchObject({yaw:.5,zoom:2});expect(diff.selected).toEqual({from:null,to:'b'});
+  });
+  it('refuse to turn a measured layout, where a drag would pan it instead, and make no stroke',async()=>{
+    const sky={scene:()=>scene([]),camera:()=>({measured:{axes:'xy'},steer:{turnPerPixel:.01,pitchRange:[-1,1]},target:{pitch:0},now:{viewport:camera.viewport},frame:1})};
+    const agent=createSpaceAgent({sky:()=>sky,doc:{},watchRest:false});
+    await expect(agent.turn({yaw:1})).rejects.toThrow(/measured/);
   });
 });
