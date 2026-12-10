@@ -377,7 +377,9 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     touched=true;cancelEntry();
     const ids=tree.branches.map(branch=>branch.id),at=ids.indexOf(focused);
     const nextIndex=at<0?(delta>0?0:ids.length-1):(at+delta+ids.length)%ids.length;
-    return choose(ids[nextIndex]).then(()=>items.get(ids[nextIndex])?.link.focus({preventScroll:true}));
+    // The name takes the keyboard focus only if nothing newer (the overview, another step, a hand) came first.
+    const ticket=entry;
+    return choose(ids[nextIndex]).then(()=>{if(ticket===entry)items.get(ids[nextIndex])?.link.focus({preventScroll:true});});
   }
   // Only the latest way in leads anywhere: a newer entry, a step, a turn by hand or a step back cancels the flight before it.
   let entry=0,entered=false;
@@ -460,7 +462,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     setPath(value){path=value&&value.total?{done:clamp(value.done|0,0,value.total),total:value.total|0}:null;words();},
     /** The step to take next: {stand, text} or null; the branch turns toward the eye once the Tree has grown. */
     setNext(value){next=value&&stands.has(value.stand)?value:null;words();},
-    words,choose,step,frame:frameAll,enter:go,
+    words,choose:(id,options)=>{cancelEntry();return choose(id,options);},step,frame:frameAll,enter:go,
     turn:({yaw,pitch,zoom}={},ms)=>moveTo({...(Number.isFinite(yaw)?{yaw}:{}),...(Number.isFinite(pitch)?{pitch}:{}),...(Number.isFinite(zoom)?{zoom}:{})},ms),
     zoomBy:k=>moveTo({zoom:pose.zoom*k},260),
     camera:()=>({yaw:pose.yaw,pitch:pose.pitch,zoom:pose.zoom,lean:pose.lean,focus:pose.focus,viewport:viewport()}),
