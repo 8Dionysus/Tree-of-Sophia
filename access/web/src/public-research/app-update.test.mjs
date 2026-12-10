@@ -45,7 +45,8 @@ test('a new commit of main is built beside the checkout and taken with the perso
   write(checkout, 'data/late/witness.json', 'after staging');
   // A layer rewritten by rename after the staging (bonsai/lib/layers.mjs writeAtomically) breaks the hard link.
   writeFileSync(join(checkout, 'data/corpus.bin.tmp'), 'corpus v2'); renameSync(join(checkout, 'data/corpus.bin.tmp'), join(checkout, 'data/corpus.bin'));
-  expect(await update.switchRelease()).toEqual({state: 'switched', sha: b});
+  // Two launchers at once: one moves, the other finds nothing left to do.
+  expect(await Promise.all([update.switchRelease(), update.switchRelease()])).toEqual([{state: 'switched', sha: b}, {state: 'nothing'}]);
   expect(readFileSync(join(release, 'data/late/witness.json'), 'utf8')).toBe('after staging');
   expect(readFileSync(join(release, 'data/corpus.bin'), 'utf8')).toBe('corpus v2');
   // The carried undo names the carried edit, so the interface still sees the edit as undone.

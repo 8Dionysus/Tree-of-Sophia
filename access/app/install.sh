@@ -86,6 +86,10 @@ INI
     systemctl --user enable --now tos-app-update.timer >/dev/null 2>&1 || true
   fi
 else
+  # Without updates nothing may move the release under this launcher: an updater installed before is taken away.
+  if command -v systemctl >/dev/null; then systemctl --user disable --now tos-app-update.timer 2>/dev/null || true; fi
+  rm -f "$units/tos-app-update.service" "$units/tos-app-update.timer"
+  if command -v systemctl >/dev/null; then systemctl --user daemon-reload 2>/dev/null || true; fi
   cat > "$bin" <<SH
 #!/usr/bin/env bash
 # The Tree of Sophia application (access/app/tos-app.mjs in $app/../..).

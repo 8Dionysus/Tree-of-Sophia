@@ -227,12 +227,15 @@ export function carryTree(from, to, base, seen = {}) {
 
 /** Move to the staged release while the application is closed: carry the Tree, swap the links, keep the one before. */
 export async function switchRelease() {
-  const state = readState();
-  if (!state.staged || !existsSync(state.staged.path)) return {state: 'nothing'};
+  const staged = ({staged} = readState()) => staged && existsSync(staged.path) && resolve(staged.path) !== resolve(link('current') ?? '');
+  if (!staged()) return {state: 'nothing'};
   if (await isHubUp()) return {state: 'open'};
   const release = lock();
   if (!release) return {state: 'busy'};
   try {
+    // Another launcher or the timer may have moved while this one waited: read the state again under the lock.
+    const state = readState();
+    if (!staged(state)) return {state: 'nothing'};
     const current = link('current'), next = state.staged.path;
     // What the application wrote out of git since the staging (corpus layers, witness payloads) comes along as well.
     let carried;
@@ -265,12 +268,16 @@ function prune() {
 
 /** Back to the release before; the version left is not staged again until main moves on. */
 export async function rollback({ifFresh = false} = {}) {
-  const state = readState(), previous = link('previous');
-  if (!previous || !existsSync(previous) || !state.previous) return {state: 'nothing'};
-  if (ifFresh && Date.now() - Date.parse(state.current?.since ?? 0) > FRESH_MS) return {state: 'stale'};
+  const before = readState();
+  if (!link('previous') || !existsSync(link('previous')) || !before.previous) return {state: 'nothing'};
+  if (ifFresh && Date.now() - Date.parse(before.current?.since ?? 0) > FRESH_MS) return {state: 'stale'};
   if (await isHubUp()) return {state: 'open'};
   const release = lock();
   if (!release) return {state: 'busy'};
+  // Read again under the lock: a move or another way back may have happened meanwhile.
+  const state = readState(), previous = link('previous');
+  if (!previous || !existsSync(previous) || !state.previous || resolve(previous) === resolve(link('current') ?? '')) { release(); return {state: 'nothing'}; }
+  if (ifFresh && Date.now() - Date.parse(state.current?.since ?? 0) > FRESH_MS) { release(); return {state: 'stale'}; }
   const current = link('current');
   try {
     // What the person did since the move goes back with them: the release before is cleaned to its last commit
