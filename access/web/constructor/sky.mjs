@@ -1300,7 +1300,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     // The scene's number counts full frames only: a resting sky whose dust alone moves shows the agent the same scene.
     if(domFrame)frameSeq++;
     const restingNow=!unsettled&&!layoutMoving&&!drag&&!velocity&&now>=introUntil;
-    if(waiters.length&&restingNow)settle();
+    if(waiters.length&&restingNow)resolveSettled();
     if(restingNow&&!restedAt){restedAt=frameSeq;for(const listener of restListeners)try{listener(frameSeq);}catch(error){console.error(error);}}else if(!restingNow)restedAt=0;
     // The next frame is a full one while anything but the sky itself is still on its way.
     domActive=domFrame&&(!resting||shifted||layoutMoving||!!drag||!!velocity||reveal>0||litGlow!==(lit?1:0)||now<introUntil||now<turnShownUntil||nodes.some(n=>n.dragging||n.turningView));
@@ -1314,7 +1314,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // These are read from the same state the frame is drawn from and never change it (TOS-D-0092).
   const perf={draw:4,gap:1000/60,fullGap:1000/60};
   let frameSeq=0,waiters=[],restedAt=0;const restListeners=new Set();
-  function settle(){const ready=waiters;waiters=[];for(const resolve of ready)resolve(true);}
+  function resolveSettled(){const ready=waiters;waiters=[];for(const resolve of ready)resolve(true);}
   const round=(value,digits=2)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
   const steerNow=()=>{const c=steer();return {turnPerPixel:.0025*(c.turnSpeed??1)*(c.invertTurn?-1:1),zoomPerWheel:.0012*(c.zoomSpeed??1)*(c.invertZoom?-1:1),pitchRange:[...PITCH],panPerPixel:1,panShift:!!rotate};};
   function cameraNumbers(settled=false){
