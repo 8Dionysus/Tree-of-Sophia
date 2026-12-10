@@ -34,7 +34,7 @@ export function pickEncoder() {
   return {ext: 'mp4', args: ['-c:v', 'mpeg4', '-q:v', '2', '-pix_fmt', 'yuv420p']};
 }
 
-export function createRecorder({log = () => {}} = {}) {
+export function createRecorder({log = () => {}, limits = {record_min_fps: 1, record_max_fps: 60, record_default_fps: 30}} = {}) {
   let session = null;
 
   // An agent thinks between its gestures; a person watching the video should not wait for it. With idle 'cut' (the
@@ -56,7 +56,9 @@ export function createRecorder({log = () => {}} = {}) {
   // Whoever closes the window first waits for a start under way, so the session it makes can be stopped too.
   const settled = async () => { await starting?.catch(() => {}); };
 
-  async function begin(page, {path, fps = 30, name = 'tos', idle = 'cut'} = {}) {
+  async function begin(page, {path, fps = limits.record_default_fps, name = 'tos', idle = 'cut'} = {}) {
+    if (!Number.isInteger(fps) || fps < limits.record_min_fps || fps > limits.record_max_fps)
+      throw new Error(`fps ${fps}: профиль развёртывания допускает ${limits.record_min_fps}–${limits.record_max_fps}`);
     const encoder = pickEncoder();
     if (!encoder) throw new Error('ffmpeg не найден: запись видео недоступна (снимки tos_kit_screenshot работают).');
     const out = path ?? freshName(videosDir(), name, encoder.ext);
