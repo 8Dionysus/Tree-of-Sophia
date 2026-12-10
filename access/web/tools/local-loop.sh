@@ -87,7 +87,7 @@ pids+=($!)
 
 if [[ $live -eq 1 ]]; then
   (cd access/web && TOS_INTERFACE_LIVE=1 TOS_BRIDGE="$bridge_url" \
-    exec npx vite --mode public-research --host 127.0.0.1 --port "$live_port" --strictPort --clearScreen false) &
+    exec ./node_modules/.bin/vite --mode public-research --host 127.0.0.1 --port "$live_port" --strictPort --clearScreen false) &
   pids+=($!)
   cat <<EOF
 
