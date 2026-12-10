@@ -48,7 +48,24 @@ export function formContext(root,stand,{readPlace=null}={}){
 
 /** The form card as a note keeps it: the places' text shortened for the desk, the rest as checked. */
 const shorten=value=>Array.from(value).slice(0,SHOWN_TEXT).join('');
-const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to','place'].filter(end=>card[end]?.text).map(end=>[end,{...card[end],text:shorten(card[end].text)}]))};
+const SHOWN_PROBLEMS=40,SHOWN_LIST=24,CARD_BYTES=24576;
+const bytesOf=value=>Buffer.byteLength(JSON.stringify(value??null));
+/**
+ * A note is one journal record, and a record has a size limit (64 KiB) that a proposal's card can pass when its
+ * lists are long: the card keeps the first entries of each list, and only the form when even that is too large.
+ * The desk reads what is missing from the proposal itself; `truncated` says that it must.
+ */
+const shownCard=card=>{
+  if(!card)return card;
+  const shown={...card,...Object.fromEntries(['from','to','place'].filter(end=>card[end]?.text).map(end=>[end,{...card[end],text:shorten(card[end].text)}]))};
+  if(bytesOf(shown)<=CARD_BYTES)return shown;
+  const lists=Object.fromEntries(Object.entries(shown).filter(([,value])=>Array.isArray(value)&&value.length>SHOWN_LIST).map(([key,value])=>[key,value.slice(0,SHOWN_LIST)]));
+  const cut={...shown,...lists,truncated:true};
+  return bytesOf(cut)<=CARD_BYTES?cut:{form:card.form??null,truncated:true};
+};
+/** The problems a note keeps: the first of them, and how many more the proposal has. */
+const shownProblems=problems=>problems.length<=SHOWN_PROBLEMS?problems
+  :[...problems.slice(0,SHOWN_PROBLEMS),{path:'form',who:'checker',problem:`${problems.length-SHOWN_PROBLEMS} more problems are not listed`}];
 
 /**
  * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
@@ -73,13 +90,24 @@ export function recordReader(call){
  * profile's `max_body_bytes`): one request over it is refused whole with 413, and a pass that cannot write its form
  * notes would never reach the accepted changes behind them. An act larger than the room alone goes alone.
  */
-export function actWriter(call){
+export function actWriter(call,log=()=>{}){
   let room=null;
   return async acts=>{
     room??=Math.max(1024,Math.floor((Number((await call('hello').catch(()=>null))?.body)||4194304)*0.75));
     const answers=[];
     let batch=[],size=2;
-    const send=async()=>{if(batch.length)answers.push(await call('acts',batch));batch=[];size=2;};
+    // The bridge appends in order and stops at the first act it refuses, still answering 200: the refusal is logged
+    // and the acts after it are sent again, so one bad note does not keep the rest of the pass out of the journal.
+    const send=async()=>{
+      let rest=batch;batch=[];size=2;
+      while(rest.length){
+        const answer=await call('acts',rest);answers.push(answer);
+        const index=Number(answer?.failure?.index);
+        if(!answer?.failure||!Number.isInteger(index)||index<0||index>=rest.length)break;
+        log(`not appended: ${rest[index]?.id}: ${answer.failure.error}`);
+        rest=rest.slice(index+1);
+      }
+    };
     for(const act of acts){
       const bytes=Buffer.byteLength(JSON.stringify(act))+1;
       if(batch.length&&size+bytes>room)await send();
@@ -101,7 +129,7 @@ async function latestFormNote(call,proposal,records=recordReader(call)){
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 }
 
-export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordReader(call),write=actWriter(call)}){
+export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordReader(call),write=actWriter(call,log)}){
   // Every open group, a page at a time: checking a proposal does not move its group, so one page would keep
   // returning the same groups and leave the rest unchecked.
   const groups=[];
@@ -119,7 +147,7 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordRe
     // Only the owning stand's applier checks a proposal: another stand's modules would fail it for not being theirs.
     if(!record?.id||!formOf(record)||!proposalForStand(record,stand))continue;
     const result=checkForm(record,ctx);
-    const id=formNoteId(record.id,{ok:result.ok,problems:result.problems,card:shownCard(result.card)});
+    const id=formNoteId(record.id,{ok:result.ok,problems:shownProblems(result.problems),card:shownCard(result.card)});
     notes.push({record,result,id});
   }
   if(!notes.length)return [];
@@ -127,14 +155,14 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordRe
   // A result is new when it differs from the proposal's latest form note, not from every note it ever had: a check
   // that fails and then passes again (an edit made and reverted) is answered again, under an ID chained to the last.
   // The card is part of the result: words replaced or sources changed under an open proposal are shown again.
-  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems)
+  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(shownProblems(result.problems))
     &&JSON.stringify(note.body?.card??null)===JSON.stringify(shownCard(result.card)??null);
   const fresh=[];
   for(const note of notes){
     const latest=await latestFormNote(call,note.record.id,records).catch(()=>undefined);
     if(latest===undefined){if(!known.has(note.id))fresh.push(note);continue;}
     if(same(latest,note.result))continue;
-    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,card:shownCard(note.result.card),after:latest?.id??null})}:note);
+    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:shownProblems(note.result.problems),card:shownCard(note.result.card),after:latest?.id??null})}:note);
   }
   if(!fresh.length)return [];
   const at=new Date().toISOString();
@@ -143,7 +171,7 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordRe
     const text=result.ok?`The ${form} form is filled: its places, words and sources are checked.`
       :`The ${form} form is not filled: ${result.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`;
     return {schema:'tos.act.v1',id,kind:'note',author:{...APPLIER_AUTHOR},targets:[`act:${record.id}`],grounds:[],intent:text.slice(0,280),
-      body:{text:text.slice(0,4000),form,version:1,ok:result.ok,problems:result.problems,card:shownCard(result.card),checker:form==='link'?'bonsai/lib/canon-forms.mjs':'bonsai/lib/canon-edits.mjs',stand},
+      body:{text:text.slice(0,4000),form,version:1,ok:result.ok,problems:shownProblems(result.problems),card:shownCard(result.card),checker:form==='link'?'bonsai/lib/canon-forms.mjs':'bonsai/lib/canon-edits.mjs',stand},
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}};
   }));
   for(const note of fresh)log(`form ${note.result.ok?'filled':'not filled'}: act:${note.record.id}`);
@@ -160,7 +188,7 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
-  const ctx=formContext(root,stand,{readPlace}),records=recordReader(call),write=actWriter(call);
+  const ctx=formContext(root,stand,{readPlace}),records=recordReader(call),write=actWriter(call,log);
   await checkOpenForms({call,ctx,log,stand,records,write});
   // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
   // pages, so a single window would never reach older ones.

@@ -191,7 +191,7 @@ export function checkForm(record,ctx){
   }else if(found.form.id==='caption'){
     const target=change.caption??{},use=mediaUseOf(ctx.media,target.use);
     // A malformed basis is the proposer's problem, already named: the record is read only by well formed fields.
-    const basis=Array.isArray(target.basis)?target.basis.filter(field=>typeof field==='string'&&field):[];
+    const basis=Array.isArray(target.basis)?[...new Set(target.basis.filter(field=>typeof field==='string'&&field))]:[];
     card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=basis;
     if(!use){bonsai('change.caption.use','no such use of an image in media.json');return {ok:false,problems,card};}
     card.record=recordTiers(use,'en');const kept=file=>file?.sha256?{sha256:file.sha256,width:file.width??null,height:file.height??null}:null;

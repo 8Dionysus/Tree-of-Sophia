@@ -5,7 +5,7 @@ import {afterEach,describe,expect,it} from 'vitest';
 import {applyEdit,checkForm,formProblems} from '../../../../bonsai/lib/canon-edits.mjs';
 import {formOf} from '../../../../bonsai/lib/canon-forms.mjs';
 import {formatCollection,formatIndented} from '../../../../bonsai/lib/canon-writers.mjs';
-import {applyAccepted,formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
+import {actWriter,applyAccepted,checkOpenForms,formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 // The corpus is not in every checkout: a unit place reads a stand-in text, a fragment place its own text.
@@ -228,5 +228,38 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     const short=show(record({caption:{...caption,alt:{...caption.alt,de:'kurz'}}},'media'));
     expect(short.state.ok).toBe(false);
     expect(short.box.querySelector('.ad-form-missing li strong').textContent).toBe('Текст для экранного чтения (de)');
+  });
+});
+
+describe('form notes stay inside a journal record',()=>{
+  it('a basis named many times is read once, and a long card or problem list is cut',async()=>{
+    const many=record({caption:{...caption,basis:Array.from({length:1500},(_,i)=>i%2?'titles.0':`titles.${i}`)}},'media');
+    expect(checkForm(record({caption:{...caption,basis:Array(1500).fill('titles.0')}},'media'),ctx).card.basis).toEqual(['titles.0']);
+    const written=[];
+    const call=async(path,body)=>{
+      if(path==='hello')return {window:100,body:4194304};
+      if(path==='query')return body.view==='review'?{groups:body.offset?[]:[{open:['e1']}]}:{acts:[]};
+      if(path==='records')return {rows:body.ids.includes('e1')?[{record:many}]:[]};
+      if(path==='acts'){written.push(...body);return {appended:body.map((_,seq)=>({seq}))};}
+      throw new Error(path);
+    };
+    await checkOpenForms({call,ctx,stand:'antiquity'});
+    expect(written).toHaveLength(1);
+    expect(Buffer.byteLength(JSON.stringify(written[0]))).toBeLessThan(65536);
+    expect(Buffer.byteLength(JSON.stringify(written[0].body.card))).toBeLessThanOrEqual(24576);
+    expect(written[0].body.problems.at(-1).problem).toMatch(/more problems are not listed/);
+    expect(written[0].body.problems.length).toBeLessThanOrEqual(41);
+  });
+  it('an act the bridge refuses does not keep the acts after it out',async()=>{
+    const sent=[],log=[];
+    const call=async(path,body)=>{
+      if(path==='hello')return {};
+      sent.push(body.map(act=>act.id));
+      const bad=body.findIndex(act=>act.id==='bad');
+      return bad<0?{appended:body}:{appended:body.slice(0,bad),failure:{index:bad,error:'act_invalid:size'}};
+    };
+    await actWriter(call,line=>log.push(line))([{id:'a'},{id:'bad'},{id:'c'}]);
+    expect(sent).toEqual([['a','bad','c'],['c']]);
+    expect(log).toEqual(['not appended: bad: act_invalid:size']);
   });
 });
