@@ -394,11 +394,13 @@ const fromSky = event => event.target instanceof Element && !!event.target.close
 document.addEventListener('animationend', event => { if (!fromSky(event)) liftSoon(); }, true);
 document.addEventListener('transitionend', event => { if (!fromSky(event) && (event.propertyName === 'transform' || event.propertyName === 'opacity')) liftSoon(); }, true);
 setTimeout(paintHint, 25100); setTimeout(paintHint, 90100);
+let leafSound = 0;
 document.addEventListener('tos-learn-progress', event => {
   const walked = Object.keys(progress.steps ?? {}).length, wasFinished = !!progress.finished;
   progress = {...progress, ...event.detail}; render();
-  if (progress.finished && !wasFinished) hear('path.finished');
-  else if (Object.keys(progress.steps ?? {}).length > walked) hear('path.step');
+  // The last leaf and the scroll arrive as two saves a moment apart: a leaf waits 250 ms, so the scroll replaces it.
+  if (progress.finished && !wasFinished) { clearTimeout(leafSound); hear('path.finished'); }
+  else if (Object.keys(progress.steps ?? {}).length > walked) { clearTimeout(leafSound); leafSound = setTimeout(() => hear('path.step'), 250); }
 });
 
 context = await json(`${API}context`).catch(() => context);

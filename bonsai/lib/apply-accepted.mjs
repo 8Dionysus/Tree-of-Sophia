@@ -9,7 +9,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects} from './accepted-links.mjs';
+import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects,proposalForStand} from './accepted-links.mjs';
 import {formOf,formedLink,text as clean} from './canon-forms.mjs';
 import {applyEdit,checkForm} from './canon-edits.mjs';
 import {formatCollection,formatIndented} from './canon-writers.mjs';
@@ -21,7 +21,7 @@ import {objectsIssues,semanticRegistry} from './objects.mjs';
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
 
 /** The one note the applier writes for a proposal. */
-export const noteId=proposal=>{const plain=`applied-${proposal}`;return plain.length<=128?plain:`applied-sha256-${createHash('sha256').update(proposal).digest('hex')}`;};
+export const noteId=(stand,proposal)=>{const plain=`applied-${stand}-${proposal}`;return plain.length<=128?plain:`applied-sha256-${createHash('sha256').update(`${stand}\n${proposal}`).digest('hex')}`;};
 /** The note that carries a proposal's form check: one per distinct result, so a later check after a filled gap is a new note. */
 export const formNoteId=(proposal,result)=>`form-${createHash('sha256').update(`${proposal}\u0000${JSON.stringify(result)}`).digest('hex').slice(0,32)}`;
 const SHOWN_TEXT=600;
@@ -54,22 +54,36 @@ const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to','place']
  * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
  * shows its card and keeps «Принять» closed until the check passes.
  */
+/**
+ * Records by ID, asked in batches of the bridge's window: the bridge answers at most `max_window_records` IDs a
+ * request (given by hello) and drops the rest without an error.
+ */
+export function recordReader(call){
+  let size=null;
+  return async ids=>{
+    size??=Math.max(1,Number((await call('hello').catch(()=>null))?.window)||100);
+    const rows=[];
+    for(let at=0;at<ids.length;at+=size)rows.push(...((await call('records',{ids:ids.slice(at,at+size)})).rows??[]));
+    return rows;
+  };
+}
+
 /** The newest form note on a proposal, null when it has none; it throws when the bridge cannot say. */
-async function latestFormNote(call,proposal){
+async function latestFormNote(call,proposal,records=recordReader(call)){
   const found=await call('query',{view:'target',address:`act:${proposal}`,limit:50});
   if(!Array.isArray(found?.acts))throw new Error('no target view');
   const ids=found.acts.filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
   if(!ids.length)return null;
-  const rows=(await call('records',{ids})).rows??[];
+  const rows=await records(ids);
   return rows.filter(Boolean).map(row=>row.record??row).filter(act=>act?.kind==='note'&&act.body?.form)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 }
 
-export async function checkOpenForms({call,ctx,log=()=>{},stand}){
+export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordReader(call)}){
   const review=await call('query',{view:'review',limit:1000});
   const ids=[...new Set((review.groups??[]).flatMap(group=>group.open??[]))];
   if(!ids.length)return [];
-  const rows=(await call('records',{ids})).rows??[];
+  const rows=await records(ids);
   const notes=[];
   for(const row of rows){
     const record=row.record??row;
@@ -79,13 +93,13 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand}){
     notes.push({record,result,id});
   }
   if(!notes.length)return [];
-  const known=new Set(((await call('records',{ids:notes.map(note=>note.id)})).rows??[]).filter(Boolean).map(row=>(row.record??row).id));
+  const known=new Set((await records(notes.map(note=>note.id))).filter(Boolean).map(row=>(row.record??row).id));
   // A result is new when it differs from the proposal's latest form note, not from every note it ever had: a check
   // that fails and then passes again (an edit made and reverted) is answered again, under an ID chained to the last.
   const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems);
   const fresh=[];
   for(const note of notes){
-    const latest=await latestFormNote(call,note.record.id).catch(()=>undefined);
+    const latest=await latestFormNote(call,note.record.id,records).catch(()=>undefined);
     if(latest===undefined){if(!known.has(note.id))fresh.push(note);continue;}
     if(same(latest,note.result))continue;
     fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,after:latest?.id??null})}:note);
@@ -114,8 +128,8 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
-  const ctx=formContext(root,stand,{readPlace});
-  await checkOpenForms({call,ctx,log,stand});
+  const ctx=formContext(root,stand,{readPlace}),records=recordReader(call);
+  await checkOpenForms({call,ctx,log,stand,records});
   // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
   // pages, so a single window would never reach older ones.
   const decided=[];
@@ -129,25 +143,23 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));
   let open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
   if(!open.length)return {key,added:[],edited:[],refused:[]};
-  // The bridge answers at most its window of records a request (`max_window_records`, given by hello); ask in batches of it.
-  const windowSize=Math.max(1,Number((await call('hello')).window)||100);
-  const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(row.proposal)]))],byId=new Map();
-  for(let at=0;at<ids.length;at+=windowSize){
-    const batch=ids.slice(at,at+windowSize),rows=(await call('records',{ids:batch})).rows??[];
-    for(const row of rows)byId.set(row.record?.id??row.id,row.record??row);
-  }
+  const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(stand,row.proposal)]))],byId=new Map();
+  for(const row of await records(ids))byId.set(row.record?.id??row.id,row.record??row);
   // A proposal the applier already answered (an earlier run refused it) is not answered again.
-  open=open.filter(row=>!byId.has(noteId(row.proposal)));
+  open=open.filter(row=>!byId.has(noteId(stand,row.proposal)));
   const {modules}=loadBonsai(root,stand);
   const candidates=[],refused=[],edits=[];
   for(const row of open){
     const proposal=byId.get(row.proposal),review=byId.get(row.review);
-    if(!proposal){refused.push({proposal:row.proposal,reason:'the proposal is not in the journal'});continue;}
+    // A proposal the journal does not give back cannot be placed at any stand: it is left for a later pass.
+    if(!proposal)continue;
     // A filled edit form (a title, an image's words, a fragment) is written below; a proposal without a form stays
     // with the change packet.
     const found=formOf(proposal);
     if(found&&!found.missing&&found.form.id!=='link'){edits.push({row,proposal,review});continue;}
-    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
+    // Only proposals that make an exact link for this stand are this applier's; the rest stay with the change packet
+    // or with the applier of their own stand.
+    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
     // The link passes its whole canon form before it is written (TOS-D-0091).
     const made=formedLink(proposal,row,review,ctx,acceptedLink);
     if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
@@ -167,7 +179,7 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}/objects.json: ${item.reason}.`}))];
   if(notes.length){
     const at=new Date().toISOString();
-    await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
+    await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(stand,note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
       targets:[`act:${note.proposal}`],grounds:[],intent:note.text.slice(0,280),body:{text:note.text,applier:'bonsai/lib/apply-accepted.mjs',stand},
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}})));
   }

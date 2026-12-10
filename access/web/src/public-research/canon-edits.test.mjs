@@ -8,7 +8,10 @@ import {formatCollection,formatIndented} from '../../../../bonsai/lib/canon-writ
 import {formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
-const ctx=formContext(root,'antiquity');
+// The corpus is not in every checkout: a unit place reads a stand-in text, a fragment place its own text.
+let places=null;
+const readPlace=(place,language)=>place.loc!==undefined?{text:(places??=formContext(root,'antiquity').fragments.places)[place.w]?.[place.loc]?.texts?.[language]??null}:{text:'ὥσπερ οὖν ἄν, εἰ τῷ ὄντι ξένος ἐτύγχανον ὤν'};
+const ctx=formContext(root,'antiquity',{readPlace});
 const fragments=ctx.fragments.places.outlines;
 const record=(change,category='reading',extra={})=>({id:'e1',kind:'proposal',author:{type:'agent',id:'editor',model:'m1'},grounds:['antiquity:reading:apology-judge'],
   targets:['antiquity:reading:apology-judge'],at:'2026-12-09T21:00:00.000Z',body:{category,change:{statement:'Заголовок должен называть то, что место говорит само: правило для судьи.',...change}},...extra});
@@ -83,7 +86,7 @@ describe('the applier writes accepted edits',()=>{
   }
   const review=reason=>({id:'r1',body:{decision:'accept',reason}});
   it('write a title, an image\'s words and a fragment into their modules and catalogues, each checked',()=>{
-    const home=checkout(),local=formContext(home,'antiquity'),refused=[];
+    const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
     const edits=[record({title}),{...record({caption},'media'),id:'e2'},{...record({fragment}),id:'e3'},{...record({title:{...title,from:{ru:'x',en:'y'}}}),id:'e4'}]
       .map(proposal=>({row:{proposal:proposal.id},proposal,review:review('место говорит это прямо')}));
     const done=writeEdits({root:home,stand:'antiquity',ctx:local,edits,refused});
@@ -98,15 +101,21 @@ describe('the applier writes accepted edits',()=>{
     expect(formatCollection(collection)).toBe(readFileSync(join(home,'bonsai','antiquity','collection.json'),'utf8'));
   });
   it('refuse an edit without the review\'s reason',()=>{
-    const home=checkout(),local=formContext(home,'antiquity'),refused=[];
+    const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
     expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:review(' ')}],refused})).toEqual([]);
     expect(refused[0].reason).toMatch(/no reason/);
   });
   it('refuse accept-with-edit: an edit form is corrected by a new proposal',()=>{
-    const home=checkout(),local=formContext(home,'antiquity'),refused=[];
+    const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
     const edited={...review('Верно по месту'),body:{...review('Верно по месту').body,decision:'accept-with-edit',edit:'другое'}};
     expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:edited}],refused})).toEqual([]);
     expect(refused[0].reason).toMatch(/accept-with-edit/);
+  });
+  it('a title whose reading\'s place has no text at hand is not filled',()=>{
+    const bare=formContext(root,'antiquity',{readPlace:()=>({error:'the text of the place is not at hand'})});
+    const result=checkForm(record({title}),bare);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'cite.place.text',who:'bonsai'}));
   });
   it('a malformed basis is named, not thrown',()=>{
     for(const basis of [42,[42],'titles.0']){

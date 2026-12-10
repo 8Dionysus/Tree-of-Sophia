@@ -146,8 +146,13 @@ export function checkForm(record,ctx){
       if(target.from&&(text(target.from.ru)!==text(now.ru)||text(target.from.en)!==text(now.en)))
         problems.push({path:'change.title.from',who:'proposer',problem:`the title is now «${now.ru??''}» / «${now.en??''}»`});
       card.from=now;card.to=target.to??null;
+      // The title names what its reading's place says: that place must stand with all its sources, like a link's end.
       const place=cites[0];
-      if(place){const {cite}=citeEnd(place,ctx);card.place=cite;card.excerpt=cite.text?shown(cite.text):null;}
+      if(!place)bonsai('cite.place','the reading cites no place');
+      else{
+        const {cite,missing}=citeEnd(place,ctx,target.reading);card.place=cite;card.excerpt=cite.text?shown(cite.text):null;
+        for(const item of missing.filter(entry=>entry.field!=='readings'))bonsai(`cite.place.${item.field}`,item.problem);
+      }
     }else{
       const index=target.index??0,current=cites[index];
       if(!current){bonsai('change.fragment.index',`the reading has no citation ${index}`);return {ok:false,problems,card};}
