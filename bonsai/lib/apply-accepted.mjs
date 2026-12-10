@@ -148,9 +148,10 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     decided.push(...page);
     if(page.length<DECIDED_PAGE)break;
   }
-  const path=join(root,'bonsai',stand,'objects.json'),text=readFileSync(path,'utf8'),module=JSON.parse(text);
-  if(formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
-  const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));
+  // A stand without an objects module (one of images and words only) still takes its edit forms; links wait for one.
+  const path=join(root,'bonsai',stand,'objects.json'),text=existsSync(path)?readFileSync(path,'utf8'):null,module=text===null?null:JSON.parse(text);
+  if(module&&formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
+  const written=new Set(module?acceptedLinksOf(module).map(link=>link.accepted.proposal):[]);
   let open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
   if(!open.length)return {key,added:[],edited:[],refused:[]};
   const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(stand,row.proposal)]))],byId=new Map();
@@ -171,12 +172,13 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     // or with the applier of their own stand.
     if(proposal.body?.category!=='relation'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
     // The link passes its whole canon form before it is written (TOS-D-0091).
+    if(!module){refused.push({proposal:row.proposal,reason:'the stand keeps no objects module for links'});continue;}
     const made=formedLink(proposal,row,review,ctx,acceptedLink);
     if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
   }
   const {home,manifest}=loadBonsai(root,stand),registry=semanticRegistry(root);
   const check=value=>objectsIssues(value,registry,placeChecker(loadWitnessChapters(home,manifest),modules.fragments??null));
-  const result=addAcceptedLinks(module,candidates,check);
+  const result=module?addAcceptedLinks(module,candidates,check):{module:null,added:[],refused:[]};
   for(const item of result.refused)refused.push({proposal:item.record.accepted.proposal,reason:item.reason});
   if(result.added.length){
     const temporary=`${path}.tmp`;
@@ -186,7 +188,7 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   // The journal hears what became of each accepted change: the page draws it, the person sees why one was not written.
   const notes=[...result.added.map(record=>({proposal:record.accepted.proposal,text:`Written into bonsai/${stand}/objects.json: ${record.kind} link.`})),
     ...edited.map(item=>({proposal:item.proposal,text:`Written into bonsai/${stand}/${item.files.join(', ')}: ${item.summary}.`})),
-    ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}/objects.json: ${item.reason}.`}))];
+    ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}: ${item.reason}.`}))];
   if(notes.length){
     const at=new Date().toISOString();
     await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(stand,note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
