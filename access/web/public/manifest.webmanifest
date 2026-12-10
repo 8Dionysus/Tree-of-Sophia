@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Tree of Sophia",
+  "short_name": "Sophia",
+  "description": "Thought grown from its sources: the stands of the Tree of Sophia, their texts and their maps.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#04070e",
+  "theme_color": "#04070e",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "/favicon.svg?v=sophia", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icon-512-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}
