@@ -377,7 +377,8 @@ export async function followBridge({root,stand,bridge,fetch=globalThis.fetch,log
   const pass=async()=>{try{({key}=await applyAccepted({root,stand,bridge,fetch,key,log,refusedBefore}));}catch(error){key=null;log(`apply: ${error.message}`);}};
   while(!signal?.aborted){
     try{
-      key??=await bridgeKey(bridge,stand,fetch);
+      // The key is given by a stand's page: the named stand's, or the first of the checkout when every stand is followed.
+      key??=await bridgeKey(bridge,stand??bonsaiIds(root)[0],fetch);
       await pass();
       const response=await fetch(new URL('/__bridge/v1/events',bridge),{headers:{cookie:key,accept:'text/event-stream'},signal});
       if(!response.ok||!response.body)throw new Error(`events: ${response.status}`);
