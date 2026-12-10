@@ -342,6 +342,8 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     from={...pose};to=goal;tweenStart=performance.now();tweenMs=ms;request();
     return new Promise(done=>{const off=on(kind=>{if(kind==='settle'){off();done();}});});
   }
+  // A person's hand takes the camera from a running ease: the ease ends where it stands, and whoever waited for it hears so.
+  function interrupt(){if(!to)return;to=null;emit('settle');}
   function emit(kind,detail){for(const listener of [...listeners])listener(kind,detail);}
   function on(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
 
@@ -374,7 +376,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     if(dragging){
       const dx=event.clientX-dragging.x,dy=event.clientY-dragging.y;dragging.moved=Math.max(dragging.moved,Math.hypot(dx,dy));
       if(dragging.moved<4)return;
-      to=null;pose={...pose,yaw:dragging.yaw+dx*.0065,pitch:clamp(dragging.pitch+dy*.0035,...LIMITS.pitch)};
+      interrupt();pose={...pose,yaw:dragging.yaw+dx*.0065,pitch:clamp(dragging.pitch+dy*.0035,...LIMITS.pitch)};
       if(!dragging.turning){dragging.turning=true;sound('space.turn');}
       request();return;
     }
@@ -387,7 +389,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   };
   canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',()=>{dragging=null;});
   canvas.addEventListener('pointerleave',()=>{if(!dragging)hover(null);});
-  canvas.addEventListener('wheel',event=>{event.preventDefault();to=null;pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
+  canvas.addEventListener('wheel',event=>{event.preventDefault();interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
   canvas.addEventListener('dblclick',()=>frameAll());
 
   /** The branch under a screen point: the nearest branch line or leaf within reach of a finger. */

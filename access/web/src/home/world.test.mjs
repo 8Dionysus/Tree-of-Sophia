@@ -121,3 +121,22 @@ describe('what the world remembers and turns toward',()=>{
     expect(keymap.bindings.find(binding=>binding.action==='tos.app.world')).toMatchObject({chord:'Alt+KeyW',scope:'anywhere'});
   });
 });
+
+describe('the camera in a person\'s hands',()=>{
+  it('lets a turn that the wheel interrupts resolve, so no agent waits forever',async()=>{
+    const {Window}=await import('happy-dom');
+    const window=new Window({url:'http://localhost/home/'});const document=window.document;
+    const frames=[];const raf=fn=>{frames.push(fn);return frames.length;};
+    const globals={window,document,getComputedStyle:window.getComputedStyle.bind(window),ResizeObserver:window.ResizeObserver,MutationObserver:window.MutationObserver,requestAnimationFrame:raf,cancelAnimationFrame:()=>{},CustomEvent:window.CustomEvent,Event:window.Event,performance:{now:()=>0}};
+    const saved={};for(const [key,value] of Object.entries(globals)){saved[key]=globalThis[key];globalThis[key]=value;}
+    try{
+      const {mountWorld}=await import('./world.mjs');
+      const host=document.createElement('main');document.body.append(host);
+      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:()=>{},copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:false});
+      let done=false;const turning=world.turn({yaw:2}).then(()=>{done=true;});
+      host.querySelector('canvas').dispatchEvent(new window.WheelEvent('wheel',{deltaY:100,cancelable:true}));
+      await turning;expect(done).toBe(true);
+      world.destroy();
+    }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
+  });
+});
