@@ -33,6 +33,7 @@ const HUB_PORT = Number(env.TOS_APP_PORT ?? 8740);
 /** Built here, never carried: each release builds its own (TOS-D-0103). */
 export const NOT_CARRIED = ['target', 'access/deploy/cloudflare-worker/dist-public-research', 'access/deploy/cloudflare-worker/generated',
   'access/web/node_modules', 'access/deploy/cloudflare-worker/node_modules', 'access/deploy/cloudflare-worker/.wrangler'];
+const REVERTS = 'ToS-Interface-Reverts'; // access/web/tools/interface-edits/edits.mjs
 const FRESH_MS = 10 * 60 * 1000;     // a rollback --if-fresh only this soon after a move
 
 const readJson = (file, fallback) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fallback; } };
@@ -96,8 +97,9 @@ const config = () => { const value = readJson(configFile(), null); if (!value) t
 
 /** Hard-link what the checkout keeps out of git (corpus layers, witness payloads) into a new release; builds stay behind. */
 export function carryLocalData(from, to) {
-  const listed = git(from, 'ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z').split('\0').filter(Boolean)
-    .map(path => path.replace(/\/$/, ''))
+  // File by file, so that what appeared inside an already carried folder comes along on a second pass too.
+  const listed = git(from, 'ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.',
+    ...NOT_CARRIED.map(skip => `:(exclude)${skip}`)).split('\0').filter(Boolean)
     .filter(path => !NOT_CARRIED.some(skip => path === skip || path.startsWith(`${skip}/`)) && !existsSync(join(to, path)));
   for (let i = 0; i < listed.length; i += 200) {
     const batch = listed.slice(i, i + 200);
@@ -168,11 +170,27 @@ function check(dir) {
 export function carryTree(from, to, base) {
   const commits = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(Boolean);
   const start = git(to, 'rev-parse', 'HEAD');
+  // Commits are made here as the interface's own edits are: with a fallback committer where the machine names none.
+  const who = gitOk(to, 'config', 'user.email') ? {} : {GIT_COMMITTER_NAME: env.GIT_COMMITTER_NAME ?? 'ToS interface',
+    GIT_COMMITTER_EMAIL: env.GIT_COMMITTER_EMAIL ?? 'interface@tos.local'};
+  const moved = new Map(); // old commit → its copy, so that an undo still names the edit it undoes
   const undo = () => { sh('git', ['cherry-pick', '--abort'], {cwd: to, allow: true}); sh('git', ['reset', '--quiet', '--hard', start], {cwd: to, allow: true}); };
   for (const commit of commits) {
-    if (gitOk(to, 'cherry-pick', '--allow-empty', '--keep-redundant-commits', commit)) {
+    if (sh('git', ['cherry-pick', '--allow-empty', '--keep-redundant-commits', commit], {cwd: to, allow: true, extra: who}).status === 0) {
       // What main already holds leaves an empty commit behind: drop it.
-      if (git(to, 'diff', '--name-only', 'HEAD~1', 'HEAD') === '') sh('git', ['reset', '--quiet', '--hard', 'HEAD~1'], {cwd: to});
+      if (git(to, 'diff', '--name-only', 'HEAD~1', 'HEAD') === '') { sh('git', ['reset', '--quiet', '--hard', 'HEAD~1'], {cwd: to}); continue; }
+      const message = git(to, 'log', '-1', '--format=%B');
+      const renamed = message.replace(new RegExp(`^(${REVERTS}:)(.*)$`, 'gm'), (line, key, refs) => key + refs.replace(/[0-9a-f]{7,40}/g, ref => {
+        for (const [old, copy] of moved) if (old.startsWith(ref)) return copy.slice(0, ref.length);
+        return ref;
+      }));
+      if (renamed !== message) {
+        const file = join(to, '.git-carry.msg');
+        writeFileSync(file, `${renamed}\n`);
+        sh('git', ['commit', '--quiet', '--amend', '--allow-empty', '-F', file], {cwd: to, extra: who});
+        rmSync(file, {force: true});
+      }
+      moved.set(commit, git(to, 'rev-parse', 'HEAD'));
       continue;
     }
     undo(); throw new Error(`ваша правка ${commit.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', commit)}» не ложится на новую версию`);
@@ -207,7 +225,8 @@ export async function switchRelease() {
   if (!release) return {state: 'busy'};
   try {
     const current = link('current'), next = state.staged.path;
-    try { carryTree(current, next, state.staged.sha); } catch (error) {
+    // What the application wrote out of git since the staging (corpus layers, witness payloads) comes along as well.
+    try { carryLocalData(current, next); carryTree(current, next, state.staged.sha); } catch (error) {
       saveState({staged: null, failed: {sha: state.staged.sha, at: new Date().toISOString(), reason: String(error.message ?? error)}});
       sh('git', ['worktree', 'remove', '--force', next], {cwd: config().source, allow: true}); rmSync(next, {recursive: true, force: true});
       say(`не перешёл на ${state.staged.sha.slice(0, 12)}: ${error.message}; остаюсь на прежней версии`);
