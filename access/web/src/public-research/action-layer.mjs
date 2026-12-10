@@ -22,6 +22,7 @@ const labels={
   reading:['Чтение','Reading'],
   research:['Исследование','Research'],
   agents:['С агентами','With agents'],
+  agentsShort:['Агенты','Agents'],
   layer:['Слой','Layer'],
   layerHint:['Слой присутствия: что видно поверх Древа. Клавиша L','Presence layer: what shows over the Tree. Key L'],
   palette:['Команды','Commands'],
@@ -108,6 +109,7 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
   // ------------------------------------------------------------ presence layer (A1)
   const validLayer=value=>LAYERS.includes(value)?value:'reading';
   let layer=validLayer(new URLSearchParams(view.location.search).get(LAYER_PARAM));
+  let agentsToggle=null,quietLayer=layer==='agents'?'reading':layer;
   // The bar holds one button that walks the layers; the menu under "more" holds all three.
   const layerControl=button('','al-layer-current');
   on(layerControl,'click',()=>setLayer(LAYERS[(LAYERS.indexOf(layer)+1)%LAYERS.length]));
@@ -122,6 +124,8 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
     layerControl.setAttribute('aria-label',`${t('layer')}: ${t(layer)}`);layerControl.title=`${t('layer')}: ${t(layer)} · ${t('layerHint')}`;
     layerGroup.setAttribute('aria-label',t('layer'));
     for(const b of layerButtons){const id=b.dataset.layer;b.setAttribute('aria-checked',String(id===layer));b.querySelector('.al-layer-name').textContent=t(id);}
+    if(layer!=='agents')quietLayer=layer;
+    if(agentsToggle){agentsToggle.setAttribute('aria-pressed',String(layer==='agents'));agentsToggle.querySelector('.ps-tool-label').textContent=t('agentsShort');agentsToggle.setAttribute('aria-label',t('agents'));}
   }
   // A person's change of layer supersedes what agents were about to do; a page command that sets the layer is that
   // change itself, and the registry counts it when the command completes (notify:false).
@@ -137,6 +141,17 @@ export function mountActionLayer({shell,header,space,experience,registry=null,ac
   if(tools)tools.insertBefore(layerControl,tools.querySelector('.corpus-open')??tools.firstChild);else header?.append(layerControl);
   const more=header?.querySelector('.rb-menu');
   if(more)more.prepend(layerGroup);
+  // On a phone the agents' layer is one tap away at the foot of the screen, beside the routes and one's own research:
+  // working beside agents is what the tree is for, not an option under "more". It returns to the layer it left.
+  const footTools=shell.querySelector?.('.ps-footer .footer-tools');
+  if(footTools){
+    agentsToggle=button('','icon al-agents-toggle');agentsToggle.dataset.tool='agentsLayer';
+    agentsToggle.append(el('span','ps-tool-symbol',LAYER_GLYPH.agents),el('span','ps-tool-label'));
+    on(agentsToggle,'click',()=>setLayer(layer==='agents'?quietLayer:'agents'));
+    footTools.insertBefore(agentsToggle,footTools.querySelector('.ps-tools-more'));
+    const toggle=agentsToggle;disposers.push(()=>toggle.remove());
+    paintLayer();
+  }
 
   // ------------------------------------------------------------ tasks tray (E1)
   const tray=el('aside','al-tray');tray.hidden=true;
