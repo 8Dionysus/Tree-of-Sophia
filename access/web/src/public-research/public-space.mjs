@@ -1389,8 +1389,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       b.addEventListener('click',event=>{
         if(event.detail>0&&typeof requestAnimationFrame==='function'&&item.id!==lens){const turn=++lensTurn,refocus=lensList.contains(document.activeElement);
           for(const other of lensList.querySelectorAll('.lens'))other.setAttribute('aria-pressed',String(other===b||(other.dataset.more!==undefined&&b.dataset.extra==='true')));
-          afterPaint(()=>{if(turn===lensTurn&&!destroyed)chooseLens(item,refocus);});return;}
-        lensTurn++;chooseLens(item,event.detail===0||lensList.contains(document.activeElement));});
+          afterPaint(()=>{if(turn===lensTurn&&!destroyed)lensTransition(()=>chooseLens(item,refocus));});return;}
+        lensTurn++;const refocus=event.detail===0||lensList.contains(document.activeElement);lensTransition(()=>chooseLens(item,refocus));});
       function chooseLens(item,refocus){previewLens(null);lens=item.id;delete lensRail.dataset.open;
       // An open branch reads on the tree, on the scale of time and on the map of places; other lenses look at the whole space.
       if(route&&!['tree','time','space'].includes(lens)){route=null;routeStepNode=null;shell.dataset.journey='false';}browsingRoutes=false;persistView();paintLenses();reflect();frameSky();
@@ -1985,6 +1985,15 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // finger comes first, the reading a moment after (INP, the time from an input to the next paint).
   let selectTurn=0,lensTurn=0;
   const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
+  // A new lens morphs the heading and the reading column into their new state (a view transition); the sky itself
+  // switches at once and keeps moving, so the stars are never frozen in a snapshot. Without the platform's view
+  // transitions, or when the reader asks for less motion, the lens simply changes.
+  function lensTransition(update){
+    const root=document.documentElement;
+    if(typeof document.startViewTransition!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){update();return;}
+    root.classList.add('tos-lens-vt');
+    try{const vt=document.startViewTransition(update);vt.finished.finally(()=>root.classList.remove('tos-lens-vt'));}catch{root.classList.remove('tos-lens-vt');update();}
+  }
   function selectActual(id,{reveal=false,paintFirst=false}={}){
     const turn=++selectTurn;
     if(paintFirst&&id!==selected&&typeof requestAnimationFrame==='function'){sky?.select(id);sky?.selectEdge(null);afterPaint(()=>{if(turn===selectTurn&&!destroyed)selectActual(id,{reveal});});return;}
