@@ -1,8 +1,8 @@
-// The site's bonsai: each stand of the Tree at its own address (/<id>/). The choice on the site's own
-// address and every stand's bar list them from here, so a new stand joins both with one entry.
-export const STANDS=Object.freeze([
-  Object.freeze({id:'antiquity',title:Object.freeze({ru:'Античность',en:'Antiquity',es:'Antigüedad',de:'Antike','zh-Hans':'古代'})}),
-  Object.freeze({id:'zarathustra',title:Object.freeze({ru:'Заратустра',en:'Zarathustra',es:'Zaratustra',de:'Zarathustra','zh-Hans':'查拉图斯特拉'})}),
-  Object.freeze({id:'aesthetics',title:Object.freeze({ru:'Эстетика',en:'Aesthetics',es:'Estética',de:'Ästhetik','zh-Hans':'美学'})}),
-  Object.freeze({id:'population',title:Object.freeze({ru:'Популяция',en:'Population',es:'Población',de:'Population','zh-Hans':'人物'})}),
-]);
+// The site's bonsai: each stand of the Tree at its own address (/<id>/). The world of the site's own address, every
+// stand's bar and the build list them from the bonsai themselves (access/web/tools/world/stands.mjs, TOS-D-0100), so a
+// new bonsai with its page joins all three with no list to edit.
+import world from 'virtual:tos-world';
+
+/** The world as the build read it: each stand with its titles, summary, graft day and graft rings. */
+export const WORLD=world;
+export const STANDS=Object.freeze(world.stands.map(stand=>Object.freeze({id:stand.id,title:Object.freeze({...stand.title})})));
