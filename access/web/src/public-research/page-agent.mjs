@@ -119,9 +119,14 @@ export function connectResearchPage({index,space,experience,session,api,workspac
     inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async()=>({content:[{type:'text',text:JSON.stringify(viewState()??{})}]})});
   // The keymap (TOS-D-0093): what chords work here now, and a press that reaches the page as a person's keyboard.
   const doc=targetDocument??globalThis.document;
+  // A chord is offered only where its owner is mounted: the application strip lives in the desktop application (live
+  // pages), and the operator mode marks the page when it is loaded; the stand's own owners are always here.
+  const OWNERS={'access/app/learn/shell.js':()=>!!doc.getElementById('tos-app-shell'),
+    'access/web/src/public-research/operator-mode.mjs':()=>doc.documentElement?.dataset?.tosOperator!==undefined};
+  const ownerHere=owner=>OWNERS[owner]?.()??true;
   const chordsNow=()=>{
     const scopes=keymapScopes(doc),keys=controlKeys?.()??{};
-    return keymap.bindings.filter(binding=>scopes.includes(binding.scope)).map(binding=>{const chord=remapped(binding,keys);
+    return keymap.bindings.filter(binding=>scopes.includes(binding.scope)&&ownerHere(binding.owner)).map(binding=>{const chord=remapped(binding,keys);
       return {id:binding.id,chord,label:chordLabel(chord).keys.join('+'),scope:binding.scope,when:binding.when,does:binding.does,agent:binding.agent,action:binding.action};});
   };
   extra.push({name:'tos.keys.map',description:'List the keyboard chords that work on this page now (TOS-D-0093): each with its precondition (when), its checkable result (does) and whether an agent may press it. One chord replaces finding a control and clicking it.',
