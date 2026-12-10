@@ -227,15 +227,21 @@ export function applyEdit(record,ctx){
   if(found.form.id==='title'||found.form.id==='fragment'){
     const collection=structuredClone(ctx.collection),target=change[found.form.id],where=readingOf(collection,target.reading,target.step);
     if(!where)return {reason:`no reading ${target.reading}`};
+    // A step lives twice in a reading that has an argument: in readingSteps and in argument.steps, which the reference
+    // article prefers. The twin with the same ID takes the same change, or the article would keep showing the old words.
+    const twin=target.step?(where.passage.argument?.steps??[]).find(item=>item.id===target.step)??null:null;
     if(found.form.id==='title'){
       where.node.title=two(target.to);addWords(target.to);
+      if(twin)twin.title=two(target.to);
       return {collection,catalogs,summary:`title of ${target.reading}${target.step?`/${target.step}`:''}`};
     }
     const index=target.index??0;
     if(!where.node.body?.cite?.[index])return {reason:`no citation ${index}`};
     const meta=nextMeta(where.node,where.node.body.cite,target,citeEnd(target.to,ctx,target.reading).cite);
     if(where.node.meta&&!meta)return {reason:`the locator of ${target.reading} after the change is not known`};
+    const was=JSON.stringify(where.node.body.cite[index]);
     where.node.body.cite[index]=placeOf(target.to);
+    if(twin?.body?.cite?.[index]&&JSON.stringify(twin.body.cite[index])===was)twin.body.cite[index]=placeOf(target.to);
     if(meta)where.node.meta=meta;
     return {collection,catalogs,summary:`fragment of ${target.reading}${target.step?`/${target.step}`:''}`};
   }

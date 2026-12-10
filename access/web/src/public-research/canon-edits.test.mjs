@@ -274,3 +274,18 @@ describe('one catalogue entry per English text',()=>{
     expect(checkForm(record({caption:{...caption,caption:caption.alt}},'media'),ctx).problems.filter(item=>item.path.startsWith('change.caption.caption'))).toEqual([]);
   });
 });
+
+describe('a step that lives in the argument too',()=>{
+  it('takes a step title and a step fragment in both places',()=>{
+    const to={ru:'Поставить рядом',en:'Set side by side',es:'Poner lado a lado',de:'Nebeneinanderstellen','zh-Hans':'并列'};
+    const made=applyEdit(record({title:{reading:'outlines-balance',step:'practice',from:{ru:'Сопоставить',en:'Compare'},to}}),ctx);
+    const passage=made.collection.passages.find(item=>item.id==='outlines-balance');
+    expect(passage.readingSteps.find(item=>item.id==='practice').title).toEqual({ru:to.ru,en:to.en});
+    expect(passage.argument.steps.find(item=>item.id==='practice').title).toEqual({ru:to.ru,en:to.en});
+    const text=fragments['I.10'].texts.grc;
+    const moved=applyEdit(record({fragment:{reading:'outlines-balance',step:'practice',index:1,from:{w:'outlines',loc:'I.11'},to:{w:'outlines',loc:'I.10'},opening:opening(text),closing:closing(text)}}),ctx);
+    const after=moved.collection?.passages.find(item=>item.id==='outlines-balance');
+    expect(after.argument.steps.find(item=>item.id==='practice').body.cite[1]).toEqual({w:'outlines',loc:'I.10'});
+    expect(after.readingSteps.find(item=>item.id==='practice').body.cite[1]).toEqual({w:'outlines',loc:'I.10'});
+  });
+});
