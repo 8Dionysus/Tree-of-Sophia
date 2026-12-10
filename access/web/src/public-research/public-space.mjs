@@ -481,9 +481,15 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   titleButton.addEventListener('click',()=>goOverview());
   panelClose.addEventListener('click',()=>closeColumnLayer());personalClose.addEventListener('click',closePersonal);
   panelTitle.addEventListener('click',()=>toggleSheet());columnTab.addEventListener('click',()=>openColumn());
-  search.addEventListener('input',()=>{searchValue=search.value.trim();renderSearch();});
-  // Escape clears the search and leaves it, so the keys of the space answer again at once.
-  search.addEventListener('keydown',event=>{if(event.key==='Escape'){search.value='';searchValue='';searchResults.hidden=true;search.blur();}if(event.key==='Enter')searchResults.querySelector('button')?.click();});
+  search.addEventListener('input',()=>{searchValue=search.value.trim();renderSearch({open:true});});
+  // Escape clears the search and leaves it, so the keys of the space answer again at once; when it cleared a query
+  // or its list it is spent there, so Android Back does not also leave the page.
+  search.addEventListener('keydown',event=>{if(event.key==='Escape'){const acted=Boolean(search.value)||!searchResults.hidden;search.value='';searchValue='';searchResults.hidden=true;search.blur();if(acted)event.preventDefault();}if(event.key==='Enter')searchResults.querySelector('button')?.click();});
+  // The list of matches goes with the search: a press elsewhere, or the focus passing to another control, puts it away.
+  // A press on a match itself keeps it (some browsers give a pressed button no focus, so the field's blur alone says nothing).
+  const leaveSearch=event=>{const into=event.type==='focusout'?event.relatedTarget:event.target;if(into instanceof Node&&!searchBox.contains(into))searchResults.hidden=true;};
+  searchBox.addEventListener('focusout',leaveSearch);document.addEventListener('pointerdown',leaveSearch,true);
+  search.addEventListener('focus',()=>{if(searchValue&&searchResults.hidden)renderSearch({open:true});});
   document.addEventListener('keydown',keyboard);
   // With nothing focused, arrows turn the space while the map is what was last pressed; after a press elsewhere they are the page's again.
   let mapActive=true;
@@ -2519,8 +2525,10 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     content.append(forms,el('p','muted',t('imagine')));dialog.showModal();
   }
   function makeDialog(title){const head=el('div','dialog-top'),close=button('×','icon');close.addEventListener('click',()=>dialog.close());close.setAttribute('aria-label',t('close'));head.append(el('h2','',title),close);dialog.append(head);const content=el('div','dialog-content');dialog.append(content);return content;}
-  function renderSearch(){
-    if(!searchResults)return;searchResults.replaceChildren();const query=searchValue.toLocaleLowerCase();if(!query){searchResults.hidden=true;return;}
+  // Typing or returning to the field shows the matches; any other repaint keeps the list as open or as put away as it was,
+  // so a match once chosen (a route started, a place opened) does not bring the list back over what it opened.
+  function renderSearch({open=false}={}){
+    if(!searchResults)return;const shown=open||!searchResults.hidden;searchResults.replaceChildren();const query=searchValue.toLocaleLowerCase();if(!query){searchResults.hidden=true;return;}
     // Names first: a branch called by its own name leads the results.
     const current=graphState(),options={locale:locale()};
     const found=[...previewMaterials.values()].map(item=>({score:searchScore(item,searchValue,{...options,authorTitle:tr(entryByLegacyId.get(item.author)?.title,locale())}),kind:kindWord(item),sign:()=>signOf(item),title:label(item),body:tr(item.atlasBody??item.body,locale()),open:()=>previewMaterial(item.id)}));
@@ -2537,7 +2545,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     const available=found.map((entry,index)=>({...entry,index})).filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,24);
     for(const item of available){const b=button('','ps-result'),kind=el('small','',item.kind),mark=item.sign?.();if(mark)kind.prepend(mark);b.append(kind,el('strong','',item.title),el('span','',String(item.body??'').slice(0,140)));b.addEventListener('click',item.open);searchResults.append(b);}
     for(const item of current.nodes.filter(node=>node.ownerType==='personal-hypothesis'&&`${node.title} ${node.body}`.toLocaleLowerCase().includes(query))){const b=button('','ps-result'),kind=el('small','',t('personal'));kind.prepend(signElement(document,'personal'));b.append(kind,el('strong','',item.title),el('span','',item.body.slice(0,140)));b.addEventListener('click',()=>{searchResults.hidden=true;search.blur();selectActual(item.id);});searchResults.append(b);}
-    if(!searchResults.childElementCount)searchResults.append(el('p','ps-no-results',t('emptySearch')));searchResults.hidden=false;
+    if(!searchResults.childElementCount)searchResults.append(el('p','ps-no-results',t('emptySearch')));searchResults.hidden=!shown;
   }
   function renderPersonalPanel(){
     if(personal.hidden)return;personalContent.querySelector('.ps-personal-summary')?.remove();const summary=el('p','ps-personal-summary',(copyLocale(locale())==='en')?localeText("Personal thoughts: {0} · proposals: {1}",locale,[personalState?.hypotheses?.length??0,personalState?.proposals?.length??0]):`Личных мыслей: ${personalState?.hypotheses?.length??0} · предложений: ${personalState?.proposals?.length??0}`);personalContent.prepend(summary);
@@ -2571,7 +2579,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
           closePersonal();
         } else if ((selected || selectedEdge) && !route) {
           closePanel();
-        } else if (!closeColumnLayer({collapse: false})) {
+        } else if (!closeColumnLayer({collapse: !desktop() && columnOpen})) {
+          // A phone's open sheet folds down first; a wide column stays where it is.
           return;
         }
         event.preventDefault();
@@ -2849,5 +2858,5 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     // A route starts at its beginning, or at a given step (1-based), as a workplace returns it (workplaces.mjs).
     startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools};
   return {root:shell,index,refreshAtlas:()=>{if(!destroyed)refreshSky();},selection:researchSelection,actions:actionApi,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }

@@ -6,6 +6,7 @@
 import './act-desk.css';
 import './collect.css';
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
+import {speechRecognition} from '../platform/android.mjs';
 
 const SPEECH_LANGUAGES=new Map([['ru','ru-RU'],['en','en-US'],['es','es-ES'],['de','de-DE'],['zh-Hans','zh-CN']]);
 export const COLLECT_TAGS=Object.freeze(['translation','relation','question','quote']);
@@ -83,7 +84,7 @@ export function mountCollect({shell,actionLayer,acts,actDesk=null,space=null,loc
       chip.addEventListener('click',()=>{tag=tag===name?null:name;for(const node of tags.children)node.setAttribute('aria-pressed',String(node.dataset.tag===tag));});tags.append(chip);}
     const text=el('textarea','ad-input ad-text cl-text');text.rows=3;text.placeholder=t('observation');text.setAttribute('aria-label',t('observation'));
     const dictate=button(t('dictate'),'text-button'),save=button(t('save'),'primary');
-    const Recognition=view.SpeechRecognition??view.webkitSpeechRecognition;if(!Recognition)dictate.hidden=true;
+    const Recognition=speechRecognition(view);if(!Recognition)dictate.hidden=true;
     dictate.addEventListener('click',()=>{try{const recognition=new Recognition();recognition.lang=SPEECH_LANGUAGES.get(resolveLocale(locale()))??'ru-RU';recognition.interimResults=false;dictate.textContent=t('listening');
       recognition.onresult=event=>{const words=[...event.results].map(result=>result[0]?.transcript??'').join(' ').trim();text.value=[text.value.trim(),words].filter(Boolean).join(' ');};
       recognition.onerror=()=>actionLayer?.say?.(t('noVoice'));recognition.onend=()=>{dictate.textContent=t('dictate');};recognition.start();}catch{actionLayer?.say?.(t('noVoice'));}});
