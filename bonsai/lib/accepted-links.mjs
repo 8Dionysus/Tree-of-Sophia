@@ -13,6 +13,8 @@
 // This module is pure (no Node imports): the stand reads the same resolution of places into readings.
 
 import {LINK_KINDS} from './objects-kinds.mjs';
+// The two modules import each other; each calls the other only inside functions.
+import {anchorsOfPlace as anchorIds,anchorPair as pairOf} from './stand-profile.mjs';
 
 export const ACCEPTED_FORM_PREFIX='act:';
 const DECISIONS=new Set(['accept','accept-with-edit']);
@@ -23,10 +25,10 @@ export const isPlace=place=>place&&typeof place==='object'&&typeof place.w==='st
       &&['s','e'].every(key=>place[key]===undefined||Number.isInteger(place[key])&&place[key]>=0));
 /** A place as the module keeps it: only the fields of a citation, in their order. */
 export const placeOf=place=>place.loc!==undefined?{w:place.w,loc:place.loc}
-  :{w:place.w,u:[...place.u],...(place.s!==undefined?{s:place.s}:{}),...(place.e!==undefined?{e:place.e}:{})};
+  :{w:place.w,...(typeof place.c==='string'&&place.c?{c:place.c}:{}),u:[...place.u],...(place.s!==undefined?{s:place.s}:{}),...(place.e!==undefined?{e:place.e}:{})};
 export const samePlace=(a,b)=>JSON.stringify(placeOf(a))===JSON.stringify(placeOf(b));
 /** Whether a citation covers a place: the same work and units, and characters that overlap. */
-function covers(cite,place){
+export function covers(cite,place){
   if(!cite||cite.w!==place.w)return false;
   if(place.loc!==undefined)return cite.loc===place.loc;
   if(!Array.isArray(cite.u)||cite.u[0]!==place.u[0]||cite.u[1]!==place.u[1])return false;
@@ -40,6 +42,8 @@ const citesOf=passage=>[...(passage.body?.cite??[]),...(passage.readingSteps??[]
  * reading, and only when it cites the place.
  */
 export function readingsOfPlace(collection,place,hint=null){
+  // A stand's map (stand-profile.mjs, TOS-D-0099) answers for any stand by its anchors; a collection by its readings.
+  if(Array.isArray(collection?.anchors))return anchorIds(collection,place,hint);
   const passages=(collection?.passages??[]).filter(passage=>!hint||passage.id===hint);
   const exact=[],near=[];
   for(const passage of passages){
@@ -55,6 +59,7 @@ export function readingsOfPlace(collection,place,hint=null){
  * several readings and the link names none, the first that cites it exactly (else the first that covers it) wins.
  */
 export function readingPair(collection,link){
+  if(Array.isArray(collection?.anchors))return pairOf(collection,link);
   const from=readingsOfPlace(collection,link.from,link.readings?.[0]),to=readingsOfPlace(collection,link.to,link.readings?.[1]);
   for(const [name,list,hint,place] of [['from',from,link.readings?.[0],link.from],['to',to,link.readings?.[1],link.to]])
     if(!list.length)return {reason:`${name} ${JSON.stringify(place)} is not cited by ${hint?`the reading ${hint}`:'any reading of the stand'}`};
@@ -105,11 +110,18 @@ export function acceptedLink(proposal,decided,review,collection){
   const edit=decided.decision==='accept-with-edit'?String(review?.body?.edit??'').trim():'';
   return {record:{kind:link.kind,from:link.from,to:link.to,form:`${ACCEPTED_FORM_PREFIX}${proposal.id}`,
     words:edit||words,...(edit?{proposed_words:words}:{}),...(link.readings?{readings:link.readings}:{}),
+    // On a stand's map the link names the two entries it joins, so any stand's page can draw it.
+    ...(Array.isArray(collection?.anchors)?{anchors:{from:pair.from,to:pair.to}}:{}),
     accepted:{proposal:proposal.id,review:decided.review,decision:decided.decision,at:review?.at??null}}};
 }
 
 /** Links of a module written from accepted proposals. */
 export const acceptedLinksOf=module=>(module?.links??[]).filter(link=>String(link.form??'').startsWith(ACCEPTED_FORM_PREFIX)&&link.accepted);
+/**
+ * The links a stand accepted, wherever it keeps them: its objects module, or the accepted module of a stand without
+ * one (TOS-D-0099). `modules` are the bonsai's modules by ID.
+ */
+export const acceptedLinksOfStand=modules=>acceptedLinksOf(modules?.objects??modules?.accepted);
 
 /**
  * Add accepted links to a module (a copy). A proposal already written, or a link of the same kind between the same
@@ -153,4 +165,30 @@ export function formatObjects(module){
     }else out.push(` ${JSON.stringify(key)}: ${JSON.stringify(value,null,1).replaceAll('\n','\n ')}${comma}`);
   });
   return `${out.join('\n')}\n}\n`;
+}
+
+/**
+ * A module's text with links added at the end of its `links` list, each on a line of its own, the rest of the file
+ * left byte for byte as it was (TOS-D-0099): a stand whose module was written by hand or by another builder still
+ * takes an accepted link as a diff of one line. Null when the text keeps no list of links one item a line.
+ */
+export function appendLinksText(text,records){
+  const start=text.search(/^ "links": \[$/m);
+  if(start<0){
+    const empty=text.search(/^ "links": \[\]/m);
+    if(empty<0||!records.length)return records.length?null:text;
+    const at=text.indexOf('[]',empty);
+    return check(text,`${text.slice(0,at)}[\n${records.map(record=>`  ${JSON.stringify(record)}`).join(',\n')}\n ]${text.slice(at+2)}`,records);
+  }
+  const close=text.indexOf('\n ]',start);
+  if(close<0)return null;
+  const body=text.slice(text.indexOf('\n',start)+1,close),lines=records.map(record=>`  ${JSON.stringify(record)}`).join(',\n');
+  if(!records.length)return text;
+  return check(text,`${text.slice(0,close)}${body.trim()?',':''}\n${lines}${text.slice(close)}`,records);
+}
+function check(before,after,records){
+  try{
+    const old=JSON.parse(before),next=JSON.parse(after);
+    return JSON.stringify(next)===JSON.stringify({...old,links:[...(old.links??[]),...records]})?after:null;
+  }catch{return null;}
 }
