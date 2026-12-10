@@ -5,6 +5,8 @@ import {runResearchOperation} from './research-operations.mjs';
 import {localeValue} from './locale.mjs';
 import keymap from '../../../contracts/keymap.v1.json' with {type:'json'};
 import {chordLabel,chordText,keymapScopes,parseChord,pressChord,remapped} from '../keymap.mjs';
+import {createSpaceAgent} from './space-agent.mjs';
+import {createOperatorMode,modeFromAddress} from './operator-mode.mjs';
 import {createReference,validateReference,referenceDocumentId,referenceVersionId} from '../corpus-reader/model.mjs';
 
 const SOURCE_CURSOR='tos-bonsai-source-1.';
@@ -119,14 +121,15 @@ export function connectResearchPage({index,space,experience,session,api,workspac
     inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async()=>({content:[{type:'text',text:JSON.stringify(viewState()??{})}]})});
   // The keymap (TOS-D-0093): what chords work here now, and a press that reaches the page as a person's keyboard.
   const doc=targetDocument??globalThis.document;
-  // A chord is offered only where its owner is mounted: the application strip lives in the desktop application (live
-  // pages), and the operator mode marks the page when it is loaded; the stand's own owners are always here.
-  const OWNERS={'access/app/learn/shell.js':()=>!!doc.getElementById('tos-app-shell'),
+  // A chord is offered only where its owner is mounted and can do it: the Tree's shell names the actions it has on this
+  // page (the application's own only inside the application), and the operator mode marks the page when it is loaded;
+  // the stand's own owners are always here.
+  const OWNERS={'access/web/src/shell/shell.mjs':binding=>(doc.getElementById('tos-app-shell')?.dataset?.actions??'').split(' ').includes(binding.id),
     'access/web/src/public-research/operator-mode.mjs':()=>doc.documentElement?.dataset?.tosOperator!==undefined};
-  const ownerHere=owner=>OWNERS[owner]?.()??true;
+  const ownerHere=binding=>OWNERS[binding.owner]?.(binding)??true;
   const chordsNow=()=>{
     const scopes=keymapScopes(doc),keys=controlKeys?.()??{};
-    return keymap.bindings.filter(binding=>scopes.includes(binding.scope)&&ownerHere(binding.owner)).map(binding=>{const chord=remapped(binding,keys);
+    return keymap.bindings.filter(binding=>scopes.includes(binding.scope)&&ownerHere(binding)).map(binding=>{const chord=remapped(binding,keys);
       return {id:binding.id,chord,label:chordLabel(chord).keys.join('+'),scope:binding.scope,when:binding.when,does:binding.does,agent:binding.agent,action:binding.action};});
   };
   extra.push({name:'tos.keys.map',description:'List the keyboard chords that work on this page now (TOS-D-0093): each with its precondition (when), its checkable result (does) and whether an agent may press it. One chord replaces finding a control and clicking it.',
@@ -138,10 +141,45 @@ export function connectResearchPage({index,space,experience,session,api,workspac
       if(known.agent==='person-only')return {isError:true,content:[{type:'text',text:JSON.stringify({error:'person-only',chord,id:known.id})}]};
       return {content:[{type:'text',text:JSON.stringify({...pressChord(doc,chord),id:known.id,does:known.does})}]};
     }});
+  // The agent's eyes and body in the space (TOS-D-0092): sensors that read the sky's own numbers, and a hand that acts
+  // through a person's pointer events. The same object is the page's `tosSpace` for an agent that drives the browser.
+  // The operator's mode for recordings (TOS-D-0096): Alt+O for a person, tos.space.operator for an agent, ?operator=full
+  // to open the stand already in a clean frame. Its soft form tidies with the same hand.
+  let spaceAgent=null;
+  const operator=space.sky?createOperatorMode({doc:targetDocument,sky:space.sky,hand:()=>spaceAgent?.hand()??null,locale:()=>locale(),start:modeFromAddress(targetDocument.defaultView?.location?.search??'')}):null;
+  spaceAgent=space.sky?createSpaceAgent({sky:space.sky,doc:targetDocument,operator,context:id=>{const item=index.get?.(id);return item?{kind:item.kind,title:localeValue(item.title,locale())}:null;}}):null;
+  if(spaceAgent){
+    const json=value=>({content:[{type:'text',text:JSON.stringify(value)}]});
+    const spaceTool=(name,description,inputSchema,run,readOnlyHint=false)=>extra.push({name,description,inputSchema,annotations:{readOnlyHint,untrustedContentHint:true},execute:async input=>json(await run(input??{}))});
+    const point=schema({x:{type:'number'},y:{type:'number'}},['x','y']);
+    spaceTool('tos.space.camera','Read the camera of the space: yaw, pitch (radians), zoom, pan, center, fit, free area, base, stretch, focal, now and where it is heading, and the turn a dragged pixel and a wheel pixel make. The screen place of a world point is projectPoint(frame, point) in constructor/sky-camera.mjs.',schema({}),()=>spaceAgent.camera(),true);
+    spaceTool('tos.space.look','See the space: the stars in sight as rows under columns [id,label,kind,x,y,z,d,r,reach,flags], nearest first. x,y are pixels in the space (add origin for the window), z the camera depth (larger is nearer), d the perspective factor, r the drawn radius, reach what a click at the star would hit (self, star:<id>, link:<id>, control:<name>). Keep the token to ask for changes; moving says the camera is still on its way (wait with tos.space.settle).',schema({all:{type:'boolean'},limit:{type:'integer',minimum:1,maximum:2000},near:point}),input=>spaceAgent.look(input),true);
+    spaceTool('tos.space.changes','What changed since a look (by its token): stars that entered or left sight, moved on screen (id, dx, dy, dz), the camera change and the selection change.',schema({token:str},['token']),input=>spaceAgent.changes(input.token),true);
+    spaceTool('tos.space.focus','What is in focus: the chosen star and link, and the star or control under the agent hand, with what the Tree says of them.',schema({}),()=>spaceAgent.focus(),true);
+    spaceTool('tos.space.predict','Compute where stars (by ids, or all) and world points would be drawn under a camera pose {yaw,pitch,zoom,pan:{x,y}}, before turning. Without a pose, where they come to rest.',schema({pose:{type:'object'},ids:{type:'array',items:str,maxItems:2000},points:{type:'array',items:{type:'array',items:{type:'number'},minItems:3,maxItems:3},maxItems:200}}),input=>spaceAgent.predict(input),true);
+    spaceTool('tos.space.unproject','The world point under a screen point (pixels in the space) at a camera depth.',schema({x:{type:'number'},y:{type:'number'},depth:{type:'number'}},['x','y']),input=>({world:spaceAgent.unproject({x:input.x,y:input.y},input.depth??0)}),true);
+    spaceTool('tos.space.settle','Wait until the camera and layout rest (up to timeout_ms, default 4000); returns whether they did.',schema({timeout_ms:{type:'integer',minimum:0,maximum:20000}}),async input=>({rested:await spaceAgent.settled(input.timeout_ms??4000)}),true);
+    spaceTool('tos.space.timings','How long each sensor took, last and on average, in milliseconds.',schema({}),()=>spaceAgent.timings(),true);
+    spaceTool('tos.space.point','Move the agent hand, as a person moves a mouse, to a star (star_id) or a window point (x, y).',schema({star_id:str,x:{type:'number'},y:{type:'number'}}),input=>input.star_id?spaceAgent.pointAt(input.star_id):spaceAgent.hand().moveTo({x:input.x,y:input.y}));
+    spaceTool('tos.space.open','Reach a star in sight with the agent hand and click it, as a reader opens a star.',schema({star_id:str},['star_id']),input=>spaceAgent.open(input.star_id));
+    spaceTool('tos.space.turn','Turn the space by yaw and tilt it by pitch (radians) with the agent hand, dragging across quiet sky; the drag length is computed from the turn a pixel makes. Returns the camera after the turn and its error.',schema({yaw:{type:'number'},pitch:{type:'number'}}),input=>spaceAgent.turn(input));
+    spaceTool('tos.space.zoom','Zoom by a ratio (2 is twice as near) with the agent hand turning the wheel over a star (at: star id), a window point, or the middle.',schema({ratio:{type:'number',exclusiveMinimum:0},at:{}},['ratio']),input=>spaceAgent.zoom(input.ratio,{at:input.at??null}));
+    spaceTool('tos.space.performance','How fast this device runs the space now: fps while moving, frame and draw ms, full-frame cost, the frame cap the sky chose, renderer, level (fluent, steady, slow, strained) and what each sensor cost. Read from running averages; costs nothing.',schema({}),()=>spaceAgent.performance(),true);
+    spaceTool('tos.space.keys','The keys of the stand actions on this device (the person may have changed them), with what each does.',schema({}),()=>spaceAgent.keys(),true);
+    spaceTool('tos.space.press','Press a key with the agent hand, as a typist does: the key of a named action from tos.space.keys, or a physical key code (KeyboardEvent.code) with modifiers. A key is often quicker than a reach and a click.',schema({action:str,code:str,ctrl:{type:'boolean'},shift:{type:'boolean'},alt:{type:'boolean'},meta:{type:'boolean'}}),input=>spaceAgent.press(input));
+    spaceTool('tos.space.input','Switch the agent hand between a mouse and fingers (touch), as on a phone.',schema({input:{type:'string',enum:['mouse','touch']}},['input']),input=>({input:spaceAgent.hand().setInput(input.input)}));
+    spaceTool('tos.space.pinch','Pinch with two fingers (touch) by a ratio about a star (at: star id), a window point, or the middle; 2 brings the space twice as near.',schema({ratio:{type:'number',exclusiveMinimum:0},at:{}},['ratio']),input=>spaceAgent.pinch(input.ratio,{at:input.at??null}));
+    spaceTool('tos.space.record','The agent hand gestures so far, each with its seed; tos.space.replay makes them again exactly.',schema({}),()=>spaceAgent.record(),true);
+    spaceTool('tos.space.replay','Make recorded gestures again, with their seeds.',schema({items:{type:'array',items:{type:'object'},maxItems:500}},['items']),input=>spaceAgent.replay(input.items));
+    spaceTool('tos.space.operator','The operator mode for a recording. off: the usual stand. soft: before each gesture the agent hand puts away what is in its way (the controls card, an open menu or palette, a card or search results over the point it reaches for) with the layer\'s own close or Escape. full: a clean frame, only the space, its title, the open card or reading, the review sheet and the hand. Without mode, the mode as it is, what the full mode hides and the layers on screen. A person turns it with Alt+O; ?operator=full opens a stand in it.',schema({mode:{type:'string',enum:['off','soft','full']}}),input=>spaceAgent.operator(input.mode));
+    spaceTool('tos.space.clutter','The layers on screen that the soft operator mode puts away (kind hint, menu, results, card), each with its box and its close (a window point, or Escape); with x,y, which of them are in the way of that point.',schema({x:{type:'number'},y:{type:'number'}}),input=>spaceAgent.clutter(Number.isFinite(input.x)&&Number.isFinite(input.y)?{x:input.x,y:input.y}:null),true);
+    spaceTool('tos.space.tidy','Put away with the agent hand, as a person would, what is in the way of a window point (x,y), or the hints and open menus without one.',schema({x:{type:'number'},y:{type:'number'}}),input=>spaceAgent.tidy(Number.isFinite(input.x)&&Number.isFinite(input.y)?{x:input.x,y:input.y}:null));
+    if(targetDocument.defaultView)targetDocument.defaultView.tosSpace=spaceAgent;
+  }
   // Addressed act commands sit beside the pointing ones: they name their targets and never cancel each other.
   if(acts)extra.push(...actJournalTools(acts,{tier:actTier}));
   const allowed=new Set(['tos.page.context','tos.page.cancel',...Object.keys(handlers)]);
   const adapter=createWebMCPAdapter(registry,targetDocument,allowed,extra);
   void adapter.start();
-  return {registry,adapter,refresh:()=>registry.notifyStateChange(),destroy(){disposed=true;adapter.stop();registry.cancel();}};
+  return {registry,adapter,space:spaceAgent,refresh:()=>registry.notifyStateChange(),destroy(){disposed=true;adapter.stop();registry.cancel();spaceAgent?.dispose();operator?.dispose();if(targetDocument.defaultView?.tosSpace===spaceAgent)delete targetDocument.defaultView.tosSpace;}};
 }

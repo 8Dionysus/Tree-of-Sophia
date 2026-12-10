@@ -82,7 +82,7 @@ test('5,000 results of an army are reviewed as groups, the exceptions first, wit
   const groups=[...document.querySelectorAll('.ad-group')];
   expect(groups.length).toBeGreaterThan(1);
   expect(groups[0].dataset.exception).toBe('true');
-  expect(document.querySelector('.ad-review-part').textContent).toContain('Exceptions');
+  expect(document.querySelector('.ad-review-part').textContent).toContain('Read closely');
   expect(reads).toBe(1);
   expect(took).toBeLessThan(2000);
 });
@@ -120,4 +120,36 @@ test('review walks by keyboard and decides by the person\'s chords only (keymap:
   expect((await acts.query({view:'review'})).groups).toHaveLength(1);
   await vi.waitFor(()=>expect(reasons()).toHaveLength(1));
   await vi.waitFor(()=>expect(document.activeElement).toBe(reasons()[0]));
+});
+
+test('a link proposal is accepted only with a filled canon form, its places shown with their sources',async()=>{
+  const {document,acts,desk}=setup();
+  const place={w:'phaedo',u:['tos.text-unit.sid-8c581526119641b0aa82574612f36a2f','tos.text-unit.sid-8c581526119641b0aa82574612f36a2f'],s:1325,e:1493};
+  const other={w:'on-nature',u:['tos.text-unit.sid-280cdf71388d42a88fd4d41e5181ec87','tos.text-unit.sid-280cdf71388d42a88fd4d41e5181ec87'],s:2,e:588};
+  await acts.act({kind:'proposal',author:{type:'agent',id:'finder',model:'m1',role:'link-finder'},targets:['antiquity:reading:phaedo-separation'],grounds:['antiquity:reading:nature-death'],intent:'link',
+    body:{category:'relation',variant:'missing',change:{statement:'Death as the soul\'s release and death as nothing to us: two answers to one fear.',link:{kind:'contrasts',from:place,to:other}}}});
+  await desk.openReview();
+  await vi.waitFor(()=>expect(document.querySelector('.ad-form')).not.toBeNull());
+  const accept=()=>document.querySelector('.ad-group .primary');
+  expect(accept().disabled).toBe(true);
+  expect(document.querySelector('.ad-form').dataset.filled).toBe('false');
+  expect(document.querySelector('.ad-form-missing').textContent).toContain('Quotation of place 1');
+  expect(document.querySelector('.ad-source-quote').dataset.empty).toBe('true');
+  // The bonsai's applier answers a filled form with its card: the desk shows the sources and opens «Accept».
+  const proposal=(await acts.query({view:'review'})).groups[0].open[0];
+  await acts.act({kind:'proposal',author:{type:'agent',id:'finder',model:'m1',role:'link-finder'},targets:['antiquity:reading:phaedo-separation'],grounds:['antiquity:reading:nature-death'],intent:'link',replaces:proposal,
+    body:{category:'relation',variant:'missing',change:{statement:'Death as the soul\'s release and death as nothing to us: two answers to one fear.',link:{kind:'contrasts',from:place,to:other,quotes:{from:'ἀπὸ τοῦ σώματος ἀπαλλαγήν',to:'nil igitur mors est ad nos'}}}}});
+  const groups=(await acts.query({view:'review'})).groups,filled=groups.flatMap(group=>group.open).find(id=>id!==proposal);
+  const cite=(locator,label,language)=>({work:{title:{en:'Phaedo'},author:{en:'Plato'}},locator:{en:locator},witness:{label,language,licence:'CC BY-SA 4.0'}});
+  await acts.act({kind:'note',author:{type:'human',id:'local-person',session:'bonsai-apply'},targets:[`act:${filled}`],grounds:[],intent:'form filled',
+    body:{text:'The link form is filled.',form:'link',version:1,ok:true,checker:'bonsai/lib/canon-forms.mjs',problems:[],card:{kind:'contrasts',quotes:{from:'ἀπὸ τοῦ σώματος ἀπαλλαγήν',to:'nil igitur mors est ad nos'},
+      from:cite('64c','Platonis Opera · 1905 · John Burnet','grc'),to:cite('III 830–842','Lucretius','la')}}});
+  await desk.openReview();
+  await vi.waitFor(()=>expect(document.querySelectorAll('.ad-form[data-filled=true]').length).toBeGreaterThan(0));
+  const box=document.querySelector('.ad-form[data-filled=true]').closest('.ad-group');
+  expect(box.querySelector('.ad-source-quote').textContent).toBe('ἀπὸ τοῦ σώματος ἀπαλλαγήν');
+  expect(box.querySelector('.ad-source-byline').textContent).toContain('PlatoPhaedo64c');
+  expect([...box.querySelectorAll('.ad-source[data-end="1"] .ad-chip')].map(chip=>chip.textContent)).toEqual(['Platonis Opera · 1905 · John Burnet','grc','CC BY-SA 4.0']);
+  expect(box.querySelector('.ad-form-kind-word').textContent).toBe('contrasts with');
+  expect(box.querySelector('.primary').disabled).toBe(false);
 });

@@ -402,6 +402,69 @@
           "default": 50000
         }
       }
+    },
+    "web": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The stands' pages in the person's browser: how much of the device their living map spends while nobody is looking at it.",
+      "properties": {
+        "sky_ambient_rest_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: milliseconds. Time without a pointer move, key or wheel after which the map's sky stops drawing its own life (twinkle, a chosen star's orbit, a link's spark); the next touch wakes it at once. Measured 2026-12-09 on AbyssPC in Chromium on four stands: a resting sky spends 15 to 22 ms of script per 5 s, an awake still sky 0.4 to 0.5 s.",
+          "default": 30000
+        },
+        "sound_resume_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: milliseconds. How long a voice of the sound language (TOS-D-0095) waits for the browser's audio to start or resume before it is dropped, so that a sound never plays late and out of place. Measured 2026-12-10 in Chromium: the first audio of a page started in 385 ms on AbyssPC (PipeWire) and in 18 to 37 ms in a headless cloud browser; later ones in 4 to 56 ms. About twice the slowest start.",
+          "default": 800
+        },
+        "agent_scene_history": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: scenes. How many of its last looks at the space an agent's eyes keep (TOS-D-0092), so that tos.space.changes can answer against a view the agent already holds; an older token must look again. Measured 2026-12-10 in Chromium: a hand gesture reads 2 scenes and a changes call 1, so 8 holds the views of about three look-act-compare turns; a Population scene of 3,475 stars is about 0.5 MB as compact rows, so the kept views cost some megabytes on the largest stand.",
+          "default": 8
+        },
+        "agent_zoom_nearer_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: zoom steps. How many times tos.space.open zooms 1.6\u00d7 about a star whose own centre still answers for a neighbour before it aims anyway. Measured 2026-12-10 in Chromium on Aesthetics (910 stars), Antiquity (494) and Population (3,475): a star needed 0 steps in most opens and 1 in a dense cluster; 3 reaches a 4\u00d7 closer view.",
+          "default": 3
+        },
+        "agent_aim_corrections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: reaches. How many times tos.space.open reaches again when the point under the hand would not open the asked star; past them the hand does not click. Measured 2026-12-10 in Chromium: the first reach landed on the star in nearly every open, a second one in the rest.",
+          "default": 2
+        },
+        "agent_turn_retries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: strokes. How many times tos.space.turn strokes again from another quiet spot when a stroke left the camera where it was (the press landed on a name or a control). Measured 2026-12-10 in Chromium: no retry on a free sky, one when a card covered the middle.",
+          "default": 2
+        },
+        "agent_pan_strokes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: strokes. How many Shift-drags tos.space.zoom({at}) makes to bring the star back under the point it was zoomed about. Measured 2026-12-10 in Chromium: one stroke left 1 to 2 px of drift at 2.5\u00d7, a second one where the sky bounded the first.",
+          "default": 3
+        },
+        "agent_quiet_rings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: rings. How far tos.space.turn and zoom look for quiet sky to press on: the free area's middle, then rings 38 px wide and 30 px high around it (ring n has 8n points); with none quiet the gesture is refused rather than pressed on a star or a name. Measured 2026-12-10 in Chromium at 1400\u00d7860: on Aesthetics, Antiquity and Population the middle or the first two rings were quiet; 8 rings reach 266 by 210 px.",
+          "default": 8
+        }
+      }
     }
   },
   "required": [

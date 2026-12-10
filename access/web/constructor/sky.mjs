@@ -1,9 +1,11 @@
 import { SophiaGpuCanvas } from '../src/observatory/gpu-canvas.js';
 import {AGENT_NEAR_ZOOM,agentTextImages,drawAgentMarks} from './sky-agent-marks.mjs';
 import {validateSkyPose} from './sky-pose.mjs';
+import {FOCAL,baseScale,cameraFrame,projectPoint,unprojectPoint,inViewport} from './sky-camera.mjs';
 import {readPaper} from './sky-paper.mjs';
 import {countStars,meetsStar,starCells} from './star-cells.mjs';
 import {scaleLabelClear} from './scale-labels.mjs';
+import deployment from '../../profiles/deployment-profile.default.v1.json' with {type:'json'};
 
 // Spatial view over a session-local graph; preserves the observatory atmosphere.
 // Options are opt-in so the constructor keeps its own behaviour: rotate:false
@@ -38,7 +40,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   const softwareRenderer=renderer!=='webgl2';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const design={atmosphere:'midnight',density:softwareRenderer?.34:.58};
-  const FOCAL=1250;
   // A star's ray in three steps from the star outwards: where each begins and ends along the ray, its light and its width.
   const RAY_STEPS=[[0,.42,1,.85],[.42,.74,.5,.68],[.74,1,.18,.52]],RAY_DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
   ctx.setStarRays?.(RAY_STEPS);
@@ -189,6 +190,10 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // The record a star goes to the GPU painter in, reused from star to star.
   const STAR={};
   const AMBIENT_FRAME=1000/22,WRITTEN=Symbol('written');
+  // The sky's own life (twinkle, a chosen star's orbit, a link's spark) rests when nobody has touched the page for a
+  // while: a still window costs no frames and no power, and the first move, key or wheel wakes it at once. How long
+  // "a while" is lives in the deployment profile (web.sky_ambient_rest_ms), with the measurement behind it.
+  const AMBIENT_REST=deployment.web.sky_ambient_rest_ms;let touchedAt=performance.now();
   // The interval between frames of a moving view, from what its full frames have cost on this device: at the display's
   // rate while a frame's script takes under about nine and a half milliseconds, thirty frames a second under thirteen,
   // twenty above. A pace steps only once the cost is clearly past its limit, so it never flickers between two.
@@ -236,6 +241,9 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let dots=[],dotX=new Float32Array(0),dotY=new Float32Array(0),dotShown=new Uint8Array(0),hoverDot=-1;
   const dotLabel=document.createElement('span');dotLabel.className='tree-dot-label';dotLabel.hidden=true;Object.assign(dotLabel.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});layer.append(dotLabel);
   let viewport={left:0,right:1,top:0,bottom:1},targetViewport={...viewport},uiObstacles=[];
+  // The links the last frame drew beside a pointed or chosen star (latent links show only then), for scene().
+  let drawnFocus=new Set(),drawnKept=new Set();
+  let canvasRect=null; // the canvas's place on the page, read once per layout (see pointer())
   const colorOf=n=>hex(n.color,({work:'#a8cde5',part:'#88aaca',chapter:'#b2aedc',fragment:'#dac697',dossier:'#c7a5e6',concept:'#f4cf87',interpretation:'#ba9be5',question:'#83cec7',note:'#b9c7d5',excerpt:'#dfc18e',figure:'#b9c9e5',symbol:'#91ccc5',tradition:'#b5abd3'}[n.kind]||'#bdcfdf'));
   function refresh(state,labels={}){
     const old=new Map(nodes.map(n=>[n.id,n])),oldEdges=new Map(edges.map(e=>[e.id,e])),before=new Map(nodes.map(n=>[n.id,[...n.p]]));
@@ -381,20 +389,15 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   // How much wider than the atlas's own proportion the free area is. A plane measures both axes in one unit,
   // so it is never widened; other layouts fill a wide viewport.
   const widen=(area=viewport)=>measured?.axes==='xy'?1:clamp(((area.right-area.left)/Math.max(1,area.bottom-area.top))/(880/540),1,2.1);
-  // The turn's sines and cosines are worked out once for each pose, not for each point.
-  let poseYaw=NaN,posePitch=NaN,yawCos=1,yawSin=0,pitchCos=1,pitchSin=0;
-  function project([x,y,z]) {
-    if(yaw!==poseYaw){poseYaw=yaw;yawCos=Math.cos(yaw);yawSin=Math.sin(yaw);}
-    if(pitch!==posePitch){posePitch=pitch;pitchCos=Math.cos(pitch);pitchSin=Math.sin(pitch);}
-    const c=yawCos,s=yawSin,cp=pitchCos,sp=pitchSin,stretchX=widen();
-    // The space is widened in its own coordinates, before it turns, so that a turn moves it as one rigid body
-    // and never stretches what comes round from the depth.
-    x=(x-center[0])*fitScale*stretchX;y=(y-center[1])*fitScale*stretchY;z=(z-center[2])*fitScale;
-    const rx=x*c-z*s,rz=x*s+z*c,ry=y*cp-rz*sp,zz=y*sp+rz*cp,depth=FOCAL/Math.max(130,FOCAL-zz),scale=base*fitScale*zoom*depth;
-    // A scale zooms and pans along its axis only and its rows keep their height; a plane zooms and pans both ways.
-    const scaleOnly=measured?.axes==='x',zoomY=scaleOnly?1:zoom;
-    return {x:(viewport.left+viewport.right)*.5+rx*base*zoom*depth+pan.x,y:(viewport.top+viewport.bottom)*.5+ry*base*zoomY*depth+(scaleOnly?0:pan.y),s:scale,sX:scale*stretchX,sY:base*fitScale*zoomY*depth*stretchY,k:base*zoom*depth,kY:base*zoomY*depth,stretchX,d:depth};
+  // The projection is a pure function of the camera's numbers (sky-camera.mjs); the frame is worked out once for
+  // each change of them, not for each point, and an agent reads the same frame through `camera()`.
+  let frameKey='',frameNow=null;
+  function currentFrame(){
+    const key=`${yaw},${pitch},${zoom},${pan.x},${pan.y},${center[0]},${center[1]},${center[2]},${fitScale},${viewport.left},${viewport.right},${viewport.top},${viewport.bottom},${base},${stretchY},${measured?.axes??''}`;
+    if(key!==frameKey){frameKey=key;frameNow=cameraFrame({yaw,pitch,zoom,pan,center,fit:fitScale,viewport,base,stretchX:widen(),stretchY,axes:measured?.axes??'',focal:FOCAL});}
+    return frameNow;
   }
+  function project(point){return projectPoint(currentFrame(),point);}
   // The fit that keeps the whole space in the free area as it is turned: the front framing's fit, made smaller
   // where the turned space is wider, taller or deeper than the front one. The space never grows past the front fit,
   // so a flat layout seen edge-on keeps its scale.
@@ -402,7 +405,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(measured||!frontFit||!nodes.length)return;
     const key=`${tyaw.toFixed(3)},${tpitch.toFixed(3)},${layoutVersion},${frontFit},${targetCenter.join(',')},${Object.values(targetViewport).map(v=>v.toFixed(0)).join(',')}`;
     if(key===fittedFor)return;fittedFor=key;
-    const c=Math.cos(tyaw),s=Math.sin(tyaw),cp=Math.cos(tpitch),sp=Math.sin(tpitch),sx=widen(targetViewport);
+    targetFit=fitFor(tyaw,tpitch);
+  }
+  // The framing fit of the whole space at a turn: the same reckoning for the turn the sky makes and for a turn predicted.
+  function fitFor(yaw,pitch){
+    const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),sx=widen(targetViewport);
     const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity],points=[];
     for(const n of [...nodes,...dots]){
       const x=(n.target[0]-targetCenter[0])*sx,y=n.target[1]-targetCenter[1],z=n.target[2]-targetCenter[2];
@@ -417,7 +424,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       for(const [rx,ry,zz] of points){const d=FOCAL/Math.max(130,FOCAL-zz*fit);x0=Math.min(x0,rx*fit*d);x1=Math.max(x1,rx*fit*d);y0=Math.min(y0,ry*fit*d);y1=Math.max(y1,ry*fit*d);}
       fit*=Math.min(1,810*sx/Math.max(1,x1-x0),455/Math.max(1,y1-y0));
     }
-    targetFit=fit;
+    return fit;
   }
   // The day's paper (sky-paper.mjs): the GPU painter turns the scene over and lays it on the page's paper itself, and the
   // canvas is marked so that the page's own filter and blend step aside; what it cannot read stays with the page.
@@ -446,6 +453,12 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       const rect=el.getBoundingClientRect();
       if(rect.width&&rect.height)uiObstacles.push({left:rect.left-bounds.left,top:rect.top-bounds.top,right:rect.right-bounds.left,bottom:rect.bottom-bounds.top});
     }
+    // A card from outside the stand (the application's lesson) marks itself `data-sky-obstacle`, also inside an open
+    // shadow root whose host carries `data-sky-obstacles`; names keep from under it too.
+    for(const el of [...document.querySelectorAll('[data-sky-obstacle]'),...[...document.querySelectorAll('[data-sky-obstacles]')].flatMap(host=>[...host.shadowRoot?.querySelectorAll('[data-sky-obstacle]')??[]])]){
+      if(el.hidden)continue;const rect=el.getBoundingClientRect();
+      if(rect.width&&rect.height)uiObstacles.push({left:rect.left-bounds.left,top:rect.top-bounds.top,right:rect.right-bounds.left,bottom:rect.bottom-bounds.top});
+    }
     // A workspace can supply its actual free area; the constructor keeps its own layout.
     const supplied=getViewport?.({width:w,height:h});
     if(supplied&&['left','right','top','bottom'].every(k=>Number.isFinite(supplied[k]))&&supplied.right-supplied.left>=120&&supplied.bottom-supplied.top>=120)targetViewport={...supplied};
@@ -453,6 +466,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     // moves the free area leaves every name as wide as it was, and measuring them all would hold the frame after a tap.
     const measureFor=`${w}x${h}:${journey}`;
     if(first)viewport={...targetViewport};if(measureFor!==measuredFor){measuredFor=measureFor;measureLabels=true;}
+    // Read here, at the frame's start before the names move, where the page's layout is still clean.
+    canvasRect=canvas.getBoundingClientRect();
   }
   // The day's paper under the noon light: the light breathes slowly, its rays sway, and the tree's shadow lies on its ground.
   function paintDay(){
@@ -914,10 +929,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       if(n.labelFrom&&zoom*n.screen.d<n.labelFrom*(was?.9:1)&&!hot&&!near.has(n.id)){showLabel(n,null,false);continue;}
       const place=height=>{
         // A name that stands keeps its side while that side stays nearly clear: a star passing under it, or another
-        // name grazing its edge, does not move it.
+        // name grazing its edge (boxes meeting by up to 3 px, which is line spacing, not ink), does not move it; a name
+        // that would actually cover another's letters does.
         const within=around(n,height).filter(inView).sort((a,b)=>was?(b.side===n.labelSideNow)-(a.side===n.labelSideNow):0);
-        const own=was?within.find(rect=>rect.side===n.labelSideNow):null,size=rect=>(rect.right-rect.left)*(rect.bottom-rect.top);
-        if(own&&!occupied.some(o=>overlapArea(own,o)>size(own)*.12))return own;
+        const own=was?within.find(rect=>rect.side===n.labelSideNow):null;
+        if(own&&!occupied.some(o=>overlaps(own,o,-3)))return own;
         const clear=within.find(rect=>!occupied.some(o=>overlaps(rect,o))&&!meetsStar(nodeObstacles,rect,2,n.id));
         return clear||(hot?within[0]:n.prominent?within.find(rect=>!occupied.some(o=>overlaps(rect,o))):null);
       };
@@ -1101,6 +1117,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     for(const edge of edges)edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight?1:0,warmBy);
     // The light waits a moment for the view to come round to the link, then runs along it.
     const sweep=settle||measured?1:clamp((now-edgeChosenAt-220)/600,0,1),swept=sweep*sweep*(3-2*sweep);if(sweep<1)layoutMoving=true;
+    drawnFocus=focusEdges;drawnKept=keptEdges;
     for(const edge of edges){
       const from=byId.get(edge.from)?.screen,to=byId.get(edge.to)?.screen;if(!from||!to)continue;
       const hot=edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight,neighbor=focusEdges.has(edge.id)||keptEdges.has(edge.id);
@@ -1276,18 +1293,101 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     const spent=performance.now()-started;frameCount++;drawSum+=spent;frameSum+=elapsed*1000;
     // What a full frame costs here decides how often a moving view is drawn.
     if(domFrame&&!still)motionCost+=(spent-motionCost)*.15;
+    // How fast this device draws, kept as running averages so that reading it costs nothing (performance()).
+    perf.draw+=(spent-perf.draw)*.1;if(!still&&elapsed>0&&elapsed<.25){const gap=elapsed*1000;perf.gap+=(gap-perf.gap)*.1;if(full)perf.fullGap+=(gap-perf.fullGap)*.1;}
     if(frameCount%90===0){root.dataset.drawMs=(drawSum/90).toFixed(2);root.dataset.frameMs=(frameSum/90).toFixed(2);root.dataset.frames=String(frameCount);drawSum=frameSum=0;}
     const camera=[yaw,pitch,zoom,pan.x,pan.y].map(x=>x.toFixed(3)).join(',');if(root.dataset.camera!==camera)root.dataset.camera=camera;
     // The pose names the zoom too, so a stand can show more of a chosen star the nearer the reader comes.
     if(onPose){const heard=`${yaw.toFixed(3)},${pitch.toFixed(3)},${zoom.toFixed(2)},${!!measured}`;if(heard!==heardPose){heardPose=heard;onPose({yaw,pitch,zoom,restYaw,restPitch,measured:!!measured});}}
     const unsettled=Math.abs(yaw-tyaw)+Math.abs(pitch-tpitch)+Math.abs(zoom-tzoom)+Math.abs(pan.x-tpan.x)+Math.abs(pan.y-tpan.y)>.005;
+    // The scene's number counts full frames only: a resting sky whose dust alone moves shows the agent the same scene.
+    if(domFrame)frameSeq++;
+    const restingNow=!unsettled&&!layoutMoving&&!drag&&!velocity&&now>=introUntil;
+    if(waiters.length&&restingNow)resolveSettled();
+    if(restingNow&&!restedAt){restedAt=frameSeq;for(const listener of restListeners)try{listener(frameSeq);}catch(error){console.error(error);}}else if(!restingNow)restedAt=0;
     // The next frame is a full one while anything but the sky itself is still on its way.
     domActive=domFrame&&(!resting||shifted||layoutMoving||!!drag||!!velocity||reveal>0||litGlow!==(lit?1:0)||now<introUntil||now<turnShownUntil||nodes.some(n=>n.dragging||n.turningView));
     // Once the scene rests, every star's button stands at its star again.
     if(domFrame&&!domActive)placeStars(now,true);
     // The middle of a frame after which only the sky moves is kept, to be laid again until something changes.
     if(keptRun)layered=domActive?null:ctx.keep(...keptRun);
-    if(!still&&(playing||unsettled||layoutMoving||drag||nodeTurning||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
+    if(!still&&((playing&&now-touchedAt<AMBIENT_REST)||unsettled||layoutMoving||drag||nodeTurning||velocity||reveal>0||litGlow!==(lit?1:0)))schedule();else last=0;
+  }
+  // What an agent reads of the space: the camera's numbers, and every star, link and name where the frame put them.
+  // These are read from the same state the frame is drawn from and never change it (TOS-D-0092).
+  const perf={draw:4,gap:1000/60,fullGap:1000/60};
+  let frameSeq=0,waiters=[],restedAt=0;const restListeners=new Set();
+  function resolveSettled(){const ready=waiters;waiters=[];for(const resolve of ready)resolve(true);}
+  const round=(value,digits=2)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
+  const steerNow=()=>{const c=steer();return {turnPerPixel:.0025*(c.turnSpeed??1)*(c.invertTurn?-1:1),zoomPerWheel:.0012*(c.zoomSpeed??1)*(c.invertZoom?-1:1),pitchRange:[...PITCH],panPerPixel:1,panShift:!!rotate};};
+  function cameraNumbers(settled=false){
+    const v=settled?{yaw:tyaw,pitch:tpitch,zoom:tzoom,pan:tpan,center:targetCenter,fit:targetFit,viewport:targetViewport,stretchY:tstretchY}:{yaw,pitch,zoom,pan,center,fit:fitScale,viewport,stretchY};
+    return {...v,pan:{...v.pan},center:[...v.center],viewport:{...v.viewport},base:baseScale(v.viewport),stretchX:widen(v.viewport),axes:measured?.axes??'',focal:FOCAL};
+  }
+  /** Where an element's box lies in the sky's coordinates, or null when it is not shown. */
+  function boxOf(el){if(!el||el.hidden||!el.isConnected)return null;const r=el.getBoundingClientRect();if(!r.width&&!r.height)return null;const o=root.getBoundingClientRect();return {left:round(r.left-o.left,1),top:round(r.top-o.top,1),right:round(r.right-o.left,1),bottom:round(r.bottom-o.top,1)};}
+  /**
+   * What a pointer at a screen point would reach, by the sky's own rules: a control over the sky if one is there;
+   * otherwise, with a fine pointer, the star whose centre lies nearest within its aim (as `aim` and a click choose it),
+   * else a link's name, else the sky. `own` is the star asked about.
+   */
+  // The boxes of what lies over the sky and takes a pointer: the stand's panels and bars in the sky's own element, and
+  // whatever the page lays over it from outside. A point outside all of them needs no hit test: it is the sky's.
+  const SKY_LAYERS=new Set(['tree-sky','tree-rings','tree-rules','tree-stars','tree-clusters','edge-labels']);
+  // A modal dialog (showModal) makes the whole page beneath it inert, past its own box: then every place is hit-tested.
+  function modalOpen(){
+    if(root.closest?.('[inert]'))return true;
+    try{return !!document.querySelector('dialog:modal');}catch{return !!document.querySelector('dialog[open][aria-modal="true"]');}
+  }
+  function coverBoxes(){
+    const o=root.getBoundingClientRect(),boxes=[],add=el=>{
+      if(el.hidden||SKY_LAYERS.has(el.classList?.[0]))return;const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return;
+      if(r.right<o.left||r.left>o.right||r.bottom<o.top||r.top>o.bottom)return;
+      // A layer that lets the pointer through may still hold controls that do not: it counts, and the hit test decides.
+      boxes.push({left:r.left-o.left,top:r.top-o.top,right:r.right-o.left,bottom:r.bottom-o.top});
+    };
+    if(modalOpen())return [{left:-Infinity,top:-Infinity,right:Infinity,bottom:Infinity}];
+    for(const el of root.children)add(el);
+    for(const el of document.body.children)if(!el.contains(root)&&el.nodeType===1){const position=getComputedStyle(el).position;if(position==='fixed'||position==='absolute'||position==='sticky')add(el);}
+    return boxes;
+  }
+  // The stars a pointer can aim at, in cells as wide as the aim, so that the nearest is found among a few.
+  function aimGrid(){
+    const size=finePointer.matches?14:22,cells=new Map();
+    for(const n of nodes){if(n.el.hidden||!n.screen||n.outside)continue;const key=`${Math.floor(n.screen.x/size)},${Math.floor(n.screen.y/size)}`;let cell=cells.get(key);if(!cell)cells.set(key,cell=[]);cell.push(n);}
+    return {size,cells};
+  }
+  function nearestAimed(x,y,{size,cells}){
+    let best=null,reach=size;const cx=Math.floor(x/size),cy=Math.floor(y/size);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const n of cells.get(`${cx+i},${cy+j}`)??[]){const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n.id;}}
+    return best;
+  }
+  // The dots in view, in cells as wide as a pointer's reach for them, so that a scene finds the nearest among a few.
+  function dotGrid(){
+    const size=finePointer.matches?8:16,cells=new Map();
+    for(let i=0;i<dots.length;i++){if(!dotShown[i])continue;const key=`${Math.floor(dotX[i]/size)},${Math.floor(dotY[i]/size)}`;let cell=cells.get(key);if(!cell)cells.set(key,cell=[]);cell.push(i);}
+    return {size,cells};
+  }
+  function nearestDotIn(x,y,{size,cells}){
+    let best=-1,reach=size;const cx=Math.floor(x/size),cy=Math.floor(y/size);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const k of cells.get(`${cx+i},${cy+j}`)??[]){const d=Math.hypot(dotX[k]-x,dotY[k]-y);if(d<reach){reach=d;best=k;}}
+    return best;
+  }
+  function reachAt(x,y,own=null,covers=null,aims=null,dotAims=null){
+    const covered=!covers||covers.some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);
+    const o=covered?root.getBoundingClientRect():null,hit=covered?document.elementFromPoint?.(o.left+x,o.top+y):canvas;
+    if(!hit)return {kind:'outside'};
+    const edge=hit.closest?.('[data-edge]');if(edge&&root.contains(edge))return {kind:'link',id:edge.dataset.edge};
+    const onSky=hit===canvas||hit===root||!!hit.closest?.('.tree-star,.tree-cluster,.tree-plane');
+    if(!onSky){const named=hit.closest?.('[aria-label],[data-zone],button,a')??hit;return {kind:'control',label:(named.getAttribute?.('aria-label')||named.textContent||'').trim().slice(0,60),tag:named.tagName?.toLowerCase()};}
+    const best=nearestAimed(x,y,aims??aimGrid());
+    if(best)return best===own?{kind:'self'}:{kind:'star',id:best};
+    // Past the stars the canvas's own click takes a drawn link first, then the nearest dot: the same order here.
+    if(hit===canvas||hit===root){const link=hitEdge(x,y);if(link)return {kind:'link',id:link};}
+    // Past the stars a click chooses the nearest dot within a pointer's reach, as the canvas's own click does.
+    const dot=dotAims?nearestDotIn(x,y,dotAims):nearestDot(x,y,finePointer.matches?8:16);
+    if(dot>=0)return dots[dot].id===own?{kind:'self'}:{kind:'dot',id:dots[dot].id};
+    return {kind:'sky'};
   }
   // `kick` is anything that changes what the frame shows; `schedule` only keeps the sky going.
   function kick(){domDirty=true;namesWanted=true;schedule();}
@@ -1450,7 +1550,10 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   };
   // The wheel zooms over the sky and over what lies on it: stars, link labels and a scale's names.
   for(const target of [canvas,layer,edgeLayer,clusterLayer])target.addEventListener('wheel',wheel,{passive:false});
-  const pointer=e=>{const rect=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};};
+  // The canvas's place on the page is read once per layout, not per pointer event: reading it after the names have
+  // moved forces the browser to lay out the whole page in the middle of a drag (measured: ~38 ms per 2 s turn).
+  const forgetCanvasRect=()=>{canvasRect=null;};addEventListener('scroll',forgetCanvasRect,{capture:true,passive:true});
+  const pointer=e=>{const rect=canvasRect??=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};};
   // One drag from where it began: a measured layout and Shift (or the pan button) move the view, the rest turns it.
   function dragBy(state,dx,dy){
     introPending=false;introUntil=0;
@@ -1562,9 +1665,11 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   function staleStarAt(x,y){let best=null,reach=14;for(const n of nodes){if(!n.stale||n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}return best;}
   canvas.addEventListener('pointerleave',()=>{if(!drag){if(hoverEdge)onEdgeHover?.(null);hoverEdge=null;hoverDot=-1;canvas.style.cursor='';kick();}});
   const visibility=()=>{last=0;if(document.hidden){cancelAnimationFrame(raf);raf=0}else kick()};document.addEventListener('visibilitychange',visibility);
+  const touched=()=>{const resting=performance.now()-touchedAt>=AMBIENT_REST;touchedAt=performance.now();if(resting&&playing)schedule();};
+  const TOUCHES=['pointermove','pointerdown','keydown','wheel','focus'];for(const type of TOUCHES)window.addEventListener(type,touched,{capture:true,passive:true});
 
   canvas.addEventListener('sophia-renderer-restored',kick);
-  const ro=new ResizeObserver(requestResize);ro.observe(root);paintNebula();requestResize();
+  const ro=new ResizeObserver(requestResize);ro.observe(root);addEventListener('tos-sky-obstacles',requestResize);paintNebula();requestResize();
   // Labels are measured in their type; once the page's fonts are ready they are measured again.
   const fontsLoaded=()=>{if(!disposed){fontRevision++;measureLabels=true;kick();}};
   document.fonts?.ready?.then(fontsLoaded);
@@ -1619,6 +1724,67 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     setRest(yawTo=null,pitchTo=null){restYaw=Number.isFinite(yawTo)?yawTo:baseRestYaw;restPitch=Number.isFinite(pitchTo)?pitchTo:baseRestPitch;},
     turnToRest(){if(measured)return;velocity=null;introUntil=0;turnShownUntil=performance.now()+900;tyaw=nearestTurn(restYaw,tyaw);tpitch=restPitch;kick();},
     pose(){return {yaw,pitch,targetYaw:tyaw,targetPitch:tpitch,restYaw,restPitch,measured:!!measured};},
+    /** The camera's numbers now and where it is heading, with the projection's constants: the screen is projectPoint(frame, world). */
+    camera(){return {now:cameraNumbers(false),target:cameraNumbers(true),rest:{yaw:restYaw,pitch:restPitch},measured:measured?{axes:measured.axes}:null,moving:!!(drag||velocity)||Math.abs(yaw-tyaw)+Math.abs(pitch-tpitch)+Math.abs(zoom-tzoom)+Math.abs(pan.x-tpan.x)+Math.abs(pan.y-tpan.y)>.005,frame:frameSeq,steer:steerNow()};},
+    /** Where the given world points (or stars by id) would be drawn under a camera: the settled one, or a pose given in its place. */
+    predict({pose=null,ids=null,points=null}={}){
+      const rest=cameraNumbers(true),turned=pose&&(Number.isFinite(pose.yaw)||Number.isFinite(pose.pitch));
+      // A turn reframes the space (turnFit): the predicted pose takes the fit that turn would take.
+      const fit=Number.isFinite(pose?.fit)?pose.fit:turned&&!measured&&frontFit&&nodes.length?fitFor(Number.isFinite(pose.yaw)?pose.yaw:rest.yaw,clamp(Number.isFinite(pose.pitch)?pose.pitch:rest.pitch,...PITCH)):rest.fit;
+      const frame=cameraFrame({...rest,...(pose??{}),fit,axes:measured?.axes??''});
+      const stars=(Array.isArray(ids)?ids.map(id=>nodes.find(n=>n.id===id)??dots.find(dot=>dot.id===id)).filter(Boolean):nodes).map(n=>{const p=projectPoint(frame,n.target);return {id:n.id,x:round(p.x,1),y:round(p.y,1),z:round(p.z,1),d:round(p.d,3),inView:inViewport(frame.viewport,p)};});
+      return {camera:{yaw:frame.yaw,pitch:frame.pitch,zoom:frame.zoom,pan:frame.pan,center:frame.center,fit:frame.fit},stars,points:(points??[]).map(point=>{const p=projectPoint(frame,point);return {world:point,x:round(p.x,1),y:round(p.y,1),z:round(p.z,1),d:round(p.d,3)};})};
+    },
+    /** The world point under a screen point at a camera depth (the inverse of the projection). */
+    unproject(point,depth=0){return unprojectPoint(currentFrame(),point,depth).map(v=>round(v,3));},
+    /**
+     * The scene as drawn in the last frame: every star with its world place, screen place, camera depth (larger is
+     * nearer), perspective factor, whether it is shown, in the free area, and what a pointer at its centre would reach.
+     */
+    scene({reach=true,labels=true,links=true}={}){
+      const begun=performance.now(),cost={reach:0,labels:0},origin=root.getBoundingClientRect(),frame=currentFrame(),covers=reach?coverBoxes():null,aims=reach?aimGrid():null,dotAims=reach&&dots.length?dotGrid():null;
+      const stars=nodes.map(n=>{
+        const at=n.screen??project(n.p),shown=!n.el.hidden&&!n.outside;
+        const star={id:n.id,label:(n.el.getAttribute('aria-label')||n.label?.textContent||'').trim(),kind:n.kind??null,world:n.p.map(v=>round(v,2)),x:round(at.x,1),y:round(at.y,1),z:round(at.z??0,1),d:round(at.d??1,3),r:round(starRadius(n),1),shown,inView:inViewport(frame.viewport,at),dim:!!n.dimmed,major:!!n.major,selected:n.id===selectedId};
+        let t=performance.now();
+        if(labels&&n.labelShown){const box=boxOf(n.label);if(box)star.labelBox=box;}
+        cost.labels+=performance.now()-t;t=performance.now();
+        if(reach&&shown&&star.inView)star.reach=reachAt(at.x,at.y,n.id,covers,aims,dotAims);
+        cost.reach+=performance.now()-t;
+        return star;
+      });
+      // The dots a view draws (members shown as points on Population) are in the scene too, as small stars marked dot:
+      // a reader sees and clicks them, and a click gives the dot a star.
+      dots.forEach((dot,i)=>{
+        const at={x:dotX[i],y:dotY[i]},p=project(dot.p),shown=!!dotShown[i];
+        const item={id:dot.id,label:dot.title,kind:'dot',dot:true,world:dot.p.map(v=>round(v,2)),x:round(at.x,1),y:round(at.y,1),z:round(p.z??0,1),d:round(p.d??1,3),r:1.5,shown,inView:shown&&inViewport(frame.viewport,at),dim:false,major:false,selected:dot.id===selectedId};
+        const t=performance.now();if(reach&&item.inView)item.reach=reachAt(at.x,at.y,dot.id,covers,aims,dotAims);cost.reach+=performance.now()-t;
+        stars.push(item);
+      });
+      // Front to back: the nearer a star is drawn, the earlier it comes; stars at one depth keep their drawing order.
+      const order=[...stars].sort((a,b)=>b.z-a.z).map(star=>star.id);
+      const byId=new Map(stars.map(star=>[star.id,star]));
+      return {frame:frameSeq,size:{width:round(origin.width,1),height:round(origin.height,1)},origin:{x:round(origin.left,1),y:round(origin.top,1)},camera:cameraNumbers(false),selected:selectedId,selectedLink:selectedEdgeId,
+        stars,order,links:links?edges.map(e=>{const a=byId.get(e.from),b=byId.get(e.to);return {id:e.id,from:e.from,to:e.to,kind:e.kind,shown:!!(a?.shown&&b?.shown)&&(!e.latent||e.id===hoverEdge||e.id===selectedEdgeId||!!e.highlight||drawnFocus.has(e.id)||drawnKept.has(e.id)),label:e.el.hidden?null:(e.el.getAttribute('aria-label')||'').slice(0,160),labelBox:boxOf(e.el)};}):[],
+        clusters:clusters.map(c=>({id:c.id,title:c.title.textContent,box:boxOf(c.el)})).filter(c=>c.box),cost:{all:round(performance.now()-begun),reach:round(cost.reach),labels:round(cost.labels)}};
+    },
+    /**
+     * How fast this device draws the space now, from running averages the frame keeps: the gap between frames while
+     * the view moves and at rest, a frame's script time, the cost of a full frame, the pace the sky chose and its renderer.
+     */
+    performance(){
+      const nav=globalThis.navigator??{};
+      return {renderer,software:softwareRenderer,fps:round(1000/Math.max(1,perf.fullGap),1),ambientFps:round(1000/Math.max(1,perf.gap),1),frameMs:round(perf.fullGap,2),drawMs:round(perf.draw,2),fullFrameMs:round(motionCost,2),
+        cap:round(1000/(softwareRenderer?1000/28:MOTION_FRAMES[pace]),0),frames:frameCount,playing,dpr:round(dpr,2),cores:nav.hardwareConcurrency??null,memoryGb:nav.deviceMemory??null,reducedMotion:reduced.matches};
+    },
+    /** Hear each time the space comes to rest after moving; returns a function that stops listening. */
+    onRest(listener){restListeners.add(listener);return ()=>restListeners.delete(listener);},
+    /** What a pointer at a screen point (sky coordinates) would reach. */
+    reach(x,y){return reachAt(x,y,null);},
+    /** Resolves once the camera and layout rest (true), or after the time limit (false). */
+    settled(timeout=4000){return new Promise(resolve=>{const timer=setTimeout(()=>{waiters=waiters.filter(item=>item!==done);resolve(false);},timeout);const done=value=>{clearTimeout(timer);resolve(value);};waiters.push(done);kick();});},
+    /** Turn, tilt, zoom and pan to a pose at once, easing there as a hand would; a measured layout only zooms and pans. */
+    lookAt({yaw:y=null,pitch:p=null,zoom:z=null,pan:pn=null}={}){velocity=null;introUntil=0;turnShownUntil=performance.now()+900;if(!measured){if(Number.isFinite(y))tyaw=nearestTurn(y,tyaw);if(Number.isFinite(p))tpitch=clamp(p,...PITCH);}if(Number.isFinite(z))zoomTo(z);if(pn&&Number.isFinite(pn.x)&&Number.isFinite(pn.y))tpan={x:pn.x,y:measured?.axes==='x'?0:pn.y};kick();},
     focus(id){const n=nodes.find(n=>n.id===id);if(!n)return;targetCenter=[...n.target];tzoom=1.3;tpan={x:0,y:0};kick();},
     reveal(id){revealId=id??null;kick();},
     /** Bring a set of stars into the free area together, drawing back or closer as the neighbourhood is. */
@@ -1631,6 +1797,6 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     setCovered(value){value=!!value;if(value===covered)return;covered=value;if(covered){cancelAnimationFrame(raf);raf=0;}else{last=0;kick();}},
     motion(value){playing=value;kick()},
     moving(){return playing;},
-    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',visibility);document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
+    dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();removeEventListener('tos-sky-obstacles',requestResize);removeEventListener('scroll',forgetCanvasRect,{capture:true});document.removeEventListener('visibilitychange',visibility);for(const type of TOUCHES)window.removeEventListener(type,touched,{capture:true});document.fonts?.removeEventListener('loadingdone',fontsLoaded);for(const target of [canvas,layer,edgeLayer,clusterLayer])target.removeEventListener('wheel',wheel);canvas.removeEventListener('sophia-renderer-restored',kick);nodes.forEach(n=>n.el.remove());edges.forEach(e=>e.el.remove());clusters.forEach(c=>c.el.remove());planes.forEach(plane=>plane.el.remove());threads.forEach(thread=>thread.el.remove());ctx.dispose?.()}
   };
 }

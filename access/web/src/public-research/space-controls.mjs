@@ -144,8 +144,9 @@ export function mountControls(root,{storage=globalThis.localStorage,locale=()=> 
     if(returnTo?.isConnected&&panel.contains(document.activeElement))returnTo.focus({preventScroll:true});
     returnTo=null;onClose?.({never:controlsDismissed(storage)});
   }
-  close.addEventListener('click',()=>finish());
-  const key=event=>{if(event.key==='Escape'&&escapeReaches(panel,event)){event.preventDefault();event.stopImmediatePropagation();finish();}};
+  // The agent's hand puts the card away for this view only: "don't show again" is the person's answer, not an agent's.
+  close.addEventListener('click',event=>finish({remember:!event?.tosAgent}));
+  const key=event=>{if(event.key==='Escape'&&escapeReaches(panel,event)){event.preventDefault();event.stopImmediatePropagation();finish({remember:!event.tosAgent});}};
   document.addEventListener('keydown',key,{capture:true});
   return {
     get element(){return panel;},

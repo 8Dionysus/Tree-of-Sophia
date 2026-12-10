@@ -109,7 +109,7 @@
       "when": "always",
       "does": "shows the chords that work in the present scope, by family",
       "agent": "tool:tos.keys.map",
-      "owner": "access/app/learn/shell.js",
+      "owner": "access/web/src/shell/shell.mjs",
       "touch": "the «?» button of the application strip"
     },
     {
@@ -147,7 +147,7 @@
       "when": "the page has an act journal",
       "does": "opens the review sheet with the first waiting proposal and the keyboard in its reason field",
       "agent": "press",
-      "owner": "access/app/learn/shell.js",
+      "owner": "access/web/src/shell/shell.mjs",
       "touch": "tap «Решения» on the application strip"
     },
     {
@@ -242,7 +242,7 @@
       "when": "the page is served live (npm run live or the application)",
       "does": "opens or closes the panel of interface edits with the way back",
       "agent": "press",
-      "owner": "access/app/learn/shell.js",
+      "owner": "access/web/src/shell/shell.mjs",
       "touch": "tap «Облик» on the application strip"
     },
     {
@@ -261,7 +261,7 @@
       "when": "an interface edit is in force",
       "does": "records a rollback commit of the last edit in force; the page reloads itself; the canon is not touched",
       "agent": "press",
-      "owner": "access/app/learn/shell.js",
+      "owner": "access/web/src/shell/shell.mjs",
       "touch": "the ↶ button beside «Облик»"
     },
     {
@@ -280,7 +280,7 @@
       "when": "the last interface commit is a rollback in force",
       "does": "cancels that rollback with a new commit",
       "agent": "press",
-      "owner": "access/app/learn/shell.js",
+      "owner": "access/web/src/shell/shell.mjs",
       "touch": "«Вернуть» in the toast after an undo, or in the panel"
     },
     {
@@ -299,7 +299,7 @@
       "when": "the page runs inside the application",
       "does": "goes to the hub: both doors, their numbers and the path",
       "agent": "press",
-      "owner": "access/app/learn/shell.js",
+      "owner": "access/web/src/shell/shell.mjs",
       "touch": "tap the door mark at the start of the strip, or Android Back on the top page"
     },
     {
@@ -318,7 +318,7 @@
       "when": "the page runs inside the application",
       "does": "opens or closes the path of initiation on the practice ground, or the scroll of learned rules on your Tree",
       "agent": "press",
-      "owner": "access/app/learn/shell.js",
+      "owner": "access/web/src/shell/shell.mjs",
       "touch": "tap the sprout on the strip"
     },
     {
@@ -358,6 +358,25 @@
       "agent": "tool:tos.space.operator",
       "owner": "access/web/src/public-research/operator-mode.mjs",
       "touch": "the address parameter ?operator=off|soft|full"
+    },
+    {
+      "id": "sound",
+      "chord": "Alt+KeyV",
+      "scope": "anywhere",
+      "action": "tos.app.sound",
+      "label": {
+        "ru": "Звук: полно → тихо → без звука",
+        "en": "Sound: full → quiet → off"
+      },
+      "mnemonic": {
+        "ru": "V — voice; в русской раскладке М — музыка",
+        "en": "V for voice"
+      },
+      "when": "always",
+      "does": "steps the sound mode of the sound contract (access/contracts/sound.v1.json) and says which; the choice holds for every door",
+      "agent": "press",
+      "owner": "access/web/src/shell/shell.mjs",
+      "touch": "the sound row of the «?» sheet"
     },
     {
       "id": "layer",
