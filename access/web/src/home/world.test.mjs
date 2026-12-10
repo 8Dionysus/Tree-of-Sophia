@@ -145,4 +145,27 @@ describe('the camera in a person\'s hands',()=>{
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
+  it('tells agents where the names stand after the screen moves them, the same in look, predict and the page',async()=>{
+    const {Window}=await import('happy-dom');
+    const window=new Window({url:'http://localhost/home/',width:390,height:844});const document=window.document;
+    const frames=[];const raf=fn=>{frames.push(fn);return frames.length;};
+    const globals={window,document,getComputedStyle:window.getComputedStyle.bind(window),ResizeObserver:window.ResizeObserver,MutationObserver:window.MutationObserver,requestAnimationFrame:raf,cancelAnimationFrame:()=>{},CustomEvent:window.CustomEvent,Event:window.Event,performance:{now:()=>0}};
+    const saved={};for(const [key,value] of Object.entries(globals)){saved[key]=globalThis[key];globalThis[key]=value;}
+    try{
+      const {mountWorld}=await import('./world.mjs');
+      const host=document.createElement('main');document.body.append(host);
+      host.getBoundingClientRect=()=>({left:0,top:0,width:390,height:844,right:390,bottom:844});
+      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:()=>{},copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:true});
+      world.zoomBy(2.8);for(let t=0;t<40&&frames.length;t++)frames.splice(0).forEach(fn=>fn(t*1000));
+      const shown=Object.fromEntries([...host.querySelectorAll('.world-stand')].map(item=>[item.querySelector('a').getAttribute('href'),item.style.transform]));
+      for(const stand of world.look().stands){
+        const [x,y]=shown[stand.href].match(/-?[\d.]+/g).map(Number);
+        expect(Math.abs(x-stand.x)).toBeLessThanOrEqual(.5);expect(Math.abs(y-stand.y)).toBeLessThanOrEqual(.5);
+        expect(world.predict(stand.id)).toEqual({x:stand.x,y:stand.y});
+        expect(stand.x).toBeGreaterThanOrEqual(8);expect(stand.x).toBeLessThanOrEqual(382);
+      }
+      expect(world.camera().zoom).toBeGreaterThan(2);
+      world.destroy();
+    }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
+  });
 });

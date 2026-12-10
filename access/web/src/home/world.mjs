@@ -237,8 +237,9 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     }
   }
   function draw(){
-    if(!context||!colors)return;
     const frame=frameOf();
+    // The names are the page's words, not its picture: they stand in place even where the canvas cannot draw.
+    if(!context||!colors){place(frame);return;}
     if(!sky)sky=skyField();
     context.setTransform(1,0,0,1,0,0);context.globalAlpha=1;context.drawImage(sky,0,0);
     context.lineCap='round';
@@ -300,10 +301,10 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   }
 
   // ── the names follow their branch tips
-  function place(frame){
-    const top=projectPoint(frame,tree.crown);
-    crown.style.opacity=String(clamp(grown*2-1,0,1));
-    const nearest=Math.max(...worldLabels(tree,frame).map(label=>label.z)),trunkX=projectPoint(frame,bezier(tree.trunk,.6)).x;
+  /** Where each name stands in `frame`: its branch tip, turned to the side with room, slid inside the screen, parted from its neighbours.
+   *  One layout for drawing, for look() and for predict(), so what agents are told is where the names are. */
+  function layout(frame){
+    const trunkX=projectPoint(frame,bezier(tree.trunk,.6)).x;
     const labels=worldLabels(tree,frame),chosen=hovered??focused;
     for(const label of labels)label.side=label.x>=trunkX?'right':'left';
     // Every name stays whole on screen: it turns to the side with room, and on a narrow screen slides in.
@@ -318,10 +319,16 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     }
     // The names' own sizes, measured when their words change; an open name stands above the rest and is not moved.
     const shift=settleLabels(labels.filter(label=>label.id!==chosen).map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
+    for(const label of labels)label.y+=shift[label.id]??0;
+    return {labels,chosen};
+  }
+  function place(frame){
+    crown.style.opacity=String(clamp(grown*2-1,0,1));
+    const {labels,chosen}=layout(frame),nearest=Math.max(...labels.map(label=>label.z));
     for(const label of labels){
       const parts=items.get(label.id),branch=tree.branches.find(item=>item.id===label.id);
       const begin=.25+.35*branch.index/Math.max(1,tree.branches.length-1),shown=clamp((ease(clamp(grown,0,1))-begin-.22)/.16,0,1);
-      parts.item.style.transform=`translate(${label.x.toFixed(1)}px,${(label.y+(shift[label.id]??0)).toFixed(1)}px)`;
+      parts.item.style.transform=`translate(${label.x.toFixed(1)}px,${label.y.toFixed(1)}px)`;
       // A name stands on the side its branch reaches to, so it never covers the branch's own leaves.
       parts.item.dataset.side=label.side;
       const open=chosen===label.id;
@@ -437,15 +444,15 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       const frame=frameOf();
       return {
         focused,hovered,next,path,camera:handle.camera(),settled:!to&&grown>=1,
-        stands:worldLabels(tree,frame).map(label=>{
+        stands:layout(frame).labels.map(label=>{
           const stand=stands.get(label.id),visible=label.x>=0&&label.x<=width&&label.y>=0&&label.y<=height;
-          return {id:label.id,title:copy().title(stand),href:stand.href,x:Math.round(label.x),y:Math.round(label.y),depth:Math.round(label.z),visible,
+          return {id:label.id,title:copy().title(stand),href:stand.href,x:Math.round(label.x),y:Math.round(label.y),side:label.side,depth:Math.round(label.z),visible,
             resolved:stand.resolved,total:stand.total,rings:stand.rings,waiting:quests.get(label.id)??0};
         }),
       };
     },
     /** Where a stand's name will stand after a turn to `pose`, before the turn is made. */
-    predict(id,target={}){const branch=tree.branches.find(item=>item.id===id);if(!branch)return null;const p=projectPoint(frameOf({...pose,...target}),branch.label);return {x:Math.round(p.x),y:Math.round(p.y)};},
+    predict(id,target={}){const p=layout(frameOf({...pose,...target})).labels.find(label=>label.id===id);return p?{x:Math.round(p.x),y:Math.round(p.y)}:null;},
     settled:()=>!to&&grown>=1,
     /** Whether the reader has already turned or chosen: the world then makes no turn of its own. */
     touched:()=>touched,
