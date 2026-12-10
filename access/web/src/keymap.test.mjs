@@ -2,7 +2,7 @@ import {expect, test} from 'vitest';
 import keymap from '../../contracts/keymap.v1.json' with {type: 'json'};
 import pageCommands from '../../contracts/page-commands.v1.json' with {type: 'json'};
 import {DEFAULT_KEYS} from './public-research/control-prefs.mjs';
-import {bindingFor, chordLabel, chordsByAction, eventChord, keymapProblems, parseChord, remapped} from './keymap.mjs';
+import {bindingFor, chordLabel, chordsByAction, eventChord, keymapProblems, parseChord, remapped, pressChord} from './keymap.mjs';
 
 test('the registry has no clash, no chord the system owns and no bound reserved chord', () => {
   expect(keymapProblems(keymap)).toEqual([]);
@@ -53,4 +53,16 @@ test('a chord is written with both letters of its key', () => {
   expect(chordLabel('Alt+KeyR')).toEqual({keys: ['Alt', 'R'], russian: 'К'});
   expect(chordLabel('Ctrl+Shift+Enter')).toEqual({keys: ['Ctrl', 'Shift', 'Enter'], russian: null});
   expect(chordLabel('Alt+Digit1..9').keys).toEqual(['Alt', '1…9']);
+});
+
+test('an agent\'s Escape closes the nearest open dialog through a cancel its owner may refuse', () => {
+  class Target extends EventTarget { contains(node) { return node === this; } }
+  globalThis.KeyboardEvent ??= class extends Event { constructor(type, {key, code, ...init} = {}) { super(type, init); Object.assign(this, {key, code}); } };
+  const dialog = Object.assign(new Target(), {open: true, close() { this.open = false; }});
+  const doc = {activeElement: dialog, body: dialog, querySelectorAll: () => [dialog].filter(d => d.open)};
+  expect(pressChord(doc, 'Escape')).toMatchObject({handled: true, closed: true});
+  const kept = Object.assign(new Target(), {open: true, close() { this.open = false; }});
+  kept.addEventListener('cancel', event => event.preventDefault());
+  expect(pressChord({activeElement: kept, body: kept, querySelectorAll: () => [kept]}, 'Escape')).toMatchObject({closed: false});
+  expect(kept.open).toBe(true);
 });

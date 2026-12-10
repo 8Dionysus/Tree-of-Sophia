@@ -126,5 +126,16 @@ export function pressChord(doc, text, {agent = true} = {}) {
   if (agent) Object.defineProperty(down, 'tosAgent', {value: true});
   target.dispatchEvent(down);
   target.dispatchEvent(new KeyboardEvent('keyup', init));
+  // A synthetic Escape does not reach the browser's own dialog dismissal: close the nearest open dialog as the browser
+  // would, through a cancelable 'cancel' its owner may refuse, unless an owner already handled the key.
+  if (text === 'Escape' && !handled(down)) {
+    const dialogs = [...doc.querySelectorAll('dialog[open]')];
+    const nearest = dialogs.findLast(dialog => dialog.contains(target)) ?? dialogs.at(-1);
+    if (nearest) {
+      const cancel = new Event('cancel', {cancelable: true});
+      if (nearest.dispatchEvent(cancel)) nearest.close();
+      return {chord: text, handled: true, closed: !nearest.open};
+    }
+  }
   return {chord: text, handled: handled(down)};
 }

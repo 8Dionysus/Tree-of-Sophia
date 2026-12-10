@@ -12,7 +12,8 @@ access/agent-kit/install.sh --remove   # убрать
 
 По умолчанию установщик разрешает инструменты `tos` без вопроса (`mcp__tos` в `~/.claude/settings.json`,
 `default_tools_approval_mode = "approve"` у сервера в Codex): у набора нет власти над данными Древа. В самом репозитории Claude Code берёт сервер из `.mcp.json` без установки. Нужны Node 20+, Chromium и Playwright
-(из пакетов сайта `access/web` или кэша npx; путь можно задать `TOS_KIT_PLAYWRIGHT`), для видео — ffmpeg.
+(если его нигде нет, установщик ставит `playwright-core` — без скачивания браузера, набор берёт системный Chromium — в
+`~/.local/share/tos/agent-kit`; путь можно задать `TOS_KIT_PLAYWRIGHT`), для видео — ffmpeg.
 
 ## Что получает агент
 
