@@ -11,7 +11,7 @@ test('the Tree\'s mark has a drawing of its own for the noon, wherever the mark 
   expect(shape(read('../../public/tree-mark-noon.svg'))).toBe(shape(read('../../public/tree-mark.svg')));
   const noon=[
     [read('./public-space.css'),':root[data-site-theme="noon"] #research-bar .pr-wordmark::before{background-image:url(/tree-mark-noon.svg)}'],
-    [read('../home/home.css'),':root[data-site-theme="noon"] .home-mark::before{background-image:url(/tree-mark-noon.svg)}'],
+    [read('../home/home.css'),':root[data-site-theme="noon"] .world-crown-name::before{background-image:url(/tree-mark-noon.svg)}'],
     [read('../not-found.css'),':root[data-site-theme="noon"] .nf-mark::before{background-image:url(/tree-mark-noon.svg)}'],
     [read('../../public/cosmos.css'),':root[data-site-theme=noon] .tos-cosmos:not([data-tree]) .cosmos-mark{filter:none;background-image:url(tree-mark-noon.svg)}'],
   ];

@@ -66,7 +66,8 @@
     "anywhere": "the whole window",
     "space": "the stand's space when no field has the keyboard and no sheet is open",
     "review": "the review sheet of the act desk is open",
-    "hub": "the application's hub (access/app/hub)"
+    "hub": "the application's hub (access/app/hub)",
+    "world": "the world of the Tree on the site's own address when no field has the keyboard and no sheet is open"
   },
   "agents": {
     "press": "An agent presses a chord with tos.keys.press {chord}; the page receives the same keydown a person's keyboard sends and answers whether an owner handled it. tos.keys.map lists the chords that work in the present scope.",
@@ -785,6 +786,139 @@
       "agent": "press",
       "owner": "access/app/hub/hub.js",
       "touch": "tap the highlighted door"
+    },
+    {
+      "id": "world",
+      "chord": "Alt+KeyW",
+      "scope": "anywhere",
+      "action": "tos.app.world",
+      "label": {
+        "ru": "Мир Древа",
+        "en": "The world of the Tree"
+      },
+      "mnemonic": {
+        "ru": "W — world",
+        "en": "W for world"
+      },
+      "when": "on a stand or the hub",
+      "does": "goes to the world of the Tree, its branch for this stand turned toward the eye",
+      "agent": "press",
+      "owner": "access/web/src/home/world-keys.mjs",
+      "touch": "the Tree mark at the top of a stand"
+    },
+    {
+      "id": "world-next",
+      "chord": "ArrowRight",
+      "scope": "world",
+      "action": "tos.world.next",
+      "label": {
+        "ru": "Следующая ветвь",
+        "en": "Next branch"
+      },
+      "mnemonic": {
+        "ru": "→ — дальше по Древу",
+        "en": "→ along the Tree"
+      },
+      "when": "always in the world",
+      "does": "chooses the next branch in the order the Tree grew them and turns it toward the eye; its name unfolds",
+      "agent": "tool:tos.world.focus",
+      "owner": "access/web/src/home/world-keys.mjs",
+      "touch": "swipe left across the Tree"
+    },
+    {
+      "id": "world-previous",
+      "chord": "ArrowLeft",
+      "scope": "world",
+      "action": "tos.world.previous",
+      "label": {
+        "ru": "Предыдущая ветвь",
+        "en": "Previous branch"
+      },
+      "mnemonic": {
+        "ru": "← — назад по Древу",
+        "en": "← back along the Tree"
+      },
+      "when": "always in the world",
+      "does": "chooses the previous branch and turns it toward the eye",
+      "agent": "tool:tos.world.focus",
+      "owner": "access/web/src/home/world-keys.mjs",
+      "touch": "swipe right across the Tree"
+    },
+    {
+      "id": "world-enter",
+      "chord": "Enter",
+      "scope": "world",
+      "action": "tos.world.enter",
+      "label": {
+        "ru": "Войти в стенд",
+        "en": "Enter the stand"
+      },
+      "mnemonic": {
+        "ru": "Enter — войти",
+        "en": "Enter goes in"
+      },
+      "when": "a branch is chosen",
+      "does": "flies into the chosen branch and opens its stand where the reader stopped, or at its start",
+      "agent": "tool:tos.world.enter",
+      "owner": "access/web/src/home/world-keys.mjs",
+      "touch": "tap the chosen branch or its name"
+    },
+    {
+      "id": "world-frame",
+      "chord": "KeyO",
+      "scope": "world",
+      "action": "tos.world.frame",
+      "label": {
+        "ru": "Всё Древо",
+        "en": "The whole Tree"
+      },
+      "mnemonic": {
+        "ru": "O — обзор",
+        "en": "O for overview"
+      },
+      "when": "always in the world",
+      "does": "lets the chosen branch go and frames the whole Tree",
+      "agent": "tool:tos.world.turn",
+      "owner": "access/web/src/home/world-keys.mjs",
+      "touch": "double tap on an empty place"
+    },
+    {
+      "id": "world-nearer",
+      "chord": "Equal",
+      "scope": "world",
+      "action": "space.zoom-in",
+      "label": {
+        "ru": "Ближе",
+        "en": "Nearer"
+      },
+      "mnemonic": {
+        "ru": "= — ближе",
+        "en": "= nearer"
+      },
+      "when": "always in the world",
+      "does": "brings the Tree nearer",
+      "agent": "tool:tos.world.turn",
+      "owner": "access/web/src/home/world-keys.mjs",
+      "touch": "pinch out"
+    },
+    {
+      "id": "world-farther",
+      "chord": "Minus",
+      "scope": "world",
+      "action": "space.zoom-out",
+      "label": {
+        "ru": "Дальше",
+        "en": "Farther"
+      },
+      "mnemonic": {
+        "ru": "− — дальше",
+        "en": "− farther"
+      },
+      "when": "always in the world",
+      "does": "takes the Tree farther",
+      "agent": "tool:tos.world.turn",
+      "owner": "access/web/src/home/world-keys.mjs",
+      "touch": "pinch in"
     }
   ],
   "reserved": [

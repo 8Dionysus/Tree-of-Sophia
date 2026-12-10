@@ -1,4 +1,4 @@
-import { publicPrototypeAsset, withReaderSecurity } from "./public-prototypes.ts";
+import { publicPrototypeAsset, standList, withReaderSecurity } from "./public-prototypes.ts";
 import { localizeHead, HEADS } from "./public-head.ts";
 import { resolveLocale } from "../../../../bonsai/lib/locale-tag.mjs";
 
@@ -44,6 +44,9 @@ async function notFound(env: Env, request: Request): Promise<Response> {
   return withReaderSecurity(new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers }));
 }
 
+// The stand list is read once per assets binding (one per isolate in production).
+const standLists = new WeakMap<Fetcher, () => Promise<readonly string[]>>();
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -60,7 +63,8 @@ export default {
 
     // The public site's main address greets the reader with its bonsai to choose from.
     // Fetch the directory directly to avoid ASSETS index canonicalization.
-    const page = url.pathname === "/" ? "/home/" : publicPrototypeAsset(url.pathname);
+    if (!standLists.has(env.ASSETS)) standLists.set(env.ASSETS, standList(() => env.ASSETS.fetch(new Request(new URL("/stands.json", request.url)))));
+    const page = url.pathname === "/" ? "/home/" : publicPrototypeAsset(url.pathname, await standLists.get(env.ASSETS)!());
     if (page) return standPage(env, request, page);
 
     if (url.pathname.startsWith("/__research/")) {
