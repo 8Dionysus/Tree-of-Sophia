@@ -78,9 +78,21 @@ const makerOf=by=>by?.type==='human'?{maker_type:'human',agent_ref:`agent:${by.i
   :{maker_type:'model',agent_ref:`agent:${by?.id??'unnamed'}${by?.model?`@${by.model}`:''}`};
 
 /** One end of a link as the Tree would know it: the occurrence, its place, its words and the source behind them. */
-function endOf(stand,link,end,{custody,works}){
+const ROMAN={I:0,II:1,III:2,IV:3,V:4,VI:5,VII:6,VIII:7,IX:8,X:9};
+/**
+ * The Tree's identities of a witness the stand holds itself (its witnesses module, as the canon form reads it): the
+ * version `<work>:<language>:<chapter>` names the witness by language and the part of the book by the chapter.
+ */
+function heldWitnessTree(witnesses,version){
+  const [,language,chapter]=String(version??'').split(':');
+  const witness=witnesses?.witnesses?.[language];if(!witness)return null;
+  const index=ROMAN[String(chapter??'').split('.')[0]],expression=Number.isInteger(index)?(witness.tree??[])[index]??null:null;
+  return {...(witnesses.work?.tree?{work:witnesses.work.tree}:{}),...(expression?{expression}:{})};
+}
+
+function endOf(stand,link,end,{custody,works,witnesses}){
   const place=placeOf(link[end]),cite=link.cite?.[end]??{},quote=link.quotes?.[end]??null;
-  const tree=cite.version&&custody?custody(cite.version)?.tree??null:null;
+  const tree=(cite.version&&custody?custody(cite.version)?.tree??null:null)??(cite.held==='witnesses'?heldWitnessTree(witnesses,cite.version):null);
   const work=tree?.work??works?.[place.w]??null,occurrence=occurrenceOf(place,work??`${stand}:${place.w}`);
   // A place in a public corpus work is addressed by the Tree's own text units; a place of another work is held by
   // the stand only, and the Tree has no unit for it yet.
@@ -129,7 +141,8 @@ export function scionOf({stands,relations}){
           reason:'the link was written without its canon form (TOS-D-0091): no quotation of both places'});
         continue;
       }
-      const ends={from:endOf(stand.id,link,'from',{custody:stand.custody,works}),to:endOf(stand.id,link,'to',{custody:stand.custody,works})};
+      const context={custody:stand.custody,works,witnesses:stand.modules?.witnesses??null};
+      const ends={from:endOf(stand.id,link,'from',context),to:endOf(stand.id,link,'to',context)};
       for(const end of Object.values(ends)){
         const seen=occurrences.get(end.occurrence);
         if(!seen){occurrences.set(end.occurrence,end.record);continue;}

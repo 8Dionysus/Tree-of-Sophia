@@ -71,6 +71,18 @@ describe('the scion of the stands (TOS-D-0101)',()=>{
     expect(ids).toHaveLength(2);
     expect(occurrenceOf(seneca,'tos.work.someone-else.letters')).toBe(ids.find(item=>item.tree.work==='tos.work.someone-else.letters').occurrence);
   });
+  it('names the Tree\'s expression of a witness the stand holds itself',()=>{
+    const {modules}=loadBonsai(root,'zarathustra');
+    const place={w:'za',c:'III.04',u:['tos.text-unit.sid-a','tos.text-unit.sid-a']},other={w:'za',c:'I.02',u:['tos.text-unit.sid-b','tos.text-unit.sid-b']};
+    const link={kind:'echoes',from:place,to:other,form:'act:pz',words:'Благословение отзывается святым словом утверждения у дитяти.',quotes:{from:'segnendes Ja-sagen',to:'heiliges Ja-sagen'},
+      cite:{from:{version:'za:de:III.04',held:'witnesses'},to:{version:'za:de:I.02',held:'witnesses'}},proposed:{by:{type:'human',id:'person'}},
+      accepted:{proposal:'pz',review:'rz',decision:'accept',at:'2026-12-10T00:00:00Z',reason:'обе формулы в самих местах'}};
+    const pass=scionOf({stands:[{id:'zarathustra',modules:{...modules,objects:{...(modules.objects??{}),links:[link]}}}],relations:registry.relations});
+    const tree=item=>pass.occurrences.find(occ=>occ.place.c===item.c).tree;
+    expect(tree(place)).toEqual({work:'tos.work.friedrich-nietzsche.also-sprach-zarathustra',expression:'tos.expression.friedrich-nietzsche.also-sprach-zarathustra.de-schmeitzner-1884-part-3'});
+    expect(tree(other).expression).toBe('tos.expression.friedrich-nietzsche.also-sprach-zarathustra.de-schmeitzner-1883-part-1');
+    expect(pass.claims[0].evidence_refs).toEqual(expect.arrayContaining(['tos.expression.friedrich-nietzsche.also-sprach-zarathustra.de-schmeitzner-1884-part-3']));
+  });
   it('keeps every witness revision a place was read in, and each claim its own',()=>{
     const later=written('p7','varies');later.cite={...later.cite,from:{...later.cite.from,revision:'r-later'}};
     const pass=scionOf({stands:[stand('antiquity',[written('p6','contrasts'),later])],relations:registry.relations});
