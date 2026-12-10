@@ -111,7 +111,9 @@ function endOf(stand,link,end,{custody,works,witnesses}){
         :'the place is held by the stand only; the Tree has no text unit for it until its witness is admitted to the corpus',
       quotes:quote?[quote]:[],stands:[stand]},
     evidence:[...(cite.version?[`witness:${cite.version}`]:[]),...(work?[work]:[]),...(tree?.expression?[tree.expression]:[]),...(tree?.edition?[tree.edition]:[])],
-    anchor:anchor??occurrence,
+    // A quotation is bound to a text unit only where the place is one unit; over several units it is bound to the
+    // occurrence, which keeps the whole range, since the canon form checks the words over the range, not per unit.
+    anchor:anchor&&place.u[0]===place.u[1]?anchor:occurrence,
   };
 }
 

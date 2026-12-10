@@ -82,6 +82,9 @@ describe('the scion of the stands (TOS-D-0101)',()=>{
     expect(tree(place)).toEqual({work:'tos.work.friedrich-nietzsche.also-sprach-zarathustra',expression:'tos.expression.friedrich-nietzsche.also-sprach-zarathustra.de-schmeitzner-1884-part-3'});
     expect(tree(other).expression).toBe('tos.expression.friedrich-nietzsche.also-sprach-zarathustra.de-schmeitzner-1883-part-1');
     expect(pass.claims[0].evidence_refs).toEqual(expect.arrayContaining(['tos.expression.friedrich-nietzsche.also-sprach-zarathustra.de-schmeitzner-1884-part-3']));
+    expect(pass.claims[0].supporting_quotes[0].anchor_ref).toBe('tos.text-unit.sid-a');
+    const wide=scionOf({stands:[{id:'zarathustra',modules:{...modules,objects:{...(modules.objects??{}),links:[{...link,from:{...place,u:['tos.text-unit.sid-a','tos.text-unit.sid-z']}}]}}}],relations:registry.relations});
+    expect(wide.claims[0].supporting_quotes[0].anchor_ref).toBe(wide.claims[0].subject_ref);
   });
   it('keeps every witness revision a place was read in, and each claim its own',()=>{
     const later=written('p7','varies');later.cite={...later.cite,from:{...later.cite.from,revision:'r-later'}};
