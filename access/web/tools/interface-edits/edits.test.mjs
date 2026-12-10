@@ -171,6 +171,8 @@ describe('the bridge behind the live page', () => {
       expect((await get('/__research/layers/sha256/ab')).text).toBe('built /__research/layers/sha256/ab');
       expect((await get('/__research/public-corpus/documents/x.json')).text).toBe('built /__research/public-corpus/documents/x.json');
       expect((await get('/__research/public-corpus/manifest.json')).status).toBe(404);
+      // A malformed address does not bring the live server down.
+      expect((await get('/__research/public-corpus/%')).text).toBe('built /__research/public-corpus/%');
       // A page that goes away closes its event stream at the bridge as well.
       await new Promise(resolve => {
         const req = request({host: '127.0.0.1', port: dev.address().port, path: '/__bridge/v1/events'}, res => {

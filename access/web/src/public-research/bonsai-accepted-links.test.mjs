@@ -179,6 +179,19 @@ describe('the applier at the person\'s bridge',()=>{
     expect(asked).toEqual([2,1]);
     expect(added[0].words).toBe('Слова человека.');
   });
+  it('check open proposals beyond the bridge\'s window',async()=>{
+    const home=checkout(),ids=['q1','q2','q3'];
+    const journal={decided:[],records:Object.fromEntries(ids.map(id=>[id,proposal(id,{kind:'contrasts',from:phaedo,to:lucretius,quotes})]))};
+    const {fetch:inner,appended,asked}=bridge(journal,2);
+    const fetch=async(url,init={})=>{
+      const body=init.body?JSON.parse(init.body):null;
+      if(new URL(url).pathname==='/__bridge/v1/query'&&body?.view==='review')return Response.json({groups:[{group:'g',open:ids}]});
+      return inner(url,init);
+    };
+    await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
+    expect(appended.filter(record=>record.body?.form==='link').map(record=>record.targets[0])).toEqual(ids.map(id=>`act:${id}`));
+    expect(Math.max(...asked)).toBeLessThanOrEqual(2);
+  });
   it('read every accepted proposal, page after page, not only the newest window',async()=>{
     const home=checkout();
     const filler=Array.from({length:1000},(_,i)=>({proposal:`old-${i}`,review:`rv-${i}`,decision:'reject'}));

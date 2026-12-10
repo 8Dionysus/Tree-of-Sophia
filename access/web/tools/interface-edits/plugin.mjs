@@ -94,7 +94,9 @@ export function bridgeRelay(bridge, {web = null} = {}) {
   const fromBuild = url => {
     if (/^\/__research\/layers\//.test(url)) return true;
     if (!/^\/__research\/public-corpus\//.test(url)) return false;
-    const relative = decodeURIComponent(url.split('?')[0]).replace(/^\/__research\//, '');
+    let relative;
+    try { relative = decodeURIComponent(url.split('?')[0]).replace(/^\/__research\//, ''); }
+    catch { return true; } // a malformed address goes to the build, which answers it, and never throws here
     return !web || relative.includes('..') || !existsSync(join(web, 'public', relative));
   };
   return async (req, res, next) => {
