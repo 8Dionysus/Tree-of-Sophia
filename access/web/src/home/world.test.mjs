@@ -120,6 +120,7 @@ describe('what the world remembers and turns toward',()=>{
   it('finds which stand a proposal concerns by the address it targets',()=>{
     const ids=stands.map(stand=>stand.id);
     expect(questsByStand([{targets:['place:antiquity:grc:x']},{targets:['stand:population']},{targets:['tos.work.x']},null],ids)).toEqual({byStand:{antiquity:1,population:1},elsewhere:1});
+    expect(questsByStand([{targets:['affirmation:link:01:child'],grounds:['place:zarathustra:de:I.01#u1']}],ids)).toEqual({byStand:{zarathustra:1},elsewhere:0});
   });
   it('counts every waiting proposal of a group, not only the sample the review queue shows',()=>{
     const ids=stands.map(stand=>stand.id),records={a:{targets:['place:antiquity:grc:x']},b:{targets:['place:antiquity:grc:y']},c:{targets:['stand:population']},d:{targets:['tos.work.x']}};

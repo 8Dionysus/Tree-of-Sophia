@@ -65,7 +65,9 @@ export function questsByStand(records,ids){
   const out={},known=new Set(ids);let elsewhere=0;
   for(const record of records){
     if(!record)continue;
-    const stand=(record.targets??[]).map(address=>/^(?:place|stand):([a-z0-9-]+)/.exec(String(address))?.[1]??ids.find(id=>new RegExp(`(^|[^a-z])${id}([^a-z]|$)`).test(String(address)))).find(id=>known.has(id));
+    // A proposal names its stand in its target, or, when it targets an object of the stand by the object's own id
+    // (affirmation:link:…), in the places it grounds itself on (place:zarathustra:…).
+    const stand=[...(record.targets??[]),...(record.grounds??[])].map(address=>/^(?:place|stand):([a-z0-9-]+)/.exec(String(address))?.[1]??ids.find(id=>new RegExp(`(^|[^a-z])${id}([^a-z]|$)`).test(String(address)))).find(id=>known.has(id));
     if(stand)out[stand]=(out[stand]??0)+1;else elsewhere++;
   }
   return {byStand:out,elsewhere};
