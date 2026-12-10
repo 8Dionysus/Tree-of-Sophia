@@ -39,7 +39,7 @@ export function webMcpShim() {
 function candidates(repo) {
   const out = [];
   if (process.env.TOS_KIT_PLAYWRIGHT) out.push(process.env.TOS_KIT_PLAYWRIGHT);
-  for (const base of [join(repo, 'access', 'web'), repo, process.cwd()])
+  for (const base of [depsDir(), join(repo, 'access', 'web'), repo, process.cwd()])
     for (const name of ['playwright-core', 'playwright']) out.push({base, name});
   const npx = join(homedir(), '.npm', '_npx');
   if (existsSync(npx)) for (const dir of readdirSync(npx))
@@ -50,7 +50,11 @@ function candidates(repo) {
   return out;
 }
 
-/** Playwright from the site's packages, an explicit path, or the npx cache; never installed by the kit itself. */
+/** Where install.sh puts playwright-core when nothing else has it (outside the checkout, shared by every worktree). */
+export const depsDir = () => process.env.TOS_KIT_DEPS ?? join(process.env.XDG_DATA_HOME ?? join(homedir(), '.local', 'share'), 'tos', 'agent-kit');
+export const PLAYWRIGHT_CORE = 'playwright-core@1.63';
+
+/** Playwright from the kit's own folder (install.sh), an explicit path, the site's packages or the npx cache. */
 export async function loadPlaywright(repo) {
   const tried = [];
   for (const candidate of candidates(repo)) {
@@ -60,7 +64,7 @@ export async function loadPlaywright(repo) {
       if (module?.chromium) return module;
     } catch (error) { tried.push(typeof candidate === 'string' ? candidate : `${candidate.base}:${candidate.name}`); }
   }
-  throw new Error(`Playwright не найден. Поставьте пакеты сайта (npm ci в access/web) или укажите TOS_KIT_PLAYWRIGHT. Пробовал: ${tried.slice(0, 6).join(', ')}`);
+  throw new Error(`Playwright не найден. Запустите access/agent-kit/install.sh (поставит ${PLAYWRIGHT_CORE} в ${depsDir()}) или укажите TOS_KIT_PLAYWRIGHT. Пробовал: ${tried.slice(0, 6).join(', ')}`);
 }
 
 const SYSTEM_CHROMIUM = ['/usr/lib64/chromium-browser/chromium-browser', '/usr/bin/chromium-browser', '/usr/bin/chromium',
