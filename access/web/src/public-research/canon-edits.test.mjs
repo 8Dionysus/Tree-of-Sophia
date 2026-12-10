@@ -5,7 +5,7 @@ import {afterEach,describe,expect,it} from 'vitest';
 import {applyEdit,checkForm,formProblems} from '../../../../bonsai/lib/canon-edits.mjs';
 import {formOf} from '../../../../bonsai/lib/canon-forms.mjs';
 import {formatCollection,formatIndented} from '../../../../bonsai/lib/canon-writers.mjs';
-import {applyAccepted,formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
+import {actWriter,applyAccepted,checkOpenForms,formContext,writeEdits} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 // The corpus is not in every checkout: a unit place reads a stand-in text, a fragment place its own text.
@@ -78,7 +78,7 @@ describe('the applier writes accepted edits',()=>{
     dir=mkdtempSync(join(tmpdir(),'tos-edits-'));
     const stand=join(dir,'bonsai',standId);mkdirSync(stand,{recursive:true});mkdirSync(join(dir,'bonsai','locales'));
     for(const name of readdirSync(join(root,'bonsai',standId)))
-      if(['collection.json','media.json'].includes(name))copyFileSync(join(root,'bonsai',standId,name),join(stand,name));else symlinkSync(join(root,'bonsai',standId,name),join(stand,name));
+      if(['collection.json','media.json','first-branches.json'].includes(name))copyFileSync(join(root,'bonsai',standId,name),join(stand,name));else symlinkSync(join(root,'bonsai',standId,name),join(stand,name));
     for(const name of readdirSync(join(root,'bonsai','locales')))copyFileSync(join(root,'bonsai','locales',name),join(dir,'bonsai','locales',name));
     for(const name of readdirSync(join(root,'bonsai')))if(![standId,'locales'].includes(name))symlinkSync(join(root,'bonsai',name),join(dir,'bonsai',name));
     for(const name of ['ToS','access'])symlinkSync(join(root,name),join(dir,name));
@@ -99,6 +99,17 @@ describe('the applier writes accepted edits',()=>{
     expect(media.uses.find(item=>item.subject==='plato'&&item.role==='author-portrait').alt).toEqual({ru:caption.alt.ru,en:caption.alt.en});
     expect(JSON.parse(readFileSync(join(home,'bonsai','locales','es.json'),'utf8'))[caption.alt.en]).toBe(caption.alt.es);
     expect(formatCollection(collection)).toBe(readFileSync(join(home,'bonsai','antiquity','collection.json'),'utf8'));
+  });
+  it('write a route title into the first branches in their layout',()=>{
+    const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
+    const to={ru:'Проверить границы знания',en:'Test the limits of knowledge',es:'Probar los límites del saber',de:'Die Grenzen des Wissens prüfen','zh-Hans':'检验知识的界限'};
+    const proposal=record({title:{reading:'apology-21d',from:{ru:'Сдержать уверенность',en:'Restrain confidence'},to}});
+    const done=writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal,review:review('карта показывает этот заголовок')}],refused});
+    expect(refused).toEqual([]);
+    expect(done[0].files).toEqual(['first-branches.json','../locales/es.json','../locales/de.json','../locales/zh-Hans.json']);
+    const text=readFileSync(join(home,'bonsai','antiquity','first-branches.json'),'utf8'),routes=JSON.parse(text);
+    expect(routes.branches.flatMap(branch=>branch.nodes).find(node=>node.id==='apology-21d').title.en).toBe(to.en);
+    expect(`${JSON.stringify(routes)}\n`).toBe(text);
   });
   it('refuse an edit without the review\'s reason',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
@@ -228,5 +239,103 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     const short=show(record({caption:{...caption,alt:{...caption.alt,de:'kurz'}}},'media'));
     expect(short.state.ok).toBe(false);
     expect(short.box.querySelector('.ad-form-missing li strong').textContent).toBe('Текст для экранного чтения (de)');
+  });
+});
+
+describe('form notes stay inside a journal record',()=>{
+  it('a basis named many times is read once, and a long card or problem list is cut',async()=>{
+    const many=record({caption:{...caption,basis:Array.from({length:1500},(_,i)=>i%2?'titles.0':`titles.${i}`)}},'media');
+    expect(checkForm(record({caption:{...caption,basis:Array(1500).fill('titles.0')}},'media'),ctx).card.basis).toEqual(['titles.0']);
+    const written=[];
+    const call=async(path,body)=>{
+      if(path==='hello')return {window:100,body:4194304};
+      if(path==='query')return body.view==='review'?{groups:body.offset?[]:[{open:['e1']}]}:{acts:[]};
+      if(path==='records')return {rows:body.ids.includes('e1')?[{record:many}]:[]};
+      if(path==='acts'){written.push(...body);return {appended:body.map((_,seq)=>({seq}))};}
+      throw new Error(path);
+    };
+    await checkOpenForms({call,ctx,stand:'antiquity'});
+    expect(written).toHaveLength(1);
+    expect(Buffer.byteLength(JSON.stringify(written[0]))).toBeLessThan(65536);
+    expect(Buffer.byteLength(JSON.stringify(written[0].body.card))).toBeLessThanOrEqual(24576);
+    expect(written[0].body.problems.at(-1).problem).toMatch(/more problems are not listed/);
+    expect(written[0].body.problems.length).toBeLessThanOrEqual(41);
+  });
+  it('an act the bridge refuses does not keep the acts after it out',async()=>{
+    const sent=[],log=[];
+    const call=async(path,body)=>{
+      if(path==='hello')return {};
+      sent.push(body.map(act=>act.id));
+      const bad=body.findIndex(act=>act.id==='bad');
+      return bad<0?{appended:body}:{appended:body.slice(0,bad),failure:{index:bad,error:'act_invalid:size'}};
+    };
+    await actWriter(call,line=>log.push(line))([{id:'a'},{id:'bad'},{id:'c'}]);
+    expect(sent).toEqual([['a','bad','c'],['c']]);
+    expect(log).toEqual(['not appended: bad: act_invalid:size']);
+  });
+});
+
+describe('one catalogue entry per English text',()=>{
+  it('an alt and a caption with one English text but other translations are refused',()=>{
+    const same={...caption.alt,de:'Ein anderer Text für die Bildunterschrift'};
+    const proposal=record({caption:{...caption,caption:same}},'media');
+    const result=checkForm(proposal,ctx);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'change.caption.caption.de',who:'proposer'}));
+    expect(applyEdit(proposal,ctx).reason).toMatch(/de words/);
+    expect(checkForm(record({caption:{...caption,caption:caption.alt}},'media'),ctx).problems.filter(item=>item.path.startsWith('change.caption.caption'))).toEqual([]);
+  });
+});
+
+describe('a step that lives in the argument too',()=>{
+  it('takes a step title and a step fragment in both places',()=>{
+    const to={ru:'Поставить рядом',en:'Set side by side',es:'Poner lado a lado',de:'Nebeneinanderstellen','zh-Hans':'并列'};
+    const made=applyEdit(record({title:{reading:'outlines-balance',step:'practice',from:{ru:'Сопоставить',en:'Compare'},to}}),ctx);
+    const passage=made.collection.passages.find(item=>item.id==='outlines-balance');
+    expect(passage.readingSteps.find(item=>item.id==='practice').title).toEqual({ru:to.ru,en:to.en});
+    expect(passage.argument.steps.find(item=>item.id==='practice').title).toEqual({ru:to.ru,en:to.en});
+    const text=fragments['I.10'].texts.grc;
+    const moved=applyEdit(record({fragment:{reading:'outlines-balance',step:'practice',index:1,from:{w:'outlines',loc:'I.11'},to:{w:'outlines',loc:'I.10'},opening:opening(text),closing:closing(text)}}),ctx);
+    const after=moved.collection?.passages.find(item=>item.id==='outlines-balance');
+    expect(after.argument.steps.find(item=>item.id==='practice').body.cite[1]).toEqual({w:'outlines',loc:'I.10'});
+    expect(after.readingSteps.find(item=>item.id==='practice').body.cite[1]).toEqual({w:'outlines',loc:'I.10'});
+  });
+});
+
+describe('a reading shown on the map by its route title',()=>{
+  it('changes the route title its form names, and the route module keeps its layout',()=>{
+    const to={ru:'Проверить границы знания',en:'Test the limits of knowledge',es:'Probar los límites del saber',de:'Die Grenzen des Wissens prüfen','zh-Hans':'检验知识的界限'};
+    const proposal=record({title:{reading:'apology-21d',from:{ru:'Сдержать уверенность',en:'Restrain confidence'},to}});
+    const result=checkForm(proposal,ctx);
+    expect(result.problems.filter(item=>item.path==='change.title.from')).toEqual([]);
+    expect(result.card.on).toBe('route');
+    const made=applyEdit(proposal,ctx);
+    expect(made.collection).toBeUndefined();
+    const nodes=made.routes.branches.flatMap(branch=>branch.nodes).filter(node=>node.id==='apology-21d');
+    expect(nodes.length).toBeGreaterThan(0);
+    for(const node of nodes)expect(node.title).toEqual({ru:to.ru,en:to.en});
+    const wrong=checkForm(record({title:{reading:'apology-21d',from:{ru:'Нет',en:'No'},to}}),ctx);
+    expect(wrong.problems.find(item=>item.path==='change.title.from').problem).toMatch(/on the map «Сдержать уверенность»/);
+  });
+});
+
+describe('words the page already translates',()=>{
+  it('must agree with the page\'s own catalogue, which the page reads first',()=>{
+    const to={ru:'Основание',en:'Reason',es:'Razón',de:'Vernunft','zh-Hans':'理由'};
+    const result=checkForm(record({title:{...title,to}}),ctx);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'change.title.to.de',who:'proposer'}));
+    expect(result.problems.find(item=>item.path==='change.title.to.de').problem).toMatch(/«Begründung»/);
+  });
+});
+
+describe('a form check is the applier\'s own note',()=>{
+  it('an agent\'s note with a form result is not a check',async()=>{
+    const {formNote,formState}=await import('./canon-form-view.mjs');
+    const body={text:'Checked',form:'title',ok:true,problems:[]};
+    const spoof={id:'n1',kind:'note',author:{type:'agent',id:'editor'},at:'2026-12-10T00:00:00Z',body};
+    const real={id:'n2',kind:'note',author:{type:'human',id:'local-person',session:'bonsai-apply'},at:'2026-12-09T00:00:00Z',body:{...body,ok:false,problems:[{path:'cite.place',problem:'x'}],checker:'bonsai/lib/canon-edits.mjs'}};
+    expect(formNote([spoof])).toBeNull();
+    expect(formNote([spoof,real]).id).toBe('n2');
+    const proposal=record({title:{...title,reading:'nowhere'}});
+    expect(formState([proposal],new Map()).ok).toBe(false);
   });
 });
