@@ -47,7 +47,9 @@ export function lessonLink(repo) {
   const cite = id => collection.passages.find(item => item.id === id)?.body?.cite?.[0];
   const from = cite('phaedo-separation'), to = cite('nature-death');
   if (!from || !to) throw new Error('в бонсае Античности нет мест урока (phaedo-separation, nature-death)');
-  return {kind: 'contrasts', from, to};
+  // The link form of the canon (TOS-D-0091) takes a quotation of each place, word for word from the original: Phaedo 64c
+  // and Lucretius III 830. Without them the desk keeps «Принять» shut and the lesson's written link never comes.
+  return {kind: 'contrasts', from, to, quotes: {from: 'ἀπὸ τοῦ σώματος ἀπαλλαγήν', to: 'nil igitur mors est ad nos'}};
 }
 
 export function lessonProposal(repo) {

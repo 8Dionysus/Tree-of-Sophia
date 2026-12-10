@@ -197,6 +197,17 @@ export function ensurePractice({fresh = false} = {}) {
   // The dev server serves only files under its own roots: the browser rules and the packages are copies, not links.
   const practiceRules = join(target, 'access', 'deploy', 'cloudflare-worker', 'generated');
   if (!existsSync(join(practiceRules, 'tos_web_rules.js'))) cpSync(rules, practiceRules, {recursive: true});
+  // The applier reads the originals for the canon forms (a link's quotations) from the public corpus in its own checkout
+  // (bonsai/lib/graft.mjs termPlaceReader): its layers are shared from the person's checkout, read only.
+  for (const layer of ['analyses', 'documents', 'indexes', 'pages']) {
+    const from = join(repo, 'access', 'web', 'public', 'public-corpus', layer);
+    if (!existsSync(from)) continue;
+    link(from, join(target, 'access', 'web', 'public', 'public-corpus', layer));
+    // A link is a file to Git, which the checkout's ignored folders do not cover; a ground made before keeps it out too.
+    const exclude = join(target, '.git', 'info', 'exclude'), line = `/access/web/public/public-corpus/${layer}`;
+    const kept = existsSync(exclude) ? readFileSync(exclude, 'utf8') : '';
+    if (!kept.split('\n').includes(line)) writeFileSync(exclude, `${kept}${kept && !kept.endsWith('\n') ? '\n' : ''}${line}\n`);
+  }
   const modules = join(target, 'access', 'web', 'node_modules');
   if (!existsSync(join(modules, 'vite'))) {
     try { execFileSync('cp', ['-al', join(repo, 'access', 'web', 'node_modules'), modules], {stdio: 'ignore'}); }

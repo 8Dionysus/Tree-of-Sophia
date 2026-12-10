@@ -4,11 +4,24 @@ import {describe,expect,it} from 'vitest';
 import {lessonProposal,mergeProgress,DEMO_FILE} from '../../../app/learn/plugin.mjs';
 import {acceptedLink,acceptedEdges,proposedLink} from '../../../../bonsai/lib/accepted-links.mjs';
 import {isInterfacePath} from '../../tools/interface-edits/edits.mjs';
+import {formOf,formedLink} from '../../../../bonsai/lib/canon-forms.mjs';
+import {formContext} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 const collection=JSON.parse(readFileSync(join(root,'bonsai','antiquity','collection.json'),'utf8'));
 
 describe('the path of initiation',()=>{
+  it('fills the canon\'s link form, so the desk lets the lesson\'s link be accepted (TOS-D-0091)',()=>{
+    const draft={...lessonProposal(root),id:'p1',schema:'tos.act.v1',parents:[],at:'2026-12-09T03:00:00.000Z'};
+    expect(formOf(draft)).toMatchObject({form:{id:'link'}});
+    expect(formOf(draft).missing).toBeUndefined();
+    // The originals at the two places, as the corpus gives them (the corpus is not in the checkout).
+    const TEXTS={phaedo:'ἀπὸ τοῦ σώματος ἀπαλλαγήν; καὶ εἶναι τοῦτο τὸ τεθνάναι','on-nature':'nil igitur mors est ad nos neque pertinet hilum'};
+    const ctx=formContext(root,'antiquity',{readPlace:place=>TEXTS[place.w]?{text:TEXTS[place.w]}:{error:'no text'}});
+    const made=formedLink(draft,{proposal:'p1',review:'r1',decision:'accept'},{id:'r1',body:{decision:'accept',reason:'урок полигона'}},ctx,acceptedLink);
+    expect(made.reason??null).toBeNull();
+    expect(made.record).toBeTruthy();
+  });
   it('proposes as its lesson a link the bonsai\'s applier writes, between two readings the stand does not link',()=>{
     const draft={...lessonProposal(root),id:'p1',schema:'tos.act.v1',parents:[],at:'2026-12-09T03:00:00.000Z'};
     expect(proposedLink(draft).link).toMatchObject({kind:'contrasts'});
