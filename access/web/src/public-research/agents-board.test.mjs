@@ -57,3 +57,27 @@ test('an agent\'s or a squad\'s work becomes a route over the stand\'s stars, ol
   expect(squad.steps.map(step=>step.nodeId)).toEqual(['III.02','III.13','III.20']);
   expect(squad.steps[2].body.en).toBe('note: other (a2)');
 });
+
+test('a phone\'s agents toggle counts the agents at work and the proposals waiting; the chip opens the review',async()=>{
+  const window=new Window({url:'http://localhost/zarathustra/'}),document=window.document;
+  document.body.innerHTML='<div id="tree"><footer class="ps-footer"><div class="footer-tools"><button class="icon al-agents-toggle"></button></div></footer></div>';
+  const acts=createActJournal({store:createMemoryActStore(),locks:null,channel:null});
+  const army=simulateArmy({agents:12,squads:3,acts:120,seed:7,start:Date.now()-60000,stepMs:200});
+  await acts.appendMany(army.acts);
+  const review=await acts.query({view:'review',limit:1}),presence=await acts.query({view:'presence',now_ms:Date.now(),window_ms:15*60*1000,limit:1});
+  const openReview=vi.fn();
+  const board=mountAgentsBoard({shell:document.querySelector('#tree'),actionLayer:{addActions:()=>()=>{}},acts,actDesk:{openReview},locale:()=> 'en',view:window});
+  const badge=document.querySelector('.al-agents-badge'),chip=document.querySelector('.al-review-chip'),toggle=document.querySelector('.al-agents-toggle');
+  await vi.waitFor(()=>expect(badge.hidden).toBe(false));
+  const waiting=review.open_total;
+  expect(waiting).toBeGreaterThan(0);
+  expect(badge.dataset.waiting).toBe('true');
+  expect(badge.textContent).toBe(waiting>99?'99+':String(waiting));
+  expect(document.getElementById(toggle.getAttribute('aria-describedby')).textContent).toContain(`Agents in the last 15 minutes: ${presence.agents}`);
+  expect(chip.hidden).toBe(false);expect(chip.textContent).toContain('Review:');
+  chip.click();expect(openReview).toHaveBeenCalledTimes(1);
+  toggle.dispatchEvent(new window.Event('contextmenu',{bubbles:true,cancelable:true}));
+  expect(document.querySelector('dialog.ab-sheet')).not.toBeNull();
+  board.destroy();
+  expect(document.querySelector('.al-agents-badge')).toBeNull();expect(document.querySelector('.al-review-chip')).toBeNull();
+});

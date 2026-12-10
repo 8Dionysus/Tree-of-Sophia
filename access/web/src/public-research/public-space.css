@@ -1139,3 +1139,9 @@
 #tree .al-agents-badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:8px;background:#8fa1b4;color:#04070e;font:600 11px/16px var(--ps-sans);text-align:center;pointer-events:none}
 #tree .al-agents-badge[data-waiting=true]{background:#e1c697}
 #tree .al-agents-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Proposals waiting for the person: one chip above a phone's tool bar, gone while a card or the open actions cover the map. */
+#tree .al-review-chip{display:none}
+@media(max-width:760px){
+  #tree .al-review-chip:not([hidden]){position:absolute;z-index:7;left:50%;bottom:calc(62px + var(--ps-nav));translate:-50% 0;display:inline-flex;align-items:center;min-height:var(--tos-tap);padding:0 16px;border:1px solid #e1c69766;border-radius:999px;background:#081321f2;color:#e1c697;font:13px/1.2 var(--ps-sans);box-shadow:0 6px 24px #0209138c}
+  #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .al-review-chip,#tree:has(.ps-footer[data-open=true]) .al-review-chip{visibility:hidden}
+}
