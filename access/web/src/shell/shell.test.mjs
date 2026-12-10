@@ -81,7 +81,30 @@ describe('the Tree\'s shell on the published site',()=>{
     expect(strip().getAttribute('aria-label')).toBe('Древо');
   });
 
+  it('keeps the research page\'s keys out of F1 on a page without one, such as the home',async()=>{
+    await mount();
+    window.dispatchEvent(new KeyboardEvent('keydown',{code:'F1',key:'F1',bubbles:true}));
+    await settle();
+    const listed=document.getElementById('tos-app-shell').shadowRoot.querySelector('.help').textContent;
+    expect(listed).toContain('Every key here');
+    expect(listed).not.toContain('Command palette');
+    expect(listed).not.toContain('Search the space');
+    expect(listed).not.toContain('Next presence layer');
+  });
+
+  it('mounts where a policy refuses even to name the browser\'s storage',async()=>{
+    vi.stubGlobal('localStorage',undefined);
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw new DOMException('denied','SecurityError');}});
+    vi.resetModules();delete window.tosShell;
+    const {mountTreeShell}=await import('./shell.mjs');
+    const shell=await mountTreeShell();
+    expect(items()).toEqual(['help']);
+    shell.dispose();
+    delete globalThis.localStorage;
+  });
+
   it('opens F1 with the chords that work here and closes it with Escape',async()=>{
+    window.tosPublicResearch={actions:{}};
     await mount({acts:journal(),desk:{openReview(){}}});
     window.dispatchEvent(new KeyboardEvent('keydown',{code:'F1',key:'F1',bubbles:true}));
     await settle();
@@ -92,6 +115,7 @@ describe('the Tree\'s shell on the published site',()=>{
     expect(listed).not.toContain('Roll back');
     window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true}));
     expect(help.hidden).toBe(true);
+    delete window.tosPublicResearch;
   });
 
   it('lets another owner add an item of its own and take it away',async()=>{

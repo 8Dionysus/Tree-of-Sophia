@@ -21,7 +21,7 @@ import deployment from '../../../profiles/deployment-profile.default.v1.json' wi
 import * as km from '../keymap.mjs';
 import * as sm from '../sound.mjs';
 import {loadLocale, localeValue, resolveLocale} from '../public-research/locale.mjs';
-import {progressStore} from './progress.mjs';
+import {progressStore, safeLocalStorage} from './progress.mjs';
 import css from './shell.css?inline';
 
 export const SHELL_ID = 'tos-app-shell';
@@ -103,7 +103,7 @@ const el = (tag, props = {}, ...children) => {
  * Mount the shell once per page. `acts` and `desk` are the page's act journal and review desk when it has them (a
  * stand); `locale` the page's interface language. Returns the shell's interface, also at `window.tosShell`.
  */
-export async function mountTreeShell({acts = null, desk = null, locale = () => document.documentElement.lang || 'en', app = appContext(), storage = globalThis.localStorage} = {}) {
+export async function mountTreeShell({acts = null, desk = null, locale = () => document.documentElement.lang || 'en', app = appContext(), storage = safeLocalStorage()} = {}) {
   if (window.tosShell) { window.tosShell.connect({acts, desk}); return window.tosShell; }
   const lang = () => resolveLocale(locale());
   const t = (key, ...values) => localeValue(W[key], lang()).replace(/\{(\d+)\}/g, (match, index) => index < values.length ? String(values[index]) : match);
@@ -413,8 +413,10 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     [SHELL_OWNER]: item => available().includes(item.id),
     'access/web/src/public-research/act-desk.mjs': () => reviewHere(),
     'access/web/src/public-research/operator-mode.mjs': () => document.documentElement.dataset.tosOperator !== undefined,
+    'access/web/src/public-research/action-layer.mjs': () => !!window.tosPublicResearch?.actions,
   };
-  const ownerHere = item => OWNED[item.owner]?.(item) ?? true;
+  // The research page's own owners (the space, its workplaces) are here only on a page that has one; the home has none.
+  const ownerHere = item => OWNED[item.owner]?.(item) ?? (item.owner.startsWith('access/web/src/public-research/') ? !!window.tosPublicResearch : true);
   function openHelp() {
     const scopes = km.keymapScopes(document);
     const keys = personKeys();

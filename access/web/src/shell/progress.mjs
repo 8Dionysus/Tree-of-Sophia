@@ -41,11 +41,16 @@ export const levelOf = progress => progress.level ?? (progress.finished ? 'exper
 /** The answer the shell reads: the stored progress with its level resolved and the person's own choice beside it. */
 export const shownProgress = progress => ({...progress, level: levelOf(progress), chosen: progress.level ?? null});
 
+/** The browser's storage, or null where a policy refuses even to name it (reading the property can throw). */
+export function safeLocalStorage() {
+  try { return globalThis.localStorage ?? null; } catch { return null; }
+}
+
 /**
  * Where the shell keeps progress. `server`: the application's learn.json through its loopback endpoint. Otherwise the
  * browser's storage under one key; a storage that refuses (private mode, quota) keeps it for this page only.
  */
-export function progressStore({server = null, storage = globalThis.localStorage, key = 'tos.shell.progress.v1', fetch = globalThis.fetch} = {}) {
+export function progressStore({server = null, storage, key = 'tos.shell.progress.v1', fetch = globalThis.fetch} = {}) {
   if (server) {
     const call = async body => {
       const response = await fetch(server, body === undefined ? {cache: 'no-store', credentials: 'same-origin'}
@@ -56,6 +61,7 @@ export function progressStore({server = null, storage = globalThis.localStorage,
     };
     return {kind: 'server', read: () => call(), write: update => call(update)};
   }
+  storage ??= safeLocalStorage();
   let memory = {};
   const load = () => { try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? memory; } catch { return memory; } };
   return {
