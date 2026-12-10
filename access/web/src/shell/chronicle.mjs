@@ -160,21 +160,24 @@ export function mountChronicle(ctx) {
   const SEEN = 'tos.chronicle.seen.v1';
   const seen = () => { try { return localStorage.getItem(SEEN) ?? ''; } catch { return ''; } };
   let acts = null, unsubscribe = null, rows = new Map(), lastSeq = 0, proposalOfReview = new Map(), chronicle = chronicleOf([]), look = null, disposed = false;
-  let cardTimer = 0, lookTimer = 0, reading = Promise.resolve();
+  let cardTimer = 0, lookTimer = 0, reading = Promise.resolve(), decidedPending = false;
   const marks = () => ctx.getProgress().marks ?? {};
   const learning = () => !!document.querySelector('.is-cognitive:not([hidden])');
 
   async function readDecided() {
-    // The fold pages by offset: read it to its total, so no accepted thread loses its statement.
+    // The fold pages by offset: read it to its total, so no accepted thread loses its statement. A failed page keeps
+    // the map as it was and says so: the caller holds back what depends on it until a read succeeds.
     const map = new Map();
     for (let offset = 0; ;) {
       const decided = await Promise.resolve().then(() => acts.query({view: 'decided', limit: READ_WINDOW, offset})).catch(() => null);
-      const page = decided?.proposals ?? [];
+      if (!decided || !Array.isArray(decided.proposals)) { decidedPending = true; return false; }
+      const page = decided.proposals;
       for (const row of page) map.set(row.review, [...(map.get(row.review) ?? []), row.proposal]);
       offset += page.length;
       if (page.length < READ_WINDOW || offset >= (decided?.total ?? 0)) break;
     }
-    proposalOfReview = map;
+    proposalOfReview = map; decidedPending = false;
+    return true;
   }
   async function readAll() {
     let before = Number.MAX_SAFE_INTEGER;
@@ -240,7 +243,8 @@ export function mountChronicle(ctx) {
       // Fruit that grew while the person was away is told once, on the first page that reads it.
       const since = ctx.getProgress().read?.[door] ?? null;
       if (since !== null) answer([...rows.values()].filter(row => row.seq > since && !byPerson(row.record)));
-      await award({announce: false});
+      // Without the decided fold a thread would be saved without its statement: its milestone waits for a good read.
+      if (!decidedPending) await award({announce: false});
       await remember();
       onChange();
     } finally { first(); }
@@ -260,10 +264,11 @@ export function mountChronicle(ctx) {
         before = Math.min(...page.map(row => row.seq));
       }
       const fresh = [...unseen.values()].sort((a, b) => a.seq - b.seq);
-      if (!fresh.length) return;
+      if (!fresh.length && !decidedPending) return;
+      // A decision needs the decided fold; if it cannot be read, nothing moves and the next notification tries again.
+      if ((decidedPending || fresh.some(row => row.record.kind === 'review')) && !(await readDecided())) return;
       for (const row of fresh) rows.set(row.seq, row);
       lastSeq = Math.max(lastSeq, ...fresh.map(row => row.seq));
-      if (fresh.some(row => row.record.kind === 'review')) await readDecided();
       recompute();
       answer(fresh);
       await award({announce: true});
@@ -326,17 +331,17 @@ export function mountChronicle(ctx) {
       : el('p', {className: 'why', textContent: t('empty')});
     const sections = [];
     if (gifted('remarks') && chronicle.remarks.length) sections.push(el('section', {className: 'family'}, el('h3', {textContent: t('remarks')}),
-      el('ul', {}, ...chronicle.remarks.slice().reverse().slice(0, 60).map(remark => el('li', {className: 'is-here entry'},
+      el('ul', {}, ...chronicle.remarks.slice().reverse().map(remark => el('li', {className: 'is-here entry'},
         el('span', {className: 'what', textContent: remark.text}),
         el('span', {className: 'why', textContent: remark.fruits.length && gifted('remarks') && marks()['remark-bore-fruit']
           ? remark.fruits.map(fruit => `${t('grew')}: ${fruit.text || fruit.kind} (${fruit.by})`).join(' · ')
           : remark.fruits.length ? `${t('grew')}: ${remark.fruits.length}` : t('waits')}))))));
     if (gifted('threads') && chronicle.threads.length) sections.push(el('section', {className: 'family'}, el('h3', {textContent: t('threads')}),
-      el('ul', {}, ...chronicle.threads.slice().reverse().slice(0, 60).map(thread => el('li', {className: 'is-here entry'},
+      el('ul', {}, ...chronicle.threads.slice().reverse().map(thread => el('li', {className: 'is-here entry'},
         el('span', {className: 'what', textContent: thread.statement || thread.reason}),
         el('span', {className: 'why', textContent: thread.places.join(' ↔ ')}))))));
     if (gifted('reasons') && chronicle.reasons.length) sections.push(el('section', {className: 'family'}, el('h3', {textContent: t('reasons')}),
-      el('ul', {}, ...chronicle.reasons.slice().reverse().slice(0, 60).map(item => el('li', {className: 'is-here entry'},
+      el('ul', {}, ...chronicle.reasons.slice().reverse().map(item => el('li', {className: 'is-here entry'},
         el('span', {className: 'what', textContent: item.reason}),
         el('span', {className: 'why', textContent: `${t(item.type === 'reject' ? 'rejected' : 'accepted')} · ${date(item.at)}`}))))));
     panel.replaceChildren(head, el('div', {className: 'chronicle__body'}, pages, ...sections));

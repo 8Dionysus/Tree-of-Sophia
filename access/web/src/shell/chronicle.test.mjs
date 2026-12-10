@@ -235,4 +235,32 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     expect(chronicle.chronicle.remarks.map(remark=>remark.id)).toEqual(['r-early']);
     chronicle.dispose();
   });
+
+  it('holds a thread and its milestone back until the decided fold can be read',async()=>{
+    const {mountChronicle}=await import('./chronicle.mjs');
+    const rows=[],listeners=new Set();let foldDown=false;
+    const decided=[];
+    const acts={query:async({offset=0,limit})=>{if(foldDown)throw new Error('down');return {total:decided.length,proposals:decided.slice(offset,offset+limit)};},
+      recent:async({before=Number.MAX_SAFE_INTEGER,limit=100}={})=>rows.filter(item=>item.seq<before).sort((a,b)=>b.seq-a.seq).slice(0,limit),
+      subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}};
+    let progress={};
+    const host=document.createElement('div');document.body.append(host);
+    const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(Boolean));return node;};
+    const chronicle=mountChronicle({shadow:host.attachShadow({mode:'open'}),el,lang:()=> 'ru',store:{write:async patch=>(progress=mergeProgress(progress,patch))},getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:false,door:'site:home'});
+    await chronicle.connect(acts);
+    rows.push(row({id:'p1',kind:'proposal',author:agent,body:{change:{statement:'Федон ↔ Заратустра'}}}));
+    rows.push(row({id:'v1',kind:'review',author:person,body:{decision:'accept',reason:'да'}}));
+    decided.push({review:'v1',proposal:'p1'});
+    foldDown=true;
+    for(const listener of listeners)listener({type:'append'});
+    await chronicle.heard();
+    expect(chronicle.chronicle.threads).toEqual([]);
+    expect(progress.marks?.['first-thread']).toBeUndefined();
+    foldDown=false;
+    for(const listener of listeners)listener({type:'append'});
+    await chronicle.heard();
+    expect(chronicle.chronicle.threads[0].statement).toBe('Федон ↔ Заратустра');
+    expect(progress.marks['first-thread'].epigraph).toBe('Федон ↔ Заратустра');
+    chronicle.dispose();
+  });
 });
