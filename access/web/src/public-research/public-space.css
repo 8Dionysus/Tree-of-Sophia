@@ -1,3 +1,13 @@
+/* The size a control keeps for the finger that presses it: 36px under a mouse, 44px under a finger
+   (Apple HIG 44pt; WCAG 2.2 2.5.8 asks 24px at least). Controls take it as var(--tos-tap). */
+:root{--tos-tap:36px}
+@media (pointer:coarse){:root{--tos-tap:44px}}
+/* The edges the system keeps for itself (a notch, the home indicator, rounded corners): the page reaches under them
+   (viewport-fit=cover) and every pinned bar keeps its controls out of them. --ps-nav is the height of the phone's lens
+   bar at the foot of the screen; every layer pinned to the foot stands above it. */
+:root{--ps-safe-t:env(safe-area-inset-top,0px);--ps-safe-r:env(safe-area-inset-right,0px);--ps-safe-b:env(safe-area-inset-bottom,0px);--ps-safe-l:env(safe-area-inset-left,0px);--ps-nav:0px}
+@media(max-width:760px){:root{--ps-nav:calc(64px + var(--ps-safe-b))}}
+
 /* Public research space · the tree as a place to read.
    Tree for orientation (rail, path line, branch), graph for relation (the sky),
    source for authority (the reading column). One vocabulary of surfaces:
@@ -19,7 +29,7 @@
 
 /* ── the bar: one for every mode. The tree's name, the three modes, one search, the stands, the library, the language,
    the history; what is used seldom waits under "more". It stands over the space and lives beside it, so it is styled here by its id. ── */
-#public-reader-host{--rb-h:64px}
+#public-reader-host{--rb-h:calc(64px + var(--ps-safe-t))}
 #research-bar{
   --ps-gold:#dcc690;--ps-gold-soft:#d6c59c;--ps-ink:#e4e6ea;--ps-text:#b9c6d5;--ps-muted:#93a5b9;--ps-line:#8296b22b;--ps-line-strong:#8aa0b84a;
   --ps-glass:linear-gradient(170deg,#0a1526,#070f1b);
@@ -46,12 +56,12 @@
 #research-bar:not([data-mode=original]) .ps-search-box{display:none}
 #research-bar .ps-search{box-sizing:border-box;width:100%;height:38px;padding:0 36px 0 14px;border:1px solid #8196b32b;border-radius:6px;background:#0a1324b8;backdrop-filter:blur(12px);color:#d8e2ef;font:13px/1.4 var(--ps-sans)}
 #research-bar .ps-search::placeholder{color:#7d91a8}
-#research-bar .ps-search-key{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:0 6px;border:1px solid #8196b33a;border-radius:3px;color:#7187a1;font:10px/16px var(--ps-sans);pointer-events:none}
+#research-bar .ps-search-key{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:0 6px;border:1px solid #8196b33a;border-radius:3px;color:#7187a1;font:11px/16px var(--ps-sans);pointer-events:none}
 #research-bar .ps-search-box:focus-within .ps-search-key{opacity:0}
 #research-bar .ps-search-results{position:absolute;z-index:12;top:calc(100% + 6px);left:0;width:max(100%,440px);max-height:min(64vh,560px);overflow:auto;padding:8px;border:1px solid #8196b334;border-radius:6px;background:#08111f;box-shadow:0 20px 60px #0008}
 #research-bar .ps-result{display:grid;width:100%;gap:4px;padding:10px 12px;border:0;border-bottom:1px solid #8da5c018;background:none;color:inherit;text-align:left;cursor:pointer}
 #research-bar .ps-result:hover,#research-bar .ps-result:focus-visible{background:#c9b27d12}
-#research-bar .ps-result small{color:#a99a77;font:10px/1.5 var(--ps-sans);letter-spacing:.1em;text-transform:uppercase}
+#research-bar .ps-result small{color:#a99a77;font:11px/1.5 var(--ps-sans);letter-spacing:.1em;text-transform:uppercase}
 #research-bar .ps-result strong{font:15px/1.4 var(--ps-serif);font-weight:400;color:#dfe5ee;overflow-wrap:anywhere;hyphens:auto}
 #research-bar .ps-result span{max-height:36px;overflow:hidden;color:#8ea2b9;font:12px/1.5 var(--ps-sans)}
 #research-bar .ps-no-results{padding:12px;color:#9aa8ba;font:13px/1.6 var(--ps-sans)}
@@ -74,7 +84,7 @@
 #research-bar .rb-step:hover:not(:disabled){background:#8aa0b81f;color:#eef0f3}
 #research-bar .rb-step:disabled{opacity:.32;cursor:default}
 #research-bar .rb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#research-bar .rb-more{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;padding:0 0 4px;border:1px solid var(--ps-line-strong);border-radius:50%;background:#0a1324b8;color:#d6dfeb;font:700 17px/1 var(--ps-sans);letter-spacing:.04em;cursor:pointer}
+#research-bar .rb-more{flex:none;display:inline-grid;place-items:center;width:var(--tos-tap);height:var(--tos-tap);padding:0 0 4px;border:1px solid var(--ps-line-strong);border-radius:50%;background:#0a1324b8;color:#d6dfeb;font:700 17px/1 var(--ps-sans);letter-spacing:.04em;cursor:pointer}
 #research-bar .rb-more:hover,#research-bar .rb-more[aria-expanded=true]{border-color:#c9ad7380;color:#f0dfb8}
 #research-bar .rb-menu{position:absolute;top:calc(100% - 6px);right:16px;z-index:2;display:none;min-width:230px;padding:6px;border:1px solid var(--ps-line-strong);border-radius:8px;background:var(--ps-glass);box-shadow:0 18px 50px #000b}
 #research-bar[data-menu=open] .rb-menu{display:grid;gap:2px}
@@ -88,12 +98,12 @@
 
 /* Below a wide desktop the name keeps its tree; below 1100px the modes fold into one button that opens them with a line on each. */
 @media(max-width:1280px){
-  #research-bar .pr-wordmark{font-size:0;gap:0}
+  #research-bar .pr-wordmark{font-size:0;gap:0;justify-content:center;min-width:var(--tos-tap);min-height:var(--tos-tap)}
 }
 @media(max-width:1100px){
   #research-bar{gap:10px}
   #research-bar .experience-toolbar{padding-left:10px}
-  #research-bar .rb-mode-current{display:inline-flex;align-items:center;gap:9px;min-height:34px;padding:0 11px 0 12px;border:1px solid var(--ps-line-strong);border-radius:6px;background:#0a1324b8;color:#f3e6c6;font:500 13px/1 var(--ps-sans);white-space:nowrap;cursor:pointer}
+  #research-bar .rb-mode-current{display:inline-flex;align-items:center;gap:9px;min-height:max(34px,var(--tos-tap));padding:0 11px 0 12px;border:1px solid var(--ps-line-strong);border-radius:6px;background:#0a1324b8;color:#f3e6c6;font:500 13px/1 var(--ps-sans);white-space:nowrap;cursor:pointer}
   #research-bar .rb-mode-current::after{content:'';width:6px;height:6px;margin-top:-4px;border-right:1.5px solid #a9b6c8;border-bottom:1.5px solid #a9b6c8;transform:rotate(45deg)}
   #research-bar .rb-mode-current[aria-expanded=true]{border-color:#c9ad7380}
   #research-bar .experience-modes{position:absolute;top:calc(100% + 8px);left:10px;z-index:3;display:none;flex-direction:column;align-items:stretch;gap:2px;width:min(320px,calc(100vw - 20px));padding:6px;border:1px solid var(--ps-line-strong);border-radius:8px;background:var(--ps-glass);box-shadow:0 18px 50px #000b}
@@ -107,13 +117,13 @@
 }
 /* A narrow bar keeps the name, the mode, the search and "more"; the stands, the library, the language and the history open under "more". */
 @media(max-width:900px){
-  #public-reader-host{--rb-h:56px}
-  #research-bar{gap:8px;padding:0 10px}
+  #public-reader-host{--rb-h:calc(56px + var(--ps-safe-t))}
+  #research-bar{gap:8px;padding:var(--ps-safe-t) calc(10px + var(--ps-safe-r)) 0 calc(10px + var(--ps-safe-l))}
   #research-bar .pr-wordmark::before{width:30px;height:30px}
   #research-bar .experience-toolbar{padding:0;border:0}
   #research-bar .experience-modes{left:0}
   #research-bar .ps-search-box{flex:1 1 auto;min-width:0;margin:0}
-  #research-bar .ps-search{height:38px;padding-right:12px;font-size:14px}
+  #research-bar .ps-search{height:max(38px,var(--tos-tap));padding-right:12px;font-size:16px}
   #research-bar .ps-search-key{display:none}
   #research-bar .ps-search-results{position:fixed;top:calc(var(--rb-h) - 2px);left:8px;right:8px;width:auto;max-height:min(62dvh,560px)}
   #research-bar .pr-toolbar{position:absolute;top:calc(100% - 2px);right:10px;z-index:3;display:none;flex-direction:column;align-items:stretch;gap:10px;width:min(300px,calc(100vw - 20px));margin:0;padding:12px;border:1px solid var(--ps-line-strong);border-radius:10px;background:var(--ps-glass);box-shadow:0 18px 50px #000b}
@@ -140,13 +150,14 @@
 /* The map lives right of the rail; a star or line that the camera carries left passes under the rail, not over its words. */
 #tree.pr-public-space .ps-lens-rail{background:linear-gradient(90deg,#04070ef2 0%,#04070ee0 78%,#04070e00 100%)}
 @media (max-width:760px){#tree.pr-public-space .ps-lens-rail{background:none}}
-#tree .ps-rail-title{margin:0 0 8px;padding-left:10px;color:#6b84a3;font:10px/1.4 var(--ps-sans);letter-spacing:.19em;text-transform:uppercase}
+#tree .ps-rail-title{margin:0 0 8px;padding-left:10px;color:#6b84a3;font:11px/1.4 var(--ps-sans);letter-spacing:.19em;text-transform:uppercase}
 #tree .ps-lens-rail .lens-list{display:grid;gap:2px;margin:0 0 26px}
 #tree .ps-lens-rail .lens{min-height:40px;padding:8px 10px;font:13px/1.3 var(--ps-sans)}
 #tree .ps-lens-rail .lens-icon{font-size:17px}
 /* Lenses that measure stand apart from those that group; the map shows their scale. */
 #tree .ps-lens-divider{display:block;height:1px;margin:6px 10px;background:linear-gradient(90deg,#8ea2ba40,#8ea2ba00)}
 #tree .ps-lens-rail .lens-name{min-width:0}
+#tree .ps-lens-rail .lens-more{display:none}
 /* A measuring lens keeps its few controls at the top of the column. */
 #tree .ps-column>.ps-lens-controls{order:0;margin:0;padding:14px 20px 12px;border-bottom:1px solid var(--ps-line)}
 #tree .ps-column>.ps-lens-controls[hidden]{display:none}
@@ -202,7 +213,7 @@
 #tree .ps-media-thumb:focus-visible{outline:2px solid #dcc690;outline-offset:3px}
 #tree .ps-media-missing,.ps-media-viewer .ps-media-missing{margin:0 0 8px;color:#8ea2ba;font:12.5px/1.55 var(--ps-sans)}
 #tree .ps-media[data-missing] figcaption>:not(.ps-media-sources),#tree .ps-media[data-missing] .ps-media-sources>[data-part="rights"]{display:none}
-.ps-media-viewer{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#04070e;color:#e4e6ea;font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.ps-media-viewer{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border:0;background:#04070e;color:#e4e6ea;font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
 .ps-media-viewer[open]{display:flex;flex-direction:column}
 .ps-media-viewer::backdrop{background:#04070e}
 .ps-media-viewer .ps-media-stage{position:relative;flex:1;min-height:0}
@@ -244,7 +255,7 @@
 
 /* ── orientation: kicker and the path from the whole space to the chosen star ── */
 #tree.pr-public-space .ps-orientation{position:absolute;z-index:3;top:84px;left:var(--ps-map-left);right:var(--ps-map-right);pointer-events:none}
-#tree .ps-orientation .view-kicker{margin:0 0 6px;color:#6f88a6;font:10px/1.4 var(--ps-sans);letter-spacing:.16em;text-transform:uppercase}
+#tree .ps-orientation .view-kicker{margin:0 0 6px;color:#6f88a6;font:11px/1.4 var(--ps-sans);letter-spacing:.16em;text-transform:uppercase}
 #tree .ps-crumb-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
 #tree.pr-public-space .ps-orientation .ps-space-title{margin:0;color:var(--ps-ink);font:400 clamp(24px,2.1vw,31px)/1.2 var(--ps-serif);text-wrap:balance}
 #tree .ps-crumb-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;margin:0;padding:0;list-style:none}
@@ -262,7 +273,7 @@
 #tree.pr-public-space .ps-relations,#tree.pr-public-space[data-journey=true] .ps-relations{position:absolute;z-index:5;left:var(--ps-map-left);right:var(--ps-map-right);bottom:44px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px;white-space:nowrap}
 /* While the card of the controls is up (first visit), the legend of the links under it waits: two layers never share one strip of the screen. */
 #tree.pr-public-space[data-controls=open] .ps-relations{visibility:hidden}
-#tree .ps-relations .relation-toggle{flex:none;padding:6px 0;color:#7f94af;font:10px/1.4 var(--ps-sans);letter-spacing:.14em;text-transform:uppercase}
+#tree .ps-relations .relation-toggle{flex:none;padding:6px 0;color:#7f94af;font:11px/1.4 var(--ps-sans);letter-spacing:.14em;text-transform:uppercase}
 #tree .ps-relations .relation-toggle:hover{color:#f0dfb8}
 #tree .ps-relations .relation-chips{display:flex;flex-wrap:wrap;gap:4px 10px;max-width:none}
 #tree .ps-relations .relation-chip{font:11px/1.3 var(--ps-sans)}
@@ -278,7 +289,7 @@
 }
 #tree .ps-status-legend{display:contents}
 #tree .ps-status-items{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
-#tree .ps-legend-title{padding:6px 0;color:#7f94af;font:10px/1.4 var(--ps-sans);letter-spacing:.14em;text-transform:uppercase}
+#tree .ps-legend-title{padding:6px 0;color:#7f94af;font:11px/1.4 var(--ps-sans);letter-spacing:.14em;text-transform:uppercase}
 #tree .ps-form-chip{display:flex;align-items:center;gap:6px;color:#9bb0c6;font:11px/1.3 var(--ps-sans);cursor:help}
 #tree .ps-form-chip i{display:inline-block;box-sizing:border-box;width:9px;height:9px;border-radius:50%;background:#d6e0ea}
 #tree .ps-form-chip[data-form=proposal] i{border:1.5px solid #c9b6ee;background:transparent}
@@ -300,8 +311,8 @@
 #tree.pr-public-space .ps-column{position:absolute;z-index:8;top:var(--ps-top);right:16px;bottom:14px;left:auto;width:var(--ps-column-w);display:flex;flex-direction:column;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#344a62 transparent;background:var(--ps-glass);border:1px solid #8aa0b82e;border-radius:7px;backdrop-filter:none;box-shadow:0 20px 70px #0209137a}
 #tree .ps-column[hidden]{display:none}
 #tree .ps-column>.reading-top{position:sticky;top:0;z-index:2;order:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 10px 8px 20px;border-bottom:1px solid var(--ps-line);background:#091321}
-#tree .ps-column-title{padding:8px 0;color:#c9b48a;font:10px/1.4 var(--ps-sans);letter-spacing:.16em;text-align:left;text-transform:uppercase;cursor:default}
-#tree .ps-column .reading-top .icon{width:40px;height:40px;font-size:20px}
+#tree .ps-column-title{padding:8px 0;color:#c9b48a;font:11px/1.4 var(--ps-sans);letter-spacing:.16em;text-align:left;text-transform:uppercase;cursor:default}
+#tree .ps-column .reading-top .icon{width:40px;height:max(40px,var(--tos-tap));font-size:20px}
 #tree .ps-column>.ps-route-dock{order:1;padding:4px 20px 6px}
 #tree .ps-column>.ps-panel-content{order:2;padding:12px 20px 26px}
 #tree .ps-column[data-mode=overview]>.ps-panel-content{order:1;padding-bottom:4px}
@@ -320,7 +331,7 @@
 #tree .ps-route-card{display:grid;gap:5px;width:100%;padding:12px 14px;border:1px solid var(--ps-line);border-radius:5px;background:var(--ps-surface);text-align:left;transition:border-color .2s,background .2s}
 #tree .ps-route-card:hover{border-color:#c2ab776c;background:#111c2cb8}
 #tree .ps-route-card[aria-current=true]{border-color:#c9ad7399;box-shadow:inset 2px 0 0 #c9ad73}
-#tree .ps-card-kicker{color:#7f94af;font:10px/1.4 var(--ps-sans);letter-spacing:.12em;text-transform:uppercase}
+#tree .ps-card-kicker{color:#7f94af;font:11px/1.4 var(--ps-sans);letter-spacing:.12em;text-transform:uppercase}
 #tree .ps-route-card strong{color:#e6dcc6;font:17px/1.3 var(--ps-serif);font-weight:400}
 #tree .ps-route-card small{color:#9fb0c3;font:12px/1.5 var(--ps-sans)}
 #tree .ps-card-voices{color:#c8b88f;font:11px/1.5 var(--ps-sans)}
@@ -387,7 +398,7 @@
 #tree .ps-panel .reading-bottom .text-button{font-size:12px}
 #tree .ps-panel .text-button,#tree .ps-panel .primary{font-size:12px}
 #tree .ps-panel .ps-walk-branch{margin:4px 0 16px}
-#tree .ps-ladder{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 14px;color:#6f8aa7;font:10px/1.4 var(--ps-sans);letter-spacing:.1em;text-transform:uppercase;cursor:help}
+#tree .ps-ladder{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 14px;color:#6f8aa7;font:11px/1.4 var(--ps-sans);letter-spacing:.1em;text-transform:uppercase;cursor:help}
 #tree .ps-rung{padding:2px 0;border-bottom:1px solid transparent}
 #tree .ps-rung[aria-current=true]{color:var(--ps-gold);border-color:#c9ad7380}
 #tree .ps-rung-sep{color:#4f6681}
@@ -399,7 +410,7 @@
 /* ── my research: the same slot, a little wider ── */
 #tree.pr-public-space .ps-personal{position:absolute;z-index:8;top:var(--ps-top);right:16px;bottom:14px;left:auto;width:var(--ps-personal-w);padding:0 22px 24px;overflow-y:auto;overscroll-behavior:contain;background:var(--ps-glass);border:1px solid #8aa0b82e;border-radius:7px;backdrop-filter:none;box-shadow:0 20px 70px #0209137a}
 #tree .ps-personal>.reading-top{position:sticky;top:0;z-index:2;margin:0 -22px 14px;padding:8px 10px 8px 22px;border-bottom:1px solid var(--ps-line);background:#091321f2}
-#tree .ps-personal .reading-top .icon{width:40px;height:40px}
+#tree .ps-personal .reading-top .icon{width:40px;height:max(40px,var(--tos-tap))}
 #tree .ps-personal .pr-question-label{display:grid;gap:9px;margin:0 0 12px;color:#dfd4bf;font:18px/1.4 var(--ps-serif)}
 #tree .ps-personal .ps-question-input{width:100%;min-height:92px;border-color:#64768b60;background:#081321;color:#e7e0d2;font:13px/1.8 var(--ps-sans)}
 #tree .ps-personal .pr-save-state,#tree .ps-personal .pr-provider-state{color:#8494a8;font:12px/1.6 var(--ps-sans)}
@@ -561,23 +572,38 @@
 /* ── narrow screens: header, lens chips, map, a reading sheet over a tool bar ── */
 @media(max-width:760px){
   #tree.pr-public-space{--ps-edge:12px;min-height:0}
-  #tree.pr-public-space .ps-lens-rail{top:calc(var(--rb-h,56px) + 4px);left:8px;right:8px;bottom:auto;width:auto;overflow:visible}
+  /* The lenses are the phone's navigation bar, at the foot of the screen in the thumb's reach (Material 3 navigation bar,
+     Apple's tab bar): an icon over its name, the chosen one on a pill of gold. */
+  #tree.pr-public-space .ps-lens-rail{top:auto;left:0;right:0;bottom:0;z-index:12;width:auto;height:var(--ps-nav);box-sizing:border-box;overflow:visible;padding:0 var(--ps-safe-r) var(--ps-safe-b) var(--ps-safe-l);border-top:1px solid var(--ps-line);background:#060c17f2;backdrop-filter:blur(14px)}
   #tree .ps-rail-title,#tree .ps-main-actions{display:none}
-  #tree .ps-lens-rail .lens-list{display:flex;gap:2px;margin:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
-  #tree .ps-lens-rail .lens{flex:1 0 auto;flex-direction:column;justify-content:center;gap:2px;min-width:58px;min-height:52px;padding:4px 6px;font-size:11px;white-space:nowrap;border-left:0;border-bottom:1px solid transparent;border-radius:4px 4px 0 0}
-  #tree .ps-lens-rail .lens[aria-pressed=true]{border-bottom-color:#c6ae7c;background:linear-gradient(0deg,#d0b77b13,transparent)}
-  #tree .ps-lens-rail .lens-icon{font-size:18px;line-height:20px}
+  #tree .ps-lens-rail .lens-list{display:flex;gap:0;height:64px;margin:0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-inline:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  #tree .ps-lens-rail .lens{flex:1 0 auto;flex-direction:column;justify-content:center;gap:4px;min-width:64px;height:64px;min-height:0;padding:6px 4px;font-size:12px;font-weight:500;white-space:nowrap;border:0;border-radius:0;background:none}
+  #tree .ps-lens-rail .lens-icon{display:grid;place-items:center;width:56px;height:28px;border-radius:14px;font-size:18px;line-height:20px;transition:background-color .2s}
+  #tree .ps-lens-rail .lens[aria-pressed=true]{background:none;color:var(--ps-gold)}
+  #tree .ps-lens-rail .lens[aria-pressed=true] .lens-icon{background:#d0b77b2e}
+  #tree .ps-lens-rail .lens:focus-visible{outline-offset:-4px}
+  /* Four lenses and "More" share the bar evenly; "More" unfolds the rest in rows above it, the bar's own row staying put. */
+  #tree .ps-lens-rail[data-overflow=true] .lens-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;-webkit-mask-image:none;mask-image:none}
+  #tree .ps-lens-rail[data-overflow=true] .lens{min-width:0}
+  #tree .ps-lens-rail[data-overflow=true] .lens-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #tree .ps-lens-rail[data-overflow=true] .lens-more{display:flex}
+  #tree .ps-lens-rail[data-overflow=true]:not([data-open=true]) :is(.lens[data-extra],.ps-lens-divider){display:none}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true]{height:auto}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .lens-list{height:auto}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .lens[data-extra]{order:-1;border-bottom:1px solid var(--ps-line)}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .ps-lens-divider{display:none}
+  #tree .ps-lens-rail[data-overflow=true][data-open=true] .lens:nth-child(1 of .lens:not([data-extra])){grid-column-start:1}
   #tree .ps-lens-divider{flex:none;width:1px;height:auto;margin:10px 3px;background:#8ea2ba38}
-  #tree.pr-public-space .ps-orientation{top:calc(var(--rb-h,56px) + 64px);left:16px;right:16px}
+  #tree.pr-public-space .ps-orientation{top:calc(var(--rb-h,56px) + 8px);left:calc(16px + var(--ps-safe-l));right:calc(16px + var(--ps-safe-r))}
   #tree.pr-public-space .ps-orientation .ps-space-title{flex:0 1 auto;min-width:0;overflow:hidden;font-size:21px;white-space:nowrap;text-overflow:ellipsis}
   #tree .ps-crumb.ps-crumb-root{display:block;max-width:none;font:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  #tree .ps-orientation .view-kicker{font-size:9px;margin-bottom:4px}
+  #tree .ps-orientation .view-kicker{font-size:11px;margin-bottom:4px}
   #tree .ps-crumb-row{flex-wrap:nowrap;overflow:hidden}
   #tree .ps-crumb-list{flex-wrap:nowrap;min-width:0;overflow:hidden}
   #tree .ps-crumb{max-width:16ch;font-size:14px}
   #tree .ps-crumb-item:not(:last-child) .ps-crumb{max-width:11ch}
   /* tool bar */
-  #tree.pr-public-space .ps-footer{left:8px;right:8px;bottom:6px;display:block;pointer-events:none}
+  #tree.pr-public-space .ps-footer{left:calc(8px + var(--ps-safe-l));right:calc(8px + var(--ps-safe-r));bottom:calc(6px + var(--ps-nav));display:block;pointer-events:none}
   #tree .ps-footer .posture-button,#tree .ps-footer .space-count,#tree .ps-footer .save-state{display:none}
   #tree .ps-footer .footer-tools{display:flex;width:100%;gap:2px;margin:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;border:1px solid #8296ad2b;border-radius:6px;background:#081321}
   #tree .ps-footer .footer-tools .icon{width:44px;height:44px;font-size:19px}
@@ -587,13 +613,17 @@
   #tree .ps-footer .footer-tools :is([data-tool=routes],[data-tool=research]){display:flex;align-items:center;gap:6px;width:auto;padding:0 12px}
   #tree .ps-footer .ps-tool-label{display:inline;font:12px/1.3 var(--ps-sans);white-space:nowrap}
   /* reading sheet: its top bar always in reach above the tool bar */
-  #tree.pr-public-space .ps-column{top:auto;left:8px;right:8px;bottom:60px;width:auto;min-height:0;max-height:min(44dvh,420px);border-radius:10px 10px 7px 7px;box-shadow:0 -14px 50px #0209138c}
-  #tree .ps-column>.reading-top{padding:4px 6px 4px 16px;border-radius:10px 10px 0 0}
+  #tree.pr-public-space .ps-column{top:auto;left:calc(8px + var(--ps-safe-l));right:calc(8px + var(--ps-safe-r));bottom:calc(60px + var(--ps-nav));width:auto;min-height:0;max-height:min(44dvh,420px);border-radius:10px 10px 7px 7px;box-shadow:0 -14px 50px #0209138c}
+  #tree .ps-column>.reading-top{padding:10px 6px 4px 16px;border-radius:10px 10px 0 0;touch-action:none;-webkit-user-select:none;user-select:none}
+  /* The handle says the sheet can be pulled; the whole top bar is the place to pull it by. */
+  #tree .ps-column>.reading-top::before{content:'';position:absolute;top:5px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:#8fa1b466;pointer-events:none}
+  #tree.pr-public-space[data-dragging=true]{-webkit-user-select:none;user-select:none}
+  #tree.pr-public-space[data-dragging=true] .ps-column{transition:none}
   #tree .ps-column-title{flex:1;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
   #tree .ps-column-title::after{content:'▴';margin-left:auto;padding-right:6px;color:#8fa1b4;font-size:12px;letter-spacing:0}
   #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-column-title::after{content:'▾'}
-  #tree.pr-public-space[data-sheet=full] .ps-column{max-height:calc(100dvh - var(--rb-h,56px) - 72px)}
-  @media (prefers-reduced-motion:no-preference){#tree.pr-public-space .ps-column{transition:max-height .28s ease-out}}
+  #tree.pr-public-space[data-sheet=full] .ps-column{max-height:calc(100dvh - var(--rb-h,56px) - 72px - var(--ps-nav))}
+  @media (prefers-reduced-motion:no-preference){#tree.pr-public-space .ps-column{transition:max-height .28s cubic-bezier(.2,0,0,1),bottom .28s cubic-bezier(.2,0,0,1),translate .2s cubic-bezier(.2,0,0,1)}}
   #tree.pr-public-space[data-sheet=full] :is(.ps-map-tools,.ps-relations){visibility:hidden}
   #tree.pr-public-space[data-sheet=peek] .ps-column>:not(.reading-top){display:none}
   #tree.pr-public-space[data-sheet=peek] .ps-column>.reading-top{border-bottom:0;border-radius:10px}
@@ -607,38 +637,44 @@
   #tree .ps-column>.ps-panel-content{padding:10px 16px 22px}
   #tree.pr-public-space .ps-panel h1{font-size:22px}
   #tree .ps-column .ps-panel-content,#tree .ps-panel .body{font-size:14px}
-  #tree.pr-public-space .ps-personal{top:auto;left:8px;right:8px;bottom:60px;width:auto;min-height:0;max-height:76dvh;padding:0 16px 20px}
+  #tree.pr-public-space .ps-personal{top:auto;left:calc(8px + var(--ps-safe-l));right:calc(8px + var(--ps-safe-r));bottom:calc(60px + var(--ps-nav));width:auto;min-height:0;max-height:calc(76dvh - var(--ps-nav));padding:0 16px 20px}
   #tree .ps-personal>.reading-top{margin:0 -16px 12px;padding-left:16px}
   /* One row stands above the sheet's top bar: at its left the word "Links", which opens the legend whole, at its right the
      map's tools. While the sheet only lists the routes, the tool bar's "Routes" holds them, and the row comes down to it. */
-  #tree.pr-public-space .ps-relations,#tree.pr-public-space[data-journey=true] .ps-relations{left:10px;right:auto;bottom:118px;display:block}
+  #tree.pr-public-space .ps-relations,#tree.pr-public-space[data-journey=true] .ps-relations{left:calc(10px + var(--ps-safe-l));right:auto;bottom:calc(118px + var(--ps-nav));display:block}
   #tree .ps-relations :is(.relation-chips,.ps-status-legend){display:none}
   #tree .ps-relations .relation-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--ps-line);border-radius:6px;background:#081321c7;backdrop-filter:blur(10px);color:#a9bdd3;font-size:11px}
   #tree .ps-relations .relation-toggle:before{content:'';flex:none;width:16px;height:9px;background:linear-gradient(currentColor,currentColor) 0 0/16px 1.5px no-repeat,repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px) 0 50%/16px 1.5px no-repeat,repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px) 0 100%/16px 1.5px no-repeat}
   #tree .ps-relations[data-filtered=true] .relation-toggle:after{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:#e1c697}
-  #tree .ps-map-tools{top:auto;right:10px;bottom:118px;grid-auto-flow:column}
-  #tree .ps-map-tools .icon{width:36px;height:36px}
+  #tree .ps-map-tools{top:auto;right:calc(10px + var(--ps-safe-r));bottom:calc(118px + var(--ps-nav));grid-auto-flow:column}
+  #tree .ps-map-tools .icon{width:var(--tos-tap);height:var(--tos-tap)}
   #tree.pr-public-space[data-sheet=peek][data-column=overview] .ps-column{display:none}
-  #tree.pr-public-space[data-sheet=peek][data-column=overview] :is(.ps-relations,.ps-map-tools){bottom:60px}
+  #tree.pr-public-space[data-sheet=peek][data-column=overview] :is(.ps-relations,.ps-map-tools){bottom:calc(60px + var(--ps-nav))}
   #tree .ps-footer [data-tool=routes][data-count]:after{content:'· ' attr(data-count);color:#8fa1b4;font:12px/1.3 var(--ps-sans)}
   /* An open card leaves the upper part of the map in view, and the map's tools stand just above the card. */
   #tree.pr-public-space[data-sheet=open] .ps-relations{visibility:hidden}
-  #tree.pr-public-space[data-sheet=open] .ps-map-tools{bottom:calc(68px + min(44dvh,420px))}
+  /* One window over the map at a time: an open card stands right on the lens bar, and the tool bar under it steps aside until the card folds. */
+  #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-footer{visibility:hidden}
+  #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-column{bottom:calc(8px + var(--ps-nav))}
+  #tree.pr-public-space[data-sheet=full] .ps-column{max-height:calc(100dvh - var(--rb-h,56px) - 24px - var(--ps-nav))}
+  #tree.pr-public-space[data-sheet=open] .ps-map-tools{bottom:calc(16px + min(44dvh,420px) + var(--ps-nav))}
   #tree .ps-column-tab{display:none}
   #tree .ps-compare-bar{left:10px;right:10px;top:calc(var(--rb-h,56px) + 100px);max-height:48dvh;padding:12px}
   #tree .ps-compare-columns{grid-template-columns:1fr;gap:7px}
   #tree .ps-pick-mode{top:calc(var(--rb-h,56px) + 100px);left:12px;right:12px;width:auto;justify-content:space-between}
-  .ps-dialog{max-height:calc(100dvh - 24px);margin:auto}
+  .ps-dialog{max-height:calc(100dvh - 24px - var(--ps-safe-t) - var(--ps-safe-b));margin:auto}
   .ps-dialog .dialog-top{padding:10px 16px}
-  .ps-dialog .dialog-content{max-height:calc(100dvh - 100px);padding:16px;overflow:auto}
+  .ps-dialog .dialog-content{max-height:calc(100dvh - 100px - var(--ps-safe-t) - var(--ps-safe-b));padding:16px;overflow:auto}
   .ps-dialog-intro,.ps-field,.ps-branch span,.ps-branch small{font-size:13px}
-  .ps-dialog:has(.ps-collection){max-height:calc(100dvh - 20px)}
-  .ps-dialog .dialog-content.ps-collection{max-height:calc(100dvh - 105px)}
+  .ps-dialog:has(.ps-collection){max-height:calc(100dvh - 20px - var(--ps-safe-t) - var(--ps-safe-b))}
+  .ps-dialog .dialog-content.ps-collection{max-height:calc(100dvh - 105px - var(--ps-safe-t) - var(--ps-safe-b))}
   .ps-collection-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   #tree .tree-star .star-sub{font-size:10px}
 }
-/* On the narrowest phones "Links" is its sign alone, so the map's tools keep their row. */
-@media(max-width:374px){#tree .ps-relations .relation-toggle{gap:0;font-size:0;letter-spacing:0}#tree .ps-relations[data-filtered=true] .relation-toggle:after{margin-left:6px}}
+/* On the narrowest phones the six map tools keep 40px, still well over WCAG 2.5.8's 24px, so they keep their row. */
+@media(max-width:374px){#tree .ps-map-tools .icon{width:min(40px,var(--tos-tap))}#research-bar .ps-search{padding:0 8px}}
+/* Six touch-sized tools leave the word "Links" no room beside them until 440px: there it is its sign alone. */
+@media(max-width:440px){#tree .ps-relations .relation-toggle{gap:0;font-size:0;letter-spacing:0}#tree .ps-relations[data-filtered=true] .relation-toggle:after{margin-left:6px}}
 /* Opened whole, the legend names the forms of a star under the kinds of link. */
 #tree .ps-relation-forms .ps-legend-title{display:block;margin:16px 0 0}
 /* Each sign stands under the lines of the kinds above it, its word under theirs. */
@@ -688,17 +724,17 @@
 @media (prefers-reduced-motion:reduce){#tree .ps-hint{animation:none}}
 
 /* ── the controls card: the gestures of the space, once, like a game's controls, in a corner of the map ── */
-#tree .ps-controls{position:absolute;z-index:30;left:20px;top:auto;bottom:120px;box-sizing:border-box;width:min(440px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 14px 14px;border:1px solid #c9ad7347;border-radius:9px;background:linear-gradient(170deg,#0b1729,#070f1b);box-shadow:0 18px 52px #000b,0 0 0 1px #0006;color:#d6dfeb;animation:ps-controls-in .35s ease-out}
+#tree .ps-controls{position:absolute;z-index:30;left:calc(20px + var(--ps-safe-l));top:auto;bottom:calc(120px + var(--ps-nav));box-sizing:border-box;width:min(440px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 14px 14px;border:1px solid #c9ad7347;border-radius:9px;background:linear-gradient(170deg,#0b1729,#070f1b);box-shadow:0 18px 52px #000b,0 0 0 1px #0006;color:#d6dfeb;animation:ps-controls-in .35s ease-out}
 #tree .ps-controls[hidden]{display:none}
 #tree .ps-controls-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px}
-#tree .ps-controls-title{margin:0;color:var(--ps-gold);font:600 10px/1.4 var(--ps-sans);letter-spacing:.16em;text-transform:uppercase}
+#tree .ps-controls-title{margin:0;color:var(--ps-gold);font:600 11px/1.4 var(--ps-sans);letter-spacing:.16em;text-transform:uppercase}
 #tree .ps-controls-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px;margin:0;padding:0;list-style:none}
 #tree .ps-controls-row{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-content:start;column-gap:10px;row-gap:1px;align-items:start}
 #tree .ps-controls-sign{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border:1px solid #8aa0b833;border-radius:6px;color:#e3cf9e;background:#0d1b2e}
 #tree .ps-controls-sign svg{width:23px;height:23px}
 #tree .ps-controls-gesture{color:#eef0f3;font:500 12px/1.3 var(--ps-sans)}
-#tree .ps-controls-action{color:#a9b8c9;font:11.5px/1.35 var(--ps-sans)}
-#tree .ps-controls-close{flex:none;min-height:28px;padding:0 13px;border:1px solid #c9ad7370;border-radius:5px;background:#d0b77b1c;color:#f0dfb8;font:600 11.5px/1 var(--ps-sans);letter-spacing:.03em;cursor:pointer}
+#tree .ps-controls-action{color:#a9b8c9;font:12px/1.35 var(--ps-sans)}
+#tree .ps-controls-close{flex:none;min-height:max(28px,var(--tos-tap));padding:0 13px;border:1px solid #c9ad7370;border-radius:5px;background:#d0b77b1c;color:#f0dfb8;font:600 12px/1 var(--ps-sans);letter-spacing:.03em;cursor:pointer}
 #tree .ps-controls-close:hover{background:#d0b77b33}
 #tree .ps-map-tools .ps-controls-tool svg{width:20px;height:20px}
 #tree .ps-map-tools .ps-controls-tool[hidden]{display:none}
@@ -714,7 +750,7 @@
   #tree.pr-public-space .ps-controls-sign{width:24px;height:24px;border-radius:5px}
   #tree.pr-public-space .ps-controls-sign svg{width:18px;height:18px}
   #tree.pr-public-space .ps-controls-gesture{font-size:11px}
-  #tree.pr-public-space .ps-controls-action{font-size:10.5px;line-height:1.3}
+  #tree.pr-public-space .ps-controls-action{font-size:11px;line-height:1.3}
 }
 /* On a phone they stand in one row the reader slides through, low over the space. */
 @media (max-width:759px){
@@ -737,7 +773,7 @@
 :is(#tree,.experience-prompt) .ps-own-form textarea::placeholder{color:#7f97b0}
 :is(#tree,.experience-prompt) .ps-own-form textarea:focus{outline:none;border-color:#b3d9c4aa;box-shadow:0 0 0 2px #b3d9c422}
 :is(#tree,.experience-prompt) .ps-own-write{min-height:36px;white-space:nowrap}
-:is(#tree,.experience-prompt) .ps-own-around summary{cursor:pointer;color:#8ea2ba;font:600 10px/1.6 var(--ps-sans);letter-spacing:.1em;text-transform:uppercase}
+:is(#tree,.experience-prompt) .ps-own-around summary{cursor:pointer;color:#8ea2ba;font:600 11px/1.6 var(--ps-sans);letter-spacing:.1em;text-transform:uppercase}
 :is(#tree,.experience-prompt) .ps-own-around[open] summary{margin-bottom:4px}
 :is(#tree,.experience-prompt) .ps-own-line{display:grid;gap:3px;width:100%;padding:2px 0 8px;border:0;border-bottom:1px solid #8da5c01a;background:none;color:#d5ecdf;text-align:left;cursor:pointer}
 :is(#tree,.experience-prompt) .ps-own-line .eyebrow{color:#9fcfb5}
@@ -746,7 +782,7 @@
 :is(#tree,.experience-prompt) .ps-own-near,:is(#tree,.experience-prompt) .ps-own-follows{display:grid;gap:4px}
 :is(#tree,.experience-prompt) .ps-own-near .eyebrow,:is(#tree,.experience-prompt) .ps-own-follows .eyebrow{margin:2px 0 2px}
 :is(#tree,.experience-prompt) .ps-own-choice{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;padding:7px 9px;border:1px solid #8aa0b82e;border-radius:4px;background:#0a1422;color:#c9d4df;text-align:left;font:13px/1.35 var(--ps-sans);cursor:pointer}
-:is(#tree,.experience-prompt) .ps-own-choice small{flex:none;color:#7f97b0;font-size:10.5px;letter-spacing:.04em}
+:is(#tree,.experience-prompt) .ps-own-choice small{flex:none;color:#7f97b0;font-size:11px;letter-spacing:.04em}
 :is(#tree,.experience-prompt) .ps-own-choice:hover{border-color:#b3d9c466}
 :is(#tree,.experience-prompt) .ps-own-choice[aria-pressed=true]{border-color:#b3d9c4;background:#13302a;color:#eaf6ef}
 :is(#tree,.experience-prompt) .ps-own-choice[aria-pressed=true]::before{content:'◌';margin-right:6px;color:#b3d9c4}
@@ -909,7 +945,7 @@
 #tree .ps-bench-tools>*{margin:0}
 #tree .ps-bench-step{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--ps-line)}
 #tree .ps-bench-step:last-child{border-right:0}
-#tree .ps-bench-step-title{margin:0;padding:14px 28px 0;color:var(--ps-faint);font:600 10px/1.4 var(--ps-sans);letter-spacing:.18em;text-transform:uppercase}
+#tree .ps-bench-step-title{margin:0;padding:14px 28px 0;color:var(--ps-faint);font:600 11px/1.4 var(--ps-sans);letter-spacing:.18em;text-transform:uppercase}
 #tree .ps-bench-step-title[aria-current=true]{color:var(--ps-gold-soft)}
 #tree .ps-bench-step-caption{margin:3px 28px 10px;color:var(--ps-faint);font:italic 12.5px/1.5 var(--ps-serif)}
 #tree .ps-bench-tray{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#344a62 transparent;padding:2px 28px 36px}
@@ -1021,7 +1057,7 @@
 #tree .ps-trial-lens[hidden]{display:none}
 
 /* A window into the sky (G5): a chip says the phone turns the space, and closes the window. */
-#tree .ps-sky-window{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;align-items:center;gap:10px;transform:translateX(-50%);padding:6px 8px 6px 14px;border:1px solid #dcc69088;border-radius:999px;background:#08111ff0;color:#e9dcc0;font:500 13px/1.3 var(--ps-sans);box-shadow:0 8px 24px #0009}
+#tree .ps-sky-window{position:absolute;left:50%;bottom:calc(16px + max(var(--ps-safe-b),var(--ps-nav)));z-index:31;display:flex;align-items:center;gap:10px;transform:translateX(-50%);padding:6px 8px 6px 14px;border:1px solid #dcc69088;border-radius:999px;background:#08111ff0;color:#e9dcc0;font:500 13px/1.3 var(--ps-sans);box-shadow:0 8px 24px #0009}
 #tree .ps-sky-window[hidden]{display:none}
 
 /* Highlight categories of the research layer (A2): one at a time, and the legend names the channel. */
@@ -1064,4 +1100,42 @@
   .ps-dialog .dialog-top:has(>.ps-language){flex-wrap:wrap;row-gap:10px}
   .ps-dialog .dialog-top>.ps-language{order:1;flex:1 0 100%;margin:0}
   :is(#tree,body) .ps-dialog .dialog-top>.ps-language .ps-locale-select{flex:1 1 0;min-width:0;max-width:none}
+}
+/* Response to touch. A finger hides what it presses, so a pressed control answers at once with a state layer over its own
+   colour (Material 3's pressed state, 10 to 12 per cent), in place of the browser's grey flash; a pointer that hovers keeps its hover. */
+@media (hover:none){
+  #tree :is(button,[role=button],a){-webkit-tap-highlight-color:transparent}
+  #tree :is(button,[role=button]):not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 12%,transparent)}
+  #tree .ps-lens-rail .lens:not(:disabled):active{box-shadow:none}
+  #tree .ps-lens-rail .lens:active .lens-icon{background:color-mix(in srgb,currentColor 14%,transparent)}
+}
+/* On a phone the open card already names the chosen star at its top: the heading keeps only the way to it. */
+@media(max-width:760px){
+  #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-crumb-item:has(>.ps-crumb-current){display:none}
+}
+/* The tool bar's "More actions" exists only on a phone; a wide screen shows every action, named, in the rail. */
+#tree .ps-footer .ps-tools-more{display:none}
+@media(max-width:760px){
+  /* Folded, the bar holds the two ways in and the fold's sign, all in reach without a scroll. */
+  #tree .ps-footer .footer-tools{overflow:visible}
+  #tree .ps-footer .footer-tools>.ps-tools-more{display:flex;flex:none;order:3;margin-left:auto}
+  #tree .ps-footer .ps-tools-more .ps-tool-label{display:none}
+  #tree .ps-footer .footer-tools>[data-tool=research]{flex:0 1 auto;min-width:0}
+  #tree .ps-footer .footer-tools>[data-tool=research] .ps-tool-label{overflow:hidden;text-overflow:ellipsis}
+  #tree .ps-footer:not([data-open=true]) .footer-tools>:not([data-tool=routes],[data-tool=research],.ps-tools-more){display:none}
+  /* Opened, the actions stand named in two columns above the bar, which keeps its own row and place. */
+  /* On a short screen (a phone turned on its side) the open actions keep below the top bar and scroll within their own box. */
+  #tree .ps-footer[data-open=true] .footer-tools{flex-wrap:wrap;max-height:calc(100dvh - var(--rb-h,56px) - var(--ps-nav) - 18px);overflow-y:auto;overscroll-behavior:contain;padding:6px;box-shadow:0 -14px 50px #0209138c}
+  #tree .ps-footer[data-open=true] .footer-tools>*{order:1;flex:0 0 calc(50% - 1px);display:flex;align-items:center;justify-content:flex-start;gap:10px;width:auto;min-width:0;padding:0 12px;text-align:start}
+  #tree .ps-footer[data-open=true] .ps-tool-label{overflow:hidden;white-space:normal;line-height:1.25}
+  #tree .ps-footer[data-open=true] .footer-tools>i{display:block;order:2;flex:1 0 100%;height:0;margin:4px 0;padding:0;border-top:1px solid #8296ad2b}
+  #tree .ps-footer[data-open=true] .footer-tools>:is([data-tool=routes],[data-tool=research],.ps-tools-more){order:3;flex:none}
+  /* A wrapping row would push the research to a line of its own before it shrinks: it starts from nothing and takes what is left. */
+  #tree .ps-footer[data-open=true] .footer-tools>[data-tool=research]{flex:1 1 0}
+  #tree .ps-footer[data-open=true] .footer-tools>.ps-tools-more{flex:none;width:var(--tos-tap);margin-left:auto;padding:0;justify-content:center}
+  #tree .ps-footer[data-open=true] .footer-tools>[data-tool=research] .ps-tool-label{white-space:nowrap}
+  #tree .ps-footer[data-open=true] .footer-tools>[hidden]{display:none}
+  /* The open actions are the one window over the map: the collecting button waits behind them. */
+  body:has(#tree .ps-footer[data-open=true]) .cl-fab{visibility:hidden}
+  #tree .ps-footer .ps-tools-more[aria-expanded=true]{color:#e1c697;box-shadow:inset 0 0 0 100vmax #d0b77b2e}
 }
