@@ -3,7 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterEach,describe,expect,it} from 'vitest';
 import {acceptedEdges,acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects,proposedLink,readingsOfPlace} from '../../../../bonsai/lib/accepted-links.mjs';
-import {applyAccepted,noteId} from '../../../../bonsai/lib/apply-accepted.mjs';
+import {actWriter,applyAccepted,noteId} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 const collection=JSON.parse(readFileSync(join(root,'bonsai','antiquity','collection.json'),'utf8'));
@@ -240,5 +240,20 @@ describe('the applier at the person\'s bridge',()=>{
   });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);
+  });
+});
+
+describe('act writer', () => {
+  it('splits appends to stay inside the bridge request limit', async () => {
+    const sent = [];
+    const call = async (path, body) => path === 'hello' ? {body: 4000} : (sent.push(JSON.stringify(body).length), {appended: body.length});
+    const acts = Array.from({length: 12}, (_, i) => ({id: `n${i}`, body: {text: 'x'.repeat(500)}}));
+    await actWriter(call)(acts);
+    expect(sent.length).toBeGreaterThan(1);
+    expect(Math.max(...sent)).toBeLessThanOrEqual(3000);
+    const big = [{id: 'huge', body: {text: 'y'.repeat(5000)}}];
+    sent.length = 0;
+    await actWriter(call)(big);
+    expect(sent.length).toBe(1);
   });
 });
