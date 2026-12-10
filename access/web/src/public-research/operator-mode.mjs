@@ -60,7 +60,7 @@ export function createOperatorMode({doc=document,sky=()=>null,hand=()=>null,loca
   const reduced=()=>!!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const words=()=>{const language=String(locale());if(language.startsWith('ru'))return WORDS.ru;return Object.fromEntries(Object.entries(WORDS.en).map(([key,text])=>[key,localeText(text,language)]));};
   // The space takes the room the chrome left (or gives it back): the sky measures its free area again.
-  const reflow=()=>{try{sky()?.refresh?.();}catch{}win.dispatchEvent(new win.Event('resize'));};
+  const reflow=()=>{try{sky()?.refresh?.();}catch{}win.dispatchEvent(new win.Event('tos-sky-obstacles'));win.dispatchEvent(new win.Event('resize'));};
   /** What the full mode keeps out of the frame now, by selector. */
   const hidden=()=>mode==='full'?OPERATOR_CHROME.filter(selector=>doc.querySelector(selector)):[];
   function apply(){

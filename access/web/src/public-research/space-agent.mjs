@@ -75,10 +75,21 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       ...FIXED_KEYS.map(([action,code,mods,does])=>({action,code,label:[mods.ctrl&&'Ctrl',mods.shift&&'Shift',keyLabel(code)].filter(Boolean).join('+'),mods,does}))];
   }
   // A scene is read once per drawn frame: a second look at the same frame is the first one's.
+  // A scene also holds what the page lays over the sky (who answers under each star, where the window is), so a layer
+  // that opens or closes over a resting sky makes a new one: the page's changes of visibility are counted, and the
+  // scene is read again when the count, the window or the frame moved on.
+  let pageEpoch=0,pageWatch=null;
+  function pageKey(){
+    if(!pageWatch&&doc.defaultView?.MutationObserver){
+      pageWatch=new doc.defaultView.MutationObserver(records=>{const own=hand?.element,mine=node=>!!own&&(own.contains(node)||!!node.classList?.contains('agent-hand-finger'));if(records.some(r=>!mine(r.target)))pageEpoch++;});
+      pageWatch.observe(doc.body??doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','class','style','inert','aria-modal','aria-hidden']});
+    }
+    const win=doc.defaultView;return `${pageEpoch}:${win?.innerWidth}x${win?.innerHeight}:${win?.scrollX},${win?.scrollY}`;
+  }
   function scene(){
-    const s=view(),frame=s.camera().frame;
-    if(cached?.frame===frame)return {value:cached,ms:0,cached:true};
-    const read=timed('scene',()=>s.scene());cached=read.value;
+    const s=view(),frame=s.camera().frame,page=pageKey();
+    if(cached?.frame===frame&&cached.page===page)return {value:cached,ms:0,cached:true};
+    const read=timed('scene',()=>s.scene());cached=read.value;cached.page=pageKey();
     // The last few scenes are kept so that a diff can be asked against a scene the agent already holds.
     const token=`s${++stamp}`;cached.token=token;kept.set(token,cached);if(kept.size>8)kept.delete(kept.keys().next().value);
     return {...read,cached:false};
@@ -260,7 +271,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
     replay(items){return body().replay(items);},
     /** Start the eyes' watch if the space was not open when they were made. */
     watch,
-    dispose(){stopWatch?.();stopWatch=null;hand?.dispose();hand=null;kept.clear();cached=null;},
+    dispose(){stopWatch?.();stopWatch=null;pageWatch?.disconnect();pageWatch=null;hand?.dispose();hand=null;kept.clear();cached=null;},
   };
   return agent;
 }

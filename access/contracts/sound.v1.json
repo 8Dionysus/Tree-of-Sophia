@@ -26,6 +26,14 @@
     "full": {"ru": "Полно", "en": "Full", "plays": ["quiet", "full"], "default": true}
   },
   "defaults": {"mode": "full", "volume": 0.6, "hand": false},
+  "timing": {
+    "why": "The language's own measures, the same on every deployment (a person's ear, not a machine's budget): set by listening to the palette and the scene (access/web/tools/sound/record.mjs), read by the planner from here.",
+    "spacing_ms": 70,
+    "repeat_ms": 300,
+    "habit_window_ms": 60000,
+    "habit_step": 0.4,
+    "habit_floor": 0.2
+  },
   "manners": {
     "habituation": "Each play of a voice within the last minute lowers its next play: gain × 1/(1 + 0.4·n), never below 0.2.",
     "spacing": "No two sounds start closer than 70 ms, except that a whisper never holds back a quiet-tier voice; the same voice not closer than 300 ms (a burst of ten proposals is one sound).",

@@ -25,6 +25,8 @@ test('every key of the stand is in the registry with its default chord', () => {
   }
   expect(remapped(remaps.get('layer'), {layer: 'KeyY'})).toBe('KeyY');
   expect(remapped(remaps.get('palette'), {palette: 'KeyP'})).toBe('Ctrl+KeyP');
+  // The Shift form of a remapped key follows it (public-space reads keys.bench for both).
+  expect(remapped(keymap.bindings.find(b => b.id === 'bench-open'), {bench: 'KeyN'})).toBe('Shift+KeyN');
 });
 
 test('every binding names a page command that exists, or an owner of its own, and a touch form', () => {

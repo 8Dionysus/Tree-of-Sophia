@@ -46,3 +46,32 @@ describe('the agent hand',()=>{
     expect(()=>{'use strict';event.tosAgent=false;}).toThrow();expect(event.tosAgent).toBe(true);
   });
 });
+
+describe('the agent hand’s button and keyboard focus',()=>{
+  it('moves focus as a browser’s mouse-down does: to the control under it, or away from a field it leaves',async()=>{
+    const {Window}=await import('happy-dom');const {createAgentHand}=await import('./agent-hand.mjs');
+    const window=new Window({url:'http://localhost/antiquity/'});const document=window.document;
+    document.body.innerHTML='<input id="search"><div id="sky"><span id="star" data-node="a"></span></div><button id="go">Go</button><div id="held"></div>';
+    const search=document.getElementById('search'),star=document.getElementById('star'),go=document.getElementById('go'),held=document.getElementById('held');
+    held.addEventListener('mousedown',event=>event.preventDefault());
+    let under=star;document.elementFromPoint=()=>under;
+    const hand=createAgentHand({doc:document,seed:7,visible:false});
+    search.focus();expect(document.activeElement).toBe(search);
+    await hand.click();expect(document.activeElement).not.toBe(search);
+    under=go;await hand.click();expect(document.activeElement).toBe(go);
+    search.focus();under=held;await hand.click();expect(document.activeElement).toBe(search);
+    hand.dispose?.();await window.happyDOM.close();
+  });
+  it('keeps Shift held on every move of a Shift-drag, and lets it go with the button',async()=>{
+    const {Window}=await import('happy-dom');const {createAgentHand}=await import('./agent-hand.mjs');
+    const window=new Window({url:'http://localhost/antiquity/'});const document=window.document;
+    document.body.innerHTML='<div id="star"></div>';const star=document.getElementById('star');document.elementFromPoint=()=>star;
+    const seen=[];for(const type of ['pointerdown','pointermove','pointerup'])star.addEventListener(type,event=>seen.push([type,event.shiftKey]));
+    const hand=createAgentHand({doc:document,seed:3,visible:false,pace:4});
+    await hand.drag({x:60,y:40},{shift:true});
+    const moves=seen.filter(([type])=>type==='pointermove');
+    expect(moves.length).toBeGreaterThan(0);expect(moves.every(([,shift])=>shift)).toBe(true);expect(seen.at(-1)).toEqual(['pointerup',true]);
+    seen.length=0;await hand.moveTo({x:10,y:10});expect(seen.filter(([type])=>type==='pointermove').every(([,shift])=>!shift)).toBe(true);
+    hand.dispose();await window.happyDOM.close();
+  });
+});
