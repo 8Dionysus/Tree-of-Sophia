@@ -157,14 +157,21 @@ export function mountChronicle(ctx) {
   const SEEN = 'tos.chronicle.seen.v1';
   const seen = () => { try { return localStorage.getItem(SEEN) ?? ''; } catch { return ''; } };
   let acts = null, unsubscribe = null, rows = new Map(), lastSeq = 0, proposalOfReview = new Map(), chronicle = chronicleOf([]), look = null, disposed = false;
-  let cardTimer = 0, lookTimer = 0;
+  let cardTimer = 0, lookTimer = 0, reading = Promise.resolve();
   const marks = () => ctx.getProgress().marks ?? {};
   const learning = () => !!document.querySelector('.is-cognitive:not([hidden])');
 
   async function readDecided() {
-    const decided = await Promise.resolve().then(() => acts.query({view: 'decided', limit: READ_WINDOW})).catch(() => null);
-    proposalOfReview = new Map();
-    for (const row of decided?.proposals ?? []) proposalOfReview.set(row.review, [...(proposalOfReview.get(row.review) ?? []), row.proposal]);
+    // The fold pages by offset: read it to its total, so no accepted thread loses its statement.
+    const map = new Map();
+    for (let offset = 0; offset < READ_MAX;) {
+      const decided = await Promise.resolve().then(() => acts.query({view: 'decided', limit: READ_WINDOW, offset})).catch(() => null);
+      const page = decided?.proposals ?? [];
+      for (const row of page) map.set(row.review, [...(map.get(row.review) ?? []), row.proposal]);
+      offset += page.length;
+      if (page.length < READ_WINDOW || offset >= (decided?.total ?? 0)) break;
+    }
+    proposalOfReview = map;
   }
   async function readAll() {
     let before = Number.MAX_SAFE_INTEGER;
@@ -217,18 +224,24 @@ export function mountChronicle(ctx) {
   async function connect(next) {
     // A journal that cannot list its acts (an older bridge, a test double) leaves the chronicle to the look alone.
     if (!next || next === acts || disposed || typeof next.recent !== 'function') return;
-    unsubscribe?.(); acts = next; rows = new Map();
-    await Promise.all([readAll(), readDecided()]);
-    recompute();
-    // Fruit that grew while the person was away is told once, on the first page that reads it.
-    const since = ctx.getProgress().read?.[door] ?? null;
-    if (since !== null) answer([...rows.values()].filter(row => row.seq > since && !byPerson(row.record)));
-    await award({announce: false});
-    await remember();
-    onChange();
+    unsubscribe?.(); acts = next; rows = new Map(); lastSeq = 0;
+    // Listen before reading, so an act that lands while the first read and its progress writes run is not lost;
+    // what it brings waits behind the first read and is reconciled against its cursor.
+    let first;
+    const loaded = new Promise(resolve => { first = resolve; });
+    reading = loaded;
     unsubscribe = acts.subscribe?.(() => void heardJournal()) ?? null;
+    try {
+      await Promise.all([readAll(), readDecided()]);
+      recompute();
+      // Fruit that grew while the person was away is told once, on the first page that reads it.
+      const since = ctx.getProgress().read?.[door] ?? null;
+      if (since !== null) answer([...rows.values()].filter(row => row.seq > since && !byPerson(row.record)));
+      await award({announce: false});
+      await remember();
+      onChange();
+    } finally { first(); }
   }
-  let reading = Promise.resolve();
   function heardJournal() {
     reading = reading.then(async () => {
       if (!acts || disposed) return;

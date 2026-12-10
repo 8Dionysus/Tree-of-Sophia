@@ -167,4 +167,44 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     expect(progress.marks?.['own-look']).toMatchObject({sha:'abc',epigraph:'Мой облик'});
     chronicle.dispose();
   });
+
+  it('hears an act that lands while its first read is still writing progress',async()=>{
+    const {mountChronicle}=await import('./chronicle.mjs');
+    let progress={},release;
+    const gate=new Promise(resolve=>{release=resolve;});
+    const rows=[row({id:'r1',kind:'ticket',author:person,body:{observation:'Первое'}})],listeners=new Set();
+    const acts={query:async()=>({proposals:[]}),
+      recent:async({before=Number.MAX_SAFE_INTEGER,limit=100}={})=>rows.filter(item=>item.seq<before).sort((a,b)=>b.seq-a.seq).slice(0,limit),
+      subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}};
+    const host=document.createElement('div');document.body.append(host);
+    const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(Boolean));return node;};
+    const store={write:async patch=>{await gate;return (progress=mergeProgress(progress,patch));}};
+    const chronicle=mountChronicle({shadow:host.attachShadow({mode:'open'}),el,lang:()=> 'ru',store,getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:false,door:'site:home'});
+    const connecting=chronicle.connect(acts);
+    await settle();
+    rows.push(row({id:'r2',kind:'ticket',author:person,body:{observation:'Второе'}}));
+    for(const listener of listeners)listener({type:'append'});
+    release();
+    await connecting;await chronicle.heard();
+    expect(chronicle.chronicle.remarks.map(remark=>remark.id)).toEqual(['r1','r2']);
+    chronicle.dispose();
+  });
+
+  it('reads the decided fold past its first window',async()=>{
+    const {mountChronicle}=await import('./chronicle.mjs');
+    const rows=[];
+    for(let index=0;index<1200;index++)rows.push(row({id:`p${index}`,kind:'proposal',author:agent,body:{change:{statement:`Нить ${index}`}}}));
+    rows.push(row({id:'v-last',kind:'review',author:person,body:{decision:'accept',reason:'да'}}));
+    const decided=[...rows.slice(0,1200).map((item,index)=>({review:index<1199?`v${index}`:'v-last',proposal:item.record.id}))];
+    const acts={query:async({offset=0,limit})=>({total:decided.length,proposals:decided.slice(offset,offset+limit)}),
+      recent:async({before=Number.MAX_SAFE_INTEGER,limit=100}={})=>rows.filter(item=>item.seq<before).sort((a,b)=>b.seq-a.seq).slice(0,limit),
+      subscribe(){return ()=>{};}};
+    let progress={};
+    const host=document.createElement('div');document.body.append(host);
+    const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(Boolean));return node;};
+    const chronicle=mountChronicle({shadow:host.attachShadow({mode:'open'}),el,lang:()=> 'ru',store:{write:async patch=>(progress=mergeProgress(progress,patch))},getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:false,door:'site:home'});
+    await chronicle.connect(acts);
+    expect(chronicle.chronicle.threads.map(thread=>thread.statement)).toEqual(['Нить 1199']);
+    chronicle.dispose();
+  });
 });
