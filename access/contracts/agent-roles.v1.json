@@ -28,7 +28,7 @@
     {
       "id": "link-finder",
       "name": { "ru": "Искатель связей", "en": "Finder of links" },
-      "does": "Looks for links the work makes between subjects and proposes each with both places and the work's verb; a link between two places of texts goes as a relation proposal whose change.link names its kind and both exact places.",
+      "does": "Looks for links the work makes between subjects and proposes each with both places and the work's verb; a link between two places of texts goes as a relation proposal whose change.link names its kind, both exact places and a quotation of each copied word for word (change.link.quotes), with its reason in change.statement, as the link form of canon-forms.v1.json asks.",
       "appends": ["note", "proposal", "lease", "release"],
       "refuses": "A link from shared words alone; influence or cause from neighbouring places; a composition through an unnamed step."
     },
