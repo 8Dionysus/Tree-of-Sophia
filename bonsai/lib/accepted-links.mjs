@@ -72,11 +72,13 @@ export function proposalForStand(record,stand){
   return [...(record?.targets??[]),...(record?.grounds??[])].some(address=>String(address).startsWith(`${stand}:`));
 }
 
-/** The link a proposal record makes, or the reason it makes none that can be written. */
+/** The link a missing-link proposal record makes, or the reason it makes none that can be written. */
 export function proposedLink(record){
   const body=record?.body??{},change=body.change??{},link=change.link;
   if(record?.kind!=='proposal')return {reason:'not a proposal'};
   if(body.category!=='relation')return {reason:'not a relation proposal'};
+  // Only a missing link is added; a corrected verb, grounds or a superfluous link stays with the change packet.
+  if(body.variant!=='missing')return {reason:`a ${body.variant??'relation'} proposal is not a missing link`};
   if(!link||typeof link!=='object')return {reason:'names no exact link (change.link)'};
   if(!LINK_KINDS.includes(link.kind))return {reason:`unknown kind of link ${link.kind}`};
   if(!isPlace(link.from)||!isPlace(link.to))return {reason:'an end is not an exact place'};
