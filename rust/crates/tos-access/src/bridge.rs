@@ -565,7 +565,8 @@ impl Bridge {
         self
     }
 
-    /// The links of a stand's objects written from the person's accepted proposals (`form` `act:…`).
+    /// The links of a stand's objects (or accepted) module written from the person's accepted
+    /// proposals (`form` `act:…`).
     fn accepted_links(&self, stand: &str) -> Response {
         let Some(bonsai) = &self.bonsai else {
             return Response::json(404, &json!({"error": "bridge_no_bonsai"}));
@@ -576,28 +577,33 @@ impl Bridge {
         {
             return Response::json(404, &json!({"error": "bridge_unknown"}));
         }
-        let module: Value = match std::fs::read(bonsai.join(stand).join("objects.json")) {
-            Ok(bytes) => match serde_json::from_slice(&bytes) {
-                Ok(value) => value,
-                Err(_) => return Response::json(500, &json!({"error": "bridge_bonsai_objects"})),
-            },
-            Err(_) => return Response::json(200, &json!({"stand": stand, "links": []})),
-        };
-        let links: Vec<Value> = module["links"]
-            .as_array()
-            .map(|links| {
-                links
-                    .iter()
+        // A stand keeps its accepted links in its objects module, or, without one, in its
+        // accepted module (TOS-D-0099): both are read, in that order.
+        let mut links: Vec<Value> = Vec::new();
+        for name in ["objects.json", "accepted.json"] {
+            let module: Value = match std::fs::read(bonsai.join(stand).join(name)) {
+                Ok(bytes) => match serde_json::from_slice(&bytes) {
+                    Ok(value) => value,
+                    Err(_) => {
+                        return Response::json(500, &json!({"error": "bridge_bonsai_objects"}));
+                    }
+                },
+                Err(_) => continue,
+            };
+            links.extend(
+                module["links"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
                     .filter(|link| {
                         link["form"]
                             .as_str()
                             .is_some_and(|form| form.starts_with("act:"))
                             && link["accepted"].is_object()
                     })
-                    .cloned()
-                    .collect()
-            })
-            .unwrap_or_default();
+                    .cloned(),
+            );
+        }
         Response::json(200, &json!({"stand": stand, "links": links}))
     }
 
@@ -2144,6 +2150,17 @@ mod tests {
         let out: Value = serde_json::from_str(&body).unwrap();
         assert_eq!(out["links"].as_array().unwrap().len(), 1);
         assert_eq!(out["links"][0]["form"], "act:p1");
+        // A stand without an objects module keeps its accepted links in accepted.json (TOS-D-0099).
+        std::fs::create_dir_all(bonsai.join("aesthetics")).unwrap();
+        std::fs::write(
+            bonsai.join("aesthetics/accepted.json"),
+            r#"{"schema":"tos.bonsai.accepted.v1","links":[{"kind":"echoes","form":"act:a1","accepted":{"proposal":"a1"}},{"kind":"echoes","form":"act:a2"}]}"#,
+        )
+        .unwrap();
+        let (status, _, body) = get(address, "/__bridge/v1/bonsai/aesthetics/links", &key);
+        let out: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!((status, out["links"].as_array().unwrap().len()), (200, 1));
+        assert_eq!(out["links"][0]["form"], "act:a1");
         // A stand the checkout does not hold has no links; a path outside the stands is refused.
         let (status, _, body) = get(address, "/__bridge/v1/bonsai/population/links", &key);
         assert_eq!((status, body.contains("[]")), (200, true));
