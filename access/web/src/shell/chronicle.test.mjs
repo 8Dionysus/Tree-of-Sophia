@@ -33,6 +33,18 @@ describe('the chronicle reads contributions from the journal',()=>{
   });
 });
 
+describe('a group review and a burst of acts',()=>{
+  it('gives a thread to every proposal one review accepted',()=>{
+    const rows=[
+      row({id:'p1',kind:'proposal',author:agent,body:{change:{statement:'Первая'}}}),
+      row({id:'p2',kind:'proposal',author:agent,body:{change:{statement:'Вторая'}}}),
+      row({id:'v1',kind:'review',author:person,body:{decision:'accept',reason:'Обе верны'}}),
+    ];
+    const chronicle=chronicleOf(rows,{proposalOfReview:new Map([['v1',['p1','p2']]])});
+    expect(chronicle.threads.map(thread=>thread.statement)).toEqual(['Первая','Вторая']);
+  });
+});
+
 describe('milestones are earned once, with an epigraph from the act itself',()=>{
   const rows=()=>[
     row({id:'r1',kind:'ticket',author:person,body:{observation:'Первое замечание'}}),
@@ -105,5 +117,44 @@ describe('the chronicle on the strip',()=>{
     const panel=shadow().querySelector('.chronicle');
     expect(panel.hidden).toBe(false);
     expect(panel.textContent).toContain('Здесь Платон спорит сам с собой');
+  });
+});
+
+describe('the chronicle keeps up with the journal and the look',()=>{
+  const memoryStorage=()=>{const data=new Map();return {getItem:key=>data.has(key)?data.get(key):null,setItem:(key,value)=>data.set(key,String(value)),removeItem:key=>data.delete(key)};};
+  const settle=()=>new Promise(resolve=>setTimeout(resolve,20));
+  afterEach(()=>{window.tosShell?.dispose();vi.useRealTimers();});
+
+  it('reads every act of a burst larger than one window',async()=>{
+    vi.resetModules();delete window.tosShell;delete window.tosSound;
+    document.body.replaceChildren();
+    const {mountTreeShell}=await import('./shell.mjs');
+    const rows=[],listeners=new Set();
+    const acts={query:async({view})=>view==='review'?{groups:[],open_total:0}:{proposals:[]},
+      recent:async({before=Number.MAX_SAFE_INTEGER,limit=100}={})=>rows.filter(item=>item.seq<before).sort((a,b)=>b.seq-a.seq).slice(0,limit),
+      subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}};
+    const shell=await mountTreeShell({acts,storage:memoryStorage(),locale:()=> 'ru'});
+    await settle();
+    rows.push(row({id:'r-first',kind:'ticket',author:person,body:{observation:'Самое первое'}}));
+    for(let index=0;index<150;index++)rows.push(row({id:`n${index}`,kind:'note',author:agent,body:{text:'шум'}}));
+    for(const listener of listeners)listener({type:'append'});
+    await settle();await shell.chronicle.heard();
+    expect(shell.chronicle.chronicle.remarks.map(remark=>remark.id)).toEqual(['r-first']);
+  });
+
+  it('awards «Свой облик» when the look has been kept long enough, without a refresh',async()=>{
+    const {mountChronicle}=await import('./chronicle.mjs');
+    vi.useFakeTimers({now:new Date('2026-12-10T09:00:00Z'),toFake:['setTimeout','clearTimeout','Date']});
+    let progress={};
+    const host=document.createElement('div');document.body.append(host);
+    const shadowRoot=host.attachShadow({mode:'open'});
+    const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(Boolean));return node;};
+    const store={write:async patch=>(progress=mergeProgress(progress,patch))};
+    const chronicle=mountChronicle({shadow:shadowRoot,el,lang:()=> 'ru',store,getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:true,door:'app:study'});
+    await chronicle.interfaceState({commits:[{sha:'abc',kind:'edit',active:true,at:'2026-12-10T08:59:00Z',subject:'Мой облик'}]});
+    expect(progress.marks?.['own-look']).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(9*60*1000+100);
+    expect(progress.marks?.['own-look']).toMatchObject({sha:'abc',epigraph:'Мой облик'});
+    chronicle.dispose();
   });
 });

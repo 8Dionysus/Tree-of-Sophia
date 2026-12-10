@@ -36,7 +36,7 @@ export function contributionOf(record, rules = contract) {
 /**
  * The person's chronicle from journal rows ({seq, record}, any order): their remarks with what grew from each, the
  * threads they accepted (with the proposal's statement where the journal still holds it), the reasons of every
- * decision, their own proposals. `proposalOfReview` maps a review's id to the proposal it decided (the journal's
+ * decision, their own proposals. `proposalOfReview` maps a review's id to the proposals it decided (the journal's
  * `decided` fold).
  */
 export function chronicleOf(rows, {proposalOfReview = new Map(), rules = contract} = {}) {
@@ -53,8 +53,11 @@ export function chronicleOf(rows, {proposalOfReview = new Map(), rules = contrac
       else {
         reasons.push(found);
         if (found.type === 'accept') {
-          const proposal = records.get(proposalOfReview.get(record.id));
-          threads.push({...found, statement: words(proposal?.body?.change?.statement ?? proposal?.intent ?? ''), places: [...(proposal?.grounds ?? proposal?.targets ?? [])]});
+          // A review decides a whole group: every proposal it accepted is a thread of its own.
+          const decided = [proposalOfReview.get(record.id) ?? []].flat();
+          const proposals = decided.length ? decided.map(id => records.get(id)) : [undefined];
+          for (const proposal of proposals)
+            threads.push({...found, statement: words(proposal?.body?.change?.statement ?? proposal?.intent ?? ''), places: [...(proposal?.grounds ?? proposal?.targets ?? [])]});
         }
       }
     }
@@ -152,13 +155,14 @@ export function mountChronicle(ctx) {
   const SEEN = 'tos.chronicle.seen.v1';
   const seen = () => { try { return localStorage.getItem(SEEN) ?? ''; } catch { return ''; } };
   let acts = null, unsubscribe = null, rows = new Map(), lastSeq = 0, proposalOfReview = new Map(), chronicle = chronicleOf([]), look = null, disposed = false;
-  let cardTimer = 0;
+  let cardTimer = 0, lookTimer = 0;
   const marks = () => ctx.getProgress().marks ?? {};
   const learning = () => !!document.querySelector('.is-cognitive:not([hidden])');
 
   async function readDecided() {
     const decided = await Promise.resolve().then(() => acts.query({view: 'decided', limit: READ_WINDOW})).catch(() => null);
-    proposalOfReview = new Map((decided?.proposals ?? []).map(row => [row.review, row.proposal]));
+    proposalOfReview = new Map();
+    for (const row of decided?.proposals ?? []) proposalOfReview.set(row.review, [...(proposalOfReview.get(row.review) ?? []), row.proposal]);
   }
   async function readAll() {
     let before = Number.MAX_SAFE_INTEGER;
@@ -226,8 +230,16 @@ export function mountChronicle(ctx) {
   function heardJournal() {
     reading = reading.then(async () => {
       if (!acts || disposed) return;
-      const page = await Promise.resolve().then(() => acts.recent({limit: 100})).catch(() => []);
-      const fresh = page.filter(row => row.seq > lastSeq).sort((a, b) => a.seq - b.seq);
+      // Read back to the cursor, a window at a time, so a burst of acts larger than one window is never skipped.
+      const unseen = new Map();
+      let before = Number.MAX_SAFE_INTEGER;
+      while (unseen.size < READ_MAX) {
+        const page = await Promise.resolve().then(() => acts.recent({before, limit: 100})).catch(() => []);
+        for (const row of page) if (row.seq > lastSeq) unseen.set(row.seq, row);
+        if (page.length < 100 || page.some(row => row.seq <= lastSeq)) break;
+        before = Math.min(...page.map(row => row.seq));
+      }
+      const fresh = [...unseen.values()].sort((a, b) => a.seq - b.seq);
       if (!fresh.length) return;
       for (const row of fresh) rows.set(row.seq, row);
       lastSeq = Math.max(lastSeq, ...fresh.map(row => row.seq));
@@ -246,8 +258,14 @@ export function mountChronicle(ctx) {
   async function interfaceState(state) {
     if (!live || !state) return;
     const milestone = contract.milestones.find(item => item.when?.look === 'kept');
-    look = keptLook(state, {keptMs: milestone?.kept_after_ms ?? 600000});
+    const keptMs = milestone?.kept_after_ms ?? 600000;
+    clearTimeout(lookTimer);
+    look = keptLook(state, {keptMs});
     if (look && !marks()[milestone.id]) await award({announce: true});
+    // A look still young is checked again the moment it has been kept long enough, without waiting for a refresh.
+    if (marks()[milestone.id] || disposed) return;
+    const young = (state.commits ?? []).find(commit => commit.kind === 'edit' && commit.active && Date.now() - Date.parse(commit.at) < keptMs);
+    if (young) lookTimer = setTimeout(() => void interfaceState(state), Math.max(0, Date.parse(young.at) + keptMs - Date.now()) + 50);
   }
 
   // ---------------------------------------------------------------- the page of a milestone
@@ -322,6 +340,6 @@ export function mountChronicle(ctx) {
     connect, interfaceState, open, close, has, hot, heard: () => reading,
     toggle: () => panel.hidden ? open() : close(),
     get isOpen() { return !panel.hidden; }, get chronicle() { return chronicle; }, title: () => t('chronicleTitle'), label: () => t('chronicle'),
-    dispose() { disposed = true; unsubscribe?.(); clearTimeout(cardTimer); window.removeEventListener('keydown', onKey, {capture: true}); card.remove(); panel.remove(); },
+    dispose() { disposed = true; unsubscribe?.(); clearTimeout(cardTimer); clearTimeout(lookTimer); window.removeEventListener('keydown', onKey, {capture: true}); card.remove(); panel.remove(); },
   };
 }
