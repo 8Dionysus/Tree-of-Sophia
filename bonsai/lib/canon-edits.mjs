@@ -87,6 +87,16 @@ export function readingOf(collection,reading,step){
 }
 const shown=(value,limit=320)=>{const all=Array.from(String(value??''));return all.length>limit?`${all.slice(0,limit).join('').trimEnd()}…`:all.join('');};
 
+/** The reading's locator after a fragment changes: the proposer's words, else the new place's own locator. */
+function nextMeta(node,cites,target,cite){
+  if(!node.meta)return null;
+  if(text(target.meta?.ru)&&text(target.meta?.en))return {ru:text(target.meta.ru),en:text(target.meta.en)};
+  if(cites.length>1)return null;
+  const locator=cite?.locator;
+  if(typeof locator==='string'&&locator)return {ru:locator,en:locator};
+  return locator&&text(locator.ru)&&text(locator.en)?{ru:text(locator.ru),en:text(locator.en)}:null;
+}
+
 /** The use of an image media.json binds, its image and its work. */
 export function mediaUseOf(media,use){
   const index=(media?.uses??[]).findIndex(item=>item.subject===use?.subject&&item.image===use?.image&&item.role===use?.role);
@@ -158,12 +168,18 @@ export function checkForm(record,ctx){
       if(!current){bonsai('change.fragment.index',`the reading has no citation ${index}`);return {ok:false,problems,card};}
       if(isPlace(target.from)&&!samePlace(current,target.from))problems.push({path:'change.fragment.from',who:'proposer',problem:`the reading cites ${JSON.stringify(placeOf(current))} now`});
       card.index=index;
+      // The reading names its places in `meta`, and the stand binds the reading to its source by it: it changes with
+      // the fragment. One place gives it from the new place's locator; several need the proposer's words.
+      if(where.node.meta&&cites.length>1&&(!text(target.meta?.ru)||!text(target.meta?.en)))
+        problems.push({path:'change.fragment.meta',who:'proposer',problem:`the reading names its places «${where.node.meta.ru??''}» / «${where.node.meta.en??''}»: give its locator after the change`});
+      card.meta={now:where.node.meta??null,next:null};
       // The words being replaced are shown with their sources too, so the person sees what goes.
       const {cite:before,missing:gone}=citeEnd(current,ctx,target.reading);card.from=before;
       for(const item of gone.filter(entry=>entry.field!=='readings'))bonsai(`cite.from.${item.field}`,item.problem);
       if(isPlace(target.to)){
         const {cite,missing}=citeEnd(target.to,ctx,target.reading);
         card.to=cite;card.opening=normalizeQuote(target.opening);card.closing=normalizeQuote(target.closing);
+        card.meta.next=nextMeta(where.node,cites,target,cite);
         for(const item of missing.filter(entry=>entry.field!=='readings'))bonsai(`cite.to.${item.field}`,item.problem);
         if(cite.text){
           const body=normalizeQuote(cite.text);
@@ -207,7 +223,10 @@ export function applyEdit(record,ctx){
     }
     const index=target.index??0;
     if(!where.node.body?.cite?.[index])return {reason:`no citation ${index}`};
+    const meta=nextMeta(where.node,where.node.body.cite,target,citeEnd(target.to,ctx,target.reading).cite);
+    if(where.node.meta&&!meta)return {reason:`the locator of ${target.reading} after the change is not known`};
     where.node.body.cite[index]=placeOf(target.to);
+    if(meta)where.node.meta=meta;
     return {collection,catalogs,summary:`fragment of ${target.reading}${target.step?`/${target.step}`:''}`};
   }
   if(found.form.id==='caption'){

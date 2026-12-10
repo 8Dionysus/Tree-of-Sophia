@@ -21,7 +21,7 @@ const use={subject:'plato',image:'rijksmuseum:RP-P-2007-359/whole',role:'author-
 const words=(ru,en)=>({ru,en,es:`${en} (es)`,de:`${en} (de)`,'zh-Hans':`${en}（中）`});
 const caption={use,alt:words('Гравюра: погрудный портрет Платона в профиль, с бородой','Engraving: a bust portrait of Plato in profile, bearded'),basis:['titles.0','made.0','dating']};
 const opening=text=>text.replace(/\s+/g,' ').trim().slice(0,30),closing=text=>text.replace(/\s+/g,' ').trim().slice(-30);
-const fragment={reading:'outlines-balance',index:1,from:{w:'outlines',loc:'I.29'},to:{w:'outlines',loc:'I.11'},opening:opening(fragments['I.11'].texts.grc),closing:closing(fragments['I.11'].texts.grc)};
+const fragment={reading:'outlines-balance',index:1,from:{w:'outlines',loc:'I.29'},to:{w:'outlines',loc:'I.11'},meta:{ru:'I · §§8, 11',en:'I · §§8, 11'},opening:opening(fragments['I.11'].texts.grc),closing:closing(fragments['I.11'].texts.grc)};
 
 describe('the canon forms of the stand\'s own words',()=>{
   it('keep the collection and media modules byte for byte in their builders\' layouts',()=>{
@@ -177,6 +177,18 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     await loadBonsaiCatalog('de');
     const {box}=show(record({title}),'de');
     expect(box.querySelector('.ad-diff-row[data-lang=de] .ad-diff-was').textContent).toBe('Worauf ein Richter achten soll');
+  });
+  it('a fragment of a reading with several places asks for its locator after the change',()=>{
+    const {meta,...bare}=fragment;
+    const result=checkForm(record({fragment:bare}),ctx);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'change.fragment.meta',who:'proposer'}));
+  });
+  it('a fragment of a reading with one place takes the new place\'s locator',()=>{
+    const passages=ctx.collection.passages,judge=passages.find(item=>item.id==='apology-judge'),other=passages.find(item=>item.id==='apology-21d');
+    const to=other.body.cite[0],text=readPlace(to,'grc').text;
+    const proposal=record({fragment:{reading:'apology-judge',index:0,from:judge.body.cite[0],to,opening:text.slice(0,20),closing:text.slice(-20)}});
+    const made=applyEdit(proposal,ctx);
+    expect(made.collection.passages.find(item=>item.id==='apology-judge').meta).toEqual(other.meta);
   });
   it('a file-backed image shows its preview from the stand\'s layers',()=>{
     const met={subject:'epicurus',image:'met:11.90/whole',role:(ctx.media.uses.find(item=>item.image==='met:11.90/whole')??{}).role};

@@ -405,6 +405,16 @@
           }
         },
         {
+          "path": "change.fragment.meta",
+          "who": "proposer",
+          "optional": true,
+          "rule": "{ru, en}: the reading's locator after the change; required when the reading cites several places, made by the bonsai from the new place when it cites one",
+          "label": {
+            "ru": "Место чтения в издании",
+            "en": "Locator of the reading"
+          }
+        },
+        {
           "path": "change.statement",
           "who": "proposer",
           "rule": "the reason, 20–2000 characters",
