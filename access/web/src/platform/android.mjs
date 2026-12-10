@@ -72,6 +72,12 @@ export async function copyText(text, view = globalThis) {
   await view.navigator.clipboard.writeText(text);
 }
 
+/** The page's speech recognition; the Android WebView has none and the app asks for no microphone. */
+export function speechRecognition(view = globalThis) {
+  if (androidBuild) return null;
+  return view.SpeechRecognition ?? view.webkitSpeechRecognition ?? null;
+}
+
 export function shareableUrl(value) {
   if (!androidBuild) return String(value);
   const url = new URL(value);
@@ -118,8 +124,13 @@ export function mountAndroidSurface({stand, getAddress} = {}) {
       if (dialog.dispatchEvent(new Event('cancel', {cancelable: true}))) dialog.close();
       return true;
     }
-    return !document.body.dispatchEvent(new KeyboardEvent('keydown', {
+    // Back is Escape where a key would land: layers such as the corpus reader listen on their own root.
+    // When the focused field lets it pass, the page itself still closes its topmost layer.
+    const escape = target => !target.dispatchEvent(new KeyboardEvent('keydown', {
       key: 'Escape', code: 'Escape', bubbles: true, cancelable: true,
     }));
+    const focused = document.activeElement;
+    if (focused instanceof Element && focused !== document.body && focused.isConnected && escape(focused)) return true;
+    return escape(document.body);
   };
 }

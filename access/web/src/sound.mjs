@@ -85,12 +85,13 @@ export function plan(contract, memory, voice, settings, world, random = Math.ran
   if (world.hidden && !voice.calls) return {play: false, why: 'hidden'};
   if (world.reducedMotion && voice.motion) return {play: false, why: 'reduced motion'};
   const now = world.now;
+  const {spacing_ms: spacing = 70, repeat_ms: repeat = 300, habit_window_ms: window = 60000, habit_step: step = 0.4, habit_floor: floor = 0.2} = contract.timing ?? {};
   const mine = memory.voices.get(voice.id) ?? {last: -Infinity, plays: []};
   // A whisper never holds back a voice that matters: spacing yields to a quiet-tier voice after a lighter one.
-  if (now - memory.last < 70 && !(voice.tier === 'quiet' && memory.lastTier !== 'quiet')) return {play: false, why: 'spacing'};
-  if (now - mine.last < 300) return {play: false, why: 'repeat'};
-  const recent = mine.plays.filter(at => now - at < 60000);
-  const habit = Math.max(0.2, 1 / (1 + 0.4 * recent.length));
+  if (now - memory.last < spacing && !(voice.tier === 'quiet' && memory.lastTier !== 'quiet')) return {play: false, why: 'spacing'};
+  if (now - mine.last < repeat) return {play: false, why: 'repeat'};
+  const recent = mine.plays.filter(at => now - at < window);
+  const habit = Math.max(floor, 1 / (1 + step * recent.length));
   memory.last = now; memory.lastTier = voice.tier;
   memory.voices.set(voice.id, {last: now, plays: [...recent, now].slice(-16)});
   const turns = voice.turns ?? [0];

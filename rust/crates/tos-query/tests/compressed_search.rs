@@ -6,7 +6,7 @@ use rusqlite::{Connection, OpenFlags};
 use std::{
     fs,
     path::PathBuf,
-    time::{SystemTime, UNIX_EPOCH},
+    sync::atomic::{AtomicU64, Ordering},
 };
 use tos_compiler::local_prepared::{
     PreparedReadLimits, PreparedRows, PublicationLimits, publish_prepared_rows,
@@ -81,6 +81,24 @@ fn rows() -> Rows {
         )],
     }
 }
+// Tests run on parallel threads of one process, and a clock tick can be coarser
+// than the gap between two of them; a counter keeps each fixture's folder its own.
+static FIXTURE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
+fn fresh_directory() -> PathBuf {
+    for _ in 0..64 {
+        let sequence = FIXTURE_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+        let directory = std::env::temp_dir().join(format!(
+            "tos-qry-prepared-{}-{sequence}",
+            std::process::id()
+        ));
+        match fs::create_dir(&directory) {
+            Ok(()) => return directory,
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => panic!("create test temporary directory: {error}"),
+        }
+    }
+    panic!("could not allocate a unique test temporary directory")
+}
 struct Fixture {
     directory: PathBuf,
     path: PathBuf,
@@ -89,13 +107,7 @@ struct Fixture {
 }
 impl Fixture {
     fn publish(mut rows: Rows, max_row_bytes: usize) -> Self {
-        let nonce = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let directory =
-            std::env::temp_dir().join(format!("tos-qry-prepared-{}-{nonce}", std::process::id()));
-        fs::create_dir(&directory).unwrap();
+        let directory = fresh_directory();
         let path = directory.join("published.sqlite");
         let header = json(&format!(
             r#"{{"schema":"tos_knowledge_graph_v1","source_revision":"{}","normalization_binding":{{"schema":"tos_knowledge_graph_normalization_binding_v1","processor_digest":"{}","entity_registry_digest":"{}","relation_registry_digest":"{}","configuration_digest":"{}"}},"authority_boundary":{{"source_owner":"Tree-of-Sophia","is_source":false,"is_canon":false,"writes_to_tree":false}},"query_properties":[]}}"#,

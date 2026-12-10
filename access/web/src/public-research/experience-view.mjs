@@ -55,7 +55,9 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   const cognitiveRoot=make('section','experience-cognitive'),operationDetails=make('details','experience-operations'),operationTitle=make('summary'),operationRoot=make('div');operationDetails.append(operationTitle,operationRoot);
   pane.append(question,message,recover,searchWrap,body,comparison,history,promptRoot,cognitiveRoot,operationDetails);root.append(pane);
   const modeButtons=new Map();for(const mode of standModes){const btn=action('',()=>{setModes(false);setMode(mode);});btn.dataset.mode=mode;modeGroup.append(btn);modeButtons.set(mode,btn);}
-  const back=action('',()=>navigate(-1),'experience-button rb-step'),forward=action('',()=>navigate(1),'experience-button rb-step'),pin=action('',()=>togglePin()),copy=action('',()=>void copyLink()),calculation=action('',()=>{opsVisible=!opsVisible;operationDetails.open=opsVisible;render();});menu.append(pin,copy,calculation);tools.append(back,forward,menu);
+  const back=action('',()=>navigate(-1),'experience-button rb-step'),forward=action('',()=>navigate(1),'experience-button rb-step'),pin=action('',()=>togglePin()),copy=action('',()=>void copyLink()),calculation=action('',()=>{opsVisible=!opsVisible;operationDetails.open=opsVisible;render();
+    // The calculations open below the map, past the edge of a phone's screen: the page brings them into view.
+    if(opsVisible)operationDetails.scrollIntoView?.({block:'start',behavior:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});menu.append(pin,copy,calculation);tools.append(back,forward,menu);
   // The language and the theme are set once and seldom changed: on a wide screen they stand first under "more", on every
   // page and in every language, so the bar keeps one shape. On a phone the whole end of the bar opens under "more"
   // (public-space.css), and they stand in that list.

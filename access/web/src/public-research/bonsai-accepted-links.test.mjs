@@ -179,6 +179,28 @@ describe('the applier at the person\'s bridge',()=>{
     expect(asked).toEqual([2,1]);
     expect(added[0].words).toBe('Слова человека.');
   });
+  it('check only this stand\'s proposals, and answer again when the card changes',async()=>{
+    const home=checkout();
+    const other={...proposal('z1',{kind:'contrasts',from:phaedo,to:lucretius,quotes}),targets:['zarathustra:reading:x'],grounds:['zarathustra:reading:y']};
+    const journal={decided:[],records:{p9:proposal('p9',{kind:'contrasts',from:phaedo,to:lucretius,quotes}),z1:other}};
+    const {fetch:inner,appended}=bridge(journal);
+    const fetch=async(url,init={})=>{
+      const body=init.body?JSON.parse(init.body):null,path=new URL(url).pathname;
+      if(path==='/__bridge/v1/query'&&body?.view==='review')return Response.json({groups:[{group:'g9',open:['p9','z1']}]});
+      if(path==='/__bridge/v1/query'&&body?.view==='target')return Response.json({acts:appended.filter(item=>item.targets.includes(body.address)).map(item=>({id:item.id,kind:item.kind}))});
+      return inner(url,init);
+    };
+    const stamp=()=>appended.forEach((item,index)=>{item.at=`2026-12-09T00:00:0${index}.000Z`;});
+    let tail='';
+    const reader=place=>{const found=readPlace(place);return found.text?{text:found.text+tail}:found;};
+    await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace:reader});stamp();
+    expect(appended.map(item=>item.targets[0])).toEqual(['act:p9']);
+    tail=' καὶ ἔτι';
+    await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace:reader});stamp();
+    expect(appended.map(item=>[item.targets[0],item.body.ok])).toEqual([['act:p9',true],['act:p9',true]]);
+    await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace:reader});
+    expect(appended).toHaveLength(2);
+  });
   it('check open proposals beyond the bridge\'s window',async()=>{
     const home=checkout(),ids=['q1','q2','q3'];
     const journal={decided:[],records:Object.fromEntries(ids.map(id=>[id,proposal(id,{kind:'contrasts',from:phaedo,to:lucretius,quotes})]))};

@@ -6,16 +6,21 @@ const isCite=value=>value&&typeof value==='object'&&!Array.isArray(value)&&typeo
 
 /** The collection's own layout: indented by two, each citation of a place on one line (bonsai/review/anti/merge_antiquity.py). */
 export function formatCollection(value){
+  // The placeholder is a word the collection's own text does not hold, so an authored string is never taken for one.
+  const all=JSON.stringify(value);
+  let token='@@cite';
+  while(all.includes(token))token=`@@cite${Math.random().toString(36).slice(2)}`;
   const inline=[];
   const mark=item=>{
     if(Array.isArray(item))return item.map(mark);
     if(item&&typeof item==='object'){
-      if(isCite(item)){inline.push(JSON.stringify(item));return `@@cite${inline.length-1}@@`;}
+      if(isCite(item)){inline.push(JSON.stringify(item));return `${token}${inline.length-1}@@`;}
       return Object.fromEntries(Object.entries(item).map(([key,child])=>[key,mark(child)]));
     }
     return item;
   };
-  return `${JSON.stringify(mark(value),null,2).replace(/"@@cite(\d+)@@"/g,(_,index)=>inline[Number(index)])}\n`;
+  const pattern=new RegExp(`"${token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(\\d+)@@"`,'g');
+  return `${JSON.stringify(mark(value),null,2).replace(pattern,(_,index)=>inline[Number(index)])}\n`;
 }
 
 /** A module kept as plain JSON indented by two (media.json, the bonsai's language catalogues). */
