@@ -270,9 +270,11 @@ export function schedule(ctx, out, contract, voice, at, how = {gain: 1, turn: 0,
 
 /**
  * The page's player. `settings` = {mode, volume, hand}; `world()` gives {hidden, reducedMotion}. Nothing sounds until
- * `unlock()` (a key or a touch of the page); without Web Audio the player is silent and says so.
+ * `unlock()` (a key or a touch of the page); without Web Audio the player is silent and says so. `resumeMs` is how long a
+ * voice waits for the audio to start: the deployment profile's web.sound_resume_ms (measured per machine); without it a
+ * voice waits as long as the audio takes.
  */
-export function createPlayer(contract, {settings = {...contract.defaults}, world = () => ({}), AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
+export function createPlayer(contract, {settings = {...contract.defaults}, world = () => ({}), resumeMs = Infinity, AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
   now = () => globalThis.performance?.now?.() ?? Date.now(), random = Math.random} = {}) {
   let ctx = null, output = null;
   const memory = newMemory();
@@ -301,9 +303,9 @@ export function createPlayer(contract, {settings = {...contract.defaults}, world
       if (!ctx) return {play: false, why: 'no audio'};
       if (ctx.state === 'running') { schedule(ctx, output.input, contract, voice, ctx.currentTime + 0.01, decision); return decision; }
       // A new context starts a moment later; one the browser still holds (no key or touch yet) would keep the sound
-      // and play it late, out of place — so a voice waits 200 ms for the audio and is dropped after.
+      // and play it late, out of place — so a voice waits `resumeMs` for the audio and is dropped after.
       const asked = now();
-      void ctx.resume().then(() => { if (ctx.state === 'running' && now() - asked < 200) schedule(ctx, output.input, contract, voice, ctx.currentTime + 0.01, decision); });
+      void ctx.resume().then(() => { if (ctx.state === 'running' && now() - asked < resumeMs) schedule(ctx, output.input, contract, voice, ctx.currentTime + 0.01, decision); });
       return {...decision, pending: true};
     },
     action(action, how = {}) { const voice = voiceForAction(contract, action); return voice ? player.play(voice.id, how) : {play: false, why: 'silent'}; },

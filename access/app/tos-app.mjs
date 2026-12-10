@@ -290,7 +290,8 @@ const doors = async () => ({work: await doorNumbers('work'), practice: await doo
 const files = {'/': ['hub/index.html', 'text/html'], '/hub.css': ['hub/hub.css', 'text/css'], '/hub.js': ['hub/hub.js', 'text/javascript'],
   '/icon.svg': ['../web/public/favicon.svg', 'image/svg+xml'],
   // The sound language (TOS-D-0095): the hub speaks with the same engine and contract as the doors.
-  '/sound.mjs': ['../web/src/sound.mjs', 'text/javascript'], '/sound.json': ['../contracts/sound.v1.json', 'application/json']};
+  '/sound.mjs': ['../web/src/sound.mjs', 'text/javascript'], '/sound.json': ['../contracts/sound.v1.json', 'application/json'],
+  '/deployment.json': ['../profiles/deployment-profile.default.v1.json', 'application/json']};
 const json = (res, status, body) => { res.writeHead(status, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}); res.end(JSON.stringify(body)); };
 const readBody = req => new Promise(ok => { let s = ''; req.on('data', c => { s += c; if (s.length > 4096) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { ok({}); } }); });
 

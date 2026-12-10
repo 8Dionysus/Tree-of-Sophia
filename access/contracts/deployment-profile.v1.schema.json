@@ -414,6 +414,13 @@
           "maximum": 18446744073709551615,
           "description": "Unit: milliseconds. Time without a pointer move, key or wheel after which the map's sky stops drawing its own life (twinkle, a chosen star's orbit, a link's spark); the next touch wakes it at once. Measured 2026-12-09 on AbyssPC in Chromium on four stands: a resting sky spends 15 to 22 ms of script per 5 s, an awake still sky 0.4 to 0.5 s.",
           "default": 30000
+        },
+        "sound_resume_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: milliseconds. How long a voice of the sound language (TOS-D-0095) waits for the browser's audio to start or resume before it is dropped, so that a sound never plays late and out of place. Measured 2026-12-10 in Chromium: the first audio of a page started in 385 ms on AbyssPC (PipeWire) and in 18 to 37 ms in a headless cloud browser; later ones in 4 to 56 ms. About twice the slowest start.",
+          "default": 800
         }
       }
     }

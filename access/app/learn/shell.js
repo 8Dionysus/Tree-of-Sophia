@@ -21,8 +21,8 @@ const json = async (path, body) => {
   return data;
 };
 
-const [keymap, km, soundContract, sm] = await Promise.all([json('/__learn/keymap.json'), import('/__learn/keymap.mjs'),
-  json('/__learn/sound.json').catch(() => null), import('/__learn/sound.mjs').catch(() => null)]);
+const [keymap, km, soundContract, sm, deployment] = await Promise.all([json('/__learn/keymap.json'), import('/__learn/keymap.mjs'),
+  json('/__learn/sound.json').catch(() => null), import('/__learn/sound.mjs').catch(() => null), json('/__learn/deployment.json').catch(() => null)]);
 let context = {practice: false, hub: null};
 let progress = {level: 'novice', uses: {}, hints: {}};
 const counts = {open: 0, inForce: 0, undone: null, last: null};
@@ -84,7 +84,7 @@ function lift() {
 // say what happened with a `tos-action` event ({action, by}) or a `tos-sound` event ({event, by, key}); the shell hears
 // the journal and the interface history itself. Quiet by default; the person's choice holds for every door.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const sound = soundContract && sm ? sm.createPlayer(soundContract, {world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
+const sound = soundContract && sm ? sm.createPlayer(soundContract, {resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
 let lastVoice = 0;
 const recent = [];
 const heard = (result, what) => {

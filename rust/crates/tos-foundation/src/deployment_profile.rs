@@ -597,16 +597,23 @@ impl BridgeProfile {
 /// The stands' pages in the person's browser: they read these values from the default profile when they are built.
 pub struct WebProfile {
     pub sky_ambient_rest_ms: u64,
+    pub sound_resume_ms: u64,
 }
 impl WebProfile {
     fn read(value: &JsonValue, default: &JsonValue) -> Result<Self> {
-        let object = object(value, &["sky_ambient_rest_ms"])?;
+        let object = object(value, &["sky_ambient_rest_ms", "sound_resume_ms"])?;
         let defaults = object_unchecked(default)?;
         Ok(Self {
             sky_ambient_rest_ms: number(
                 member(object, "sky_ambient_rest_ms")
                     .unwrap_or(member(defaults, "sky_ambient_rest_ms").unwrap()),
                 "sky_ambient_rest_ms",
+                1,
+            )?,
+            sound_resume_ms: number(
+                member(object, "sound_resume_ms")
+                    .unwrap_or(member(defaults, "sound_resume_ms").unwrap()),
+                "sound_resume_ms",
                 1,
             )?,
         })
@@ -711,13 +718,18 @@ mod tests {
         .bridge;
         assert_eq!((bridge.pace_max_ms, bridge.max_connections), (1000, 256));
         assert_eq!(default.web.sky_ambient_rest_ms, 30_000);
+        assert_eq!(default.web.sound_resume_ms, 800);
         let web = parse_deployment_profile(
             br#"{"schema_version":"tos_deployment_profile_v1","web":{"sky_ambient_rest_ms":60000}}"#,
         )
         .unwrap();
         assert_eq!(
-            (web.web.sky_ambient_rest_ms, web.bridge),
-            (60_000, default.bridge.clone())
+            (
+                web.web.sky_ambient_rest_ms,
+                web.web.sound_resume_ms,
+                web.bridge
+            ),
+            (60_000, 800, default.bridge.clone())
         );
         let changed = parse_deployment_profile(br#"{"schema_version":"tos_deployment_profile_v1","archive_install":{"max_members":123}}"#).unwrap();
         assert_eq!(changed.archive_install.max_members, Some(123));
@@ -736,6 +748,7 @@ mod tests {
             r#"{"schema_version":"tos_deployment_profile_v1","archive_install":{"max_members":18446744073709551616}}"#,
             r#"{"schema_version":"tos_deployment_profile_v1","archive_install":{"max_members":1.5}}"#,
             r#"{"schema_version":"tos_deployment_profile_v1","web":{"sky_ambient_rest_ms":0}}"#,
+            r#"{"schema_version":"tos_deployment_profile_v1","web":{"sound_resume_ms":0}}"#,
             r#"{"schema_version":"tos_deployment_profile_v1","web":{"extra":1}}"#,
             r#"{"schema_version":"tos_deployment_profile_v1","schema_version":"tos_deployment_profile_v1"}"#,
             r#"{"#,
