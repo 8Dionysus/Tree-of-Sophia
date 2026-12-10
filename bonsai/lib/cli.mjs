@@ -28,7 +28,11 @@
 // every place it cites must show its work, witness, licence, locator and text; `locators` gathers the places' human
 // locators from the corpus into the stand's locators module (`--write` stores it).
 // `apply-accepted` writes into the stand's objects the links the person accepted at the act desk of their own
-// bridge on this machine (`apply-accepted.mjs`, TOS-D-0089); `--follow` keeps following the bridge.
+// bridge on this machine (`apply-accepted.mjs`, TOS-D-0089); `--follow` keeps following the bridge. After each pass
+// that writes a link, the scion is written again (`--no-scion` leaves it).
+// `scion` gathers the links the person accepted in every stand into one pass of unreviewed candidates for the Tree,
+// `ToS/candidate-intake/stand-scions/` (`scion.mjs`, TOS-D-0101): it reports whether the stored pass matches the
+// stands, `--write` stores it, `--check` fails when it differs.
 
 import {readFileSync,writeFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -214,20 +218,34 @@ if(command==='check'){
     }
     console.log('stored');
   }else if(!same)process.exit(1);
+}else if(command==='scion'&&names.length===0){
+  // What the person accepted in any stand, as unreviewed candidates for the Tree (TOS-D-0101).
+  const {readScion,scionDrift,writeScion,SCION_DIR}=await import('./scion.mjs');
+  const pass=await readScion(root),{counts}=pass.manifest;
+  console.log(`scion: ${counts.accepted} accepted links in the stands, ${counts.claims} candidate claims, ${counts.occurrences} occurrences, ${counts.residue} kept by the stands`);
+  if(rest.includes('--write')){const changed=writeScion(root,pass);console.log(changed.length?`stored in ${SCION_DIR}: ${changed.join(' ')}`:`${SCION_DIR} already matches`);}
+  else{const drift=scionDrift(root,pass);console.log(drift.length?`${SCION_DIR} differs: ${drift.join(' ')}`:`${SCION_DIR} matches the stands`);if(drift.length&&rest.includes('--check'))process.exit(1);}
 }else if(command==='apply-accepted'&&names.length===1&&option('--bridge')){
   // Links the person accepted at the act desk of their own bridge, written into the stand's objects (TOS-D-0089).
   const {applyAccepted,followBridge}=await import('./apply-accepted.mjs');
-  const [stand]=names,bridge=option('--bridge');
+  const [stand,bridge]=[names[0],option('--bridge')];
+  // A written link goes on, as a candidate, to the Tree's intake (TOS-D-0101): the scion is written again after it.
+  const scion=rest.includes('--no-scion')?null:async()=>{try{const {readScion,writeScion}=await import('./scion.mjs');const changed=writeScion(root,await readScion(root));
+    if(changed.length)console.log(`${stand}: scion written (${changed.join(' ')})`);}catch(error){console.log(`${stand}: scion: ${error.message}`);}};
+  // The lines of one pass come together; the scion is written once after them.
+  let queued=false,running=Promise.resolve();
+  const log=line=>{console.log(`${stand}: ${line}`);if(scion&&!queued&&/^written: /.test(line)){queued=true;running=running.then(()=>{queued=false;return scion();});}};
   if(rest.includes('--follow')){
     const controller=new AbortController();
     for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>controller.abort());
     console.log(`${stand}: following the bridge at ${bridge}; accepted links go into bonsai/${stand}/objects.json`);
-    await followBridge({root,stand,bridge,signal:controller.signal,log:line=>console.log(`${stand}: ${line}`)});
+    await followBridge({root,stand,bridge,signal:controller.signal,log});
   }else{
-    const {added,refused}=await applyAccepted({root,stand,bridge,log:line=>console.log(`${stand}: ${line}`)});
+    const {added,refused}=await applyAccepted({root,stand,bridge,log});
+    await running;
     console.log(`${stand}: ${added.length} written, ${refused.length} not written`);
   }
 }else{
-  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | canon-ready <bonsai> [--json] | locators <bonsai> [--write] [--corpus <dir>] | apply-accepted <bonsai> --bridge <http://127.0.0.1:port> [--follow]');
+  console.error('usage: node bonsai/lib/cli.mjs check [<bonsai>...] | export <bonsai> [--out <file>] | export-philosophy <bonsai> [--out <file>] | align <bonsai> [--write] | align-corpus <bonsai> [--write] [--corpus <dir>] | media add <bonsai> <observation.json> --subject <id> --role <role> --artifact <tradition/site/identity> [--view <view>] | canon-ready <bonsai> [--json] | locators <bonsai> [--write] [--corpus <dir>] | apply-accepted <bonsai> --bridge <http://127.0.0.1:port> [--follow] [--no-scion] | scion [--write|--check]');
   process.exit(2);
 }

@@ -1,0 +1,70 @@
+{
+  "schema": "tos.scion.v1",
+  "pass": "stand-scions",
+  "decision": "TOS-D-0101",
+  "posture": "Unreviewed candidates from links the person accepted in the stands. Nothing here is reviewed, admitted or canonical; occurrences marked to-mint do not exist in the Tree.",
+  "canon_effect": false,
+  "review_status": "unreviewed",
+  "inputs": [
+    {
+      "stand": "antiquity",
+      "module": "bonsai/antiquity/objects.json",
+      "accepted": 0,
+      "digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "stand": "zarathustra",
+      "module": "bonsai/zarathustra/objects.json",
+      "accepted": 0,
+      "digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "registry": {
+    "source": "ToS/doctrine/semantic-interchange/relation-types.v1.json",
+    "text_place_relations": [
+      {
+        "kind": "answers",
+        "relation": "tos.relation.text-place-answers",
+        "predicate": "text_place_answers"
+      },
+      {
+        "kind": "contrasts",
+        "relation": "tos.relation.text-place-contrasts",
+        "predicate": "text_place_contrasts"
+      },
+      {
+        "kind": "echoes",
+        "relation": "tos.relation.text-place-echoes",
+        "predicate": "text_place_echoes"
+      },
+      {
+        "kind": "repeats",
+        "relation": "tos.relation.text-place-repeats",
+        "predicate": "text_place_repeats"
+      },
+      {
+        "kind": "varies",
+        "relation": "tos.relation.text-place-varies",
+        "predicate": "text_place_varies"
+      }
+    ],
+    "digest": "sha256:48ee7a9bf0e996b3fb98e6108e3219419902e19f9236ca27e02647e50988498c"
+  },
+  "unmapped_kinds": [
+    "develops",
+    "recalls",
+    "prepares"
+  ],
+  "counts": {
+    "accepted": 0,
+    "claims": 0,
+    "occurrences": 0,
+    "residue": 0
+  },
+  "route": [
+    "ToS/candidate-intake/stand-scions (this pass)",
+    "ToS/review-ledger (a dated, source-visible assessment of each claim)",
+    "mechanics/canon-formation (promotion gate)",
+    "ToS/canon/relations"
+  ]
+}

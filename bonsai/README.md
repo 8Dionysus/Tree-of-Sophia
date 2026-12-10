@@ -356,6 +356,20 @@ change; the applier writes a filled one into `collection.json` or
 zh-Hans in `locales/`, only when the stand's check finds no new problem. A use
 in `media.json` may carry `alt` and `caption` (`{ru, en}`).
 
+What the person accepted goes on to the Tree as a scion
+([TOS-D-0101](../docs/decisions/TOS-D-0101-the-scion-accepted-in-a-stand-goes-to-the-trees-intake.md)):
+`node bonsai/lib/cli.mjs scion [--write|--check]` (`lib/scion.mjs`) walks
+every bonsai, takes the accepted links of its `objects` module (or, for a
+stand without one, its `accepted` module) and writes one intake pass,
+[`ToS/candidate-intake/stand-scions/`](../ToS/candidate-intake/stand-scions/README.md):
+an unreviewed `tos_semantic_relation_claim_v1` per link whose kind the
+Tree's relation registry names (`text_place_<kind>`), the occurrences both
+ends stand at as identities to mint, the person's decision as a stand
+admission, and the links the registry has no relation for as residue. The
+applier writes the pass again after every link it writes (`--no-scion`
+leaves it). The pass is a candidate, never canon; titles, image words and
+fragments stay the stand's words and do not travel.
+
 ### Philosophical core (`tos.bonsai.core.v1`)
 
 `zarathustra/core/` holds the thought of the book as [CORE.md](CORE.md)
