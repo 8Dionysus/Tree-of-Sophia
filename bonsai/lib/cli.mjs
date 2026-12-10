@@ -229,20 +229,26 @@ if(command==='check'){
   // Links the person accepted at the act desk of their own bridge, written into the stand's objects (TOS-D-0089).
   const {applyAccepted,followBridge}=await import('./apply-accepted.mjs');
   const [stand,bridge]=[names[0],option('--bridge')];
-  // A written link goes on, as a candidate, to the Tree's intake (TOS-D-0101): the scion is written again after it.
+  // A written link goes on, as a candidate, to the Tree's intake (TOS-D-0101). The scion is reconciled with the stands
+  // on start, after a pass that writes and after a pass that fails (it may fail after writing), and at the end; it
+  // never depends on the journal hearing of the write. Writing an unchanged pass changes nothing.
   const scion=rest.includes('--no-scion')?null:async()=>{try{const {readScion,writeScion}=await import('./scion.mjs');const changed=writeScion(root,await readScion(root));
     if(changed.length)console.log(`${stand}: scion written (${changed.join(' ')})`);}catch(error){console.log(`${stand}: scion: ${error.message}`);}};
-  // The lines of one pass come together; the scion is written once after them.
+  // The lines of one pass come together; the scion is reconciled once after them.
   let queued=false,running=Promise.resolve();
-  const log=line=>{console.log(`${stand}: ${line}`);if(scion&&!queued&&/^written: /.test(line)){queued=true;running=running.then(()=>{queued=false;return scion();});}};
+  const reconcile=()=>{if(scion&&!queued){queued=true;running=running.then(()=>{queued=false;return scion();});}};
+  const log=line=>{console.log(`${stand}: ${line}`);if(/^(written|not written|apply|bridge): /.test(line))reconcile();};
+  reconcile();
   if(rest.includes('--follow')){
     const controller=new AbortController();
     for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>controller.abort());
     console.log(`${stand}: following the bridge at ${bridge}; accepted links go into bonsai/${stand}/objects.json`);
     await followBridge({root,stand,bridge,signal:controller.signal,log});
+    reconcile();await running;
   }else{
-    const {added,refused}=await applyAccepted({root,stand,bridge,log});
-    await running;
+    let result;
+    try{result=await applyAccepted({root,stand,bridge,log});}finally{reconcile();await running;}
+    const {added,refused}=result;
     console.log(`${stand}: ${added.length} written, ${refused.length} not written`);
   }
 }else{

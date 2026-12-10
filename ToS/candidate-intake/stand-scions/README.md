@@ -27,7 +27,7 @@ differ from what the stands give.
 | File | Holds |
 | --- | --- |
 | `claims.v1.jsonl` | one `tos_semantic_relation_claim_v1` per accepted link whose kind the registry names (`text_place_<kind>`), `review_status: unreviewed`, with both quotations as `supporting_quotes` and the witness and Tree identities as evidence |
-| `occurrences.v1.jsonl` | the text places both ends stand at, one candidate occurrence per place across all stands, status `to-mint`, with locator, witness version and revision, the Tree's work, expression, edition and item where its witnesses hold them, and the blocker to minting |
+| `occurrences.v1.jsonl` | the text places both ends stand at, one candidate occurrence per place across all stands, status `to-mint`, with locator, every witness version and revision its claims were read in (each claim also keeps its own in `witness_bindings`), the Tree's work, expression, edition and item where its witnesses hold them, and the blocker to minting |
 | `decisions.v1.jsonl` | the person's decision in the stand: decision, reason, time, proposer, and the proposed words where the person edited them |
 | `residue.v1.jsonl` | accepted links the registry has no relation for (`develops`, `recalls`, `prepares` at the time of writing): they stay the stand's proposal |
 

@@ -60,6 +60,14 @@ describe('the scion of the stands (TOS-D-0101)',()=>{
     expect(pass.occurrences[0].stands).toEqual(['alpha','beta']);
     expect(scionFiles(scionOf({stands:[...stands].reverse(),relations:registry.relations}))).toEqual(scionFiles(pass));
   });
+  it('keeps every witness revision a place was read in, and each claim its own',()=>{
+    const later=written('p7','varies');later.cite={...later.cite,from:{...later.cite.from,revision:'r-later'}};
+    const pass=scionOf({stands:[stand('antiquity',[written('p6','contrasts'),later])],relations:registry.relations});
+    const from=pass.occurrences.find(item=>item.occurrence===occurrenceOf(seneca));
+    expect(from.witnesses.map(item=>item.revision??null)).toEqual(expect.arrayContaining([null,'r-later']));
+    const claim=pass.claims.find(item=>item.predicate==='text_place_varies');
+    expect(claim.qualifiers.witness_bindings.subject.revision).toBe('r-later');
+  });
   it('is stored as the stands give it',async()=>{
     expect(scionDrift(root,await readScion(root))).toEqual([]);
   });

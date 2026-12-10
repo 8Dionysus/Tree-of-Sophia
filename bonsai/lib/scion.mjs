@@ -81,12 +81,15 @@ function endOf(stand,link,end,{custody,works}){
   // A place in a public corpus work is addressed by the Tree's own text units; a place of another work is held by
   // the stand only, and the Tree has no unit for it yet.
   const anchor=place.u?place.u[0]:null;
-  return {
+  // The witness the place was read in when the link was accepted: each claim keeps its own, and an occurrence keeps
+  // every witness revision its claims were read in, so a later revision never stands for an earlier reading.
+  const witness={...(cite.version?{version:cite.version}:{}),...(cite.revision?{revision:cite.revision}:{}),...(cite.held?{held:`bonsai/${stand}/${cite.held}`}:{})};
+  return {witness,
     occurrence:occurrenceOf(place),place,quote,
     record:{schema:'tos.scion.occurrence.v1',occurrence:occurrenceOf(place),status:'to-mint',place,
       ...(anchor?{text_units:[...new Set(place.u)],...(place.s!==undefined||place.e!==undefined?{characters:{start:place.s??0,end:place.e??null}}:{})}:{}),
       ...(cite.locator?{locator:cite.locator}:{}),
-      witness:{...(cite.version?{version:cite.version}:{}),...(cite.revision?{revision:cite.revision}:{}),...(cite.held?{held:`bonsai/${stand}/${cite.held}`}:{})},
+      witnesses:[witness],
       tree:{...(work?{work}:{}),...(tree?.expression?{expression:tree.expression}:{}),...(tree?.edition?{edition:tree.edition}:{}),...(tree?.item?{item:tree.item}:{}),...(tree?.rights?{rights:tree.rights}:{})},
       blocker:anchor?'awaiting the exact native text binding of the occurrence (tos_native_text_unit_binding_v1)'
         :'the place is held by the stand only; the Tree has no text unit for it until its witness is admitted to the corpus',
@@ -125,6 +128,7 @@ export function scionOf({stands,relations}){
         const seen=occurrences.get(end.occurrence);
         if(!seen){occurrences.set(end.occurrence,end.record);continue;}
         for(const quote of end.record.quotes)if(!seen.quotes.includes(quote))seen.quotes.push(quote);
+        if(!seen.witnesses.some(item=>canonical(item)===canonical(end.witness)))seen.witnesses.push(end.witness);
         if(!seen.stands.includes(stand.id))seen.stands.push(stand.id);
       }
       const claimId=`tos.claim.scion.${sid(`${stand.id}\n${proposal}`)}`,event=`tos.event.scion.${sid(`${proposal}\n${link.accepted.review}`)}`;
@@ -139,6 +143,7 @@ export function scionOf({stands,relations}){
         qualifiers:{statement:words,statement_language:tag.language,statement_script:tag.script,
           relation_basis:`Both places are quoted word for word from the original and checked against its text by the canon form of TOS-D-0091; the person accepted the link in the stand ${stand.id} with the reason: ${String(link.accepted.reason??'').trim()||'none given'}`,
           direction:`The subject is the link's first place: it ${link.kind} the second (the stand's “from ${link.kind} to”).`,
+          witness_bindings:{subject:ends.from.witness,object:ends.to.witness},
           scope_note:'Two exact text places and the relation the registry defines between them; no influence, identity or doctrine is asserted beyond the statement.',
           stand_link:{stand:stand.id,kind:link.kind,form:link.form,...(link.readings?{readings:[...link.readings]}:{}),...(link.anchors?{anchors:structuredClone(link.anchors)}:{})}},
       });
@@ -149,7 +154,8 @@ export function scionOf({stands,relations}){
     }
   }
   const byId=(a,b)=>String(a.claim_id??a.occurrence??a.proposal).localeCompare(String(b.claim_id??b.occurrence??b.proposal));
-  const records=[...occurrences.values()].map(record=>({...record,quotes:[...record.quotes].sort(),stands:[...record.stands].sort()})).sort(byId);
+  const records=[...occurrences.values()].map(record=>({...record,quotes:[...record.quotes].sort(),stands:[...record.stands].sort(),
+    witnesses:[...record.witnesses].sort((a,b)=>canonical(a).localeCompare(canonical(b)))})).sort(byId);
   const registry=[...known.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([kind,value])=>({kind,relation:value.relation,predicate:value.predicate}));
   return {
     manifest:{schema:SCION_SCHEMA,pass:'stand-scions',decision:'TOS-D-0101',
