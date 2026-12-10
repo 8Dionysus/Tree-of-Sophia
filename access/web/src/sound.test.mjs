@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {createPlayer, hashOf, newMemory, pitch, plan, schedule, seeded, soundProblems, voiceById, voiceForAction, voiceForEvent} from './sound.mjs';
 import {keymapProblems} from './keymap.mjs';
-import {mergeProgress} from '../../app/learn/plugin.mjs';
+import {mergeProgress} from './shell/progress.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL(`../../contracts/${name}`, import.meta.url), 'utf8'));
 const contract = read('sound.v1.json');
