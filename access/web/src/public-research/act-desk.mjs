@@ -400,6 +400,19 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
     }
     const kinds=await acts.query({view:'kinds'});
     await render();
+    // A form check written while the sheet is open (the applier answers after it was opened) opens «Accept» at once:
+    // the sheet is drawn again from the journal, with what the person has typed and where the cursor was kept.
+    let again=0;
+    const redraw=async()=>{
+      if(!dialog.open)return;
+      const typed=new Map([...body.querySelectorAll('.ad-group input.ad-input')].map(input=>[input.id,{value:input.value,hidden:input.hidden}]));
+      const focused=doc.activeElement?.id??null;
+      await render();
+      for(const input of body.querySelectorAll('.ad-group input.ad-input')){const was=typed.get(input.id);if(was){input.value=was.value;input.hidden=was.hidden;}}
+      if(focused)doc.getElementById(focused)?.focus({preventScroll:true});
+    };
+    const stop=acts.subscribe?.(detail=>{if(detail?.type==='ready')return;clearTimeout(again);again=setTimeout(()=>void redraw(),250);});
+    dialog.addEventListener('close',()=>{clearTimeout(again);stop?.();},{once:true});
   }
   /** One change packet: up to 64 accepted proposals whose reviews fit in 32 parents. */
   async function gatherPacket(rows){
