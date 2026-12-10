@@ -208,4 +208,30 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     expect(chronicle.chronicle.threads.map(thread=>thread.statement)).toEqual(['Нить 1199']);
     chronicle.dispose();
   });
+
+  it('keeps its cursor when a page of the journal fails, and reads it all on the next notification',async()=>{
+    const {mountChronicle}=await import('./chronicle.mjs');
+    const rows=[],listeners=new Set();let failOnce=false;
+    const acts={query:async()=>({proposals:[]}),
+      recent:async({before=Number.MAX_SAFE_INTEGER,limit=100}={})=>{
+        if(failOnce&&before!==Number.MAX_SAFE_INTEGER){failOnce=false;throw new Error('bridge down');}
+        return rows.filter(item=>item.seq<before).sort((a,b)=>b.seq-a.seq).slice(0,limit);},
+      subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}};
+    let progress={};
+    const host=document.createElement('div');document.body.append(host);
+    const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(Boolean));return node;};
+    const chronicle=mountChronicle({shadow:host.attachShadow({mode:'open'}),el,lang:()=> 'ru',store:{write:async patch=>(progress=mergeProgress(progress,patch))},getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:false,door:'site:home'});
+    await chronicle.connect(acts);
+    rows.push(row({id:'r-early',kind:'ticket',author:person,body:{observation:'Раннее'}}));
+    for(let index=0;index<1100;index++)rows.push(row({id:`n${index}`,kind:'note',author:agent,body:{text:'шум'}}));
+    failOnce=true;
+    for(const listener of listeners)listener({type:'append'});
+    await chronicle.heard();
+    expect(chronicle.chronicle.remarks).toEqual([]);
+    expect(progress.read?.['site:home']??0).toBe(0);
+    for(const listener of listeners)listener({type:'append'});
+    await chronicle.heard();
+    expect(chronicle.chronicle.remarks.map(remark=>remark.id)).toEqual(['r-early']);
+    chronicle.dispose();
+  });
 });

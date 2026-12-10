@@ -252,7 +252,9 @@ export function mountChronicle(ctx) {
       const unseen = new Map();
       let before = Number.MAX_SAFE_INTEGER;
       for (;;) {
-        const page = await Promise.resolve().then(() => acts.recent({before, limit: READ_WINDOW})).catch(() => []);
+        // A page that fails ends this drain with the cursor where it was; the next notification reads it all again.
+        const page = await Promise.resolve().then(() => acts.recent({before, limit: READ_WINDOW})).catch(() => null);
+        if (!Array.isArray(page)) return;
         for (const row of page) if (row.seq > lastSeq) unseen.set(row.seq, row);
         if (page.length < READ_WINDOW || page.some(row => row.seq <= lastSeq)) break;
         before = Math.min(...page.map(row => row.seq));
@@ -268,7 +270,7 @@ export function mountChronicle(ctx) {
       await remember();
       if (!panel.hidden) render();
       onChange();
-    });
+    }).catch(() => {});
     return reading;
   }
 
