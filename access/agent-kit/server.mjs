@@ -173,11 +173,13 @@ async function callTool(wire, input) {
       return text(one.body);
     }
     case 'tos_kit_close': {
-      const finished = recorder.active() ? await recorder.stop() : null;
+      // The window goes even when the recording fails to finish; the failure is still reported.
+      let finished = null, failed = null;
+      try { finished = recorder.active() ? await recorder.stop() : null; } catch (error) { failed = error.message; }
       await window.close();
       door = null;
       mcp?.notifyToolsChanged();
-      return text({closed: true, recording: finished});
+      return text({closed: true, recording: finished, ...(failed ? {recording_error: failed} : {})});
     }
   }
   // A mirrored tool: find its Tree name by the wire name.
