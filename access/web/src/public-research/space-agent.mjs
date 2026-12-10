@@ -59,6 +59,8 @@ export function sceneDiff(before,after,{moved=2}={}){
  */
 // How many of its last looks the eyes keep for tos.space.changes: measured, in the deployment profile.
 const SCENE_HISTORY=deployment.web.agent_scene_history;
+// How often a gesture tries again before it gives up: measured, in the deployment profile.
+const {agent_zoom_nearer_steps:NEARER_STEPS,agent_aim_corrections:AIM_CORRECTIONS,agent_turn_retries:TURN_RETRIES,agent_pan_strokes:PAN_STROKES}=deployment.web;
 
 export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOptions={},watchRest=true,operator=null}={}){
   let hand=null,cached=null,kept=new Map(),stamp=0;
@@ -191,13 +193,15 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       const ours=reach=>reach.kind==='self'||((reach.kind==='star'||reach.kind==='dot')&&reach.id===id);
       let aim=aimedAt(),nearer=0;
       // A star whose own centre answers for a neighbour cannot be clicked as it is drawn: zoom about it until it answers for itself.
-      while(aim&&!ours(aim.reach)&&aim.reach.kind!=='control'&&nearer<3){nearer++;await agent.zoom(1.6,{at:id});aim=aimedAt();}
+      while(aim&&!ours(aim.reach)&&aim.reach.kind!=='control'&&nearer<NEARER_STEPS){nearer++;await agent.zoom(1.6,{at:id});aim=aimedAt();}
       const {point,star}=starPoint(id);
       await body().moveTo(point,{width:Math.max(8,star.r*2+6)});
       // Under the hand before the press: what a click here would open.
       const under=()=>{const at=body().where(),shot=scene().value;return s.reach(at.x-shot.origin.x,at.y-shot.origin.y);};
       let corrected=0;
-      while(!ours(under())&&corrected<2){corrected++;const again=starPoint(id);await body().moveTo(again.point,{width:Math.max(4,again.star.r)});}
+      while(!ours(under())&&corrected<AIM_CORRECTIONS){corrected++;const again=starPoint(id);await body().moveTo(again.point,{width:Math.max(4,again.star.r)});}
+      // Still another star, a dot or a control under the hand: no click, since it would open what was not asked.
+      const left=under();if(!ours(left))return {...body().where(),selected:view().scene({reach:false,labels:false,links:false}).selected,opened:false,blocked:reachWord(left),nearer,corrected};
       const done=await body().click();await view().settled(2500);
       const selected=view().scene({reach:false,labels:false,links:false}).selected;
       // The space gathers the opened star toward its middle; the hand follows it there, as a person's eye and mouse do,
@@ -228,7 +232,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
         // A stroke the space did not take (the press fell on something that moved under it) is made again from
         // another quiet spot, as a person tries again.
         const now=view().camera().target;
-        if(retried<2&&Math.abs(now.yaw-before.yaw)+Math.abs(now.pitch-before.pitch)<1e-4&&Math.abs(dx)+Math.abs(dy)>4){retried++;await view().settled(800);await stroke(quietSpot({lead,skip:retried*3}));}
+        if(retried<TURN_RETRIES&&Math.abs(now.yaw-before.yaw)+Math.abs(now.pitch-before.pitch)<1e-4&&Math.abs(dx)+Math.abs(dy)>4){retried++;await view().settled(800);await stroke(quietSpot({lead,skip:retried*3}));}
       }
       await view().settled(3000);
       const after=view().camera().now;
@@ -249,9 +253,9 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       if(typeof at==='string'){
         const was=shot.stars.find(item=>item.id===at),now=scene().value.stars.find(item=>item.id===at),steer=view().camera().steer;
         if(was&&now){
-          // A pan may stop short (the sky bounds it, or a large zoom scales it): the hand looks again and pans the rest, up to three strokes.
+          // A pan may stop short (the sky bounds it, or a large zoom scales it): the hand looks again and pans the rest, up to the profile's strokes.
           let current=now;
-          for(let stroke=0;stroke<3&&current;stroke++){
+          for(let stroke=0;stroke<PAN_STROKES&&current;stroke++){
             const dx=(was.x-current.x)/(steer.panPerPixel??1),dy=(was.y-current.y)/(steer.panPerPixel??1);
             if(Math.hypot(dx,dy)<=6)break;
             const from=client(shot,quietSpot({lead:{x:0,y:0}}));
