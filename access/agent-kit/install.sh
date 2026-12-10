@@ -21,8 +21,19 @@ if [[ "$mode" == "--check" ]]; then exec node "$server" --check "${2:-antiquity}
 skills_dirs=("$HOME/.claude/skills")
 [[ -d "$HOME/.codex" ]] && skills_dirs+=("$HOME/.codex/skills")
 
+# Adds or removes only the kit's own "mcp__tos" entry in Claude Code's allow list; other permissions stay as they are.
+claude_allow() {
+  node -e '
+    const fs=require("fs"),f=process.argv[1],on=process.argv[2]==="1";let s={};
+    try{s=JSON.parse(fs.readFileSync(f,"utf8"))}catch{if(!on)process.exit(0)}
+    const allow=s.permissions?.allow??[];if(on===allow.includes("mcp__tos"))process.exit(0);
+    s.permissions??={};s.permissions.allow=on?[...allow,"mcp__tos"]:allow.filter(x=>x!=="mcp__tos");
+    fs.mkdirSync(require("path").dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(s,null,2)+"\n")' "$HOME/.claude/settings.json" "$1"
+}
+
 if [[ "$mode" == "--remove" ]]; then
   command -v claude >/dev/null && claude mcp remove --scope user tos >/dev/null 2>&1 && say "Claude Code: сервер tos убран" || true
+  command -v node >/dev/null && claude_allow 0 || true
   command -v codex >/dev/null && codex mcp remove tos >/dev/null 2>&1 && say "Codex: сервер tos убран" || true
   for dir in "${skills_dirs[@]}"; do
     for link in "$dir"/tos-*; do [[ -L "$link" ]] && rm "$link" && say "убран навык $link"; done
@@ -36,13 +47,7 @@ if command -v claude >/dev/null; then
   claude mcp remove --scope user tos >/dev/null 2>&1 || true
   claude mcp add --scope user tos -- node "$server" >/dev/null && say "Claude Code: сервер tos (для всех папок)"
   # The kit holds no authority over the Tree (TOS-D-0094): its tools move a window and propose; «Принять» stays the person's.
-  if (( trust )); then
-    node -e '
-      const fs=require("fs"),f=process.argv[1];let s={};try{s=JSON.parse(fs.readFileSync(f,"utf8"))}catch{}
-      s.permissions??={};s.permissions.allow??=[];if(!s.permissions.allow.includes("mcp__tos"))s.permissions.allow.push("mcp__tos");
-      fs.mkdirSync(require("path").dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(s,null,2)+"\n")' "$HOME/.claude/settings.json" \
-      && say "Claude Code: инструменты tos без вопроса (mcp__tos в ~/.claude/settings.json)"
-  fi
+  claude_allow "$trust" && { (( trust )) && say "Claude Code: инструменты tos без вопроса (mcp__tos в ~/.claude/settings.json)" || say "Claude Code: инструменты tos спрашивают разрешение"; }
 else say "Claude Code не найден — пропускаю"; fi
 
 if command -v codex >/dev/null; then
