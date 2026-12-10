@@ -137,7 +137,8 @@ export function createMediaView({t,locale,hint=()=>{}}){
     picture.width=size.width;picture.height=size.height;
     picture.src=sources.src;if(sources.srcset)picture.srcset=sources.srcset;
     const name=workName(item,locale());picture.alt=name.text;if(name.lang)picture.lang=name.lang;
-    picture.addEventListener('error',()=>{open.replaceWith(el('p','ps-media-missing',t('mediaMissing')));},{once:true});
+    // A picture that does not come is not described: its card keeps one quiet line and the holder's record, where it can be seen.
+    picture.addEventListener('error',()=>{box.dataset.missing='true';open.replaceWith(el('p','ps-media-missing',t('mediaMissing')));},{once:true});
     open.append(picture);open.addEventListener('click',()=>void openViewer(item,open));
     const caption=el('figcaption');
     for(const line of captionLines(item,{t,locale:locale()})){
