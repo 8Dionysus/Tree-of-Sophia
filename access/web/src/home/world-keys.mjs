@@ -23,8 +23,12 @@ export function mountWorldKeys({world,doc=document}){
     if(event.defaultPrevented||event.repeat&&!/Arrow|Equal|Minus/.test(event.code))return;
     const binding=bindingFor(keymap,event,keymapScopes(doc));
     if(!binding||!run[binding.action])return;
-    // Enter on a stand's name is the link's own: it goes in through the same path.
-    if(binding.action==='tos.world.enter'&&doc.activeElement?.closest?.('.world-link'))return;
+    // Enter on the chosen stand's name is the link's own: it goes in through the same path. While a step is still
+    // turning, the focus may lag on the name before; Enter then goes to the chosen branch, not to that name.
+    if(binding.action==='tos.world.enter'){
+      const link=doc.activeElement?.closest?.('.world-link'),chosen=world.look().focused;
+      if(link&&(!chosen||link.dataset.stand===chosen))return;
+    }
     event.preventDefault();act(doc,binding.action,event.tosAgent?'agent':'person');void run[binding.action]();
   };
   doc.addEventListener('keydown',onKey);

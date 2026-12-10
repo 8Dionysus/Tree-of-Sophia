@@ -234,4 +234,21 @@ describe('the camera in a person\'s hands',()=>{
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
+  it('sends Enter to the chosen branch while the focus still lags on the name before it',async()=>{
+    const {Window}=await import('happy-dom');
+    const window=new Window({url:'http://localhost/home/'});const document=window.document;
+    const saved={};for(const [key,value] of Object.entries({window,document,KeyboardEvent:window.KeyboardEvent,Event:window.Event,CustomEvent:window.CustomEvent})){saved[key]=globalThis[key];globalThis[key]=value;}
+    try{
+      const {mountWorldKeys}=await import('./world-keys.mjs');
+      const main=document.createElement('main');document.body.append(main);
+      const link=document.createElement('a');link.className='world-link';link.dataset.stand='antiquity';link.href='/antiquity/';main.append(link);link.focus();
+      const entered=[];let focused='zarathustra';
+      const world={look:()=>({focused,stands:[]}),enter:id=>{entered.push(id);},step(){},frame(){},zoomBy(){}};
+      const stop=mountWorldKeys({world,doc:document});
+      const enter=()=>{const event=new window.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true});link.dispatchEvent(event);return event.defaultPrevented;};
+      expect(enter()).toBe(true);expect(entered).toEqual(['zarathustra']);
+      focused='antiquity';expect(enter()).toBe(false);expect(entered).toEqual(['zarathustra']);
+      stop();
+    }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
+  });
 });
