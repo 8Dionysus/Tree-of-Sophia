@@ -101,5 +101,11 @@ export function worldPlugin({root}) {
       }
       return `export default ${JSON.stringify(world)};`;
     },
+    // The published site routes stand addresses by the same list (access/deploy/cloudflare-worker), so a new bonsai
+    // with its page is reachable at its address with no route to add by hand.
+    generateBundle() {
+      const stands = readWorld(root).stands.map(stand => stand.id);
+      this.emitFile({type: 'asset', fileName: 'stands.json', source: `${JSON.stringify({schema: 'tos.world.stands.v1', stands})}\n`});
+    },
   };
 }

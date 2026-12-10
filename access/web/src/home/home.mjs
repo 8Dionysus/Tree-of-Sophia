@@ -88,6 +88,8 @@ theme.addEventListener('change',()=>{applyTheme(theme.value);});
 applyTheme(currentTheme(),{save:false});
 mountAndroidSurface();
 render();
+// Back from a stand through the browser's history (bfcache), the page is not run again: the walk is read afresh.
+window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();walkPath();}});
 // Once the Tree has grown, it turns the next branch toward the eye; a reader who already turned it keeps their view.
 // A reader who came back from a stand (Alt+W, the Tree's mark) finds that stand's branch turned toward them instead.
 const from=stands.some(stand=>stand.id===query.get('from'))?query.get('from'):null;
