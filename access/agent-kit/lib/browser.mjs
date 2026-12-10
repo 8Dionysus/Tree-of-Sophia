@@ -89,7 +89,10 @@ export function createWindow({repo, limits = null, onChange = () => {}, log = ()
   const open = options => serial(() => openNow(options));
   const close = () => serial(closeNow);
 
-  async function openNow({url, width = 1600, height = 1000, headless}) {
+  // The preferred 1600×1000 window, kept inside the selected profile when the caller names no size.
+  const fit = (value, min, max) => Math.min(Math.max(value, min), max);
+  async function openNow({url, width = limits ? fit(1600, limits.window_min_width_px, limits.window_max_width_px) : 1600,
+    height = limits ? fit(1000, limits.window_min_height_px, limits.window_max_height_px) : 1000, headless}) {
     if (limits) for (const [name, value, min, max] of [['width', width, limits.window_min_width_px, limits.window_max_width_px],
       ['height', height, limits.window_min_height_px, limits.window_max_height_px]])
       if (!Number.isInteger(value) || value < min || value > max) throw new Error(`${name} ${value}: профиль развёртывания допускает ${min}–${max} px`);
