@@ -45,6 +45,14 @@ describe('the operator mode',()=>{
     expect(()=>operator.set('loud')).toThrow(TypeError);
     operator.dispose();expect(document.documentElement.dataset.operator).toBeUndefined();
   });
+  it('tells the sky its obstacles changed once the full mode clears the chrome, and again when it comes back',async()=>{
+    const {window,document}=page(),obstacles=vi.fn();window.addEventListener('tos-sky-obstacles',obstacles);
+    const operator=createOperatorMode({doc:document,start:'full'});
+    await new Promise(resolve=>setTimeout(resolve,420));
+    expect('operatorClear' in document.documentElement.dataset).toBe(true);expect(obstacles).toHaveBeenCalledTimes(1);
+    operator.set('off');expect(obstacles).toHaveBeenCalledTimes(2);
+    operator.dispose();
+  });
   it('finds the layers on screen with their closes, and the hand puts away those in the way',async()=>{
     const {window,document}=page();
     const hand={moveTo:vi.fn(async()=>{}),click:vi.fn(async()=>{document.querySelector('.ps-controls').hidden=true;}),press:vi.fn(async()=>{})};
