@@ -34,6 +34,16 @@
     "habit_step": 0.4,
     "habit_floor": 0.2
   },
+  "listening": {
+    "why": "How the app's shell turns a person's gestures into voices: the same on every deployment, because they follow a hand and an ear, not a machine's speed. Set 2026-12-09/10 on AbyssPC by listening while touching the stands (mouse, wheel and trackpad in Chromium); a wheel or trackpad sends a zoom's events every 8-50 ms, so a zoom is one whisper per wheel_ms however fast the device reports it.",
+    "turn_px": 8,
+    "settle_after_ms": 120,
+    "wheel_ms": 350,
+    "touch_after_ms": 60,
+    "leaf_wait_ms": 250,
+    "own_change_ms": 2500,
+    "wake_after_ms": 400
+  },
   "manners": {
     "habituation": "Each play of a voice within the last minute lowers its next play: gain × 1/(1 + 0.4·n), never below 0.2.",
     "spacing": "No two sounds start closer than 70 ms, except that a whisper never holds back a quiet-tier voice; the same voice not closer than 300 ms (a burst of ten proposals is one sound).",
