@@ -215,9 +215,13 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
       const kb=(type,k,c)=>node.dispatchEvent(mark(new win.KeyboardEvent(type,{key:k,code:c,bubbles:true,cancelable:true,composed:true,view:win,...state})));
       await wait(random.between(60,140));
       for(const [k,c] of mods){kb('keydown',k,c);await wait(random.between(35,80));}
-      kb('keydown',name,code);
+      const taken=!kb('keydown',name,code);
       await wait(random.between(70,130));
-      kb('keyup',name,code);
+      const released=!kb('keyup',name,code);
+      // A browser activates a focused button by Enter on keydown and by Space on keyup, a dispatched key does not: the
+      // hand clicks it then, unless the page took the key, and the click is marked as the hand's.
+      const button=node.closest?.('button,[role=button],a[href],summary');
+      if(button&&!ctrl&&!alt&&!meta&&((name==='Enter'&&!taken)||(name===' '&&!released&&!taken)))button.dispatchEvent(mark(new win.MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:win,detail:0})));
       for(const [k,c] of mods.reverse()){await wait(random.between(20,60));kb('keyup',k,c);}
       return {code,key:name,target:node.tagName?.toLowerCase()??null};
     });},

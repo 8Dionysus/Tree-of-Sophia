@@ -65,7 +65,7 @@ export function createOperatorMode({doc=document,sky=()=>null,hand=()=>null,loca
   const hidden=()=>mode==='full'?OPERATOR_CHROME.filter(selector=>doc.querySelector(selector)):[];
   function apply(){
     clearTimeout(clearTimer);
-    root.dataset.operator=mode;
+    root.dataset.operator=mode;root.dataset.tosOperator=mode;
     if(mode==='full'){
       // The chrome fades, and once it has faded it leaves the layout, so the free area grows to the window.
       clearTimer=setTimeout(()=>{if(mode!=='full')return;root.dataset.operatorClear='';reflow();},reduced()?0:340);
@@ -136,10 +136,12 @@ export function createOperatorMode({doc=document,sky=()=>null,hand=()=>null,loca
     event.preventDefault();set(nextMode(mode,event.shiftKey?-1:1),{by:event.tosAgent?'agent':'person'});
   };
   doc.addEventListener('keydown',keydown);
+  // The key registry (tos.keys.map) offers Alt+O only where this mode is on the page.
+  root.dataset.tosOperator=mode;
   if(start&&start!=='off')set(start);
   return {
     mode:()=>mode,set,cycle:(step=1,options)=>set(nextMode(mode,step),options),state,clutter,tidy,
     onChange(listen){listeners.add(listen);return()=>listeners.delete(listen);},
-    dispose(){doc.removeEventListener('keydown',keydown);clearTimeout(clearTimer);clearTimeout(noteTimer);note?.remove();delete root.dataset.operator;delete root.dataset.operatorClear;listeners.clear();},
+    dispose(){doc.removeEventListener('keydown',keydown);clearTimeout(clearTimer);clearTimeout(noteTimer);note?.remove();delete root.dataset.operator;delete root.dataset.operatorClear;delete root.dataset.tosOperator;listeners.clear();},
   };
 }

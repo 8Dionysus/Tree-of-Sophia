@@ -54,22 +54,36 @@ const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to','place']
  * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
  * shows its card and keeps «Принять» closed until the check passes.
  */
+/**
+ * Records by ID, asked in batches of the bridge's window: the bridge answers at most `max_window_records` IDs a
+ * request (given by hello) and drops the rest without an error.
+ */
+export function recordReader(call){
+  let size=null;
+  return async ids=>{
+    size??=Math.max(1,Number((await call('hello').catch(()=>null))?.window)||100);
+    const rows=[];
+    for(let at=0;at<ids.length;at+=size)rows.push(...((await call('records',{ids:ids.slice(at,at+size)})).rows??[]));
+    return rows;
+  };
+}
+
 /** The newest form note on a proposal, null when it has none; it throws when the bridge cannot say. */
-async function latestFormNote(call,proposal){
+async function latestFormNote(call,proposal,records=recordReader(call)){
   const found=await call('query',{view:'target',address:`act:${proposal}`,limit:50});
   if(!Array.isArray(found?.acts))throw new Error('no target view');
   const ids=found.acts.filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
   if(!ids.length)return null;
-  const rows=(await call('records',{ids})).rows??[];
+  const rows=await records(ids);
   return rows.filter(Boolean).map(row=>row.record??row).filter(act=>act?.kind==='note'&&act.body?.form)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 }
 
-export async function checkOpenForms({call,ctx,log=()=>{},stand}){
+export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordReader(call)}){
   const review=await call('query',{view:'review',limit:1000});
   const ids=[...new Set((review.groups??[]).flatMap(group=>group.open??[]))];
   if(!ids.length)return [];
-  const rows=(await call('records',{ids})).rows??[];
+  const rows=await records(ids);
   const notes=[];
   for(const row of rows){
     const record=row.record??row;
@@ -79,13 +93,13 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand}){
     notes.push({record,result,id});
   }
   if(!notes.length)return [];
-  const known=new Set(((await call('records',{ids:notes.map(note=>note.id)})).rows??[]).filter(Boolean).map(row=>(row.record??row).id));
+  const known=new Set((await records(notes.map(note=>note.id))).filter(Boolean).map(row=>(row.record??row).id));
   // A result is new when it differs from the proposal's latest form note, not from every note it ever had: a check
   // that fails and then passes again (an edit made and reverted) is answered again, under an ID chained to the last.
   const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems);
   const fresh=[];
   for(const note of notes){
-    const latest=await latestFormNote(call,note.record.id).catch(()=>undefined);
+    const latest=await latestFormNote(call,note.record.id,records).catch(()=>undefined);
     if(latest===undefined){if(!known.has(note.id))fresh.push(note);continue;}
     if(same(latest,note.result))continue;
     fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,after:latest?.id??null})}:note);
@@ -114,8 +128,8 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
-  const ctx=formContext(root,stand,{readPlace});
-  await checkOpenForms({call,ctx,log,stand});
+  const ctx=formContext(root,stand,{readPlace}),records=recordReader(call);
+  await checkOpenForms({call,ctx,log,stand,records});
   // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
   // pages, so a single window would never reach older ones.
   const decided=[];
@@ -129,13 +143,8 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));
   let open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
   if(!open.length)return {key,added:[],edited:[],refused:[]};
-  // The bridge answers at most its window of records a request (`max_window_records`, given by hello); ask in batches of it.
-  const windowSize=Math.max(1,Number((await call('hello')).window)||100);
   const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(row.proposal)]))],byId=new Map();
-  for(let at=0;at<ids.length;at+=windowSize){
-    const batch=ids.slice(at,at+windowSize),rows=(await call('records',{ids:batch})).rows??[];
-    for(const row of rows)byId.set(row.record?.id??row.id,row.record??row);
-  }
+  for(const row of await records(ids))byId.set(row.record?.id??row.id,row.record??row);
   // A proposal the applier already answered (an earlier run refused it) is not answered again.
   open=open.filter(row=>!byId.has(noteId(row.proposal)));
   const {modules}=loadBonsai(root,stand);
