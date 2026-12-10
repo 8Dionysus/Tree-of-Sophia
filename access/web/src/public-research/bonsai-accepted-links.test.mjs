@@ -117,7 +117,7 @@ describe('the applier at the person\'s bridge',()=>{
     expect(module.links).toHaveLength(JSON.parse(objectsText).links.length+1);
     expect(acceptedLinksOf(module)[0]).toMatchObject({kind:'contrasts',from:phaedo,to:lucretius});
     // The journal hears of each: the page draws the link, the person reads why the other was not written.
-    expect(appended.map(record=>[record.id,record.targets[0]])).toEqual([['applied-p1','act:p1'],['applied-p2','act:p2']]);
+    expect(appended.map(record=>[record.id,record.targets[0]])).toEqual([['applied-antiquity-p1','act:p1'],['applied-antiquity-p2','act:p2']]);
     const again=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect([again.added.length,again.refused.length,appended.length]).toEqual([0,0,2]);
   });
@@ -131,7 +131,7 @@ describe('the applier at the person\'s bridge',()=>{
     expect(result.added).toHaveLength(0);
     expect(result.refused.find(item=>item.proposal==='p4').reason).toMatch(/change\.link\.quotes\.from: missing/);
     expect(result.refused.find(item=>item.proposal==='p5').reason).toMatch(/change\.link\.quotes\.to: the quotation does not stand word for word/);
-    expect(appended.map(record=>record.id)).toEqual(['applied-p4','applied-p5']);
+    expect(appended.map(record=>record.id)).toEqual(['applied-antiquity-p4','applied-antiquity-p5']);
     expect(readFileSync(join(home,'bonsai','antiquity','objects.json'),'utf8')).toBe(objectsText);
   });
   it('answer each open link proposal with its form check, once per result',async()=>{
@@ -200,11 +200,21 @@ describe('the applier at the person\'s bridge',()=>{
     const {added}=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect(added.map(record=>record.form)).toEqual(['act:p1']);
   });
+  it('leave a link for another stand to that stand\'s applier, without a note',async()=>{
+    const home=checkout();
+    const other={...proposal('p1',{kind:'contrasts',from:phaedo,to:lucretius}),targets:['aesthetics:area:x'],grounds:['aesthetics:area:y']};
+    const named=proposal('p2',{kind:'contrasts',from:phaedo,to:lucretius,stand:'zarathustra'});
+    const journal={decided:[{proposal:'p1',review:'r1',decision:'accept'},{proposal:'p2',review:'r2',decision:'accept'}],records:{p1:other,r1:review('r1'),p2:named,r2:review('r2')}};
+    const {fetch,appended}=bridge(journal);
+    const result=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
+    expect([result.added.length,result.refused.length,appended.length]).toEqual([0,0,0]);
+  });
   it('give each proposal its own note, however long its ID',()=>{
     const a=`p-${'x'.repeat(122)}a`,b=`p-${'x'.repeat(122)}b`;
-    expect(noteId('p1')).toBe('applied-p1');
-    expect(noteId(a)).not.toBe(noteId(b));
-    for(const id of [noteId(a),noteId(b)])expect(id).toMatch(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
+    expect(noteId('antiquity','p1')).toBe('applied-antiquity-p1');
+    expect(noteId('antiquity','p1')).not.toBe(noteId('aesthetics','p1'));
+    expect(noteId('antiquity',a)).not.toBe(noteId('antiquity',b));
+    for(const id of [noteId('antiquity',a),noteId('antiquity',b)])expect(id).toMatch(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
   });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);

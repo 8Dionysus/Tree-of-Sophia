@@ -62,6 +62,16 @@ export function readingPair(collection,link){
   return {reason:'both places belong to one reading only'};
 }
 
+/**
+ * Whether a proposal's link is for a stand: the stand its link names (`change.link.stand`), or else a stand its
+ * targets or grounds are addressed in (`<stand>:…`). The journal is shared by every stand the bridge serves.
+ */
+export function proposalForStand(record,stand){
+  const named=record?.body?.change?.link?.stand;
+  if(typeof named==='string'&&named)return named===stand;
+  return [...(record?.targets??[]),...(record?.grounds??[])].some(address=>String(address).startsWith(`${stand}:`));
+}
+
 /** The link a proposal record makes, or the reason it makes none that can be written. */
 export function proposedLink(record){
   const body=record?.body??{},change=body.change??{},link=change.link;
