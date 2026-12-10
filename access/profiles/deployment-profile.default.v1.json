@@ -75,6 +75,10 @@
   "web": {
     "sky_ambient_rest_ms": 30000,
     "sound_resume_ms": 800,
-    "agent_scene_history": 8
+    "agent_scene_history": 8,
+    "agent_zoom_nearer_steps": 3,
+    "agent_aim_corrections": 2,
+    "agent_turn_retries": 2,
+    "agent_pan_strokes": 3
   }
 }
