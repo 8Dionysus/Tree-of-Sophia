@@ -161,6 +161,15 @@ describe('the person\'s progress',()=>{
     expect(again.level).toBe('novice');
     expect(mergeProgress(again,{level:'expert'}).level).toBe('expert');
   });
+  it('after a refused write the page keeps the person\'s latest choices, not the stale stored entry',async()=>{
+    const stale=JSON.stringify(mergeProgress({},{level:'novice'}));
+    const store=progressStore({storage:{getItem:()=>stale,setItem(){throw new DOMException('full','QuotaExceededError');}}});
+    await store.write({level:'expert'});
+    const after=await store.write({sound:{mode:'off'}});
+    expect(after.level).toBe('expert');
+    expect(after.sound).toEqual({mode:'off'});
+    expect((await store.read()).level).toBe('expert');
+  });
   it('a storage that refuses keeps the progress for the page',async()=>{
     const store=progressStore({storage:{getItem(){throw new Error('denied');},setItem(){throw new Error('denied');}}});
     expect((await store.write({uses:{help:1}})).uses.help).toBe(1);
