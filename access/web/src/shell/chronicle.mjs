@@ -238,7 +238,9 @@ export function mountChronicle(ctx) {
     reading = loaded;
     unsubscribe = acts.subscribe?.(() => void heardJournal()) ?? null;
     try {
-      await Promise.all([readAll(), readDecided()]);
+      // The fold is read after the journal's snapshot, so every review in the snapshot is already in the fold.
+      await readAll();
+      await readDecided();
       recompute();
       // Fruit that grew while the person was away is told once, on the first page that reads it.
       const since = ctx.getProgress().read?.[door] ?? null;
