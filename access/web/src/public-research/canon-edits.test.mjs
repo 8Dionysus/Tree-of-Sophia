@@ -167,7 +167,7 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     const {state,box}=show(record({caption},'media'));
     expect(state.ok).toBe(true);
     const img=box.querySelector('.ad-media-image');
-    expect(img.getAttribute('src')).toMatch(/\/full\/240,\/0\/default\.jpg$/);
+    expect(img.getAttribute('src')).toMatch(/\/full\/!240,240\/0\/default\.jpg$/);
     expect(img.getAttribute('alt')).toBe(caption.alt.ru);
     expect([...box.querySelectorAll('.ad-media-grounds dt')].map(node=>node.textContent)).toEqual(['titles.0','made.0','dating']);
     expect(box.querySelector('.ad-source-edition summary').textContent).toBe('Запись поставщика');
@@ -177,6 +177,18 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     await loadBonsaiCatalog('de');
     const {box}=show(record({title}),'de');
     expect(box.querySelector('.ad-diff-row[data-lang=de] .ad-diff-was').textContent).toBe('Worauf ein Richter achten soll');
+  });
+  it('a file-backed image shows its preview from the stand\'s layers',()=>{
+    const met={subject:'epicurus',image:'met:11.90/whole',role:(ctx.media.uses.find(item=>item.image==='met:11.90/whole')??{}).role};
+    const proposal=record({caption:{...caption,use:met,basis:['titles.0']}},'media');
+    const {box}=show(proposal);
+    expect(box.querySelector('.ad-media-image').getAttribute('src')).toMatch(/layers\/sha256\/0a2307b8/);
+  });
+  it('a fragment whose old place cannot be read is not filled',()=>{
+    const failing=formContext(root,'antiquity',{readPlace:(place,language)=>place.loc==='I.29'?{error:'not at hand'}:readPlace(place,language)});
+    const result=checkForm(record({fragment}),failing);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'cite.from.text',who:'bonsai'}));
   });
   it('a fragment as the old place and the new, with its edges; a short alt keeps «Принять» closed',()=>{
     const {state,box}=show(record({fragment}));

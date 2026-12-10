@@ -9,6 +9,7 @@ import {formOf,sourceTiers} from '../../../../bonsai/lib/canon-forms.mjs';
 import {formProblems,RECORD_LABELS} from '../../../../bonsai/lib/canon-edits.mjs';
 import FORMS from '../../../contracts/canon-forms.v1.json' with {type:'json'};
 import {localeText} from './locale.mjs';
+import {imageSources} from './media-view.mjs';
 import {bonsaiTranslation} from '../../../../bonsai/lib/locales.mjs';
 
 const FIELD_LABELS=new Map(FORMS.forms.flatMap(form=>form.fields.map(field=>[field.path,field.label])));
@@ -204,8 +205,10 @@ function captionView(doc,el,say,{state,card,locale}){
   const wrap=el('div','ad-form-edit');wrap.dataset.form='caption';
   const figure=el('figure','ad-media');
   const image=card?.image;
-  if(image?.service){
-    const img=el('img','ad-media-image');img.src=`${String(image.service).replace(/\/$/,'')}/full/240,/0/default.jpg`;
+  // The image as the stand shows it: an IIIF service fitted to the card, or the preview the stand keeps in its layers.
+  const sources=image&&(image.api==='file'?image.preview?.sha256&&image.file?.sha256:image.service)?imageSources(image,{box:240}):null;
+  if(sources){
+    const img=el('img','ad-media-image');img.src=sources.src;if(sources.srcset)img.srcset=sources.srcset;if(sources.crossOrigin)img.crossOrigin=sources.crossOrigin;
     img.alt=localized(card?.alt??change.alt,ru?'ru':locale);img.loading='lazy';img.decoding='async';
     if(image.width&&image.height){img.width=240;img.height=Math.round(240*image.height/image.width);}
     figure.append(img);

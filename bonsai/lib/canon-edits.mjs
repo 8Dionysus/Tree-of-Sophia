@@ -158,7 +158,9 @@ export function checkForm(record,ctx){
       if(!current){bonsai('change.fragment.index',`the reading has no citation ${index}`);return {ok:false,problems,card};}
       if(isPlace(target.from)&&!samePlace(current,target.from))problems.push({path:'change.fragment.from',who:'proposer',problem:`the reading cites ${JSON.stringify(placeOf(current))} now`});
       card.index=index;
-      const before=citeEnd(current,ctx).cite;card.from=before;
+      // The words being replaced are shown with their sources too, so the person sees what goes.
+      const {cite:before,missing:gone}=citeEnd(current,ctx,target.reading);card.from=before;
+      for(const item of gone.filter(entry=>entry.field!=='readings'))bonsai(`cite.from.${item.field}`,item.problem);
       if(isPlace(target.to)){
         const {cite,missing}=citeEnd(target.to,ctx,target.reading);
         card.to=cite;card.opening=normalizeQuote(target.opening);card.closing=normalizeQuote(target.closing);
@@ -176,7 +178,8 @@ export function checkForm(record,ctx){
     const basis=Array.isArray(target.basis)?target.basis.filter(field=>typeof field==='string'&&field):[];
     card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=basis;
     if(!use){bonsai('change.caption.use','no such use of an image in media.json');return {ok:false,problems,card};}
-    card.record=recordTiers(use,'en');card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null};
+    card.record=recordTiers(use,'en');const kept=file=>file?.sha256?{sha256:file.sha256,width:file.width??null,height:file.height??null}:null;
+    card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null,file:kept(use.image?.file),preview:kept(use.image?.preview)};
     card.now={alt:use.use.alt??null,caption:use.use.caption??null};
     for(const field of basis)if(at(use.work,field)===undefined||at(use.work,field)===null)problems.push({path:'change.caption.basis',who:'proposer',problem:`the provider's record has no ${field}`});
     card.grounds=basis.map(field=>({field,value:at(use.work,field)})).filter(item=>item.value!==undefined&&item.value!==null)
