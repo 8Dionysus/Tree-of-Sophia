@@ -1,0 +1,109 @@
+// @vitest-environment happy-dom
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {chronicleOf,contributionOf,keptLook,newlyEarned,CHRONICLE_CONTRACT} from './chronicle.mjs';
+import {mergeProgress} from './progress.mjs';
+
+const person={type:'human',id:'local-person'}, agent={type:'agent',id:'codex',role:'cartographer'};
+let seq=0;
+const row=(record)=>({seq:++seq,record:{at:'2026-12-10T08:00:00Z',...record}});
+beforeEach(()=>{seq=0;});
+
+describe('the chronicle reads contributions from the journal',()=>{
+  it('knows a remark, a decision with its reason and a proposal of the person, and nothing of an agent',()=>{
+    expect(contributionOf({id:'a',kind:'ticket',author:person,body:{observation:' Тут  нет цитаты '}})).toMatchObject({type:'remark',text:'Тут нет цитаты'});
+    expect(contributionOf({id:'b',kind:'review',author:person,body:{decision:'reject',reason:'Не то место'}})).toMatchObject({type:'reject',reason:'Не то место'});
+    expect(contributionOf({id:'c',kind:'review',author:person,body:{decision:'accept-with-edit',reason:'ok'}})).toMatchObject({type:'accept'});
+    expect(contributionOf({id:'d',kind:'proposal',author:person,body:{change:{statement:'Связь'}}})).toMatchObject({type:'proposal',text:'Связь'});
+    expect(contributionOf({id:'e',kind:'ticket',author:agent,body:{observation:'x'}})).toBeNull();
+    expect(contributionOf({id:'f',kind:'ticket',author:person,withdrawn:true})).toBeNull();
+  });
+
+  it('gathers what grew from a remark and the statement of an accepted thread',()=>{
+    const rows=[
+      row({id:'r1',kind:'ticket',author:person,body:{observation:'Федон перекликается с Ницше'}}),
+      row({id:'p1',kind:'proposal',author:agent,parents:['r1'],body:{change:{statement:'Федон 64a ↔ Заратустра I'}},grounds:['place:a','place:b']}),
+      row({id:'n1',kind:'note',author:agent,targets:['act:r1'],body:{text:'Посмотрел'}}),
+      row({id:'v1',kind:'review',author:person,targets:['group:relation:x'],body:{decision:'accept',reason:'Верно'}}),
+    ];
+    const chronicle=chronicleOf(rows.reverse(),{proposalOfReview:new Map([['v1','p1']])});
+    expect(chronicle.remarks).toHaveLength(1);
+    expect(chronicle.remarks[0].fruits.map(fruit=>fruit.id)).toEqual(['p1','n1']);
+    expect(chronicle.remarks[0].fruits[0].by).toBe('cartographer');
+    expect(chronicle.threads[0]).toMatchObject({statement:'Федон 64a ↔ Заратустра I',places:['place:a','place:b'],reason:'Верно'});
+  });
+});
+
+describe('milestones are earned once, with an epigraph from the act itself',()=>{
+  const rows=()=>[
+    row({id:'r1',kind:'ticket',author:person,body:{observation:'Первое замечание'}}),
+    row({id:'v1',kind:'review',author:person,body:{decision:'reject',reason:'Цитата не дословна'}}),
+  ];
+  const now=new Date('2026-12-10T09:00:00Z');
+
+  it('writes the first remark and the reasoned refusal, never again once marked',()=>{
+    const earned=newlyEarned(chronicleOf(rows()),{}, {now});
+    expect(earned.map(item=>item.milestone.id)).toEqual(['first-remark','reasoned-refusal']);
+    expect(earned[0].mark).toEqual({at:now.toISOString(),epigraph:'Первое замечание',act:'r1'});
+    expect(earned[1].mark.epigraph).toBe('Цитата не дословна');
+    const marks=Object.fromEntries(earned.map(item=>[item.milestone.id,item.mark]));
+    expect(newlyEarned(chronicleOf(rows()),marks,{now})).toEqual([]);
+  });
+
+  it('keeps «Свой облик» to the application and to a look kept long enough',()=>{
+    const id=CHRONICLE_CONTRACT.milestones.find(item=>item.when?.look==='kept').id;
+    const look={sha:'abc1234',subject:'Карточка шире, шрифт крупнее'};
+    expect(newlyEarned(chronicleOf([]),{}, {look,now}).map(item=>item.milestone.id)).not.toContain(id);
+    const [earned]=newlyEarned(chronicleOf([]),{}, {look,now,live:true});
+    expect(earned).toMatchObject({milestone:{id},mark:{sha:'abc1234',epigraph:'Карточка шире, шрифт крупнее'}});
+    const state={commits:[
+      {sha:'new',kind:'edit',active:true,at:'2026-12-10T08:55:00Z',subject:'свежая'},
+      {sha:'old',kind:'edit',active:true,at:'2026-12-10T08:00:00Z',subject:'устоялась'},
+    ]};
+    expect(keptLook(state,{keptMs:600000,now:now.getTime()})).toEqual({sha:'old',subject:'устоялась'});
+    expect(keptLook({commits:[{...state.commits[1],active:false}]},{keptMs:600000,now:now.getTime()})).toBeNull();
+  });
+});
+
+describe('the progress keeps marks once and how far each door read',()=>{
+  it('never lets a later write replace an earned mark and keeps the furthest read',()=>{
+    let progress=mergeProgress({}, {marks:{'first-remark':{at:'2026-12-10T08:00:00Z',epigraph:'первое',junk:{}}},read:{'site:home':5}});
+    progress=mergeProgress(progress,{marks:{'first-remark':{at:'2026-12-11T08:00:00Z',epigraph:'другое'},'Bad Id!':{at:'x'}},read:{'site:home':3,'app:study':9}});
+    expect(progress.marks).toEqual({'first-remark':{at:'2026-12-10T08:00:00Z',epigraph:'первое'}});
+    expect(progress.read).toEqual({'site:home':5,'app:study':9});
+  });
+});
+
+describe('the chronicle on the strip',()=>{
+  const memoryStorage=()=>{const data=new Map();return {getItem:key=>data.has(key)?data.get(key):null,setItem:(key,value)=>data.set(key,String(value)),removeItem:key=>data.delete(key)};};
+  const settle=()=>new Promise(resolve=>setTimeout(resolve,20));
+  const shadow=()=>document.getElementById('tos-app-shell').shadowRoot;
+  const items=()=>[...shadow().querySelectorAll('.item')].map(item=>item.dataset.item);
+  const journal=(initial=[])=>{
+    const rows=[...initial], listeners=new Set();
+    return {rows,
+      query:vi.fn(async({view})=>view==='review'?{groups:[],open_total:0}:{proposals:[]}),
+      recent:async({before=Number.MAX_SAFE_INTEGER,limit=100}={})=>rows.filter(item=>item.seq<before).sort((a,b)=>b.seq-a.seq).slice(0,limit),
+      subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);},
+      async add(record){rows.push(row(record));for(const listener of listeners)listener({type:'append'});await settle();}};
+  };
+  beforeEach(()=>{document.head.replaceChildren();document.body.replaceChildren();document.documentElement.lang='ru';try{localStorage.clear();}catch{}});
+  afterEach(()=>{window.tosShell?.dispose();});
+
+  it('appears with the first remark, answers it with a line and opens with Alt+Y',async()=>{
+    vi.resetModules();delete window.tosShell;delete window.tosSound;
+    const {mountTreeShell}=await import('./shell.mjs');
+    const acts=journal();
+    const shell=await mountTreeShell({acts,storage:memoryStorage(),locale:()=> 'ru'});
+    await settle();
+    expect(items()).not.toContain('chronicle');
+    await acts.add({id:'r1',kind:'ticket',author:person,body:{observation:'Здесь Платон спорит сам с собой'}});
+    await settle();
+    expect(items()).toContain('chronicle');
+    expect(shell.chronicle.has()).toBe(true);
+    window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyY',altKey:true,bubbles:true}));
+    await settle();
+    const panel=shadow().querySelector('.chronicle');
+    expect(panel.hidden).toBe(false);
+    expect(panel.textContent).toContain('Здесь Платон спорит сам с собой');
+  });
+});

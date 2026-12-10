@@ -22,6 +22,7 @@ import * as km from '../keymap.mjs';
 import * as sm from '../sound.mjs';
 import {loadLocale, localeValue, resolveLocale} from '../public-research/locale.mjs';
 import {progressStore, safeLocalStorage} from './progress.mjs';
+import {mountChronicle} from './chronicle.mjs';
 import css from './shell.css?inline';
 
 export const SHELL_ID = 'tos-app-shell';
@@ -139,6 +140,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   const toast = el('p', {className: 'toast', role: 'status', hidden: true});
   const help = el('section', {className: 'help', role: 'dialog', hidden: true});
   shadow.append(hint, strip, toast, help);
+  let chronicle = null;
 
   function placeHost() {
     if (life.signal.aborted) return;
@@ -265,11 +267,13 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     {id: 'interface-undo', show: () => live && counts.inForce > 0, label: () => '', glyph: () => '↶', title: () => t('undoTitle')},
     {id: 'path', show: () => live && (level() === 'novice' || app.practice && !progress.finished), label: () => t(progress.finished ? 'scroll' : 'path'),
       count: () => progress.finished ? null : `${Object.keys(progress.steps ?? {}).filter(id => id !== 'welcome').length}/7`, glyph: () => '❦', title: () => t('pathTitle')},
+    // The chronicle (TOS-D-0102) is on the strip once it holds a page; it glows while a new page is unread.
+    {id: 'chronicle', show: () => !!chronicle?.has(), label: () => chronicle.label(), glyph: () => '❧', hot: () => chronicle.hot(), title: () => chronicle.title()},
     {id: 'sound', show: () => !!sound, label: () => '', glyph: () => SOUND_GLYPH[sound?.settings.mode ?? 'off'], dim: () => sound?.settings.mode === 'off', title: () => `${t('soundTitle')}: ${modeName(sound?.settings.mode ?? 'off')}`},
     {id: 'help', label: () => '', glyph: () => '?', title: () => t('helpTitle')},
   ];
   const extra = [];
-  const allItems = () => [...ITEMS.slice(0, -2), ...extra, ...ITEMS.slice(-2)];
+  const allItems = () => [...ITEMS.slice(0, -3), ...extra, ...ITEMS.slice(-3)];
 
   function render() {
     if (life.signal.aborted) return;
@@ -313,6 +317,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     const commits = state.commits ?? [];
     counts.inForce = commits.filter(commit => commit.active && commit.kind === 'edit').length;
     counts.undone = commits.find(commit => commit.active && commit.kind === 'undo')?.sha ?? null;
+    void chronicle?.interfaceState(state);
     return state;
   }
   async function reviewCount() {
@@ -325,6 +330,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
 
   let ownChange = 0;
   const ACTIONS = {
+    chronicle: () => chronicle?.toggle(),
     hub: () => { if (app?.hub) location.href = app.hub; else say(t('noHub')); },
     review: async () => {
       if (!page.desk) return say(t('noDesk'));
@@ -364,11 +370,11 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   };
   // The shell's actions that work on this page; an agent's tos.keys.map lists only these (page-agent.mjs).
   function available() {
-    const here = ['help', ...(sound ? ['sound'] : []), ...(reviewHere() ? ['review'] : [])];
+    const here = ['help', ...(sound ? ['sound'] : []), ...(reviewHere() ? ['review'] : []), ...(chronicle?.has() ? ['chronicle'] : [])];
     if (live) here.push('interface', 'interface-undo', 'interface-redo', 'path', ...(app.hub ? ['hub'] : []));
     return here;
   }
-  const PLACE_SOUNDS = new Set(['review', 'interface', 'path', 'help', 'hub']);
+  const PLACE_SOUNDS = new Set(['review', 'interface', 'path', 'help', 'hub', 'chronicle']);
 
   let pending = {};
   let flushing = null;
@@ -540,12 +546,17 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
       const recount = async () => { const before = counts.open; await reviewCount(); render(); if (!first && counts.open > before) hear('journal.proposal', {by: 'agent'}); first = false; };
       unsubscribe = page.acts.subscribe?.(() => void recount()) ?? null;
       void recount();
+      void chronicle?.connect(page.acts);
     }
     render();
   }
 
   await loadLocale(lang()).catch(() => {});
   progress = await store.read().catch(() => progress);
+  // Each door keeps its own journal: the application's practice and work, each stand of the site.
+  const door = app ? `app:${app.mode}` : `site:${location.pathname.split('/').filter(Boolean).find(part => !part.startsWith('__')) ?? 'home'}`;
+  chronicle = mountChronicle({shadow, el, lang, store, live, door, hear, say: (text, action) => say(text, action), getJson,
+    getProgress: () => progress, setProgress: next => { progress = {...progress, ...next}; }, onChange: () => render()});
   // The published site starts quiet until the visitor asks for more; the application keeps the person's own choice.
   sound?.set({...soundContract.defaults, ...(live ? {} : {mode: 'quiet'}), ...(progress.sound ?? {})});
   document.body.append(host);
@@ -579,11 +590,13 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     run: (id, by = 'person') => available().includes(id) || extra.some(item => item.id === id) ? go(id, by) : Promise.resolve(false),
     refresh, available, get live() { return live; }, get app() { return app; }, get counts() { return {...counts}; },
     get level() { return level(); },
+    /** The chronicle (TOS-D-0102): open it, read what it holds. */
+    get chronicle() { return chronicle; },
     /** Take the shell off the page: its strip, listeners, observers, streams and timers. */
     dispose() {
       life.abort(); for (const observer of observers) observer.disconnect(); for (const stream of streams) stream.close?.();
       for (const id of timers) clearTimeout(id); clearTimeout(say.timer); clearTimeout(flushing); clearTimeout(resting); clearTimeout(leafSound);
-      unsubscribe?.(); host.remove(); if (window.tosShell === api) { delete window.tosShell; delete window.tosSound; }
+      unsubscribe?.(); chronicle?.dispose(); host.remove(); if (window.tosShell === api) { delete window.tosShell; delete window.tosSound; }
     },
   });
   window.tosShell = api;

@@ -57,3 +57,24 @@ h3{margin:0 0 8px;font-weight:400;font-size:13px;letter-spacing:.12em;text-trans
 .sound input[type=range]{accent-color:#d8b46a;width:120px}.sound input[type=checkbox]{accent-color:#d8b46a}
 .sound .why{flex-basis:100%;margin:0}
 .is-dim .glyph{opacity:.38;text-decoration:line-through;text-decoration-thickness:1px}
+/* The chronicle (TOS-D-0102): a book of the person's own trace, opened from the strip or with Alt+Y. */
+.chronicle{position:fixed;inset:6vh 50% auto auto;transform:translateX(50%);z-index:2147483610;width:min(760px,94vw);max-height:86vh;display:flex;flex-direction:column;
+  border-radius:20px;background:linear-gradient(170deg,#1a2530fa,#10181ffa);border:1px solid var(--line);box-shadow:0 30px 80px -24px #000e}
+.chronicle[hidden],.mark-card[hidden]{display:none}
+.chronicle__body{overflow:auto;padding:14px 26px 22px;display:grid;gap:22px}
+.pages{display:grid;gap:14px}
+.page{padding:14px 18px 12px;border-radius:14px;border:1px solid #d8b46a2e;background:#d8b46a08}
+.page__date{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h4{margin:.2em 0 .3em;font-weight:400;font-size:20px;color:var(--ink)}
+.epigraph{margin:.4em 0 .6em;padding:0 0 0 14px;border-left:2px solid #d8b46a66;font-style:italic;font-size:15.5px;line-height:1.55;color:#e4dccb}
+.gift{margin:.2em 0 .4em;font-size:14px;line-height:1.5;color:#d8d0bf}
+.gift__name{color:var(--gold)}
+.page .level{display:inline-block;margin-top:4px}
+.entry{grid-template-columns:1fr;opacity:1}
+.entry .why{grid-column:1}
+.item--chronicle.is-hot .glyph{color:var(--gold);text-shadow:0 0 10px #d8b46a99}
+.mark-card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + var(--lift,0px));z-index:2147483560;width:min(440px,92vw);padding:18px 22px 12px;border-radius:18px;
+  background:linear-gradient(170deg,#1c2833fa,#10181ffa);border:1px solid #d8b46a55;box-shadow:0 26px 60px -22px #000e;animation:rise .6s ease-out}
+.mark-card h2{font-size:22px}
+.mark-card__row{display:flex;gap:16px;justify-content:flex-end;margin-top:6px}
+@keyframes rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
