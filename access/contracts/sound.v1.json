@@ -1,0 +1,389 @@
+{
+  "schema_version": "tos.sound.v1",
+  "owner": "access/web",
+  "decision": "TOS-D-0095",
+  "purpose": "The sound language of the Tree: a few short voices, each with one meaning, played from what happened (an act written, an edit rolled back, a leaf of the path learned), not from which button was pressed. Every voice is synthesized on the device from this file (access/web/src/sound.mjs); no sample, no library, no network.",
+  "quiet_by_default": "Silence is the ground, and every touch answers. The default mode («полно») answers each touch of the space with a whisper (a star under the pointer, a card opened, a source unfolded, the sky turned) and speaks up only for what needs the person or seals the canon; «тихо» keeps only the latter; the agent's hand is a separate choice. A voice repeated soon is quieter each time, so a frequent event fades to a whisper instead of nagging.",
+  "tuning": {
+    "name": "Pythagorean Dorian on D",
+    "why": "The tuning of pure fifths and fourths (3:2, 4:3) that the Pythagoreans heard in the spheres, in the Dorian mode of Greek music. Every voice takes its notes from these seven ratios, so all of them sound as one family.",
+    "base_hz": 146.832,
+    "ratios": [1, 1.125, 1.185185185, 1.333333333, 1.5, 1.6875, 1.777777778],
+    "names": ["D", "E", "F", "G", "A", "B", "C"]
+  },
+  "instruments": {
+    "lyre": "a plucked string: harmonic partials, the higher ones die first, a touch of the finger at the start",
+    "bronze": "a small bronze bowl: the inharmonic partials of a struck bowl with a slow beating shimmer",
+    "glass": "a star of glass: a pure tone with a faint second partial, very short",
+    "air": "a breath: filtered noise sweeping from one colour to another, like a page turned or a curtain moved",
+    "reverse": "a plucked string played backwards: the sound swells and is cut — time going back",
+    "wood": "a dull touch of wood: a low tone that falls at once, no ring",
+    "drone": "two low strings a fifth apart, slowly swelling and fading"
+  },
+  "modes": {
+    "off": {"ru": "Без звука", "en": "Off", "plays": []},
+    "quiet": {"ru": "Тихо", "en": "Quiet", "plays": ["quiet"]},
+    "full": {"ru": "Полно", "en": "Full", "plays": ["quiet", "full"], "default": true}
+  },
+  "defaults": {"mode": "full", "volume": 0.6, "hand": false},
+  "timing": {
+    "why": "The language's own measures, the same on every deployment (a person's ear, not a machine's budget): set by listening to the palette and the scene (access/web/tools/sound/record.mjs), read by the planner from here.",
+    "spacing_ms": 70,
+    "repeat_ms": 300,
+    "habit_window_ms": 60000,
+    "habit_step": 0.4,
+    "habit_floor": 0.2
+  },
+  "listening": {
+    "why": "How the app's shell turns a person's gestures into voices: the same on every deployment, because they follow a hand and an ear, not a machine's speed. Set 2026-12-09/10 on AbyssPC by listening while touching the stands (mouse, wheel and trackpad in Chromium); a wheel or trackpad sends a zoom's events every 8-50 ms, so a zoom is one whisper per wheel_ms however fast the device reports it.",
+    "turn_px": 8,
+    "settle_after_ms": 120,
+    "wheel_ms": 350,
+    "touch_after_ms": 60,
+    "leaf_wait_ms": 250,
+    "own_change_ms": 2500,
+    "wake_after_ms": 400
+  },
+  "manners": {
+    "habituation": "Each play of a voice within the last minute lowers its next play: gain × 1/(1 + 0.4·n), never below 0.2.",
+    "spacing": "No two sounds start closer than 70 ms, except that a whisper never holds back a quiet-tier voice; the same voice not closer than 300 ms (a burst of ten proposals is one sound).",
+    "variation": "Each play moves a little: a voice with `turns` starts on one of its scale degrees, every play is detuned by up to ±4 cents, its gain by ±8 %, its notes by ±6 ms — never the same twice, always recognizable by its contour.",
+    "agent": "What an agent did sounds as the same voice, softer (× 0.55), darker (low-pass at 2.4 kHz) and a little to the right, so the person hears who acted without looking.",
+    "hidden": "While the window is hidden only `calls` voices play (an agent's proposal waits for the person).",
+    "reduced_motion": "With prefers-reduced-motion the voices that accompany motion (`motion: true`) stay silent.",
+    "unlock": "The audio wakes at the first key or touch of the page, as browsers require; until then nothing plays."
+  },
+  "voices": [
+    {
+      "id": "proposal",
+      "means_ru": "новое предложение ждёт решения человека: восходящая кварта на лире, открытая, как вопрос",
+      "ru": "Агент предлагает", "en": "An agent proposes",
+      "means": "a new proposal waits for the person's decision: a rising fourth on the lyre, left open like a question",
+      "tier": "quiet", "calls": true,
+      "events": ["journal.proposal"],
+      "turns": [0, 1, 3],
+      "notes": [
+        {"i": "lyre", "d": 0, "o": 1, "at": 0, "g": 0.55, "dur": 0.9},
+        {"i": "lyre", "d": 3, "o": 1, "at": 0.12, "g": 0.5, "dur": 1.2}
+      ]
+    },
+    {
+      "id": "accept",
+      "means_ru": "печать Древа: бронза в основании, квинта и октава на лире, звезда сверху — единственный лейтмотив, всегда на ре",
+      "ru": "Принято в канон", "en": "Accepted into the canon",
+      "means": "the seal of the Tree: bronze on the ground, the fifth and the octave rising on the lyre, a star above — the one leitmotif, always on D",
+      "tier": "quiet",
+      "actions": ["tos.act.decide.accept", "tos.act.decide.accept-with-edit"],
+      "notes": [
+        {"i": "bronze", "d": 0, "o": 0, "at": 0, "g": 0.42, "dur": 2.4},
+        {"i": "lyre", "d": 4, "o": 0, "at": 0.08, "g": 0.42, "dur": 1.4},
+        {"i": "lyre", "d": 0, "o": 1, "at": 0.16, "g": 0.4, "dur": 1.6},
+        {"i": "glass", "d": 4, "o": 2, "at": 0.26, "g": 0.16, "dur": 1.2}
+      ]
+    },
+    {
+      "id": "reject",
+      "means_ru": "спокойная нисходящая квинта, приглушённая: на предложение ответили, ничего не сломано",
+      "ru": "Отклонено", "en": "Rejected",
+      "means": "a calm falling fifth, muted: the proposal is answered, nothing is broken",
+      "tier": "quiet",
+      "actions": ["tos.act.decide.reject"],
+      "notes": [
+        {"i": "lyre", "d": 4, "o": 0, "at": 0, "g": 0.4, "dur": 0.6, "dark": true},
+        {"i": "lyre", "d": 0, "o": 0, "at": 0.11, "g": 0.38, "dur": 0.8, "dark": true}
+      ]
+    },
+    {
+      "id": "interface",
+      "means_ru": "правка облика вошла в силу: два блика стекла",
+      "ru": "Облик изменился", "en": "The look changed",
+      "means": "an edit of the interface came into force: two glints of glass",
+      "tier": "quiet",
+      "events": ["interface.changed"],
+      "turns": [0, 2, 4],
+      "notes": [
+        {"i": "glass", "d": 2, "o": 2, "at": 0, "g": 0.2, "dur": 0.5},
+        {"i": "glass", "d": 4, "o": 2, "at": 0.06, "g": 0.18, "dur": 0.7}
+      ]
+    },
+    {
+      "id": "undo",
+      "means_ru": "шаг назад: струна, сыгранная задом наперёд, скользит вниз на кварту — время идёт обратно",
+      "ru": "Откат", "en": "Undo",
+      "means": "a step taken back: a string played backwards, sliding down a fourth — time running the other way",
+      "tier": "quiet",
+      "actions": ["tos.app.interface-undo", "tos.page.workspace-undo"],
+      "notes": [
+        {"i": "reverse", "d": 0, "o": 2, "at": 0, "g": 0.32, "dur": 0.34, "to": {"d": 4, "o": 1}}
+      ]
+    },
+    {
+      "id": "redo",
+      "means_ru": "шаг вернулся: та же кварта вперёд, два быстрых блика вверх",
+      "ru": "Возврат", "en": "Redo",
+      "means": "the step comes back: the same fourth forward, two quick glints upward",
+      "tier": "quiet",
+      "actions": ["tos.app.interface-redo", "tos.page.workspace-redo"],
+      "notes": [
+        {"i": "glass", "d": 4, "o": 1, "at": 0, "g": 0.2, "dur": 0.4},
+        {"i": "glass", "d": 0, "o": 2, "at": 0.07, "g": 0.2, "dur": 0.6}
+      ]
+    },
+    {
+      "id": "nothing",
+      "means_ru": "действию не на что действовать или отказано: два мягких касания дерева, никогда не тревога",
+      "ru": "Нечего / не вышло", "en": "Nothing to do",
+      "means": "the action found nothing to act on or was refused: two soft touches of wood, never an alarm",
+      "tier": "quiet",
+      "events": ["refused"],
+      "notes": [
+        {"i": "wood", "d": 0, "o": 0, "at": 0, "g": 0.45, "dur": 0.12},
+        {"i": "wood", "d": 0, "o": 0, "at": 0.09, "g": 0.3, "dur": 0.12}
+      ]
+    },
+    {
+      "id": "leaf",
+      "means_ru": "выучен шаг пути посвящения: три ноты растут вверх",
+      "ru": "Лист пути", "en": "A leaf of the path",
+      "means": "a step of the path of initiation is learned: three notes growing upward",
+      "tier": "quiet",
+      "events": ["path.step"],
+      "turns": [0, 1, 3],
+      "notes": [
+        {"i": "lyre", "d": 0, "o": 1, "at": 0, "g": 0.4, "dur": 0.8},
+        {"i": "lyre", "d": 2, "o": 1, "at": 0.09, "g": 0.38, "dur": 0.8},
+        {"i": "lyre", "d": 4, "o": 1, "at": 0.18, "g": 0.4, "dur": 1.2}
+      ]
+    },
+    {
+      "id": "scroll",
+      "means_ru": "весь путь пройден: печать канона, развёрнутая в октаву и звёзды",
+      "ru": "Свиток: путь пройден", "en": "The scroll: the path is walked",
+      "means": "the whole path is learned: the seal of the canon, unfolded into the octave and the stars",
+      "tier": "quiet",
+      "events": ["path.finished"],
+      "notes": [
+        {"i": "drone", "d": 0, "o": -1, "at": 0, "g": 0.22, "dur": 3.2},
+        {"i": "bronze", "d": 0, "o": 0, "at": 0.05, "g": 0.4, "dur": 2.8},
+        {"i": "lyre", "d": 4, "o": 0, "at": 0.14, "g": 0.4, "dur": 1.6},
+        {"i": "lyre", "d": 0, "o": 1, "at": 0.24, "g": 0.4, "dur": 1.6},
+        {"i": "lyre", "d": 2, "o": 1, "at": 0.34, "g": 0.36, "dur": 1.6},
+        {"i": "lyre", "d": 4, "o": 1, "at": 0.44, "g": 0.38, "dur": 2},
+        {"i": "glass", "d": 0, "o": 3, "at": 0.62, "g": 0.12, "dur": 1.6}
+      ]
+    },
+    {
+      "id": "wake",
+      "means_ru": "петля за дверью готова: низкая квинта нарастает, одна звезда — раз за запуск",
+      "ru": "Древо проснулось", "en": "The Tree is awake",
+      "means": "the loop is ready behind the door: a low fifth swelling, one star — once per start",
+      "tier": "quiet",
+      "events": ["app.ready"],
+      "notes": [
+        {"i": "drone", "d": 0, "o": -1, "at": 0, "g": 0.26, "dur": 2.2},
+        {"i": "glass", "d": 0, "o": 2, "at": 0.7, "g": 0.12, "dur": 1.4}
+      ]
+    },
+    {
+      "id": "sound-on",
+      "means_ru": "режим сменился и звук есть: одна нота лиры",
+      "ru": "Звук включён", "en": "Sound on",
+      "means": "the mode changed and still plays: one note on the lyre, louder in «полно»",
+      "tier": "quiet",
+      "events": ["sound.mode"],
+      "notes": [
+        {"i": "lyre", "d": 4, "o": 1, "at": 0, "g": 0.4, "dur": 0.9}
+      ]
+    },
+    {
+      "id": "source",
+      "means_ru": "открывается текст или карточка: дыхание страницы и низкая струна под ним",
+      "ru": "Открыть источник", "en": "Open a source",
+      "means": "a text or a card opens: a breath of a page and a low string under it",
+      "tier": "full", "motion": true,
+      "actions": ["tos.page.inspect-selection"],
+      "events": ["reader.open"],
+      "notes": [
+        {"i": "air", "f": [1500, 3600], "at": 0, "g": 0.16, "dur": 0.24},
+        {"i": "lyre", "d": 0, "o": 0, "at": 0.03, "g": 0.2, "dur": 0.7, "dark": true}
+      ]
+    },
+    {
+      "id": "place",
+      "means_ru": "открывается место приложения (рассмотрение, облик, путь, клавиши, палитра, слой, рабочее место): короткий вдох вверх",
+      "ru": "Переход", "en": "To a place",
+      "means": "a place of the application opens (review, look, path, keys, palette, a layer, a workplace): a short breath upward",
+      "tier": "full", "motion": true,
+      "actions": ["tos.app.review", "tos.app.interface", "tos.app.path", "tos.app.keys", "tos.app.hub", "action-layer.palette",
+        "tos.page.research-workspace", "workplaces.recall", "workplaces.list", "tos.app.open-practice", "tos.app.open-work", "tos.app.open-last"],
+      "events": ["sheet.open", "door.open"],
+      "notes": [
+        {"i": "air", "f": [500, 1500], "at": 0, "g": 0.12, "dur": 0.2}
+      ]
+    },
+    {
+      "id": "close",
+      "means_ru": "закрывается один слой: тот же вдох вниз, короче",
+      "ru": "Шаг назад", "en": "A step out",
+      "means": "one layer closes: the same breath downward, shorter",
+      "tier": "full", "motion": true,
+      "actions": ["tos.page.cancel"],
+      "events": ["sheet.close"],
+      "notes": [
+        {"i": "air", "f": [1300, 450], "at": 0, "g": 0.09, "dur": 0.14}
+      ]
+    },
+    {
+      "id": "star",
+      "means_ru": "выбрана звезда или связь: блик, нота которого — своя у каждой звезды (одна звезда всегда звучит одной нотой)",
+      "ru": "Звезда", "en": "A star",
+      "means": "a star or a link is chosen: a glint whose note is the star's own (the same star always sounds the same note)",
+      "tier": "full",
+      "actions": ["tos.page.select", "tos.page.show-neighborhood"],
+      "events": ["space.select"],
+      "keyed": true,
+      "notes": [
+        {"i": "glass", "d": 0, "o": 2, "at": 0, "g": 0.13, "dur": 0.5}
+      ]
+    },
+    {
+      "id": "nearer",
+      "means_ru": "небо приближается: блик скользит вверх на тон",
+      "ru": "Ближе", "en": "Nearer",
+      "means": "the sky comes nearer: a glint sliding up a tone",
+      "tier": "full", "motion": true,
+      "actions": ["space.zoom-in"],
+      "notes": [
+        {"i": "glass", "d": 3, "o": 2, "at": 0, "g": 0.09, "dur": 0.3, "to": {"d": 4, "o": 2}}
+      ]
+    },
+    {
+      "id": "farther",
+      "means_ru": "небо отдаляется или вписывается целиком: блик скользит вниз",
+      "ru": "Дальше, обзор", "en": "Farther, overview",
+      "means": "the sky moves away or is framed whole: the glint sliding down",
+      "tier": "full", "motion": true,
+      "actions": ["space.zoom-out", "space.frame"],
+      "notes": [
+        {"i": "glass", "d": 4, "o": 2, "at": 0, "g": 0.09, "dur": 0.3, "to": {"d": 3, "o": 2}}
+      ]
+    },
+    {
+      "id": "bench",
+      "means_ru": "что-то отложено, чтобы сохранить (верстак, рабочее место): низкая струна опускается",
+      "ru": "На верстак", "en": "Onto the bench",
+      "means": "something is laid down to keep (the bench, a workplace kept): a low string set down",
+      "tier": "full",
+      "actions": ["tos.page.lay-on-bench", "workplaces.keep"],
+      "notes": [
+        {"i": "lyre", "d": 4, "o": -1, "at": 0, "g": 0.3, "dur": 0.5, "dark": true},
+        {"i": "wood", "d": 0, "o": 0, "at": 0.02, "g": 0.18, "dur": 0.08}
+      ]
+    },
+    {
+      "id": "hand",
+      "means_ru": "рука агента касается пространства: светлячок, самый тихий звук из всех",
+      "ru": "Рука агента", "en": "The agent's hand",
+      "means": "the agent's hand touches the space: a firefly, the quietest sound there is",
+      "tier": "hand",
+      "events": ["agent.hand"],
+      "turns": [0, 2, 4, 6],
+      "notes": [
+        {"i": "glass", "d": 0, "o": 3, "at": 0, "g": 0.05, "dur": 0.18}
+      ]
+    },
+    {
+      "id": "hover",
+      "ru": "Звезда под рукой", "en": "A star under the pointer",
+      "means_ru": "указатель над звездой или связью: едва слышный блик, у каждой звезды своя нота",
+      "means": "the pointer rests on a star or a link: the faintest glint, each star with its own note",
+      "tier": "full",
+      "events": ["space.hover"],
+      "keyed": true,
+      "notes": [
+        {"i": "glass", "d": 0, "o": 3, "at": 0, "g": 0.06, "dur": 0.16}
+      ]
+    },
+    {
+      "id": "turn",
+      "ru": "Поворот неба", "en": "The sky turns",
+      "means_ru": "небо взяли и повели: тихий низкий вдох в начале движения",
+      "means": "the sky is taken and turned: a soft low breath as the motion starts",
+      "tier": "full", "motion": true,
+      "events": ["space.turn"],
+      "notes": [
+        {"i": "air", "f": [280, 720], "at": 0, "g": 0.06, "dur": 0.36}
+      ]
+    },
+    {
+      "id": "settle",
+      "ru": "Небо встало", "en": "The sky settles",
+      "means_ru": "небо отпустили: крошечный блик на месте",
+      "means": "the sky is let go: a tiny glint where it rests",
+      "tier": "full", "motion": true,
+      "events": ["space.settle"],
+      "turns": [0, 2, 4],
+      "notes": [
+        {"i": "glass", "d": 4, "o": 2, "at": 0, "g": 0.07, "dur": 0.3}
+      ]
+    },
+    {
+      "id": "touch",
+      "ru": "Касание", "en": "A touch",
+      "means_ru": "нажата кнопка, у действия которой нет своего голоса: короткий тик дерева",
+      "means": "a button whose action has no voice of its own is pressed: a short tick of wood",
+      "tier": "full",
+      "events": ["touch"],
+      "turns": [0, 1, 2, 4],
+      "notes": [
+        {"i": "wood", "d": 4, "o": 1, "at": 0, "g": 0.13, "dur": 0.05}
+      ]
+    },
+    {
+      "id": "unfold",
+      "ru": "Раскрыть", "en": "Unfold",
+      "means_ru": "раскрыт уровень источника, провенанс, подробности: струна вверх и шорох листа",
+      "means": "a level of a source, its provenance or details unfold: a string upward and the rustle of a leaf",
+      "tier": "full",
+      "events": ["unfold"],
+      "turns": [0, 1, 3],
+      "notes": [
+        {"i": "air", "f": [2200, 4200], "at": 0, "g": 0.05, "dur": 0.14},
+        {"i": "lyre", "d": 2, "o": 1, "at": 0.02, "g": 0.16, "dur": 0.45}
+      ]
+    },
+    {
+      "id": "fold",
+      "ru": "Свернуть", "en": "Fold",
+      "means_ru": "уровень свёрнут: та же струна ниже, приглушённо",
+      "means": "a level folds: the same string lower, muted",
+      "tier": "full",
+      "events": ["fold"],
+      "notes": [
+        {"i": "lyre", "d": 0, "o": 1, "at": 0, "g": 0.12, "dur": 0.35, "dark": true}
+      ]
+    },
+    {
+      "id": "lens",
+      "ru": "Линза, слой", "en": "A lens, a layer",
+      "means_ru": "сменился слой или линза карты: два стекла квинтой",
+      "means": "the layer or the lens of the map changes: two glasses a fifth apart",
+      "tier": "full",
+      "actions": ["tos.page.set-layer"],
+      "events": ["space.layer"],
+      "turns": [0, 1, 3],
+      "notes": [
+        {"i": "glass", "d": 0, "o": 2, "at": 0, "g": 0.08, "dur": 0.45},
+        {"i": "glass", "d": 4, "o": 2, "at": 0.035, "g": 0.07, "dur": 0.55}
+      ]
+    }
+  ],
+  "silent": {
+    "tos.page.search": "typing follows at once; a sound would stand between the key and the word",
+    "tos.app.review-next": "a walk inside an open list: the field moves, the eye already sees it",
+    "tos.app.review-previous": "as review-next",
+    "tos.app.sound": "the sound control answers with the mode it set (sound-on), or with silence",
+    "tos.space.operator": "the operator mode is for recording: a voice of its own would sit in every take"
+  },
+  "authority_limit": "A sound never decides and never stands for a decision: it follows an act that the journal, the interface history or the path already holds. Muting changes nothing but the sound."
+}

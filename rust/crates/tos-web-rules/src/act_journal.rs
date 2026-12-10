@@ -1471,7 +1471,17 @@ impl ActJournal {
             }
             "target" => self.target_view(text("address")?, limit),
             "board" => self.board(limit),
-            "review" => self.review(limit),
+            "review" => {
+                // The open groups are read in pages too: `offset` skips the groups already read.
+                let offset = match get(&request, "offset") {
+                    None => 0,
+                    Some(value) => integer(value)
+                        .filter(|n| *n >= 0)
+                        .and_then(|n| usize::try_from(n).ok())
+                        .ok_or("act_query_invalid:offset")?,
+                };
+                self.review(limit, offset)
+            }
             "leases" => self.lease_view(number("now_ms")?, limit),
             "presence" => self.presence(number("now_ms")?, number("window_ms")?, limit),
             "history" => self.history(self.act_index(text("id")?).ok_or("act_query_unknown")?),
@@ -2194,6 +2204,19 @@ mod tests {
             .unwrap()
             .to_owned();
         assert!(group.starts_with("group:translation:"));
+        // Pages of the open groups: an offset skips the groups already read.
+        let groups_at = |offset: usize| {
+            let value = query(
+                &j,
+                &format!(r#"{{"view":"review","limit":1,"offset":{offset}}}"#),
+            );
+            match get(&value, "groups") {
+                Some(JsonValue::Array(items)) => items.len(),
+                _ => usize::MAX,
+            }
+        };
+        assert_eq!((groups_at(0), groups_at(1), groups_at(2)), (1, 1, 0));
+        assert!(j.query(br#"{"view":"review","offset":-1}"#).is_err());
         let decide = record(
             "r1",
             "review",

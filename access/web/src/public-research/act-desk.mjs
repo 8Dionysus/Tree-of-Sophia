@@ -10,6 +10,8 @@ import {speechRecognition} from '../platform/android.mjs';
 import {citationId,citedPlaces} from './research-index.mjs';
 import {referenceKey} from '../corpus-reader/model.mjs';
 import {checkTicket,checksPass} from './ticket-checks.mjs';
+import {formNote,formState,renderForm} from './canon-form-view.mjs';
+import {formOf} from '../../../../bonsai/lib/canon-forms.mjs';
 import roles from '../../../contracts/agent-roles.v1.json' with {type:'json'};
 
 export const AGENT_TIER_KEY='tos.public-research.agent-tier.v1';
@@ -54,7 +56,7 @@ const labels={
   'status-returned':['Вернулся','Returned'],
   'status-reviewed':['Рассмотрен','Reviewed'],
   replies:['ответов','replies'],
-  exceptions:['Исключения: группы одной модели или одного автора','Exceptions: groups of one model or one author'],
+  exceptions:['Читать внимательнее: один автор или одна модель','Read closely: one author or one model'],
   agreeing:['Независимые авторы согласны','Independent authors agree'],
   proposals:['предложений','proposals'],
   places:['мест','places'],
@@ -112,6 +114,11 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
   const ru=()=>resolveLocale(locale())==='ru';
   const pick=pair=>ru()?pair[0]:localeText(pair[1],locale());
   const t=key=>labels[key]?pick(labels[key]):key;
+  // A number with its word in the right form: «1 предложение», «3 предложения», «5 предложений».
+  const PLURAL={proposals:[['предложение','предложения','предложений'],['proposal','proposals']],places:[['место','места','мест'],['place','places']],
+    independent:[['независимый автор','независимых автора','независимых авторов'],['independent author','independent authors']]};
+  const n=(count,key)=>{const [ru3,en2]=PLURAL[key];if(!ru())return `${count} ${localeText(count===1?en2[0]:en2[1],locale())}`;
+    const tens=count%100,ones=count%10;return `${count} ${ru3[tens>10&&tens<20?2:ones===1?0:ones>=2&&ones<=4?1:2]}`;};
   const doc=shell.ownerDocument,view=doc.defaultView;
   const el=(tag,cls='',text)=>{const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   const button=(text,cls='')=>{const node=el('button',cls,text);node.type='button';return node;};
@@ -298,7 +305,23 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
     return {exceptions,agreeing:groups.filter(group=>group.independent_count>=2)};
   }
   async function openReview(){
-    const {body}=sheet(t('review'));
+    const {dialog,body}=sheet(t('review'));dialog.dataset.sheet='review';
+    // The keymap's review chords (access/contracts/keymap.v1.json): Alt+↑/↓ walk the waiting proposals with the keyboard
+    // in each one's reason field; Ctrl+Enter accepts and Ctrl+Shift+Enter rejects with the written reason. The decision
+    // chords are the person's: a chord an agent presses (tos.keys.press) is left alone, as the bridge refuses its review.
+    let at=0;
+    const reasons=()=>[...body.querySelectorAll('.ad-group input.ad-input[id^="ad-reason-"]')];
+    const focusAt=index=>{const fields=reasons();if(!fields.length)return;at=Math.max(0,Math.min(fields.length-1,index));
+      fields[at].focus({preventScroll:true});fields[at].closest('.ad-group')?.scrollIntoView({block:'nearest'});};
+    dialog.addEventListener('keydown',event=>{
+      if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&(event.code==='ArrowDown'||event.code==='ArrowUp')){
+        event.preventDefault();const index=reasons().indexOf(doc.activeElement);focusAt((index<0?at:index)+(event.code==='ArrowDown'?1:-1));return;}
+      if((event.ctrlKey||event.metaKey)&&!event.altKey&&event.code==='Enter'&&!event.tosAgent){
+        const field=event.target.closest?.('.ad-group input.ad-input');if(!field)return;
+        const go=field.closest('.ad-group').querySelector(`button[data-decision="${event.shiftKey?'reject':'accept'}"]`);if(!go)return;
+        event.preventDefault();at=Math.max(0,reasons().indexOf(field.closest('.ad-group').querySelector('input[id^="ad-reason-"]')));go.click();
+      }
+    });
     async function render(){
       const [review,decided]=await Promise.all([acts.query({view:'review',limit:50}),acts.query({view:'decided',limit:1000})]);
       const list=el('div','ad-groups');
@@ -318,7 +341,7 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
         const change=sample[0]?.body?.change??{};
         const termName=(space?.actions?.terms?.()??[]).find(term=>term.id===change.term)?.original?.lemma??change.term??'';
         box.append(el('h3','',`${categoryLabels[group.category]?pick(categoryLabels[group.category]):group.category}${change.to_lemma?` · ${termName} → ${change.to_lemma}`:''}`),
-          el('p','ad-muted',`${group.open_count} ${t('proposals')} · ${group.targets_count} ${t('places')} · ${group.independent_count} ${t('independent')}${group.models.length?` (${group.models.join(', ')})`:''}`));
+          el('p','ad-muted',`${n(group.open_count,'proposals')} · ${n(group.targets_count,'places')} · ${n(group.independent_count,'independent')}${group.models.length?` (${group.models.join(', ')})`:''}`));
         const rows=el('ul','ad-sample');
         // Identical rows of the sample stand once with their count (K5): a repeated change at one place is one row.
         const lines=new Map();
@@ -330,15 +353,36 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
           if(count>1)item.append(el('span','ad-count',`×${count}`));rows.append(item);
         }
         box.append(rows);
+        // The canon form (TOS-D-0091): the person sees both places with their sources, and accepts only a filled form.
+        const notes=new Map();
+        for(const record of sample.filter(item=>formOf(item))){
+          const found=await acts.query({view:'target',address:`act:${record.id}`,limit:50}).catch(()=>null);
+          const ids=(found?.acts??[]).filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
+          if(!ids.length)continue;
+          const read=await (acts.records?acts.records(ids):Promise.all(ids.map(id=>acts.record(id)))).catch(()=>[]);
+          const note=formNote(read);if(note)notes.set(record.id,note);
+        }
+        const form=formState(sample,notes);
+        if(form.applies)box.append(renderForm(doc,form,resolveLocale(locale())));
         const reason=el('input','ad-input');reason.placeholder=t('reasonHint');reason.id=`ad-reason-${group.group.slice(-8)}`;
         const edit=el('input','ad-input');edit.placeholder=t('edit');edit.hidden=true;edit.id=`ad-edit-${group.group.slice(-8)}`;
         const decide=el('div','ad-row');
+        // An edit form's words are the form itself: it is accepted as written, or corrected by a new proposal.
+        const wordsForm=form.applies&&(form.card?.form??formOf(form.record)?.form?.id)!=='link';
         for(const decision of kinds.decisions){
-          const go=button(t(decision),decision==='accept'?'primary':'text-button');
-          go.addEventListener('click',async()=>{
+          if(wordsForm&&decision==='accept-with-edit')continue;
+          const go=button(t(decision),decision==='accept'?'primary':'text-button');go.dataset.decision=decision;
+          const accepting=decision==='accept'||decision==='accept-with-edit';
+          if(accepting&&!form.ok){go.disabled=true;go.setAttribute('aria-disabled','true');}
+          go.addEventListener('click',async event=>{
+            // A decision is the person's (TOS-D-0092): the agent's hand marks its events and cannot make one.
+            if(event?.tosAgent){reason.setAttribute('aria-invalid','true');return;}
+            if(accepting&&!form.ok)return;
             if(decision==='accept-with-edit'&&edit.hidden){edit.hidden=false;edit.focus();return;}
             if(!reason.value.trim()){reason.focus();reason.setAttribute('aria-invalid','true');return;}
             await acts.act({kind:'review',targets:[group.group],intent:`${t(decision)}: ${reason.value.trim()}`.slice(0,280),body:{decision,reason:reason.value.trim(),...(decision==='accept-with-edit'?{edit:edit.value.trim()}:{})}});
+            // The decision is written: the application may sound it (TOS-D-0095), from the act, not from the button.
+            doc.dispatchEvent(new (doc.defaultView?.CustomEvent??CustomEvent)('tos-action',{detail:{action:`tos.act.decide.${decision}`,by:'person',key:group.group}}));
             await render();
           });
           decide.append(go);
@@ -347,9 +391,12 @@ export function mountActDesk({shell,actionLayer,space,acts,registry=null,api,loc
       }
       const packed=el('section','ad-packet');
       const unpacked=decided.proposals.filter(row=>!row.packed);
-      packed.append(el('h3','ad-minor',`${t('accepted')} · ${unpacked.length}`),el('p','ad-muted',t('packetLead')));
+      // Silence while nothing is accepted: the packet and its explanation appear only when there is something to gather.
+      if(unpacked.length){const why=el('details','ad-why');why.append(el('summary','ad-muted','?'),el('p','ad-muted',t('packetLead')));
+        packed.append(el('h3','ad-minor',`${t('accepted')} · ${unpacked.length}`),why);}
       if(unpacked.length){const gather=button(t('packet'),'primary');gather.addEventListener('click',async()=>{const packet=await gatherPacket(unpacked);showPacket(packet);await render();});packed.append(gather);}
       body.replaceChildren(list,packed);
+      if(dialog.open&&!body.contains(doc.activeElement))focusAt(at);
     }
     const kinds=await acts.query({view:'kinds'});
     await render();

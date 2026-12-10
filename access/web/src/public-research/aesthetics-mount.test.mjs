@@ -36,14 +36,27 @@ it('mounts Aesthetics and opens its four lenses',async()=>{
     const rail=view.root.querySelector('.ps-lens-rail');
     for(const name of ['Древо','Источники','Время','Близость']){
       const button=[...rail.querySelectorAll('button')].find(node=>node.textContent.includes(name));expect(button,name).toBeTruthy();button.click();expect([...rail.querySelectorAll('button')].find(node=>node.textContent.includes(name))?.getAttribute('aria-pressed'),name).toBe('true');expect(sky.scenes.at(-1)?.nodes.length,name).toBeGreaterThan(0);expect(errors,name).toEqual([]);
-      if(name==='Древо'){const names=sky.scenes.at(-1).clusters.filter(item=>item.id.startsWith('group-'));expect(names.map(item=>item.title)).toEqual(['Группа A','Группа B','Группа C','Группа D']);expect(names.every(item=>!item.yields)).toBe(true);}
+      if(name==='Древо'){const names=sky.scenes.at(-1).clusters.filter(item=>item.id.startsWith('group-'));expect(names.map(item=>item.title)).toEqual(['Категории','Опыт','Искусство','Мир']);expect(names.every(item=>!item.yields)).toBe(true);}
       if(name==='Время'){
         const scene=sky.scenes.at(-1),bonsai=bonsaiFor('aesthetics'),time=aestheticsTimeline({field:bonsai.field,library:prepared.library,chronology:bonsai.chronology});
         const shown=new Map(scene.nodes.map(node=>[node.materialId,node.position]));
         for(const [id,position] of time.positions)expect(shown.get(id),id).toEqual(position);
-        expect(scene.clusters.filter(item=>item.variant==='lane').map(item=>item.title)).toEqual(['Группа A','Группа B','Группа C','Группа D']);
+        expect(scene.clusters.filter(item=>item.variant==='lane').map(item=>item.title)).toEqual(['Категории','Опыт','Искусство','Мир']);
       }
     }
+    // A search result says its name once: a concept whose body is its own name shows the name alone.
+    const search=view.root.ownerDocument.querySelector('.ps-search');search.value='прекрас';search.dispatchEvent(new window.Event('input'));
+    const results=[...view.root.ownerDocument.querySelectorAll('.ps-result')];expect(results.length).toBeGreaterThan(2);
+    for(const result of results){const name=result.querySelector('strong')?.textContent.trim().toLocaleLowerCase(),body=result.querySelector(':scope>span')?.textContent.trim().toLocaleLowerCase();expect(body,name).not.toBe(name);}
+    expect(results.some(result=>!result.querySelector(':scope>span'))).toBe(true);
+    // The rail keeps to what needs no subject: comparing and linking stand on a star's card; the way to investigate a
+    // question shows while a route puts one. Saving and opening the space stand in words under "more".
+    const actionsShown=()=>[...rail.querySelectorAll('[data-space-action]')].filter(node=>!node.hidden).map(node=>node.dataset.spaceAction);
+    expect(actionsShown()).toEqual(['routes','grow','research','new','measureAction']);
+    expect(view.actions.startRoute(view.actions.routes()[0].id)).toBe(true);
+    expect(actionsShown()).toContain('lensInquiry');
+    expect(view.actions.menuActions().map(node=>node.textContent)).toEqual(['Экспорт пространства','Импорт пространства']);
+    expect(view.root.querySelector('[data-tool="export"],[data-tool="import"]')).toBeNull();
   }finally{view.destroy();vi.unstubAllGlobals();window.happyDOM.abort();}
 });
 
