@@ -24,7 +24,7 @@ beforeAll(async () => {
   commit(seed, 'A'); git(seed, 'push', '-q', 'origin', 'HEAD:main');
   git(root, 'clone', '-q', origin, checkout);
   // The person's Tree: local data out of git, an interface edit as a commit, an accepted link not committed, a new file.
-  write(checkout, 'data/corpus.bin', 'corpus'); write(checkout, 'ui.css', 'gold line\n'); commit(checkout, 'Учебная правка');
+  write(checkout, 'data/corpus.bin', 'corpus'); write(checkout, 'data/old.bin', 'dropped later'); write(checkout, 'ui.css', 'gold line\n'); commit(checkout, 'Учебная правка');
   write(checkout, 'ui.css', 'gold line\nsecond\n'); commit(checkout, 'Вторая правка');
   write(checkout, 'skin.css', 'warm\n'); git(checkout, 'add', '-A'); git(checkout, 'commit', '-q', '-m', 'Облик\n\nToS-Interface: edit');
   const edit = git(checkout, 'rev-parse', 'HEAD');
@@ -42,13 +42,14 @@ test('a new commit of main is built beside the checkout and taken with the perso
   const release = update.readState().staged.path;
   expect(statSync(join(release, 'data/corpus.bin')).ino).toBe(statSync(join(checkout, 'data/corpus.bin')).ino);
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(checkout);
-  write(checkout, 'data/late/witness.json', 'after staging');
+  write(checkout, 'data/late/witness.json', 'after staging'); rmSync(join(checkout, 'data/old.bin'));
   // A layer rewritten by rename after the staging (bonsai/lib/layers.mjs writeAtomically) breaks the hard link.
   writeFileSync(join(checkout, 'data/corpus.bin.tmp'), 'corpus v2'); renameSync(join(checkout, 'data/corpus.bin.tmp'), join(checkout, 'data/corpus.bin'));
   // Two launchers at once: one moves, the other finds nothing left to do.
   expect(await Promise.all([update.switchRelease(), update.switchRelease()])).toEqual([{state: 'switched', sha: b}, {state: 'nothing'}]);
   expect(readFileSync(join(release, 'data/late/witness.json'), 'utf8')).toBe('after staging');
   expect(readFileSync(join(release, 'data/corpus.bin'), 'utf8')).toBe('corpus v2');
+  expect(existsSync(join(release, 'data/old.bin'))).toBe(false);
   // The carried undo names the carried edit, so the interface still sees the edit as undone.
   expect(git(release, 'log', '-1', '--format=%B', 'HEAD')).toContain(`ToS-Interface-Reverts: ${git(release, 'rev-parse', 'HEAD~1')}`);
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(release);

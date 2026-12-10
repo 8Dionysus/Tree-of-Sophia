@@ -106,6 +106,15 @@ function fresher(source, there) {
 
 /** Hard-link what the checkout keeps out of git (corpus layers, witness payloads) into a new release; builds stay behind. */
 export function carryLocalData(from, to) {
+  // What an earlier pass carried and the person has deleted since stays deleted; what the release built itself is not
+  // on the list and stays (TOS-D-0103).
+  const record = join(git(to, 'rev-parse', '--absolute-git-dir'), 'tos-carried');
+  const before = existsSync(record) ? readFileSync(record, 'utf8').split('\0').filter(Boolean) : [];
+  const kept = before.filter(path => {
+    if (existsSync(join(from, path))) return true;
+    rmSync(join(to, path), {force: true});
+    return false;
+  });
   // File by file, so that what appeared inside an already carried folder comes along on a second pass too.
   const listed = git(from, 'ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.',
     ...NOT_CARRIED.map(skip => `:(exclude)${skip}`)).split('\0').filter(Boolean)
@@ -120,6 +129,7 @@ export function carryLocalData(from, to) {
   if (existsSync(join(from, modules)) && !existsSync(join(to, modules)) && existsSync(join(to, lockFile))
     && readFileSync(join(from, lockFile), 'utf8') === readFileSync(join(to, lockFile), 'utf8'))
     sh('cp', ['-al', join(from, modules), join(to, modules)], {allow: true});
+  writeFileSync(record, [...new Set([...kept, ...listed])].join('\0'));
   return listed.length;
 }
 
@@ -177,7 +187,10 @@ function check(dir) {
 
 /** Pick the person's commits onto the new release and apply their uncommitted Tree; on any conflict, leave it as built. */
 export function carryTree(from, to, base, seen = {}) {
-  const commits = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(Boolean);
+  // A merge of the person's own would not replay faithfully: such a history is not moved rather than moved incomplete.
+  const merge = git(from, 'rev-list', '--merges', '-1', `${base}..HEAD`);
+  if (merge) throw new Error(`ваша история содержит слияние ${merge.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', merge)}»; перенос остановлен, чтобы ничего не потерять`);
+  const commits = git(from, 'rev-list', '--reverse', `${base}..HEAD`).split('\n').filter(Boolean);
   const start = git(to, 'rev-parse', 'HEAD');
   // Commits are made here as the interface's own edits are: with a fallback committer where the machine names none.
   const who = gitOk(to, 'config', 'user.email') ? {} : {GIT_COMMITTER_NAME: env.GIT_COMMITTER_NAME ?? 'ToS interface',
