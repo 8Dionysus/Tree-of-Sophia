@@ -11,10 +11,13 @@
 // Quiet outside play: in the original and the reference modes a milestone glows on the strip and waits in the chronicle;
 // its page rises by itself only in the learning mode, where the Tree is a game by the person's own choice.
 import contract from '../../../contracts/milestones.v1.json' with {type: 'json'};
+import deployment from '../../../profiles/deployment-profile.default.v1.json' with {type: 'json'};
 import {localeValue} from '../public-research/locale.mjs';
 
 export const CHRONICLE_CONTRACT = contract;
-const READ_WINDOW = 1000, READ_MAX = 4000;
+// Both budgets are the deployment profile's (measured there): the journal's own window, and how many newest acts the
+// first read of a page takes. Acts that arrive later are always read back to the cursor, whatever their number.
+const READ_WINDOW = deployment.bridge.max_window_records, READ_MAX = deployment.web.chronicle_read_rows;
 
 const words = (value, max = 280) => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : '';
 export const byPerson = record => record?.author?.type === 'human';
@@ -64,7 +67,7 @@ export function chronicleOf(rows, {proposalOfReview = new Map(), rules = contrac
       }
     }
     // What another hand did from a remark of the person's: an answer, a proposal, a review that names it.
-    if (!byPerson(record)) for (const id of actIdsOf(record)) {
+    if (!byPerson(record) && rules.contributions.fruit.from_kinds.includes(record.kind)) for (const id of actIdsOf(record)) {
       const remark = remarkOf.get(id);
       if (remark && !remark.fruits.some(fruit => fruit.id === record.id))
         remark.fruits.push({id: record.id, seq, at: record.at ?? null, kind: record.kind, by: words(record.author?.role ?? record.author?.id ?? 'agent', 60),
@@ -164,7 +167,7 @@ export function mountChronicle(ctx) {
   async function readDecided() {
     // The fold pages by offset: read it to its total, so no accepted thread loses its statement.
     const map = new Map();
-    for (let offset = 0; offset < READ_MAX;) {
+    for (let offset = 0; ;) {
       const decided = await Promise.resolve().then(() => acts.query({view: 'decided', limit: READ_WINDOW, offset})).catch(() => null);
       const page = decided?.proposals ?? [];
       for (const row of page) map.set(row.review, [...(map.get(row.review) ?? []), row.proposal]);
@@ -248,10 +251,10 @@ export function mountChronicle(ctx) {
       // Read back to the cursor, a window at a time, so a burst of acts larger than one window is never skipped.
       const unseen = new Map();
       let before = Number.MAX_SAFE_INTEGER;
-      while (unseen.size < READ_MAX) {
-        const page = await Promise.resolve().then(() => acts.recent({before, limit: 100})).catch(() => []);
+      for (;;) {
+        const page = await Promise.resolve().then(() => acts.recent({before, limit: READ_WINDOW})).catch(() => []);
         for (const row of page) if (row.seq > lastSeq) unseen.set(row.seq, row);
-        if (page.length < 100 || page.some(row => row.seq <= lastSeq)) break;
+        if (page.length < READ_WINDOW || page.some(row => row.seq <= lastSeq)) break;
         before = Math.min(...page.map(row => row.seq));
       }
       const fresh = [...unseen.values()].sort((a, b) => a.seq - b.seq);

@@ -51,6 +51,8 @@
     },
     "fruit": {
       "voice_event": "contribution.fruit",
+      "from_kinds": ["note", "ticket", "proposal", "reply", "review", "change-packet"],
+      "from_kinds_means": "Only an answer or a piece of work grows from a remark; a lease, a release or an assignment that names it is coordination, not fruit.",
       "ru": "Из вашего замечания выросло: {0}",
       "en": "Your remark bore fruit: {0}"
     }

@@ -23,6 +23,7 @@ describe('the chronicle reads contributions from the journal',()=>{
       row({id:'r1',kind:'ticket',author:person,body:{observation:'Федон перекликается с Ницше'}}),
       row({id:'p1',kind:'proposal',author:agent,parents:['r1'],body:{change:{statement:'Федон 64a ↔ Заратустра I'}},grounds:['place:a','place:b']}),
       row({id:'n1',kind:'note',author:agent,targets:['act:r1'],body:{text:'Посмотрел'}}),
+      row({id:'l1',kind:'lease',author:agent,targets:['act:r1'],intent:'Беру в работу'}),
       row({id:'v1',kind:'review',author:person,targets:['group:relation:x'],body:{decision:'accept',reason:'Верно'}}),
     ];
     const chronicle=chronicleOf(rows.reverse(),{proposalOfReview:new Map([['v1','p1']])});
