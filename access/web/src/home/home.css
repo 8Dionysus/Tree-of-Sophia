@@ -68,7 +68,7 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-path{position:absolute;left:0;top:0;translate:-50% 0;padding:4px 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:12px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;pointer-events:none}
 .world-path[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.world-detail,.world-link,.world-name,.world-crown{transition:none}}
-@media (max-width:620px){.home-bar{padding:12px 14px 0}.world-name{font-size:18px}.world-link{max-width:62vw}.world-crown-line{display:none}}
+@media (max-width:620px){.home-bar{padding:12px 14px 0}.world-name{font-size:18px}.world-link{max-width:62vw}.world-crown-line{display:none}.world-crown{left:16px;top:14px}.world-crown-name{font-size:0;gap:0}}
 html[data-tos-android] .home-bar .home-select{min-height:44px}
 .world-detail>.home-tree{width:72px;height:72px;margin:2px 0 4px;overflow:visible}
 .world-stand[data-side=left] .world-detail>.home-tree{margin-left:auto}

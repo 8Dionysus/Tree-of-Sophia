@@ -126,7 +126,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   const rest={...REST,yaw:restYaw(tree)};
   let pose={...rest,focus:null,lean:0},from=null,to=null,tweenStart=0,tweenMs=0;
   let grown=reducedMotion?1:0,growStart=0,frameRequest=0,focused=null,hovered=null;
-  let quests=new Map(),path=null,next=null,dragging=null;
+  let quests=new Map(),path=null,next=null,dragging=null,touched=false;
   const listeners=new Set(),sizes=new Map();
 
   // ── the names: one link per stand at its branch tip, its detail unfolding only when the branch is chosen
@@ -145,7 +145,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     });
     link.addEventListener('pointerenter',()=>hover(stand.id));
     link.addEventListener('pointerleave',()=>hover(null));
-    link.addEventListener('focus',()=>choose(stand.id,{turn:false}));
+    link.addEventListener('focus',()=>{touched=true;choose(stand.id,{turn:false});});
     return [branch.id,{item,link,name,quest,detail,reason,summary,graft}];
   }));
 
@@ -306,6 +306,16 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const nearest=Math.max(...worldLabels(tree,frame).map(label=>label.z)),trunkX=projectPoint(frame,bezier(tree.trunk,.6)).x;
     const labels=worldLabels(tree,frame),chosen=hovered??focused;
     for(const label of labels)label.side=label.x>=trunkX?'right':'left';
+    // Every name stays whole on screen: it turns to the side with room, and on a narrow screen slides in.
+    // The open name is measured as it stands now (its detail unfolded); the rest by their measured sizes.
+    const edge=8;
+    for(const label of labels){
+      const w=(label.id===chosen?items.get(label.id).link.offsetWidth:0)||sizes.get(label.id)?.w||(label.id===chosen?200:120);
+      if(label.side==='right'&&label.x+w>width-edge&&label.x-w>=edge)label.side='left';
+      else if(label.side==='left'&&label.x-w<edge&&label.x+w<=width-edge)label.side='right';
+      label.x=label.side==='right'?Math.min(label.x,width-edge-w):Math.max(label.x,edge+w);
+      label.x=clamp(label.x,edge,width-edge);
+    }
     // The names' own sizes, measured when their words change; an open name stands above the rest and is not moved.
     const shift=settleLabels(labels.filter(label=>label.id!==chosen).map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
     for(const label of labels){
@@ -357,6 +367,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   }
   function frameAll(){focused=null;onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
   function step(delta){
+    touched=true;
     const ids=tree.branches.map(branch=>branch.id),at=ids.indexOf(focused);
     const nextIndex=at<0?(delta>0?0:ids.length-1):(at+delta+ids.length)%ids.length;
     return choose(ids[nextIndex]).then(()=>items.get(ids[nextIndex])?.link.focus({preventScroll:true}));
@@ -371,7 +382,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   function sound(event){document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event,by:'person'}}));}
 
   // ── the person's hands: drag turns, the wheel brings nearer, a click on a branch chooses it
-  canvas.addEventListener('pointerdown',event=>{if(event.button!==0)return;dragging={x:event.clientX,y:event.clientY,moved:0,yaw:pose.yaw,pitch:pose.pitch};canvas.setPointerCapture?.(event.pointerId);});
+  canvas.addEventListener('pointerdown',event=>{if(event.button!==0)return;touched=true;dragging={x:event.clientX,y:event.clientY,moved:0,yaw:pose.yaw,pitch:pose.pitch};canvas.setPointerCapture?.(event.pointerId);});
   canvas.addEventListener('pointermove',event=>{
     if(dragging){
       const dx=event.clientX-dragging.x,dy=event.clientY-dragging.y;dragging.moved=Math.max(dragging.moved,Math.hypot(dx,dy));
@@ -389,7 +400,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   };
   canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',()=>{dragging=null;});
   canvas.addEventListener('pointerleave',()=>{if(!dragging)hover(null);});
-  canvas.addEventListener('wheel',event=>{event.preventDefault();interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
+  canvas.addEventListener('wheel',event=>{event.preventDefault();touched=true;interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
   canvas.addEventListener('dblclick',()=>frameAll());
 
   /** The branch under a screen point: the nearest branch line or leaf within reach of a finger. */
@@ -436,6 +447,8 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     /** Where a stand's name will stand after a turn to `pose`, before the turn is made. */
     predict(id,target={}){const branch=tree.branches.find(item=>item.id===id);if(!branch)return null;const p=projectPoint(frameOf({...pose,...target}),branch.label);return {x:Math.round(p.x),y:Math.round(p.y)};},
     settled:()=>!to&&grown>=1,
+    /** Whether the reader has already turned or chosen: the world then makes no turn of its own. */
+    touched:()=>touched,
     on,
     destroy(){observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
   };

@@ -91,11 +91,13 @@ render();
 // Once the Tree has grown, it turns the next branch toward the eye; a reader who already turned it keeps their view.
 // A reader who came back from a stand (Alt+W, the Tree's mark) finds that stand's branch turned toward them instead.
 const from=stands.some(stand=>stand.id===query.get('from'))?query.get('from'):null;
-world.on(kind=>{if(kind==='grown'&&(from||next))void world.choose(from??next.stand);});
+world.on(kind=>{if(kind==='grown'&&(from||next)&&!world.touched())void world.choose(from??next.stand);});
 // The keys (from the one registry) and the agents' verbs come right after the first view, not before it.
-const keysReady=import('./world-keys.mjs').then(module=>module.mountWorldKeys({world,host}));
-const agentReady=import('./world-agent.mjs').then(module=>module.mountWorldAgent({world,stands}));
-window.tosWorldReady=Promise.all([keysReady,agentReady]).then(()=>window.tosWorld);
+const page=document;
+const keysReady=import('./world-keys.mjs').then(module=>module.mountWorldKeys({world,doc:page}));
+const agentReady=import('./world-agent.mjs').then(module=>module.mountWorldAgent({world,doc:page}));
+const view=window;
+view.tosWorldReady=Promise.all([keysReady,agentReady]).then(()=>view.tosWorld);
 document.documentElement.dataset.ready='true';
 
 // What waits for the person: at their bridge, the proposals in review, by the stand they concern; heard as they come.
