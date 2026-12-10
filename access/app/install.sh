@@ -30,6 +30,11 @@ node="$(command -v node)" || { echo "tos-app: node is not installed" >&2; exit 1
 mkdir -p "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon")"
 apphome="${TOS_APP_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/tos}/app"
 auto=1; [[ "${1:-}" == "--no-auto-update" ]] && auto=0
+# Where this install keeps its state, if not the default: the launcher and the timer read the same place later.
+keep_env=""; unit_env=""
+for name in TOS_APP_HOME XDG_DATA_HOME XDG_STATE_HOME; do
+  if [[ -n "${!name:-}" ]]; then keep_env+="export $name=$(printf %q "${!name}")"$'\n'; unit_env+="Environment=$name=${!name}"$'\n'; fi
+done
 if (( auto )); then
   # The checkout becomes the first release; the updater builds each new commit of main beside it (TOS-D-0103).
   "$node" "$app/update.mjs" init "$app/../.." --quiet >/dev/null
@@ -41,7 +46,7 @@ if (( auto )); then
 # The Tree of Sophia application: the release in use is $apphome/current; it follows main by itself (TOS-D-0103).
 export PATH="\$HOME/.cargo/bin:\$HOME/.local/bin:/usr/local/bin:/usr/bin:\$PATH"
 export CARGO_TARGET_DIR="$cargo_target"
-# A release built and checked while the application was closed is taken now, before the window opens.
+$keep_env# A release built and checked while the application was closed is taken now, before the window opens.
 "$node" "$apphome/current/access/app/update.mjs" switch --quiet || true
 release="\$(readlink -f "$apphome/current")"
 started=\$SECONDS
@@ -63,7 +68,7 @@ After=network-online.target
 Type=oneshot
 Environment=PATH=$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=CARGO_TARGET_DIR=$cargo_target
-ExecStart=$node $apphome/current/access/app/update.mjs run --quiet
+$unit_envExecStart=$node $apphome/current/access/app/update.mjs run --quiet
 Nice=19
 IOSchedulingClass=idle
 CPUSchedulingPolicy=idle
@@ -94,6 +99,7 @@ else
 #!/usr/bin/env bash
 # The Tree of Sophia application (access/app/tos-app.mjs in $app/../..).
 export PATH="\$HOME/.cargo/bin:\$HOME/.local/bin:/usr/local/bin:/usr/bin:\$PATH"
+$keep_env
 exec "$node" "$app/tos-app.mjs" "\$@"
 SH
 fi

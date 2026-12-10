@@ -21,6 +21,7 @@ beforeAll(async () => {
   git(root, 'init', '-q', '--bare', '-b', 'main', origin);
   git(root, 'clone', '-q', origin, seed);
   write(seed, '.gitignore', 'data/\n'); write(seed, 'tree.json', '{"links":[]}\n'); write(seed, 'ok.txt', 'ok\n');
+  write(seed, 'access/app/update.mjs', '// updater\n'); write(seed, 'access/app/tos-app.mjs', "if (args.includes('--prepare')) {}\n");
   commit(seed, 'A'); git(seed, 'push', '-q', 'origin', 'HEAD:main');
   git(root, 'clone', '-q', origin, checkout);
   // The person's Tree: local data out of git, an interface edit as a commit, an accepted link not committed, a new file.
@@ -73,9 +74,17 @@ test('a commit that does not pass its check is not taken, and the release in use
   expect(await update.stage()).toEqual({state: 'failed', sha: c});
 });
 
+test('a version without the updater is not built at all: it would open a window and never update again', async () => {
+  const before = readlinkSync(join(root, 'home/app/current'));
+  const c2 = publish('C2', dir => { write(dir, 'ok.txt', 'ok\n'); rmSync(join(dir, 'access/app/update.mjs')); });
+  expect(await update.stage()).toEqual({state: 'failed', sha: c2});
+  expect(update.summary().failed.reason).toContain('нет обновителя');
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(before);
+});
+
 test('a commit the person\'s Tree does not lie on cleanly is not taken', async () => {
   const before = readlinkSync(join(root, 'home/app/current'));
-  const d = publish('D', dir => { write(dir, 'ok.txt', 'ok\n'); write(dir, 'ui.css', 'another line\n'); });
+  const d = publish('D', dir => { write(dir, 'access/app/update.mjs', '// updater\n'); write(dir, 'ok.txt', 'ok\n'); write(dir, 'ui.css', 'another line\n'); });
   expect(await update.stage()).toEqual({state: 'staged', sha: d});
   expect(await update.switchRelease()).toEqual({state: 'failed'});
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(before);

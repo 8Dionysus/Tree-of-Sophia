@@ -15,7 +15,7 @@
 // the uncommitted changes and new files are applied, the local data (corpus layers, witness payloads) is hard-linked.
 // If anything of the person's would not carry cleanly, the move does not happen and the hub says why.
 import {spawnSync} from 'node:child_process';
-import {existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {request} from 'node:http';
 import {homedir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
@@ -133,6 +133,13 @@ export function carryLocalData(from, to) {
   return listed.length;
 }
 
+/** The release can build itself without opening a window, and can update further. */
+function canFollow(dir) {
+  const app = join(dir, 'access', 'app');
+  if (!existsSync(join(app, 'update.mjs')) || !existsSync(join(app, 'tos-app.mjs'))) return false;
+  return /args\.includes\('--prepare'\)/.test(readFileSync(join(app, 'tos-app.mjs'), 'utf8'));
+}
+
 /** Fetch main and build its newest commit in a release of its own; the release in use is not touched. */
 export async function stage({force = false} = {}) {
   const cfg = config(), release = lock();
@@ -153,6 +160,8 @@ export async function stage({force = false} = {}) {
     try {
       sh('git', ['worktree', 'add', '--quiet', '--detach', dir, target], {cwd: cfg.source});
       carryLocalData(current, dir);
+      // A version without the updater would open the application instead of preparing it, and could not update further.
+      if (!canFollow(dir)) throw new Error('в этой версии нет обновителя (access/app/update.mjs, tos-app.mjs --prepare)');
       prepare(dir, cfg); check(dir);
     } catch (error) {
       sh('git', ['worktree', 'remove', '--force', dir], {cwd: cfg.source, allow: true}); rmSync(dir, {recursive: true, force: true});
@@ -292,13 +301,14 @@ export async function rollback({ifFresh = false} = {}) {
   if (!previous || !existsSync(previous) || !state.previous || resolve(previous) === resolve(link('current') ?? '')) { release(); return {state: 'nothing'}; }
   if (ifFresh && Date.now() - Date.parse(state.current?.since ?? 0) > FRESH_MS) { release(); return {state: 'stale'}; }
   const current = link('current');
+  let carried;
   try {
     // What the person did since the move goes back with them: the release before is cleaned to its last commit
     // (its own state was carried forward at the move), then the Tree is carried onto it; a conflict refuses the rollback.
     sh('git', ['reset', '--quiet', '--hard', 'HEAD'], {cwd: previous});
     sh('git', ['clean', '--quiet', '-fd'], {cwd: previous});
     const back = Object.fromEntries(Object.entries(state.current.moved ?? {}).map(([old, copy]) => [copy, old]));
-    carryTree(current, previous, state.current.tree ?? state.current.base, back);
+    carried = carryTree(current, previous, state.current.tree ?? state.current.base, back);
     carryLocalData(current, previous);
   } catch (error) {
     say(`не вернулся: ${error.message}; остаюсь на ${String(state.current.base).slice(0, 12)}`);
@@ -307,7 +317,8 @@ export async function rollback({ifFresh = false} = {}) {
   }
   point('current', previous); point('previous', current);
   release();
-  saveState({current: state.previous, previous: state.current,
+  // The release returned to now ends where this carry ended: a later way back replays only what comes after.
+  saveState({current: {...state.previous, tree: carried.head, moved: carried.moved}, previous: state.current,
     failed: {sha: state.current.base, at: new Date().toISOString(), reason: ifFresh ? 'не запустилось после обновления' : 'возвращено вручную'}});
   say(`вернулся на ${String(state.previous.base).slice(0, 12)}`);
   return {state: 'rolled-back'};
@@ -322,7 +333,9 @@ export function summary() {
     previous: state.previous ? String(state.previous.base ?? '').slice(0, 7) : null};
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Called through the current/ link too (the launcher, the timer): compare real paths, as import.meta.url is one.
+const realArgv = () => { try { return realpathSync(process.argv[1]); } catch { return resolve(process.argv[1]); } };
+if (process.argv[1] && realArgv() === realpathSync(fileURLToPath(import.meta.url))) {
   const [command = 'status', ...rest] = process.argv.slice(2);
   quiet = rest.includes('--quiet');
   const option = name => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
