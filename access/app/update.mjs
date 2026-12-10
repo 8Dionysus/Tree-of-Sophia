@@ -34,7 +34,6 @@ const HUB_PORT = Number(env.TOS_APP_PORT ?? 8740);
 export const NOT_CARRIED = ['target', 'access/deploy/cloudflare-worker/dist-public-research', 'access/deploy/cloudflare-worker/generated',
   'access/web/node_modules', 'access/deploy/cloudflare-worker/node_modules', 'access/deploy/cloudflare-worker/.wrangler'];
 const FRESH_MS = 10 * 60 * 1000;     // a rollback --if-fresh only this soon after a move
-const MIN_MEMORY_KB = 3 * 1024 * 1024; // a build waits while less memory is free
 
 const readJson = (file, fallback) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fallback; } };
 const writeJson = (file, value) => { mkdirSync(dirname(file), {recursive: true}); writeFileSync(`${file}.tmp`, `${JSON.stringify(value, null, 2)}\n`); renameSync(`${file}.tmp`, file); };
@@ -125,7 +124,8 @@ export async function stage({force = false} = {}) {
     if (state.current?.base === target) return {state: 'current', sha: target};
     if (state.staged?.sha === target && existsSync(state.staged.path)) return {state: 'staged', sha: target};
     if (!force && state.failed?.sha === target) return {state: 'failed', sha: target};
-    if (freeMemoryKb() < MIN_MEMORY_KB) { say('обновление ждёт: мало свободной памяти'); return {state: 'waiting'}; }
+    // A memory floor is this machine's profile data (config.json min_free_memory_mb), set after measuring a build there.
+    if (cfg.min_free_memory_mb && freeMemoryKb() < cfg.min_free_memory_mb * 1024) { say('обновление ждёт: мало свободной памяти'); return {state: 'waiting'}; }
     const dir = join(cfg.releases, target.slice(0, 12));
     if (existsSync(dir)) { sh('git', ['worktree', 'remove', '--force', dir], {cwd: cfg.source, allow: true}); rmSync(dir, {recursive: true, force: true}); }
     say(`готовлю ${target.slice(0, 12)} из ${cfg.remote}/${cfg.branch}`);
@@ -167,7 +167,8 @@ function check(dir) {
 /** Pick the person's commits onto the new release and apply their uncommitted Tree; on any conflict, leave it as built. */
 export function carryTree(from, to, base) {
   const commits = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(Boolean);
-  const undo = () => { sh('git', ['cherry-pick', '--abort'], {cwd: to, allow: true}); sh('git', ['reset', '--quiet', '--hard', base], {cwd: to, allow: true}); };
+  const start = git(to, 'rev-parse', 'HEAD');
+  const undo = () => { sh('git', ['cherry-pick', '--abort'], {cwd: to, allow: true}); sh('git', ['reset', '--quiet', '--hard', start], {cwd: to, allow: true}); };
   for (const commit of commits) {
     if (gitOk(to, 'cherry-pick', '--allow-empty', '--keep-redundant-commits', commit)) {
       // What main already holds leaves an empty commit behind: drop it.
@@ -185,7 +186,14 @@ export function carryTree(from, to, base) {
     if (!applied || git(to, 'diff', '--name-only', '--diff-filter=U')) { undo(); throw new Error('ваши незакоммиченные изменения (бонсай) не ложатся на новую версию'); }
     sh('git', ['reset', '--quiet'], {cwd: to});
   }
-  const fresh = git(from, 'ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
+  // A new file of the person's that the other version also has with other contents: neither is chosen silently.
+  const fresh = git(from, 'ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean)
+    .filter(path => {
+      const there = join(to, path);
+      if (!existsSync(there)) return true;
+      if (lstatSync(there).isFile() && readFileSync(there).equals(readFileSync(join(from, path)))) return false;
+      undo(); throw new Error(`ваш новый файл ${path} есть и в другой версии, с другим содержимым`);
+    });
   for (let i = 0; i < fresh.length; i += 200) sh('cp', ['-a', '--parents', '-t', to, ...fresh.slice(i, i + 200)], {cwd: from});
   return {commits: commits.length, patch: !!patch.trim(), files: fresh.length};
 }
@@ -230,8 +238,23 @@ export async function rollback({ifFresh = false} = {}) {
   if (!previous || !existsSync(previous) || !state.previous) return {state: 'nothing'};
   if (ifFresh && Date.now() - Date.parse(state.current?.since ?? 0) > FRESH_MS) return {state: 'stale'};
   if (await isHubUp()) return {state: 'open'};
+  const release = lock();
+  if (!release) return {state: 'busy'};
   const current = link('current');
+  try {
+    // What the person did since the move goes back with them: the release before is cleaned to its last commit
+    // (its own state was carried forward at the move), then the Tree is carried onto it; a conflict refuses the rollback.
+    sh('git', ['reset', '--quiet', '--hard', 'HEAD'], {cwd: previous});
+    sh('git', ['clean', '--quiet', '-fd'], {cwd: previous});
+    carryTree(current, previous, state.current.base);
+    carryLocalData(current, previous);
+  } catch (error) {
+    say(`не вернулся: ${error.message}; остаюсь на ${String(state.current.base).slice(0, 12)}`);
+    release();
+    return {state: 'refused', reason: String(error.message ?? error)};
+  }
   point('current', previous); point('previous', current);
+  release();
   saveState({current: state.previous, previous: state.current,
     failed: {sha: state.current.base, at: new Date().toISOString(), reason: ifFresh ? 'не запустилось после обновления' : 'возвращено вручную'}});
   say(`вернулся на ${String(state.previous.base).slice(0, 12)}`);

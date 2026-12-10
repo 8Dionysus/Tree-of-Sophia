@@ -68,9 +68,22 @@ test('a commit the person\'s Tree does not lie on cleanly is not taken', async (
   expect(update.summary().failed.reason).toContain('Учебная правка');
 });
 
-test('the way back returns to the release before and leaves the version it left', async () => {
-  const left = update.readState().current.base;
+test('a new file of the person\'s that main now holds with other contents stops the move', async () => {
+  const before = readlinkSync(join(root, 'home/app/current'));
+  const e = publish('E', dir => { write(dir, 'ui.css', 'gold line\n'); write(dir, 'note.txt', 'theirs\n'); });
+  expect(await update.stage()).toEqual({state: 'staged', sha: e});
+  expect(await update.switchRelease()).toEqual({state: 'failed'});
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(before);
+  expect(update.summary().failed.reason).toContain('note.txt');
+});
+
+test('the way back returns to the release before, with what the person did since, and leaves the version it left', async () => {
+  const left = update.readState().current.base, release = readlinkSync(join(root, 'home/app/current'));
+  write(release, 'tree.json', '{"links":["phaedo-lucretius","phaedo-plotinus"]}\n'); write(release, 'after.txt', 'later\n');
   expect(await update.rollback()).toEqual({state: 'rolled-back'});
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(checkout);
+  expect(readFileSync(join(checkout, 'tree.json'), 'utf8')).toContain('phaedo-plotinus');
+  expect(readFileSync(join(checkout, 'after.txt'), 'utf8')).toBe('later\n');
+  expect(readFileSync(join(checkout, 'note.txt'), 'utf8')).toBe('mine\n');
   expect(update.summary().failed).toMatchObject({version: left.slice(0, 7), reason: 'возвращено вручную'});
 });

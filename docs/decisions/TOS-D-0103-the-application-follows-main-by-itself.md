@@ -32,17 +32,21 @@ On 2026-12-10 Dionysus asked that the application always update itself.
 - A release is taken only after its check: the application's scripts parse,
   the bridge and the stands are built, and the application's tests pass. A
   failed build is removed, named in the hub, and not tried again until main
-  moves on. A build waits while less than 3 GB of memory is free.
+  moves on. The builds run at idle priority; a floor of free memory, if a
+  machine needs one, is that machine's profile data (`min_free_memory_mb` in
+  the application's `config.json`), set after measuring a build there.
 - The move happens only while the application is closed: at the next launch,
   or by the timer. It carries the person's Tree onto the new release: their
   commits not in main are picked onto it (what main already holds is dropped),
   their uncommitted changes are applied with a three-way merge, their new
-  files are copied. If any of it would not lie cleanly, there is no move: the
+  files are copied (a new file that the release also has with other contents
+  stops the move). If any of it would not lie cleanly, there is no move: the
   release in use stays and the hub names the edit that conflicts.
 - Two symbolic links in `~/.local/share/tos/app/` name the release in use and
   the one before. A release that does not start within 30 seconds of a fresh
   move gives way to the one before by itself; `update.mjs rollback` does it by
-  hand. The version left is not staged again until main moves on. Only the
+  hand. A way back carries the person's Tree too: what they did since the move
+  goes onto the release before, or the way back is refused. The version left is not staged again until main moves on. Only the
   release in use and the one before are kept; the first checkout is never
   removed.
 - The hub shows the version in use, a new version waiting for the next launch,
