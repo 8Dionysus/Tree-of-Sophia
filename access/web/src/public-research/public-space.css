@@ -1142,3 +1142,8 @@
 }
 /* Under 400 points the agents' toggle keeps its sign (named for assistive technology) and gives its room to the research beside it. */
 @media(max-width:399px){#tree .ps-footer .al-agents-toggle .ps-tool-label{display:none}#tree .ps-footer .footer-tools>.al-agents-toggle{width:var(--tos-tap);padding:0;justify-content:center}}
+/* The agents' toggle carries the board in small: a count of agents at work, gold when proposals wait for the person. */
+#tree .al-agents-toggle{position:relative}
+#tree .al-agents-badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:8px;background:#8fa1b4;color:#04070e;font:600 11px/16px var(--ps-sans);text-align:center;pointer-events:none}
+#tree .al-agents-badge[data-waiting=true]{background:#e1c697}
+#tree .al-agents-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
