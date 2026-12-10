@@ -112,6 +112,8 @@ export function scionOf({stands,relations}){
   const known=textPlaceRelations(relations),occurrences=new Map(),claims=[],decisions=[],residue=[],inputs=[];
   for(const stand of [...stands].sort((a,b)=>a.id.localeCompare(b.id))){
     const links=acceptedOfStand(stand.modules),module=stand.modules?.objects?'objects.json':'accepted.json';
+    // A stand that has accepted nothing yet adds nothing, so a new stand or module leaves the pass as it is.
+    if(!links.length)continue;
     inputs.push({stand:stand.id,module:`bonsai/${stand.id}/${module}`,accepted:links.length,digest:`sha256:${sha(canonical(links))}`});
     const works=Object.fromEntries(Object.entries(stand.modules?.identities?.works??{}).filter(([,entry])=>typeof entry?.tree==='string').map(([key,entry])=>[key,entry.tree]));
     for(const link of links){
