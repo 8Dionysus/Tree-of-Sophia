@@ -78,6 +78,33 @@ export function formProblems(record){
 }
 
 /** A reading of the collection and, when named, its step: where a title or a fragment lives. */
+/**
+ * The page's own catalogue goes before the bonsai's (access/web/src/public-research/locale.mjs): English words it
+ * already translates would be shown in its words, not the accepted ones, so such words must agree with it.
+ */
+function shadowProblems(path,words,ctx){
+  const problems=[],english=text(words?.en);
+  if(!english||typeof ctx?.pageCatalog!=='function')return problems;
+  for(const language of BONSAI_LOCALES){
+    if(['ru','en'].includes(language)||!text(words[language]))continue;
+    const catalog=ctx.pageCatalog(language);
+    if(catalog&&Object.hasOwn(catalog,english)&&catalog[english]!==text(words[language]))
+      problems.push({path:`${path}.${language}`,who:'proposer',problem:`the page already shows «${catalog[english]}» for «${english}»: use those words or other English words`});
+  }
+  return problems;
+}
+/**
+ * Whether a note is the bonsai applier's form check: written by the person's own applier session (an agent cannot
+ * append a note as a person) and naming one of the bonsai's checkers. A note anyone else writes with the same body
+ * is a remark, never a check: the desk would otherwise open «Принять» on it.
+ */
+export const FORM_CHECKERS=Object.freeze(['bonsai/lib/canon-forms.mjs','bonsai/lib/canon-edits.mjs']);
+export const isFormCheck=act=>act?.kind==='note'&&!!act.body?.form&&act.author?.type==='human'&&act.author?.session==='bonsai-apply'
+  &&FORM_CHECKERS.includes(act.body?.checker);
+const sameWords=(a,b)=>text(a?.ru)===text(b?.ru)&&text(a?.en)===text(b?.en);
+/** The reading's nodes on the routes of the first branches, and the title they show. */
+const routeNodesOf=(routes,reading)=>(routes?.branches??[]).flatMap(branch=>(branch.nodes??[]).filter(node=>node.id===reading));
+const routeTitleOf=(routes,reading)=>routeNodesOf(routes,reading)[0]?.title??null;
 export function readingOf(collection,reading,step){
   const passage=(collection?.passages??[]).find(item=>item.id===reading);
   if(!passage)return null;
@@ -152,10 +179,14 @@ export function checkForm(record,ctx){
     card.reading.title=where.node.title??null;
     const cites=where.node.body?.cite??[];
     if(found.form.id==='title'){
-      const now=where.node.title??{};
-      if(target.from&&(text(target.from.ru)!==text(now.ru)||text(target.from.en)!==text(now.en)))
-        problems.push({path:'change.title.from',who:'proposer',problem:`the title is now «${now.ru??''}» / «${now.en??''}»`});
-      card.from=now;card.to=target.to??null;
+      // A reading on a route of the first branches is shown on the map by its route title: the form changes the title
+      // its `from` names, the reading's own or the route's, and the card says which.
+      const now=where.node.title??{},route=target.step?null:routeTitleOf(ctx.routes,target.reading);
+      const on=target.from&&!sameWords(target.from,now)&&route&&sameWords(target.from,route)?'route':'reading';
+      if(target.from&&on==='reading'&&!sameWords(target.from,now))
+        problems.push({path:'change.title.from',who:'proposer',problem:route?`the title is now «${now.ru??''}» / «${now.en??''}»; on the map «${route.ru??''}» / «${route.en??''}»`:`the title is now «${now.ru??''}» / «${now.en??''}»`});
+      card.from=on==='route'?route:now;card.to=target.to??null;card.on=on;
+      problems.push(...shadowProblems('change.title.to',target.to,ctx));
       // The title names what its reading's place says: that place must stand with all its sources, like a link's end.
       const place=cites[0];
       if(!place)bonsai('cite.place','the reading cites no place');
@@ -191,8 +222,14 @@ export function checkForm(record,ctx){
   }else if(found.form.id==='caption'){
     const target=change.caption??{},use=mediaUseOf(ctx.media,target.use);
     // A malformed basis is the proposer's problem, already named: the record is read only by well formed fields.
-    const basis=Array.isArray(target.basis)?target.basis.filter(field=>typeof field==='string'&&field):[];
+    const basis=Array.isArray(target.basis)?[...new Set(target.basis.filter(field=>typeof field==='string'&&field))]:[];
     card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=basis;
+    problems.push(...shadowProblems('change.caption.alt',target.alt,ctx),...(target.caption?shadowProblems('change.caption.caption',target.caption,ctx):[]));
+    // The catalogue is keyed by the English words: an alt and a caption with the same English but other translations
+    // would share one entry, and the screen reader would be given the caption's translation.
+    if(target.caption&&text(target.alt?.en)&&text(target.alt.en)===text(target.caption.en))
+      for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(target.alt[language])!==text(target.caption[language]))
+        problems.push({path:`change.caption.caption.${language}`,who:'proposer',problem:'the caption has the alt\'s English words but other words in this language: one catalogue entry cannot hold both'});
     if(!use){bonsai('change.caption.use','no such use of an image in media.json');return {ok:false,problems,card};}
     card.record=recordTiers(use,'en');const kept=file=>file?.sha256?{sha256:file.sha256,width:file.width??null,height:file.height??null}:null;
     card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null,file:kept(use.image?.file),preview:kept(use.image?.preview)};
@@ -212,20 +249,37 @@ export function applyEdit(record,ctx){
   const found=formOf(record);
   if(!found||found.missing||found.form.id==='link')return {reason:'not an edit form'};
   const change=record.body.change,catalogs={};
-  const addWords=words=>{for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(words?.[language]))(catalogs[language]??={})[text(words.en)]=text(words[language]);};
+  let clash=null;
+  const addWords=words=>{for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(words?.[language])){
+    const catalog=catalogs[language]??={},key=text(words.en);
+    if(key in catalog&&catalog[key]!==text(words[language]))clash??=`the ${language} words for "${key}" differ within the form`;
+    catalog[key]=text(words[language]);
+  }};
   const two=words=>({ru:text(words.ru),en:text(words.en)});
   if(found.form.id==='title'||found.form.id==='fragment'){
     const collection=structuredClone(ctx.collection),target=change[found.form.id],where=readingOf(collection,target.reading,target.step);
     if(!where)return {reason:`no reading ${target.reading}`};
+    // A step lives twice in a reading that has an argument: in readingSteps and in argument.steps, which the reference
+    // article prefers. The twin with the same ID takes the same change, or the article would keep showing the old words.
+    const twin=target.step?(where.passage.argument?.steps??[]).find(item=>item.id===target.step)??null:null;
     if(found.form.id==='title'){
+      const now=where.node.title??{},nodes=target.step?[]:routeNodesOf(ctx.routes,target.reading);
+      if(nodes.length&&sameWords(target.from,nodes[0].title)&&!sameWords(target.from,now)){
+        const routes=structuredClone(ctx.routes);addWords(target.to);
+        for(const node of routeNodesOf(routes,target.reading))if(sameWords(node.title,target.from))node.title=two(target.to);
+        return {routes,catalogs,summary:`route title of ${target.reading}`};
+      }
       where.node.title=two(target.to);addWords(target.to);
+      if(twin)twin.title=two(target.to);
       return {collection,catalogs,summary:`title of ${target.reading}${target.step?`/${target.step}`:''}`};
     }
     const index=target.index??0;
     if(!where.node.body?.cite?.[index])return {reason:`no citation ${index}`};
     const meta=nextMeta(where.node,where.node.body.cite,target,citeEnd(target.to,ctx,target.reading).cite);
     if(where.node.meta&&!meta)return {reason:`the locator of ${target.reading} after the change is not known`};
+    const was=JSON.stringify(where.node.body.cite[index]);
     where.node.body.cite[index]=placeOf(target.to);
+    if(twin?.body?.cite?.[index]&&JSON.stringify(twin.body.cite[index])===was)twin.body.cite[index]=placeOf(target.to);
     if(meta)where.node.meta=meta;
     return {collection,catalogs,summary:`fragment of ${target.reading}${target.step?`/${target.step}`:''}`};
   }
@@ -234,6 +288,7 @@ export function applyEdit(record,ctx){
     if(!use)return {reason:'no such use of an image'};
     use.use.alt=two(change.caption.alt);addWords(change.caption.alt);
     if(change.caption.caption){use.use.caption=two(change.caption.caption);addWords(change.caption.caption);}
+    if(clash)return {reason:clash};
     return {media,catalogs,summary:`words of ${use.use.image} as ${use.use.role} of ${use.use.subject}`};
   }
   return {reason:`no applier for the ${found.form.id} form`};

@@ -31,7 +31,10 @@ change and other proposals of those categories still go to the packet:
   it stands now, the new title in every language of the stand (ru, en, es, de,
   zh-Hans; 2–120 characters each), the reason and the grounds. The bonsai
   checks that the title now is the one named and shows the place the reading
-  cites as a source card.
+  cites as a source card. A reading on a route of the first branches is shown
+  on the map by its route title (`first-branches.json`): when `from` names
+  that title, the route title changes; a step's title changes in
+  `readingSteps` and in its twin in `argument.steps` alike.
 - **caption** (`media`, `change.caption`): the use of an image in
   `media.json` (`subject`, `image`, `role`), the screen reader text in every
   language (10–250 characters), an optional caption (≤200), and `basis`, the

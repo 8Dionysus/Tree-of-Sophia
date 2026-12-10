@@ -74,4 +74,14 @@ describe('the agent hand’s button and keyboard focus',()=>{
     seen.length=0;await hand.moveTo({x:10,y:10});expect(seen.filter(([type])=>type==='pointermove').every(([,shift])=>!shift)).toBe(true);
     hand.dispose();await window.happyDOM.close();
   });
+  it('puts the mouse aside when a finger takes over: what it was over is left',async()=>{
+    const {Window}=await import('happy-dom');const {createAgentHand}=await import('./agent-hand.mjs');
+    const window=new Window({url:'http://localhost/antiquity/'});const document=window.document;
+    document.body.innerHTML='<div id="sky"><span id="star"></span></div>';const sky=document.getElementById('sky'),star=document.getElementById('star');document.elementFromPoint=()=>star;
+    const left=[];sky.addEventListener('pointerleave',()=>left.push('sky'));star.addEventListener('pointerleave',()=>left.push('star'));
+    const hand=createAgentHand({doc:document,seed:5,visible:false,mode:'mouse',pace:4});
+    await hand.moveTo({x:20,y:20});expect(left).toEqual([]);
+    hand.setInput('touch');expect(left).toEqual(['star','sky']);
+    hand.dispose();await window.happyDOM.close();
+  });
 });
