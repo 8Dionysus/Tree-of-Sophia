@@ -1384,7 +1384,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       // one it shows is brought into the free area.
       if(selected&&!shownView?.nodes?.some(node=>node.id===selected))closePanel();else if(selected)sky?.reveal(selected);
       // The lenses are drawn again; the keyboard stays on the one it chose.
-      if(refocus)lensList.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});});
+      if(refocus){const pressed=lensList.querySelector('.lens[aria-pressed="true"]');(pressed?.dataset.extra&&lensRail.dataset.open!=='true'?lensList.querySelector('[data-more]'):pressed)?.focus({preventScroll:true});}});
       // Pointing at a lens, or reaching it by the keyboard, lights in the space the stars it would show.
       b.addEventListener('pointerenter',()=>lensAt.enter(item.id));b.addEventListener('pointerleave',()=>lensAt.leave(item.id));
       b.addEventListener('focus',()=>lensAt.focus(item.id));b.addEventListener('blur',()=>lensAt.blur(item.id));
