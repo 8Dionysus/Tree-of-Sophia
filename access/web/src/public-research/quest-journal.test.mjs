@@ -197,6 +197,16 @@ describe('the map of any stand draws what was accepted',()=>{
   });
 });
 
+describe('a name corrected in every language',()=>{
+  it('keeps the original spelling and every other word of the name',async()=>{
+    const {applyEdit}=await import('../../../../bonsai/lib/canon-edits.mjs');
+    const member='m-26cjafmqg6',name=profiles.population.titled.find(item=>item.id===member).entry.name;
+    expect(name.original).toBe('張君勱');
+    const made=applyEdit(proposal('n2',{title:{reading:member,from:name,to:words('Чжан Цзюньмай (Карсун Чанг)','Zhang Junmai (Carsun Chang)')}},'reading'),contexts.population);
+    expect(made.population.members[member].name).toEqual({ru:'Чжан Цзюньмай (Карсун Чанг)',en:'Zhang Junmai (Carsun Chang)',original:'張君勱'});
+  });
+});
+
 describe('the desk names what an edit changes in the stand\'s own words',async()=>{
   const {Window}=await import('happy-dom');
   const {formState,renderForm}=await import('./canon-form-view.mjs');
