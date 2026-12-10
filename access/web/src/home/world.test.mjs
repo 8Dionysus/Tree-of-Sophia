@@ -1,0 +1,118 @@
+// The world of the Tree (TOS-D-0100): its stands come from the bonsai, its shape is a function of their data, and what
+// it shows on screen is the camera's projection of that shape, so an agent's prediction is the page's drawing.
+import {describe,expect,it} from 'vitest';
+import {cpSync,mkdtempSync,mkdirSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {graftRings,readWorld,worldInputs} from '../../tools/world/stands.mjs';
+import {growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
+import {facingYaw,restYaw,worldFrame,worldLabels,LIMITS} from './world.mjs';
+import {nextStep,questsByStand,rememberPlace,readWalk} from './world-memory.mjs';
+import {projectPoint} from '../../constructor/sky-camera.mjs';
+import {WORLD,STANDS} from '../public-research/stands.mjs';
+import keymap from '../../../contracts/keymap.v1.json' with {type:'json'};
+
+const ROOT=fileURLToPath(new URL('../../../../',import.meta.url));
+const VIEW={left:0,right:1440,top:96,bottom:872};
+
+describe('the stands of the world',()=>{
+  it('are the bonsai that serve a stand of this site, lowest the earliest graft, with their graft rings',()=>{
+    const world=readWorld(ROOT);
+    expect(world.stands.map(stand=>stand.id)).toEqual(['antiquity','zarathustra','aesthetics','population']);
+    expect(WORLD.stands.map(stand=>stand.id)).toEqual(world.stands.map(stand=>stand.id));
+    expect(STANDS.map(stand=>stand.id)).toEqual(world.stands.map(stand=>stand.id));
+    const antiquity=world.stands[0];
+    expect(antiquity.title.de).toBe('Antike');expect(antiquity.summary.ru).toBe('Философия Древней Греции и Рима');
+    expect(antiquity.resolved).toBe(antiquity.rings.reduce((sum,ring)=>sum+ring.resolved,0));
+    expect(antiquity.total).toBeGreaterThan(antiquity.resolved);
+    expect(Object.keys(worldInputs(ROOT))).toEqual(['antiquity/index','zarathustra/index','aesthetics/index','population/index','not-found/index','home/index']);
+  });
+
+  it('take a new bonsai with its page with no list to edit, and leave one without a page out',()=>{
+    const root=mkdtempSync(join(tmpdir(),'tos-world-'));
+    for(const id of ['antiquity'])cpSync(join(ROOT,'bonsai',id),join(root,'bonsai',id),{recursive:true,filter:path=>!path.includes('/media')});
+    mkdirSync(join(root,'bonsai','locales'),{recursive:true});
+    for(const id of ['antiquity','ethics']){mkdirSync(join(root,'access','web',id),{recursive:true});writeFileSync(join(root,'access','web',id,'index.html'),'<!doctype html>');}
+    const manifest={schema:'tos.bonsai.v1',id:'ethics',title:{ru:'Этика',en:'Ethics'},summary:{ru:'Как жить',en:'How to live'},stand:{path:'/ethics/'},graft:{grafted:'2026-12-01'},
+      modules:[{id:'identities',path:'identities.json',format:'tos.bonsai.identities.v1'}]};
+    mkdirSync(join(root,'bonsai','ethics'));writeFileSync(join(root,'bonsai','ethics','bonsai.json'),JSON.stringify(manifest));
+    writeFileSync(join(root,'bonsai','ethics','identities.json'),JSON.stringify({works:{a:{status:'resolved'},b:{status:'to-mint'}}}));
+    mkdirSync(join(root,'bonsai','draft'));writeFileSync(join(root,'bonsai','draft','bonsai.json'),JSON.stringify({...manifest,id:'draft',stand:{path:'/draft/'}}));
+    const world=readWorld(root);
+    expect(world.stands.map(stand=>stand.id)).toEqual(['antiquity','ethics']);
+    expect(world.stands[1]).toMatchObject({resolved:1,total:2,rings:[{kind:'works',resolved:1,toMint:1}]});
+    expect(growTree(world).branches.map(branch=>branch.id)).toEqual(['antiquity','ethics']);
+  });
+
+  it('count a graft map ring by ring and skip what is not a ring',()=>{
+    expect(graftRings({schema:'x',checked:{date:'d'},works:{a:{status:'resolved'},b:{status:'to-mint'}},places:{}})).toEqual([{kind:'works',resolved:1,toMint:1}]);
+  });
+});
+
+describe('the Tree as geometry',()=>{
+  const tree=growTree(WORLD);
+  it('is the same Tree every time, a branch for every stand, a twig for every ring',()=>{
+    expect(JSON.stringify(growTree(WORLD))).toBe(JSON.stringify(tree));
+    expect(tree.branches.map(branch=>branch.id)).toEqual(WORLD.stands.map(stand=>stand.id));
+    for(const [index,branch] of tree.branches.entries())expect(branch.twigs.map(twig=>twig.kind)).toEqual(WORLD.stands[index].rings.filter(ring=>ring.resolved+ring.toMint).map(ring=>ring.kind));
+  });
+  it('lights leaves in proportion to what the Tree already holds, every leaf of a small ring and a measure of a large one',()=>{
+    expect([0,1,9,10,100,3272].map(leafCount)).toEqual([0,1,9,11,30,48]);
+    for(const branch of tree.branches)for(const twig of branch.twigs){
+      const lit=twig.leaves.filter(leaf=>leaf.resolved).length,count=twig.resolved+twig.toMint;
+      expect(twig.leaves.length).toBe(leafCount(count));
+      expect(lit).toBe(twig.resolved?Math.max(1,Math.round(twig.leaves.length*twig.resolved/count)):0);
+    }
+  });
+  it('grows each next branch higher on the trunk and keeps the crown above every branch',()=>{
+    const roots=tree.branches.map(branch=>branch.curve[0][1]);
+    for(let i=1;i<roots.length;i++)expect(roots[i]).toBeLessThan(roots[i-1]);
+    expect(Math.min(...treePoints(tree).map(point=>point[1]))).toBe(tree.crown[1]);
+    expect(pathStones(4)).toHaveLength(4);
+  });
+});
+
+describe('the world on screen',()=>{
+  const tree=growTree(WORLD);
+  it('rests turned so that no branch points at the eye, and turns a chosen branch toward it',()=>{
+    const azimuth=branch=>Math.atan2(branch.curve[3][2]-branch.curve[0][2],branch.curve[3][0]-branch.curve[0][0]);
+    const rest=restYaw(tree);
+    expect(Math.min(...tree.branches.map(branch=>Math.abs(Math.cos(azimuth(branch)+rest))))).toBeGreaterThan(.2);
+    for(const branch of tree.branches){
+      const yaw=facingYaw(tree,branch.id,rest),out=Math.sin(azimuth(branch)+yaw);
+      expect(out,branch.id).toBeGreaterThan(.25);
+    }
+  });
+  it('shows every name inside the free area at rest, and answers an agent with the drawing itself',()=>{
+    const frame=worldFrame(tree,{yaw:restYaw(tree)},VIEW);
+    for(const label of worldLabels(tree,frame)){
+      expect(label.x,label.id).toBeGreaterThan(0);expect(label.x,label.id).toBeLessThan(VIEW.right);
+      expect(label.y,label.id).toBeGreaterThan(0);expect(label.y,label.id).toBeLessThan(VIEW.bottom);
+      const branch=tree.branches.find(item=>item.id===label.id);
+      expect(projectPoint(frame,branch.label)).toMatchObject({x:label.x,y:label.y});
+    }
+    expect(LIMITS.zoom[0]).toBeLessThan(1);
+  });
+});
+
+describe('what the world remembers and turns toward',()=>{
+  const stands=WORLD.stands;
+  it('turns first to waiting proposals, then to where the reader stopped, then to a branch not yet walked',()=>{
+    expect(nextStep(stands,{quests:{aesthetics:2,zarathustra:1}})).toEqual({stand:'aesthetics',why:'waiting',count:2});
+    const memory=new Map(),storage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)};
+    rememberPlace('zarathustra','/zarathustra/#x',{storage,now:()=> 't'});
+    expect(nextStep(stands,{walk:readWalk(storage)})).toEqual({stand:'zarathustra',why:'continue',href:'/zarathustra/#x'});
+    expect(nextStep(stands,{walk:{stands:{zarathustra:{}},last:null}})).toEqual({stand:'antiquity',why:'unwalked'});
+    expect(nextStep(stands,{walk:{stands:Object.fromEntries(stands.map(stand=>[stand.id,{}])),last:null}})).toBe(null);
+  });
+  it('finds which stand a proposal concerns by the address it targets',()=>{
+    const ids=stands.map(stand=>stand.id);
+    expect(questsByStand([{targets:['place:antiquity:grc:x']},{targets:['stand:population']},{targets:['tos.work.x']},null],ids)).toEqual({byStand:{antiquity:1,population:1},elsewhere:1});
+  });
+  it('has its keys in the one registry, in a scope of its own',()=>{
+    expect(keymap.scopes.world).toBeTruthy();
+    expect(keymap.bindings.filter(binding=>binding.scope==='world').map(binding=>binding.action).sort()).toEqual(['space.zoom-in','space.zoom-out','tos.world.enter','tos.world.frame','tos.world.next','tos.world.previous']);
+    expect(keymap.bindings.find(binding=>binding.action==='tos.app.world')).toMatchObject({chord:'Alt+KeyW',scope:'anywhere'});
+  });
+});

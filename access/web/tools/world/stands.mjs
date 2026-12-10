@@ -8,8 +8,22 @@ import {join} from 'node:path';
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const LANGUAGES = ['ru', 'en', 'es', 'de', 'zh-Hans'];
 
-/** The words of a manifest in every interface language it gives: its own two and any it carries beside them. */
-const words = value => Object.fromEntries(LANGUAGES.filter(language => typeof value?.[language] === 'string').map(language => [language, value[language]]));
+/**
+ * The words of a manifest in every interface language: its own Russian and English, and the display catalogs'
+ * (bonsai/locales) Spanish, German and Chinese for its English form where they have it.
+ */
+function wordsIn(root) {
+  const catalogs = {};
+  for (const language of LANGUAGES.slice(2)) { const path = join(root, 'bonsai', 'locales', `${language}.json`); catalogs[language] = existsSync(path) ? json(path) : {}; }
+  return value => {
+    const out = {};
+    for (const language of LANGUAGES) {
+      const own = value?.[language] ?? (typeof value?.en === 'string' && Object.hasOwn(catalogs[language] ?? {}, value.en) ? catalogs[language][value.en] : undefined);
+      if (typeof own === 'string') out[language] = own;
+    }
+    return out;
+  };
+}
 
 /**
  * How far a bonsai is grafted onto the Tree, ring by ring: for each kind of identity in its graft map (works, agents,
@@ -29,7 +43,7 @@ export function graftRings(identities) {
 }
 
 /** One stand of the world from its bonsai's home; null when the bonsai serves no stand of this site. */
-export function standOf(root, id) {
+export function standOf(root, id, words = wordsIn(root)) {
   const home = join(root, 'bonsai', id), manifestPath = join(home, 'bonsai.json');
   if (!existsSync(manifestPath)) return null;
   const manifest = json(manifestPath);
@@ -57,7 +71,7 @@ export function standOf(root, id) {
  */
 export function readWorld(root) {
   const ids = readdirSync(join(root, 'bonsai'), {withFileTypes: true}).filter(entry => entry.isDirectory()).map(entry => entry.name);
-  const stands = ids.map(id => standOf(root, id)).filter(Boolean)
+  const words = wordsIn(root), stands = ids.map(id => standOf(root, id, words)).filter(Boolean)
     .sort((a, b) => String(a.grafted ?? '9999').localeCompare(String(b.grafted ?? '9999')) || a.id.localeCompare(b.id));
   return {schema: 'tos.world.v1', stands};
 }
@@ -78,6 +92,7 @@ export function worldPlugin({root}) {
     load(candidate) {
       if (candidate !== '\0' + id) return null;
       const world = readWorld(root);
+      for (const language of LANGUAGES.slice(2)) this.addWatchFile(join(root, 'bonsai', 'locales', `${language}.json`));
       for (const stand of world.stands) {
         this.addWatchFile(join(root, 'bonsai', stand.id, 'bonsai.json'));
         const manifest = json(join(root, 'bonsai', stand.id, 'bonsai.json'));

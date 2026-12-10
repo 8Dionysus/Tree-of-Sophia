@@ -47,14 +47,18 @@ it('mounts Aesthetics and opens its four lenses',async()=>{
   }finally{view.destroy();vi.unstubAllGlobals();window.happyDOM.abort();}
 });
 
-it('offers the four stands in their current order with the Aesthetics tree',async()=>{
+it('grows the four stands as branches in the order the Tree grew them, the Aesthetics with its own tree',async()=>{
   const window=new Window({url:'http://localhost/home/'});
-  for(const key of ['window','document','location','history','localStorage','navigator','getComputedStyle','CustomEvent','Event','HTMLElement','Element','Node','CSS'])vi.stubGlobal(key,key==='window'?window:window[key]);
+  for(const key of ['window','document','location','history','localStorage','navigator','getComputedStyle','CustomEvent','Event','HTMLElement','Element','Node','CSS','ResizeObserver','MutationObserver','requestAnimationFrame','cancelAnimationFrame','matchMedia'])vi.stubGlobal(key,key==='window'?window:window[key]);
   vi.stubGlobal('fetch',vi.fn(async()=>({ok:false,status:404})));
-  document.body.innerHTML='<div class="home-bar"></div><div class="home-head"></div><div class="home-choice"></div>';
+  document.body.innerHTML='<div class="home-bar"></div><main class="world"></main>';
   try{
     await import('../home/home.mjs');
-    const links=[...document.querySelectorAll('.home-stand a')];expect(links.map(link=>new URL(link.href).pathname)).toEqual(['/antiquity/','/zarathustra/','/aesthetics/','/population/']);
-    expect(links[2].querySelector('.home-tree')).not.toBeNull();expect(links[2].textContent).toContain('The philosophy of beauty, art and sensory experience');
+    const links=[...document.querySelectorAll('.world-link')];expect(links.map(link=>new URL(link.href).pathname)).toEqual(['/antiquity/','/zarathustra/','/aesthetics/','/population/']);
+    expect(links[2].textContent).toContain('The philosophy of beauty, art and sensory experience');
+    links[2].dispatchEvent(new window.Event('tos-open'));
+    expect(links[2].querySelector('.home-tree')).not.toBeNull();
+    // The small tree's drawing arrives after the fetch settles.
+    await new Promise(done=>setTimeout(done,20));
   }finally{vi.unstubAllGlobals();window.happyDOM.abort();}
 });

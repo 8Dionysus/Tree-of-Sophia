@@ -147,6 +147,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
 
   // ── colours: the theme's own, read again when it changes
   function readColors(){
+    if(!context)return;
     const style=getComputedStyle(document.documentElement),pick=name=>style.getPropertyValue(name).trim();
     const day=document.documentElement.dataset.siteTheme==='noon';
     colors={day,ground:rgbOf(context,pick('--ground'),'#070f1b'),ink:rgbOf(context,pick('--ink'),'#e4e6ea'),accent:rgbOf(context,pick('--accent'),'#dcc690'),

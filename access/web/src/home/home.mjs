@@ -6,12 +6,9 @@ import {BONSAI_LOCALES,initialLocale,resolveLocale} from '../../../../bonsai/lib
 import {SYSTEM_NAME,SYSTEM_THEME,THEMES,applyTheme,currentTheme,themeChoice} from '../public-research/site-theme.mjs';
 import {WORLD} from '../public-research/stands.mjs';
 import {androidBuild,lastPlace,mountAndroidSurface,sendToAndroid} from '../platform/android.mjs';
-import {detectBridge,createBridgeJournal} from '../act-journal/bridge.mjs';
 import {mountWorld} from './world.mjs';
 import {bonsaiTree} from './home-bonsai.mjs';
 import {nextStep,questsByStand,readWalk} from './world-memory.mjs';
-import {mountWorldAgent} from './world-agent.mjs';
-import {mountWorldKeys} from './world-keys.mjs';
 import './home.css';
 
 const LOCALE_KEY='tos.public-research.locale.v1';
@@ -95,13 +92,17 @@ render();
 // A reader who came back from a stand (Alt+W, the Tree's mark) finds that stand's branch turned toward them instead.
 const from=stands.some(stand=>stand.id===query.get('from'))?query.get('from'):null;
 world.on(kind=>{if(kind==='grown'&&(from||next))void world.choose(from??next.stand);});
-mountWorldKeys({world,host});
-mountWorldAgent({world,stands});
+// The keys (from the one registry) and the agents' verbs come right after the first view, not before it.
+const keysReady=import('./world-keys.mjs').then(module=>module.mountWorldKeys({world,host}));
+const agentReady=import('./world-agent.mjs').then(module=>module.mountWorldAgent({world,stands}));
+window.tosWorldReady=Promise.all([keysReady,agentReady]).then(()=>window.tosWorld);
 document.documentElement.dataset.ready='true';
 
 // What waits for the person: at their bridge, the proposals in review, by the stand they concern; heard as they come.
-detectBridge().then(found=>{
-  if(!found)return;
+// Only a page on the person's own machine asks; the published site never loads the journal for it.
+const loopback=['127.0.0.1','localhost','[::1]','::1'].includes(location.hostname);
+if(loopback)import('../act-journal/bridge.mjs').then(async({detectBridge,createBridgeJournal})=>{
+  if(!await detectBridge())return;
   const journal=createBridgeJournal();
   const read=async()=>{
     const review=await journal.query({view:'review',limit:50}).catch(()=>null);if(!review)return;
