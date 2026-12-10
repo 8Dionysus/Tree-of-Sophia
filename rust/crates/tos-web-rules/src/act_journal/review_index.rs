@@ -270,8 +270,8 @@ impl ActJournal {
     }
 
     /// Proposals the person accepted, newest decision first, each with its review and
-    /// whether a live change packet already names it.
-    pub(super) fn decided(&self, limit: usize) -> JsonValue {
+    /// whether a live change packet already names it; `offset` skips that many of the newest.
+    pub(super) fn decided(&self, limit: usize, offset: usize) -> JsonValue {
         self.clean_review_index();
         let kept = self.review_index.borrow();
         let unpacked = kept
@@ -287,6 +287,7 @@ impl ActJournal {
                 array(
                     kept.accepted
                         .iter()
+                        .skip(offset)
                         .take(limit)
                         .map(|(_, proposal, review, decision)| {
                             object(vec![

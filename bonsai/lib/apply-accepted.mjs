@@ -21,10 +21,11 @@ import {objectsIssues,semanticRegistry} from './objects.mjs';
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
 
 /** The one note the applier writes for a proposal. */
-export const noteId=proposal=>`applied-${proposal}`.slice(0,128);
+export const noteId=proposal=>{const plain=`applied-${proposal}`;return plain.length<=128?plain:`applied-sha256-${createHash('sha256').update(proposal).digest('hex')}`;};
 /** The note that carries a proposal's form check: one per distinct result, so a later check after a filled gap is a new note. */
 export const formNoteId=(proposal,result)=>`form-${createHash('sha256').update(`${proposal}\u0000${JSON.stringify(result)}`).digest('hex').slice(0,32)}`;
 const SHOWN_TEXT=600;
+const DECIDED_PAGE=1000;
 export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
 
 /** The person's key to the bridge: the bridge gives it to every page of its own; a loopback client takes it so. */
@@ -53,6 +54,17 @@ const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to','place']
  * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
  * shows its card and keeps «Принять» closed until the check passes.
  */
+/** The newest form note on a proposal, null when it has none; it throws when the bridge cannot say. */
+async function latestFormNote(call,proposal){
+  const found=await call('query',{view:'target',address:`act:${proposal}`,limit:50});
+  if(!Array.isArray(found?.acts))throw new Error('no target view');
+  const ids=found.acts.filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
+  if(!ids.length)return null;
+  const rows=(await call('records',{ids})).rows??[];
+  return rows.filter(Boolean).map(row=>row.record??row).filter(act=>act?.kind==='note'&&act.body?.form)
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
+}
+
 export async function checkOpenForms({call,ctx,log=()=>{},stand}){
   const review=await call('query',{view:'review',limit:1000});
   const ids=[...new Set((review.groups??[]).flatMap(group=>group.open??[]))];
@@ -68,7 +80,16 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand}){
   }
   if(!notes.length)return [];
   const known=new Set(((await call('records',{ids:notes.map(note=>note.id)})).rows??[]).filter(Boolean).map(row=>(row.record??row).id));
-  const fresh=notes.filter(note=>!known.has(note.id));
+  // A result is new when it differs from the proposal's latest form note, not from every note it ever had: a check
+  // that fails and then passes again (an edit made and reverted) is answered again, under an ID chained to the last.
+  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems);
+  const fresh=[];
+  for(const note of notes){
+    const latest=await latestFormNote(call,note.record.id).catch(()=>undefined);
+    if(latest===undefined){if(!known.has(note.id))fresh.push(note);continue;}
+    if(same(latest,note.result))continue;
+    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,after:latest?.id??null})}:note);
+  }
   if(!fresh.length)return [];
   const at=new Date().toISOString();
   await call('acts',fresh.map(({record,result,id})=>{
@@ -95,7 +116,14 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   };
   const ctx=formContext(root,stand,{readPlace});
   await checkOpenForms({call,ctx,log,stand});
-  const decided=(await call('query',{view:'decided',limit:1000})).proposals??[];
+  // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
+  // pages, so a single window would never reach older ones.
+  const decided=[];
+  for(let offset=0;;offset+=DECIDED_PAGE){
+    const page=(await call('query',{view:'decided',limit:DECIDED_PAGE,offset})).proposals??[];
+    decided.push(...page);
+    if(page.length<DECIDED_PAGE)break;
+  }
   const path=join(root,'bonsai',stand,'objects.json'),text=readFileSync(path,'utf8'),module=JSON.parse(text);
   if(formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
   const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));

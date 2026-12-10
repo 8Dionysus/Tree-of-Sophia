@@ -241,6 +241,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
   let dots=[],dotX=new Float32Array(0),dotY=new Float32Array(0),dotShown=new Uint8Array(0),hoverDot=-1;
   const dotLabel=document.createElement('span');dotLabel.className='tree-dot-label';dotLabel.hidden=true;Object.assign(dotLabel.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});layer.append(dotLabel);
   let viewport={left:0,right:1,top:0,bottom:1},targetViewport={...viewport},uiObstacles=[];
+  // The links the last frame drew beside a pointed or chosen star (latent links show only then), for scene().
+  let drawnFocus=new Set(),drawnKept=new Set();
   let canvasRect=null; // the canvas's place on the page, read once per layout (see pointer())
   const colorOf=n=>hex(n.color,({work:'#a8cde5',part:'#88aaca',chapter:'#b2aedc',fragment:'#dac697',dossier:'#c7a5e6',concept:'#f4cf87',interpretation:'#ba9be5',question:'#83cec7',note:'#b9c7d5',excerpt:'#dfc18e',figure:'#b9c9e5',symbol:'#91ccc5',tradition:'#b5abd3'}[n.kind]||'#bdcfdf'));
   function refresh(state,labels={}){
@@ -1112,6 +1114,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     for(const edge of edges)edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight?1:0,warmBy);
     // The light waits a moment for the view to come round to the link, then runs along it.
     const sweep=settle||measured?1:clamp((now-edgeChosenAt-220)/600,0,1),swept=sweep*sweep*(3-2*sweep);if(sweep<1)layoutMoving=true;
+    drawnFocus=focusEdges;drawnKept=keptEdges;
     for(const edge of edges){
       const from=byId.get(edge.from)?.screen,to=byId.get(edge.to)?.screen;if(!from||!to)continue;
       const hot=edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight,neighbor=focusEdges.has(edge.id)||keptEdges.has(edge.id);
@@ -1729,7 +1732,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       const order=[...stars].sort((a,b)=>b.z-a.z).map(star=>star.id);
       const byId=new Map(stars.map(star=>[star.id,star]));
       return {frame:frameSeq,size:{width:round(origin.width,1),height:round(origin.height,1)},origin:{x:round(origin.left,1),y:round(origin.top,1)},camera:cameraNumbers(false),selected:selectedId,selectedLink:selectedEdgeId,
-        stars,order,links:links?edges.map(e=>{const a=byId.get(e.from),b=byId.get(e.to);return {id:e.id,from:e.from,to:e.to,kind:e.kind,shown:!!(a?.shown&&b?.shown)&&!e.latent,label:e.el.hidden?null:(e.el.getAttribute('aria-label')||'').slice(0,160),labelBox:boxOf(e.el)};}):[],
+        stars,order,links:links?edges.map(e=>{const a=byId.get(e.from),b=byId.get(e.to);return {id:e.id,from:e.from,to:e.to,kind:e.kind,shown:!!(a?.shown&&b?.shown)&&(!e.latent||e.id===hoverEdge||e.id===selectedEdgeId||!!e.highlight||drawnFocus.has(e.id)||drawnKept.has(e.id)),label:e.el.hidden?null:(e.el.getAttribute('aria-label')||'').slice(0,160),labelBox:boxOf(e.el)};}):[],
         clusters:clusters.map(c=>({id:c.id,title:c.title.textContent,box:boxOf(c.el)})).filter(c=>c.box),cost:{all:round(performance.now()-begun),reach:round(cost.reach),labels:round(cost.labels)}};
     },
     /**

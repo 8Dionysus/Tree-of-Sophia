@@ -74,12 +74,16 @@ function step(id, title, detail = '') {
   };
 }
 
+const preparing = new Set();
 /** Run a command, its output into the hub's lines; resolves on exit 0. A `hushed` run (cargo) keeps its output to
  *  itself unless it fails: thousands of compiler warnings are not news, an error is. */
 function run(command, argv, {cwd = repo, env = {}, hushed = false} = {}) {
   return new Promise((ok, fail) => {
     note(`$ ${command} ${argv.join(' ')}`);
-    const child = spawn(command, argv, {cwd, env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe']});
+    if (closing) return fail(new Error('приложение закрывается'));
+    // Each preparation child leads its own process group, so closing the application stops it with all it started.
+    const child = spawn(command, argv, {cwd, env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
+    preparing.add(child); child.on('exit', () => preparing.delete(child));
     const kept = [];
     const take = chunk => { if (hushed) kept.push(chunk); else { logFile.write(chunk); log(chunk); } };
     child.stdout.on('data', take);
@@ -224,10 +228,12 @@ async function openDoorNow(mode) {
     prepared ??= prepare();
     await prepared;
   } catch (error) { prepared = null; throw error; }
+  if (closing) throw new Error('приложение закрывается');
   const m = MODES[mode];
   const ground = step('ground', mode === 'practice' ? 'Полигон' : 'Ваше Древо');
   if (mode === 'practice') { ground.run('готовлю копию Древа для упражнений'); ensurePractice(); }
   await stopLoop();
+  if (closing) throw new Error('приложение закрывается');
   // A port held by something else (a loop left from before, a test) fails the loop with a line deep in the log; say it
   // plainly here instead.
   for (const port of [m.bridge, m.live]) if (await portTaken(port))
@@ -360,7 +366,9 @@ function openWindow() {
 let closing = false;
 async function shutdown(code) {
   if (closing) return; closing = true;
+  for (const child of preparing) { try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
   await stopLoop();
+  for (const child of preparing) { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }
   server.close();
   logFile.end();
   setTimeout(() => process.exit(code), 200);
