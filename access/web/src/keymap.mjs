@@ -55,11 +55,16 @@ export function bindingFor(keymap, event, scopes) {
 
 /**
  * The scopes a page is in now: always «anywhere»; «review» while the review sheet is open; «space» while no field has
- * the keyboard and no sheet is open; «hub» on the application's hub.
+ * the keyboard and no sheet is open; «hub» on the application's hub; «world» on the world of the site's own address.
  */
 export function keymapScopes(doc) {
   const scopes = ['anywhere'];
   if (doc.documentElement?.dataset?.tosScope === 'hub') return [...scopes, 'hub'];
+  // The world of the site's own address (TOS-D-0100) takes its own keys while no field has the keyboard.
+  if (doc.documentElement?.dataset?.tosScope === 'world') {
+    const field = doc.activeElement?.closest?.('input,textarea,select,[contenteditable="true"]');
+    return field || doc.querySelector('dialog[open]') ? scopes : [...scopes, 'world'];
+  }
   if (doc.querySelector('dialog.ad-sheet[open][data-sheet="review"]')) scopes.push('review');
   const field = doc.activeElement?.closest?.('input,textarea,select,[contenteditable="true"]');
   if (!field && !doc.querySelector('dialog[open]')) scopes.push('space');

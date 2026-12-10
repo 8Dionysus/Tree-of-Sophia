@@ -3,9 +3,13 @@ import test from "node:test";
 import worker from "../src/public-research-entry.ts";
 import { localizeHead } from "../src/public-head.ts";
 
+const STANDS = ["antiquity", "zarathustra", "aesthetics", "population"];
+
 function fixture(fetchAsset: (request: Request) => Promise<Response> | Response) {
   const paths: string[] = [];
   const env = { ASSETS: { async fetch(request: Request) {
+    // The stands the build published (access/web/tools/world/stands.mjs), read by the Worker to route their addresses.
+    if (new URL(request.url).pathname === "/stands.json") return Response.json({ schema: "tos.world.stands.v1", stands: STANDS });
     paths.push(new URL(request.url).pathname);
     return fetchAsset(request);
   } } };
