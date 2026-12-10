@@ -26,6 +26,8 @@ export function formatCollection(value){
 /** A module kept as plain JSON indented by two (media.json, the bonsai's language catalogues). */
 export const formatIndented=value=>`${JSON.stringify(value,null,2)}\n`;
 
+/** A module kept as JSON on one line (the first branches). */
+export const formatCompact=value=>`${JSON.stringify(value)}\n`;
 /** A module kept as JSON indented by one (a field, a population). */
 export const formatIndentedOne=value=>`${JSON.stringify(value,null,1)}\n`;
 
@@ -37,6 +39,6 @@ export const formatIndentedOne=value=>`${JSON.stringify(value,null,1)}\n`;
 export function layoutOf(text,{formatObjects=null}={}){
   let value;
   try{value=JSON.parse(text);}catch{return null;}
-  for(const layout of [formatCollection,formatIndented,formatIndentedOne,...(formatObjects?[formatObjects]:[])])if(layout(value)===text)return layout;
+  for(const layout of [formatCollection,formatIndented,formatIndentedOne,formatCompact,...(formatObjects?[formatObjects]:[])])if(layout(value)===text)return layout;
   return null;
 }

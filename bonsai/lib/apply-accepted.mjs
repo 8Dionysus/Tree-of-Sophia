@@ -15,7 +15,7 @@ import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {acceptedLink,acceptedLinksOf,addAcceptedLinks,appendLinksText,formatObjects} from './accepted-links.mjs';
 import {formOf,formedLink,text as clean} from './canon-forms.mjs';
-import {applyEdit,checkForm} from './canon-edits.mjs';
+import {applyEdit,checkForm,isFormCheck} from './canon-edits.mjs';
 import {formatIndented} from './canon-writers.mjs';
 import {existsSync} from 'node:fs';
 import {dirname} from 'node:path';
@@ -77,7 +77,12 @@ export function formContext(root,stand,{readPlace=null}={}){
   const chapterRead=modules.witnesses?chapterPlaceReader(chapters,modules.witnesses.pivot):()=>null;
   const read=readPlace??termPlaceReader(root,modules.alignment??null,modules.fragments??null);
   const profile=standProfile({stand,manifest,modules});
-  return {stand,manifest,modules,profile,collection:modules.collection??null,alignment:modules.alignment??null,fragments:modules.fragments??null,locators:modules.locators??null,
+  // The page's own catalogue goes before the bonsai's: accepted words must agree with it (canon-edits.mjs).
+  const pages={},pageCatalog=language=>{
+    if(!Object.hasOwn(pages,language)){const path=join(root,'access','web','src','public-research','locales',`${language}.json`);pages[language]=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;}
+    return pages[language];
+  };
+  return {stand,manifest,modules,profile,pageCatalog,routes:modules['first-branches']??null,collection:modules.collection??null,alignment:modules.alignment??null,fragments:modules.fragments??null,locators:modules.locators??null,
     media:modules.media??null,field:modules.field??null,library:modules.library??null,witnesses:modules.witnesses??null,custody:custodyReader(root),
     readPlace:(place,language)=>{
       // The stand's own book is read from its witnesses, which are always in the checkout.
@@ -97,7 +102,24 @@ const profilesOf=contexts=>Object.fromEntries(Object.entries(contexts).map(([id,
 
 /** The form card as a note keeps it: the places' text shortened for the desk, the rest as checked. */
 const shorten=value=>Array.from(value).slice(0,SHOWN_TEXT).join('');
-const shownCard=card=>card&&{...card,...Object.fromEntries(['from','to','place'].filter(end=>card[end]?.text).map(end=>[end,{...card[end],text:shorten(card[end].text)}]))};
+const SHOWN_PROBLEMS=40,SHOWN_LIST=24,CARD_BYTES=24576;
+const bytesOf=value=>Buffer.byteLength(JSON.stringify(value??null));
+/**
+ * A note is one journal record, and a record has a size limit (64 KiB) that a proposal's card can pass when its
+ * lists are long: the card keeps the first entries of each list, and only the form when even that is too large.
+ * The desk reads what is missing from the proposal itself; `truncated` says that it must.
+ */
+const shownCard=card=>{
+  if(!card)return card;
+  const shown={...card,...Object.fromEntries(['from','to','place'].filter(end=>card[end]?.text).map(end=>[end,{...card[end],text:shorten(card[end].text)}]))};
+  if(bytesOf(shown)<=CARD_BYTES)return shown;
+  const lists=Object.fromEntries(Object.entries(shown).filter(([,value])=>Array.isArray(value)&&value.length>SHOWN_LIST).map(([key,value])=>[key,value.slice(0,SHOWN_LIST)]));
+  const cut={...shown,...lists,truncated:true};
+  return bytesOf(cut)<=CARD_BYTES?cut:{form:card.form??null,truncated:true};
+};
+/** The problems a note keeps: the first of them, and how many more the proposal has. */
+const shownProblems=problems=>problems.length<=SHOWN_PROBLEMS?problems
+  :[...problems.slice(0,SHOWN_PROBLEMS),{path:'form',who:'checker',problem:`${problems.length-SHOWN_PROBLEMS} more problems are not listed`}];
 
 /**
  * The form check of every open proposal that has a canon form, answered in the journal once per result: the desk
@@ -122,13 +144,24 @@ export function recordReader(call){
  * profile's `max_body_bytes`): one request over it is refused whole with 413, and a pass that cannot write its form
  * notes would never reach the accepted changes behind them. An act larger than the room alone goes alone.
  */
-export function actWriter(call){
+export function actWriter(call,log=()=>{}){
   let room=null;
   return async acts=>{
     room??=Math.max(1024,Math.floor((Number((await call('hello').catch(()=>null))?.body)||4194304)*0.75));
     const answers=[];
     let batch=[],size=2;
-    const send=async()=>{if(batch.length)answers.push(await call('acts',batch));batch=[];size=2;};
+    // The bridge appends in order and stops at the first act it refuses, still answering 200: the refusal is logged
+    // and the acts after it are sent again, so one bad note does not keep the rest of the pass out of the journal.
+    const send=async()=>{
+      let rest=batch;batch=[];size=2;
+      while(rest.length){
+        const answer=await call('acts',rest);answers.push(answer);
+        const index=Number(answer?.failure?.index);
+        if(!answer?.failure||!Number.isInteger(index)||index<0||index>=rest.length)break;
+        log(`not appended: ${rest[index]?.id}: ${answer.failure.error}`);
+        rest=rest.slice(index+1);
+      }
+    };
     for(const act of acts){
       const bytes=Buffer.byteLength(JSON.stringify(act))+1;
       if(batch.length&&size+bytes>room)await send();
@@ -146,11 +179,14 @@ async function latestFormNote(call,proposal,records=recordReader(call)){
   const ids=found.acts.filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
   if(!ids.length)return null;
   const rows=await records(ids);
-  return rows.filter(Boolean).map(row=>row.record??row).filter(act=>act?.kind==='note'&&act.body?.form)
+  return rows.filter(Boolean).map(row=>row.record??row).filter(isFormCheck)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 }
 
-export async function checkOpenForms({call,contexts,owner,log=()=>{},records=recordReader(call),write=actWriter(call)}){
+export async function checkOpenForms({call,contexts=null,owner=null,ctx=null,stand=null,log=()=>{},records=recordReader(call),write=actWriter(call,log)}){
+  // One stand's context (`ctx`, `stand`) is a journal of one stand.
+  contexts??={[stand??ctx?.stand]:ctx};
+  owner??=(record=>standOfProposal(record,profilesOf(contexts)));
   // Every open group, a page at a time: checking a proposal does not move its group, so one page would keep
   // returning the same groups and leave the rest unchecked.
   const groups=[];
@@ -170,7 +206,7 @@ export async function checkOpenForms({call,contexts,owner,log=()=>{},records=rec
     const stand=owner(record);
     if(!stand)continue;
     const result=checkForm(record,contexts[stand]);
-    const id=formNoteId(record.id,{ok:result.ok,problems:result.problems,card:shownCard(result.card)});
+    const id=formNoteId(record.id,{ok:result.ok,problems:shownProblems(result.problems),card:shownCard(result.card)});
     notes.push({record,result,id,stand});
   }
   if(!notes.length)return [];
@@ -178,14 +214,14 @@ export async function checkOpenForms({call,contexts,owner,log=()=>{},records=rec
   // A result is new when it differs from the proposal's latest form note, not from every note it ever had: a check
   // that fails and then passes again (an edit made and reverted) is answered again, under an ID chained to the last.
   // The card is part of the result: words replaced or sources changed under an open proposal are shown again.
-  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(result.problems)
+  const same=(note,result)=>note&&note.body?.ok===result.ok&&JSON.stringify(note.body?.problems??[])===JSON.stringify(shownProblems(result.problems))
     &&JSON.stringify(note.body?.card??null)===JSON.stringify(shownCard(result.card)??null);
   const fresh=[];
   for(const note of notes){
     const latest=await latestFormNote(call,note.record.id,records).catch(()=>undefined);
     if(latest===undefined){if(!known.has(note.id))fresh.push(note);continue;}
     if(same(latest,note.result))continue;
-    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:note.result.problems,card:shownCard(note.result.card),after:latest?.id??null})}:note);
+    fresh.push(known.has(note.id)?{...note,id:formNoteId(note.record.id,{ok:note.result.ok,problems:shownProblems(note.result.problems),card:shownCard(note.result.card),after:latest?.id??null})}:note);
   }
   if(!fresh.length)return [];
   const at=new Date().toISOString();
@@ -194,7 +230,7 @@ export async function checkOpenForms({call,contexts,owner,log=()=>{},records=rec
     const text=result.ok?`The ${form} form is filled: its places, words and sources are checked.`
       :`The ${form} form is not filled: ${result.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`;
     return {schema:'tos.act.v1',id,kind:'note',author:{...APPLIER_AUTHOR},targets:[`act:${record.id}`],grounds:[],intent:text.slice(0,280),
-      body:{text:text.slice(0,4000),form,version:1,ok:result.ok,problems:result.problems,card:shownCard(result.card),checker:form==='link'?'bonsai/lib/canon-forms.mjs':'bonsai/lib/canon-edits.mjs',stand},
+      body:{text:text.slice(0,4000),form,version:1,ok:result.ok,problems:shownProblems(result.problems),card:shownCard(result.card),checker:form==='link'?'bonsai/lib/canon-forms.mjs':'bonsai/lib/canon-edits.mjs',stand},
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}};
   }));
   for(const note of fresh)log(`form ${note.result.ok?'filled':'not filled'}: act:${note.record.id}`);
@@ -228,7 +264,7 @@ export async function applyAccepted({root,stand=null,bridge,fetch=globalThis.fet
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
-  const records=recordReader(call),write=actWriter(call),profiles=profilesOf(contexts),owner=record=>standOfProposal(record,profiles,{known});
+  const records=recordReader(call),write=actWriter(call,log),profiles=profilesOf(contexts),owner=record=>standOfProposal(record,profiles,{known});
   await checkOpenForms({call,contexts,owner,log,records,write});
   // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
   // pages, so a single window would never reach older ones.
@@ -328,10 +364,10 @@ export function writeEdits({root,stand,ctx,edits,refused}){
     if(!found)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
     return layouts[id]=found;
   };
-  for(const id of ['collection','media'])layout(id);
+  for(const id of ['collection','media','first-branches'])layout(id);
   const before=new Set(checkBonsai(root,stand).problems);
   const state={},catalogs={},touched=new Set(),done=[];
-  const current=()=>{const modules={...ctx.modules,...state};return {...ctx,...state,modules,profile:standProfile({stand,manifest:ctx.manifest,modules})};};
+  const current=()=>{const modules={...ctx.modules,...state};return {...ctx,...state,modules,routes:modules['first-branches']??ctx.routes??null,profile:standProfile({stand,manifest:ctx.manifest,modules})};};
   const catalogPath=language=>join(root,'bonsai','locales',`${language}.json`);
   const catalog=language=>catalogs[language]??=JSON.parse(readFileSync(catalogPath(language),'utf8'));
   // Decisions are applied in the order they were made, so a later decision on the same words is the one that stands.
@@ -367,7 +403,7 @@ export function writeEdits({root,stand,ctx,edits,refused}){
     if(id.startsWith('locale:')){const language=id.slice(7);write(catalogPath(language),formatIndented(catalogs[language]));}
     else write(pathOf(id),layout(id)(state[id]));
   }
-  Object.assign(ctx,state,{modules:now.modules,profile:now.profile});
+  Object.assign(ctx,state,{modules:now.modules,profile:now.profile,routes:now.routes});
   return done;
 }
 

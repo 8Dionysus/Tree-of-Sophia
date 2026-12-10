@@ -1379,6 +1379,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     if(!onSky){const named=hit.closest?.('[aria-label],[data-zone],button,a')??hit;return {kind:'control',label:(named.getAttribute?.('aria-label')||named.textContent||'').trim().slice(0,60),tag:named.tagName?.toLowerCase()};}
     const best=nearestAimed(x,y,aims??aimGrid());
     if(best)return best===own?{kind:'self'}:{kind:'star',id:best};
+    // Past the stars the canvas's own click takes a drawn link first, then the nearest dot: the same order here.
+    if(hit===canvas||hit===root){const link=hitEdge(x,y);if(link)return {kind:'link',id:link};}
     // Past the stars a click chooses the nearest dot within a pointer's reach, as the canvas's own click does.
     const dot=dotAims?nearestDotIn(x,y,dotAims):nearestDot(x,y,finePointer.matches?8:16);
     if(dot>=0)return dots[dot].id===own?{kind:'self'}:{kind:'dot',id:dots[dot].id};
