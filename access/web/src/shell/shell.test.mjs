@@ -49,6 +49,24 @@ describe('the Tree\'s shell on the published site',()=>{
     expect(desk.openReview).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the decisions out of a visitor\'s way until something waits',async()=>{
+    const acts=journal(0);
+    await mount({acts,desk:{openReview(){}}});await settle();
+    expect(items()).toEqual(['help']);
+    await acts.grow(1);await settle();
+    expect(items()).toEqual(['review','help']);
+  });
+
+  it('follows the site\'s theme inside its shadow root',async()=>{
+    document.documentElement.setAttribute('data-site-theme','noon');
+    await mount();
+    const host=document.getElementById('tos-app-shell');
+    expect(host.getAttribute('data-site-theme')).toBe('noon');
+    document.documentElement.setAttribute('data-site-theme','midnight');await settle();
+    expect(host.getAttribute('data-site-theme')).toBe('midnight');
+    document.documentElement.removeAttribute('data-site-theme');
+  });
+
   it('never offers the application\'s own actions outside the application',async()=>{
     const shell=await mount();
     for(const id of ['interface','interface-undo','hub','path'])expect(shell.available()).not.toContain(id);
@@ -56,7 +74,7 @@ describe('the Tree\'s shell on the published site',()=>{
   });
 
   it('speaks the page\'s language',async()=>{
-    const acts=journal();
+    const acts=journal(1);
     await mount({acts,desk:{openReview(){}},locale:()=> 'ru'});
     await settle();
     expect(strip().querySelector('[data-item="review"]').textContent).toContain('Решения');

@@ -88,6 +88,11 @@ const W = {
   later: {ru: 'Позже', en: 'Later'}, gotIt: {ru: 'Понятно, больше не показывать', en: 'Got it, do not show again'},
 };
 
+// The site's light themes are written by its build as twins under the document's root (themes.mjs themePostcss); inside
+// the shell's shadow root they hold under the host, which carries the document's theme.
+export const shadowThemes = text => String(text).replace(/:root\[data-site-theme=(["']?)([\w-]+)\1\](\s+:host\b)?\s*/g,
+  (match, quote, id, host) => host ? `:host([data-site-theme="${id}"])` : `:host([data-site-theme="${id}"]) `);
+
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children.flat().filter(child => child != null && child !== false));
@@ -126,7 +131,9 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   // ---------------------------------------------------------------- the surface
   const host = el('div', {id: SHELL_ID});
   const shadow = host.attachShadow({mode: 'open'});
-  shadow.append(el('style', {textContent: css}));
+  shadow.append(el('style', {textContent: shadowThemes(css)}));
+  const followTheme = () => { const theme = document.documentElement.getAttribute('data-site-theme'); if (theme) host.setAttribute('data-site-theme', theme); else host.removeAttribute('data-site-theme'); };
+  followTheme();
   const strip = el('nav', {className: 'strip'});
   const hint = el('aside', {className: 'hint', role: 'status', hidden: true});
   const toast = el('p', {className: 'toast', role: 'status', hidden: true});
@@ -244,15 +251,18 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   };
 
   // ---------------------------------------------------------------- the items
-  const SOUND_GLYPH = {full: '♫', quiet: '♪', off: '·'};
+  // The review is the person's desk in the application; on the site it is there only while something waits.
+  const reviewHere = () => !!page.desk && (live || counts.open > 0);
+  const SOUND_GLYPH = {full: '♫', quiet: '♪', off: '♪'};
   const ITEMS = [
     {id: 'hub', show: () => !!app?.hub, label: () => t(app?.practice ? 'practice' : 'work'), glyph: () => app?.practice ? '◐' : '●', title: () => t('hubTitle')},
-    {id: 'review', show: () => !!page.desk, label: () => t('review'), count: () => counts.open, always: true, hot: () => counts.open > 0, glyph: () => '⚖', title: () => t('reviewTitle')},
+    // In the application the person's desk always shows its number; on the site it appears only when something waits.
+    {id: 'review', show: () => reviewHere(), label: () => t('review'), count: () => counts.open, always: true, hot: () => counts.open > 0, glyph: () => '⚖', title: () => t('reviewTitle')},
     {id: 'interface', show: () => live, label: () => t('look'), count: () => counts.inForce, glyph: () => '◈', title: () => t('lookTitle')},
     {id: 'interface-undo', show: () => live && counts.inForce > 0, label: () => '', glyph: () => '↶', title: () => t('undoTitle')},
     {id: 'path', show: () => live && (level() === 'novice' || app.practice && !progress.finished), label: () => t(progress.finished ? 'scroll' : 'path'),
       count: () => progress.finished ? null : `${Object.keys(progress.steps ?? {}).filter(id => id !== 'welcome').length}/7`, glyph: () => '❦', title: () => t('pathTitle')},
-    {id: 'sound', show: () => !!sound, label: () => '', glyph: () => SOUND_GLYPH[sound?.settings.mode ?? 'off'], title: () => `${t('soundTitle')}: ${modeName(sound?.settings.mode ?? 'off')}`},
+    {id: 'sound', show: () => !!sound, label: () => '', glyph: () => SOUND_GLYPH[sound?.settings.mode ?? 'off'], dim: () => sound?.settings.mode === 'off', title: () => `${t('soundTitle')}: ${modeName(sound?.settings.mode ?? 'off')}`},
     {id: 'help', label: () => '', glyph: () => '?', title: () => t('helpTitle')},
   ];
   const extra = [];
@@ -269,7 +279,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     strip.replaceChildren(...allItems().filter(item => item.show?.() ?? true).map(item => {
       const count = item.count?.();
       const chord = binding(item.id) ? chordOf(item.id) : null;
-      const button = el('button', {type: 'button', className: `item item--${item.id}${item.hot?.() ? ' is-hot' : ''}`,
+      const button = el('button', {type: 'button', className: `item item--${item.id}${item.hot?.() ? ' is-hot' : ''}${item.dim?.() ? ' is-dim' : ''}`,
         title: [item.title(), chord ? km.chordLabel(chord).keys.join('+') : null].filter(Boolean).join(' · ')},
         el('span', {className: 'glyph', textContent: item.glyph()}),
         level() === 'novice' && item.label() ? el('span', {className: 'label', textContent: item.label()}) : null,
@@ -351,7 +361,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   };
   // The shell's actions that work on this page; an agent's tos.keys.map lists only these (page-agent.mjs).
   function available() {
-    const here = ['help', ...(sound ? ['sound'] : []), ...(page.desk ? ['review'] : [])];
+    const here = ['help', ...(sound ? ['sound'] : []), ...(reviewHere() ? ['review'] : [])];
     if (live) here.push('interface', 'interface-undo', 'interface-redo', 'path', ...(app.hub ? ['hub'] : []));
     return here;
   }
@@ -397,7 +407,14 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     {title: 'familySpace', test: item => item.scope === 'space' && !/^(workplace)/.test(item.id)},
     {title: 'familyWorkplaces', test: item => /^workplace/.test(item.id)},
   ];
-  const ownerHere = item => item.owner !== SHELL_OWNER || available().includes(item.id);
+  // F1 lists what can be done here: the shell's own actions this page has, the desk's keys where there is a desk, the
+  // operator mode where it is loaded (as an agent's tos.keys.map does, page-agent.mjs).
+  const OWNED = {
+    [SHELL_OWNER]: item => available().includes(item.id),
+    'access/web/src/public-research/act-desk.mjs': () => reviewHere(),
+    'access/web/src/public-research/operator-mode.mjs': () => document.documentElement.dataset.tosOperator !== undefined,
+  };
+  const ownerHere = item => OWNED[item.owner]?.(item) ?? true;
   function openHelp() {
     const scopes = km.keymapScopes(document);
     const keys = personKeys();
@@ -491,6 +508,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'hidden']});
   // The language of the page changed: the strip speaks it at once, F1 when next opened.
   observe(() => void loadLocale(lang()).catch(() => {}).then(render), document.documentElement, {attributes: true, attributeFilter: ['lang']});
+  observe(followTheme, document.documentElement, {attributes: true, attributeFilter: ['data-site-theme']});
   on(window, 'focus', () => void refresh());
   on(window, 'resize', () => { lift(); paintHint(); });
   let lifting = 0;
