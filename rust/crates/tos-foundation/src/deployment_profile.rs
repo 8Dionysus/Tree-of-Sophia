@@ -604,6 +604,7 @@ pub struct WebProfile {
     pub agent_turn_retries: u64,
     pub agent_pan_strokes: u64,
     pub agent_quiet_rings: u64,
+    pub chronicle_read_rows: u64,
 }
 impl WebProfile {
     fn read(value: &JsonValue, default: &JsonValue) -> Result<Self> {
@@ -618,6 +619,7 @@ impl WebProfile {
                 "agent_turn_retries",
                 "agent_pan_strokes",
                 "agent_quiet_rings",
+                "chronicle_read_rows",
             ],
         )?;
         let defaults = object_unchecked(default)?;
@@ -668,6 +670,12 @@ impl WebProfile {
                 member(object, "agent_quiet_rings")
                     .unwrap_or(member(defaults, "agent_quiet_rings").unwrap()),
                 "agent_quiet_rings",
+                1,
+            )?,
+            chronicle_read_rows: number(
+                member(object, "chronicle_read_rows")
+                    .unwrap_or(member(defaults, "chronicle_read_rows").unwrap()),
+                "chronicle_read_rows",
                 1,
             )?,
         })

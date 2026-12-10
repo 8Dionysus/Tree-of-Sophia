@@ -463,6 +463,13 @@
           "maximum": 18446744073709551615,
           "description": "Unit: rings. How far tos.space.turn and zoom look for quiet sky to press on: the free area's middle, then rings 38 px wide and 30 px high around it (ring n has 8n points); with none quiet the gesture is refused rather than pressed on a star or a name. Measured 2026-12-10 in Chromium at 1400\u00d7860: on Aesthetics, Antiquity and Population the middle or the first two rings were quiet; 8 rings reach 266 by 210 px.",
           "default": 8
+        },
+        "chronicle_read_rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: journal records. How many of the newest acts the chronicle (TOS-D-0102) reads when a page opens to find the person's contributions; older ones stay in the journal and out of the chronicle, and acts that arrive later are always read back to the cursor. Measured 2026-12-10 in Node 24: folding 1,000 / 4,000 / 10,000 rows takes 1.9 / 5.6 / 10.2 ms and holds 0.5 / 2.2 / 5.4 MB of JSON, so 10,000 keeps the first read of a page within one frame of work and a few megabytes. Pages are read in windows of bridge.max_window_records.",
+          "default": 10000
         }
       }
     }
