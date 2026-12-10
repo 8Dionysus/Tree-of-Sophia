@@ -675,6 +675,54 @@ impl WebProfile {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+/// The agent kit (TOS-D-0094): the window it opens and the video it records; it reads the selected profile.
+pub struct AgentKitProfile {
+    pub window_min_width_px: u64,
+    pub window_min_height_px: u64,
+    pub window_max_width_px: u64,
+    pub window_max_height_px: u64,
+    pub record_min_fps: u64,
+    pub record_max_fps: u64,
+    pub record_default_fps: u64,
+    pub page_tools_wait_ms: u64,
+}
+impl AgentKitProfile {
+    fn read(value: &JsonValue, default: &JsonValue) -> Result<Self> {
+        let object = object(
+            value,
+            &[
+                "window_min_width_px",
+                "window_min_height_px",
+                "window_max_width_px",
+                "window_max_height_px",
+                "record_min_fps",
+                "record_max_fps",
+                "record_default_fps",
+                "page_tools_wait_ms",
+            ],
+        )?;
+        let defaults = object_unchecked(default)?;
+        let field = |name: &str| {
+            number(
+                member(object, name).unwrap_or(member(defaults, name).unwrap()),
+                name,
+                1,
+            )
+        };
+        Ok(Self {
+            window_min_width_px: field("window_min_width_px")?,
+            window_min_height_px: field("window_min_height_px")?,
+            window_max_width_px: field("window_max_width_px")?,
+            window_max_height_px: field("window_max_height_px")?,
+            record_min_fps: field("record_min_fps")?,
+            record_max_fps: field("record_max_fps")?,
+            record_default_fps: field("record_default_fps")?,
+            page_tools_wait_ms: field("page_tools_wait_ms")?,
+        })
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct DeploymentProfile {
     pub schema_version: String,
     pub transport: TransportProfile,
@@ -685,6 +733,7 @@ pub struct DeploymentProfile {
     pub exports: ExportsProfile,
     pub bridge: BridgeProfile,
     pub web: WebProfile,
+    pub agent_kit: AgentKitProfile,
 }
 impl DeploymentProfile {
     fn read(value: &JsonValue, default: &JsonValue) -> Result<Self> {
@@ -699,6 +748,7 @@ impl DeploymentProfile {
                 "exports",
                 "bridge",
                 "web",
+                "agent_kit",
                 "schema_version",
             ],
         )?;
@@ -740,6 +790,10 @@ impl DeploymentProfile {
             web: WebProfile::read(
                 member(object, "web").unwrap_or(member(defaults, "web").unwrap()),
                 member(defaults, "web").unwrap(),
+            )?,
+            agent_kit: AgentKitProfile::read(
+                member(object, "agent_kit").unwrap_or(member(defaults, "agent_kit").unwrap()),
+                member(defaults, "agent_kit").unwrap(),
             )?,
         })
     }
@@ -787,6 +841,16 @@ mod tests {
             ),
             (60_000, 800, default.bridge.clone())
         );
+        let kit = parse_deployment_profile(
+            br#"{"schema_version":"tos_deployment_profile_v1","agent_kit":{"record_max_fps":30}}"#,
+        )
+        .unwrap();
+        assert_eq!(kit.agent_kit.record_max_fps, 30);
+        assert_eq!(
+            kit.agent_kit.window_max_width_px,
+            default.agent_kit.window_max_width_px
+        );
+        assert_eq!(kit.web, default.web);
         let changed = parse_deployment_profile(br#"{"schema_version":"tos_deployment_profile_v1","archive_install":{"max_members":123}}"#).unwrap();
         assert_eq!(changed.archive_install.max_members, Some(123));
         assert_eq!(changed.transport, default.transport);
@@ -806,6 +870,8 @@ mod tests {
             r#"{"schema_version":"tos_deployment_profile_v1","web":{"sky_ambient_rest_ms":0}}"#,
             r#"{"schema_version":"tos_deployment_profile_v1","web":{"sound_resume_ms":0}}"#,
             r#"{"schema_version":"tos_deployment_profile_v1","web":{"extra":1}}"#,
+            r#"{"schema_version":"tos_deployment_profile_v1","agent_kit":{"record_max_fps":0}}"#,
+            r#"{"schema_version":"tos_deployment_profile_v1","agent_kit":{"extra":1}}"#,
             r#"{"schema_version":"tos_deployment_profile_v1","schema_version":"tos_deployment_profile_v1"}"#,
             r#"{"#,
         ] {
