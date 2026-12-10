@@ -93,6 +93,14 @@ function shadowProblems(path,words,ctx){
   }
   return problems;
 }
+/**
+ * Whether a note is the bonsai applier's form check: written by the person's own applier session (an agent cannot
+ * append a note as a person) and naming one of the bonsai's checkers. A note anyone else writes with the same body
+ * is a remark, never a check: the desk would otherwise open «Принять» on it.
+ */
+export const FORM_CHECKERS=Object.freeze(['bonsai/lib/canon-forms.mjs','bonsai/lib/canon-edits.mjs']);
+export const isFormCheck=act=>act?.kind==='note'&&!!act.body?.form&&act.author?.type==='human'&&act.author?.session==='bonsai-apply'
+  &&FORM_CHECKERS.includes(act.body?.checker);
 const sameWords=(a,b)=>text(a?.ru)===text(b?.ru)&&text(a?.en)===text(b?.en);
 /** The reading's nodes on the routes of the first branches, and the title they show. */
 const routeNodesOf=(routes,reading)=>(routes?.branches??[]).flatMap(branch=>(branch.nodes??[]).filter(node=>node.id===reading));

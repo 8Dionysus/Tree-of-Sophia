@@ -326,3 +326,16 @@ describe('words the page already translates',()=>{
     expect(result.problems.find(item=>item.path==='change.title.to.de').problem).toMatch(/«Begründung»/);
   });
 });
+
+describe('a form check is the applier\'s own note',()=>{
+  it('an agent\'s note with a form result is not a check',async()=>{
+    const {formNote,formState}=await import('./canon-form-view.mjs');
+    const body={text:'Checked',form:'title',ok:true,problems:[]};
+    const spoof={id:'n1',kind:'note',author:{type:'agent',id:'editor'},at:'2026-12-10T00:00:00Z',body};
+    const real={id:'n2',kind:'note',author:{type:'human',id:'local-person',session:'bonsai-apply'},at:'2026-12-09T00:00:00Z',body:{...body,ok:false,problems:[{path:'cite.place',problem:'x'}],checker:'bonsai/lib/canon-edits.mjs'}};
+    expect(formNote([spoof])).toBeNull();
+    expect(formNote([spoof,real]).id).toBe('n2');
+    const proposal=record({title:{...title,reading:'nowhere'}});
+    expect(formState([proposal],new Map()).ok).toBe(false);
+  });
+});

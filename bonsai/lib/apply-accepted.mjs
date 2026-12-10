@@ -11,7 +11,7 @@ import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects,proposalForStand} from './accepted-links.mjs';
 import {formOf,formedLink,text as clean} from './canon-forms.mjs';
-import {applyEdit,checkForm} from './canon-edits.mjs';
+import {applyEdit,checkForm,isFormCheck} from './canon-edits.mjs';
 import {formatCollection,formatIndented} from './canon-writers.mjs';
 import {existsSync} from 'node:fs';
 import {custodyReader} from './witness-custody.mjs';
@@ -129,7 +129,7 @@ async function latestFormNote(call,proposal,records=recordReader(call)){
   const ids=found.acts.filter(act=>act.kind==='note'&&!act.withdrawn).map(act=>act.id);
   if(!ids.length)return null;
   const rows=await records(ids);
-  return rows.filter(Boolean).map(row=>row.record??row).filter(act=>act?.kind==='note'&&act.body?.form)
+  return rows.filter(Boolean).map(row=>row.record??row).filter(isFormCheck)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 }
 

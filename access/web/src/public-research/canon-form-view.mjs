@@ -6,7 +6,7 @@
 // language over the place its reading cites, an image's words over the image and its provider's record, a fragment
 // as the old place and the new one.
 import {formOf,sourceTiers} from '../../../../bonsai/lib/canon-forms.mjs';
-import {formProblems,RECORD_LABELS} from '../../../../bonsai/lib/canon-edits.mjs';
+import {formProblems,isFormCheck,RECORD_LABELS} from '../../../../bonsai/lib/canon-edits.mjs';
 import FORMS from '../../../contracts/canon-forms.v1.json' with {type:'json'};
 import {localeText} from './locale.mjs';
 import {imageSources} from './media-view.mjs';
@@ -73,7 +73,7 @@ export const problemText=(problem,locale)=>{
 };
 
 /** The newest form note the bonsai wrote on a proposal, from the acts that target it. */
-export const formNote=acts=>(acts??[]).filter(Boolean).map(act=>act.record??act).filter(act=>act?.kind==='note'&&act.body?.form)
+export const formNote=acts=>(acts??[]).filter(Boolean).map(act=>act.record??act).filter(isFormCheck)
   .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 
 /**
