@@ -8,6 +8,7 @@
 
 import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects} from './accepted-links.mjs';
 import {loadBonsai,loadWitnessChapters,placeChecker} from './graft.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
@@ -15,7 +16,7 @@ import {objectsIssues,semanticRegistry} from './objects.mjs';
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
 
 /** The one note the applier writes for a proposal. */
-export const noteId=proposal=>`applied-${proposal}`.slice(0,128);
+export const noteId=proposal=>{const plain=`applied-${proposal}`;return plain.length<=128?plain:`applied-sha256-${createHash('sha256').update(proposal).digest('hex')}`;};
 const DECIDED_PAGE=1000;
 export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
 
