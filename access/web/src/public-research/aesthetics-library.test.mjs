@@ -9,6 +9,7 @@ import places from '../../../../bonsai/aesthetics/fragments.json';
 import placeLabels from 'virtual:tos-aesthetics-place-labels';
 import {aestheticsTree,aestheticsSourceGroups} from './aesthetics-tree.mjs';
 import {aestheticsTimeline} from './space-timeline.mjs';
+import {AESTHETICS_GROUP_TITLES} from './aesthetics-groups.mjs';
 import {scaleLabelClear} from '../../constructor/scale-labels.mjs';
 import {readChronology} from '../../../../bonsai/lib/chronology.mjs';
 import {jaccardDistance} from './space-proximity.mjs';
@@ -30,13 +31,13 @@ describe('Aesthetics field projection',()=>{
     for(const node of result.nodes){const p=layout.positions.get(node.id);expect(p?.every(Number.isFinite)).toBe(true);expect(seen.has(JSON.stringify(p)),node.id).toBe(false);seen.add(JSON.stringify(p));}
     for(const area of field.areas.filter(a=>byId.has(`aesthetics:route:${a.id}`))){const [x,y]=layout.positions.get(`aesthetics:route:${area.id}`),center=('ABCD'.indexOf(area.group)-1.5)*440;expect(y).toBeLessThan(-450);expect(Math.abs(x-center)).toBeLessThanOrEqual(190);}
     expect(layout.names.map(name=>name.id)).toEqual(['group-A','group-B','group-C','group-D']);
-    for(const [i,name] of layout.names.entries()){const group='ABCD'[i];expect(name.title).toEqual({ru:`Группа ${group}`,en:`Group ${group}`,es:`Grupo ${group}`,de:`Gruppe ${group}`,'zh-Hans':`${group}组`});expect(name.center[0]).toBe((i-1.5)*440);}
+    for(const [i,name] of layout.names.entries()){const group='ABCD'[i];expect(name.title).toEqual(AESTHETICS_GROUP_TITLES[group]);expect(name.center[0]).toBe((i-1.5)*440);}
     const heights=field.areas.filter(area=>byId.has(`aesthetics:route:${area.id}`)).map(area=>layout.positions.get(`aesthetics:route:${area.id}`)[1]);expect(Math.max(...heights)-Math.min(...heights)).toBeGreaterThan(100);
     const crown=field.areas.filter(area=>byId.has(`aesthetics:route:${area.id}`)).map(area=>layout.positions.get(`aesthetics:route:${area.id}`));
     const trunk=result.nodes.filter(node=>node.kind==='concept').map(node=>layout.positions.get(node.id));
     expect(Math.max(...crown.map(p=>p[1]))).toBeLessThan(Math.min(...trunk.map(p=>p[1])));
     expect(Math.max(...crown.map(p=>p[0]))-Math.min(...crown.map(p=>p[0]))).toBeGreaterThan(Math.max(...trunk.map(p=>p[0]))-Math.min(...trunk.map(p=>p[0])));
-    for(const group of 'ABCD'){expect(field.areas.some(area=>area.group===group&&byId.has(`aesthetics:route:${area.id}`))).toBe(true);expect(layout.names.find(name=>name.id===`group-${group}`)?.title.ru).toBe(`Группа ${group}`);}
+    for(const group of 'ABCD'){expect(field.areas.some(area=>area.group===group&&byId.has(`aesthetics:route:${area.id}`))).toBe(true);expect(layout.names.find(name=>name.id===`group-${group}`)?.title.ru).toBe(AESTHETICS_GROUP_TITLES[group].ru);}
     for(const concept of result.nodes.filter(n=>n.kind==='concept')){const [x,y,z]=layout.positions.get(concept.id);expect(Math.hypot(x,z)).toBeLessThan(200);expect(y).toBeLessThan(0);}
     const works=Object.entries(catalog.works).sort(([,a],[,b])=>Number(chronology.situations[chronology.lives[a.agents[0]]].dating.interval.start)-Number(chronology.situations[chronology.lives[b.agents[0]]].dating.interval.start));
     for(const [i,[id]] of works.entries()){const [x,y,z]=layout.positions.get(`aesthetics:catalog:${id}`);expect(y).toBeGreaterThan(0);const angle=(Math.atan2(x,z)+2*Math.PI)%(2*Math.PI);expect(Math.min(Math.abs(angle-2*Math.PI*i/works.length),Math.abs(angle-2*Math.PI*i/works.length-2*Math.PI))).toBeLessThan(1e-8);}
@@ -51,7 +52,7 @@ describe('Aesthetics field projection',()=>{
     expect(time.lanes.map(lane=>lane.id)).toEqual(['A','B','C','D']);
     for(const locale of ['ru','en','es','de','zh-Hans'])for(const lane of time.lanes){
       const label=time.labels(locale).find(item=>item.id===`time:lane:${lane.id}`);
-      expect(label.title).toBe(({ru:`Группа ${lane.id}`,en:`Group ${lane.id}`,es:`Grupo ${lane.id}`,de:`Gruppe ${lane.id}`,'zh-Hans':`${lane.id}组`})[locale]);
+      expect(label.title).toBe(AESTHETICS_GROUP_TITLES[lane.id][locale]);
       expect(label.ref).toBeUndefined();expect(label.hint).toBeUndefined();
     }
     for(const item of field.conceptions){

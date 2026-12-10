@@ -192,7 +192,8 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(found&&!found.missing&&found.form.id!=='link'){if(proposalForStand(proposal,stand))edits.push({row,proposal,review});continue;}
     // Only proposals that make an exact link for this stand are this applier's; the rest stay with the change packet
     // or with the applier of their own stand.
-    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
+    // Only proposals of a missing link are written; any other relation change stays with the change packet, unanswered.
+    if(proposal.body?.category!=='relation'||proposal.body?.variant!=='missing'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
     // The link passes its whole canon form before it is written (TOS-D-0091).
     if(!module){refused.push({proposal:row.proposal,reason:'the stand keeps no objects module for links'});continue;}
     const made=formedLink(proposal,row,review,ctx,acceptedLink);
