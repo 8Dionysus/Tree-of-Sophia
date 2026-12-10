@@ -14,7 +14,7 @@ import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 // The name of the practice ground, written when it was cloned (tos-app.mjs ensurePractice); a reset gives a new one.
 const groundOf = repo => { try { return readFileSync(join(repo, '.git', 'tos-ground'), 'utf8').trim(); } catch { return null; } };
-const ROUTE = /^\/__learn\/(learn\.js|learn\.css|shell\.js|shell\.css|keymap\.mjs|keymap\.json|sound\.mjs|sound\.json|v1\/[a-z-]+)(?:\?.*)?$/;
+const ROUTE = /^\/__learn\/(learn\.js|learn\.css|shell\.js|shell\.css|keymap\.mjs|keymap\.json|sound\.mjs|sound\.json|deployment\.json|v1\/[a-z-]+)(?:\?.*)?$/;
 const LOOPBACK = /^(?:127\.0\.0\.1|localhost)(?::\d+)?$/;
 export const DEMO_FILE = 'access/web/src/public-research/public-research.css';
 export const DEMO_MARK = '/* Учебная правка полигона: золотая черта под верхней панелью. */';
@@ -164,6 +164,7 @@ export function learnPath({repo, bridge, mode = process.env.TOS_APP_MODE ?? 'wor
         if (route === 'keymap.mjs') return send(res, 200, readFileSync(join(repo, 'access', 'web', 'src', 'keymap.mjs'), 'utf8'), 'text/javascript; charset=utf-8');
         if (route === 'sound.mjs') return send(res, 200, readFileSync(join(repo, 'access', 'web', 'src', 'sound.mjs'), 'utf8'), 'text/javascript; charset=utf-8');
         if (route === 'sound.json') return send(res, 200, JSON.parse(readFileSync(join(repo, 'access', 'contracts', 'sound.v1.json'), 'utf8')));
+        if (route === 'deployment.json') return send(res, 200, JSON.parse(readFileSync(join(repo, 'access', 'profiles', 'deployment-profile.default.v1.json'), 'utf8')));
         if (route === 'keymap.json') return send(res, 200, JSON.parse(readFileSync(join(repo, 'access', 'contracts', 'keymap.v1.json'), 'utf8')));
         const host = req.headers.host ?? '';
         if (!LOOPBACK.test(host)) return send(res, 403, {error: 'Только с этой машины.'});
