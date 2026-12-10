@@ -195,4 +195,26 @@ describe('the camera in a person\'s hands',()=>{
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
+  it('lets only the latest way in lead anywhere, and opens the door again after a return from history',async()=>{
+    const {Window}=await import('happy-dom');
+    const window=new Window({url:'http://localhost/home/'});const document=window.document;
+    const frames=[];const raf=fn=>{frames.push(fn);return frames.length;};let now=0;
+    const globals={window,document,getComputedStyle:window.getComputedStyle.bind(window),ResizeObserver:window.ResizeObserver,MutationObserver:window.MutationObserver,requestAnimationFrame:raf,cancelAnimationFrame:()=>{},CustomEvent:window.CustomEvent,Event:window.Event,performance:{now:()=>now}};
+    const saved={};for(const [key,value] of Object.entries(globals)){saved[key]=globalThis[key];globalThis[key]=value;}
+    try{
+      const {mountWorld}=await import('./world.mjs');
+      const host=document.createElement('main');document.body.append(host);
+      const entered=[];
+      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:stand=>entered.push(stand.id),copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:false});
+      const run=async()=>{for(let t=0;t<200&&frames.length;t++){now+=50;frames.splice(0).forEach(fn=>fn(now));await new Promise(r=>setTimeout(r,0));}};
+      const first=world.enter('antiquity'),second=world.enter('population');
+      await run();await Promise.all([first,second]);
+      expect(entered).toEqual(['population']);
+      await world.enter('zarathustra');expect(entered).toEqual(['population']);
+      const shown=new window.Event('pageshow');Object.defineProperty(shown,'persisted',{value:true});window.dispatchEvent(shown);
+      const again=world.enter('zarathustra');await run();await again;
+      expect(entered).toEqual(['population','zarathustra']);
+      world.destroy();
+    }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
+  });
 });

@@ -372,19 +372,27 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     draw();
     return turn?moveTo({yaw:facingYaw(tree,id,pose.yaw),pitch:clamp(pose.pitch,.08,.3),zoom:Math.max(pose.zoom,1.06),focus:middle,lean:.22}):Promise.resolve();
   }
-  function frameAll(){focused=null;onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
+  function frameAll(){cancelEntry();focused=null;onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
   function step(delta){
-    touched=true;
+    touched=true;cancelEntry();
     const ids=tree.branches.map(branch=>branch.id),at=ids.indexOf(focused);
     const nextIndex=at<0?(delta>0?0:ids.length-1):(at+delta+ids.length)%ids.length;
     return choose(ids[nextIndex]).then(()=>items.get(ids[nextIndex])?.link.focus({preventScroll:true}));
   }
+  // Only the latest way in leads anywhere: a newer entry, a step, a turn by hand or a step back cancels the flight before it.
+  let entry=0,entered=false;
+  const cancelEntry=()=>{entry++;};
+  // Back from the stand through the browser's history, the page is the one left: the door opens again.
+  const reopen=event=>{if(event.persisted){entered=false;cancelEntry();}};
+  window.addEventListener('pageshow',reopen);
   async function go(id){
-    const stand=stands.get(id);if(!stand)return;
+    const stand=stands.get(id);if(!stand||entered)return;
+    const ticket=++entry;
     sound('door.open');
-    await choose(id);
+    await choose(id);if(ticket!==entry)return;
     if(!reducedMotion)await moveTo({zoom:Math.min(LIMITS.zoom[1],pose.zoom*1.9),focus:stand?tree.branches.find(item=>item.id===id).curve[3]:pose.focus,lean:.9},520);
-    enter(stand);
+    if(ticket!==entry||entered)return;
+    entered=true;enter(stand);
   }
   function sound(event){document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event,by:'person'}}));}
 
@@ -392,7 +400,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   const pointers=new Map();let pinch=null;
   const spread=()=>{const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));};
   canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0)return;touched=true;
+    if(event.button!==0)return;touched=true;cancelEntry();
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});canvas.setPointerCapture?.(event.pointerId);
     // A second finger turns the drag into a pinch; the turn made so far stays, and no click is read from it.
     if(pointers.size===2){dragging=null;interrupt();pinch={spread:spread(),zoom:pose.zoom};return;}
@@ -424,7 +432,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   canvas.addEventListener('pointerup',release);
   canvas.addEventListener('pointercancel',event=>{lift(event);if(dragging?.id===event.pointerId)dragging=null;});
   canvas.addEventListener('pointerleave',()=>{if(!dragging)hover(null);});
-  canvas.addEventListener('wheel',event=>{event.preventDefault();touched=true;interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
+  canvas.addEventListener('wheel',event=>{event.preventDefault();touched=true;cancelEntry();interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
   canvas.addEventListener('dblclick',()=>frameAll());
 
   /** The branch under a screen point: the nearest branch line or leaf within reach of a finger. */
@@ -474,7 +482,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     /** Whether the reader has already turned or chosen: the world then makes no turn of its own. */
     touched:()=>touched,
     on,
-    destroy(){observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
+    destroy(){window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
   };
   return handle;
 }
