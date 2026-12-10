@@ -8,7 +8,7 @@ import {WORLD} from '../public-research/stands.mjs';
 import {androidBuild,lastPlace,mountAndroidSurface,sendToAndroid} from '../platform/android.mjs';
 import {mountWorld} from './world.mjs';
 import {bonsaiTree} from './home-bonsai.mjs';
-import {nextStep,questsByStand,readWalk} from './world-memory.mjs';
+import {nextStep,questsByGroups,readWalk} from './world-memory.mjs';
 import './home.css';
 
 const LOCALE_KEY='tos.public-research.locale.v1';
@@ -106,11 +106,20 @@ const loopback=['127.0.0.1','localhost','[::1]','::1'].includes(location.hostnam
 if(loopback)import('../act-journal/bridge.mjs').then(async({detectBridge,createBridgeJournal})=>{
   if(!await detectBridge())return;
   const journal=createBridgeJournal();
+  // The whole queue, page by page: each group's own count, its sampled records only to learn which stand it concerns.
   const read=async()=>{
-    const review=await journal.query({view:'review',limit:50}).catch(()=>null);if(!review)return;
-    const ids=review.groups.flatMap(group=>group.open??[]).slice(0,400);
-    const records=ids.length?await journal.records(ids).catch(()=>[]):[];
-    ({byStand:quests}=questsByStand(records,stands.map(stand=>stand.id)));
+    const groups=[];
+    for(let offset=0;offset<5000;){
+      const page=await journal.query({view:'review',limit:100,offset}).catch(()=>null);if(!page)return;
+      groups.push(...(page.groups??[]));offset+=page.groups?.length??0;
+      if(!page.groups?.length||offset>=(page.groups_total??0))break;
+    }
+    const ids=[...new Set(groups.flatMap(group=>group.open??[]))],byId=new Map();
+    for(let at=0;at<ids.length;at+=400){
+      const chunk=ids.slice(at,at+400),records=await journal.records(chunk).catch(()=>[]);
+      chunk.forEach((id,index)=>byId.set(id,records[index]??null));
+    }
+    ({byStand:quests}=questsByGroups(groups,id=>byId.get(id),stands.map(stand=>stand.id)));
     world.setQuests(quests);chooseNext();
   };
   void read();

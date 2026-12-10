@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {graftRings,readWorld,worldInputs} from '../../tools/world/stands.mjs';
 import {growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
 import {facingYaw,restYaw,settleLabels,worldFrame,worldLabels,LIMITS} from './world.mjs';
-import {nextStep,questsByStand,rememberPlace,readWalk} from './world-memory.mjs';
+import {nextStep,questsByGroups,questsByStand,rememberPlace,readWalk} from './world-memory.mjs';
 import {projectPoint} from '../../constructor/sky-camera.mjs';
 import {WORLD,STANDS} from '../public-research/stands.mjs';
 import keymap from '../../../contracts/keymap.v1.json' with {type:'json'};
@@ -120,6 +120,11 @@ describe('what the world remembers and turns toward',()=>{
   it('finds which stand a proposal concerns by the address it targets',()=>{
     const ids=stands.map(stand=>stand.id);
     expect(questsByStand([{targets:['place:antiquity:grc:x']},{targets:['stand:population']},{targets:['tos.work.x']},null],ids)).toEqual({byStand:{antiquity:1,population:1},elsewhere:1});
+  });
+  it('counts every waiting proposal of a group, not only the sample the review queue shows',()=>{
+    const ids=stands.map(stand=>stand.id),records={a:{targets:['place:antiquity:grc:x']},b:{targets:['place:antiquity:grc:y']},c:{targets:['stand:population']},d:{targets:['tos.work.x']}};
+    const groups=[{open:['a','b'],open_count:120},{open:['c'],open_count:1},{open:['d'],open_count:7},{open:[],open_count:0}];
+    expect(questsByGroups(groups,id=>records[id],ids)).toEqual({byStand:{antiquity:120,population:1},elsewhere:7});
   });
   it('has its keys in the one registry, in a scope of its own',()=>{
     expect(keymap.scopes.world).toBeTruthy();

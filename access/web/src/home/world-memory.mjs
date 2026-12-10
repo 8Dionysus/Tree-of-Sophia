@@ -43,6 +43,24 @@ export function nextStep(stands,{quests={},walk={stands:{},last:null}}={}){
 }
 
 /** Which proposals in review wait at which stand, by the addresses they target (place:<stand>:…, stand:<stand>). */
+/** Waiting proposals per stand from the review queue's groups, counted whole.
+ *  A group is one change proposed by many (the bridge groups by the change itself), so it concerns one place: its
+ *  sampled records (the bridge shows up to 32) say which stand, and the group's `open_count` says how many wait there.
+ *  A group whose sample spans stands gives each sampled stand its share, the unsampled rest going to the most sampled. */
+export function questsByGroups(groups,recordOf,ids){
+  const out={};let elsewhere=0;
+  for(const group of groups){
+    const sample=(group.open??[]).map(recordOf).filter(Boolean),open=Math.max(Number(group.open_count)||0,sample.length);
+    if(!open)continue;
+    const {byStand,elsewhere:away}=questsByStand(sample,ids),ranked=Object.entries(byStand).sort((a,b)=>b[1]-a[1]);
+    if(!ranked.length){elsewhere+=open;continue;}
+    const rest=open-sample.length;
+    for(const [stand,count] of ranked)out[stand]=(out[stand]??0)+count;
+    out[ranked[0][0]]+=rest;elsewhere+=away;
+  }
+  return {byStand:out,elsewhere};
+}
+
 export function questsByStand(records,ids){
   const out={},known=new Set(ids);let elsewhere=0;
   for(const record of records){
