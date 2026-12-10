@@ -1095,12 +1095,6 @@
   #tree .ps-column-tools{flex:none;gap:0}
   #tree .ps-column .reading-top .icon,#tree .ps-column .reading-top .ps-bench-toggle{width:36px;min-width:36px}
 }
-/* A phone's library keeps its close button in reach: the language and the theme take a row of their own beneath the title. */
-@media(max-width:600px){
-  .ps-dialog .dialog-top:has(>.ps-language){flex-wrap:wrap;row-gap:10px}
-  .ps-dialog .dialog-top>.ps-language{order:1;flex:1 0 100%;margin:0}
-  :is(#tree,body) .ps-dialog .dialog-top>.ps-language .ps-locale-select{flex:1 1 0;min-width:0;max-width:none}
-}
 /* Response to touch. A finger hides what it presses, so a pressed control answers at once with a state layer over its own
    colour (Material 3's pressed state, 10 to 12 per cent), in place of the browser's grey flash; a pointer that hovers keeps its hover. */
 @media (hover:none){

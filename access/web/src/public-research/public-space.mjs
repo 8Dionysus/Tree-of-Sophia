@@ -295,7 +295,9 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   const foldLenses=()=>{if(lensRail.dataset.open!=='true')return false;delete lensRail.dataset.open;lensList.querySelector('[data-more]')?.setAttribute('aria-expanded','false');return true;};
   lensRail.addEventListener('keydown',event=>{if(event.key==='Escape'&&foldLenses()){event.preventDefault();event.stopPropagation();lensList.querySelector('[data-more]')?.focus({preventScroll:true});}});
   const foldOutside=event=>{if(!lensRail.contains(event.target))foldLenses();};document.addEventListener('pointerdown',foldOutside,true);
-  for(const [key,icon,action] of [['routes','⌁',()=>toggleRoutes()],['lensInquiry','?',()=>showInquiry()],['grow','✣',()=>openGrow()],['research','◎',()=>togglePersonal()],['new','＋',()=>openNewThought()],['connect','↗',()=>beginConnect(selected??undefined)],['compare','⇄',()=>beginCompare(selected??undefined)],['measureAction','∑',()=>openMeasure()]]){const b=button('','ps-top-action');b.dataset.spaceAction=key;setHint(b,t(key));b.append(hasIcon(key)?iconElement(document,key,'ps-action-icon',18):el('span','ps-action-icon',icon),el('span','ps-action-label',t(key)));b.addEventListener('click',action);mainActions.append(b);}
+  // Comparing and linking start from a star, so they stand on its card (J2), not again in the rail; the way to
+  // investigate a question shows while a route puts that question (reflect()).
+  for(const [key,icon,action] of [['routes','⌁',()=>toggleRoutes()],['lensInquiry','?',()=>showInquiry()],['grow','✣',()=>openGrow()],['research','◎',()=>togglePersonal()],['new','＋',()=>openNewThought()],['measureAction','∑',()=>openMeasure()]]){const b=button('','ps-top-action');b.dataset.spaceAction=key;setHint(b,t(key));b.append(hasIcon(key)?iconElement(document,key,'ps-action-icon',18):el('span','ps-action-icon',icon),el('span','ps-action-label',t(key)));b.addEventListener('click',action);mainActions.append(b);}
   // Orientation: where in the tree the reader stands, from the whole space down to the chosen star.
   const heading=el('header','view-heading ps-orientation');
   const kicker=el('p','view-kicker');
@@ -380,13 +382,14 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     for(const b of mainActions.querySelectorAll('[data-space-action]')){b.querySelector('.ps-action-label').textContent=t(b.dataset.spaceAction);setHint(b,t(b.dataset.spaceAction));}
     relationToggle.textContent=t('filter');relationToggle.setAttribute('aria-label',t('filter'));canvas.setAttribute('aria-label',t('space'));
     for(const item of uiActions)paintTool(item);
+    for(const b of menuFiles)b.textContent=t(b.dataset.fileAction);
     clearTimeout(notify.timer);notify.timer=null;statusLabel.textContent=savedStatus();
     personalTop.querySelector('.eyebrow').textContent=t('research');
     panelClose.setAttribute('aria-label',t('close'));personalClose.setAttribute('aria-label',t('close'));
     controls?.refresh();hints?.hide();
     modeCancel.textContent=t('modeCancel');voiceCache.clear();paintLenses();paintRelations();if(searchValue)renderSearch();if(!compareBar.hidden)renderComparison();reflect();
   }
-  const uiActions=[];
+  const uiActions=[],menuFiles=[];
   let turnGlobe=null,lastPose=null;
   function globe(){
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','-12 -12 24 24');svg.setAttribute('aria-hidden','true');
@@ -450,8 +453,6 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   addTool('grow','✣',()=>openGrow(),'icon');
   addTool('research','◎',()=>togglePersonal(),'icon');
   addTool('new','＋',()=>openNewThought(),'icon');
-  addTool('connect','↗',()=>beginConnect(),'icon');
-  addTool('compare','⇄',()=>beginCompare(),'icon');
   // Moving the map is its own small group at the map's corner; the globe turns the space and brings it back to rest.
   // The click that ends a drag of the globe belongs to the drag; a new press starts clean, and the keyboard always brings the space back.
   let turnDragged=false;
@@ -477,8 +478,11 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   footerTools.append(el('i'));
   const undoButton=addTool('graphUndo','↶',()=>{model.undo();checkGraphPersistence();},'icon');
   const redoButton=addTool('graphRedo','↷',()=>{model.redo();checkGraphPersistence();},'icon');
-  addTool('export','⇩',async()=>{try{await downloadText(`tos-${profile}-research-tree.json`,model.exportPacket(),'application/json');}catch(error){notify(displayPublicError(error,locale));}},'icon');
-  addTool('import','⇧',()=>importInput.click(),'icon');
+  // Saving the space to a file and opening one are seldom done: they stand in words under "more" (experience-view.mjs),
+  // not as glyphs at the foot of the map.
+  const fileAction=(key,run)=>{const b=button('','experience-button ps-file-action');b.dataset.fileAction=key;b.addEventListener('click',run);menuFiles.push(b);return b;};
+  fileAction('export',async()=>{try{await downloadText(`tos-${profile}-research-tree.json`,model.exportPacket(),'application/json');}catch(error){notify(displayPublicError(error,locale));}});
+  fileAction('import',()=>importInput.click());
   importInput.addEventListener('change',async()=>{const file=importInput.files?.[0];if(!file)return;try{if(file.size>1_000_000)throw new Error('constructor packet exceeds the 1 MB storage limit');model.importPacket(await file.text());selected=null;selectedEdge=null;notifyGraphResult(t('saved'));frameSky();}catch(error){notify(displayPublicError(error,locale));}finally{importInput.value='';}});
   // On a phone the tool bar keeps the two ways in (routes, one's own research) and folds the rest under "More actions",
   // which opens them, named, above it: nothing waits off the edge of a strip that scrolls.
@@ -1345,6 +1349,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   }
   function reflect(){
     if(destroyed)return;state=model.getState();
+    for(const b of shell.querySelectorAll('[data-space-action="lensInquiry"],[data-tool="lensInquiry"]'))b.hidden=!route;
     requestAnimationFrame(()=>{if(!destroyed)paintNear();});
     if(promptHost?.isConnected&&promptId)readingPrompt(promptHost,promptId);
     // The scale of time rearranges the map's frame: its tools join the heading and its strips take their room.
@@ -1667,7 +1672,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     const materialId=id.startsWith('material:')?id.slice(9):null;
     const preview=materialId&&previewMaterials.get(materialId);
     const node=graphState().nodes.find(item=>item.id===id)??(preview?{id,materialId,kind:preview.kind,sourceIds:[]}:null);if(!node){if(pane)return false;selected=null;return renderWelcome();}
-    const inSavedGraph=state.nodes.some(item=>item.id===id),inView=graphState().nodes.some(item=>item.id===id);
+    const inSavedGraph=state.nodes.some(item=>item.id===id);
     const material=matForNode(node),ownerHyp=(personalState?.hypotheses??[]).find(item=>item.id===node.workspaceHypothesisId||item.id===node.id||materializedHypotheses.get(item.id)===node.id);
     into.replaceChildren();into.dataset.termNode=material?.id??'';
     if(profile==='antiquity')into.dataset.termWorks=termWorks(material);
@@ -1761,10 +1766,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       const edit=button(t(inSavedGraph?'removeFromSpace':'addToSpace'),'text-button');edit.dataset.zone='work';
       edit.addEventListener('click',()=>{try{if(inSavedGraph){model.removeNode(id);selected=id;notifyGraphResult(t('removedFromSpace'));}else{const added=model.addMaterial(material.id);state=model.getState();selectActual(added);notifyGraphResult(t('saved'));}reflect();}catch(error){notify(displayPublicError(error,locale));}});(work??into).append(edit);
     }
-    if(!inView||pane){if(work)into.append(work);return true;}
-    const actions=el('div','reading-bottom');actions.dataset.zone='comparison';
-    actions.append(button(`↔ ${t('compare')}`,'text-button'),button(`↗ ${t('connect')}`,'text-button'));
-    actions.children[0].addEventListener('click',()=>{closePanel();beginCompare(id);});actions.children[1].addEventListener('click',()=>{closePanel();beginConnect(id);});into.append(actions);if(work)into.append(work);return true;
+    // Comparing and linking the open star stand once, at the top of its card (J2), not again at its foot.
+    if(work)into.append(work);return true;
   }
   function researchSelection(){const id=selectedEdge??selected?.replace(/^material:/,'');return id?{id:index?.resolveId(id)??id,kind:selectedEdge?'relation':'node',lens,route:route?.id??null,step:routeIndex,scroll:reading.scrollTop}:null;}
   // A core relation is drawn on the map as a context link; its address, a record id or an edge id, names that link.
@@ -2542,7 +2545,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function openCollection(){
     if(!collectionReady)void loadMoreCollection().then(()=>{if(!destroyed&&dialog.open&&collectionRoot?.isConnected)collectionView?.refresh();}).catch(()=>{});
     if(dialog.open)dialog.close();dialog.replaceChildren();collectionRoot=makeDialog(t('library'));collectionRoot.classList.add('ps-collection');
-    const collectionHeader=dialog.querySelector('.dialog-top');collectionHeader.insertBefore(localeButtonContainer(),collectionHeader.lastChild);
+    // The library keeps to its books: the page's language and theme stay in one place, the menu under "more".
     const entries=Array.isArray(library.space?.collection)&&library.space.collection.length?library.space.collection:(library.nodes??[]);
     collectionView=mountCollectionView({root:collectionRoot,entries,locale,
       onReadCatalog:()=>{dialog.close();void api.openLibrary().catch(()=>notify(t('unavailable')));},
@@ -2918,7 +2921,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     ownSky:()=>({available:Boolean(ownSky?.known.size),on:ownSkyOn,opened:ownSky?.known.size??0}),toggleOwnSky:force=>setOwnSky(force??!ownSkyOn),
     connectFrom:id=>{beginConnect(graphIdForMaterial(index?.get(id)?.materialId??id));return true;},
     // A route starts at its beginning, or at a given step (1-based), as a workplace returns it (workplaces.mjs).
-    startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools};
+    startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools,menuActions:()=>menuFiles};
   return {root:shell,index,refreshAtlas:()=>{
     if(destroyed)return;
     // The atlas's links changed (accepted links, TOS-D-0089): what was derived from them is derived again.

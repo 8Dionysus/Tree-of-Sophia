@@ -85,6 +85,8 @@ function lift() {
 // the journal and the interface history itself. Quiet by default; the person's choice holds for every door.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const sound = soundContract && sm ? sm.createPlayer(soundContract, {resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
+// The shell's own measures (a turn, a settle, a zoom, a tick) are the contract's `listening`.
+const listen = soundContract?.listening ?? {};
 let lastVoice = 0;
 const recent = [];
 const heard = (result, what) => {
@@ -103,7 +105,7 @@ document.addEventListener('public-research-selection', event => { const id = eve
 document.addEventListener('public-research-workspace-history', event => sounding(event.detail?.direction === 'redo' ? 'tos.page.workspace-redo' : 'tos.page.workspace-undo'));
 // Every touch of the space answers, in a whisper (the «полно» voices): a star under the pointer, the sky turned or
 // zoomed, a sheet opened or closed, a level unfolded, a lens changed; any other button ticks — unless a voice of its
-// own answered it within 60 ms.
+// own answered it first (listening.touch_after_ms).
 const STAR = '.tree-star,.edge-label';
 let hovered = null;
 document.addEventListener('pointerover', event => {
@@ -119,12 +121,12 @@ addEventListener('pointerdown', event => {
 }, {capture: true, passive: true});
 addEventListener('pointermove', event => {
   if (!pressed || pressed.turned || !event.buttons) return;
-  if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) { pressed.turned = true; hear('space.turn'); }
+  if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > listen.turn_px) { pressed.turned = true; hear('space.turn'); }
 }, {capture: true, passive: true});
-addEventListener('pointerup', () => { if (pressed?.turned) setTimeout(() => hear('space.settle'), 120); pressed = null; }, {capture: true, passive: true});
+addEventListener('pointerup', () => { if (pressed?.turned) setTimeout(() => hear('space.settle'), listen.settle_after_ms); pressed = null; }, {capture: true, passive: true});
 let wheelAt = 0;
 addEventListener('wheel', event => {
-  if (!event.target.closest?.(`canvas,${STAR}`) || performance.now() - wheelAt < 350) return;
+  if (!event.target.closest?.(`canvas,${STAR}`) || performance.now() - wheelAt < listen.wheel_ms) return;
   wheelAt = performance.now(); sounding(event.deltaY < 0 ? 'space.zoom-in' : 'space.zoom-out');
 }, {capture: true, passive: true});
 document.addEventListener('toggle', event => { if (event.target.tagName === 'DETAILS') hear(event.target.open ? 'unfold' : 'fold'); }, true);
@@ -134,7 +136,7 @@ addEventListener('click', event => {
   // A control whose result has a voice of its own (a decision, written later) gets no tick.
   if (!control || control.closest?.(STAR) || control.matches?.('[data-decision]')) return;
   const at = performance.now();
-  setTimeout(() => { if (lastVoice < at) hear('touch'); }, 60);
+  setTimeout(() => { if (lastVoice < at) hear('touch'); }, listen.touch_after_ms);
 }, {capture: true, passive: true});
 const sheets = new WeakSet();
 new MutationObserver(records => {
@@ -398,9 +400,9 @@ let leafSound = 0;
 document.addEventListener('tos-learn-progress', event => {
   const walked = Object.keys(progress.steps ?? {}).length, wasFinished = !!progress.finished;
   progress = {...progress, ...event.detail}; render();
-  // The last leaf and the scroll arrive as two saves a moment apart: a leaf waits 250 ms, so the scroll replaces it.
+  // The last leaf and the scroll arrive as two saves a moment apart: a leaf waits (listening.leaf_wait_ms), so the scroll replaces it.
   if (progress.finished && !wasFinished) { clearTimeout(leafSound); hear('path.finished'); }
-  else if (Object.keys(progress.steps ?? {}).length > walked) { clearTimeout(leafSound); leafSound = setTimeout(() => hear('path.step'), 250); }
+  else if (Object.keys(progress.steps ?? {}).length > walked) { clearTimeout(leafSound); leafSound = setTimeout(() => hear('path.step'), listen.leaf_wait_ms); }
 });
 
 context = await json(`${API}context`).catch(() => context);
@@ -419,6 +421,6 @@ new EventSource(`${API}events`).addEventListener('acts', () => void (async () =>
 // The interface stream tells only of changes (it opens with nothing); one the person made here sounded already.
 new EventSource('/__interface/v1/events').addEventListener('changed', () => void interfaceState().then(() => {
   render();
-  if (Date.now() - ownChange > 2500) hear('interface.changed', {by: 'agent'});
+  if (Date.now() - ownChange > listen.own_change_ms) hear('interface.changed', {by: 'agent'});
 }));
-if (!sessionStorage.getItem('tos-app-woke')) { sessionStorage.setItem('tos-app-woke', '1'); setTimeout(() => hear('app.ready'), 400); }
+if (!sessionStorage.getItem('tos-app-woke')) { sessionStorage.setItem('tos-app-woke', '1'); setTimeout(() => hear('app.ready'), listen.wake_after_ms); }
