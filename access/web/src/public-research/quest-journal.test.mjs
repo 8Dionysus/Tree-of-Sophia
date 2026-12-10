@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterEach,describe,expect,it} from 'vitest';
 import {acceptedLinksOf,acceptedLinksOfStand,formatObjects} from '../../../../bonsai/lib/accepted-links.mjs';
-import {applyAccepted,formContext} from '../../../../bonsai/lib/apply-accepted.mjs';
+import {applyAccepted,followBridge,formContext} from '../../../../bonsai/lib/apply-accepted.mjs';
 import {checkForm} from '../../../../bonsai/lib/canon-edits.mjs';
 import {layoutOf} from '../../../../bonsai/lib/canon-writers.mjs';
 import {addressStand,anchorPair,standOfProposal} from '../../../../bonsai/lib/stand-profile.mjs';
@@ -135,6 +135,19 @@ describe('one applier for the whole journal',()=>{
     // Each written into its stand once: the next pass finds nothing to do.
     const again=await applyAccepted({root:home,bridge:'http://127.0.0.1:8742',fetch,readPlace});
     expect([again.added.length,again.edited.length,again.refused.length]).toEqual([0,0,0]);
+  });
+
+  it('follows the bridge for every stand, taking its key from a stand\'s page, not from a page named null',async()=>{
+    const home=checkout(),{fetch:inner}=bridge(journalOf([['z1',proposal('z1',{link:zLink})]])),asked=[],controller=new AbortController();
+    const fetch=async(url,init={})=>{
+      const path=new URL(url).pathname;asked.push(path);
+      if(path==='/__bridge/v1/events'){controller.abort();throw new Error('stopped');}
+      return inner(url,init);
+    };
+    await followBridge({root:home,stand:null,bridge:'http://127.0.0.1:8742',fetch,log:()=>{},signal:controller.signal,retryMs:0});
+    expect(asked[0]).toBe('/aesthetics/');
+    expect(asked).not.toContain('/null/');
+    expect(acceptedLinksOf(JSON.parse(readFileSync(join(home,'bonsai','zarathustra','objects.json'),'utf8'))).map(link=>link.form)).toEqual(['act:z1']);
   });
 
   it('reframes an Aesthetics conception\'s fragment and keeps its locus a string',async()=>{
