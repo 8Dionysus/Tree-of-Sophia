@@ -21,7 +21,7 @@ const use={subject:'plato',image:'rijksmuseum:RP-P-2007-359/whole',role:'author-
 const words=(ru,en)=>({ru,en,es:`${en} (es)`,de:`${en} (de)`,'zh-Hans':`${en}（中）`});
 const caption={use,alt:words('Гравюра: погрудный портрет Платона в профиль, с бородой','Engraving: a bust portrait of Plato in profile, bearded'),basis:['titles.0','made.0','dating']};
 const opening=text=>text.replace(/\s+/g,' ').trim().slice(0,30),closing=text=>text.replace(/\s+/g,' ').trim().slice(-30);
-const fragment={reading:'outlines-balance',index:1,from:{w:'outlines',loc:'I.29'},to:{w:'outlines',loc:'I.11'},opening:opening(fragments['I.11'].texts.grc),closing:closing(fragments['I.11'].texts.grc)};
+const fragment={reading:'outlines-balance',index:1,from:{w:'outlines',loc:'I.29'},to:{w:'outlines',loc:'I.11'},meta:{ru:'I · §§8, 11',en:'I · §§8, 11'},opening:opening(fragments['I.11'].texts.grc),closing:closing(fragments['I.11'].texts.grc)};
 
 describe('the canon forms of the stand\'s own words',()=>{
   it('keep the collection and media modules byte for byte in their builders\' layouts',()=>{
@@ -90,7 +90,7 @@ describe('the applier writes accepted edits',()=>{
     const edits=[record({title}),{...record({caption},'media'),id:'e2'},{...record({fragment}),id:'e3'},{...record({title:{...title,from:{ru:'x',en:'y'}}}),id:'e4'}]
       .map(proposal=>({row:{proposal:proposal.id},proposal,review:review('место говорит это прямо')}));
     const done=writeEdits({root:home,stand:'antiquity',ctx:local,edits,refused});
-    expect(done.map(item=>item.proposal)).toEqual(['e1','e2','e3']);
+    expect(done.map(item=>item.proposal).sort()).toEqual(['e1','e2','e3']);
     expect(refused.map(item=>item.proposal)).toEqual(['e4']);
     const collection=JSON.parse(readFileSync(join(home,'bonsai','antiquity','collection.json'),'utf8'));
     expect(collection.passages.find(item=>item.id==='apology-judge').title.en).toBe(title.to.en);
@@ -104,6 +104,18 @@ describe('the applier writes accepted edits',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
     expect(writeEdits({root:home,stand:'antiquity',ctx:local,edits:[{row:{proposal:'e1'},proposal:record({title}),review:review(' ')}],refused})).toEqual([]);
     expect(refused[0].reason).toMatch(/no reason/);
+  });
+  it('apply competing decisions in the order they were made',()=>{
+    const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
+    const later={...caption,alt:words('Гравюра Бойвена: Платон в профиль, с бородой','Boyvin\'s engraving: Plato in profile, bearded')};
+    // The journal answers newest first: the later decision comes first.
+    const edits=[
+      {row:{proposal:'c2'},proposal:{...record({caption:later},'media'),id:'c2'},review:{...review('Точнее'),at:'2026-12-09T22:00:00.000Z'}},
+      {row:{proposal:'c1'},proposal:{...record({caption},'media'),id:'c1'},review:{...review('Верно'),at:'2026-12-09T21:00:00.000Z'}},
+    ];
+    writeEdits({root:home,stand:'antiquity',ctx:local,edits,refused});
+    const media=JSON.parse(readFileSync(join(home,'bonsai','antiquity','media.json'),'utf8'));
+    expect(media.uses.find(item=>item.subject==='plato'&&item.role==='author-portrait').alt.en).toBe(later.alt.en);
   });
   it('refuse accept-with-edit: an edit form is corrected by a new proposal',()=>{
     const home=checkout(),local=formContext(home,'antiquity',{readPlace}),refused=[];
@@ -155,7 +167,7 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     const {state,box}=show(record({caption},'media'));
     expect(state.ok).toBe(true);
     const img=box.querySelector('.ad-media-image');
-    expect(img.getAttribute('src')).toMatch(/\/full\/240,\/0\/default\.jpg$/);
+    expect(img.getAttribute('src')).toMatch(/\/full\/!240,240\/0\/default\.jpg$/);
     expect(img.getAttribute('alt')).toBe(caption.alt.ru);
     expect([...box.querySelectorAll('.ad-media-grounds dt')].map(node=>node.textContent)).toEqual(['titles.0','made.0','dating']);
     expect(box.querySelector('.ad-source-edition summary').textContent).toBe('Запись поставщика');
@@ -165,6 +177,30 @@ describe('the desk shows the forms of the stand\'s words',async()=>{
     await loadBonsaiCatalog('de');
     const {box}=show(record({title}),'de');
     expect(box.querySelector('.ad-diff-row[data-lang=de] .ad-diff-was').textContent).toBe('Worauf ein Richter achten soll');
+  });
+  it('a fragment of a reading with several places asks for its locator after the change',()=>{
+    const {meta,...bare}=fragment;
+    const result=checkForm(record({fragment:bare}),ctx);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'change.fragment.meta',who:'proposer'}));
+  });
+  it('a fragment of a reading with one place takes the new place\'s locator',()=>{
+    const passages=ctx.collection.passages,judge=passages.find(item=>item.id==='apology-judge'),other=passages.find(item=>item.id==='apology-21d');
+    const to=other.body.cite[0],text=readPlace(to,'grc').text;
+    const proposal=record({fragment:{reading:'apology-judge',index:0,from:judge.body.cite[0],to,opening:text.slice(0,20),closing:text.slice(-20)}});
+    const made=applyEdit(proposal,ctx);
+    expect(made.collection.passages.find(item=>item.id==='apology-judge').meta).toEqual(other.meta);
+  });
+  it('a file-backed image shows its preview from the stand\'s layers',()=>{
+    const met={subject:'epicurus',image:'met:11.90/whole',role:(ctx.media.uses.find(item=>item.image==='met:11.90/whole')??{}).role};
+    const proposal=record({caption:{...caption,use:met,basis:['titles.0']}},'media');
+    const {box}=show(proposal);
+    expect(box.querySelector('.ad-media-image').getAttribute('src')).toMatch(/layers\/sha256\/0a2307b8/);
+  });
+  it('a fragment whose old place cannot be read is not filled',()=>{
+    const failing=formContext(root,'antiquity',{readPlace:(place,language)=>place.loc==='I.29'?{error:'not at hand'}:readPlace(place,language)});
+    const result=checkForm(record({fragment}),failing);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'cite.from.text',who:'bonsai'}));
   });
   it('a fragment as the old place and the new, with its edges; a short alt keeps «Принять» closed',()=>{
     const {state,box}=show(record({fragment}));
