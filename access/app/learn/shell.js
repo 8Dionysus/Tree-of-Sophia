@@ -45,9 +45,22 @@ const toast = el('p', {className: 'toast', role: 'status', hidden: true});
 const help = el('section', {className: 'help', role: 'dialog', ariaLabel: 'Клавиши', hidden: true});
 shadow.append(hint, strip, toast, help);
 
+// The topmost modal is the one opened last (the top layer is not queryable); the strip and the guide live in it.
+const openedDialogs = [];
+new MutationObserver(records => {
+  for (const {target} of records) {
+    if (target.localName !== 'dialog') continue;
+    const at = openedDialogs.indexOf(target); if (at >= 0) openedDialogs.splice(at, 1);
+    if (target.open) openedDialogs.push(target);
+  }
+}).observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
+const isModal = dialog => { try { return dialog.matches(':modal'); } catch { return false; } };
+const topModal = () => [...document.querySelectorAll('dialog[open]')].filter(isModal)
+  .sort((a, b) => openedDialogs.indexOf(a) - openedDialogs.indexOf(b)).at(-1) ?? null;
+
 function placeHost() {
   // A modal sheet makes the rest of the page inert; the strip moves into it to stay at hand, and back when it closes.
-  const modal = [...document.querySelectorAll('dialog[open]')].find(dialog => { try { return dialog.matches(':modal'); } catch { return false; } });
+  const modal = topModal();
   const parent = modal ?? document.body;
   if (host.parentNode !== parent) parent.append(host);
 }

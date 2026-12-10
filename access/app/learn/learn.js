@@ -170,9 +170,22 @@ function say(text) {
   clearTimeout(say.timer); say.timer = setTimeout(() => { toast.hidden = true; }, 6000);
 }
 
+// The topmost modal is the one opened last (the top layer is not queryable); the strip and the guide live in it.
+const openedDialogs = [];
+new MutationObserver(records => {
+  for (const {target} of records) {
+    if (target.localName !== 'dialog') continue;
+    const at = openedDialogs.indexOf(target); if (at >= 0) openedDialogs.splice(at, 1);
+    if (target.open) openedDialogs.push(target);
+  }
+}).observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
+const isModal = dialog => { try { return dialog.matches(':modal'); } catch { return false; } };
+const topModal = () => [...document.querySelectorAll('dialog[open]')].filter(isModal)
+  .sort((a, b) => openedDialogs.indexOf(a) - openedDialogs.indexOf(b)).at(-1) ?? null;
+
 function placeHost() {
   // A modal sheet makes the rest of the page inert; the guide moves into the sheet to stay at hand.
-  const modal = [...document.querySelectorAll('dialog[open]')].find(dialog => { try { return dialog.matches(':modal'); } catch { return false; } });
+  const modal = topModal();
   const parent = modal ?? document.body;
   if (host.parentNode !== parent) parent.append(host);
 }
