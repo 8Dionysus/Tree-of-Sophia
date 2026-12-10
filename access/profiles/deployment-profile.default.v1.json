@@ -80,6 +80,20 @@
     "agent_aim_corrections": 2,
     "agent_turn_retries": 2,
     "agent_pan_strokes": 3,
-    "agent_quiet_rings": 8
+    "agent_quiet_rings": 8,
+    "agent_look_rows": 4000,
+    "agent_predict_points": 200,
+    "agent_replay_gestures": 500,
+    "agent_settle_max_ms": 20000
+  },
+  "agent_kit": {
+    "window_min_width_px": 320,
+    "window_min_height_px": 256,
+    "window_max_width_px": 2560,
+    "window_max_height_px": 1440,
+    "record_min_fps": 10,
+    "record_max_fps": 60,
+    "record_default_fps": 30,
+    "page_tools_wait_ms": 60000
   }
 }

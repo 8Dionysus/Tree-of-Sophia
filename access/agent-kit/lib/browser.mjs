@@ -79,7 +79,7 @@ export function chromiumPath(playwright) {
 export const hasScreen = () => Boolean(process.env.DISPLAY || process.env.WAYLAND_DISPLAY);
 
 /** One window, one page; reopened on demand. onChange fires when the page's tools change. */
-export function createWindow({repo, onChange = () => {}, log = () => {}}) {
+export function createWindow({repo, limits = null, onChange = () => {}, log = () => {}}) {
   let browser = null, context = null, page = null, last = null;
   const errors = [];
   // Opening and closing go one at a time: requests arrive concurrently over stdio, and two launches at once would
@@ -89,7 +89,13 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
   const open = options => serial(() => openNow(options));
   const close = () => serial(closeNow);
 
-  async function openNow({url, width = 1600, height = 1000, headless}) {
+  // The preferred 1600×1000 window, kept inside the selected profile when the caller names no size.
+  const fit = (value, min, max) => Math.min(Math.max(value, min), max);
+  async function openNow({url, width = limits ? fit(1600, limits.window_min_width_px, limits.window_max_width_px) : 1600,
+    height = limits ? fit(1000, limits.window_min_height_px, limits.window_max_height_px) : 1000, headless}) {
+    if (limits) for (const [name, value, min, max] of [['width', width, limits.window_min_width_px, limits.window_max_width_px],
+      ['height', height, limits.window_min_height_px, limits.window_max_height_px]])
+      if (!Number.isInteger(value) || value < min || value > max) throw new Error(`${name} ${value}: профиль развёртывания допускает ${min}–${max} px`);
     const playwright = await loadPlaywright(repo);
     const executablePath = chromiumPath(playwright);
     const head = headless ?? (process.env.TOS_KIT_HEADLESS ? process.env.TOS_KIT_HEADLESS !== '0' : !hasScreen());
@@ -115,7 +121,7 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
     }
     await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 60000});
     last = {url, width, height, headless: head};
-    await waitForTools(Number(process.env.TOS_KIT_WAIT_MS ?? 60000));
+    await waitForTools(Number(process.env.TOS_KIT_WAIT_MS ?? limits?.page_tools_wait_ms ?? 60000));
     return status();
   }
 

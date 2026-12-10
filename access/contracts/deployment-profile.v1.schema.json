@@ -463,6 +463,97 @@
           "maximum": 18446744073709551615,
           "description": "Unit: rings. How far tos.space.turn and zoom look for quiet sky to press on: the free area's middle, then rings 38 px wide and 30 px high around it (ring n has 8n points); with none quiet the gesture is refused rather than pressed on a star or a name. Measured 2026-12-10 in Chromium at 1400\u00d7860: on Aesthetics, Antiquity and Population the middle or the first two rings were quiet; 8 rings reach 266 by 210 px.",
           "default": 8
+        },
+        "agent_look_rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: rows. The most stars tos.space.look returns in one view, and the most ids tos.space.predict takes. Measured 2026-12-10 in Chromium: the largest stand, Population, holds 3,475 stars and dots; all of them come to about 0.5 MB of rows and a look of 25 to 75 ms.",
+          "default": 4000
+        },
+        "agent_predict_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: world points. The most free points tos.space.predict projects in one call, beside stars. Measured 2026-12-10 in Chromium: a prediction of 200 points takes under 1 ms; agents ask for a few corners or a route of tens.",
+          "default": 200
+        },
+        "agent_replay_gestures": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: gestures. The most recorded gestures tos.space.replay makes again in one call. Measured 2026-12-10 in Chromium: a gesture lasts 0.3 to 1.5 s at a person's pace, so 500 make a replay of a few minutes, the length of a recorded session.",
+          "default": 500
+        },
+        "agent_settle_max_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: milliseconds. The longest tos.space.settle may wait for the camera and layout to rest. Measured 2026-12-10 in Chromium: the sky rests in 0.3 to 2.5 s after a gesture; a first view on a slow software renderer took up to 6 s.",
+          "default": 20000
+        }
+      }
+    },
+    "agent_kit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The agent kit (TOS-D-0094): the window it opens for a local agent and the video it records of it. Its tools advertise these bounds in their schemas.",
+      "properties": {
+        "window_min_width_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: CSS pixels. The narrowest window tos_kit_open accepts: the 320 px reflow width of WCAG 2.1 (1.4.10), the narrowest screen the stands are expected to lay out for.",
+          "default": 320
+        },
+        "window_min_height_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: CSS pixels. The lowest window tos_kit_open accepts: the 256 px reflow height of WCAG 2.1 (1.4.10).",
+          "default": 256
+        },
+        "window_max_width_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: CSS pixels. The widest window tos_kit_open accepts; past it a recording loses most of its motion. Measured 2026-12-10 on AbyssPC (Intel Core Ultra 9 285H, 16 threads, headless Chromium, a canvas redrawn every frame, 5 s per run): at 1280\u00d7800 and 1920\u00d71080 the picture changed 58–59 times a second and the recorder wrote 90–98 % of its ticks; at 2560\u00d71440 it changed 29–43 times and wrote about 90 %; at 3840\u00d72160 it changed 11 times and half of the ticks were dropped.",
+          "default": 2560
+        },
+        "window_max_height_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: CSS pixels. The highest window tos_kit_open accepts, paired with window_max_width_px. Measured 2026-12-10 on AbyssPC (Intel Core Ultra 9 285H, 16 threads, headless Chromium, a canvas redrawn every frame, 5 s per run): at 1280\u00d7800 and 1920\u00d71080 the picture changed 58–59 times a second and the recorder wrote 90–98 % of its ticks; at 2560\u00d71440 it changed 29–43 times and wrote about 90 %; at 3840\u00d72160 it changed 11 times and half of the ticks were dropped.",
+          "default": 1440
+        },
+        "record_min_fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: frames per second. The lowest rate tos_kit_record_start accepts: a gesture of the agent's hand takes 300 to 600 ms, so 10 fps still shows it in 3 to 6 frames.",
+          "default": 10
+        },
+        "record_max_fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: frames per second. The highest rate tos_kit_record_start accepts: the picture itself changed at most 59 times a second. Measured 2026-12-10 on AbyssPC (Intel Core Ultra 9 285H, 16 threads, headless Chromium, a canvas redrawn every frame, 5 s per run): at 1280\u00d7800 and 1920\u00d71080 the picture changed 58–59 times a second and the recorder wrote 90–98 % of its ticks; at 2560\u00d71440 it changed 29–43 times and wrote about 90 %; at 3840\u00d72160 it changed 11 times and half of the ticks were dropped.",
+          "default": 60
+        },
+        "record_default_fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: frames per second. The rate of a recording that names none: up to 1920\u00d71080 the recorder wrote 90 % or more of 30 ticks a second in every run. Measured 2026-12-10 on AbyssPC (Intel Core Ultra 9 285H, 16 threads, headless Chromium, a canvas redrawn every frame, 5 s per run): at 1280\u00d7800 and 1920\u00d71080 the picture changed 58–59 times a second and the recorder wrote 90–98 % of its ticks; at 2560\u00d71440 it changed 29–43 times and wrote about 90 %; at 3840\u00d72160 it changed 11 times and half of the ticks were dropped.",
+          "default": 30
+        },
+        "page_tools_wait_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: milliseconds. How long tos_kit_open waits for the opened page to register its tools before it answers with what it has. A cold vite dev server built the first page on AbyssPC in tens of seconds (2026-12-09); TOS_KIT_WAIT_MS overrides it for one run.",
+          "default": 60000
         }
       }
     }

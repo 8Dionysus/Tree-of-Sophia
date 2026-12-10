@@ -20,6 +20,7 @@ import {createWindow} from './lib/browser.mjs';
 import {createRecorder, freshName, videosDir} from './lib/record.mjs';
 import {capabilities, playbooks} from './lib/capabilities.mjs';
 import {DOORS, STANDS, findDoor, standUrl} from './lib/targets.mjs';
+import {agentKitProfile} from './lib/profile.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(process.env.TOS_KIT_REPO ?? join(here, '..', '..'));
@@ -27,8 +28,9 @@ const PLAYBOOKS = join(here, 'playbooks');
 const log = message => process.stderr.write(`tos-kit: ${message}\n`);
 
 let mcp = null;
-const window = createWindow({repo, log, onChange: () => mcp?.notifyToolsChanged()});
-const recorder = createRecorder({log});
+const limits = agentKitProfile(repo);
+const window = createWindow({repo, log, limits, onChange: () => mcp?.notifyToolsChanged()});
+const recorder = createRecorder({log, limits});
 let door = null;
 
 // ---------------------------------------------------------------- the bridge's act journal
@@ -67,7 +69,7 @@ const KIT = [
   {name: 'tos_kit_open', annotations: {readOnlyHint: false},
     description: `Open a stand of the Tree in the agent's own Chromium window (visible on the desktop when there is one) and mirror every tool the page registers. Door: the running one (work = «Ваше Древо» :8743, practice = «Полигон» :8745) unless named; or pass url. operator: off | soft (the hand tidies what covers its target before each move) | full (a clean frame: only what matters for a recording). Call again to go to another stand; the window stays.`,
     inputSchema: object({stand: {type: 'string', enum: STANDS}, door: {type: 'string', enum: Object.keys(DOORS)}, url: {type: 'string'}, operator: {type: 'string', enum: ['off', 'soft', 'full']},
-      focus: {type: 'string', description: 'an item id to open first'}, width: {type: 'integer', minimum: 320, maximum: 7680}, height: {type: 'integer', minimum: 240, maximum: 4320}, headless: {type: 'boolean'}})},
+      focus: {type: 'string', description: 'an item id to open first'}, width: {type: 'integer', minimum: limits.window_min_width_px, maximum: limits.window_max_width_px}, height: {type: 'integer', minimum: limits.window_min_height_px, maximum: limits.window_max_height_px}, headless: {type: 'boolean'}})},
   {name: 'tos_kit_status', annotations: read, description: 'What is open now: the door, the page, how many page and bridge tools there are, whether a recording runs.', inputSchema: object()},
   {name: 'tos_kit_call', annotations: {readOnlyHint: false},
     description: 'Call any page or bridge tool by its Tree name (tos.space.look, tos.act.manifest …). For a client that does not refresh its tool list when the page adds tools; otherwise call the mirrored tool directly.',
@@ -76,7 +78,7 @@ const KIT = [
     inputSchema: object({path: {type: 'string'}, full_page: {type: 'boolean'}})},
   {name: 'tos_kit_record_start', annotations: {readOnlyHint: false},
     description: `Start recording the agent window to a video (H.264 MP4 where ffmpeg has it; default folder ${videosDir()}). For a clean recording open the stand with operator: full first. idle: cut (default) leaves out the time the agent spends thinking between tool calls, so the video holds only the gestures and their settling; keep records real time.`,
-    inputSchema: object({path: {type: 'string'}, fps: {type: 'integer', minimum: 10, maximum: 60}, idle: {type: 'string', enum: ['cut', 'keep']}})},
+    inputSchema: object({path: {type: 'string'}, fps: {type: 'integer', minimum: limits.record_min_fps, maximum: limits.record_max_fps, default: limits.record_default_fps}, idle: {type: 'string', enum: ['cut', 'keep']}})},
   {name: 'tos_kit_record_stop', annotations: {readOnlyHint: false}, description: 'Stop the recording and return its file, length and frame count.', inputSchema: object()},
   {name: 'tos_kit_capabilities', annotations: read,
     description: 'What the Tree offers an agent, read from its contracts now: keys (keymap), page commands, act kinds and categories, agent roles, canon forms (what a proposal must fill), interface edits with rollback. Pass section to read one.',

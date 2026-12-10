@@ -72,6 +72,7 @@ const W = {
   familyReview: {ru: 'Рассмотрение — пока открыт стол решений', en: 'Review — while the decision desk is open'},
   familySpace: {ru: 'Пространство — когда клавиатура не в поле', en: 'Space — when the keyboard is not in a field'},
   familyWorkplaces: {ru: 'Рабочие места', en: 'Workplaces'},
+  familyWorld: {ru: 'Мир Древа', en: 'The world of the Tree'},
   personOnly: {ru: '{0} · только человек', en: '{0} · person only'},
   helpFoot: {ru: 'Клавиши стоят на месте в любой раскладке: Alt+R — это и Alt+К. Клавиши пространства можно переназначить: Ctrl+K → «Настройки управления». Агент жмёт те же сочетания (tos.keys.press), кроме решений.',
     en: 'Keys stay in place in any layout: Alt+R is also Alt+К. The keys of the space can be reassigned: Ctrl+K → “Control settings”. An agent presses the same chords (tos.keys.press), except decisions.'},
@@ -426,6 +427,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     {title: 'familyReview', test: item => item.scope === 'review'},
     {title: 'familySpace', test: item => item.scope === 'space' && !/^(workplace)/.test(item.id)},
     {title: 'familyWorkplaces', test: item => /^workplace/.test(item.id)},
+    {title: 'familyWorld', test: item => item.scope === 'world'},
   ];
   // F1 lists what can be done here: the shell's own actions this page has, the desk's keys where there is a desk, the
   // operator mode where it is loaded (as an agent's tos.keys.map does, page-agent.mjs).
@@ -434,6 +436,8 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
     'access/web/src/public-research/act-desk.mjs': () => reviewHere(),
     'access/web/src/public-research/operator-mode.mjs': () => document.documentElement.dataset.tosOperator !== undefined,
     'access/web/src/public-research/action-layer.mjs': () => !!window.tosPublicResearch?.actions,
+    // The world's keys are the home's (its Alt+W, the way back to it, is on every page).
+    'access/web/src/home/world-keys.mjs': item => item.scope === 'anywhere' || !!window.tosWorld,
   };
   // The research page's own owners (the space, its workplaces) are here only on a page that has one; the home has none.
   const ownerHere = item => OWNED[item.owner]?.(item) ?? (item.owner.startsWith('access/web/src/public-research/') ? !!window.tosPublicResearch : true);
@@ -472,7 +476,9 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
         ariaChecked: String(now.mode === id), textContent: localeValue({ru: soundContract.modes[id].ru, en: soundContract.modes[id].en}, lang()), onclick: async () => { await setSound({mode: id}); openHelp(); }})));
     const volume = el('input', {type: 'range', min: 0, max: 1, step: 0.05, value: now.volume, ariaLabel: t('volume')});
     volume.oninput = () => sound.set({volume: Number(volume.value)});
-    volume.onchange = async () => { await setSound({volume: Number(volume.value)}); sound.play('sound-on', {force: true}); };
+    // The new loudness is set first (setSound applies it before it saves), then heard at once under the current mode:
+    // muted stays muted, and only a later change of the settings can cancel the confirmation.
+    volume.onchange = () => { const saving = setSound({volume: Number(volume.value)}); if (sound.settings.mode !== 'off') sound.play('sound-on', {force: true}); void saving; };
     const hand = el('input', {type: 'checkbox', checked: !!now.hand});
     hand.onchange = async () => { await setSound({hand: hand.checked}); if (hand.checked) sound.play('hand', {by: 'agent'}); };
     return el('section', {className: 'sound'}, el('h3', {textContent: t('soundTitle')}), modes,

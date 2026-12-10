@@ -5,13 +5,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn, execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
-import {mkdtempSync, existsSync, statSync, readdirSync, readFileSync} from 'node:fs';
+import {mkdtempSync, writeFileSync, existsSync, statSync, readdirSync, readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {wireName} from './lib/mcp.mjs';
 import {capabilities, playbooks} from './lib/capabilities.mjs';
-import {loadPlaywright} from './lib/browser.mjs';
+import {loadPlaywright, createWindow} from './lib/browser.mjs';
+import {agentKitProfile} from './lib/profile.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..');
@@ -53,6 +54,28 @@ test('every playbook is a skill with a name and a description', () => {
     assert.ok(one.description.split(/\s+/).length <= 100, `${one.name}: discovery description over 100 words`);
     assert.ok(one.body.split(/\s+/).length <= 2000, `${one.name}: body over 2000 words`);
   }
+});
+
+test('the kit takes its limits from the deployment profile', async () => {
+  const base = agentKitProfile(repo, '');
+  const schema = JSON.parse(readFileSync(join(repo, 'access/contracts/deployment-profile.v1.schema.json'), 'utf8')).properties.agent_kit;
+  for (const [key, field] of Object.entries(schema.properties)) assert.equal(base[key], field.default, key);
+  assert.deepEqual(Object.keys(base).sort(), Object.keys(schema.properties).sort());
+  const dir = mkdtempSync(join(tmpdir(), 'tos-kit-profile-'));
+  const profile = (name, agent_kit, schema_version = 'tos_deployment_profile_v1') => {
+    const path = join(dir, name); writeFileSync(path, JSON.stringify({schema_version, agent_kit})); return path;
+  };
+  const own = agentKitProfile(repo, profile('own.json', {record_max_fps: 30, record_default_fps: 24}));
+  assert.equal(own.record_max_fps, 30); assert.equal(own.record_default_fps, 24);
+  assert.equal(own.window_max_width_px, base.window_max_width_px, 'missing fields inherit the default');
+  const small = profile('small.json', {window_max_width_px: 1280, window_max_height_px: 800});
+  const tiny = createWindow({repo, limits: agentKitProfile(repo, small)});
+  await assert.rejects(tiny.open({url: 'about:blank', width: 1600}), /1600/, 'an explicit size outside the profile is refused');
+  assert.throws(() => agentKitProfile(repo, profile('extra.json', {extra: 1})), /extra/);
+  assert.throws(() => agentKitProfile(repo, profile('zero.json', {record_min_fps: 0})), /целое/);
+  assert.throws(() => agentKitProfile(repo, profile('fps.json', {record_default_fps: 90})), /record_default_fps/);
+  assert.throws(() => agentKitProfile(repo, profile('window.json', {window_min_width_px: 4000})), /окно/);
+  assert.throws(() => agentKitProfile(repo, profile('wrong.json', {}, 'other')), /tos_deployment_profile_v1/);
 });
 
 const PAGE = `<!doctype html><title>stand</title><body style="background:#123"><div id=n>0</div><script>
@@ -108,18 +131,28 @@ test('an agent opens a stand and gets its page tools, the bridge and a recording
     });
   });
   const videos = mkdtempSync(join(tmpdir(), 'tos-kit-'));
-  const kit = client({TOS_KIT_BRIDGE: `http://127.0.0.1:${bridge.address().port}`, TOS_KIT_HEADLESS: '1', TOS_KIT_VIDEOS: videos});
+  // A profile narrower than the preferred 1600×1000 window: opening without a size must still fit it.
+  const small = join(videos, 'profile.json');
+  writeFileSync(small, JSON.stringify({schema_version: 'tos_deployment_profile_v1', agent_kit: {window_max_width_px: 1280, window_max_height_px: 800}}));
+  const kit = client({TOS_DEPLOYMENT_PROFILE: small, TOS_KIT_BRIDGE: `http://127.0.0.1:${bridge.address().port}`, TOS_KIT_HEADLESS: '1', TOS_KIT_VIDEOS: videos});
   try {
     const init = await kit.request('initialize', {protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {name: 'test', version: '0'}});
     assert.equal(init.result.serverInfo.name, 'tos');
     kit.notify('notifications/initialized');
 
-    let names = (await kit.request('tools/list')).result.tools.map(t => t.name);
+    const listed = (await kit.request('tools/list')).result.tools;
+    const limits = agentKitProfile(repo, small);
+    const openSchema = listed.find(t => t.name === 'tos_kit_open').inputSchema.properties;
+    assert.equal(openSchema.width.maximum, limits.window_max_width_px, 'the window bound comes from the profile');
+    assert.equal(openSchema.height.minimum, limits.window_min_height_px);
+    const fps = listed.find(t => t.name === 'tos_kit_record_start').inputSchema.properties.fps;
+    assert.deepEqual([fps.minimum, fps.maximum, fps.default], [limits.record_min_fps, limits.record_max_fps, limits.record_default_fps]);
+    let names = listed.map(t => t.name);
     assert.ok(names.includes('tos_kit_open') && names.includes('tos_act_manifest'));
     assert.ok(names.every(name => /^[A-Za-z0-9_-]{1,64}$/.test(name)));
 
     const url = `http://127.0.0.1:${page.address().port}/antiquity/`;
-    const opened = JSON.parse((await kit.request('tools/call', {name: 'tos_kit_open', arguments: {url, operator: 'full', width: 800, height: 600}})).result.content[0].text);
+    const opened = JSON.parse((await kit.request('tools/call', {name: 'tos_kit_open', arguments: {url, operator: 'full'}})).result.content[0].text);
     assert.deepEqual(opened.page_tools.sort(), ['tos.page.bump', 'tos.space.look', 'tos.space.operator']);
     assert.deepEqual(opened.operator, {mode: 'full'});
     assert.ok(kit.notes.some(n => n.method === 'notifications/tools/list_changed'));
