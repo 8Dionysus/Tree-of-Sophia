@@ -2,16 +2,19 @@
 // in each, the last stand of all. The world lays its path stones and chooses the next step from it; nothing leaves
 // the browser and no stand depends on it.
 const KEY='tos.world.walk.v1';
+// A browser that denies storage throws on the very read of localStorage, so it is reached only inside a guard.
+const storageOf=given=>{try{return given??globalThis.localStorage??null;}catch{return null;}};
 
 /** The walk as stored: {stands:{id:{first,last,href}}, last:id|null}. */
-export function readWalk(storage=globalThis.localStorage){
-  try{const value=JSON.parse(storage?.getItem(KEY)??'null');if(value&&typeof value.stands==='object')return value;}catch{}
+export function readWalk(given){
+  try{const value=JSON.parse(storageOf(given)?.getItem(KEY)??'null');if(value&&typeof value.stands==='object')return value;}catch{}
   return {stands:{},last:null};
 }
 
 /** Remember that the reader is in `stand` at `href` now. */
-export function rememberPlace(stand,href,{storage=globalThis.localStorage,now=()=>new Date().toISOString()}={}){
+export function rememberPlace(stand,href,{storage:given,now=()=>new Date().toISOString()}={}){
   if(!stand)return;
+  const storage=storageOf(given);
   const walk=readWalk(storage),at=now(),known=walk.stands[stand];
   walk.stands[stand]={first:known?.first??at,last:at,href:String(href??'')};walk.last=stand;
   try{storage?.setItem(KEY,JSON.stringify(walk));}catch{}

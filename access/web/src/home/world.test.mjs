@@ -111,6 +111,12 @@ describe('what the world remembers and turns toward',()=>{
     expect(nextStep(stands,{walk:{stands:{zarathustra:{}},last:null}})).toEqual({stand:'antiquity',why:'unwalked'});
     expect(nextStep(stands,{walk:{stands:Object.fromEntries(stands.map(stand=>[stand.id,{}])),last:null}})).toBe(null);
   });
+  it('keeps working where the browser denies storage',()=>{
+    const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw new Error('SecurityError');}});
+    try{expect(readWalk()).toEqual({stands:{},last:null});expect(()=>rememberPlace('antiquity','/antiquity/')).not.toThrow();}
+    finally{if(descriptor)Object.defineProperty(globalThis,'localStorage',descriptor);else delete globalThis.localStorage;}
+  });
   it('finds which stand a proposal concerns by the address it targets',()=>{
     const ids=stands.map(stand=>stand.id);
     expect(questsByStand([{targets:['place:antiquity:grc:x']},{targets:['stand:population']},{targets:['tos.work.x']},null],ids)).toEqual({byStand:{antiquity:1,population:1},elsewhere:1});
