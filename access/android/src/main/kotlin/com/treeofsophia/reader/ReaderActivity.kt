@@ -6,6 +6,8 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Insets
 import android.net.Uri
@@ -41,6 +43,7 @@ class ReaderActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        keepPhoneUpright(resources.configuration)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         else @Suppress("DEPRECATION") run {
@@ -179,6 +182,21 @@ class ReaderActivity : Activity() {
         }
     }
 
+    // A phone keeps the stands upright: the map, its tools and the reading sheet need a tall screen, and a phone
+    // turned sideways leaves the map a strip. Tablets and unfolded screens turn freely.
+    private fun keepPhoneUpright(configuration: Configuration) {
+        requestedOrientation = if (configuration.smallestScreenWidthDp in 1 until 600) {
+            ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    override fun onConfigurationChanged(configuration: Configuration) {
+        super.onConfigurationChanged(configuration)
+        keepPhoneUpright(configuration)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -233,7 +251,14 @@ class ReaderActivity : Activity() {
         }
         reader.evaluateJavascript("window.tosAndroidBack?.() === true") { handled ->
             if (handled != "true" && readerAvailable) {
-                if (reader.canGoBack()) reader.goBack() else finish()
+                // The choice of stands is the app's first screen; a stand opened from a link returns to it.
+                val page = LocalSite.page(reader.url)
+                when {
+                    page == "" -> finish()
+                    reader.canGoBack() -> reader.goBack()
+                    page != null -> reader.loadUrl("${LocalSite.ORIGIN}/")
+                    else -> finish()
+                }
             }
         }
     }

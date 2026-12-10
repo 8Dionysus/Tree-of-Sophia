@@ -62,3 +62,13 @@
 
 .corpus-reader .cr-ui-locale{flex:none;max-width:132px;min-height:36px;border:1px solid var(--cr-rule);border-radius:5px;padding:4px 7px;background:var(--cr-bg);color:var(--cr-ink);font:12px/1.4 system-ui,sans-serif}
 @media(max-width:600px){.corpus-reader .cr-ui-locale{max-width:106px;font-size:11px}}
+/* On a phone the book's title keeps the header: the skip to the text appears only for the keyboard, the author is
+   named again at the head of the text, and the interface language takes no more room than its name. */
+@media(max-width:600px){
+  .cr-header{gap:6px;padding:6px 8px}
+  .cr-header .cr-icon,.cr-header .cr-close{flex:none;min-width:44px;min-height:44px;padding:0!important}
+  .cr-header .cr-jump-text:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0}
+  .cr-title p{display:none}
+  .cr-title h1{font-size:18px}
+  .corpus-reader .cr-ui-locale{max-width:92px;min-height:36px;padding:4px 4px}
+}
