@@ -9,6 +9,7 @@ import {formOf,sourceTiers} from '../../../../bonsai/lib/canon-forms.mjs';
 import {formProblems,RECORD_LABELS} from '../../../../bonsai/lib/canon-edits.mjs';
 import FORMS from '../../../contracts/canon-forms.v1.json' with {type:'json'};
 import {localeText} from './locale.mjs';
+import {bonsaiTranslation} from '../../../../bonsai/lib/locales.mjs';
 
 const FIELD_LABELS=new Map(FORMS.forms.flatMap(form=>form.fields.map(field=>[field.path,field.label])));
 const labelOf=(path,locale)=>{
@@ -166,8 +167,10 @@ function diffTable(el,say,{was,becomes,locale}){
   table.append(head);
   const row=lang=>{
     const line=el('div','ad-diff-row');line.dataset.lang=lang;
-    const old=el('span','ad-diff-was',was?.[lang]??'—');
-    if(!was?.[lang])old.dataset.empty='true';
+    // The modules keep Russian and English; another language's words stand in the bonsai's catalogue, keyed by the English.
+    const before=was?.[lang]??(was?.en?bonsaiTranslation(was.en,lang):undefined);
+    const old=el('span','ad-diff-was',before??'—');
+    if(!before)old.dataset.empty='true';
     const fresh=el('span','ad-diff-new',becomes?.[lang]??'—');if(!becomes?.[lang])fresh.dataset.empty='true';
     old.lang=lang;fresh.lang=lang;
     line.append(el('span','ad-diff-lang',lang),old,fresh);return line;
