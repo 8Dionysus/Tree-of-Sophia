@@ -12,6 +12,8 @@ import {connectResearchPage} from './page-agent.mjs';
 import {mountActionLayer} from './action-layer.mjs';
 import {mountActDesk} from './act-desk.mjs';
 import {androidBuild,mountAndroidSurface} from '../platform/android.mjs';
+import {keepPlace} from '../home/world-memory.mjs';
+import {mountWorldDoor} from '../home/world-keys.mjs';
 import {createControlPrefs} from './control-prefs.mjs';
 // How this device steers the stand: one set of preferences for the space, its keys and the reading size.
 const controlPrefs=createControlPrefs();
@@ -565,10 +567,14 @@ async function start() {
   actDesk=mountActDesk({shell:spaceView.root,actionLayer,space:spaceView,acts:actJournal,registry:pageAgent.registry,api:window.tosPublicResearch,locale:()=>locale,profile});
   // At the person's bridge, links accepted at the desk reach the map once the bonsai's applier writes them (TOS-D-0089).
   stopAcceptedLinks=mountAcceptedLinks({profile,library:publicSpace.library,space:spaceView,acts:actJournal});
-  mountAndroidSurface({stand:profile,getAddress:()=>{
+  const placeOf=()=>{
     if(location.hash)return location.href;
     return actionLayer.linkTo(actionLayer.currentTarget());
-  }});
+  };
+  mountAndroidSurface({stand:profile,getAddress:placeOf});
+  // The world of the site's own address lays its path and chooses the next step from the places walked (TOS-D-0100).
+  keepPlace(profile,placeOf);
+  mountWorldDoor({href:()=>{const url=new URL(homeUrl,location.href);url.searchParams.set('lang',locale);url.searchParams.set('from',profile);return url.href;}});
   workspaceView?.render();
   if (manifest && corpusInfo) {
     // Aesthetics keeps its own count while it reads through the Antiquity fallback.

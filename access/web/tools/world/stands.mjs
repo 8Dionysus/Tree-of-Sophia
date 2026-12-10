@@ -1,0 +1,90 @@
+// The world of the Tree (TOS-D-0100): which bonsai grow on it and how far each is grafted, read from the bonsai
+// themselves when the site is built. A stand is any bonsai whose manifest names a stand path and whose page the site
+// has (access/web/<id>/index.html); a new bonsai with its page joins the world, the stands' bars and the build with no
+// list to edit. Node only: the browser receives the result as `virtual:tos-world`.
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
+import {join} from 'node:path';
+
+const json = path => JSON.parse(readFileSync(path, 'utf8'));
+const LANGUAGES = ['ru', 'en', 'es', 'de', 'zh-Hans'];
+
+/** The words of a manifest in every interface language it gives: its own two and any it carries beside them. */
+const words = value => Object.fromEntries(LANGUAGES.filter(language => typeof value?.[language] === 'string').map(language => [language, value[language]]));
+
+/**
+ * How far a bonsai is grafted onto the Tree, ring by ring: for each kind of identity in its graft map (works, agents,
+ * places…), how many the Tree already holds (resolved) and how many its source owner's route would have to mint.
+ */
+export function graftRings(identities) {
+  const rings = [];
+  for (const [kind, value] of Object.entries(identities ?? {})) {
+    if (!value || typeof value !== 'object' || ['checked'].includes(kind)) continue;
+    const items = Array.isArray(value) ? value : Object.values(value);
+    if (!items.length || typeof items[0] !== 'object' || !('status' in items[0])) continue;
+    let resolved = 0, toMint = 0;
+    for (const item of items) item?.status === 'resolved' ? resolved++ : toMint++;
+    rings.push({kind, resolved, toMint});
+  }
+  return rings;
+}
+
+/** One stand of the world from its bonsai's home; null when the bonsai serves no stand of this site. */
+export function standOf(root, id) {
+  const home = join(root, 'bonsai', id), manifestPath = join(home, 'bonsai.json');
+  if (!existsSync(manifestPath)) return null;
+  const manifest = json(manifestPath);
+  if (manifest.schema !== 'tos.bonsai.v1' || manifest.id !== id || typeof manifest.stand?.path !== 'string') return null;
+  if (!existsSync(join(root, 'access', 'web', id, 'index.html'))) return null;
+  const graft = manifest.modules?.find(module => module.format === 'tos.bonsai.identities.v1' && !module.borrowed);
+  const identities = graft && existsSync(join(home, graft.path)) ? json(join(home, graft.path)) : null;
+  const rings = graftRings(identities);
+  return {
+    id,
+    path: manifest.stand.path,
+    title: words(manifest.title),
+    summary: words(manifest.summary),
+    grafted: manifest.graft?.grafted ?? null,
+    checked: identities?.checked?.date ?? null,
+    rings,
+    resolved: rings.reduce((sum, ring) => sum + ring.resolved, 0),
+    total: rings.reduce((sum, ring) => sum + ring.resolved + ring.toMint, 0),
+  };
+}
+
+/**
+ * Every stand of the world, in the order the Tree grew them: by the day each bonsai was grafted, then by its id. The
+ * earliest branch is the lowest on the trunk.
+ */
+export function readWorld(root) {
+  const ids = readdirSync(join(root, 'bonsai'), {withFileTypes: true}).filter(entry => entry.isDirectory()).map(entry => entry.name);
+  const stands = ids.map(id => standOf(root, id)).filter(Boolean)
+    .sort((a, b) => String(a.grafted ?? '9999').localeCompare(String(b.grafted ?? '9999')) || a.id.localeCompare(b.id));
+  return {schema: 'tos.world.v1', stands};
+}
+
+/** The build's pages: one for each stand of the world, and the site's own. */
+export function worldInputs(root) {
+  const web = join(root, 'access', 'web');
+  const pages = [...readWorld(root).stands.map(stand => stand.id), 'not-found', 'home'];
+  return Object.fromEntries(pages.map(page => [`${page}/index`, join(web, page, 'index.html')]));
+}
+
+/** `virtual:tos-world`: the world as the browser reads it, rebuilt when a manifest or graft map changes. */
+export function worldPlugin({root}) {
+  const id = 'virtual:tos-world';
+  return {
+    name: 'tos-world',
+    resolveId: candidate => candidate === id ? '\0' + id : null,
+    load(candidate) {
+      if (candidate !== '\0' + id) return null;
+      const world = readWorld(root);
+      for (const stand of world.stands) {
+        this.addWatchFile(join(root, 'bonsai', stand.id, 'bonsai.json'));
+        const manifest = json(join(root, 'bonsai', stand.id, 'bonsai.json'));
+        const graft = manifest.modules?.find(module => module.format === 'tos.bonsai.identities.v1');
+        if (graft) this.addWatchFile(join(root, 'bonsai', stand.id, graft.path));
+      }
+      return `export default ${JSON.stringify(world)};`;
+    },
+  };
+}

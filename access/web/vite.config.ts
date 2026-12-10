@@ -12,6 +12,9 @@ import { siteLayers } from "./site-layers.mjs";
 // commit, with the panel «Интерфейс» to go back.
 import { interfaceEdits } from "./tools/interface-edits/plugin.mjs";
 import { learnPath } from "../app/learn/plugin.mjs";
+// The world of the Tree (TOS-D-0100): its stands are the bonsai that serve one, read from the bonsai when the site is built.
+import { worldInputs, worldPlugin } from "./tools/world/stands.mjs";
+const REPO = fileURLToPath(new URL("../..", import.meta.url));
 
 // What a page would otherwise compute before its first view, known when it is built:
 // - the research core's revision, the digest of its canonical form (bonsai/lib/history.mjs);
@@ -111,7 +114,7 @@ export default defineConfig(({ mode }) => {
   const bridge = live ? process.env.TOS_BRIDGE : undefined;
   return {
   base: "/__research/",
-  plugins: [buildFacts(), aestheticsPlaceLabels(), acceptedLinks(), devJsonImports(), ...(publicResearch || android ? [siteLayers()] : []),
+  plugins: [buildFacts(), worldPlugin({root: REPO}), aestheticsPlaceLabels(), acceptedLinks(), devJsonImports(), ...(publicResearch || android ? [siteLayers()] : []),
     ...(live ? [interfaceEdits({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge}),
       // The path of initiation of the desktop application (access/app): its lessons and the scroll of what was learned.
       learnPath({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge})] : [])],
@@ -139,14 +142,7 @@ export default defineConfig(({ mode }) => {
     outDir: android ? "../android/build/site" : publicResearch ? "../deploy/cloudflare-worker/dist-public-research" : "dist",
     emptyOutDir: true,
     rollupOptions: {
-      input: {
-        'zarathustra/index':fileURLToPath(new URL('./zarathustra/index.html',import.meta.url)),
-        'antiquity/index':fileURLToPath(new URL('./antiquity/index.html',import.meta.url)),
-        'aesthetics/index':fileURLToPath(new URL('./aesthetics/index.html',import.meta.url)),
-        'population/index':fileURLToPath(new URL('./population/index.html',import.meta.url)),
-        'not-found/index':fileURLToPath(new URL('./not-found/index.html',import.meta.url)),
-        'home/index':fileURLToPath(new URL('./home/index.html',import.meta.url)),
-      },
+      input: worldInputs(REPO),
       output: {
         entryFileNames: chunk=>`assets/${chunk.name.replaceAll('/','-')}.js`,
         chunkFileNames: "assets/[name]-[hash].js",

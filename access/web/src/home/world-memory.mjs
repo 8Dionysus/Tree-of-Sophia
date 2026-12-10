@@ -1,0 +1,51 @@
+// What the world remembers of the reader's walk, in this browser only: the stands they have entered and the last place
+// in each, the last stand of all. The world lays its path stones and chooses the next step from it; nothing leaves
+// the browser and no stand depends on it.
+const KEY='tos.world.walk.v1';
+
+/** The walk as stored: {stands:{id:{first,last,href}}, last:id|null}. */
+export function readWalk(storage=globalThis.localStorage){
+  try{const value=JSON.parse(storage?.getItem(KEY)??'null');if(value&&typeof value.stands==='object')return value;}catch{}
+  return {stands:{},last:null};
+}
+
+/** Remember that the reader is in `stand` at `href` now. */
+export function rememberPlace(stand,href,{storage=globalThis.localStorage,now=()=>new Date().toISOString()}={}){
+  if(!stand)return;
+  const walk=readWalk(storage),at=now(),known=walk.stands[stand];
+  walk.stands[stand]={first:known?.first??at,last:at,href:String(href??'')};walk.last=stand;
+  try{storage?.setItem(KEY,JSON.stringify(walk));}catch{}
+}
+
+/** Keep the stand's place while the reader is there: on leaving, hiding and moving within it. */
+export function keepPlace(stand,getAddress=()=>location.href,view=globalThis){
+  const remember=()=>{try{const url=new URL(getAddress()??view.location.href,view.location.href);rememberPlace(stand,url.pathname+url.search+url.hash);}catch{}};
+  remember();
+  view.addEventListener?.('pagehide',remember);view.addEventListener?.('hashchange',remember);
+  view.document?.addEventListener?.('visibilitychange',()=>{if(view.document.hidden)remember();});
+  return remember;
+}
+
+/**
+ * The next step of the world, the one thing it turns toward: a stand where proposals wait for the person's decision,
+ * else the place where the reader stopped, else the first branch they have not yet walked (in the order the Tree grew).
+ */
+export function nextStep(stands,{quests={},walk={stands:{},last:null}}={}){
+  const ids=stands.map(stand=>stand.id);
+  const waiting=ids.map(id=>[id,quests[id]??0]).filter(([,count])=>count>0).sort((a,b)=>b[1]-a[1]);
+  if(waiting.length)return {stand:waiting[0][0],why:'waiting',count:waiting[0][1]};
+  if(walk.last&&ids.includes(walk.last)&&walk.stands[walk.last]?.href)return {stand:walk.last,why:'continue',href:walk.stands[walk.last].href};
+  const fresh=ids.find(id=>!walk.stands[id]);
+  return fresh?{stand:fresh,why:'unwalked'}:null;
+}
+
+/** Which proposals in review wait at which stand, by the addresses they target (place:<stand>:…, stand:<stand>). */
+export function questsByStand(records,ids){
+  const out={},known=new Set(ids);let elsewhere=0;
+  for(const record of records){
+    if(!record)continue;
+    const stand=(record.targets??[]).map(address=>/^(?:place|stand):([a-z0-9-]+)/.exec(String(address))?.[1]??ids.find(id=>new RegExp(`(^|[^a-z])${id}([^a-z]|$)`).test(String(address)))).find(id=>known.has(id));
+    if(stand)out[stand]=(out[stand]??0)+1;else elsewhere++;
+  }
+  return {byStand:out,elsewhere};
+}
