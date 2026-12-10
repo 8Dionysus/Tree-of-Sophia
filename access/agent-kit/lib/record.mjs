@@ -34,8 +34,17 @@ export function createRecorder({log = () => {}} = {}) {
   const TAIL_MS = 700;
   const activity = {start() { busy += 1; lastBusy = Date.now(); }, end() { busy = Math.max(0, busy - 1); lastBusy = Date.now(); }};
 
-  async function start(page, {path, fps = 30, name = 'tos', idle = 'cut'} = {}) {
+  // Calls come in concurrently over stdio: the slot is taken before the first await, so a second start is refused
+  // instead of leaving an encoder and a capture running that no stop() can reach.
+  let starting = false;
+  async function start(page, options) {
     if (session) throw new Error(`Запись уже идёт: ${session.path}`);
+    if (starting) throw new Error('Запись уже запускается.');
+    starting = true;
+    try { return await begin(page, options); } finally { starting = false; }
+  }
+
+  async function begin(page, {path, fps = 30, name = 'tos', idle = 'cut'} = {}) {
     const encoder = pickEncoder();
     if (!encoder) throw new Error('ffmpeg не найден: запись видео недоступна (снимки tos_kit_screenshot работают).');
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
@@ -58,8 +67,13 @@ export function createRecorder({log = () => {}} = {}) {
       state.changes += 1;
       cdp.send('Page.screencastFrameAck', {sessionId}).catch(() => {});
     });
-    await cdp.send('Page.startScreencast', {format: 'jpeg', quality: 92, everyNthFrame: 1,
-      maxWidth: Math.round(size.w * size.dpr), maxHeight: Math.round(size.h * size.dpr)});
+    try {
+      await cdp.send('Page.startScreencast', {format: 'jpeg', quality: 92, everyNthFrame: 1,
+        maxWidth: Math.round(size.w * size.dpr), maxHeight: Math.round(size.h * size.dpr)});
+    } catch (error) {
+      ffmpeg.kill('SIGKILL'); await cdp.detach().catch(() => {});
+      throw error;
+    }
     // A steady clock: the last picture is held until the next one comes, so the video keeps real time.
     state.idle = idle; state.skipped = 0; state.dropped = 0;
     // Backpressure: while ffmpeg has not taken the last frame, ticks are dropped (and counted), so a slow encoder
