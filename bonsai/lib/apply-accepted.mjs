@@ -9,14 +9,14 @@
 import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects} from './accepted-links.mjs';
+import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects,proposalForStand} from './accepted-links.mjs';
 import {loadBonsai,loadWitnessChapters,placeChecker} from './graft.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
 
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
 
 /** The one note the applier writes for a proposal. */
-export const noteId=proposal=>{const plain=`applied-${proposal}`;return plain.length<=128?plain:`applied-sha256-${createHash('sha256').update(proposal).digest('hex')}`;};
+export const noteId=(stand,proposal)=>{const plain=`applied-${stand}-${proposal}`;return plain.length<=128?plain:`applied-sha256-${createHash('sha256').update(`${stand}\n${proposal}`).digest('hex')}`;};
 const DECIDED_PAGE=1000;
 export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
 
@@ -55,20 +55,22 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
   if(!open.length)return {key,added:[],refused:[]};
   // The bridge answers at most its window of records a request (`max_window_records`, given by hello); ask in batches of it.
   const windowSize=Math.max(1,Number((await call('hello')).window)||100);
-  const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(row.proposal)]))],byId=new Map();
+  const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(stand,row.proposal)]))],byId=new Map();
   for(let at=0;at<ids.length;at+=windowSize){
     const batch=ids.slice(at,at+windowSize),rows=(await call('records',{ids:batch})).rows??[];
     for(const row of rows)byId.set(row.record?.id??row.id,row.record??row);
   }
   // A proposal the applier already answered (an earlier run refused it) is not answered again.
-  open=open.filter(row=>!byId.has(noteId(row.proposal)));
+  open=open.filter(row=>!byId.has(noteId(stand,row.proposal)));
   const {modules}=loadBonsai(root,stand),collection=modules.collection;
   const candidates=[],refused=[];
   for(const row of open){
     const proposal=byId.get(row.proposal),review=byId.get(row.review);
-    if(!proposal){refused.push({proposal:row.proposal,reason:'the proposal is not in the journal'});continue;}
-    // Only proposals that make an exact link are this applier's; the rest stay with the change packet.
-    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
+    // A proposal the journal does not give back cannot be placed at any stand: it is left for a later pass.
+    if(!proposal)continue;
+    // Only proposals that make an exact link for this stand are this applier's; the rest stay with the change packet
+    // or with the applier of their own stand.
+    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
     const made=acceptedLink(proposal,row,review,collection);
     if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
   }
@@ -85,7 +87,7 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}/objects.json: ${item.reason}.`}))];
   if(notes.length){
     const at=new Date().toISOString();
-    await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
+    await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(stand,note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
       targets:[`act:${note.proposal}`],grounds:[],intent:note.text.slice(0,280),body:{text:note.text,applier:'bonsai/lib/apply-accepted.mjs',stand},
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}})));
   }
