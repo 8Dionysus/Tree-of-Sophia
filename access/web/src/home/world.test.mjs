@@ -167,6 +167,7 @@ describe('the camera in a person\'s hands',()=>{
         const [x,y]=shown[stand.href].match(/-?[\d.]+/g).map(Number);
         expect(Math.abs(x-stand.x)).toBeLessThanOrEqual(.5);expect(Math.abs(y-stand.y)).toBeLessThanOrEqual(.5);
         expect(world.predict(stand.id)).toEqual({x:stand.x,y:stand.y});
+        expect(world.predict(stand.id,{zoom:40})).toEqual({x:stand.x,y:stand.y});
         expect(stand.x).toBeGreaterThanOrEqual(8);expect(stand.x).toBeLessThanOrEqual(382);
       }
       expect(world.camera().zoom).toBeGreaterThan(2);

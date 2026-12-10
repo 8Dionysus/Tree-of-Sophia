@@ -353,8 +353,10 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     if(more)request();
   }
   const request=()=>{if(!frameRequest)frameRequest=requestAnimationFrame(tick);};
+  /** The pose a turn to `target` ends in: the camera's limits hold for a move and for its prediction alike. */
+  const limited=target=>{const goal={...pose,...target};goal.pitch=clamp(goal.pitch,...LIMITS.pitch);goal.zoom=clamp(goal.zoom,...LIMITS.zoom);return goal;};
   function moveTo(target,ms=720){
-    const goal={...pose,...target};goal.pitch=clamp(goal.pitch,...LIMITS.pitch);goal.zoom=clamp(goal.zoom,...LIMITS.zoom);
+    const goal=limited(target);
     if(reducedMotion||ms<=0){pose=goal;to=null;draw();emit('settle');return Promise.resolve();}
     from={...pose};to=goal;tweenStart=performance.now();tweenMs=ms;request();
     return new Promise(done=>{const off=on(kind=>{if(kind==='settle'){off();done();}});});
@@ -479,7 +481,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       };
     },
     /** Where a stand's name will stand after a turn to `pose`, before the turn is made. */
-    predict(id,target={}){const p=layout(frameOf({...pose,...target})).labels.find(label=>label.id===id);return p?{x:Math.round(p.x),y:Math.round(p.y)}:null;},
+    predict(id,target={}){const p=layout(frameOf(limited(target))).labels.find(label=>label.id===id);return p?{x:Math.round(p.x),y:Math.round(p.y)}:null;},
     settled:()=>!to&&grown>=1,
     /** Whether the reader has already turned or chosen: the world then makes no turn of its own. */
     touched:()=>touched,
