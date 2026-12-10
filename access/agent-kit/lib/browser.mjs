@@ -78,8 +78,14 @@ export const hasScreen = () => Boolean(process.env.DISPLAY || process.env.WAYLAN
 export function createWindow({repo, onChange = () => {}, log = () => {}}) {
   let browser = null, context = null, page = null, last = null;
   const errors = [];
+  // Opening and closing go one at a time: requests arrive concurrently over stdio, and two launches at once would
+  // leave a browser that no reference (and no close) reaches.
+  let queue = Promise.resolve();
+  const serial = fn => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
+  const open = options => serial(() => openNow(options));
+  const close = () => serial(closeNow);
 
-  async function open({url, width = 1600, height = 1000, headless}) {
+  async function openNow({url, width = 1600, height = 1000, headless}) {
     const playwright = await loadPlaywright(repo);
     const executablePath = chromiumPath(playwright);
     const head = headless ?? (process.env.TOS_KIT_HEADLESS ? process.env.TOS_KIT_HEADLESS !== '0' : !hasScreen());
@@ -138,7 +144,7 @@ export function createWindow({repo, onChange = () => {}, log = () => {}}) {
       headless: last?.headless ?? null, page_tools: (await tools().catch(() => [])).length, page_errors: errors.slice(-5)};
   }
 
-  async function close() { await browser?.close().catch(() => {}); browser = context = page = null; }
+  async function closeNow() { await browser?.close().catch(() => {}); browser = context = page = null; }
 
   return {open, tools, call, status, close, page: () => page};
 }
