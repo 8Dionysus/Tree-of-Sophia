@@ -25,7 +25,7 @@ export const noteId=(stand,proposal)=>{const plain=`applied-${stand}-${proposal}
 /** The note that carries a proposal's form check: one per distinct result, so a later check after a filled gap is a new note. */
 export const formNoteId=(proposal,result)=>`form-${createHash('sha256').update(`${proposal}\u0000${JSON.stringify(result)}`).digest('hex').slice(0,32)}`;
 const SHOWN_TEXT=600;
-const DECIDED_PAGE=1000;
+const DECIDED_PAGE=1000,REVIEW_PAGE=1000;
 export const APPLIER_AUTHOR=Object.freeze({type:'human',id:'local-person',session:'bonsai-apply'});
 
 /** The person's key to the bridge: the bridge gives it to every page of its own; a loopback client takes it so. */
@@ -80,8 +80,15 @@ async function latestFormNote(call,proposal,records=recordReader(call)){
 }
 
 export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordReader(call)}){
-  const review=await call('query',{view:'review',limit:1000});
-  const ids=[...new Set((review.groups??[]).flatMap(group=>group.open??[]))];
+  // Every open group, a page at a time: checking a proposal does not move its group, so one page would keep
+  // returning the same groups and leave the rest unchecked.
+  const groups=[];
+  for(let offset=0;;offset+=REVIEW_PAGE){
+    const page=(await call('query',{view:'review',limit:REVIEW_PAGE,offset})).groups??[];
+    groups.push(...page);
+    if(page.length<REVIEW_PAGE)break;
+  }
+  const ids=[...new Set(groups.flatMap(group=>group.open??[]))];
   if(!ids.length)return [];
   const rows=await records(ids);
   const notes=[];
