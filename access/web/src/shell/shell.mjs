@@ -472,8 +472,9 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
         ariaChecked: String(now.mode === id), textContent: localeValue({ru: soundContract.modes[id].ru, en: soundContract.modes[id].en}, lang()), onclick: async () => { await setSound({mode: id}); openHelp(); }})));
     const volume = el('input', {type: 'range', min: 0, max: 1, step: 0.05, value: now.volume, ariaLabel: t('volume')});
     volume.oninput = () => sound.set({volume: Number(volume.value)});
-    // The new loudness is heard at once, under the current mode: muted stays muted.
-    volume.onchange = () => { if (sound.settings.mode !== 'off') sound.play('sound-on', {force: true}); void setSound({volume: Number(volume.value)}); };
+    // The new loudness is set first (setSound applies it before it saves), then heard at once under the current mode:
+    // muted stays muted, and only a later change of the settings can cancel the confirmation.
+    volume.onchange = () => { const saving = setSound({volume: Number(volume.value)}); if (sound.settings.mode !== 'off') sound.play('sound-on', {force: true}); void saving; };
     const hand = el('input', {type: 'checkbox', checked: !!now.hand});
     hand.onchange = async () => { await setSound({hand: hand.checked}); if (hand.checked) sound.play('hand', {by: 'agent'}); };
     return el('section', {className: 'sound'}, el('h3', {textContent: t('soundTitle')}), modes,
