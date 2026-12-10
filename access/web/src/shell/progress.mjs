@@ -62,15 +62,17 @@ export function progressStore({server = null, storage, key = 'tos.shell.progress
     return {kind: 'server', read: () => call(), write: update => call(update)};
   }
   storage ??= safeLocalStorage();
-  let memory = {};
-  const load = () => { try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? memory; } catch { return memory; } };
+  // Once a write is refused (storage full, policy), the page's own copy is the person's latest state: a stale stored
+  // entry must not take back what they chose since.
+  let memory = {}, detached = false;
+  const load = () => { if (detached) return memory; try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? memory; } catch { return memory; } };
   return {
     kind: 'browser',
     read: async () => shownProgress(mergeProgress(load(), {})),
     write: async update => {
       const merged = mergeProgress(load(), update);
       memory = merged;
-      try { storage?.setItem(key, JSON.stringify(merged)); } catch { /* kept for this page */ }
+      try { storage?.setItem(key, JSON.stringify(merged)); } catch { detached = true; }
       return shownProgress(merged);
     },
   };
