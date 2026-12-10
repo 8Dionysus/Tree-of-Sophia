@@ -133,11 +133,11 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   const items=new Map(tree.branches.map(branch=>{
     const stand=stands.get(branch.id),item=make('li','world-stand'),link=make('a','world-link');
     link.href=stand.href;link.dataset.stand=stand.id;
-    const name=make('span','world-name'),quest=make('span','world-quest'),detail=make('span','world-detail');
+    const name=make('span','world-name'),quest=make('span','world-quest'),detail=make('span','world-detail'),fold=make('span','world-fold');
     const reason=make('span','world-reason'),summary=make('span','world-summary'),graft=make('span','world-graft');
-    quest.hidden=true;reason.hidden=true;detail.append(reason,summary,graft);
+    quest.hidden=true;reason.hidden=true;fold.append(reason,summary,graft);detail.append(fold);
     // The stand's own small tree comes when its branch is first chosen, so the world loads none of them up front.
-    let small=null;link.addEventListener('tos-open',()=>{if(small||!miniature)return;small=miniature(stand.id);if(small)detail.prepend(small);},{once:true});
+    let small=null;link.addEventListener('tos-open',()=>{if(small||!miniature)return;small=miniature(stand.id);if(small)fold.prepend(small);},{once:true});
     link.append(name,quest,detail);item.append(link);names.append(item);
     link.addEventListener('click',event=>{
       if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;

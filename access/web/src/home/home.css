@@ -52,17 +52,18 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-stand[data-side=right] .world-link{left:-4px}
 .world-stand[data-side=left] .world-link{right:-4px;align-items:flex-end;text-align:end}
 .world-stand[data-side=left] .world-quest{right:auto;left:-6px}
-.world-detail{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s ease,opacity .3s}
-.world-detail>*{overflow:hidden;min-height:0}
+/* The detail folds as one row: closed, it takes no room and no pointer, so a drag beneath a name reaches the Tree. */
+.world-detail{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s .4s}
+.world-fold{display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .world-detail{grid-template-columns:1fr}
-.world-detail>span{display:block}
+.world-fold>span{display:block}
 .world-reason{color:var(--accent);font:italic 15px/1.45 Sophia,Georgia,'Times New Roman',serif}
 .world-summary{color:var(--text);font:15px/1.5 Sophia,Georgia,'Times New Roman',serif;text-wrap:balance}
 .world-graft{margin-top:2px;color:var(--muted);font:12px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.02em}
 .world-reason[hidden],.world-summary[hidden],.world-graft[hidden]{display:none}
 .world-stand.is-open .world-link{background:color-mix(in srgb,var(--ground) 72%,transparent);box-shadow:0 0 0 1px var(--rule),0 18px 50px -18px color-mix(in srgb,var(--ground) 90%,transparent);backdrop-filter:blur(6px)}
 .world-stand.is-open .world-name,.world-link:focus-visible .world-name{color:var(--accent)}
-.world-stand.is-open .world-detail{grid-template-rows:1fr;opacity:1}
+.world-stand.is-open .world-detail{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s}
 .world-detail{display:grid}
 .world-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .world-path{position:absolute;left:0;top:0;translate:-50% 0;padding:4px 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:12px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;pointer-events:none}
@@ -70,5 +71,5 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 @media (prefers-reduced-motion:reduce){.world-detail,.world-link,.world-name,.world-crown{transition:none}}
 @media (max-width:620px){.home-bar{padding:12px 14px 0}.world-name{font-size:18px}.world-link{max-width:62vw}.world-crown-line{display:none}.world-crown{left:16px;top:14px}.world-crown-name{font-size:0;gap:0}}
 html[data-tos-android] .home-bar .home-select{min-height:44px}
-.world-detail>.home-tree{width:72px;height:72px;margin:2px 0 4px;overflow:visible}
-.world-stand[data-side=left] .world-detail>.home-tree{margin-left:auto}
+.world-fold>.home-tree{width:72px;height:72px;margin:2px 0 4px;overflow:visible}
+.world-stand[data-side=left] .world-fold>.home-tree{margin-left:auto}
