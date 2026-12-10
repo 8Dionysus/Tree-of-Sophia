@@ -2261,6 +2261,28 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
   let sheetFull=false;
   reading.addEventListener('scroll',()=>{if(sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;sheetFull=true;shell.dataset.sheet='full';},{passive:true});
+  // The sheet also follows the finger by its top bar, as a bottom sheet does: a pull up raises it one step, a pull down lowers it one.
+  // The title's tap does the same for a pointer that does not drag, and for the keyboard.
+  function raiseSheet(){if(!columnOpen){toggleSheet();return;}if(!sheetFull){sheetFull=true;shell.dataset.sheet='full';}}
+  function lowerSheet(){if(sheetFull||columnOpen)toggleSheet();}
+  // The finger is followed over the whole window: a quick pull leaves the top bar before its first move arrives.
+  let sheetDrag=null,dragClick=false;
+  const moveSheetDrag=event=>{
+    if(sheetDrag?.id!==event.pointerId)return;const dy=event.clientY-sheetDrag.y;
+    if(!sheetDrag.moved){if(Math.abs(dy)<8)return;sheetDrag.moved=true;shell.dataset.dragging='true';}
+    reading.style.translate=`0 ${dy<0?Math.max(-48,dy/3):dy}px`;
+  };
+  const endSheetDrag=event=>{
+    if(sheetDrag?.id!==event.pointerId)return;const {moved,y}=sheetDrag;sheetDrag=null;
+    window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);
+    if(!moved)return;delete shell.dataset.dragging;reading.style.translate='';dragClick=true;setTimeout(()=>{dragClick=false;},0);
+    if(event.type!=='pointerup')return;const dy=event.clientY-y;if(dy<-36)raiseSheet();else if(dy>36)lowerSheet();
+  };
+  panelTop.addEventListener('pointerdown',event=>{
+    if(desktop()||event.button>0||event.target.closest('button:not(.ps-column-title)'))return;sheetDrag={id:event.pointerId,y:event.clientY,moved:false};
+    window.addEventListener('pointermove',moveSheetDrag);window.addEventListener('pointerup',endSheetDrag);window.addEventListener('pointercancel',endSheetDrag);
+  });
+  const swallowDragClick=event=>{if(dragClick){dragClick=false;event.stopPropagation();event.preventDefault();}};window.addEventListener('click',swallowDragClick,true);
   function openColumn(){const wasOpen=columnOpen;columnOpen=true;renderColumn();refitAfter(wasOpen);}
   // A column or sheet opened or closed beside the scale of time changes its free area, so the scale refits; elsewhere the camera stays.
   // A sheet that opens or closes changes the room an aspect has: it is laid out and framed again.
@@ -2863,5 +2885,5 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     // A route starts at its beginning, or at a given step (1-based), as a workplace returns it (workplaces.mjs).
     startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools};
   return {root:shell,index,selection:researchSelection,actions:actionApi,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',foldOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }
