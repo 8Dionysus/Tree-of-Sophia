@@ -134,6 +134,16 @@ test('commits that main took in by a squash merge are not the person\'s edits', 
   expect(readFileSync(join(release, 'ui.css'), 'utf8')).toBe('gold line\nsecond\nthird\n');
 });
 
+test('a subject listed upstream is not enough: the commit\'s own files must be in that squash commit', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  git(current, 'reset', '-q', '--hard', 'HEAD~1'); // the merge of the test before
+  write(current, 'personal.txt', 'mine\n'); commit(current, 'Update documentation pages');
+  const h = publish('Docs (#10)\n\n* Update documentation pages', dir => write(dir, 'docs.txt', 'theirs\n'));
+  expect(await update.stage()).toEqual({state: 'staged', sha: h});
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: h});
+  expect(readFileSync(join(readlinkSync(join(root, 'home/app/current')), 'personal.txt'), 'utf8')).toBe('mine\n');
+});
+
 test('the application is open while its window is, not while a port answers', async () => {
   expect(update.windowOpen()).toBe(false);
   const window = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', '--', `--user-data-dir=${join(root, 'home', 'app-profile')}`], {stdio: 'ignore'});

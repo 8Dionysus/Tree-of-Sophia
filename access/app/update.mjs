@@ -234,12 +234,24 @@ function landed(from, target) {
   if (!since) return () => false;
   const same = new Set(git(from, 'cherry', target, 'HEAD').split('\n').filter(line => line.startsWith('- ')).map(line => line.slice(2)));
   const trees = new Set(git(from, 'log', '--format=%T', `${since}..${target}`).split('\n').filter(Boolean));
-  const listed = new Set(git(from, 'log', '--format=%B', `${since}..${target}`).split('\n')
-    .map(line => /^\* (.{12,})$/.exec(line.trim())?.[1]?.trim()).filter(Boolean));
+  // A subject listed in a squash commit counts only with the content to match: every file the local commit touches is
+  // one that squash commit touches too.
+  const listed = new Map();
+  for (const squash of git(from, 'rev-list', `${since}..${target}`).split('\n').filter(Boolean)) {
+    const subjects = git(from, 'log', '-1', '--format=%B', squash).split('\n')
+      .map(line => /^\* (.{12,})$/.exec(line.trim())?.[1]?.trim()).filter(Boolean);
+    if (!subjects.length) continue;
+    const files = new Set(git(from, 'diff-tree', '--no-commit-id', '--name-only', '-r', '-m', '--first-parent', squash).split('\n').filter(Boolean));
+    for (const subject of subjects) listed.set(subject, [...(listed.get(subject) ?? []), files]);
+  }
+  const touches = commit => git(from, 'diff-tree', '--no-commit-id', '--name-only', '-r', commit).split('\n').filter(Boolean);
   return commit => {
     const message = git(from, 'log', '-1', '--format=%B', commit);
     if (new RegExp(`^${TRAILER}:`, 'm').test(message)) return false;
-    return same.has(commit) || trees.has(git(from, 'rev-parse', `${commit}^{tree}`)) || listed.has(message.split('\n')[0].trim());
+    if (same.has(commit) || trees.has(git(from, 'rev-parse', `${commit}^{tree}`))) return true;
+    const squashes = listed.get(message.split('\n')[0].trim()) ?? [];
+    const own = touches(commit);
+    return own.length > 0 && squashes.some(files => own.every(file => files.has(file)));
   };
 }
 
