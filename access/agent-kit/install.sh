@@ -36,7 +36,10 @@ if [[ "$mode" == "--remove" ]]; then
   command -v node >/dev/null && claude_allow 0 || true
   command -v codex >/dev/null && codex mcp remove tos >/dev/null 2>&1 && say "Codex: сервер tos убран" || true
   for dir in "${skills_dirs[@]}"; do
-    for link in "$dir"/tos-*; do [[ -L "$link" ]] && rm "$link" && say "убран навык $link"; done
+    # Only links into a kit's playbooks (this checkout or an earlier one); a person's own tos-* skills stay.
+    for link in "$dir"/tos-*; do
+      [[ -L "$link" && "$(readlink "$link")" == */access/agent-kit/playbooks/* ]] && rm "$link" && say "убран навык $link"
+    done
   done
   exit 0
 fi
