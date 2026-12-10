@@ -114,4 +114,5 @@ if(loopback)import('../act-journal/bridge.mjs').then(async({detectBridge,createB
   void read();
   let timer=0;journal.subscribe(()=>{clearTimeout(timer);timer=setTimeout(read,300);});
 });
-// The application's quiet strip (sound, keys, the path, the door to the hub) joins from the shell (TOS-D-0098) once it lands.
+// The Tree's shell (TOS-D-0098): its keys, sound and F1, loaded once the home is on screen.
+if(!androidBuild&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(()=>void import('../shell/shell.mjs').then(({mountTreeShell})=>mountTreeShell({locale:()=>locale})).catch(error=>console.error('Tree shell',error)),0));
