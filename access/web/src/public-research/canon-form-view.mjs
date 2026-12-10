@@ -6,7 +6,7 @@
 // language over the place its reading cites, an image's words over the image and its provider's record, a fragment
 // as the old place and the new one.
 import {formOf,sourceTiers} from '../../../../bonsai/lib/canon-forms.mjs';
-import {formProblems,RECORD_LABELS} from '../../../../bonsai/lib/canon-edits.mjs';
+import {formProblems,isFormCheck,RECORD_LABELS} from '../../../../bonsai/lib/canon-edits.mjs';
 import FORMS from '../../../contracts/canon-forms.v1.json' with {type:'json'};
 import {localeText} from './locale.mjs';
 import {imageSources} from './media-view.mjs';
@@ -25,6 +25,8 @@ const labelOf=(path,locale)=>{
 
 // The checker's problems in the person's language, by their pattern; an unknown one is shown as written.
 const PROBLEMS_RU=[
+  [/^the page already shows «(.*)» for «(.*)»: use those words or other English words$/,(_,shown,en)=>`страница уже показывает «${shown}» для «${en}»: возьмите эти слова или другие английские`],
+  [/^the caption has the alt's English words but other words in this language.*$/,()=>'у подписи те же английские слова, что у текста для экранного чтения, но другие в этом языке: одна запись каталога не вместит обе'],
   [/^missing: copy the original's words at the place$/,()=>'нет: скопируйте слова подлинника в этом месте'],
   [/^(\d+) characters; at least (\d+): .*$/,(_,n,min)=>`${n} знаков; нужно не меньше ${min}: что говорит каждое место и почему подходит вид связи`],
   [/^(\d+) characters; (\d+)–(\d+) are expected$/,(_,n,a,b)=>`${n} знаков; нужно ${a}–${b}`],
@@ -50,6 +52,7 @@ const PROBLEMS_RU=[
   [/^empty$/,()=>'пусто'],
   [/^missing: the title as it stands now$/,()=>'нет: заголовок, как он стоит сейчас'],
   [/^the same as the title now$/,()=>'то же, что сейчас'],
+  [/^the title is now «(.*)» \/ «(.*)»; on the map «(.*)» \/ «(.*)»$/,(_,ru,en,mru,men)=>`сейчас заголовок «${ru}» / «${en}»; на карте «${mru}» / «${men}»`],
   [/^the title is now «(.*)» \/ «(.*)»$/,(_,ru,en)=>`сейчас заголовок «${ru}» / «${en}»`],
   [/^not an object of languages.*$/,()=>'нужны все языки стенда: ru, en, es, de, zh-Hans'],
   [/^more than (\d+) characters$/,(_,n)=>`больше ${n} знаков`],
@@ -78,7 +81,7 @@ export const problemText=(problem,locale)=>{
 };
 
 /** The newest form note the bonsai wrote on a proposal, from the acts that target it. */
-export const formNote=acts=>(acts??[]).filter(Boolean).map(act=>act.record??act).filter(act=>act?.kind==='note'&&act.body?.form)
+export const formNote=acts=>(acts??[]).filter(Boolean).map(act=>act.record??act).filter(isFormCheck)
   .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 
 /**

@@ -175,9 +175,10 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   // ---------------------------------------------------------------- the sound language (TOS-D-0095)
   // A voice follows what happened. The page's owners say what happened with a `tos-action` event ({action, by}) or a
   // `tos-sound` event ({event, by, key}); the shell hears the journal and the interface history itself.
+  // Silent until the person's saved sound is read (below, with the progress); then their mode, or the contract's default.
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sound = typeof AudioContext === 'function' || typeof webkitAudioContext === 'function'
-    ? sm.createPlayer(soundContract, {resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
+    ? sm.createPlayer(soundContract, {settings: {...soundContract.defaults, mode: 'off'}, resumeMs: deployment?.web?.sound_resume_ms, world: () => ({hidden: document.hidden, reducedMotion: reducedMotion.matches})}) : null;
   // The shell's own measures (a turn, a settle, a zoom, a tick) are the contract's `listening`.
   const listen = soundContract?.listening ?? {};
   let lastVoice = 0;
