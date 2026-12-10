@@ -42,7 +42,11 @@ async function bridgeKey(base,stand,fetch){
 export function formContext(root,stand,{readPlace=null}={}){
   const {modules}=loadBonsai(root,stand);
   const read=readPlace??termPlaceReader(root,modules.alignment,modules.fragments);
-  return {collection:modules.collection,routes:modules['first-branches']??null,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,media:modules.media??null,custody:custodyReader(root),
+  const pages={},pageCatalog=language=>{
+    if(!Object.hasOwn(pages,language)){const path=join(root,'access','web','src','public-research','locales',`${language}.json`);pages[language]=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;}
+    return pages[language];
+  };
+  return {pageCatalog,collection:modules.collection,routes:modules['first-branches']??null,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,media:modules.media??null,custody:custodyReader(root),
     readPlace:(place,language)=>language?read(place,language):{error:'the witness names no language'}};
 }
 

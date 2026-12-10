@@ -317,3 +317,12 @@ describe('a reading shown on the map by its route title',()=>{
     expect(wrong.problems.find(item=>item.path==='change.title.from').problem).toMatch(/on the map «Сдержать уверенность»/);
   });
 });
+
+describe('words the page already translates',()=>{
+  it('must agree with the page\'s own catalogue, which the page reads first',()=>{
+    const to={ru:'Основание',en:'Reason',es:'Razón',de:'Vernunft','zh-Hans':'理由'};
+    const result=checkForm(record({title:{...title,to}}),ctx);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'change.title.to.de',who:'proposer'}));
+    expect(result.problems.find(item=>item.path==='change.title.to.de').problem).toMatch(/«Begründung»/);
+  });
+});

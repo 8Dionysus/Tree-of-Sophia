@@ -78,6 +78,21 @@ export function formProblems(record){
 }
 
 /** A reading of the collection and, when named, its step: where a title or a fragment lives. */
+/**
+ * The page's own catalogue goes before the bonsai's (access/web/src/public-research/locale.mjs): English words it
+ * already translates would be shown in its words, not the accepted ones, so such words must agree with it.
+ */
+function shadowProblems(path,words,ctx){
+  const problems=[],english=text(words?.en);
+  if(!english||typeof ctx?.pageCatalog!=='function')return problems;
+  for(const language of BONSAI_LOCALES){
+    if(['ru','en'].includes(language)||!text(words[language]))continue;
+    const catalog=ctx.pageCatalog(language);
+    if(catalog&&Object.hasOwn(catalog,english)&&catalog[english]!==text(words[language]))
+      problems.push({path:`${path}.${language}`,who:'proposer',problem:`the page already shows «${catalog[english]}» for «${english}»: use those words or other English words`});
+  }
+  return problems;
+}
 const sameWords=(a,b)=>text(a?.ru)===text(b?.ru)&&text(a?.en)===text(b?.en);
 /** The reading's nodes on the routes of the first branches, and the title they show. */
 const routeNodesOf=(routes,reading)=>(routes?.branches??[]).flatMap(branch=>(branch.nodes??[]).filter(node=>node.id===reading));
@@ -163,6 +178,7 @@ export function checkForm(record,ctx){
       if(target.from&&on==='reading'&&!sameWords(target.from,now))
         problems.push({path:'change.title.from',who:'proposer',problem:route?`the title is now «${now.ru??''}» / «${now.en??''}»; on the map «${route.ru??''}» / «${route.en??''}»`:`the title is now «${now.ru??''}» / «${now.en??''}»`});
       card.from=on==='route'?route:now;card.to=target.to??null;card.on=on;
+      problems.push(...shadowProblems('change.title.to',target.to,ctx));
       // The title names what its reading's place says: that place must stand with all its sources, like a link's end.
       const place=cites[0];
       if(!place)bonsai('cite.place','the reading cites no place');
@@ -200,6 +216,7 @@ export function checkForm(record,ctx){
     // A malformed basis is the proposer's problem, already named: the record is read only by well formed fields.
     const basis=Array.isArray(target.basis)?[...new Set(target.basis.filter(field=>typeof field==='string'&&field))]:[];
     card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=basis;
+    problems.push(...shadowProblems('change.caption.alt',target.alt,ctx),...(target.caption?shadowProblems('change.caption.caption',target.caption,ctx):[]));
     // The catalogue is keyed by the English words: an alt and a caption with the same English but other translations
     // would share one entry, and the screen reader would be given the caption's translation.
     if(target.caption&&text(target.alt?.en)&&text(target.alt.en)===text(target.caption.en))
