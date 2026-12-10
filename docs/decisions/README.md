@@ -2368,4 +2368,5 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0095 — The Sound Language](TOS-D-0095-the-sound-language.md), 2026-12-09, accepted by explicit operator instruction.
 - [TOS-D-0096 — The Operator Mode Gives a Recording a Clean Frame](TOS-D-0096-the-operator-mode-gives-a-recording-a-clean-frame.md), 2026-12-09, accepted by explicit operator instruction.
 - [TOS-D-0097 — Canon Forms of the Stand's Words](TOS-D-0097-canon-forms-of-the-stands-words.md), 2026-12-09, accepted by explicit operator instruction.
+- [TOS-D-0099 — The Quest Journal on Every Stand](TOS-D-0099-the-quest-journal-on-every-stand.md), 2026-12-10, accepted by explicit operator instruction.
 - [TOS-D-0101 — The Scion: What a Stand Accepted Goes to the Tree's Intake](TOS-D-0101-the-scion-accepted-in-a-stand-goes-to-the-trees-intake.md), 2026-12-10, accepted by explicit operator instruction.

@@ -11,6 +11,7 @@
 import {BONSAI_LOCALES} from './locale-tag.mjs';
 import {at,chars,checkLinkForm,citeEnd,formOf,normalizeQuote,proposerProblems as linkProblems,STATEMENT_MAX,STATEMENT_MIN,text} from './canon-forms.mjs';
 import {isPlace,placeOf,samePlace} from './accepted-links.mjs';
+import {entryOf,sameEntry,standProfile,valuesAt} from './stand-profile.mjs';
 
 export const TITLE_MIN=2,TITLE_MAX=120,ALT_MIN=10,ALT_MAX=250,CAPTION_MAX=200,EDGE_MIN=8,EDGE_MAX=200;
 const MEDIA_ROLES_SHAPE=['subject','image','role'];
@@ -85,6 +86,26 @@ export function readingOf(collection,reading,step){
   const found=(passage.readingSteps??[]).find(item=>item.id===step);
   return found?{passage,node:found}:null;
 }
+
+/**
+ * The stand's map a form reads (TOS-D-0099): the one in `ctx`, or one made from the modules it carries, so a form
+ * finds its entry in whatever module of whatever stand holds it.
+ */
+export function mapOf(ctx){
+  if(ctx.profile)return ctx.profile;
+  const modules={...(ctx.modules??{})};
+  for(const id of ['collection','media','field','core','population'])if(ctx[id])modules[id]=ctx[id];
+  return standProfile({stand:ctx.stand??null,manifest:ctx.manifest??null,modules});
+}
+/** The list of places a fragment form changes in an entry (a reading's `body.cite`, a conception's `formula.cite`). */
+const fragmentCites=where=>{
+  const path=where.shape.fragment;
+  if(!path)return null;
+  const value=valuesAt(where.node,path)[0];
+  return Array.isArray(value)?value:null;
+};
+const nameOf=(where)=>where.shape?.label?.en?.toLowerCase()??'entry';
+
 const shown=(value,limit=320)=>{const all=Array.from(String(value??''));return all.length>limit?`${all.slice(0,limit).join('').trimEnd()}…`:all.join('');};
 
 /** The reading's locator after a fragment changes: the proposer's words, else the new place's own locator. */
@@ -146,40 +167,52 @@ export function checkForm(record,ctx){
   const proposed={by:{type:record.author?.type??null,id:record.author?.id??null,...(record.author?.model?{model:record.author.model}:{})},at:record.at??null};
   const card={form:found.form.id,version:found.form.version,statement:text(change.statement),proposed};
   if(found.form.id==='title'||found.form.id==='fragment'){
-    const target=change[found.form.id]??{},where=readingOf(ctx.collection,target.reading,target.step);
+    const target=change[found.form.id]??{},profile=mapOf(ctx);
+    const where=found.form.id==='title'?entryOf(profile,target.reading,target.step,{titled:true}):entryOf(profile,target.reading,target.step);
     card.reading={id:target.reading??null,step:target.step??null};
-    if(!where){bonsai(`change.${found.form.id}.reading`,`no reading ${target.reading}${target.step?` with a step ${target.step}`:''} in the collection`);return {ok:false,problems,card};}
-    card.reading.title=where.node.title??null;
-    const cites=where.node.body?.cite??[];
+    if(!where){bonsai(`change.${found.form.id}.reading`,`no ${found.form.id==='title'?'titled entry':'entry citing places'} ${target.reading}${target.step?` with a step ${target.step}`:''} in the stand`);return {ok:false,problems,card};}
+    const field=where.field??'title';
+    card.reading.title=where.node[field]??where.node.title??null;card.reading.module=where.module;card.reading.kind=where.shape?.label??null;
+    if(field!=='title')card.reading.field=field;
+    const anchorCites=where.node===where.entry?profile.anchors.find(item=>item.id===where.id)?.cites??[]:[];
+    const cites=found.form.id==='fragment'?fragmentCites(where)??[]:where.shape?.list==='passages'?where.node.body?.cite??[]:anchorCites;
     if(found.form.id==='title'){
-      const now=where.node.title??{};
+      const now=where.node[field]??{};
       if(target.from&&(text(target.from.ru)!==text(now.ru)||text(target.from.en)!==text(now.en)))
-        problems.push({path:'change.title.from',who:'proposer',problem:`the title is now «${now.ru??''}» / «${now.en??''}»`});
+        problems.push({path:'change.title.from',who:'proposer',problem:`the ${field} is now «${now.ru??''}» / «${now.en??''}»`});
       card.from=now;card.to=target.to??null;
-      // The title names what its reading's place says: that place must stand with all its sources, like a link's end.
+      // A title names what its entry's place says: an entry that cites a place shows it with all its sources, like
+      // a link's end. An entry that cites none (an area, a concept, a person) is named by its own words.
       const place=cites[0];
-      if(!place)bonsai('cite.place','the reading cites no place');
-      else{
+      if(place){
         const {cite,missing}=citeEnd(place,ctx,target.reading);card.place=cite;card.excerpt=cite.text?shown(cite.text):null;
         for(const item of missing.filter(entry=>entry.field!=='readings'))bonsai(`cite.place.${item.field}`,item.problem);
-      }
+      }else if(where.shape?.list==='passages')bonsai('cite.place','the reading cites no place');
     }else{
+      if(!fragmentCites(where)){bonsai('change.fragment.reading',`the ${nameOf(where)} ${target.reading} keeps no list of places a fragment can change`);return {ok:false,problems,card};}
       const index=target.index??0,current=cites[index];
       if(!current){bonsai('change.fragment.index',`the reading has no citation ${index}`);return {ok:false,problems,card};}
       if(isPlace(target.from)&&!samePlace(current,target.from))problems.push({path:'change.fragment.from',who:'proposer',problem:`the reading cites ${JSON.stringify(placeOf(current))} now`});
       card.index=index;
-      // The reading names its places in `meta`, and the stand binds the reading to its source by it: it changes with
-      // the fragment. One place gives it from the new place's locator; several need the proposer's words.
-      if(where.node.meta&&cites.length>1&&(!text(target.meta?.ru)||!text(target.meta?.en)))
-        problems.push({path:'change.fragment.meta',who:'proposer',problem:`the reading names its places «${where.node.meta.ru??''}» / «${where.node.meta.en??''}»: give its locator after the change`});
-      card.meta={now:where.node.meta??null,next:null};
+      // The entry names its places in its locator (a reading's `meta`, a conception's `locus`), and the stand binds
+      // it to its source by it: it changes with the fragment. One place gives it from the new place's locator;
+      // several need the proposer's words.
+      const locatorKey=where.shape.locator&&where.node===where.entry?where.shape.locator:'meta',locator=where.node[locatorKey];
+      if(locator&&cites.length>1&&(!text(target.meta?.ru)||!text(target.meta?.en)))
+        problems.push({path:'change.fragment.meta',who:'proposer',problem:typeof locator==='string'?`the entry names its places «${locator}»: give its locator after the change`:`the reading names its places «${locator.ru??''}» / «${locator.en??''}»: give its locator after the change`});
+      card.meta={now:locator??null,next:null};
       // The words being replaced are shown with their sources too, so the person sees what goes.
       const {cite:before,missing:gone}=citeEnd(current,ctx,target.reading);card.from=before;
       for(const item of gone.filter(entry=>entry.field!=='readings'))bonsai(`cite.from.${item.field}`,item.problem);
       if(isPlace(target.to)){
-        const {cite,missing}=citeEnd(target.to,ctx,target.reading);
+        const {cite,missing:found}=citeEnd(target.to,ctx,target.reading);
+        // Where the stand keeps no locator for the new place, the proposer's locator after the change names it, and
+        // the person sees it on the card.
+        const given=text(target.meta?.ru)&&text(target.meta?.en);
+        if(given&&!cite.locator)cite.locator={ru:text(target.meta.ru),en:text(target.meta.en)};
+        const missing=given?found.filter(item=>item.field!=='locator'):found;
         card.to=cite;card.opening=normalizeQuote(target.opening);card.closing=normalizeQuote(target.closing);
-        card.meta.next=nextMeta(where.node,cites,target,cite);
+        card.meta.next=nextMeta({meta:locator},cites,target,cite);
         for(const item of missing.filter(entry=>entry.field!=='readings'))bonsai(`cite.to.${item.field}`,item.problem);
         if(cite.text){
           const body=normalizeQuote(cite.text);
@@ -215,26 +248,33 @@ export function applyEdit(record,ctx){
   const addWords=words=>{for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(words?.[language]))(catalogs[language]??={})[text(words.en)]=text(words[language]);};
   const two=words=>({ru:text(words.ru),en:text(words.en)});
   if(found.form.id==='title'||found.form.id==='fragment'){
-    const collection=structuredClone(ctx.collection),target=change[found.form.id],where=readingOf(collection,target.reading,target.step);
+    const target=change[found.form.id],profile=mapOf(ctx);
+    const where=found.form.id==='title'?entryOf(profile,target.reading,target.step,{titled:true}):entryOf(profile,target.reading,target.step);
     if(!where)return {reason:`no reading ${target.reading}`};
+    // The change is made on a copy of the module that owns the entry, found again in the copy.
+    const module=structuredClone(profile.modules[where.module]),node=sameEntry(module,where,target.step);
+    if(!node)return {reason:`no reading ${target.reading}`};
+    const done=(summary)=>({[where.module]:module,modules:{[where.module]:module},catalogs,summary});
     if(found.form.id==='title'){
-      where.node.title=two(target.to);addWords(target.to);
-      return {collection,catalogs,summary:`title of ${target.reading}${target.step?`/${target.step}`:''}`};
+      node[where.field??'title']=two(target.to);addWords(target.to);
+      return done(`${where.field&&where.field!=='title'?where.field:'title'} of ${target.reading}${target.step?`/${target.step}`:''}`);
     }
-    const index=target.index??0;
-    if(!where.node.body?.cite?.[index])return {reason:`no citation ${index}`};
-    const meta=nextMeta(where.node,where.node.body.cite,target,citeEnd(target.to,ctx,target.reading).cite);
-    if(where.node.meta&&!meta)return {reason:`the locator of ${target.reading} after the change is not known`};
-    where.node.body.cite[index]=placeOf(target.to);
-    if(meta)where.node.meta=meta;
-    return {collection,catalogs,summary:`fragment of ${target.reading}${target.step?`/${target.step}`:''}`};
+    const index=target.index??0,cites=fragmentCites({...where,node});
+    if(!cites?.[index])return {reason:`no citation ${index}`};
+    const locatorKey=where.shape.locator&&!target.step?where.shape.locator:'meta';
+    const meta=nextMeta({meta:node[locatorKey]},cites,target,citeEnd(target.to,ctx,target.reading).cite);
+    if(node[locatorKey]&&!meta)return {reason:`the locator of ${target.reading} after the change is not known`};
+    cites[index]=placeOf(target.to);
+    // A locator kept as one string (a conception's locus) stays one string.
+    if(meta)node[locatorKey]=typeof node[locatorKey]==='string'?meta.en:meta;
+    return done(`fragment of ${target.reading}${target.step?`/${target.step}`:''}`);
   }
   if(found.form.id==='caption'){
     const media=structuredClone(ctx.media),use=mediaUseOf(media,change.caption.use);
     if(!use)return {reason:'no such use of an image'};
     use.use.alt=two(change.caption.alt);addWords(change.caption.alt);
     if(change.caption.caption){use.use.caption=two(change.caption.caption);addWords(change.caption.caption);}
-    return {media,catalogs,summary:`words of ${use.use.image} as ${use.use.role} of ${use.use.subject}`};
+    return {media,modules:{media},catalogs,summary:`words of ${use.use.image} as ${use.use.role} of ${use.use.subject}`};
   }
   return {reason:`no applier for the ${found.form.id} form`};
 }

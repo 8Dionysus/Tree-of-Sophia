@@ -1,21 +1,30 @@
-// The applier of accepted links (TOS-D-0089), Node only: it follows the person's bridge (`tos bridge`) on this
-// machine, reads the proposals the person accepted, and writes each exact link between two places into the stand's
-// `objects.json` (bonsai/lib/accepted-links.mjs), checked like every link of the module. A note in the person's
-// journal says what was written or why not, and the stand's page, hearing of that note, draws the link.
+// The applier of the quest journal (TOS-D-0089, TOS-D-0099), Node only: it follows the person's bridge (`tos bridge`)
+// on this machine, reads the proposals the person accepted, and writes each filled canon form into the stand it
+// belongs to — an exact link between two places into the stand's objects (or accepted) module, a title, an image's
+// words or a fragment into the module that owns them — each checked like every entry of its module. A note in the
+// person's journal says what was written or why not, and the stand's page, hearing of that note, draws it.
 //
-// It runs only in the person's own checkout, against a bridge on a loopback address, and writes only the links of
-// one stand's objects module. It never writes into `ToS/`, admits nothing, and changes no other module.
+// Every stand is served by the same mechanics: the stand of a proposal is read from the proposal and the stands'
+// data (stand-profile.mjs), never from code; one applier follows the whole journal for every bonsai of the checkout.
+//
+// It runs only in the person's own checkout, against a bridge on a loopback address. It never writes into `ToS/`
+// and admits nothing.
 
 import {createHash} from 'node:crypto';
 import {readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects,proposalForStand} from './accepted-links.mjs';
+import {acceptedLink,acceptedLinksOf,addAcceptedLinks,appendLinksText,formatObjects} from './accepted-links.mjs';
 import {formOf,formedLink,text as clean} from './canon-forms.mjs';
 import {applyEdit,checkForm} from './canon-edits.mjs';
-import {formatCollection,formatIndented} from './canon-writers.mjs';
+import {formatIndented} from './canon-writers.mjs';
 import {existsSync} from 'node:fs';
+import {dirname} from 'node:path';
+import {loadCore} from './core.mjs';
+import {fragmentOf,readChapter} from './witnesses.mjs';
+import {ACCEPTED_MODULE,acceptedModuleIssues,standOfProposal,standProfile} from './stand-profile.mjs';
+import {layoutOf} from './canon-writers.mjs';
 import {custodyReader} from './witness-custody.mjs';
-import {checkBonsai,loadBonsai,loadWitnessChapters,placeChecker,termPlaceReader} from './graft.mjs';
+import {bonsaiIds,checkBonsai,loadBonsai,loadWitnessChapters,placeChecker,termPlaceReader} from './graft.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
 
 const LOOPBACK=new Set(['127.0.0.1','localhost','[::1]']);
@@ -38,13 +47,53 @@ async function bridgeKey(base,stand,fetch){
   return cookie.split(';')[0];
 }
 
-/** What the canon forms read of a stand: its modules and a reader of the original's text at a place. */
-export function formContext(root,stand,{readPlace=null}={}){
-  const {modules}=loadBonsai(root,stand);
-  const read=readPlace??termPlaceReader(root,modules.alignment,modules.fragments);
-  return {collection:modules.collection,alignment:modules.alignment,fragments:modules.fragments,locators:modules.locators??null,media:modules.media??null,custody:custodyReader(root),
-    readPlace:(place,language)=>language?read(place,language):{error:'the witness names no language'}};
+/**
+ * The original's text at a place of the stand's own book, read from its witnesses' chapters (a place {w, c, u, s?, e?}):
+ * the shown text of the pivot over the place's units.
+ */
+export function chapterPlaceReader(chapters,pivot){
+  const read=new Map();
+  return place=>{
+    if(!place?.c)return null;
+    if(!read.has(place.c))read.set(place.c,chapters[place.c]?readChapter(chapters[place.c]):null);
+    const chapter=read.get(place.c);
+    if(!chapter)return {error:`no chapter ${place.c} in the witnesses`};
+    const found=fragmentOf(place,chapter,pivot,{pivot});
+    if(!found?.units?.length)return {error:`no place ${JSON.stringify(place.u)} in ${place.c}`};
+    return {text:found.units.map(unit=>unit.text.slice(unit.from,unit.to)).join(' ').replace(/\s+/g,' ').trim()};
+  };
 }
+
+/**
+ * What the canon forms read of a stand: all its modules (its core loaded whole), its map of anchors and titled
+ * entries, and a reader of the original's text at a place — from the corpus, the places of other works, or the
+ * stand's own witnesses.
+ */
+export function formContext(root,stand,{readPlace=null}={}){
+  const {home,manifest,modules}=loadBonsai(root,stand);
+  const coreModule=(manifest.modules??[]).find(module=>module.id==='core');
+  if(coreModule)modules.core=loadCore(join(home,dirname(coreModule.path)));
+  const chapters=modules.witnesses?loadWitnessChapters(home,manifest):{};
+  const chapterRead=modules.witnesses?chapterPlaceReader(chapters,modules.witnesses.pivot):()=>null;
+  const read=readPlace??termPlaceReader(root,modules.alignment??null,modules.fragments??null);
+  const profile=standProfile({stand,manifest,modules});
+  return {stand,manifest,modules,profile,collection:modules.collection??null,alignment:modules.alignment??null,fragments:modules.fragments??null,locators:modules.locators??null,
+    media:modules.media??null,field:modules.field??null,library:modules.library??null,witnesses:modules.witnesses??null,custody:custodyReader(root),
+    readPlace:(place,language)=>{
+      // The stand's own book is read from its witnesses, which are always in the checkout.
+      if(place?.c&&modules.witnesses&&!modules.alignment?.works?.[place.w])return chapterRead(place);
+      return language?read(place,language):{error:'the witness names no language'};
+    }};
+}
+
+/** Every stand of the checkout, or the one named: its form context, made once and kept for the pass. */
+export function standContexts(root,stand=null,{readPlace=null}={}){
+  const stands=stand?[stand]:bonsaiIds(root);
+  const made={};
+  for(const id of stands)made[id]=formContext(root,id,{readPlace});
+  return made;
+}
+const profilesOf=contexts=>Object.fromEntries(Object.entries(contexts).map(([id,ctx])=>[id,ctx.profile]));
 
 /** The form card as a note keeps it: the places' text shortened for the desk, the rest as checked. */
 const shorten=value=>Array.from(value).slice(0,SHOWN_TEXT).join('');
@@ -68,6 +117,28 @@ export function recordReader(call){
   };
 }
 
+/**
+ * Appends acts in batches whose serialized size stays inside the bridge's request limit (`body` in hello, the
+ * profile's `max_body_bytes`): one request over it is refused whole with 413, and a pass that cannot write its form
+ * notes would never reach the accepted changes behind them. An act larger than the room alone goes alone.
+ */
+export function actWriter(call){
+  let room=null;
+  return async acts=>{
+    room??=Math.max(1024,Math.floor((Number((await call('hello').catch(()=>null))?.body)||4194304)*0.75));
+    const answers=[];
+    let batch=[],size=2;
+    const send=async()=>{if(batch.length)answers.push(await call('acts',batch));batch=[];size=2;};
+    for(const act of acts){
+      const bytes=Buffer.byteLength(JSON.stringify(act))+1;
+      if(batch.length&&size+bytes>room)await send();
+      batch.push(act);size+=bytes;
+    }
+    await send();
+    return answers;
+  };
+}
+
 /** The newest form note on a proposal, null when it has none; it throws when the bridge cannot say. */
 async function latestFormNote(call,proposal,records=recordReader(call)){
   const found=await call('query',{view:'target',address:`act:${proposal}`,limit:50});
@@ -79,7 +150,7 @@ async function latestFormNote(call,proposal,records=recordReader(call)){
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]??null;
 }
 
-export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordReader(call)}){
+export async function checkOpenForms({call,contexts,owner,log=()=>{},records=recordReader(call),write=actWriter(call)}){
   // Every open group, a page at a time: checking a proposal does not move its group, so one page would keep
   // returning the same groups and leave the rest unchecked.
   const groups=[];
@@ -94,11 +165,13 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordRe
   const notes=[];
   for(const row of rows){
     const record=row.record??row;
-    // Only the owning stand's applier checks a proposal: another stand's modules would fail it for not being theirs.
-    if(!record?.id||!formOf(record)||!proposalForStand(record,stand))continue;
-    const result=checkForm(record,ctx);
+    // A proposal is checked against the modules of the stand it belongs to, read from the proposal and the data.
+    if(!record?.id||!formOf(record))continue;
+    const stand=owner(record);
+    if(!stand)continue;
+    const result=checkForm(record,contexts[stand]);
     const id=formNoteId(record.id,{ok:result.ok,problems:result.problems,card:shownCard(result.card)});
-    notes.push({record,result,id});
+    notes.push({record,result,id,stand});
   }
   if(!notes.length)return [];
   const known=new Set((await records(notes.map(note=>note.id))).filter(Boolean).map(row=>(row.record??row).id));
@@ -116,7 +189,7 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordRe
   }
   if(!fresh.length)return [];
   const at=new Date().toISOString();
-  await call('acts',fresh.map(({record,result,id})=>{
+  await write(fresh.map(({record,result,id,stand})=>{
     const form=formOf(record).form.id;
     const text=result.ok?`The ${form} form is filled: its places, words and sources are checked.`
       :`The ${form} form is not filled: ${result.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`;
@@ -128,9 +201,26 @@ export async function checkOpenForms({call,ctx,log=()=>{},stand,records=recordRe
   return fresh;
 }
 
-/** One pass: every accepted proposal of the journal not yet written is written or refused, once. */
-export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,key=null,log=()=>{},refusedBefore=new Set(),readPlace=null}){
-  key??=await bridgeKey(bridge,stand,fetch);
+/** Where a stand keeps the links the person accepted: its objects module, or its accepted module (TOS-D-0099). */
+export function linksModule(root,ctx){
+  const declared=(ctx.manifest.modules??[]).find(module=>module.id===ctx.profile.links);
+  if(!declared)return null;
+  const path=join(root,'bonsai',ctx.stand,declared.path);
+  const text=existsSync(path)?readFileSync(path,'utf8'):null;
+  const module=text?JSON.parse(text):{schema:ACCEPTED_MODULE.schema,links:[]};
+  // The links are added at the end of the module's list, the rest of the file as it is; a file that keeps no such
+  // list is not written.
+  if(text&&appendLinksText(text,[])===null)throw new Error(`${path} keeps no list of links the applier can add to; it is left as it is`);
+  return {id:declared.id,path,module,text:text??formatObjects(module)};
+}
+
+/**
+ * One pass: every accepted proposal of the journal not yet written is written or refused, once. `stand` limits the
+ * pass to one bonsai; without it every bonsai of the checkout is followed, and each proposal goes to its own stand.
+ */
+export async function applyAccepted({root,stand=null,bridge,fetch=globalThis.fetch,key=null,log=()=>{},refusedBefore=new Set(),readPlace=null}){
+  const contexts=standContexts(root,stand,{readPlace}),stands=Object.keys(contexts),known=bonsaiIds(root);
+  key??=await bridgeKey(bridge,stands[0],fetch);
   const call=async(path,body)=>{
     const response=await fetch(new URL(`/__bridge/v1/${path}`,bridge),{method:body===undefined?'GET':'POST',
       headers:{cookie:key,...(body===undefined?{}:{'content-type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body)});
@@ -138,8 +228,8 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     if(!response.ok)throw new Error(`bridge ${path}: ${value?.error??response.status}`);
     return value;
   };
-  const ctx=formContext(root,stand,{readPlace}),records=recordReader(call);
-  await checkOpenForms({call,ctx,log,stand,records});
+  const records=recordReader(call),write=actWriter(call),profiles=profilesOf(contexts),owner=record=>standOfProposal(record,profiles,{known});
+  await checkOpenForms({call,contexts,owner,log,records,write});
   // Every accepted proposal, newest first, a page at a time: proposals written or answered earlier stay in the first
   // pages, so a single window would never reach older ones.
   const decided=[];
@@ -148,56 +238,77 @@ export async function applyAccepted({root,stand,bridge,fetch=globalThis.fetch,ke
     decided.push(...page);
     if(page.length<DECIDED_PAGE)break;
   }
-  const path=join(root,'bonsai',stand,'objects.json'),text=readFileSync(path,'utf8'),module=JSON.parse(text);
-  if(formatObjects(module)!==text)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
-  const written=new Set(acceptedLinksOf(module).map(link=>link.accepted.proposal));
-  let open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
-  if(!open.length)return {key,added:[],edited:[],refused:[]};
-  const ids=[...new Set(open.flatMap(row=>[row.proposal,row.review,noteId(stand,row.proposal)]))],byId=new Map();
-  for(const row of await records(ids))byId.set(row.record?.id??row.id,row.record??row);
-  // A proposal the applier already answered (an earlier run refused it) is not answered again.
-  open=open.filter(row=>!byId.has(noteId(stand,row.proposal)));
-  const {modules}=loadBonsai(root,stand);
-  const candidates=[],refused=[],edits=[];
+  const sinks=Object.fromEntries(stands.map(id=>[id,linksModule(root,contexts[id])]));
+  const written=new Set(Object.values(sinks).filter(Boolean).flatMap(sink=>acceptedLinksOf(sink.module).map(link=>link.accepted.proposal)));
+  const open=decided.filter(row=>!written.has(row.proposal)&&!refusedBefore.has(row.proposal));
+  const result={key,added:[],edited:[],refused:[]};
+  if(!open.length)return result;
+  const byId=new Map(),take=rows=>{for(const row of rows)byId.set(row.record?.id??row.id,row.record??row);};
+  take(await records([...new Set(open.flatMap(row=>[row.proposal,row.review]))]));
+  // Each proposal goes to its stand; a proposal the journal does not give back is left for a later pass.
+  const byStand={};
   for(const row of open){
-    const proposal=byId.get(row.proposal),review=byId.get(row.review);
-    // A proposal the journal does not give back cannot be placed at any stand: it is left for a later pass.
+    const proposal=byId.get(row.proposal);
     if(!proposal)continue;
+    const found=formOf(proposal),home=owner(proposal);
+    if(!home)continue;
+    (byStand[home]??=[]).push({row,proposal,review:byId.get(row.review),found});
+  }
+  // A proposal the applier already answered (an earlier run refused it) is not answered again.
+  take(await records(Object.entries(byStand).flatMap(([home,items])=>items.map(item=>noteId(home,item.row.proposal)))));
+  for(const [home,items] of Object.entries(byStand)){
+    const fresh=items.filter(item=>!byId.has(noteId(home,item.row.proposal)));
+    if(!fresh.length)continue;
+    const done=await applyStand({root,stand:home,ctx:contexts[home],sink:sinks[home],items:fresh,write,log});
+    result.added.push(...done.added);result.edited.push(...done.edited);result.refused.push(...done.refused);
+  }
+  for(const item of result.refused)refusedBefore.add(item.proposal);
+  return result;
+}
+
+/** Write one stand's accepted proposals: its links into its links module, its edit forms into their modules. */
+async function applyStand({root,stand,ctx,sink,items,write,log}){
+  const candidates=[],refused=[],edits=[];
+  for(const {row,proposal,review,found} of items){
     // A filled edit form (a title, an image's words, a fragment) is written below; a proposal without a form stays
     // with the change packet.
-    const found=formOf(proposal);
-    if(found&&!found.missing&&found.form.id!=='link'){if(proposalForStand(proposal,stand))edits.push({row,proposal,review});continue;}
-    // Only proposals that make an exact link for this stand are this applier's; the rest stay with the change packet
-    // or with the applier of their own stand.
-    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link||!proposalForStand(proposal,stand))continue;
+    if(found&&!found.missing&&found.form.id!=='link'){edits.push({row,proposal,review});continue;}
+    // Only proposals that make an exact link are written as links; the rest stay with the change packet.
+    if(proposal.body?.category!=='relation'||!proposal.body?.change?.link)continue;
+    if(!sink){refused.push({proposal:row.proposal,reason:`the stand ${stand} keeps no links between places (no objects or accepted module)`});continue;}
     // The link passes its whole canon form before it is written (TOS-D-0091).
     const made=formedLink(proposal,row,review,ctx,acceptedLink);
     if(made.record)candidates.push(made.record);else refused.push({proposal:row.proposal,reason:made.reason});
   }
-  const {home,manifest}=loadBonsai(root,stand),registry=semanticRegistry(root);
-  const check=value=>objectsIssues(value,registry,placeChecker(loadWitnessChapters(home,manifest),modules.fragments??null));
-  const result=addAcceptedLinks(module,candidates,check);
-  for(const item of result.refused)refused.push({proposal:item.record.accepted.proposal,reason:item.reason});
-  if(result.added.length){
-    const temporary=`${path}.tmp`;
-    writeFileSync(temporary,formatObjects(result.module));renameSync(temporary,path);
+  let added=[];
+  if(sink&&candidates.length){
+    const {home,manifest}=loadBonsai(root,stand),places=placeChecker(loadWitnessChapters(home,manifest),ctx.fragments??null);
+    const check=sink.id==='objects'?value=>objectsIssues(value,semanticRegistry(root),places):value=>acceptedModuleIssues(value,ctx.profile,places);
+    const made=addAcceptedLinks(sink.module,candidates,check);
+    for(const item of made.refused)refused.push({proposal:item.record.accepted.proposal,reason:item.reason});
+    const next=made.added.length?appendLinksText(sink.text,made.added):sink.text;
+    if(next===null){for(const record of made.added)refused.push({proposal:record.accepted.proposal,reason:`${sink.path} keeps no list of links the applier can add to`});}
+    else{
+      if(made.added.length){const temporary=`${sink.path}.tmp`;writeFileSync(temporary,next);renameSync(temporary,sink.path);}
+      sink.module=made.module;sink.text=next;added=made.added;
+    }
   }
   const edited=writeEdits({root,stand,ctx,edits,refused});
+  const file=sink?sink.path.slice(join(root,'bonsai',stand).length+1):'objects.json';
   // The journal hears what became of each accepted change: the page draws it, the person sees why one was not written.
-  const notes=[...result.added.map(record=>({proposal:record.accepted.proposal,text:`Written into bonsai/${stand}/objects.json: ${record.kind} link.`})),
+  const notes=[...added.map(record=>({proposal:record.accepted.proposal,text:`Written into bonsai/${stand}/${file}: ${record.kind} link.`})),
     ...edited.map(item=>({proposal:item.proposal,text:`Written into bonsai/${stand}/${item.files.join(', ')}: ${item.summary}.`})),
-    ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}/objects.json: ${item.reason}.`}))];
+    ...refused.map(item=>({proposal:item.proposal,text:`Not written into bonsai/${stand}: ${item.reason}.`}))];
   if(notes.length){
     const at=new Date().toISOString();
-    await call('acts',notes.map(note=>({schema:'tos.act.v1',id:noteId(stand,note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
+    await write(notes.map(note=>({schema:'tos.act.v1',id:noteId(stand,note.proposal),kind:'note',author:{...APPLIER_AUTHOR},
       targets:[`act:${note.proposal}`],grounds:[],intent:note.text.slice(0,280),body:{text:note.text,applier:'bonsai/lib/apply-accepted.mjs',stand},
       parents:[],at,posture:{local_only:true,source:false,reviewed_by_tree:false,canon:false}})));
   }
-  for(const record of result.added)log(`written: ${record.form} ${record.kind}`);
+  for(const record of added)log(`written: ${record.form} ${record.kind}`);
   for(const item of edited)log(`written: act:${item.proposal} ${item.summary}`);
   for(const item of refused)log(`not written: act:${item.proposal}: ${item.reason}`);
-  for(const item of refused)refusedBefore.add(item.proposal);
-  return {key,added:result.added,edited,refused};
+  return {added,edited,refused};
 }
 
 /**
@@ -208,34 +319,44 @@ export function writeEdits({root,stand,ctx,edits,refused}){
   if(!edits.length)return [];
   const home=join(root,'bonsai',stand),{manifest}=loadBonsai(root,stand);
   const pathOf=id=>{const module=(manifest.modules??[]).find(item=>item.id===id);return module?join(home,module.path):null;};
-  const layouts={collection:formatCollection,media:formatIndented};
-  for(const id of Object.keys(layouts)){
-    const path=pathOf(id);if(!path||!existsSync(path))continue;
-    if(layouts[id](JSON.parse(readFileSync(path,'utf8')))!==readFileSync(path,'utf8'))throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
-  }
+  // Each module is written in the layout its own file is kept in, read from the file (canon-writers.mjs).
+  const layouts={},layout=id=>{
+    if(Object.hasOwn(layouts,id))return layouts[id];
+    const path=pathOf(id);
+    if(!path||!existsSync(path))return layouts[id]=null;
+    const found=layoutOf(readFileSync(path,'utf8'));
+    if(!found)throw new Error(`${path} is not in the layout the applier writes; it is left as it is`);
+    return layouts[id]=found;
+  };
+  for(const id of ['collection','media'])layout(id);
   const before=new Set(checkBonsai(root,stand).problems);
-  const state={collection:ctx.collection,media:ctx.media},catalogs={},touched=new Set(),done=[];
+  const state={},catalogs={},touched=new Set(),done=[];
+  const current=()=>{const modules={...ctx.modules,...state};return {...ctx,...state,modules,profile:standProfile({stand,manifest:ctx.manifest,modules})};};
   const catalogPath=language=>join(root,'bonsai','locales',`${language}.json`);
   const catalog=language=>catalogs[language]??=JSON.parse(readFileSync(catalogPath(language),'utf8'));
   // Decisions are applied in the order they were made, so a later decision on the same words is the one that stands.
   const ordered=edits.map((edit,index)=>({edit,index})).sort((a,b)=>String(a.edit.review?.at??'').localeCompare(String(b.edit.review?.at??''))||b.index-a.index).map(item=>item.edit);
+  let now=current();
   for(const {row,proposal,review} of ordered){
     // The words of an edit form are the form itself: a correction is a new, corrected proposal, not an edit of the
     // decision that the applier would have to guess how to apply.
     if(review?.body?.decision==='accept-with-edit'){refused.push({proposal:row.proposal,reason:'accept-with-edit does not apply to an edit form: propose the corrected form instead'});continue;}
-    const checked=checkForm(proposal,{...ctx,...state});
+    const checked=checkForm(proposal,now);
     if(!checked.ok){refused.push({proposal:row.proposal,reason:`the ${checked.card?.form??'edit'} form is not filled: ${checked.problems.map(item=>`${item.path}: ${item.problem}`).join('; ')}`});continue;}
     if(!clean(review?.body?.reason)){refused.push({proposal:row.proposal,reason:'the review gives no reason (review.reason)'});continue;}
-    const made=applyEdit(proposal,{...ctx,...state});
+    const made=applyEdit(proposal,now);
     if(made.reason){refused.push({proposal:row.proposal,reason:made.reason});continue;}
+    const overrides=made.modules??{};
+    // A module the applier cannot write in its own layout is not changed.
+    const unwritable=Object.keys(overrides).filter(id=>id==='core'||!layout(id));
+    if(unwritable.length){refused.push({proposal:row.proposal,reason:`the applier does not write ${unwritable.join(', ')} of ${stand}`});continue;}
     // A catalogue that already translates the English words otherwise is not overwritten.
     const clash=Object.entries(made.catalogs).flatMap(([language,entries])=>Object.entries(entries)
       .filter(([english,words])=>Object.hasOwn(catalog(language),english)&&catalog(language)[english]!==words).map(([english])=>`${language} already translates «${english}» otherwise`));
     if(clash.length){refused.push({proposal:row.proposal,reason:clash.join('; ')});continue;}
-    const overrides={...(made.collection?{collection:made.collection}:{}),...(made.media?{media:made.media}:{})};
     const fresh=checkBonsai(root,stand,{overrides:{...state,...overrides}}).problems.filter(problem=>!before.has(problem));
     if(fresh.length){refused.push({proposal:row.proposal,reason:fresh.slice(0,5).join('; ')});continue;}
-    Object.assign(state,overrides);
+    Object.assign(state,overrides);now=current();
     const files=Object.keys(overrides).map(id=>pathOf(id).slice(home.length+1));
     for(const id of Object.keys(overrides))touched.add(id);
     for(const [language,entries] of Object.entries(made.catalogs)){Object.assign(catalog(language),entries);touched.add(`locale:${language}`);files.push(`../locales/${language}.json`);}
@@ -244,9 +365,9 @@ export function writeEdits({root,stand,ctx,edits,refused}){
   const write=(path,content)=>{const temporary=`${path}.tmp`;writeFileSync(temporary,content);renameSync(temporary,path);};
   for(const id of touched){
     if(id.startsWith('locale:')){const language=id.slice(7);write(catalogPath(language),formatIndented(catalogs[language]));}
-    else write(pathOf(id),layouts[id](state[id]));
+    else write(pathOf(id),layout(id)(state[id]));
   }
-  Object.assign(ctx,state);
+  Object.assign(ctx,state,{modules:now.modules,profile:now.profile});
   return done;
 }
 

@@ -421,6 +421,13 @@
           "maximum": 18446744073709551615,
           "description": "Unit: milliseconds. How long a voice of the sound language (TOS-D-0095) waits for the browser's audio to start or resume before it is dropped, so that a sound never plays late and out of place. Measured 2026-12-10 in Chromium: the first audio of a page started in 385 ms on AbyssPC (PipeWire) and in 18 to 37 ms in a headless cloud browser; later ones in 4 to 56 ms. About twice the slowest start.",
           "default": 800
+        },
+        "agent_scene_history": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615,
+          "description": "Unit: scenes. How many of its last looks at the space an agent's eyes keep (TOS-D-0092), so that tos.space.changes can answer against a view the agent already holds; an older token must look again. Measured 2026-12-10 in Chromium: a hand gesture reads 2 scenes and a changes call 1, so 8 holds the views of about three look-act-compare turns; a Population scene of 3,475 stars is about 0.5 MB as compact rows, so the kept views cost some megabytes on the largest stand.",
+          "default": 8
         }
       }
     }

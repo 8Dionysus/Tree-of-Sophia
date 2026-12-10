@@ -25,3 +25,18 @@ export function formatCollection(value){
 
 /** A module kept as plain JSON indented by two (media.json, the bonsai's language catalogues). */
 export const formatIndented=value=>`${JSON.stringify(value,null,2)}\n`;
+
+/** A module kept as JSON indented by one (a field, a population). */
+export const formatIndentedOne=value=>`${JSON.stringify(value,null,1)}\n`;
+
+/**
+ * The layout a module's file is kept in, read from the file itself (TOS-D-0099): the one of the known layouts that
+ * gives the file back byte for byte, or null. A module in no known layout is never rewritten: a written change must
+ * stay a small diff a person reads.
+ */
+export function layoutOf(text,{formatObjects=null}={}){
+  let value;
+  try{value=JSON.parse(text);}catch{return null;}
+  for(const layout of [formatCollection,formatIndented,formatIndentedOne,...(formatObjects?[formatObjects]:[])])if(layout(value)===text)return layout;
+  return null;
+}

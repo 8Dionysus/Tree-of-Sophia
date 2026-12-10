@@ -327,7 +327,7 @@ Nothing here is admitted to the Tree.
 
 A link the person accepted at the act desk of their own bridge is written into
 these links by `lib/apply-accepted.mjs` (`node bonsai/lib/cli.mjs
-apply-accepted <stand> --bridge <url> [--follow]`,
+apply-accepted [<stand>] --bridge <url> [--follow]`,
 [TOS-D-0089](../docs/decisions/TOS-D-0089-accepted-links-written-into-the-local-bonsai.md)):
 `{kind, from, to, form: "act:<proposal>", words, accepted}`, with the person's
 edit as its words where they made one. `form` names the proposal in the
@@ -355,6 +355,18 @@ change; the applier writes a filled one into `collection.json` or
 `media.json` in its own layout (`lib/canon-writers.mjs`), with es, de and
 zh-Hans in `locales/`, only when the stand's check finds no new problem. A use
 in `media.json` may carry `alt` and `caption` (`{ru, en}`).
+
+These are the project's mechanics, not one stand's
+([TOS-D-0099](../docs/decisions/TOS-D-0099-the-quest-journal-on-every-stand.md)).
+[`access/contracts/stand-anchors.v1.json`](../access/contracts/stand-anchors.v1.json)
+declares by kind of module which entries a proposal can join (a collection's
+readings, a field's conceptions, a core's concepts and figures), which it can
+retitle or rename (a person's name in a population), and where accepted links
+are kept: `objects.json`, else `accepted.json` (`tos.bonsai.accepted.v1`, the
+same records). `lib/stand-profile.mjs` reads that map and finds each
+proposal's stand; one applier without a stand named follows the whole journal.
+A stand built from these modules takes proposals with no code; a new kind of
+module adds its shapes to the contract or to its `bonsai.json` (`journal`).
 
 What the person accepted goes on to the Tree as a scion
 ([TOS-D-0101](../docs/decisions/TOS-D-0101-the-scion-accepted-in-a-stand-goes-to-the-trees-intake.md)):

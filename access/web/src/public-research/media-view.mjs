@@ -142,7 +142,8 @@ export function createMediaView({t,locale,hint=()=>{}}){
     // The words a screen reader speaks: the ones the person accepted through the caption form (TOS-D-0097), else the work's name.
     const name=workName(item,locale());
     if(item.alt){picture.alt=localeValue(item.alt,locale());}else{picture.alt=name.text;if(name.lang)picture.lang=name.lang;}
-    picture.addEventListener('error',()=>{open.replaceWith(el('p','ps-media-missing',t('mediaMissing')));},{once:true});
+    // A picture that does not come is not described: its card keeps one quiet line and the holder's record, where it can be seen.
+    picture.addEventListener('error',()=>{box.dataset.missing='true';open.replaceWith(el('p','ps-media-missing',t('mediaMissing')));},{once:true});
     open.append(picture);open.addEventListener('click',()=>void openViewer(item,open));
     const caption=el('figcaption');
     for(const line of captionLines(item,{t,locale:locale()})){

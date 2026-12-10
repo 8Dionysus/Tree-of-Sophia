@@ -37,6 +37,14 @@ const PROBLEMS_RU=[
   [/^the corpus is not in this checkout.*$/,()=>'корпуса нет в этой копии: node bonsai/lib/layers.mjs fetch access/public-corpus'],
   [/^no locator for this place.*$/,()=>'нет локатора места: node bonsai/lib/cli.mjs locators <стенд> --write'],
   [/^no reading of the stand cites this place.*$/,()=>'ни одно чтение стенда не цитирует это место'],
+  [/^no entry of the stand cites this place.*$/,()=>'ни одна запись стенда не цитирует это место'],
+  [/^(?:from|to) .* is not cited by any entry of the stand (\S+)$/,(_,stand)=>`это место не цитирует ни одна запись стенда ${stand}`],
+  [/^both places belong to one entry only$/,()=>'оба места — в одной и той же записи'],
+  [/^no titled entry (\S+).* in the stand$/,(_,id)=>`на стенде нет записи ${id} с заголовком`],
+  [/^no entry citing places (\S+).* in the stand$/,(_,id)=>`на стенде нет записи ${id} с местами текста`],
+  [/^the name is now «(.*)» \/ «(.*)»$/,(_,ru,en)=>`сейчас имя «${ru}» / «${en}»`],
+  [/^the entry names its places «(.*)»: give its locator after the change$/,(_,now)=>`запись называет свои места «${now}»: укажите место в издании после правки`],
+  [/^the stand (\S+) keeps no links between places.*$/,(_,stand)=>`стенд ${stand} не хранит связей между местами`],
   [/^the review gives no reason.*$/,()=>'у решения нет причины'],
   [/^missing$/,()=>'не заполнено'],
   [/^empty$/,()=>'пусто'],
@@ -97,6 +105,8 @@ export function formState(records,notes=new Map()){
 const TEXT={
   filled:['Форма заполнена: оба места, цитаты и источники проверены','The form is filled: both places, their quotations and their sources are checked'],
   filledTitle:['Форма заполнена: заголовок на всех языках, место чтения проверено','The form is filled: the title in every language, the place of the reading is checked'],
+  filledName:['Форма заполнена: имя на всех языках','The form is filled: the name in every language'],
+  filledWords:['Форма заполнена: заголовок на всех языках','The form is filled: the title in every language'],
   filledCaption:['Форма заполнена: слова изображения на всех языках опираются на запись поставщика','The form is filled: the words of the image in every language rest on the provider\'s record'],
   filledFragment:['Форма заполнена: новое место найдено в подлиннике, начало и конец совпадают','The form is filled: the new place is found in the original, its opening and closing hold'],
   missing:['Нельзя принять — форма не заполнена:','Cannot be accepted — the form is not filled:'],
@@ -187,11 +197,23 @@ function diffTable(el,say,{was,becomes,locale}){
   return table;
 }
 
+/**
+ * Where an edit lives, as the person reads it (TOS-D-0099): the kind of entry on its stand (a reading, a conception,
+ * an area, a person's name) and its words now; the entry's ID stays one hover away.
+ */
+function entryLabel(el,say,{card,change,locale,extra=''}){
+  const where=el('p','ad-form-where'),kind=card?.reading?.kind,id=[change.reading,change.step].filter(Boolean).join(' › ');
+  const title=card?.reading?.title?localized(card.reading.title,locale==='ru'?'ru':locale):'';
+  const name=el('span',title?'ad-form-entry':'ad-mono',`${title||id}${extra}`);
+  if(title)name.title=id;
+  where.append(el('span','ad-label',kind?say([kind.ru,kind.en]):say(WORDS.reading)),name);
+  return where;
+}
+
 function titleView(doc,el,say,{state,card,locale}){
   const change=state.record?.body?.change?.title??{};
   const wrap=el('div','ad-form-edit');wrap.dataset.form='title';
-  const where=el('p','ad-form-where');
-  where.append(el('span','ad-label',say(WORDS.reading)),el('span','ad-mono',[change.reading,change.step].filter(Boolean).join(' › ')));
+  const where=entryLabel(el,say,{card,change,locale});
   wrap.append(where,diffTable(el,say,{was:card?.from??change.from,becomes:card?.to??change.to,locale}));
   if(card?.place){
     const cited=el('div','ad-form-cited');cited.append(el('span','ad-label',say(WORDS.cited)));
@@ -257,9 +279,8 @@ function captionView(doc,el,say,{state,card,locale}){
 function fragmentView(doc,el,say,{state,card,locale}){
   const change=state.record?.body?.change?.fragment??{},ru=locale==='ru';
   const wrap=el('div','ad-form-edit');wrap.dataset.form='fragment';
-  const where=el('p','ad-form-where');
   const index=card?.index??change.index??0;
-  where.append(el('span','ad-label',say(WORDS.reading)),el('span','ad-mono',`${[change.reading,change.step].filter(Boolean).join(' › ')} · ${say(WORDS.citation)} ${index}`));
+  const where=entryLabel(el,say,{card,change,locale,extra:` · ${say(WORDS.citation)} ${index}`});
   const pair=el('div','ad-form-pair');
   pair.append(sourceCard(doc,el,{cite:card?.from,quote:shortText(card?.from?.text??''),place:change.from,index:1,locale}));
   const join=el('div','ad-form-kind');
@@ -305,7 +326,9 @@ export function renderForm(doc,state,locale='ru'){
   const statement=state.record?.body?.change?.statement;
   if(statement){const reason=el('div','ad-form-reason');reason.append(el('span','ad-label',say(TEXT.reason)),el('p','',statement));box.append(reason);}
   const status=el('div','ad-form-status');
-  if(state.ok)status.append(el('span','ad-form-dot'),el('span','',say(TEXT[FILLED[formId]??'filled'])));
+  // A name says it is a name; a title of an entry that cites no place says nothing of a place it does not have.
+  const filled=formId==='title'&&card?.reading?.field==='name'?'filledName':formId==='title'&&card&&!card.place?'filledWords':FILLED[formId]??'filled';
+  if(state.ok)status.append(el('span','ad-form-dot'),el('span','',say(TEXT[filled])));
   else{
     if(state.problems.length){
       status.append(el('span','ad-form-dot'),el('span','',say(TEXT.missing)));

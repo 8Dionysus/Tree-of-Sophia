@@ -1,0 +1,119 @@
+{
+  "schema": "tos.stand.anchors.v1",
+  "description": "The quest journal's map of a stand (TOS-D-0099): which entries of a bonsai's modules a proposal can join, name or reframe. It is declared by the kind of module, never by the stand, so a new stand built from these modules takes proposals, canon forms and «Принять» without a line of code. An anchor is an entry of a module that has an id and cites exact places of texts; a link's two ends lie on two anchors. A titled entry is one whose title (or the field its shape names, such as a person's name) the title form may change. A stand may add its own shapes in its bonsai.json under `journal.anchors` and `journal.titled`.",
+  "anchors": [
+    {
+      "module": "collection",
+      "list": "passages",
+      "cites": [
+        "body.cite",
+        "readingSteps.*.body.cite"
+      ],
+      "steps": "readingSteps",
+      "locator": "meta",
+      "fragment": "body.cite",
+      "label": {
+        "ru": "Чтение",
+        "en": "Reading"
+      }
+    },
+    {
+      "module": "field",
+      "list": "conceptions",
+      "cites": [
+        "formula.cite"
+      ],
+      "locator": "locus",
+      "fragment": "formula.cite",
+      "label": {
+        "ru": "Трактовка",
+        "en": "Conception"
+      }
+    },
+    {
+      "module": "core",
+      "list": "concepts",
+      "cites": [
+        "conception.thesis.cite",
+        "conception.formulas.*.cite",
+        "conception.answer.cite"
+      ],
+      "label": {
+        "ru": "Понятие",
+        "en": "Concept"
+      }
+    },
+    {
+      "module": "core",
+      "list": "figures",
+      "cites": [
+        "essence.who.cite",
+        "essence.position.cite",
+        "essence.answer.cite",
+        "appearances.*.cite"
+      ],
+      "label": {
+        "ru": "Фигура",
+        "en": "Figure"
+      }
+    },
+    {
+      "module": "core",
+      "list": "proposed",
+      "cites": [
+        "*"
+      ],
+      "label": {
+        "ru": "Предложенное",
+        "en": "Proposed"
+      }
+    }
+  ],
+  "titled": [
+    {
+      "module": "collection",
+      "list": "passages",
+      "steps": "readingSteps",
+      "label": {
+        "ru": "Чтение",
+        "en": "Reading"
+      }
+    },
+    {
+      "module": "field",
+      "list": "areas",
+      "label": {
+        "ru": "Область",
+        "en": "Area"
+      }
+    },
+    {
+      "module": "field",
+      "list": "concepts",
+      "label": {
+        "ru": "Понятие",
+        "en": "Concept"
+      }
+    },
+    {
+      "module": "population",
+      "list": "members",
+      "field": "name",
+      "label": {
+        "ru": "Имя",
+        "en": "Name"
+      }
+    }
+  ],
+  "links": {
+    "modules": [
+      "objects",
+      "accepted"
+    ],
+    "accepted": {
+      "path": "accepted.json",
+      "schema": "tos.bonsai.accepted.v1",
+      "description": "A stand without an objects module keeps the links the person accepted here: the same record the objects module would keep."
+    }
+  }
+}

@@ -21,7 +21,7 @@
 import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {acceptedLinksOf,placeOf} from './accepted-links.mjs';
+import {acceptedLinksOfStand,placeOf} from './accepted-links.mjs';
 import {LINK_KINDS} from './objects-kinds.mjs';
 
 export const SCION_SCHEMA='tos.scion.v1';
@@ -51,8 +51,8 @@ export const occurrenceOf=(place,work)=>`tos.occurrence.candidate.${sid(identity
  */
 const identityPlace=(place,work)=>place.loc!==undefined?{w:work,loc:place.loc}
   :{w:work,u:[...place.u],...(place.s!==undefined?{s:place.s}:{}),...(place.e!==undefined?{e:place.e}:{})};
-/** The accepted links a stand keeps: in its objects module, or, for a stand without one, in its accepted module. */
-export const acceptedOfStand=modules=>acceptedLinksOf(modules?.objects??modules?.accepted);
+/** The accepted links a stand keeps: in its objects module, or, for a stand without one, in its accepted module (TOS-D-0099). */
+export const acceptedOfStand=modules=>acceptedLinksOfStand(modules??{});
 
 /**
  * The relations the Tree's registry gives for links between text places, by the stand's kind of link:
