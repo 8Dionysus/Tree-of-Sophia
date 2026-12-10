@@ -61,11 +61,16 @@ export function createRecorder({log = () => {}} = {}) {
     await cdp.send('Page.startScreencast', {format: 'jpeg', quality: 92, everyNthFrame: 1,
       maxWidth: Math.round(size.w * size.dpr), maxHeight: Math.round(size.h * size.dpr)});
     // A steady clock: the last picture is held until the next one comes, so the video keeps real time.
-    state.idle = idle; state.skipped = 0;
+    state.idle = idle; state.skipped = 0; state.dropped = 0;
+    // Backpressure: while ffmpeg has not taken the last frame, ticks are dropped (and counted), so a slow encoder
+    // never piles JPEGs up in the server's memory and stop() waits for one frame at most, not for a backlog.
+    let full = false;
+    ffmpeg.stdin.on('drain', () => { full = false; });
     state.timer = setInterval(() => {
       if (!state.latest || broken || !ffmpeg.stdin.writable) return;
       if (state.idle === 'cut' && !busy && Date.now() - lastBusy > TAIL_MS && state.frames > fps) { state.skipped += 1; return; }
-      ffmpeg.stdin.write(state.latest);
+      if (full) { state.dropped += 1; return; }
+      full = !ffmpeg.stdin.write(state.latest);
       state.frames += 1;
     }, 1000 / fps);
     session = state;
@@ -85,7 +90,7 @@ export function createRecorder({log = () => {}} = {}) {
     let bytes = 0; try { bytes = statSync(state.path).size; } catch {}
     log(`recorded ${state.path}`);
     return {path: state.path, seconds: Math.round(state.frames / state.fps * 10) / 10, wall_seconds: Math.round(seconds * 10) / 10,
-      idle: state.idle, idle_cut_seconds: Math.round(state.skipped / state.fps * 10) / 10, frames: state.frames, picture_changes: state.changes, bytes};
+      idle: state.idle, idle_cut_seconds: Math.round(state.skipped / state.fps * 10) / 10, frames: state.frames, dropped_frames: state.dropped, picture_changes: state.changes, bytes};
   }
 
   return {start, stop, activity, active: () => session ? {path: session.path, seconds: Math.round((Date.now() - session.started) / 100) / 10} : null};
