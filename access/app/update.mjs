@@ -237,9 +237,9 @@ function landed(from, target) {
   const listed = new Set(git(from, 'log', '--format=%B', `${since}..${target}`).split('\n')
     .map(line => /^\* (.{12,})$/.exec(line.trim())?.[1]?.trim()).filter(Boolean));
   return commit => {
-    if (same.has(commit) || trees.has(git(from, 'rev-parse', `${commit}^{tree}`))) return true;
     const message = git(from, 'log', '-1', '--format=%B', commit);
-    return !new RegExp(`^${TRAILER}:`, 'm').test(message) && listed.has(message.split('\n')[0].trim());
+    if (new RegExp(`^${TRAILER}:`, 'm').test(message)) return false;
+    return same.has(commit) || trees.has(git(from, 'rev-parse', `${commit}^{tree}`)) || listed.has(message.split('\n')[0].trim());
   };
 }
 
@@ -248,8 +248,12 @@ export function carryTree(from, to, base, seen = {}) {
   // A merge of the person's own would not replay faithfully: such a history is not moved rather than moved incomplete.
   // A merge that only brought main in (its other parents are in the new version) carries nothing of theirs.
   for (const merge of git(from, 'rev-list', '--merges', `${base}..HEAD`).split('\n').filter(Boolean)) {
-    const others = git(from, 'rev-list', '--parents', '-1', merge).split(' ').slice(2);
-    if (!others.every(parent => gitOk(from, 'merge-base', '--is-ancestor', parent, base)))
+    const parents = git(from, 'rev-list', '--parents', '-1', merge).split(' ').slice(1);
+    // Only main came in, and nothing was written in the merge itself: its tree is what Git merges the parents into.
+    const plain = parents.length === 2 && gitOk(from, 'merge-base', '--is-ancestor', parents[1], base)
+      && sh('git', ['merge-tree', '--write-tree', ...parents], {cwd: from, allow: true}).stdout.split('\n')[0].trim()
+        === git(from, 'rev-parse', `${merge}^{tree}`);
+    if (!plain)
       throw failure('merge', `ваша история содержит слияние ${merge.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', merge)}»; перенос остановлен, чтобы ничего не потерять`);
   }
   const done = landed(from, base);

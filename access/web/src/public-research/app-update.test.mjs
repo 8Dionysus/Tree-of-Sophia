@@ -142,3 +142,16 @@ test('the application is open while its window is, not while a port answers', as
   window.kill(); await new Promise(done => window.on('exit', done));
   expect(update.windowOpen()).toBe(false);
 });
+
+test('a merge of main that also carries edits of its own is not moved without them', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  const g = publish('G', dir => write(dir, 'g.txt', 'g\n'));
+  git(current, 'fetch', '-q', 'origin', 'main');
+  git(current, 'merge', '--no-commit', '--no-ff', 'FETCH_HEAD');
+  write(current, 'in-merge.txt', 'written while merging\n'); git(current, 'add', 'in-merge.txt');
+  git(current, 'commit', '-q', '-m', 'Merge main');
+  expect(await update.stage()).toEqual({state: 'staged', sha: g});
+  expect(await update.switchRelease()).toEqual({state: 'failed'});
+  expect(update.summary().failed.kind).toBe('merge');
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(current);
+});
