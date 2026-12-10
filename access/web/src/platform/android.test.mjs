@@ -75,3 +75,26 @@ test('a copied Android link preserves the public path and its reading reference'
     vi.unstubAllEnvs();
   }
 });
+
+test('the predictive back gesture marks the page with its edge and progress, and a cancel clears both', async () => {
+  vi.stubEnv('MODE', 'android');
+  const { mountAndroidSurface } = await import('./android.mjs');
+  const root = document.documentElement;
+  mountAndroidSurface();
+  try {
+    window.tosAndroidBackProgress(0.25, 0);
+    expect(root.dataset.backGesture).toBe('left');
+    expect(root.style.getPropertyValue('--tos-back')).toBe('0.25');
+    window.tosAndroidBackProgress(1.4, 1);
+    expect(root.dataset.backGesture).toBe('right');
+    expect(root.style.getPropertyValue('--tos-back')).toBe('1');
+    window.tosAndroidBackProgress(-1, 1);
+    expect(root.dataset.backGesture).toBeUndefined();
+    expect(root.style.getPropertyValue('--tos-back')).toBe('');
+  } finally {
+    delete window.tosAndroidBack;
+    delete window.tosAndroidBackProgress;
+    delete root.dataset.tosAndroid;
+    vi.unstubAllEnvs();
+  }
+});
