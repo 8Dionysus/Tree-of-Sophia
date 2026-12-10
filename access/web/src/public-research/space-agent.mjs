@@ -13,7 +13,7 @@ import {CONTROL_PREFS_KEY,DEFAULT_KEYS,keyLabel,normalizePrefs} from './control-
 
 const STAR_COLUMNS=['id','label','kind','x','y','z','d','r','reach','flags','degree','weight'];
 const round=(value,digits=1)=>Number.isFinite(value)?Number(value.toFixed(digits)):value;
-const reachWord=reach=>!reach?'':reach.kind==='self'?'self':reach.kind==='star'?`star:${reach.id}`:reach.kind==='link'?`link:${reach.id}`:reach.kind==='control'?`control:${reach.label||reach.tag}`:reach.kind;
+const reachWord=reach=>!reach?'':reach.kind==='self'?'self':reach.kind==='star'?`star:${reach.id}`:reach.kind==='dot'?`dot:${reach.id}`:reach.kind==='link'?`link:${reach.id}`:reach.kind==='control'?`control:${reach.label||reach.tag}`:reach.kind;
 
 /** The compact form of a scene: stars in sight as rows under named columns, nearest first, with the camera beside them. */
 export function compactScene(scene,{all=false,limit=120,near=null}={}){
@@ -24,7 +24,7 @@ export function compactScene(scene,{all=false,limit=120,near=null}={}){
   // star with many links weigh more (0..1). degree counts its links in the Tree.
   const degree=new Map();for(const link of scene.links??[])for(const end of [link.from,link.to])degree.set(end,(degree.get(end)??0)+1);
   const weightOf=star=>round((star.major?.45:0)+(star.labelBox?.25:0)+.3*Math.min(1,(degree.get(star.id)??0)/8),2);
-  const rows=stars.slice(0,limit).map(star=>[star.id,star.label,star.kind,star.x,star.y,star.z,star.d,star.r,reachWord(star.reach),[star.selected&&'selected',star.dim&&'dim',star.major&&'major',star.labelBox&&'named'].filter(Boolean).join(','),degree.get(star.id)??0,weightOf(star)]);
+  const rows=stars.slice(0,limit).map(star=>[star.id,star.label,star.kind,star.x,star.y,star.z,star.d,star.r,reachWord(star.reach),[star.selected&&'selected',star.dim&&'dim',star.major&&'major',star.labelBox&&'named',star.dot&&'dot'].filter(Boolean).join(','),degree.get(star.id)??0,weightOf(star)]);
   const c=scene.camera;
   return {frame:scene.frame,size:scene.size,origin:scene.origin,
     camera:{yaw:round(c.yaw,4),pitch:round(c.pitch,4),zoom:round(c.zoom,3),pan:[round(c.pan.x),round(c.pan.y)],center:c.center.map(v=>round(v,2)),fit:round(c.fit,4),viewport:c.viewport,base:round(c.base,4),stretch:[round(c.stretchX,4),round(c.stretchY,4)],axes:c.axes,focal:c.focal},
@@ -184,7 +184,7 @@ export function createSpaceAgent({sky,context=()=>null,doc=document,hand:handOpt
       await view().settled(1500);
       if(operator?.mode()==='soft')await clear(starPoint(id).point);
       const s=view(),aimedAt=()=>{const shot=scene().value,star=shot.stars.find(item=>item.id===id);return star?{star,origin:shot.origin,reach:s.reach(star.x,star.y)}:null;};
-      const ours=reach=>reach.kind==='self'||(reach.kind==='star'&&reach.id===id);
+      const ours=reach=>reach.kind==='self'||((reach.kind==='star'||reach.kind==='dot')&&reach.id===id);
       let aim=aimedAt(),nearer=0;
       // A star whose own centre answers for a neighbour cannot be clicked as it is drawn: zoom about it until it answers for itself.
       while(aim&&!ours(aim.reach)&&aim.reach.kind!=='control'&&nearer<3){nearer++;await agent.zoom(1.6,{at:id});aim=aimedAt();}
