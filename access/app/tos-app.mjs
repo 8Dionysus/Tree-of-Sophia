@@ -288,7 +288,10 @@ const doors = async () => ({work: await doorNumbers('work'), practice: await doo
 
 // ------------------------------------------------------------------ the hub
 const files = {'/': ['hub/index.html', 'text/html'], '/hub.css': ['hub/hub.css', 'text/css'], '/hub.js': ['hub/hub.js', 'text/javascript'],
-  '/icon.svg': ['../web/public/favicon.svg', 'image/svg+xml']};
+  '/icon.svg': ['../web/public/favicon.svg', 'image/svg+xml'],
+  // The sound language (TOS-D-0095): the hub speaks with the same engine and contract as the doors.
+  '/sound.mjs': ['../web/src/sound.mjs', 'text/javascript'], '/sound.json': ['../contracts/sound.v1.json', 'application/json'],
+  '/deployment.json': ['../profiles/deployment-profile.default.v1.json', 'application/json']};
 const json = (res, status, body) => { res.writeHead(status, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}); res.end(JSON.stringify(body)); };
 const readBody = req => new Promise(ok => { let s = ''; req.on('data', c => { s += c; if (s.length > 4096) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { ok({}); } }); });
 
@@ -354,7 +357,9 @@ function openWindow() {
   mkdirSync(profile, {recursive: true});
   // A profile of its own makes the window its own process: when it closes, the application ends.
   const win = spawn(exe, [`--app=${url}`, `--user-data-dir=${profile}`, '--class=tos-app', '--no-first-run', '--no-default-browser-check',
-    '--disable-features=Translate', '--window-size=1480,980', '--start-fullscreen'], {stdio: 'ignore'});
+    '--disable-features=Translate', '--window-size=1480,980', '--start-fullscreen',
+    // The sound language (TOS-D-0095) speaks when the Tree wakes, before any key: the app's own window may play at once.
+    '--autoplay-policy=no-user-gesture-required'], {stdio: 'ignore'});
   win.on('exit', () => { note('окно закрыто: гашу мост и живой сайт'); shutdown(0); });
   return win;
 }
@@ -375,7 +380,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   if (await answers(HUB_PORT, '/v1/state')) {
     // Already running: one more window of the same application.
     const exe = browser();
-    if (exe) spawn(exe, [`--app=${hubUrl()}`, `--user-data-dir=${join(data, 'app-profile')}`, '--class=tos-app'], {detached: true, stdio: 'ignore'}).unref();
+    if (exe) spawn(exe, [`--app=${hubUrl()}`, `--user-data-dir=${join(data, 'app-profile')}`, '--class=tos-app', '--autoplay-policy=no-user-gesture-required'], {detached: true, stdio: 'ignore'}).unref();
     process.exit(0);
   }
   server.listen(HUB_PORT, '127.0.0.1', () => {

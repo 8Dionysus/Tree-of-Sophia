@@ -139,12 +139,16 @@ test('a page command that sets the layer completes; a person\'s change of layer 
 
 test('the keymap offers a chord only where its owner is mounted',async()=>{
   const {invoke}=fixture();
-  let shell=false;
-  Object.assign(document,{documentElement:{dataset:{}},activeElement:null,querySelector:()=>null,getElementById:id=>id==='tos-app-shell'&&shell?{}:null});
+  let shell=null;
+  Object.assign(document,{documentElement:{dataset:{}},activeElement:null,querySelector:()=>null,getElementById:id=>id==='tos-app-shell'?shell:null});
   const ids=async()=>(await invoke('tos.keys.map')).chords.map(row=>row.id);
   expect(await ids()).toContain('palette');
   expect(await ids()).not.toContain('review');
   expect(await ids()).not.toContain('operator');
-  shell=true;document.documentElement.dataset.tosOperator='off';
-  expect(await ids()).toEqual(expect.arrayContaining(['review','help','operator']));
+  // The published site's shell: keys, sound and review, never the application's own actions.
+  shell={dataset:{actions:'help sound review'}};document.documentElement.dataset.tosOperator='off';
+  expect(await ids()).toEqual(expect.arrayContaining(['review','help','sound','operator']));
+  expect(await ids()).not.toContain('interface-undo');
+  shell={dataset:{actions:'help sound review interface interface-undo interface-redo path hub'}};
+  expect(await ids()).toEqual(expect.arrayContaining(['interface-undo','hub','path']));
 });

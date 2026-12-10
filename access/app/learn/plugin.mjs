@@ -10,11 +10,12 @@ import {homedir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {request as httpRequest} from 'node:http';
 import {fileURLToPath} from 'node:url';
+import {mergeProgress, shownProgress} from '../../web/src/shell/progress.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // The name of the practice ground, written when it was cloned (tos-app.mjs ensurePractice); a reset gives a new one.
 const groundOf = repo => { try { return readFileSync(join(repo, '.git', 'tos-ground'), 'utf8').trim(); } catch { return null; } };
-const ROUTE = /^\/__learn\/(learn\.js|learn\.css|shell\.js|shell\.css|keymap\.mjs|keymap\.json|v1\/[a-z-]+)(?:\?.*)?$/;
+const ROUTE = /^\/__learn\/(learn\.js|learn\.css|v1\/[a-z-]+)(?:\?.*)?$/;
 const LOOPBACK = /^(?:127\.0\.0\.1|localhost)(?::\d+)?$/;
 export const DEMO_FILE = 'access/web/src/public-research/public-research.css';
 export const DEMO_MARK = '/* Учебная правка полигона: золотая черта под верхней панелью. */';
@@ -37,27 +38,8 @@ export const progressFile = (home = process.env.TOS_APP_HOME ?? join(process.env
 export function readProgress(file = progressFile()) {
   try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return {schema: 'tos.learn.v1', steps: {}, finished: null}; }
 }
-export const LEVELS = ['novice', 'expert'];
-/**
- * Steps once done stay done: a later write may add steps, never take one away. Uses of an action only grow (a hint
- * retires once its action is in the hand); a hint set aside stays aside; the level is the person's latest choice.
- */
-export function mergeProgress(old, update) {
-  const steps = {...(old.steps ?? {})};
-  for (const [id, at] of Object.entries(update.steps ?? {})) if (typeof at === 'string' && !steps[id]) steps[id] = at;
-  const quiz = {...(old.quiz ?? {}), ...(update.quiz ?? {})};
-  const uses = {...(old.uses ?? {})};
-  for (const [id, count] of Object.entries(update.uses ?? {})) if (Number.isSafeInteger(count) && count > (uses[id] ?? 0)) uses[id] = Math.min(count, 1e6);
-  const hints = {...(old.hints ?? {})};
-  for (const [id, at] of Object.entries(update.hints ?? {})) if (typeof at === 'string' && !hints[id]) hints[id] = at;
-  const level = LEVELS.includes(update.level) ? update.level : update.level === null ? null : LEVELS.includes(old.level) ? old.level : null;
-  return {schema: 'tos.learn.v1', steps, quiz, uses, hints, level,
-    finished: old.finished ?? (typeof update.finished === 'string' ? update.finished : null)};
-}
-
-/** The level the application shows: the person's choice, else novice until the path is walked. */
-export const levelOf = progress => progress.level ?? (progress.finished ? 'expert' : 'novice');
-
+// The person's progress has one shape for the application and the site (TOS-D-0098): access/web/src/shell/progress.mjs.
+export {LEVELS, SOUND_MODES, mergeProgress, soundSettings, levelOf} from '../../web/src/shell/progress.mjs';
 /** The places of the lesson's link, as the stand's collection cites them: the Phaedo on death as separation and
  *  Lucretius on death as no longer being — a link the stand's own branches do not make. */
 export function lessonLink(repo) {
@@ -94,28 +76,6 @@ function mcp(bridge, payload) {
   });
 }
 
-// The application's strip learns of a new act without polling from the page: the server asks its own bridge for the
-// journal's length every two seconds while a page listens, and tells the pages only when it changed.
-const listeners = new Set();
-let watching = null, lastSeq = null;
-async function journalSeq(bridge) {
-  const answer = await mcp(bridge, {jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'tos.act.query', arguments: {view: 'summary'}}}).catch(() => null);
-  const text = answer?.result?.content?.[0]?.text;
-  try { return text ? JSON.parse(text).next_seq ?? null : null; } catch { return null; }
-}
-function journalEvents(req, res, bridge) {
-  res.writeHead(200, {'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive'});
-  res.write(`event: acts\ndata: ${JSON.stringify({seq: lastSeq})}\n\n`);
-  listeners.add(res);
-  req.on('close', () => { listeners.delete(res); if (!listeners.size) { clearInterval(watching); watching = null; } });
-  if (!watching) watching = setInterval(async () => {
-    const seq = await journalSeq(bridge);
-    if (seq === null || seq === lastSeq) return;
-    lastSeq = seq;
-    for (const listener of listeners) listener.write(`event: acts\ndata: ${JSON.stringify({seq})}\n\n`);
-  }, 2000);
-}
-
 /** The lesson's agent: one proposal through MCP, as an agent outside the page would make it. */
 export async function proposeLessonLink({repo, bridge}) {
   const answer = await mcp(bridge, {jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'tos.act.append', arguments: lessonProposal(repo)}});
@@ -148,24 +108,19 @@ export function learnPath({repo, bridge, mode = process.env.TOS_APP_MODE ?? 'wor
         const [, route] = match;
         if (route === 'learn.js') return send(res, 200, readFileSync(join(here, 'learn.js'), 'utf8'), 'text/javascript; charset=utf-8');
         if (route === 'learn.css') return send(res, 200, readFileSync(join(here, 'learn.css'), 'utf8'), 'text/css; charset=utf-8');
-        if (route === 'shell.js') return send(res, 200, readFileSync(join(here, 'shell.js'), 'utf8'), 'text/javascript; charset=utf-8');
-        if (route === 'shell.css') return send(res, 200, readFileSync(join(here, 'shell.css'), 'utf8'), 'text/css; charset=utf-8');
-        if (route === 'keymap.mjs') return send(res, 200, readFileSync(join(repo, 'access', 'web', 'src', 'keymap.mjs'), 'utf8'), 'text/javascript; charset=utf-8');
-        if (route === 'keymap.json') return send(res, 200, JSON.parse(readFileSync(join(repo, 'access', 'contracts', 'keymap.v1.json'), 'utf8')));
         const host = req.headers.host ?? '';
         if (!LOOPBACK.test(host)) return send(res, 403, {error: 'Только с этой машины.'});
         if (req.method === 'POST' && req.headers.origin !== `http://${host}`) return send(res, 403, {error: 'Только со страницы этого сервера.'});
         try {
           if (route === 'v1/context') return send(res, 200, {mode, practice, hub, lesson: practice ? lessonLink(repo) : null, ground: practice ? groundOf(repo) : null});
-          if (route === 'v1/progress' && req.method === 'GET') { const progress = readProgress(); return send(res, 200, {...progress, level: levelOf(progress), chosen: progress.level ?? null}); }
-          if (route === 'v1/events' && req.method === 'GET') return journalEvents(req, res, bridge);
+          if (route === 'v1/progress' && req.method === 'GET') return send(res, 200, shownProgress(readProgress()));
           if (route === 'v1/progress' && req.method === 'POST') {
             const file = progressFile(); mkdirSync(dirname(file), {recursive: true});
             // The body first, then read, merge and write with no await between: overlapping updates keep each other.
             const update = await readBody(req);
             const merged = mergeProgress(readProgress(file), update);
             writeFileSync(file, `${JSON.stringify(merged, null, 2)}\n`);
-            return send(res, 200, {...merged, level: levelOf(merged), chosen: merged.level ?? null});
+            return send(res, 200, shownProgress(merged));
           }
           if (!practice) return send(res, 409, {error: 'Учебный агент работает только на полигоне.'});
           if (route === 'v1/agent' && req.method === 'POST') return send(res, 200, await proposeLessonLink({repo, bridge}));
@@ -177,8 +132,10 @@ export function learnPath({repo, bridge, mode = process.env.TOS_APP_MODE ?? 'wor
       });
     },
     transformIndexHtml() {
+      // The Tree's shell is the site's own (access/web/src/shell/shell.mjs); the page learns here that it is inside the
+      // application, and which door, so the shell adds the application's items.
       return [
-        {tag: 'script', attrs: {type: 'module', src: '/__learn/shell.js'}, injectTo: 'body'},
+        {tag: 'meta', attrs: {name: 'tos-app', content: JSON.stringify({mode: practice ? 'practice' : 'work', hub})}, injectTo: 'head'},
         {tag: 'script', attrs: {type: 'module', src: '/__learn/learn.js'}, injectTo: 'body'},
       ];
     },

@@ -19,6 +19,7 @@
 import {androidBuild} from '../platform/android.mjs';
 import previewSizes from '../../../shared/iiif-preview-sizes.json' with {type:'json'};
 import {workWords} from '../../../../bonsai/lib/media.mjs';
+import {localeValue} from './locale.mjs';
 import {formatDating} from '../../../../bonsai/lib/time.mjs';
 
 const CARD_BOX=480;
@@ -76,10 +77,12 @@ export function workName({work,names=null},locale){
  * The caption of a medium as lines of text, in the order a card shows them; each line names its
  * `part` and, for words in a language, their `lang`. `t(key)` gives the stand's words.
  */
-export function captionLines({role,work,names=null},{t,locale}){
+export function captionLines({role,work,names=null,caption=null},{t,locale}){
   const lines=[],words=workWords(work,names,locale);
   const when=work.dating?formatDating(work.dating,locale):'';
   lines.push({part:'what',text:[t(`media_${role}`),when].filter(Boolean).join(' · ')});
+  // The stand's own caption of the image, accepted through the caption form (TOS-D-0097).
+  if(caption)lines.push({part:'words',text:localeValue(caption,locale)});
   for(const text of words.titles?.lines??[])lines.push({part:'title',text,lang:words.titles.language});
   // The words written on the object stand as they are written; the provider's language tag describes its record, not them.
   for(const title of (work.titles??[]).filter(title=>title.role==='inscribed'))lines.push({part:'inscribed',label:t('mediaInscribed'),text:title.text});
@@ -136,7 +139,9 @@ export function createMediaView({t,locale,hint=()=>{}}){
     picture.decoding='async';picture.loading='lazy';
     picture.width=size.width;picture.height=size.height;
     picture.src=sources.src;if(sources.srcset)picture.srcset=sources.srcset;
-    const name=workName(item,locale());picture.alt=name.text;if(name.lang)picture.lang=name.lang;
+    // The words a screen reader speaks: the ones the person accepted through the caption form (TOS-D-0097), else the work's name.
+    const name=workName(item,locale());
+    if(item.alt){picture.alt=localeValue(item.alt,locale());}else{picture.alt=name.text;if(name.lang)picture.lang=name.lang;}
     // A picture that does not come is not described: its card keeps one quiet line and the holder's record, where it can be seen.
     picture.addEventListener('error',()=>{box.dataset.missing='true';open.replaceWith(el('p','ps-media-missing',t('mediaMissing')));},{once:true});
     open.append(picture);open.addEventListener('click',()=>void openViewer(item,open));

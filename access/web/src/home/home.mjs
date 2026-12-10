@@ -107,3 +107,5 @@ applyTheme(currentTheme(),{save:false});
 mountAndroidSurface();
 render();
 document.documentElement.dataset.ready='true';
+// The Tree's shell (TOS-D-0098): its keys, sound and F1, loaded once the home is on screen.
+if(!androidBuild&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(()=>void import('../shell/shell.mjs').then(({mountTreeShell})=>mountTreeShell({locale:()=>locale})).catch(error=>console.error('Tree shell',error)),0));
