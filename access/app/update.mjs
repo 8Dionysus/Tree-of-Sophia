@@ -148,6 +148,10 @@ export function carryLocalData(from, to) {
     && readFileSync(join(from, lockFile), 'utf8') === readFileSync(join(to, lockFile), 'utf8'))
     sh('cp', ['-al', join(from, modules), join(to, modules)], {allow: true});
   writeFileSync(record, [...new Set([...kept, ...listed])].join('\0'));
+  // The release left keeps the same list, so that a way back to it also drops what the person deleted since.
+  const source = join(git(from, 'rev-parse', '--absolute-git-dir'), 'tos-carried');
+  const known = existsSync(source) ? readFileSync(source, 'utf8').split('\0').filter(Boolean) : [];
+  writeFileSync(source, [...new Set([...known, ...listed])].join('\0'));
   return listed.length;
 }
 

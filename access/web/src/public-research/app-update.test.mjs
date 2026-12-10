@@ -110,11 +110,13 @@ test('the way back returns to the release before, with what the person did since
   const left = update.readState().current.base, release = readlinkSync(join(root, 'home/app/current'));
   write(release, 'tree.json', '{"links":["phaedo-lucretius","phaedo-plotinus"]}\n'); write(release, 'after.txt', 'later\n');
   write(release, 'ui.css', 'gold line\nsecond\nthird\n'); commit(release, 'Третья правка');
+  rmSync(join(release, 'data/corpus.bin'));
   expect(await update.rollback()).toEqual({state: 'rolled-back'});
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(checkout);
   expect(readFileSync(join(checkout, 'tree.json'), 'utf8')).toContain('phaedo-plotinus');
   expect(readFileSync(join(checkout, 'after.txt'), 'utf8')).toBe('later\n');
   expect(readFileSync(join(checkout, 'ui.css'), 'utf8')).toBe('gold line\nsecond\nthird\n');
+  expect(existsSync(join(checkout, 'data/corpus.bin'))).toBe(false);
   expect(readFileSync(join(checkout, 'note.txt'), 'utf8')).toBe('mine\n');
   expect(update.summary().failed).toMatchObject({version: left.slice(0, 7), reason: 'возвращено вручную'});
 });
