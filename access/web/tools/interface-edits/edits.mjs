@@ -8,7 +8,7 @@
 // commit: they change only through «Принять» at the act desk (TOS-D-0089). An agent's change there is left as it is and
 // named in the answer.
 import {execFileSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {lstatSync} from 'node:fs';
 import {join} from 'node:path';
 
 export const TRAILER = 'ToS-Interface';
@@ -93,7 +93,9 @@ export function commitEdit(repo, {subject}) {
   if (!state.interface.length) return {commit: null, files: [], ...left};
   // A path gone from both the tree and the index (a staged deletion, the old name of a staged rename) is already staged.
   const indexed = new Set(git(repo, ['ls-files', '--cached', '-z', '--', ...state.interface]).split('\0').filter(Boolean));
-  const stageable = state.interface.filter(path => existsSync(join(repo, path)) || indexed.has(path));
+  // lstat, not exists: a link whose target is absent is still a path to record.
+  const present = path => { try { lstatSync(join(repo, path)); return true; } catch { return false; } };
+  const stageable = state.interface.filter(path => present(path) || indexed.has(path));
   if (stageable.length) git(repo, ['add', '-A', '--', ...stageable]);
   git(repo, ['commit', '--quiet', '-m', message(subject, 'edit')]);
   return {commit: head(repo), files: state.interface, ...left};

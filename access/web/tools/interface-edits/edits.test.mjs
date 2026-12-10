@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {commitEdit, history, InterfaceEditRefusal, redo, rollbackTo, undoLast} from './edits.mjs';
@@ -49,6 +49,13 @@ describe('interface edits', () => {
     expect(git('status', '--porcelain')).toBe('');
     expect(git('show', '--name-status', '--format=', 'HEAD').split('\n').sort())
       .toEqual(['D\taccess/web/src/gone.mjs', 'R100\taccess/web/src/public-research/old.css\taccess/web/src/public-research/new.css']);
+  });
+
+  it('records a link whose target does not exist yet', () => {
+    symlinkSync('later.css', join(repo, 'access/web/src/public-research/link.css'));
+    commitEdit(repo, {subject: 'ссылка'});
+    expect(git('show', '--name-only', '--format=', 'HEAD')).toBe('access/web/src/public-research/link.css');
+    expect(git('status', '--porcelain')).toBe('');
   });
 
   it('refuses when a change outside the interface is already staged', () => {
