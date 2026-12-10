@@ -3,7 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterEach,describe,expect,it} from 'vitest';
 import {acceptedEdges,acceptedLink,acceptedLinksOf,addAcceptedLinks,formatObjects,proposedLink,readingsOfPlace} from '../../../../bonsai/lib/accepted-links.mjs';
-import {applyAccepted} from '../../../../bonsai/lib/apply-accepted.mjs';
+import {applyAccepted,noteId} from '../../../../bonsai/lib/apply-accepted.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 const collection=JSON.parse(readFileSync(join(root,'bonsai','antiquity','collection.json'),'utf8'));
@@ -129,6 +129,12 @@ describe('the applier at the person\'s bridge',()=>{
     const {fetch}=bridge(journal);
     const {added}=await applyAccepted({root:home,stand:'antiquity',bridge:'http://127.0.0.1:8742',fetch});
     expect(added.map(record=>record.form)).toEqual(['act:p1']);
+  });
+  it('give each proposal its own note, however long its ID',()=>{
+    const a=`p-${'x'.repeat(122)}a`,b=`p-${'x'.repeat(122)}b`;
+    expect(noteId('p1')).toBe('applied-p1');
+    expect(noteId(a)).not.toBe(noteId(b));
+    for(const id of [noteId(a),noteId(b)])expect(id).toMatch(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
   });
   it('refuse a bridge that is not on this machine',async()=>{
     await expect(applyAccepted({root,stand:'antiquity',bridge:'http://192.0.2.1:8742',fetch:async()=>{throw new Error('never');}})).rejects.toThrow(/loopback/);
