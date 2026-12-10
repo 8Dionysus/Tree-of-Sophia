@@ -388,24 +388,41 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   }
   function sound(event){document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event,by:'person'}}));}
 
-  // ── the person's hands: drag turns, the wheel brings nearer, a click on a branch chooses it
-  canvas.addEventListener('pointerdown',event=>{if(event.button!==0)return;touched=true;dragging={x:event.clientX,y:event.clientY,moved:0,yaw:pose.yaw,pitch:pose.pitch};canvas.setPointerCapture?.(event.pointerId);});
+  // ── the person's hands: drag turns, two fingers pinch nearer or farther, the wheel brings nearer, a click chooses
+  const pointers=new Map();let pinch=null;
+  const spread=()=>{const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));};
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;touched=true;
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});canvas.setPointerCapture?.(event.pointerId);
+    // A second finger turns the drag into a pinch; the turn made so far stays, and no click is read from it.
+    if(pointers.size===2){dragging=null;interrupt();pinch={spread:spread(),zoom:pose.zoom};return;}
+    if(pointers.size===1&&!pinch)dragging={id:event.pointerId,x:event.clientX,y:event.clientY,moved:0,yaw:pose.yaw,pitch:pose.pitch};
+  });
   canvas.addEventListener('pointermove',event=>{
-    if(dragging){
+    if(pointers.has(event.pointerId))pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pinch){if(pointers.size>=2){pose={...pose,zoom:clamp(pinch.zoom*spread()/pinch.spread,...LIMITS.zoom)};request();}return;}
+    if(dragging&&event.pointerId===dragging.id){
       const dx=event.clientX-dragging.x,dy=event.clientY-dragging.y;dragging.moved=Math.max(dragging.moved,Math.hypot(dx,dy));
       if(dragging.moved<4)return;
       interrupt();pose={...pose,yaw:dragging.yaw+dx*.0065,pitch:clamp(dragging.pitch+dy*.0035,...LIMITS.pitch)};
       if(!dragging.turning){dragging.turning=true;sound('space.turn');}
       request();return;
     }
-    hover(branchAt(event.clientX,event.clientY));
+    if(!pointers.size)hover(branchAt(event.clientX,event.clientY));
   });
+  const lift=event=>{
+    pointers.delete(event.pointerId);
+    // A pinch ends when a finger lifts; the one left on the glass does not start a turn until it too is lifted.
+    if(pinch){if(pointers.size<2){pinch=null;emit('settle');}return true;}
+    return false;
+  };
   const release=event=>{
-    if(!dragging)return;const click=dragging.moved<4;dragging=null;
+    if(lift(event)||!dragging||event.pointerId!==dragging.id)return;const click=dragging.moved<4;dragging=null;
     if(click){const id=branchAt(event.clientX,event.clientY);if(id)focused===id?go(id):choose(id);else if(focused)frameAll();}
     else emit('settle');
   };
-  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',()=>{dragging=null;});
+  canvas.addEventListener('pointerup',release);
+  canvas.addEventListener('pointercancel',event=>{lift(event);if(dragging?.id===event.pointerId)dragging=null;});
   canvas.addEventListener('pointerleave',()=>{if(!dragging)hover(null);});
   canvas.addEventListener('wheel',event=>{event.preventDefault();touched=true;interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
   canvas.addEventListener('dblclick',()=>frameAll());

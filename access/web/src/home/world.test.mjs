@@ -173,4 +173,26 @@ describe('the camera in a person\'s hands',()=>{
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
+  it('zooms with a two-finger pinch and does not turn while it lasts',async()=>{
+    const {Window}=await import('happy-dom');
+    const window=new Window({url:'http://localhost/home/'});const document=window.document;
+    const frames=[];const raf=fn=>{frames.push(fn);return frames.length;};
+    const globals={window,document,getComputedStyle:window.getComputedStyle.bind(window),ResizeObserver:window.ResizeObserver,MutationObserver:window.MutationObserver,requestAnimationFrame:raf,cancelAnimationFrame:()=>{},CustomEvent:window.CustomEvent,Event:window.Event,performance:{now:()=>0}};
+    const saved={};for(const [key,value] of Object.entries(globals)){saved[key]=globalThis[key];globalThis[key]=value;}
+    try{
+      const {mountWorld}=await import('./world.mjs');
+      const host=document.createElement('main');document.body.append(host);
+      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:()=>{},copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:true});
+      const canvas=host.querySelector('canvas'),before=world.camera();
+      const touch=(type,pointerId,clientX,clientY)=>canvas.dispatchEvent(new window.PointerEvent(type,{pointerId,clientX,clientY,button:0,bubbles:true}));
+      touch('pointerdown',1,300,400);touch('pointerdown',2,400,400);
+      touch('pointermove',2,500,400);touch('pointermove',1,300,420);
+      const pinched=world.camera();
+      expect(pinched.zoom/before.zoom).toBeGreaterThan(1.8);expect(pinched.yaw).toBe(before.yaw);expect(pinched.pitch).toBe(before.pitch);
+      touch('pointerup',2,500,400);touch('pointermove',1,200,500);
+      expect(world.camera().yaw).toBe(before.yaw);
+      touch('pointerup',1,200,500);
+      world.destroy();
+    }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
+  });
 });
