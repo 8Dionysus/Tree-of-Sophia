@@ -1671,7 +1671,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       if(source?.exact){const open=button(`↗ ${sourceActionLabel(source)}`,'primary ps-source-open');open.addEventListener('click',()=>void openPublicAddress(source.binding).catch(()=>notify(t('unavailable'))));into.append(open);}
       else if(source?.binding){const open=button(`↗ ${sourceActionLabel(source)}`,'primary ps-source-open');open.addEventListener('click',()=>void openPublicAddress(source.binding).catch(()=>notify(t('unavailable'))));into.append(open);}
       const body=material.atlasBody??material.body;
-      if(body&&!(profile==='aesthetics'&&material.route))fragments.render(into,body,{className:'body'});
+      // A body that only says the card's own name again (a thinker whose record holds just the name) is left out.
+      if(body&&!(profile==='aesthetics'&&material.route))fragments.render(into,body,{className:'body',unless:nodeTitle});
       if(profile==='aesthetics'&&material.voice)fragments.render(into,material.voice,{className:'body'});
       if(profile==='aesthetics'&&material.workId&&material.kind==='interpretation'){
         const work=previewMaterials.get(`aesthetics:catalog:${material.workId}`);
@@ -2527,6 +2528,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function makeDialog(title){const head=el('div','dialog-top'),close=button('×','icon');close.addEventListener('click',()=>dialog.close());close.setAttribute('aria-label',t('close'));head.append(el('h2','',title),close);dialog.append(head);const content=el('div','dialog-content');dialog.append(content);return content;}
   // Typing or returning to the field shows the matches; any other repaint keeps the list as open or as put away as it was,
   // so a match once chosen (a route started, a place opened) does not bring the list back over what it opened.
+  // A result says its name once: a body that only repeats the title is left out.
+  const resultBody=item=>{const body=String(item.body??'').trim();return body&&body.toLocaleLowerCase()!==String(item.title??'').trim().toLocaleLowerCase()?body.slice(0,140):'';};
   function renderSearch({open=false}={}){
     if(!searchResults)return;const shown=open||!searchResults.hidden;searchResults.replaceChildren();const query=searchValue.toLocaleLowerCase();if(!query){searchResults.hidden=true;return;}
     // Names first: a branch called by its own name leads the results.
@@ -2543,8 +2546,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
         found.push({score:searchScore({title:step.title,question:step.question,body:step.body},searchValue,options),kind:`${routeWord(item)} · ${t('stepName')} ${index+1}`,sign:()=>signElement(document,'step'),title:tr(step.title,locale()),body:name,open:()=>{searchResults.hidden=true;search.blur();startRoute(item);goRouteStep(index);}});});
     }
     const available=found.map((entry,index)=>({...entry,index})).filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,24);
-    for(const item of available){const b=button('','ps-result'),kind=el('small','',item.kind),mark=item.sign?.();if(mark)kind.prepend(mark);b.append(kind,el('strong','',item.title),el('span','',String(item.body??'').slice(0,140)));b.addEventListener('click',item.open);searchResults.append(b);}
-    for(const item of current.nodes.filter(node=>node.ownerType==='personal-hypothesis'&&`${node.title} ${node.body}`.toLocaleLowerCase().includes(query))){const b=button('','ps-result'),kind=el('small','',t('personal'));kind.prepend(signElement(document,'personal'));b.append(kind,el('strong','',item.title),el('span','',item.body.slice(0,140)));b.addEventListener('click',()=>{searchResults.hidden=true;search.blur();selectActual(item.id);});searchResults.append(b);}
+    for(const item of available){const b=button('','ps-result'),kind=el('small','',item.kind),mark=item.sign?.();if(mark)kind.prepend(mark);b.append(kind,el('strong','',item.title));const body=resultBody(item);if(body)b.append(el('span','',body));b.addEventListener('click',item.open);searchResults.append(b);}
+    for(const item of current.nodes.filter(node=>node.ownerType==='personal-hypothesis'&&`${node.title} ${node.body}`.toLocaleLowerCase().includes(query))){const b=button('','ps-result'),kind=el('small','',t('personal'));kind.prepend(signElement(document,'personal'));b.append(kind,el('strong','',item.title));const body=resultBody(item);if(body)b.append(el('span','',body));b.addEventListener('click',()=>{searchResults.hidden=true;search.blur();selectActual(item.id);});searchResults.append(b);}
     if(!searchResults.childElementCount)searchResults.append(el('p','ps-no-results',t('emptySearch')));searchResults.hidden=!shown;
   }
   function renderPersonalPanel(){

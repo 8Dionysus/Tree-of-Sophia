@@ -598,10 +598,18 @@ impl BridgeProfile {
 pub struct WebProfile {
     pub sky_ambient_rest_ms: u64,
     pub sound_resume_ms: u64,
+    pub agent_scene_history: u64,
 }
 impl WebProfile {
     fn read(value: &JsonValue, default: &JsonValue) -> Result<Self> {
-        let object = object(value, &["sky_ambient_rest_ms", "sound_resume_ms"])?;
+        let object = object(
+            value,
+            &[
+                "sky_ambient_rest_ms",
+                "sound_resume_ms",
+                "agent_scene_history",
+            ],
+        )?;
         let defaults = object_unchecked(default)?;
         Ok(Self {
             sky_ambient_rest_ms: number(
@@ -614,6 +622,12 @@ impl WebProfile {
                 member(object, "sound_resume_ms")
                     .unwrap_or(member(defaults, "sound_resume_ms").unwrap()),
                 "sound_resume_ms",
+                1,
+            )?,
+            agent_scene_history: number(
+                member(object, "agent_scene_history")
+                    .unwrap_or(member(defaults, "agent_scene_history").unwrap()),
+                "agent_scene_history",
                 1,
             )?,
         })
@@ -719,6 +733,7 @@ mod tests {
         assert_eq!((bridge.pace_max_ms, bridge.max_connections), (1000, 256));
         assert_eq!(default.web.sky_ambient_rest_ms, 30_000);
         assert_eq!(default.web.sound_resume_ms, 800);
+        assert_eq!(default.web.agent_scene_history, 8);
         let web = parse_deployment_profile(
             br#"{"schema_version":"tos_deployment_profile_v1","web":{"sky_ambient_rest_ms":60000}}"#,
         )
