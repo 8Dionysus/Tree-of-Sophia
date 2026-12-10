@@ -26,6 +26,9 @@ export function soundProblems(contract, keymap = null) {
   const problems = [];
   const tiers = new Set(['quiet', 'full', 'hand']);
   const seen = new Map();
+  // The shell's measures of a gesture: every one present, a positive number.
+  for (const key of ['turn_px', 'settle_after_ms', 'wheel_ms', 'touch_after_ms', 'leaf_wait_ms', 'own_change_ms', 'wake_after_ms'])
+    if (!(contract.listening?.[key] > 0)) problems.push(`listening.${key}: missing`);
   for (const voice of contract.voices) {
     if (seen.has(voice.id)) problems.push(`${voice.id}: twice`);
     seen.set(voice.id, voice);
