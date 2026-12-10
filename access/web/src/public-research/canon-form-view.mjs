@@ -25,6 +25,7 @@ const labelOf=(path,locale)=>{
 
 // The checker's problems in the person's language, by their pattern; an unknown one is shown as written.
 const PROBLEMS_RU=[
+  [/^the caption has the alt's English words but other words in this language.*$/,()=>'у подписи те же английские слова, что у текста для экранного чтения, но другие в этом языке: одна запись каталога не вместит обе'],
   [/^missing: copy the original's words at the place$/,()=>'нет: скопируйте слова подлинника в этом месте'],
   [/^(\d+) characters; at least (\d+): .*$/,(_,n,min)=>`${n} знаков; нужно не меньше ${min}: что говорит каждое место и почему подходит вид связи`],
   [/^(\d+) characters; (\d+)–(\d+) are expected$/,(_,n,a,b)=>`${n} знаков; нужно ${a}–${b}`],

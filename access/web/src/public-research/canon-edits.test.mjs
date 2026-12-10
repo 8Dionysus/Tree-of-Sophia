@@ -263,3 +263,14 @@ describe('form notes stay inside a journal record',()=>{
     expect(log).toEqual(['not appended: bad: act_invalid:size']);
   });
 });
+
+describe('one catalogue entry per English text',()=>{
+  it('an alt and a caption with one English text but other translations are refused',()=>{
+    const same={...caption.alt,de:'Ein anderer Text für die Bildunterschrift'};
+    const proposal=record({caption:{...caption,caption:same}},'media');
+    const result=checkForm(proposal,ctx);
+    expect(result.problems).toContainEqual(expect.objectContaining({path:'change.caption.caption.de',who:'proposer'}));
+    expect(applyEdit(proposal,ctx).reason).toMatch(/de words/);
+    expect(checkForm(record({caption:{...caption,caption:caption.alt}},'media'),ctx).problems.filter(item=>item.path.startsWith('change.caption.caption'))).toEqual([]);
+  });
+});

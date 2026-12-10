@@ -193,6 +193,11 @@ export function checkForm(record,ctx){
     // A malformed basis is the proposer's problem, already named: the record is read only by well formed fields.
     const basis=Array.isArray(target.basis)?[...new Set(target.basis.filter(field=>typeof field==='string'&&field))]:[];
     card.use=target.use??null;card.alt=target.alt??null;card.caption=target.caption??null;card.basis=basis;
+    // The catalogue is keyed by the English words: an alt and a caption with the same English but other translations
+    // would share one entry, and the screen reader would be given the caption's translation.
+    if(target.caption&&text(target.alt?.en)&&text(target.alt.en)===text(target.caption.en))
+      for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(target.alt[language])!==text(target.caption[language]))
+        problems.push({path:`change.caption.caption.${language}`,who:'proposer',problem:'the caption has the alt\'s English words but other words in this language: one catalogue entry cannot hold both'});
     if(!use){bonsai('change.caption.use','no such use of an image in media.json');return {ok:false,problems,card};}
     card.record=recordTiers(use,'en');const kept=file=>file?.sha256?{sha256:file.sha256,width:file.width??null,height:file.height??null}:null;
     card.image={service:use.image?.service??null,api:use.image?.api??null,width:use.image?.width??null,height:use.image?.height??null,file:kept(use.image?.file),preview:kept(use.image?.preview)};
@@ -212,7 +217,12 @@ export function applyEdit(record,ctx){
   const found=formOf(record);
   if(!found||found.missing||found.form.id==='link')return {reason:'not an edit form'};
   const change=record.body.change,catalogs={};
-  const addWords=words=>{for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(words?.[language]))(catalogs[language]??={})[text(words.en)]=text(words[language]);};
+  let clash=null;
+  const addWords=words=>{for(const language of BONSAI_LOCALES)if(!['ru','en'].includes(language)&&text(words?.[language])){
+    const catalog=catalogs[language]??={},key=text(words.en);
+    if(key in catalog&&catalog[key]!==text(words[language]))clash??=`the ${language} words for "${key}" differ within the form`;
+    catalog[key]=text(words[language]);
+  }};
   const two=words=>({ru:text(words.ru),en:text(words.en)});
   if(found.form.id==='title'||found.form.id==='fragment'){
     const collection=structuredClone(ctx.collection),target=change[found.form.id],where=readingOf(collection,target.reading,target.step);
@@ -234,6 +244,7 @@ export function applyEdit(record,ctx){
     if(!use)return {reason:'no such use of an image'};
     use.use.alt=two(change.caption.alt);addWords(change.caption.alt);
     if(change.caption.caption){use.use.caption=two(change.caption.caption);addWords(change.caption.caption);}
+    if(clash)return {reason:clash};
     return {media,catalogs,summary:`words of ${use.use.image} as ${use.use.role} of ${use.use.subject}`};
   }
   return {reason:`no applier for the ${found.form.id} form`};
