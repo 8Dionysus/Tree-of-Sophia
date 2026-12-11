@@ -49,6 +49,10 @@ On 2026-12-10 Dionysus asked that the application always update itself.
   in its hint and the log). Commits the new version already holds in another
   form (the same patch or tree, or listed in a squash merge's message) are not
   the person's edits and are not carried.
+- A release whose updater differs from the one in use is moved by its own
+  updater (checked with the release): the updater in use hands the move over
+  once, so a fix to the updater reaches the person with the release that
+  brings it, without a hand step on the machine.
 - Two symbolic links in `~/.local/share/tos/app/` name the release in use and
   the one before. A release that does not start within 30 seconds of a fresh
   move gives way to the one before by itself; `update.mjs rollback` does it by
@@ -94,4 +98,5 @@ every move or the move does not happen.
 ## Validation
 
 - `npx vitest run src/public-research/app-update.test.mjs` (access/web):
-  staging, the carried Tree, a failed check, a conflicting edit, the way back.
+  staging, the carried Tree, a failed check, a conflicting edit, the way back,
+  the hand-off to a new updater.
