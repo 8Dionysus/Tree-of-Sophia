@@ -1,7 +1,7 @@
 // The application's updater (TOS-D-0103) on throwaway repositories: a new commit of main is built in a release of its
 // own, the person's Tree (their commits, uncommitted changes, new files, local data) moves with it, a failed build or a
 // conflict leaves them where they were, and the release before stays for a way back.
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -119,4 +119,62 @@ test('the way back returns to the release before, with what the person did since
   expect(existsSync(join(checkout, 'data/corpus.bin'))).toBe(false);
   expect(readFileSync(join(checkout, 'note.txt'), 'utf8')).toBe('mine\n');
   expect(update.summary().failed).toMatchObject({version: left.slice(0, 7), reason: 'возвращено вручную'});
+});
+
+test('commits that main took in by a squash merge are not the person\'s edits', async () => {
+  // A pull request's commits sit in the checkout; main got them as one squash commit, with a later fix on top.
+  write(checkout, 'feature.txt', 'one\n'); commit(checkout, 'Feature part one of the request');
+  write(checkout, 'feature.txt', 'one\ntwo\n'); commit(checkout, 'Feature part two of the request');
+  const f = publish('Feature (#9)\n\n* Feature part one of the request\n\n* Feature part two of the request', dir => { write(dir, 'feature.txt', 'one\ntwo, fixed\n'); write(dir, 'note.txt', 'mine\n'); });
+  expect(await update.stage()).toEqual({state: 'staged', sha: f});
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: f});
+  const release = readlinkSync(join(root, 'home/app/current'));
+  expect(readFileSync(join(release, 'feature.txt'), 'utf8')).toBe('one\ntwo, fixed\n');
+  expect(git(release, 'log', '--format=%s', `${f}..HEAD`)).not.toContain('Feature part');
+  expect(readFileSync(join(release, 'ui.css'), 'utf8')).toBe('gold line\nsecond\nthird\n');
+});
+
+test('a subject listed upstream is not enough: the commit\'s own files must be in that squash commit', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  git(current, 'reset', '-q', '--hard', 'HEAD~1'); // the merge of the test before
+  write(current, 'personal.txt', 'mine\n'); commit(current, 'Update documentation pages');
+  const h = publish('Docs (#10)\n\n* Update documentation pages', dir => write(dir, 'docs.txt', 'theirs\n'));
+  expect(await update.stage()).toEqual({state: 'staged', sha: h});
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: h});
+  expect(readFileSync(join(readlinkSync(join(root, 'home/app/current')), 'personal.txt'), 'utf8')).toBe('mine\n');
+});
+
+test('what the release\'s own build writes stays as built, the person\'s older copy of it is not carried', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  const k = publish('K', dir => write(dir, 'gen.json', '{"revision":"old"}\n'));
+  git(current, 'fetch', '-q', 'origin', 'main');
+  write(current, 'gen.json', '{"revision":"theirs, from older sources"}\n'); write(current, 'gen-record.json', 'older\n');
+  process.env.TOS_UPDATE_PREPARE = 'printf \'{"revision":"built"}\\n\' > gen.json && printf built > gen-record.json';
+  try { expect(await update.stage()).toEqual({state: 'staged', sha: k}); } finally { process.env.TOS_UPDATE_PREPARE = 'true'; }
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: k});
+  const release = readlinkSync(join(root, 'home/app/current'));
+  expect(readFileSync(join(release, 'gen.json'), 'utf8')).toBe('{"revision":"built"}\n');
+  expect(readFileSync(join(release, 'gen-record.json'), 'utf8')).toBe('built');
+});
+
+test('the application is open while its window is, not while a port answers', async () => {
+  expect(update.windowOpen()).toBe(false);
+  const window = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', '--', `--user-data-dir=${join(root, 'home', 'app-profile')}`], {stdio: 'ignore'});
+  await new Promise(done => setTimeout(done, 300));
+  expect(update.windowOpen()).toBe(true);
+  window.kill(); await new Promise(done => window.on('exit', done));
+  expect(update.windowOpen()).toBe(false);
+});
+
+test('a merge of main that also carries edits of its own is not moved without them', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  const g = publish('G', dir => write(dir, 'g.txt', 'g\n'));
+  git(current, 'fetch', '-q', 'origin', 'main');
+  git(current, 'merge', '--no-commit', '--no-ff', 'FETCH_HEAD');
+  write(current, 'in-merge.txt', 'written while merging\n'); git(current, 'add', 'in-merge.txt');
+  git(current, 'commit', '-q', '-m', 'Merge main');
+  expect(await update.stage()).toEqual({state: 'staged', sha: g});
+  expect(await update.switchRelease()).toEqual({state: 'failed'});
+  expect(update.summary().failed.kind).toBe('merge');
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(current);
 });

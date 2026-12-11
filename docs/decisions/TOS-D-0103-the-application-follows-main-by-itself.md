@@ -35,13 +35,20 @@ On 2026-12-10 Dionysus asked that the application always update itself.
   moves on. The builds run at idle priority; a floor of free memory, if a
   machine needs one, is that machine's profile data (`min_free_memory_mb` in
   the application's `config.json`), set after measuring a build there.
+- The application is its window: when no window of its own browser profile is
+  left, the hub, bridge and live site go down (a hub left by an older version is
+  ended at the next launch). "Closed" for the updater means no such window and
+  no launcher's running mark, not a quiet port.
 - The move happens only while the application is closed: at the next launch,
   or by the timer. It carries the person's Tree onto the new release: their
   commits not in main are picked onto it (what main already holds is dropped),
   their uncommitted changes are applied with a three-way merge, their new
   files are copied (a new file that the release also has with other contents
   stops the move). If any of it would not lie cleanly, there is no move: the
-  release in use stays and the hub names the edit that conflicts.
+  release in use stays and the hub says so in one plain line (the details are
+  in its hint and the log). Commits the new version already holds in another
+  form (the same patch or tree, or listed in a squash merge's message) are not
+  the person's edits and are not carried.
 - Two symbolic links in `~/.local/share/tos/app/` name the release in use and
   the one before. A release that does not start within 30 seconds of a fresh
   move gives way to the one before by itself; `update.mjs rollback` does it by
