@@ -6,6 +6,7 @@
 //   node access/app/update.mjs stage      fetch main; build and check a new commit in its own release (any time)
 //   node access/app/update.mjs switch     move to the staged release, carrying the person's own Tree, if the app is closed
 //   node access/app/update.mjs run        stage, then switch (the timer runs this)
+//                                         (a staged release with an updater of its own changes moves by that updater)
 //   node access/app/update.mjs rollback   back to the release before (--if-fresh: only just after a move)
 //   node access/app/update.mjs status     what is in use, staged, failed
 //   node access/app/update.mjs init <checkout> [--releases <dir>]   start following main from this checkout (install.sh)
@@ -106,6 +107,8 @@ export function init(checkout, {releases} = {}) {
   checkout = resolve(checkout);
   const common = resolve(checkout, git(checkout, 'rev-parse', '--git-common-dir'));
   const source = basename(common) === '.git' ? dirname(common) : common;
+  // Installed again from a release (install.sh from current/), the releases stay where they are: not one level deeper.
+  releases ??= readJson(configFile(), null)?.releases;
   const config = {source, remote: 'origin', branch: 'main', releases: resolve(releases ?? join(dirname(checkout), 'tos-app-releases')),
     cargo_target: null};
   config.cargo_target = join(config.releases, '.cargo-target');
@@ -413,6 +416,24 @@ export function summary() {
     previous: state.previous ? String(state.previous.base ?? '').slice(0, 7) : null};
 }
 
+/** A staged release whose updater differs from this one moves itself: its own updater carries the Tree onto it, so a
+ * fix to the updater reaches the person with the release that brings it, not one release later. That updater was
+ * checked with the release (check: node --check); it runs once, as the hand-off is not passed on again. */
+export function successor() {
+  if (env.TOS_UPDATE_HANDOFF) return null;
+  const staged = readState().staged;
+  const next = staged?.path && join(staged.path, 'access', 'app', 'update.mjs');
+  if (!next || !existsSync(next)) return null;
+  try { return readFileSync(next, 'utf8') === readFileSync(fileURLToPath(import.meta.url), 'utf8') ? null : next; } catch { return null; }
+}
+
+/** Run the staged release's updater with these arguments; its exit code, or null if it could not start. */
+export function handOff(next, argv) {
+  say(`переход ведёт обновитель новой версии ${basename(dirname(dirname(dirname(next))))}`);
+  const result = spawnSync(process.execPath, [next, ...argv], {stdio: 'inherit', env: {...env, TOS_UPDATE_HANDOFF: '1'}});
+  return result.error ? null : result.status;
+}
+
 // Called through the current/ link too (the launcher, the timer): compare real paths, as import.meta.url is one.
 const realArgv = () => { try { return realpathSync(process.argv[1]); } catch { return resolve(process.argv[1]); } };
 if (process.argv[1] && realArgv() === realpathSync(fileURLToPath(import.meta.url))) {
@@ -423,6 +444,8 @@ if (process.argv[1] && realArgv() === realpathSync(fileURLToPath(import.meta.url
     init: () => init(rest[0] ?? process.cwd(), {releases: option('--releases')}),
     stage: () => stage({force: rest.includes('--force')}),
     switch: async () => {
+      const next = successor();
+      if (next) { const code = handOff(next, ['switch', ...rest]); if (code === 0) return {state: 'handed-off'}; }
       // The launcher (--hold its pid) marks the application as starting first, then takes a waiting release; a move
       // in progress is waited for (it takes a minute at most), a build is not: the build's own switch sees the mark.
       const hold = option('--hold');
@@ -434,7 +457,11 @@ if (process.argv[1] && realArgv() === realpathSync(fileURLToPath(import.meta.url
         await new Promise(done => setTimeout(done, 1000));
       }
     },
-    run: async () => { const staged = await stage(); const moved = await switchRelease(); return {staged, moved}; },
+    run: async () => {
+      const staged = await stage(), next = successor();
+      if (next && handOff(next, ['switch', ...(quiet ? ['--quiet'] : [])]) === 0) return {staged, moved: {state: 'handed-off'}};
+      return {staged, moved: await switchRelease()};
+    },
     rollback: () => rollback({ifFresh: rest.includes('--if-fresh'), hold: option('--hold')}),
     status: () => ({...summary(), current: link('current'), previous: link('previous')}),
   }[command];

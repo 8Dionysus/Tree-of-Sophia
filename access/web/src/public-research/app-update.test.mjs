@@ -178,3 +178,24 @@ test('a merge of main that also carries edits of its own is not moved without th
   expect(update.summary().failed.kind).toBe('merge');
   expect(readlinkSync(join(root, 'home/app/current'))).toBe(current);
 });
+
+test('a release that brings a new updater is moved by that updater, once', async () => {
+  const before = readlinkSync(join(root, 'home/app/current'));
+  const marker = join(root, 'handed-off.json');
+  const next = publish('H', dir => { write(dir, 'ok.txt', 'ok\n'); write(dir, 'access/app/update.mjs',
+    `import {writeFileSync} from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, JSON.stringify({argv: process.argv.slice(2), handoff: process.env.TOS_UPDATE_HANDOFF}));\n`); });
+  expect(await update.stage({force: true})).toEqual({state: 'staged', sha: next});
+  expect(update.successor()).toBe(join(update.readState().staged.path, 'access/app/update.mjs'));
+  execFileSync(process.execPath, [join(__dirname, '../../../app/update.mjs'), 'switch', '--quiet'], {env: process.env, stdio: 'ignore'});
+  expect(JSON.parse(readFileSync(marker, 'utf8'))).toEqual({argv: ['switch', '--quiet'], handoff: '1'});
+  // The staged updater does its own move (here it does nothing); this one does not move behind its back.
+  expect(readlinkSync(join(root, 'home/app/current'))).toBe(before);
+  // Handed off once: the updater it hands to does not hand off again.
+  process.env.TOS_UPDATE_HANDOFF = '1';
+  try { expect(update.successor()).toBe(null); } finally { delete process.env.TOS_UPDATE_HANDOFF; }
+});
+
+test('installed again from a release, the releases stay where they are', () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  expect(update.init(current).releases).toBe(releases);
+});
