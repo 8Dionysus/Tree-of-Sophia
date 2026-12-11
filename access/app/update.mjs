@@ -107,6 +107,8 @@ export function init(checkout, {releases} = {}) {
   checkout = resolve(checkout);
   const common = resolve(checkout, git(checkout, 'rev-parse', '--git-common-dir'));
   const source = basename(common) === '.git' ? dirname(common) : common;
+  // Installed again from a release (install.sh from current/), the releases stay where they are: not one level deeper.
+  releases ??= readJson(configFile(), null)?.releases;
   const config = {source, remote: 'origin', branch: 'main', releases: resolve(releases ?? join(dirname(checkout), 'tos-app-releases')),
     cargo_target: null};
   config.cargo_target = join(config.releases, '.cargo-target');

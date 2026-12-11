@@ -194,3 +194,8 @@ test('a release that brings a new updater is moved by that updater, once', async
   process.env.TOS_UPDATE_HANDOFF = '1';
   try { expect(update.successor()).toBe(null); } finally { delete process.env.TOS_UPDATE_HANDOFF; }
 });
+
+test('installed again from a release, the releases stay where they are', () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  expect(update.init(current).releases).toBe(releases);
+});
