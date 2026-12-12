@@ -90,6 +90,12 @@ for(const p of index.pages) {
   assets.add(p.index);
   checked(v&&editionPath(v)===p.path&&v.revision===data.revision&&data.units.length===e.units.length&&
     data.sections.length===e.sections.length&&JSON.stringify(data.files)===JSON.stringify(p.files),'edition index '+p.id);
+  for(const url of [data.tei?.catalogue,...(data.tei?.viewers??[]).map(v=>v.url)].filter(Boolean)){
+    checked(summary.includes(`href="${html(url)}"`),'missing library reference '+p.id);
+  }
+  for(const scan of data.scans??[]){
+    checked([scan.url,scan.index].filter(Boolean).every(url=>summary.includes(`href="${html(url)}"`)),'missing scan '+p.id);
+  }
   for(const f of p.files) {
     if(f.countries) {
       const unknown=await worker.fetch(new Request(origin+f.path),env);

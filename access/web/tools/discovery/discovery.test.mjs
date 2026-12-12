@@ -1,6 +1,6 @@
 import {afterEach,expect,test,vi} from 'vitest';
 import {passage} from './corpus.mjs';
-import {copyStatus,copyScope,sourceLink,teiSource} from './downloads.mjs';
+import {copyStatus,copyScope,sourceLink,teiSource,comparisonScans,libraryViewer} from './downloads.mjs';
 import {sourceOffset} from '../../src/public-research/source-offset.mjs';
 import {articleHref,editionHref,publicRange} from '../../src/corpus-reader/public-links.mjs';
 
@@ -31,6 +31,20 @@ test('a reading copy stays bound to its approved text, scope, terms and credit',
   expect(teiSource(sourceUrl).file).toBe('https://raw.githubusercontent.com/owner/repo/'+'f'.repeat(40)+'/data/book.xml');
   expect(teiSource(sourceUrl.replace('f'.repeat(40),'main'))).toBeNull();
   expect(sourceLink('https://www.gutenberg.org/files/1998/1998-0.txt')).toBe('https://www.gutenberg.org/ebooks/1998');
+});
+
+test('a scan stays with its edition and volume and a library link preserves its locator',()=>{
+  const base='https://en.wikisource.org/wiki/';
+  const edition={version:{id:'v',revision:'a',sourceUrl:base+'Book'},document:{id:'work'},selected:{}};
+  const page={index:base+'Index:One_book.djvu',url:base+'Page:One_book.djvu/12',leaf:12};
+  const choice={scope:copyScope(edition),scans:[page]};
+  expect(comparisonScans(edition,choice)).toEqual([{...page,label:'One book.djvu'}]);
+  expect(comparisonScans({...edition,version:{...edition.version,revision:'b'}},choice)).toEqual([]);
+  const other={...page,index:base+'Index:Other_book.djvu'};
+  expect(()=>comparisonScans(edition,{...choice,scans:[other]})).toThrow(/volume mismatch/);
+  expect(libraryViewer('http://www.archive.org/stream/book#page/149/mode/2up')).toEqual(
+    {url:'https://archive.org/stream/book#page/149/mode/2up',label:'Internet Archive'});
+  expect(libraryViewer('https://archive.org.example.org/details/book')).toBeNull();
 });
 
 test('a quote keeps intermediate units, Unicode boundaries and the exact edition',()=>{

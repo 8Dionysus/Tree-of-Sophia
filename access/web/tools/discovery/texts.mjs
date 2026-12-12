@@ -28,7 +28,14 @@ export function sourceLinks(edition,lang) {
     label==='XML'?t('Открыть XML у источника','Get XML from source'):
     label==='github.com'?'GitHub':label==='raw.githubusercontent.com'?t('Исходный TEI','TEI source'):
     label==='gutenberg.org'?'Project Gutenberg':label)).join(' · ');
-  return sources;
+  const scans=edition.scans.map(({url,leaf,label,restricted},i)=>link(url,leaf?
+    t('Начало текста в скане','First scanned page of the text')+(edition.scans.length>1?' · '+(i+1):''):
+    (restricted?t('Библиотечная карточка, просмотр ограничен','Library record, restricted access'):
+      t('Скан для сверки','Scan for comparison'))+' · '+label));
+  const viewers=edition.tei?.viewers??[];
+  const libraries=viewers.map(({url,label},i)=>link(url,label+(viewers.length>1?' · '+(i+1):'')));
+  if(edition.tei?.catalogue)libraries.push(link(edition.tei.catalogue,'Perseus Atlas'));
+  return [sources,...scans,...libraries].join(' · ');
 }
 function credit(e,lang) {
   const {version:v}=e;
@@ -63,7 +70,11 @@ function apparatus(e,l) {
   const {version:v,selected:s,rights:r}=e,t=text(l);
   const notes=copyNotes(e,l).map(x=>paragraph(x,'note')).join('');
   const limits=[s.coverageLimit,s.proofreadingStatus].filter(Boolean).map(x=>`<p class="note">${html(x)}</p>`).join('');
-  return section(t('Издание и источник','Edition and source'),credit(e,l)+notes+limits+
+  const volumes=e.scans.filter(scan=>scan.index).map(scan=>link(scan.index,scan.label));
+  const libraryNote=e.tei?.viewers?.length?paragraph(t(
+    'Ссылки на библиотечные экземпляры взяты из описания источника в XML. Год печати и условия просмотра могут отличаться.',
+    'These library copies are listed in the source XML. Printing dates and access may vary.'),'note'):'';
+  return section(t('Издание и источник','Edition and source'),credit(e,l)+list(volumes,'contents')+libraryNote+notes+limits+
     (e.articles.length>1?`<details><summary>Wikisource · ${e.articles.length}</summary>${list(
       e.articles.map(article=>link(article.url,article.label)),'contents')}</details>`:'')+
     (e.files[0]?.countries?paragraph(t('Скачивание здесь доступно в указанных странах. Для остальных стран приведены ссылки на источник.',

@@ -3,7 +3,7 @@
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {readCorpus,json,editionPath,digest,checked} from './corpus.mjs';
-import {copyScope,copyStatus,sourceLink,teiSource} from './downloads.mjs';
+import {copyScope,copyStatus,sourceLink,teiSource,libraryViewer} from './downloads.mjs';
 
 const repo=fileURLToPath(new URL('../../../../',import.meta.url));
 const corpus=readCorpus(repo);
@@ -29,7 +29,10 @@ async function inspect(file){
   const bytes=Buffer.concat(parts);
   const header=bytes.toString('utf8').match(/<teiHeader\b[\s\S]*?<\/teiHeader\s*>/i)?.[0];
   checked(header,'missing TEI header '+file);
-  const row={sha256:digest(bytes),headerSha256:digest(header),bytes:bytes.length};
+  const description=header.match(/<sourceDesc\b[\s\S]*?<\/sourceDesc\s*>/i)?.[0]??'';
+  const targets=[...description.matchAll(/\btarget\s*=\s*["']([^"']+)["']/g)];
+  const viewers=[...new Set(targets.map(m=>libraryViewer(m[1].replaceAll('&amp;','&'))?.url).filter(Boolean))];
+  const row={sha256:digest(bytes),headerSha256:digest(header),bytes:bytes.length,viewers};
   verified.set(file,row);
   return row;
 }
@@ -40,13 +43,15 @@ for(const e of corpus.editions.values()){
   const tei=teiSource(v.sourceUrl);
   const observed=audit&&tei?await inspect(tei.file):undefined;
   const consistent=!observed||(observed.sha256===e.upstreamDigest&&observed.headerSha256===choice?.teiHeaderSha256);
-  if(!consistent)process.exitCode=1;
-  const reason=!consistent?'check-upstream-digests':!choice?'new-edition':scope!==choice.scope?'changed-inputs':
+  const missing=observed&&choice?.teiViewers?.some(url=>!observed.viewers.includes(url));
+  if(!consistent||missing)process.exitCode=1;
+  const reason=!consistent?'check-upstream-digests':missing?'check-source-links':!choice?'new-edition':scope!==choice.scope?'changed-inputs':
     choice.mode==='review-tei'?'check-tei-licence':mode==='needs-review'?'check-redistribution':
     choice.delivery==='reviewed-countries'?'check-additional-territories':null;
   editions.push({
     workId:document.id,versionId:v.id,revision:v.revision,scope,mode,delivery:choice?.delivery,
     action:reason,teiBasis:choice?.teiBasis,teiNotice:choice?.teiNotice,teiCredit:choice?.teiCredit,
+    scans:choice?.scans,teiViewers:choice?.teiViewers,teiCatalogue:choice?.teiCatalogue,
     path:editionPath(v),source:sourceLink(v.sourceUrl),tei:tei?{...tei,expected:e.upstreamDigest,header:choice?.teiHeaderSha256,observed}:undefined,
     credit:v.attribution,coverage:s.coverageStatus,extent:s.coverageLimit,quality:s.proofreadingStatus,
     packet:{path:s.packetRef,sha256:s.packetSha256},

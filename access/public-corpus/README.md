@@ -59,7 +59,7 @@ Keep private registers and agent reports outside this repository.
 
 ### Follow Wikisource revisions
 
-Run `npm --silent --prefix access/web run discovery:wikisource -- 50`
+Run `npm --silent --prefix access/web run discovery:wikisource -- 100`
 from the repository root with the selected layers present. The argument
 is a maximum number of sequential API calls. Save stdout in private
 storage. The command sends public revision numbers from the rights
@@ -68,15 +68,40 @@ It reads [revision metadata](https://www.mediawiki.org/wiki/API:Revisions)
 and returns the edition, the expected and observed revision IDs, the
 comparison link and a list of cases for an agent to inspect.
 
-An unchanged article can include a changed scan page. For readings with
-saved transclusion IDs the command checks both. For the Antonovsky scan,
-the witness records a cutoff across all pages. A newer edit flags the page,
-without assuming its previous state or the nature of the change. Where only
-article IDs are known, the report makes that narrower scope visible.
+An unchanged article can include a changed scan page. Compare both
+the recorded revisions and the set of pages included by the articles.
+The report distinguishes three bases for `membership`.
+
+- `source-pages` compares the set with the recorded transclusions and
+  checks the revision of every recorded page.
+- `later-observation` compares the current set of titles and revision IDs
+  with a dated `scanObservation`. Save each reviewed list in private storage.
+  This check detects later changes. It cannot recover acquisition history.
+- `article-only` has no baseline of included pages. Discovery of pages
+  creates a review task.
+
+For the Antonovsky scan the witness also records a cutoff across all pages.
+A newer edit flags the page without assuming its previous state or the
+nature of the change.
+
 Review differences against the exact print witness. Preserve historical
 omissions and existing corrections. Markup or proofread-status changes do
 not warrant replacing text. A missing revision returns a nonzero status.
 The command never rewrites witnesses, packets, licences or published files.
+
+### Comparing the print
+
+Edition pages and their JSON indexes link to the selected sources. A
+Wikisource `scans` entry with `index` and `leaf` points to the beginning of
+the text in that volume. This is not a locator for every quotation. Other
+`scans` entries identify a comparison copy by title, contributor or year.
+Keep the source of transcription and the comparison copy distinct.
+
+`teiViewers` preserves links from the selected XML's `sourceDesc`. The
+online audit reports candidates and fails if a listed link disappears.
+Check the printing and the provider's access rules before using a library
+copy. Keep catalogue references (`teiCatalogue`) separate from a licence
+declaration (`teiNotice`). A link never grants permission to host a scan.
 
 ### Distribution decisions
 
@@ -123,9 +148,10 @@ the changes back to Perseus.
   resolve to a later revision. Always use the pinned file for fixity.
 - `repository` covers the older Latin readings of *De Fato*, *De Natura
   Deorum* and *De Officiis*. Their individual source and rights assessments,
-  pinned repository terms and header checks apply. The current catalogue
-  lacks these exact identifiers. Keep distribution within the reviewed
-  territories. Newer readings cannot supply their licence or their text.
+  pinned repository terms and header checks apply. The exact records are
+  absent from the Beta catalogue. Perseus Atlas identifies the editions
+  and editors without a separate licence. Keep distribution within the
+  reviewed territories. Newer readings cannot supply their licence or text.
 - An unresolved `review-tei` keeps the public source link and withholds
   local files.
 
@@ -139,8 +165,12 @@ outside the selected countries can still follow the published source.
 
 The public build generates EPUB and UTF-8 TXT from the ordered units in
 the selected snapshot. It includes the extent and source notes in each
-file and the digest and size in the public index. Change the owning
-witness first when corrections arrive. Compare unit IDs, ordinals,
+file and the digest and size in the public index. `modified` in the selection is
+the default EPUB publication timestamp. For revised books set `modified` on
+their individual entries. Keep it unchanged for updates to web links so
+unaffected files retain their addresses.
+
+Change the owning witness first when corrections arrive. Compare unit IDs, ordinals,
 changed passages and omissions, retain the predecessor, reassess the
 copy scope and run the [site verification](../web/README.md#public-reading-citation-and-search).
 Validate new EPUBs with [EPUBCheck](https://www.w3.org/publishing/epubcheck/).

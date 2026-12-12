@@ -25,6 +25,32 @@ export function teiSource(value) {
   const root='https://raw.githubusercontent.com/'+(match[1]??match[2])+'/'+match[3]+'/';
   return {file:root+match[4],terms:root+'README.md'};
 }
+// These URLs name library copies cited by the pinned XML. They neither
+// establish the exact printing nor change delivery terms.
+export function libraryViewer(value) {
+  const href=external(value?.replace(/^http:\/\/www\.archive\.org\//,'https://archive.org/').replace(/\?$/,''));
+  if(!href)return null;
+  if(/^https:\/\/archive\.org\/(details|stream)\/[^/?#]+/.test(href))return {url:href,label:'Internet Archive'};
+  if(/^https:\/\/(hdl\.handle\.net\/2027\/|babel\.hathitrust\.org\/cgi\/pt\?id=)[\w.-]+/.test(href))
+    return {url:href,label:'HathiTrust'};
+  return null;
+}
+
+function libraryRefs(tei,choice) {
+  const viewers=choice.teiViewers?.map(value=>{
+    const item=libraryViewer(value);
+    checked(item,'unrecognized library link '+value);
+    return item;
+  });
+  const catalogue=external(choice.teiCatalogue);
+  if(choice.teiCatalogue){
+    const id=tei.file.split('/').at(-1).slice(0,-4);
+    checked(catalogue?.startsWith('https://atlas.perseus.tufts.edu/library/')&&
+      decodeURIComponent(new URL(catalogue).pathname).endsWith(':'+id+'/'),'wrong catalogue entry for '+id);
+  }
+  return {viewers,catalogue:catalogue??undefined};
+}
+
 // A work may be assembled from dozens of independently revised articles.
 export function wikiArticles(edition) {
   const result=new Map();
@@ -38,6 +64,27 @@ export function wikiArticles(edition) {
     result.set(url.host+'/'+id,{url:href,label:'Wikisource · '+title+' · '+id,revision:Number(id)});
   }
   return [...result.values()];
+}
+
+// A scan is a way to compare the print, not a new source of transcription or permission.
+// Do not carry a comparison over to a different reading with the same title.
+export function comparisonScans(edition,choice) {
+  if(!choice?.scans||choice.scope!==copyScope(edition))return [];
+  return choice.scans.map(({url,index,leaf,label,restricted})=>{
+    const href=external(url);
+    checked(href,'invalid comparison URL '+edition.version.id);
+    if(!index){
+      checked(label?.trim(),'missing print identification '+edition.version.id);
+      return {url:href,label,restricted:restricted||undefined};
+    }
+    const volume=external(index), host=new URL(edition.version.sourceUrl).host;
+    checked(volume&&host.endsWith('.wikisource.org')&&new URL(href).host===host&&new URL(volume).host===host&&
+      Number.isSafeInteger(leaf)&&leaf>0&&href.endsWith('/'+leaf),'invalid scan reference '+edition.version.id);
+    const title=decodeURIComponent(new URL(volume).pathname).split(':').slice(1).join(':').replaceAll('_',' ');
+    const page=decodeURIComponent(new URL(href).pathname).split(':').slice(1).join(':').replaceAll('_',' ');
+    checked(title&&page===title+'/'+leaf,'scan volume mismatch '+edition.version.id);
+    return {url:href,index:volume,leaf,label:title};
+  });
 }
 
 export function sourceList(edition,witness) {
@@ -145,6 +192,7 @@ export function prepareCopies(corpus,graph,selection,write) {
     edition.mode=mode;
     const tei=teiSource(v.sourceUrl);
     if(tei)edition.tei={...tei,...(choice?.scope===copyScope(edition)?{
+      ...libraryRefs(tei,choice),
       headerSha256:choice.teiHeaderSha256,sha256:edition.upstreamDigest,basis:choice.teiBasis,credit:choice.teiCredit,
       notice:mode==='cc-by-sa'&&choice.teiBasis==='edition'?choice.teiNotice:undefined,
     }:{})};
@@ -154,6 +202,7 @@ export function prepareCopies(corpus,graph,selection,write) {
     }
     edition.sources=sourceList(edition,edition.witness);
     edition.articles=wikiArticles(edition);
+    edition.scans=comparisonScans(edition,choice);
     edition.files=[];
     if(!['cc-by-sa','public-domain-text'].includes(mode))continue;
     const countries=choice.delivery==='reviewed-countries'?[...new Set(edition.rights.jurisdictions_reviewed)].sort():undefined;

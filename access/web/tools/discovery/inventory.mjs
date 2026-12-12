@@ -12,7 +12,7 @@ export function addressIndex(e,graph) {
   return {
     schema:'tos.discovery.edition.v1',workId:document.id,versionId:v.id,language:v.language,role:v.role,
     revision:v.revision,snapshotRevision,path:editionPath(v),label:v.label,attribution:v.attribution,
-    sources:e.sources,articles:e.articles.length?e.articles:undefined,tei:e.tei,license:v.license,coverage:selected.coverageStatus,extent:selected.coverageLimit,
+    sources:e.sources,scans:e.scans.length?e.scans:undefined,articles:e.articles.length?e.articles:undefined,tei:e.tei,license:v.license,coverage:selected.coverageStatus,extent:selected.coverageLimit,
     proofreading:selected.proofreadingStatus,quality:e.witness?.quality,omissions:e.witness?.omits,
     rights:{id:rights.rights_id,recordDigest:selected.rightsSha256,review:rights.review_status,
       jurisdictions:rights.jurisdictions_reviewed,mode:e.mode},files:e.files,
