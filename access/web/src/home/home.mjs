@@ -9,6 +9,7 @@ import {androidBuild,lastPlace,mountAndroidSurface,sendToAndroid} from '../platf
 import {mountWorld} from './world.mjs';
 import {bonsaiTree} from './home-bonsai.mjs';
 import {nextStep,questsByGroups,readWalk} from './world-memory.mjs';
+import {labelRepository,repositoryLink} from '../repository-link.mjs';
 import './home.css';
 
 const LOCALE_KEY='tos.public-research.locale.v1';
@@ -51,7 +52,8 @@ const publicEntry=document.body?.dataset.publicEntry==='enabled';
 const library=publicEntry?make('a','home-library'):null;
 for(const value of BONSAI_LOCALES){const option=make('option','',LANGUAGE_NAMES[value]);option.value=value;option.lang=value;language.append(option);}
 for(const value of [{id:SYSTEM_THEME},...THEMES]){const option=make('option');option.value=value.id;theme.append(option);}
-bar.replaceChildren(...[language,theme,library].filter(Boolean));
+const github=publicEntry?repositoryLink():null;
+bar.replaceChildren(...[language,theme,library,github].filter(Boolean));
 const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
@@ -80,6 +82,7 @@ function render(){
   host.setAttribute('aria-label',words.world);
   language.value=locale;language.setAttribute('aria-label',words.language);
   if(library){library.textContent=words.library;library.href=`/read/${locale}/`;library.setAttribute('aria-label',words.library);}
+  if(github)labelRepository(github,locale);
   theme.setAttribute('aria-label',words.theme);
   for(const option of theme.options){const named=THEMES.find(item=>item.id===option.value)??{id:SYSTEM_THEME,name:SYSTEM_NAME};option.textContent=THEME_NAMES[locale]?.[named.id]??named.name[locale==='ru'?'ru':'en'];}
   theme.value=themeChoice();

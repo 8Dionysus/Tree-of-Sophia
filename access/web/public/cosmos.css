@@ -143,6 +143,13 @@ html[data-tos-android] .cosmos-title{animation-duration:220ms}
 
 /* A static public entry stays readable above the opening sky until the interactive page is mounted. */
 .entry-fallback{position:fixed;inset:0;z-index:2147483001;overflow:auto;padding:clamp(24px,7vw,88px) clamp(18px,6vw,72px);color:#e8e1d2;background:radial-gradient(ellipse at 50% 10%,#1d3037 0,#101820 58%,#0c1117 100%);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif}
+/* An ordinary external link, never an embedded third-party widget. */
+.gh-link{display:inline-flex;justify-content:center;align-items:center;width:40px;min-height:40px;border-radius:50%;text-decoration:none;gap:9px}
+.gh-link img{filter:invert(1);opacity:.72}
+:root[data-site-theme=noon] :is(.home-bar,#research-bar) .gh-link img{filter:none}
+.gh-link:hover img,.gh-link:focus-visible img{opacity:1}
+.gh-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.entry-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .entry-shell{width:min(100%,820px);margin:0 auto}
 .entry-brand{color:#d9c895;font-size:13px;font-weight:650;letter-spacing:.12em;text-decoration:none;text-transform:uppercase}
 .entry-kicker{margin:clamp(40px,9vh,100px) 0 18px;color:#c5aa6d;font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase}

@@ -22,6 +22,7 @@ import {openActStore} from '../act-journal/store.mjs';
 import {openActJournal} from '../act-journal/bridge.mjs';
 import {mirrorWorkspace} from '../act-journal/workspace-mirror.mjs';
 import {mountPublicAgentBridge} from './agent-bridge.mjs';
+import {labelRepository,repositoryLink} from '../repository-link.mjs';
 import {libraryLocale} from '../corpus-reader/public-links.mjs';
 import {mountAcceptedLinks} from './accepted-links-view.mjs';
 import {createPublicResearchOwners, mountPublicWorkspaceView} from './workspace-view.mjs';
@@ -85,6 +86,7 @@ const header = h('header', 'header pr-header');
 header.append(link(english ? localeText('Tree of Sophia',locale) : 'Древо Софии', homeUrl, 'pr-wordmark'), toolbar);
 const libraryLabel=()=>locale==='ru'?'Книги и скачивание':localeText('Books and downloads',locale);
 const libraryLink=publicEntryEnabled?link(libraryLabel(),`/read/${readerLanguage()}/${profile}/`,'experience-button pr-library-menu-link'):null;
+const githubLink=publicEntryEnabled?repositoryLink({menu:true}):null;
 const hero = h('section', 'pr-hero');
 const eyebrow = h('p', 'pr-eyebrow', strings.eyebrow);
 const title = h('h1', '', strings.title);
@@ -109,6 +111,7 @@ const labelSpaces = () => {
 labelSpaces();
 spacesNav.append(...spaceLinks.map(item => item.node));
 const updatePublicEntryControls=()=>{
+  if(githubLink)labelRepository(githubLink,locale);
   if(libraryLink){libraryLink.textContent=libraryLabel();libraryLink.href=`/read/${readerLanguage()}/${profile}/`;libraryLink.setAttribute('aria-label',libraryLink.textContent);}
 };
 updatePublicEntryControls();
@@ -567,7 +570,7 @@ async function start() {
   const learning=profile==='zarathustra';
   experience=mountResearchExperience({root:readerRoot,header,profile,locale:()=>locale,index:publicSpace.index,space:spaceView,api:window.tosPublicResearch,notebook:entry.notebook,learning,onTitleChange:updatePageTitle,
     onCognitive:detail=>{if(cognitive)void cognitive.record(detail.action,detail).catch(error=>console.error('Research event',error));}});
-  if(libraryLink)header.querySelector('.rb-menu')?.append(libraryLink);
+  if(libraryLink)header.querySelector('.rb-menu')?.append(libraryLink,githubLink);
   // The agent session lives in the sky's journal.
   knowing=learning?mountKnowing({root:experience.cognitiveRoot,index:publicSpace.index,locale:()=>locale,notebook:entry.notebook,profile,fragments:spaceView.fragments,getSession:()=>cognitive,
     onOpenReference:id=>{experience.open(id);experience.setMode('reference');},onOpenSpace:id=>{experience.open(id);experience.setMode('original');},
