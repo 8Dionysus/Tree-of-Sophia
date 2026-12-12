@@ -2392,3 +2392,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0103 — The Application Follows Main by Itself](TOS-D-0103-the-application-follows-main-by-itself.md), 2026-12-10, accepted by explicit operator instruction.
 - [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md), 2026-12-11, accepted by explicit operator instruction.
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md), 2026-12-11, accepted by explicit operator instruction.
+- [TOS-D-0106 — The Knower Bonsai and the Foundation of an Oeuvre](TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md), 2026-12-07, accepted by explicit operator instruction for the planting; the first-edition route for unit addresses accepted by the operator's choice on 2026-12-08.

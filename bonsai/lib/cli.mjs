@@ -41,6 +41,7 @@ import {execFileSync} from 'node:child_process';
 import {loadCore} from './core.mjs';
 import {aestheticsReviewIssues,readAestheticsReview} from './aesthetics-review.mjs';
 import {populationReviewIssues} from './population.mjs';
+import {plantedDifferences} from '../review/knower/plant.mjs';
 import {exportPhilosophy} from './export.mjs';
 import {dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -67,6 +68,11 @@ if(command==='check'){
     }
     if(id==='population'){
       try{result.problems.push(...populationReviewIssues(root,{population:loadBonsai(root,id).modules.population??null}).map(issue=>`review: ${issue}`));}
+      catch(error){result.problems.push(`review: ${error.message}`);}
+    }
+    // The Knower's foundation is planted from its review folder (bonsai/review/knower/plant.mjs) and stays equal to it.
+    if(id==='knower'){
+      try{result.problems.push(...plantedDifferences().map(name=>`review: ${name} differs from what the review folder gives`));}
       catch(error){result.problems.push(`review: ${error.message}`);}
     }
     const counts=result.packet?`${result.packet.claims.length} claims, ${result.packet.records.length} records, ${result.packet.identities.length} identities`:'no export';

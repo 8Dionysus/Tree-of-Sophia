@@ -1,0 +1,3119 @@
+{
+ "schema": "tos.bonsai.oeuvre.v1",
+ "bonsai": "knower",
+ "author": "friedrich-nietzsche",
+ "checked": "2026-12-07",
+ "posture": {
+  "ru": "Основа бонсая «Познающий»: всё, что написал Ницше, так, как его делит справочное издание, — произведения по категориям издания, группы посмертных записей, письма и то, чего издание не держит, — каждое со своей сиглой. Сигла — локатор: модуль не держит текста. Ветви — серии нумерации групп записей; место произведения на ветви — предложение стенда. У произведения указано, что держит Древо: первое издание с картой его разделов, первое издание, которое целиком держит другой стенд, первое издание без карты, только позднее издание или найденный открытый свидетель. Адреса единиц читаются только по картам первых изданий; остальные адреса и адреса групп записей открыты.",
+  "en": "The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open."
+ },
+ "first_edition_route": {
+  "ru": "Путь адресов, который выбрал оператор 2026-12-08 (TOS-D-0106): единицы опубликованных произведений адресуются по свидетелям первых изданий, которые держит Древо, а не по страницам eKGWB. Первое ли издание держит Древо, решает не стенд, а утверждение Древа о первой публикации произведения: издание первое, если утверждение называет его своим этапом. Позднее издание адресов не даёт: оператор подтвердил это 2026-12-08, и адреса произведения, первого издания которого Древо не держит, ждут этого издания. У тетрадей посмертных записей первых изданий нет, их адреса остаются открытыми.",
+  "en": "The route for addresses the operator chose on 2026-12-08 (TOS-D-0106): the units of the published works are addressed from witnesses of first editions the Tree holds, not from the pages of the eKGWB. Whether an edition the Tree holds is the first is decided not by the stand but by the Tree's claim of the work's first publication: an edition is first when that claim names it as one of its stages. A later edition gives no addresses: the operator confirmed this on 2026-12-08, and the addresses of a work whose first edition the Tree does not hold wait for that edition. The notebooks of the posthumous papers have no first editions; their addresses stay open."
+ },
+ "edition": {
+  "id": "ekgwb",
+  "title": "Digitale Kritische Gesamtausgabe Werke und Briefe (eKGWB)",
+  "responsibility": {
+   "ru": "Фридрих Ницше; цифровое критическое издание под редакцией Паоло Д’Иорио на основе Критического полного собрания сочинений и писем под редакцией Джорджо Колли и Маццино Монтинари (KGW, KGB; Берлин; Нью-Йорк: де Грюйтер, 1967–); Nietzsche Source.",
+   "en": "Friedrich Nietzsche; digital critical edition edited by Paolo D’Iorio on the basis of the critical complete works and letters edited by Giorgio Colli and Mazzino Montinari (KGW, KGB; Berlin and New York: de Gruyter, 1967–); Nietzsche Source."
+  },
+  "locator": "https://www.nietzschesource.org/#eKGWB/{siglum}",
+  "rights": {
+   "ref": "tos.rights.ekgwb.za-i-vorrede-1.v1",
+   "posture": "locator-only",
+   "note": {
+    "ru": "Стенд держит сиглы и локаторы издания как публичные библиографические метаданные, как это допускает запись прав Древа об eKGWB. Тексты издания распространяются по CC BY-NC-ND 4.0 и остаются вне стенда. Страницы с текстами (/texts/) файл robots.txt сайта закрывает для автоматического чтения; стенд их не читает, адреса единиц приходят другим путём.",
+    "en": "The stand keeps the edition's sigla and locators as public bibliographic metadata, as the Tree's rights record for eKGWB allows. The edition's texts are licensed CC BY-NC-ND 4.0 and stay outside the stand. The site's robots.txt closes the text pages (/texts/) to automated readers; the stand reads none of them, and the addresses of units come by another route."
+   }
+  },
+  "contents": {
+   "source": {
+    "url": "https://www.nietzschesource.org/eKGWB/index",
+    "observed": "2026-12-07",
+    "sha256": "ec95a9461955aa4139aaa6d47ccb1c7e2b156ca4040093d4e853bf9b90f46084",
+    "bytes": 94478
+   },
+   "entries": [
+    {
+     "siglum": "GT",
+     "category": "published",
+     "label": "Die Geburt der Tragödie"
+    },
+    {
+     "siglum": "DS",
+     "category": "published",
+     "label": "David Strauss"
+    },
+    {
+     "siglum": "HL",
+     "category": "published",
+     "label": "Nutzen und Nachteil der Historie für das Leben"
+    },
+    {
+     "siglum": "SE",
+     "category": "published",
+     "label": "Schopenhauer als Erzieher"
+    },
+    {
+     "siglum": "WB",
+     "category": "published",
+     "label": "Richard Wagner in Bayreuth"
+    },
+    {
+     "siglum": "NJ",
+     "category": "published",
+     "label": "Ein Neujahrswort"
+    },
+    {
+     "siglum": "MA-I",
+     "category": "published",
+     "label": "Menschliches Allzumenschliches I"
+    },
+    {
+     "siglum": "MA-II",
+     "category": "published",
+     "label": "Menschliches Allzumenschliches II"
+    },
+    {
+     "siglum": "M",
+     "category": "published",
+     "label": "Morgenröthe"
+    },
+    {
+     "siglum": "IM",
+     "category": "published",
+     "label": "Idyllen aus Messina"
+    },
+    {
+     "siglum": "FW",
+     "category": "published",
+     "label": "Die fröhliche Wissenschaft"
+    },
+    {
+     "siglum": "Za-I",
+     "category": "published",
+     "label": "Also sprach Zarathustra I"
+    },
+    {
+     "siglum": "Za-II",
+     "category": "published",
+     "label": "Also sprach Zarathustra II"
+    },
+    {
+     "siglum": "Za-III",
+     "category": "published",
+     "label": "Also sprach Zarathustra III"
+    },
+    {
+     "siglum": "JGB",
+     "category": "published",
+     "label": "Jenseits von Gut und Böse"
+    },
+    {
+     "siglum": "GM",
+     "category": "published",
+     "label": "Zur Genealogie der Moral"
+    },
+    {
+     "siglum": "WA",
+     "category": "published",
+     "label": "Der Fall Wagner"
+    },
+    {
+     "siglum": "GD",
+     "category": "published",
+     "label": "Götzen-Dämmerung"
+    },
+    {
+     "siglum": "SGT",
+     "category": "private-print",
+     "label": "Sokrates und die griechische Tragödie"
+    },
+    {
+     "siglum": "Za-IV",
+     "category": "private-print",
+     "label": "Also sprach Zarathustra IV"
+    },
+    {
+     "siglum": "NW",
+     "category": "private-print",
+     "label": "Nietzsche contra Wagner"
+    },
+    {
+     "siglum": "AC",
+     "category": "authorized-manuscript",
+     "label": "Der Antichrist"
+    },
+    {
+     "siglum": "EH",
+     "category": "authorized-manuscript",
+     "label": "Ecce homo"
+    },
+    {
+     "siglum": "DD",
+     "category": "authorized-manuscript",
+     "label": "Dionysos-Dithyramben"
+    },
+    {
+     "siglum": "GMD",
+     "category": "posthumous-writing",
+     "label": "Das griechische Musikdrama"
+    },
+    {
+     "siglum": "ST",
+     "category": "posthumous-writing",
+     "label": "Sokrates und die Tragoedie"
+    },
+    {
+     "siglum": "DW",
+     "category": "posthumous-writing",
+     "label": "Die dionysische Weltanschauung"
+    },
+    {
+     "siglum": "GG",
+     "category": "posthumous-writing",
+     "label": "Die Geburt des tragischen Gedankens"
+    },
+    {
+     "siglum": "BA",
+     "category": "posthumous-writing",
+     "label": "Ueber die Zukunft unserer Bildungsanstalten"
+    },
+    {
+     "siglum": "CV",
+     "category": "posthumous-writing",
+     "label": "Fünf Vorreden zu fünf ungeschriebenen Büchern"
+    },
+    {
+     "siglum": "PHG",
+     "category": "posthumous-writing",
+     "label": "Die Philosophie im tragischen Zeitalter der Griechen"
+    },
+    {
+     "siglum": "WL",
+     "category": "posthumous-writing",
+     "label": "Ueber Wahrheit und Lüge im außermoralischen Sinne"
+    },
+    {
+     "siglum": "MD",
+     "category": "posthumous-writing",
+     "label": "Mahnruf an die Deutschen"
+    },
+    {
+     "siglum": "NF-1869,1",
+     "category": "nachlass",
+     "label": "NF 1869, Gruppe 1"
+    },
+    {
+     "siglum": "NF-1869,2",
+     "category": "nachlass",
+     "label": "NF 1869, Gruppe 2"
+    },
+    {
+     "siglum": "NF-1869,3",
+     "category": "nachlass",
+     "label": "NF 1869, Gruppe 3"
+    },
+    {
+     "siglum": "NF-1870,4",
+     "category": "nachlass",
+     "label": "NF 1870, Gruppe 4"
+    },
+    {
+     "siglum": "NF-1870,5",
+     "category": "nachlass",
+     "label": "NF 1870, Gruppe 5"
+    },
+    {
+     "siglum": "NF-1870,6",
+     "category": "nachlass",
+     "label": "NF 1870, Gruppe 6"
+    },
+    {
+     "siglum": "NF-1870,7",
+     "category": "nachlass",
+     "label": "NF 1870, Gruppe 7"
+    },
+    {
+     "siglum": "NF-1870,8",
+     "category": "nachlass",
+     "label": "NF 1870, Gruppe 8"
+    },
+    {
+     "siglum": "NF-1871,9",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 9"
+    },
+    {
+     "siglum": "NF-1871,10",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 10"
+    },
+    {
+     "siglum": "NF-1871,11",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 11"
+    },
+    {
+     "siglum": "NF-1871,12",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 12"
+    },
+    {
+     "siglum": "NF-1871,13",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 13"
+    },
+    {
+     "siglum": "NF-1871,14",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 14"
+    },
+    {
+     "siglum": "NF-1871,15",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 15"
+    },
+    {
+     "siglum": "NF-1871,16",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 16"
+    },
+    {
+     "siglum": "NF-1871,17",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 17"
+    },
+    {
+     "siglum": "NF-1871,18",
+     "category": "nachlass",
+     "label": "NF 1871, Gruppe 18"
+    },
+    {
+     "siglum": "NF-1872,19",
+     "category": "nachlass",
+     "label": "NF 1872, Gruppe 19"
+    },
+    {
+     "siglum": "NF-1872,20",
+     "category": "nachlass",
+     "label": "NF 1872, Gruppe 20"
+    },
+    {
+     "siglum": "NF-1872,21",
+     "category": "nachlass",
+     "label": "NF 1872, Gruppe 21"
+    },
+    {
+     "siglum": "NF-1872,22",
+     "category": "nachlass",
+     "label": "NF 1872, Gruppe 22"
+    },
+    {
+     "siglum": "NF-1872,23",
+     "category": "nachlass",
+     "label": "NF 1872, Gruppe 23"
+    },
+    {
+     "siglum": "NF-1872,24",
+     "category": "nachlass",
+     "label": "NF 1872, Gruppe 24"
+    },
+    {
+     "siglum": "NF-1872,25",
+     "category": "nachlass",
+     "label": "NF 1872, Gruppe 25"
+    },
+    {
+     "siglum": "NF-1873,26",
+     "category": "nachlass",
+     "label": "NF 1873, Gruppe 26"
+    },
+    {
+     "siglum": "NF-1873,27",
+     "category": "nachlass",
+     "label": "NF 1873, Gruppe 27"
+    },
+    {
+     "siglum": "NF-1873,28",
+     "category": "nachlass",
+     "label": "NF 1873, Gruppe 28"
+    },
+    {
+     "siglum": "NF-1873,29",
+     "category": "nachlass",
+     "label": "NF 1873, Gruppe 29"
+    },
+    {
+     "siglum": "NF-1873,30",
+     "category": "nachlass",
+     "label": "NF 1873, Gruppe 30"
+    },
+    {
+     "siglum": "NF-1873,31",
+     "category": "nachlass",
+     "label": "NF 1873, Gruppe 31"
+    },
+    {
+     "siglum": "NF-1874,32",
+     "category": "nachlass",
+     "label": "NF 1874, Gruppe 32"
+    },
+    {
+     "siglum": "NF-1874,33",
+     "category": "nachlass",
+     "label": "NF 1874, Gruppe 33"
+    },
+    {
+     "siglum": "NF-1874,34",
+     "category": "nachlass",
+     "label": "NF 1874, Gruppe 34"
+    },
+    {
+     "siglum": "NF-1874,35",
+     "category": "nachlass",
+     "label": "NF 1874, Gruppe 35"
+    },
+    {
+     "siglum": "NF-1874,36",
+     "category": "nachlass",
+     "label": "NF 1874, Gruppe 36"
+    },
+    {
+     "siglum": "NF-1874,37",
+     "category": "nachlass",
+     "label": "NF 1874, Gruppe 37"
+    },
+    {
+     "siglum": "NF-1874,38",
+     "category": "nachlass",
+     "label": "NF 1874, Gruppe 38"
+    },
+    {
+     "siglum": "NF-1875,1",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 1"
+    },
+    {
+     "siglum": "NF-1875,2",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 2"
+    },
+    {
+     "siglum": "NF-1875,3",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 3"
+    },
+    {
+     "siglum": "NF-1875,4",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 4"
+    },
+    {
+     "siglum": "NF-1875,5",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 5"
+    },
+    {
+     "siglum": "NF-1875,6",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 6"
+    },
+    {
+     "siglum": "NF-1875,7",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 7"
+    },
+    {
+     "siglum": "NF-1875,8",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 8"
+    },
+    {
+     "siglum": "NF-1875,9",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 9"
+    },
+    {
+     "siglum": "NF-1875,10",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 10"
+    },
+    {
+     "siglum": "NF-1875,11",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 11"
+    },
+    {
+     "siglum": "NF-1875,12",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 12"
+    },
+    {
+     "siglum": "NF-1875,13",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 13"
+    },
+    {
+     "siglum": "NF-1875,14",
+     "category": "nachlass",
+     "label": "NF 1875, Gruppe 14"
+    },
+    {
+     "siglum": "NF-1876,15",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 15"
+    },
+    {
+     "siglum": "NF-1876,16",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 16"
+    },
+    {
+     "siglum": "NF-1876,17",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 17"
+    },
+    {
+     "siglum": "NF-1876,18",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 18"
+    },
+    {
+     "siglum": "NF-1876,19",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 19"
+    },
+    {
+     "siglum": "NF-1876,20",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 20"
+    },
+    {
+     "siglum": "NF-1876,21",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 21"
+    },
+    {
+     "siglum": "NF-1877,22",
+     "category": "nachlass",
+     "label": "NF 1877, Gruppe 22"
+    },
+    {
+     "siglum": "NF-1876,23",
+     "category": "nachlass",
+     "label": "NF 1876, Gruppe 23"
+    },
+    {
+     "siglum": "NF-1877,24",
+     "category": "nachlass",
+     "label": "NF 1877, Gruppe 24"
+    },
+    {
+     "siglum": "NF-1877,25",
+     "category": "nachlass",
+     "label": "NF 1877, Gruppe 25"
+    },
+    {
+     "siglum": "NF-1877,26",
+     "category": "nachlass",
+     "label": "NF 1877, Gruppe 26"
+    },
+    {
+     "siglum": "NF-1878,27",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 27"
+    },
+    {
+     "siglum": "NF-1878,28",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 28"
+    },
+    {
+     "siglum": "NF-1878,29",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 29"
+    },
+    {
+     "siglum": "NF-1878,30",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 30"
+    },
+    {
+     "siglum": "NF-1878,31",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 31"
+    },
+    {
+     "siglum": "NF-1878,32",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 32"
+    },
+    {
+     "siglum": "NF-1878,33",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 33"
+    },
+    {
+     "siglum": "NF-1878,34",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 34"
+    },
+    {
+     "siglum": "NF-1878,35",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 35"
+    },
+    {
+     "siglum": "NF-1878,36",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 36"
+    },
+    {
+     "siglum": "NF-1878,37",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 37"
+    },
+    {
+     "siglum": "NF-1878,38",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 38"
+    },
+    {
+     "siglum": "NF-1878,39",
+     "category": "nachlass",
+     "label": "NF 1878, Gruppe 39"
+    },
+    {
+     "siglum": "NF-1879,40",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 40"
+    },
+    {
+     "siglum": "NF-1879,41",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 41"
+    },
+    {
+     "siglum": "NF-1879,42",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 42"
+    },
+    {
+     "siglum": "NF-1879,43",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 43"
+    },
+    {
+     "siglum": "NF-1879,44",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 44"
+    },
+    {
+     "siglum": "NF-1879,45",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 45"
+    },
+    {
+     "siglum": "NF-1879,46",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 46"
+    },
+    {
+     "siglum": "NF-1879,47",
+     "category": "nachlass",
+     "label": "NF 1879, Gruppe 47"
+    },
+    {
+     "siglum": "NF-1880,1",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 1"
+    },
+    {
+     "siglum": "NF-1880,2",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 2"
+    },
+    {
+     "siglum": "NF-1880,3",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 3"
+    },
+    {
+     "siglum": "NF-1880,4",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 4"
+    },
+    {
+     "siglum": "NF-1880,5",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 5"
+    },
+    {
+     "siglum": "NF-1880,6",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 6"
+    },
+    {
+     "siglum": "NF-1880,7",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 7"
+    },
+    {
+     "siglum": "NF-1880,8",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 8"
+    },
+    {
+     "siglum": "NF-1880,9",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 9"
+    },
+    {
+     "siglum": "NF-1880,10",
+     "category": "nachlass",
+     "label": "NF 1880, Gruppe 10"
+    },
+    {
+     "siglum": "NF-1881,11",
+     "category": "nachlass",
+     "label": "NF 1881, Gruppe 11"
+    },
+    {
+     "siglum": "NF-1881,12",
+     "category": "nachlass",
+     "label": "NF 1881, Gruppe 12"
+    },
+    {
+     "siglum": "NF-1881,13",
+     "category": "nachlass",
+     "label": "NF 1881, Gruppe 13"
+    },
+    {
+     "siglum": "NF-1881,14",
+     "category": "nachlass",
+     "label": "NF 1881, Gruppe 14"
+    },
+    {
+     "siglum": "NF-1881,15",
+     "category": "nachlass",
+     "label": "NF 1881, Gruppe 15"
+    },
+    {
+     "siglum": "NF-1881,16",
+     "category": "nachlass",
+     "label": "NF 1881, Gruppe 16"
+    },
+    {
+     "siglum": "NF-1882,17",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 17"
+    },
+    {
+     "siglum": "NF-1882,18",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 18"
+    },
+    {
+     "siglum": "NF-1882,19",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 19"
+    },
+    {
+     "siglum": "NF-1882,20",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 20"
+    },
+    {
+     "siglum": "NF-1882,21",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 21"
+    },
+    {
+     "siglum": "NF-1882,1",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 1"
+    },
+    {
+     "siglum": "NF-1882,2",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 2"
+    },
+    {
+     "siglum": "NF-1882,3",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 3"
+    },
+    {
+     "siglum": "NF-1882,4",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 4"
+    },
+    {
+     "siglum": "NF-1882,5",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 5"
+    },
+    {
+     "siglum": "NF-1882,6",
+     "category": "nachlass",
+     "label": "NF 1882, Gruppe 6"
+    },
+    {
+     "siglum": "NF-1883,7",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 7"
+    },
+    {
+     "siglum": "NF-1883,8",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 8"
+    },
+    {
+     "siglum": "NF-1883,9",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 9"
+    },
+    {
+     "siglum": "NF-1883,10",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 10"
+    },
+    {
+     "siglum": "NF-1883,11",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 11"
+    },
+    {
+     "siglum": "NF-1883,12",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 12"
+    },
+    {
+     "siglum": "NF-1883,13",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 13"
+    },
+    {
+     "siglum": "NF-1883,14",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 14"
+    },
+    {
+     "siglum": "NF-1883,15",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 15"
+    },
+    {
+     "siglum": "NF-1883,16",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 16"
+    },
+    {
+     "siglum": "NF-1883,17",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 17"
+    },
+    {
+     "siglum": "NF-1883,18",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 18"
+    },
+    {
+     "siglum": "NF-1883,19",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 19"
+    },
+    {
+     "siglum": "NF-1883,20",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 20"
+    },
+    {
+     "siglum": "NF-1883,21",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 21"
+    },
+    {
+     "siglum": "NF-1883,22",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 22"
+    },
+    {
+     "siglum": "NF-1883,23",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 23"
+    },
+    {
+     "siglum": "NF-1883,24",
+     "category": "nachlass",
+     "label": "NF 1883, Gruppe 24"
+    },
+    {
+     "siglum": "NF-1884,25",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 25"
+    },
+    {
+     "siglum": "NF-1884,26",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 26"
+    },
+    {
+     "siglum": "NF-1884,27",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 27"
+    },
+    {
+     "siglum": "NF-1884,28",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 28"
+    },
+    {
+     "siglum": "NF-1884,29",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 29"
+    },
+    {
+     "siglum": "NF-1884,30",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 30"
+    },
+    {
+     "siglum": "NF-1884,31",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 31"
+    },
+    {
+     "siglum": "NF-1884,32",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 32"
+    },
+    {
+     "siglum": "NF-1884,33",
+     "category": "nachlass",
+     "label": "NF 1884, Gruppe 33"
+    },
+    {
+     "siglum": "NF-1885,34",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 34"
+    },
+    {
+     "siglum": "NF-1885,35",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 35"
+    },
+    {
+     "siglum": "NF-1885,36",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 36"
+    },
+    {
+     "siglum": "NF-1885,37",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 37"
+    },
+    {
+     "siglum": "NF-1885,38",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 38"
+    },
+    {
+     "siglum": "NF-1885,39",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 39"
+    },
+    {
+     "siglum": "NF-1885,40",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 40"
+    },
+    {
+     "siglum": "NF-1885,41",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 41"
+    },
+    {
+     "siglum": "NF-1885,42",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 42"
+    },
+    {
+     "siglum": "NF-1885,43",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 43"
+    },
+    {
+     "siglum": "NF-1885,44",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 44"
+    },
+    {
+     "siglum": "NF-1885,45",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 45"
+    },
+    {
+     "siglum": "NF-1885,1",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 1"
+    },
+    {
+     "siglum": "NF-1885,2",
+     "category": "nachlass",
+     "label": "NF 1885, Gruppe 2"
+    },
+    {
+     "siglum": "NF-1886,3",
+     "category": "nachlass",
+     "label": "NF 1886, Gruppe 3"
+    },
+    {
+     "siglum": "NF-1886,4",
+     "category": "nachlass",
+     "label": "NF 1886, Gruppe 4"
+    },
+    {
+     "siglum": "NF-1886,5",
+     "category": "nachlass",
+     "label": "NF 1886, Gruppe 5"
+    },
+    {
+     "siglum": "NF-1886,6",
+     "category": "nachlass",
+     "label": "NF 1886, Gruppe 6"
+    },
+    {
+     "siglum": "NF-1886,7",
+     "category": "nachlass",
+     "label": "NF 1886, Gruppe 7"
+    },
+    {
+     "siglum": "NF-1887,8",
+     "category": "nachlass",
+     "label": "NF 1887, Gruppe 8"
+    },
+    {
+     "siglum": "NF-1887,9",
+     "category": "nachlass",
+     "label": "NF 1887, Gruppe 9"
+    },
+    {
+     "siglum": "NF-1887,10",
+     "category": "nachlass",
+     "label": "NF 1887, Gruppe 10"
+    },
+    {
+     "siglum": "NF-1887,11",
+     "category": "nachlass",
+     "label": "NF 1887, Gruppe 11"
+    },
+    {
+     "siglum": "NF-1888,12",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 12"
+    },
+    {
+     "siglum": "NF-1888,13",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 13"
+    },
+    {
+     "siglum": "NF-1888,14",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 14"
+    },
+    {
+     "siglum": "NF-1888,15",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 15"
+    },
+    {
+     "siglum": "NF-1888,16",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 16"
+    },
+    {
+     "siglum": "NF-1888,17",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 17"
+    },
+    {
+     "siglum": "NF-1888,18",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 18"
+    },
+    {
+     "siglum": "NF-1888,19",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 19"
+    },
+    {
+     "siglum": "NF-1888,20",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 20"
+    },
+    {
+     "siglum": "NF-1888,21",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 21"
+    },
+    {
+     "siglum": "NF-1888,22",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 22"
+    },
+    {
+     "siglum": "NF-1888,23",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 23"
+    },
+    {
+     "siglum": "NF-1888,24",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 24"
+    },
+    {
+     "siglum": "NF-1888,25",
+     "category": "nachlass",
+     "label": "NF 1888, Gruppe 25"
+    },
+    {
+     "siglum": "BVN-1850",
+     "category": "letters",
+     "label": "BVN-1850"
+    },
+    {
+     "siglum": "BVN-1851",
+     "category": "letters",
+     "label": "BVN-1851"
+    },
+    {
+     "siglum": "BVN-1854",
+     "category": "letters",
+     "label": "BVN-1854"
+    },
+    {
+     "siglum": "BVN-1855",
+     "category": "letters",
+     "label": "BVN-1855"
+    },
+    {
+     "siglum": "BVN-1856",
+     "category": "letters",
+     "label": "BVN-1856"
+    },
+    {
+     "siglum": "BVN-1857",
+     "category": "letters",
+     "label": "BVN-1857"
+    },
+    {
+     "siglum": "BVN-1858",
+     "category": "letters",
+     "label": "BVN-1858"
+    },
+    {
+     "siglum": "BVN-1859",
+     "category": "letters",
+     "label": "BVN-1859"
+    },
+    {
+     "siglum": "BVN-1860",
+     "category": "letters",
+     "label": "BVN-1860"
+    },
+    {
+     "siglum": "BVN-1861",
+     "category": "letters",
+     "label": "BVN-1861"
+    },
+    {
+     "siglum": "BVN-1862",
+     "category": "letters",
+     "label": "BVN-1862"
+    },
+    {
+     "siglum": "BVN-1863",
+     "category": "letters",
+     "label": "BVN-1863"
+    },
+    {
+     "siglum": "BVN-1864",
+     "category": "letters",
+     "label": "BVN-1864"
+    },
+    {
+     "siglum": "BVN-1865",
+     "category": "letters",
+     "label": "BVN-1865"
+    },
+    {
+     "siglum": "BVN-1866",
+     "category": "letters",
+     "label": "BVN-1866"
+    },
+    {
+     "siglum": "BVN-1867",
+     "category": "letters",
+     "label": "BVN-1867"
+    },
+    {
+     "siglum": "BVN-1868",
+     "category": "letters",
+     "label": "BVN-1868"
+    },
+    {
+     "siglum": "BVN-1869",
+     "category": "letters",
+     "label": "BVN-1869"
+    },
+    {
+     "siglum": "BVN-1870",
+     "category": "letters",
+     "label": "BVN-1870"
+    },
+    {
+     "siglum": "BVN-1871",
+     "category": "letters",
+     "label": "BVN-1871"
+    },
+    {
+     "siglum": "BVN-1872",
+     "category": "letters",
+     "label": "BVN-1872"
+    },
+    {
+     "siglum": "BVN-1873",
+     "category": "letters",
+     "label": "BVN-1873"
+    },
+    {
+     "siglum": "BVN-1874",
+     "category": "letters",
+     "label": "BVN-1874"
+    },
+    {
+     "siglum": "BVN-1875",
+     "category": "letters",
+     "label": "BVN-1875"
+    },
+    {
+     "siglum": "BVN-1876",
+     "category": "letters",
+     "label": "BVN-1876"
+    },
+    {
+     "siglum": "BVN-1877",
+     "category": "letters",
+     "label": "BVN-1877"
+    },
+    {
+     "siglum": "BVN-1878",
+     "category": "letters",
+     "label": "BVN-1878"
+    },
+    {
+     "siglum": "BVN-1879",
+     "category": "letters",
+     "label": "BVN-1879"
+    },
+    {
+     "siglum": "BVN-1880",
+     "category": "letters",
+     "label": "BVN-1880"
+    },
+    {
+     "siglum": "BVN-1881",
+     "category": "letters",
+     "label": "BVN-1881"
+    },
+    {
+     "siglum": "BVN-1882",
+     "category": "letters",
+     "label": "BVN-1882"
+    },
+    {
+     "siglum": "BVN-1883",
+     "category": "letters",
+     "label": "BVN-1883"
+    },
+    {
+     "siglum": "BVN-1884",
+     "category": "letters",
+     "label": "BVN-1884"
+    },
+    {
+     "siglum": "BVN-1885",
+     "category": "letters",
+     "label": "BVN-1885"
+    },
+    {
+     "siglum": "BVN-1886",
+     "category": "letters",
+     "label": "BVN-1886"
+    },
+    {
+     "siglum": "BVN-1887",
+     "category": "letters",
+     "label": "BVN-1887"
+    },
+    {
+     "siglum": "BVN-1888",
+     "category": "letters",
+     "label": "BVN-1888"
+    },
+    {
+     "siglum": "BVN-1889",
+     "category": "letters",
+     "label": "BVN-1889"
+    },
+    {
+     "siglum": "BAN-1881",
+     "category": "letters",
+     "label": "BAN-1881"
+    },
+    {
+     "siglum": "BAN-1882",
+     "category": "letters",
+     "label": "BAN-1882"
+    },
+    {
+     "siglum": "BAN-1883",
+     "category": "letters",
+     "label": "BAN-1883"
+    }
+   ]
+  }
+ },
+ "placement_posture": {
+  "ru": "Место произведения на ветви — предложение стенда по порядку сочинения; годы в его словах ещё не сверены с титулами первых изданий и сверяются, когда приходят свидетели.",
+  "en": "A work's place on a branch is the stand's proposal by the order of composition; the years in its words are not yet checked against the title pages of the first editions and are checked as the witnesses arrive."
+ },
+ "categories": {
+  "published": {
+   "edition_label": "Published Works",
+   "holds": "works",
+   "label": {
+    "ru": "Опубликованные произведения",
+    "en": "Published works"
+   }
+  },
+  "private-print": {
+   "edition_label": "Private Publications",
+   "holds": "works",
+   "label": {
+    "ru": "Частные издания",
+    "en": "Private prints"
+   }
+  },
+  "authorized-manuscript": {
+   "edition_label": "Authorized Manuscripts",
+   "holds": "works",
+   "label": {
+    "ru": "Рукописи, подготовленные к печати",
+    "en": "Manuscripts prepared for print"
+   }
+  },
+  "posthumous-writing": {
+   "edition_label": "Posthumous Writings",
+   "holds": "works",
+   "label": {
+    "ru": "Неопубликованные сочинения",
+    "en": "Unpublished writings"
+   }
+  },
+  "nachlass": {
+   "edition_label": "Posthumous Fragments",
+   "holds": "groups",
+   "label": {
+    "ru": "Посмертные фрагменты: группы записей",
+    "en": "Posthumous fragments: notebook groups"
+   }
+  },
+  "letters": {
+   "edition_label": "Letters",
+   "holds": "ring",
+   "label": {
+    "ru": "Письма",
+    "en": "Letters"
+   }
+  }
+ },
+ "branches": {
+  "run-1869": {
+   "order": 1,
+   "label": {
+    "ru": "1869–1874",
+    "en": "1869–1874"
+   },
+   "years": [
+    1869,
+    1874
+   ],
+   "basis": {
+    "ru": "Серия нумерации групп записей в оглавлении издания: номера групп начинаются с 1 в 1869, 1875, 1880, 1882, 1885 гг. Эта серия — группы 1–38, 1869–1874 гг. Произведения стоят на ветви по предложению стенда.",
+    "en": "A numbering run of the notebook groups in the edition's contents: the group numbers start at 1 in 1869, 1875, 1880, 1882, 1885. This run holds groups 1–38, 1869–1874. Works stand on a branch by the stand's proposal."
+   }
+  },
+  "run-1875": {
+   "order": 2,
+   "label": {
+    "ru": "1875–1879",
+    "en": "1875–1879"
+   },
+   "years": [
+    1875,
+    1879
+   ],
+   "basis": {
+    "ru": "Серия нумерации групп записей в оглавлении издания: номера групп начинаются с 1 в 1869, 1875, 1880, 1882, 1885 гг. Эта серия — группы 1–47, 1875–1879 гг. Произведения стоят на ветви по предложению стенда.",
+    "en": "A numbering run of the notebook groups in the edition's contents: the group numbers start at 1 in 1869, 1875, 1880, 1882, 1885. This run holds groups 1–47, 1875–1879. Works stand on a branch by the stand's proposal."
+   }
+  },
+  "run-1880": {
+   "order": 3,
+   "label": {
+    "ru": "1880–1882",
+    "en": "1880–1882"
+   },
+   "years": [
+    1880,
+    1882
+   ],
+   "basis": {
+    "ru": "Серия нумерации групп записей в оглавлении издания: номера групп начинаются с 1 в 1869, 1875, 1880, 1882, 1885 гг. Эта серия — группы 1–21, 1880–1882 гг. Произведения стоят на ветви по предложению стенда.",
+    "en": "A numbering run of the notebook groups in the edition's contents: the group numbers start at 1 in 1869, 1875, 1880, 1882, 1885. This run holds groups 1–21, 1880–1882. Works stand on a branch by the stand's proposal."
+   }
+  },
+  "run-1882": {
+   "order": 4,
+   "label": {
+    "ru": "1882–1885",
+    "en": "1882–1885"
+   },
+   "years": [
+    1882,
+    1885
+   ],
+   "basis": {
+    "ru": "Серия нумерации групп записей в оглавлении издания: номера групп начинаются с 1 в 1869, 1875, 1880, 1882, 1885 гг. Эта серия — группы 1–45, 1882–1885 гг. Произведения стоят на ветви по предложению стенда.",
+    "en": "A numbering run of the notebook groups in the edition's contents: the group numbers start at 1 in 1869, 1875, 1880, 1882, 1885. This run holds groups 1–45, 1882–1885. Works stand on a branch by the stand's proposal."
+   }
+  },
+  "run-1885": {
+   "order": 5,
+   "label": {
+    "ru": "1885–1888",
+    "en": "1885–1888"
+   },
+   "years": [
+    1885,
+    1888
+   ],
+   "basis": {
+    "ru": "Серия нумерации групп записей в оглавлении издания: номера групп начинаются с 1 в 1869, 1875, 1880, 1882, 1885 гг. Эта серия — группы 1–25, 1885–1888 гг. Произведения стоят на ветви по предложению стенда.",
+    "en": "A numbering run of the notebook groups in the edition's contents: the group numbers start at 1 in 1869, 1875, 1880, 1882, 1885. This run holds groups 1–25, 1885–1888. Works stand on a branch by the stand's proposal."
+   }
+  }
+ },
+ "works": {
+  "GT": {
+   "category": "published",
+   "branch": "run-1869",
+   "title": {
+    "de": "Die Geburt der Tragödie",
+    "ru": "Рождение трагедии",
+    "en": "The Birth of Tragedy"
+   },
+   "work": "die-geburt-der-tragoedie-aus-dem-geiste",
+   "placement": {
+    "ru": "Первое издание — 1872 г.",
+    "en": "First edition 1872."
+   },
+   "witness": {
+    "state": "open",
+    "url": "https://www.deutschestextarchiv.de/book/show/nietzsche_tragoedie_1872",
+    "discovery": "tos.discovery.jenseits-naumann-1886-open-scan-witness.2026-07-28",
+    "label": "Nietzsche, Friedrich: Die Geburt der Tragödie aus dem Geiste der Musik. Leipzig, 1872."
+   }
+  },
+  "DS": {
+   "category": "published",
+   "branch": "run-1869",
+   "title": {
+    "de": "David Strauss",
+    "ru": "Давид Штраус, исповедник и писатель",
+    "en": "David Strauss, the Confessor and the Writer"
+   },
+   "work": "david-strauss-der-bekenner-und-der-schriftsteller",
+   "placement": {
+    "ru": "Первая из «Несвоевременных размышлений», 1873 г.",
+    "en": "The first of the Untimely Meditations, 1873."
+   }
+  },
+  "HL": {
+   "category": "published",
+   "branch": "run-1869",
+   "title": {
+    "de": "Nutzen und Nachteil der Historie für das Leben",
+    "ru": "О пользе и вреде истории для жизни",
+    "en": "On the Uses and Disadvantages of History for Life"
+   },
+   "work": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+   "placement": {
+    "ru": "Вторая из «Несвоевременных размышлений», 1874 г.",
+    "en": "The second of the Untimely Meditations, 1874."
+   }
+  },
+  "SE": {
+   "category": "published",
+   "branch": "run-1869",
+   "title": {
+    "de": "Schopenhauer als Erzieher",
+    "ru": "Шопенгауэр как воспитатель",
+    "en": "Schopenhauer as Educator"
+   },
+   "work": "schopenhauer-als-erzieher",
+   "placement": {
+    "ru": "Третья из «Несвоевременных размышлений», 1874 г.",
+    "en": "The third of the Untimely Meditations, 1874."
+   }
+  },
+  "WB": {
+   "category": "published",
+   "branch": "run-1875",
+   "title": {
+    "de": "Richard Wagner in Bayreuth",
+    "ru": "Рихард Вагнер в Байрейте",
+    "en": "Richard Wagner in Bayreuth"
+   },
+   "work": "richard-wagner-in-bayreuth",
+   "placement": {
+    "ru": "Четвёртая из «Несвоевременных размышлений», 1876 г.",
+    "en": "The fourth of the Untimely Meditations, 1876."
+   }
+  },
+  "NJ": {
+   "category": "published",
+   "branch": "run-1869",
+   "title": {
+    "de": "Ein Neujahrswort",
+    "ru": "Новогоднее слово",
+    "en": "A New Year’s Word"
+   },
+   "work": "ein-neujahrswort",
+   "placement": {
+    "ru": "Короткое печатное выступление базельских лет; год сверяется с первой публикацией.",
+    "en": "A short printed piece of the Basel years; its year is to be read from its first print."
+   }
+  },
+  "MA-I": {
+   "category": "published",
+   "branch": "run-1875",
+   "title": {
+    "de": "Menschliches Allzumenschliches I",
+    "ru": "Человеческое, слишком человеческое I",
+    "en": "Human, All Too Human I"
+   },
+   "work": "menschliches-allzumenschliches",
+   "placement": {
+    "ru": "Первое издание — 1878 г.; вступительное предисловие добавлено в новом издании 1886 г.",
+    "en": "First edition 1878; the introductory preface was added in the new edition of 1886."
+   }
+  },
+  "MA-II": {
+   "category": "published",
+   "branch": "run-1875",
+   "title": {
+    "de": "Menschliches Allzumenschliches II",
+    "ru": "Человеческое, слишком человеческое II",
+    "en": "Human, All Too Human II"
+   },
+   "work": "menschliches-allzumenschliches",
+   "placement": {
+    "ru": "Соединяет «Смешанные мнения и изречения» (1879) и «Странника и его тень» (1880); вторым томом с предисловием — в 1886 г.",
+    "en": "Joins Assorted Opinions and Maxims (1879) and The Wanderer and His Shadow (1880); a second volume with a preface in 1886."
+   }
+  },
+  "M": {
+   "category": "published",
+   "branch": "run-1880",
+   "title": {
+    "de": "Morgenröthe",
+    "ru": "Утренняя заря",
+    "en": "Daybreak"
+   },
+   "work": "morgenroethe",
+   "placement": {
+    "ru": "Первое издание — 1881 г.; предисловие — 1886 г.",
+    "en": "First edition 1881; the preface 1886."
+   }
+  },
+  "IM": {
+   "category": "published",
+   "branch": "run-1880",
+   "title": {
+    "de": "Idyllen aus Messina",
+    "ru": "Мессинские идиллии",
+    "en": "Idylls from Messina"
+   },
+   "work": "idyllen-aus-messina",
+   "placement": {
+    "ru": "Напечатаны в журнале в 1882 г.",
+    "en": "Printed in a journal in 1882."
+   }
+  },
+  "FW": {
+   "category": "published",
+   "branch": "run-1880",
+   "title": {
+    "de": "Die fröhliche Wissenschaft",
+    "ru": "Весёлая наука",
+    "en": "The Gay Science"
+   },
+   "work": "die-froehliche-wissenschaft",
+   "placement": {
+    "ru": "Первое издание (книги I–IV) — 1882 г.; пятая книга, предисловие и «Песни принца Фогельфрай» — во втором издании 1887 г. Ветвь — по первому изданию; поздний слой ждёт датировки по единицам.",
+    "en": "First edition (Books I–IV) 1882; the fifth book, the preface and the Songs of Prince Vogelfrei in the second edition of 1887. The branch follows the first edition; the later stratum awaits a dating by units."
+   }
+  },
+  "Za-I": {
+   "category": "published",
+   "branch": "run-1882",
+   "title": {
+    "de": "Also sprach Zarathustra I",
+    "ru": "Так говорил Заратустра I",
+    "en": "Thus Spoke Zarathustra I"
+   },
+   "work": "also-sprach-zarathustra",
+   "placement": {
+    "ru": "Первое издание — 1883 г.",
+    "en": "First edition 1883."
+   },
+   "witness": {
+    "state": "stand",
+    "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.chemnitz-schmeitzner-1883-part-1",
+    "first": true,
+    "claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology",
+    "stage": "part_i_first_print",
+    "stand": "zarathustra",
+    "part": "I",
+    "chapters": 23
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-i"
+  },
+  "Za-II": {
+   "category": "published",
+   "branch": "run-1882",
+   "title": {
+    "de": "Also sprach Zarathustra II",
+    "ru": "Так говорил Заратустра II",
+    "en": "Thus Spoke Zarathustra II"
+   },
+   "work": "also-sprach-zarathustra",
+   "placement": {
+    "ru": "Первое издание — 1883 г.",
+    "en": "First edition 1883."
+   },
+   "witness": {
+    "state": "stand",
+    "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.chemnitz-schmeitzner-1883-part-2",
+    "first": true,
+    "claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology",
+    "stage": "part_ii_first_print",
+    "stand": "zarathustra",
+    "part": "II",
+    "chapters": 22
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-ii"
+  },
+  "Za-III": {
+   "category": "published",
+   "branch": "run-1882",
+   "title": {
+    "de": "Also sprach Zarathustra III",
+    "ru": "Так говорил Заратустра III",
+    "en": "Thus Spoke Zarathustra III"
+   },
+   "work": "also-sprach-zarathustra",
+   "placement": {
+    "ru": "Первое издание — 1884 г.",
+    "en": "First edition 1884."
+   },
+   "witness": {
+    "state": "stand",
+    "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.chemnitz-schmeitzner-1884-part-3",
+    "first": true,
+    "claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology",
+    "stage": "part_iii_first_print",
+    "stand": "zarathustra",
+    "part": "III",
+    "chapters": 16
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-iii"
+  },
+  "JGB": {
+   "category": "published",
+   "branch": "run-1885",
+   "title": {
+    "de": "Jenseits von Gut und Böse",
+    "ru": "По ту сторону добра и зла",
+    "en": "Beyond Good and Evil"
+   },
+   "work": "jenseits-von-gut-und-boese",
+   "placement": {
+    "ru": "Первое издание — 1886 г.",
+    "en": "First edition 1886."
+   },
+   "witness": {
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.jenseits-von-gut-und-boese.leipzig-c-g-naumann-1886",
+    "first": true,
+    "claim": "tos.claim.work.jenseits-von-gut-und-boese.first-publication-chronology"
+   },
+   "addresses": "addresses/JGB.json",
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-jgb"
+  },
+  "GM": {
+   "category": "published",
+   "branch": "run-1885",
+   "title": {
+    "de": "Zur Genealogie der Moral",
+    "ru": "К генеалогии морали",
+    "en": "On the Genealogy of Morality"
+   },
+   "work": "zur-genealogie-der-moral",
+   "placement": {
+    "ru": "Первое издание — 1887 г.",
+    "en": "First edition 1887."
+   },
+   "witness": {
+    "state": "later",
+    "edition": "tos.edition.friedrich-nietzsche.zur-genealogie-der-moral.leipzig-c-g-naumann-1892-second",
+    "first": false,
+    "claim": "tos.claim.work.zur-genealogie-der-moral.first-publication-chronology"
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gm"
+  },
+  "WA": {
+   "category": "published",
+   "branch": "run-1885",
+   "title": {
+    "de": "Der Fall Wagner",
+    "ru": "Казус Вагнер",
+    "en": "The Case of Wagner"
+   },
+   "work": "der-fall-wagner",
+   "placement": {
+    "ru": "Первое издание — 1888 г.",
+    "en": "First edition 1888."
+   },
+   "witness": {
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.der-fall-wagner.leipzig-c-g-naumann-1888",
+    "first": true,
+    "claim": "tos.claim.work.der-fall-wagner.first-publication-chronology"
+   },
+   "addresses": "addresses/WA.json",
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-wa"
+  },
+  "GD": {
+   "category": "published",
+   "branch": "run-1885",
+   "title": {
+    "de": "Götzen-Dämmerung",
+    "ru": "Сумерки идолов",
+    "en": "Twilight of the Idols"
+   },
+   "work": "goetzen-daemmerung",
+   "placement": {
+    "ru": "Написано в 1888 г.; первое издание — в начале 1889 г.",
+    "en": "Written in 1888; first edition early in 1889."
+   },
+   "witness": {
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.goetzen-daemmerung.leipzig-c-g-naumann-1889",
+    "first": true,
+    "claim": "tos.claim.work.goetzen-daemmerung.first-publication-chronology"
+   },
+   "addresses": "addresses/GD.json",
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gd"
+  },
+  "SGT": {
+   "category": "private-print",
+   "branch": "run-1869",
+   "title": {
+    "de": "Sokrates und die griechische Tragödie",
+    "ru": "Сократ и греческая трагедия",
+    "en": "Socrates and Greek Tragedy"
+   },
+   "work": "sokrates-und-die-griechische-tragoedie",
+   "placement": {
+    "ru": "Частное издание 1871 г.",
+    "en": "Private print of 1871."
+   }
+  },
+  "Za-IV": {
+   "category": "private-print",
+   "branch": "run-1882",
+   "title": {
+    "de": "Also sprach Zarathustra IV",
+    "ru": "Так говорил Заратустра IV",
+    "en": "Thus Spoke Zarathustra IV"
+   },
+   "work": "also-sprach-zarathustra",
+   "placement": {
+    "ru": "Частное издание 1885 г.",
+    "en": "Private print of 1885."
+   },
+   "witness": {
+    "state": "stand",
+    "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.leipzig-naumann-1891-part-4",
+    "first": false,
+    "claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology",
+    "stage": "part_iv_private_print",
+    "stand": "zarathustra",
+    "part": "IV",
+    "chapters": 20
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-iv"
+  },
+  "NW": {
+   "category": "private-print",
+   "branch": "run-1885",
+   "title": {
+    "de": "Nietzsche contra Wagner",
+    "ru": "Ницше против Вагнера",
+    "en": "Nietzsche contra Wagner"
+   },
+   "work": "nietzsche-contra-wagner",
+   "placement": {
+    "ru": "Составлено в конце 1888 г.; частный тираж не был разослан.",
+    "en": "Compiled at the end of 1888; the private print was not sent out."
+   }
+  },
+  "AC": {
+   "category": "authorized-manuscript",
+   "branch": "run-1885",
+   "title": {
+    "de": "Der Antichrist",
+    "ru": "Антихрист",
+    "en": "The Antichrist"
+   },
+   "work": "der-antichrist",
+   "placement": {
+    "ru": "Завершено в 1888 г.; издано посмертно.",
+    "en": "Completed in 1888; published posthumously."
+   },
+   "witness": {
+    "state": "later",
+    "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1906",
+    "first": false,
+    "claim": "tos.claim.work.der-antichrist.first-publication-chronology"
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ac"
+  },
+  "EH": {
+   "category": "authorized-manuscript",
+   "branch": "run-1885",
+   "title": {
+    "de": "Ecce homo",
+    "ru": "Ecce homo",
+    "en": "Ecce Homo"
+   },
+   "work": "ecce-homo",
+   "placement": {
+    "ru": "Завершено в 1888 г.; издано посмертно.",
+    "en": "Completed in 1888; published posthumously."
+   },
+   "witness": {
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.ecce-homo.leipzig-insel-verlag-1908",
+    "first": true,
+    "claim": "tos.claim.work.ecce-homo.first-publication-chronology"
+   },
+   "addresses": "addresses/EH.json",
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-eh"
+  },
+  "DD": {
+   "category": "authorized-manuscript",
+   "branch": "run-1885",
+   "title": {
+    "de": "Dionysos-Dithyramben",
+    "ru": "Дионисовы дифирамбы",
+    "en": "Dionysian Dithyrambs"
+   },
+   "work": "dionysos-dithyramben",
+   "placement": {
+    "ru": "Подготовлены к печати на рубеже 1888 и 1889 гг.",
+    "en": "Prepared for print at the turn of 1888 and 1889."
+   }
+  },
+  "GMD": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Das griechische Musikdrama",
+    "ru": "Греческая музыкальная драма",
+    "en": "The Greek Music Drama"
+   },
+   "work": "das-griechische-musikdrama",
+   "placement": {
+    "ru": "Базельский доклад 1870 г.",
+    "en": "A Basel lecture of 1870."
+   }
+  },
+  "ST": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Sokrates und die Tragoedie",
+    "ru": "Сократ и трагедия",
+    "en": "Socrates and Tragedy"
+   },
+   "work": "sokrates-und-die-tragoedie",
+   "placement": {
+    "ru": "Базельский доклад 1870 г.",
+    "en": "A Basel lecture of 1870."
+   }
+  },
+  "DW": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Die dionysische Weltanschauung",
+    "ru": "Дионисическое миросозерцание",
+    "en": "The Dionysian World View"
+   },
+   "work": "die-dionysische-weltanschauung",
+   "placement": {
+    "ru": "Написано в 1870 г.",
+    "en": "Written in 1870."
+   }
+  },
+  "GG": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Die Geburt des tragischen Gedankens",
+    "ru": "Рождение трагической мысли",
+    "en": "The Birth of Tragic Thought"
+   },
+   "work": "die-geburt-des-tragischen-gedankens",
+   "placement": {
+    "ru": "Написано в 1870 г.",
+    "en": "Written in 1870."
+   }
+  },
+  "BA": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Ueber die Zukunft unserer Bildungsanstalten",
+    "ru": "О будущности наших образовательных учреждений",
+    "en": "On the Future of Our Educational Institutions"
+   },
+   "work": "ueber-die-zukunft-unserer-bildungsanstalten",
+   "placement": {
+    "ru": "Базельские доклады 1872 г.",
+    "en": "Basel lectures of 1872."
+   }
+  },
+  "CV": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Fünf Vorreden zu fünf ungeschriebenen Büchern",
+    "ru": "Пять предисловий к пяти ненаписанным книгам",
+    "en": "Five Prefaces to Five Unwritten Books"
+   },
+   "work": "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+   "placement": {
+    "ru": "Написано в 1872 г.",
+    "en": "Written in 1872."
+   }
+  },
+  "PHG": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Die Philosophie im tragischen Zeitalter der Griechen",
+    "ru": "Философия в трагическую эпоху Греции",
+    "en": "Philosophy in the Tragic Age of the Greeks"
+   },
+   "work": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+   "placement": {
+    "ru": "Написано около 1873 г.",
+    "en": "Written about 1873."
+   }
+  },
+  "WL": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Ueber Wahrheit und Lüge im außermoralischen Sinne",
+    "ru": "Об истине и лжи во вненравственном смысле",
+    "en": "On Truth and Lie in an Extra-Moral Sense"
+   },
+   "work": "ueber-wahrheit-und-luege-im-aussermoralischen-sinne",
+   "placement": {
+    "ru": "Написано в 1873 г.",
+    "en": "Written in 1873."
+   }
+  },
+  "MD": {
+   "category": "posthumous-writing",
+   "branch": "run-1869",
+   "title": {
+    "de": "Mahnruf an die Deutschen",
+    "ru": "Воззвание к немцам",
+    "en": "Exhortation to the Germans"
+   },
+   "work": "mahnruf-an-die-deutschen",
+   "placement": {
+    "ru": "Написано в 1873 г.",
+    "en": "Written in 1873."
+   }
+  }
+ },
+ "nachlass": {
+  "NF-1869,1": {
+   "year": 1869,
+   "group": 1,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1869-1"
+  },
+  "NF-1869,2": {
+   "year": 1869,
+   "group": 2,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1869-2"
+  },
+  "NF-1869,3": {
+   "year": 1869,
+   "group": 3,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1869-3"
+  },
+  "NF-1870,4": {
+   "year": 1870,
+   "group": 4,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1870-4"
+  },
+  "NF-1870,5": {
+   "year": 1870,
+   "group": 5,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1870-5"
+  },
+  "NF-1870,6": {
+   "year": 1870,
+   "group": 6,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1870-6"
+  },
+  "NF-1870,7": {
+   "year": 1870,
+   "group": 7,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1870-7"
+  },
+  "NF-1870,8": {
+   "year": 1870,
+   "group": 8,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1870-8"
+  },
+  "NF-1871,9": {
+   "year": 1871,
+   "group": 9,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-9"
+  },
+  "NF-1871,10": {
+   "year": 1871,
+   "group": 10,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-10"
+  },
+  "NF-1871,11": {
+   "year": 1871,
+   "group": 11,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-11"
+  },
+  "NF-1871,12": {
+   "year": 1871,
+   "group": 12,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-12"
+  },
+  "NF-1871,13": {
+   "year": 1871,
+   "group": 13,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-13"
+  },
+  "NF-1871,14": {
+   "year": 1871,
+   "group": 14,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-14"
+  },
+  "NF-1871,15": {
+   "year": 1871,
+   "group": 15,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-15"
+  },
+  "NF-1871,16": {
+   "year": 1871,
+   "group": 16,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-16"
+  },
+  "NF-1871,17": {
+   "year": 1871,
+   "group": 17,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-17"
+  },
+  "NF-1871,18": {
+   "year": 1871,
+   "group": 18,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1871-18"
+  },
+  "NF-1872,19": {
+   "year": 1872,
+   "group": 19,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1872-19"
+  },
+  "NF-1872,20": {
+   "year": 1872,
+   "group": 20,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1872-20"
+  },
+  "NF-1872,21": {
+   "year": 1872,
+   "group": 21,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1872-21"
+  },
+  "NF-1872,22": {
+   "year": 1872,
+   "group": 22,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1872-22"
+  },
+  "NF-1872,23": {
+   "year": 1872,
+   "group": 23,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1872-23"
+  },
+  "NF-1872,24": {
+   "year": 1872,
+   "group": 24,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1872-24"
+  },
+  "NF-1872,25": {
+   "year": 1872,
+   "group": 25,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1872-25"
+  },
+  "NF-1873,26": {
+   "year": 1873,
+   "group": 26,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1873-26"
+  },
+  "NF-1873,27": {
+   "year": 1873,
+   "group": 27,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1873-27"
+  },
+  "NF-1873,28": {
+   "year": 1873,
+   "group": 28,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1873-28"
+  },
+  "NF-1873,29": {
+   "year": 1873,
+   "group": 29,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1873-29"
+  },
+  "NF-1873,30": {
+   "year": 1873,
+   "group": 30,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1873-30"
+  },
+  "NF-1873,31": {
+   "year": 1873,
+   "group": 31,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1873-31"
+  },
+  "NF-1874,32": {
+   "year": 1874,
+   "group": 32,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1874-32"
+  },
+  "NF-1874,33": {
+   "year": 1874,
+   "group": 33,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1874-33"
+  },
+  "NF-1874,34": {
+   "year": 1874,
+   "group": 34,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1874-34"
+  },
+  "NF-1874,35": {
+   "year": 1874,
+   "group": 35,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1874-35"
+  },
+  "NF-1874,36": {
+   "year": 1874,
+   "group": 36,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1874-36"
+  },
+  "NF-1874,37": {
+   "year": 1874,
+   "group": 37,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1874-37"
+  },
+  "NF-1874,38": {
+   "year": 1874,
+   "group": 38,
+   "branch": "run-1869",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1874-38"
+  },
+  "NF-1875,1": {
+   "year": 1875,
+   "group": 1,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-1"
+  },
+  "NF-1875,2": {
+   "year": 1875,
+   "group": 2,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-2"
+  },
+  "NF-1875,3": {
+   "year": 1875,
+   "group": 3,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-3"
+  },
+  "NF-1875,4": {
+   "year": 1875,
+   "group": 4,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-4"
+  },
+  "NF-1875,5": {
+   "year": 1875,
+   "group": 5,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-5"
+  },
+  "NF-1875,6": {
+   "year": 1875,
+   "group": 6,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-6"
+  },
+  "NF-1875,7": {
+   "year": 1875,
+   "group": 7,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-7"
+  },
+  "NF-1875,8": {
+   "year": 1875,
+   "group": 8,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-8"
+  },
+  "NF-1875,9": {
+   "year": 1875,
+   "group": 9,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-9"
+  },
+  "NF-1875,10": {
+   "year": 1875,
+   "group": 10,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-10"
+  },
+  "NF-1875,11": {
+   "year": 1875,
+   "group": 11,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-11"
+  },
+  "NF-1875,12": {
+   "year": 1875,
+   "group": 12,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-12"
+  },
+  "NF-1875,13": {
+   "year": 1875,
+   "group": 13,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-13"
+  },
+  "NF-1875,14": {
+   "year": 1875,
+   "group": 14,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1875-14"
+  },
+  "NF-1876,15": {
+   "year": 1876,
+   "group": 15,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-15"
+  },
+  "NF-1876,16": {
+   "year": 1876,
+   "group": 16,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-16"
+  },
+  "NF-1876,17": {
+   "year": 1876,
+   "group": 17,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-17"
+  },
+  "NF-1876,18": {
+   "year": 1876,
+   "group": 18,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-18"
+  },
+  "NF-1876,19": {
+   "year": 1876,
+   "group": 19,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-19"
+  },
+  "NF-1876,20": {
+   "year": 1876,
+   "group": 20,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-20"
+  },
+  "NF-1876,21": {
+   "year": 1876,
+   "group": 21,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-21"
+  },
+  "NF-1877,22": {
+   "year": 1877,
+   "group": 22,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1877-22"
+  },
+  "NF-1876,23": {
+   "year": 1876,
+   "group": 23,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1876-23"
+  },
+  "NF-1877,24": {
+   "year": 1877,
+   "group": 24,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1877-24"
+  },
+  "NF-1877,25": {
+   "year": 1877,
+   "group": 25,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1877-25"
+  },
+  "NF-1877,26": {
+   "year": 1877,
+   "group": 26,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1877-26"
+  },
+  "NF-1878,27": {
+   "year": 1878,
+   "group": 27,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-27"
+  },
+  "NF-1878,28": {
+   "year": 1878,
+   "group": 28,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-28"
+  },
+  "NF-1878,29": {
+   "year": 1878,
+   "group": 29,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-29"
+  },
+  "NF-1878,30": {
+   "year": 1878,
+   "group": 30,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-30"
+  },
+  "NF-1878,31": {
+   "year": 1878,
+   "group": 31,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-31"
+  },
+  "NF-1878,32": {
+   "year": 1878,
+   "group": 32,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-32"
+  },
+  "NF-1878,33": {
+   "year": 1878,
+   "group": 33,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-33"
+  },
+  "NF-1878,34": {
+   "year": 1878,
+   "group": 34,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-34"
+  },
+  "NF-1878,35": {
+   "year": 1878,
+   "group": 35,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-35"
+  },
+  "NF-1878,36": {
+   "year": 1878,
+   "group": 36,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-36"
+  },
+  "NF-1878,37": {
+   "year": 1878,
+   "group": 37,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-37"
+  },
+  "NF-1878,38": {
+   "year": 1878,
+   "group": 38,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-38"
+  },
+  "NF-1878,39": {
+   "year": 1878,
+   "group": 39,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1878-39"
+  },
+  "NF-1879,40": {
+   "year": 1879,
+   "group": 40,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-40"
+  },
+  "NF-1879,41": {
+   "year": 1879,
+   "group": 41,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-41"
+  },
+  "NF-1879,42": {
+   "year": 1879,
+   "group": 42,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-42"
+  },
+  "NF-1879,43": {
+   "year": 1879,
+   "group": 43,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-43"
+  },
+  "NF-1879,44": {
+   "year": 1879,
+   "group": 44,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-44"
+  },
+  "NF-1879,45": {
+   "year": 1879,
+   "group": 45,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-45"
+  },
+  "NF-1879,46": {
+   "year": 1879,
+   "group": 46,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-46"
+  },
+  "NF-1879,47": {
+   "year": 1879,
+   "group": 47,
+   "branch": "run-1875",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1879-47"
+  },
+  "NF-1880,1": {
+   "year": 1880,
+   "group": 1,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-1"
+  },
+  "NF-1880,2": {
+   "year": 1880,
+   "group": 2,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-2"
+  },
+  "NF-1880,3": {
+   "year": 1880,
+   "group": 3,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-3"
+  },
+  "NF-1880,4": {
+   "year": 1880,
+   "group": 4,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-4"
+  },
+  "NF-1880,5": {
+   "year": 1880,
+   "group": 5,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-5"
+  },
+  "NF-1880,6": {
+   "year": 1880,
+   "group": 6,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-6"
+  },
+  "NF-1880,7": {
+   "year": 1880,
+   "group": 7,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-7"
+  },
+  "NF-1880,8": {
+   "year": 1880,
+   "group": 8,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-8"
+  },
+  "NF-1880,9": {
+   "year": 1880,
+   "group": 9,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-9"
+  },
+  "NF-1880,10": {
+   "year": 1880,
+   "group": 10,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1880-10"
+  },
+  "NF-1881,11": {
+   "year": 1881,
+   "group": 11,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1881-11"
+  },
+  "NF-1881,12": {
+   "year": 1881,
+   "group": 12,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1881-12"
+  },
+  "NF-1881,13": {
+   "year": 1881,
+   "group": 13,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1881-13"
+  },
+  "NF-1881,14": {
+   "year": 1881,
+   "group": 14,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1881-14"
+  },
+  "NF-1881,15": {
+   "year": 1881,
+   "group": 15,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1881-15"
+  },
+  "NF-1881,16": {
+   "year": 1881,
+   "group": 16,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1881-16"
+  },
+  "NF-1882,17": {
+   "year": 1882,
+   "group": 17,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-17"
+  },
+  "NF-1882,18": {
+   "year": 1882,
+   "group": 18,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-18"
+  },
+  "NF-1882,19": {
+   "year": 1882,
+   "group": 19,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-19"
+  },
+  "NF-1882,20": {
+   "year": 1882,
+   "group": 20,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-20"
+  },
+  "NF-1882,21": {
+   "year": 1882,
+   "group": 21,
+   "branch": "run-1880",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-21"
+  },
+  "NF-1882,1": {
+   "year": 1882,
+   "group": 1,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-1"
+  },
+  "NF-1882,2": {
+   "year": 1882,
+   "group": 2,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-2"
+  },
+  "NF-1882,3": {
+   "year": 1882,
+   "group": 3,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-3"
+  },
+  "NF-1882,4": {
+   "year": 1882,
+   "group": 4,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-4"
+  },
+  "NF-1882,5": {
+   "year": 1882,
+   "group": 5,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-5"
+  },
+  "NF-1882,6": {
+   "year": 1882,
+   "group": 6,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1882-6"
+  },
+  "NF-1883,7": {
+   "year": 1883,
+   "group": 7,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-7"
+  },
+  "NF-1883,8": {
+   "year": 1883,
+   "group": 8,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-8"
+  },
+  "NF-1883,9": {
+   "year": 1883,
+   "group": 9,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-9"
+  },
+  "NF-1883,10": {
+   "year": 1883,
+   "group": 10,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-10"
+  },
+  "NF-1883,11": {
+   "year": 1883,
+   "group": 11,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-11"
+  },
+  "NF-1883,12": {
+   "year": 1883,
+   "group": 12,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-12"
+  },
+  "NF-1883,13": {
+   "year": 1883,
+   "group": 13,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-13"
+  },
+  "NF-1883,14": {
+   "year": 1883,
+   "group": 14,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-14"
+  },
+  "NF-1883,15": {
+   "year": 1883,
+   "group": 15,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-15"
+  },
+  "NF-1883,16": {
+   "year": 1883,
+   "group": 16,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-16"
+  },
+  "NF-1883,17": {
+   "year": 1883,
+   "group": 17,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-17"
+  },
+  "NF-1883,18": {
+   "year": 1883,
+   "group": 18,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-18"
+  },
+  "NF-1883,19": {
+   "year": 1883,
+   "group": 19,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-19"
+  },
+  "NF-1883,20": {
+   "year": 1883,
+   "group": 20,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-20"
+  },
+  "NF-1883,21": {
+   "year": 1883,
+   "group": 21,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-21"
+  },
+  "NF-1883,22": {
+   "year": 1883,
+   "group": 22,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-22"
+  },
+  "NF-1883,23": {
+   "year": 1883,
+   "group": 23,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-23"
+  },
+  "NF-1883,24": {
+   "year": 1883,
+   "group": 24,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1883-24"
+  },
+  "NF-1884,25": {
+   "year": 1884,
+   "group": 25,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-25"
+  },
+  "NF-1884,26": {
+   "year": 1884,
+   "group": 26,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-26"
+  },
+  "NF-1884,27": {
+   "year": 1884,
+   "group": 27,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-27"
+  },
+  "NF-1884,28": {
+   "year": 1884,
+   "group": 28,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-28"
+  },
+  "NF-1884,29": {
+   "year": 1884,
+   "group": 29,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-29"
+  },
+  "NF-1884,30": {
+   "year": 1884,
+   "group": 30,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-30"
+  },
+  "NF-1884,31": {
+   "year": 1884,
+   "group": 31,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-31"
+  },
+  "NF-1884,32": {
+   "year": 1884,
+   "group": 32,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-32"
+  },
+  "NF-1884,33": {
+   "year": 1884,
+   "group": 33,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1884-33"
+  },
+  "NF-1885,34": {
+   "year": 1885,
+   "group": 34,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-34"
+  },
+  "NF-1885,35": {
+   "year": 1885,
+   "group": 35,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-35"
+  },
+  "NF-1885,36": {
+   "year": 1885,
+   "group": 36,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-36"
+  },
+  "NF-1885,37": {
+   "year": 1885,
+   "group": 37,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-37"
+  },
+  "NF-1885,38": {
+   "year": 1885,
+   "group": 38,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-38"
+  },
+  "NF-1885,39": {
+   "year": 1885,
+   "group": 39,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-39"
+  },
+  "NF-1885,40": {
+   "year": 1885,
+   "group": 40,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-40"
+  },
+  "NF-1885,41": {
+   "year": 1885,
+   "group": 41,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-41"
+  },
+  "NF-1885,42": {
+   "year": 1885,
+   "group": 42,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-42"
+  },
+  "NF-1885,43": {
+   "year": 1885,
+   "group": 43,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-43"
+  },
+  "NF-1885,44": {
+   "year": 1885,
+   "group": 44,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-44"
+  },
+  "NF-1885,45": {
+   "year": 1885,
+   "group": 45,
+   "branch": "run-1882",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-45"
+  },
+  "NF-1885,1": {
+   "year": 1885,
+   "group": 1,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-1"
+  },
+  "NF-1885,2": {
+   "year": 1885,
+   "group": 2,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1885-2"
+  },
+  "NF-1886,3": {
+   "year": 1886,
+   "group": 3,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1886-3"
+  },
+  "NF-1886,4": {
+   "year": 1886,
+   "group": 4,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1886-4"
+  },
+  "NF-1886,5": {
+   "year": 1886,
+   "group": 5,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1886-5"
+  },
+  "NF-1886,6": {
+   "year": 1886,
+   "group": 6,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1886-6"
+  },
+  "NF-1886,7": {
+   "year": 1886,
+   "group": 7,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1886-7"
+  },
+  "NF-1887,8": {
+   "year": 1887,
+   "group": 8,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1887-8"
+  },
+  "NF-1887,9": {
+   "year": 1887,
+   "group": 9,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1887-9"
+  },
+  "NF-1887,10": {
+   "year": 1887,
+   "group": 10,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1887-10"
+  },
+  "NF-1887,11": {
+   "year": 1887,
+   "group": 11,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1887-11"
+  },
+  "NF-1888,12": {
+   "year": 1888,
+   "group": 12,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-12"
+  },
+  "NF-1888,13": {
+   "year": 1888,
+   "group": 13,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-13"
+  },
+  "NF-1888,14": {
+   "year": 1888,
+   "group": 14,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-14"
+  },
+  "NF-1888,15": {
+   "year": 1888,
+   "group": 15,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-15"
+  },
+  "NF-1888,16": {
+   "year": 1888,
+   "group": 16,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-16"
+  },
+  "NF-1888,17": {
+   "year": 1888,
+   "group": 17,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-17"
+  },
+  "NF-1888,18": {
+   "year": 1888,
+   "group": 18,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-18"
+  },
+  "NF-1888,19": {
+   "year": 1888,
+   "group": 19,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-19"
+  },
+  "NF-1888,20": {
+   "year": 1888,
+   "group": 20,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-20"
+  },
+  "NF-1888,21": {
+   "year": 1888,
+   "group": 21,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-21"
+  },
+  "NF-1888,22": {
+   "year": 1888,
+   "group": 22,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-22"
+  },
+  "NF-1888,23": {
+   "year": 1888,
+   "group": 23,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-23"
+  },
+  "NF-1888,24": {
+   "year": 1888,
+   "group": 24,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-24"
+  },
+  "NF-1888,25": {
+   "year": 1888,
+   "group": 25,
+   "branch": "run-1885",
+   "dating": "tos.historical-process.friedrich-nietzsche.notes-nf-1888-25"
+  }
+ },
+ "rings": {
+  "letters": {
+   "state": "declared",
+   "category": "letters",
+   "label": {
+    "ru": "Письма",
+    "en": "Letters"
+   },
+   "note": {
+    "ru": "Письма Ницше по годам (BVN) и письма к нему, которые издание держит (BAN, 1881–1883). Кольцо названо, но ещё не посажено: оно нарастает после произведений и тетрадей.",
+    "en": "Nietzsche's letters by year (BVN) and the letters to him the edition holds (BAN, 1881–1883). The ring is named but not yet planted: it grows after the works and the notebooks."
+   },
+   "sigla": [
+    "BVN-1850",
+    "BVN-1851",
+    "BVN-1854",
+    "BVN-1855",
+    "BVN-1856",
+    "BVN-1857",
+    "BVN-1858",
+    "BVN-1859",
+    "BVN-1860",
+    "BVN-1861",
+    "BVN-1862",
+    "BVN-1863",
+    "BVN-1864",
+    "BVN-1865",
+    "BVN-1866",
+    "BVN-1867",
+    "BVN-1868",
+    "BVN-1869",
+    "BVN-1870",
+    "BVN-1871",
+    "BVN-1872",
+    "BVN-1873",
+    "BVN-1874",
+    "BVN-1875",
+    "BVN-1876",
+    "BVN-1877",
+    "BVN-1878",
+    "BVN-1879",
+    "BVN-1880",
+    "BVN-1881",
+    "BVN-1882",
+    "BVN-1883",
+    "BVN-1884",
+    "BVN-1885",
+    "BVN-1886",
+    "BVN-1887",
+    "BVN-1888",
+    "BVN-1889",
+    "BAN-1881",
+    "BAN-1882",
+    "BAN-1883"
+   ]
+  },
+  "early": {
+   "state": "gap",
+   "label": {
+    "ru": "Юношеские и филологические сочинения, лекции",
+    "en": "Early and philological writings, lectures"
+   },
+   "note": {
+    "ru": "Сочинения школьных и студенческих лет, филологические работы и университетские лекции в оглавление eKGWB не входят. Их адреса и свидетели ещё предстоит найти; до тех пор кольцо — явный пробел.",
+    "en": "The writings of the school and student years, the philological work and the university lectures are not in the eKGWB contents. Their addresses and witnesses are still to be found; until then the ring is an explicit gap."
+   }
+  },
+  "compilations": {
+   "state": "excluded",
+   "label": {
+    "ru": "Посмертные компиляции",
+    "en": "Posthumous compilations"
+   },
+   "note": {
+    "ru": "«Воля к власти» (1901, 1906) составлена из тетрадей издателями Архива Ницше; это не произведение Ницше. Стенд читает эти записи в их группах.",
+    "en": "The Will to Power (1901, 1906) was compiled from the notebooks by the editors of the Nietzsche Archive; it is not a work of Nietzsche's. The stand reads those notes in their groups."
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "WA",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.hierarchical-source-numbered-unit-page-map.friedrich-nietzsche.der-fall-wagner.de-naumann-1888",
+   "path": "ToS/source-witnesses/works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/structure/hierarchical-numbered-unit-page-map.json",
+   "sha256": "527c7f3a269eb047209b5c4e4fe71abcca634dc8ae74b55703e298d858cd7c55",
+   "revision": "2f2b49a632f9393014c3bb477007f38dc8684380"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.der-fall-wagner.leipzig-c-g-naumann-1888",
+  "first": true,
+  "claim": "tos.claim.work.der-fall-wagner.first-publication-chronology",
+  "item": "tos.item.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.mdz-bamberg-scan-pdf",
+  "epistemic_status": "reported",
+  "review_status": "unreviewed"
+ },
+ "covers": "numbered",
+ "review": {
+  "authority": "machine_candidates_with_bounded_model_source_visible_gap_review_only",
+  "human": false
+ },
+ "units": [
+  "WA-1",
+  "WA-2",
+  "WA-3",
+  "WA-4",
+  "WA-5",
+  "WA-6",
+  "WA-7",
+  "WA-8",
+  "WA-9",
+  "WA-10",
+  "WA-11",
+  "WA-12"
+ ]
+}

@@ -187,6 +187,43 @@ writes in a form the parser does not read stays a gap, listed on the member.
 references grow ring by ring from the registers of their batches, each joining
 the members by the row IDs the registers already use.
 
+## A core of a thought
+
+Version 0, 2026-12-07: the foundation only. Instance:
+[`knower/oeuvre.json`](knower/oeuvre.json) — Nietzsche's *der Erkennende*
+([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md)).
+
+The core of a work measures one work, the core of a field one question across
+many authors. A core of a thought follows one thought of one author through
+everything the author wrote, in the order it was written: where it first
+appears, in which voice, how a later place takes up, widens, narrows, inverts or
+drops an earlier one, and where it goes silent. Its axis is time, and its unit
+is the place, not the work: a book may hold places from years apart (a preface
+added to a new edition, a fifth book added to a second one), so each place keeps
+its own dating. The principles of a node hold unchanged; the registry's
+`conception-expands`, `-narrows`, `-redefines`, `-inverts` and `-rejects`
+carry the development between places.
+
+The core grows on a foundation that comes first and is read before any thought
+is drawn from it: the author's whole oeuvre as a reference edition divides it.
+
+| Object | Minimal data | Invariants | Tree type |
+| --- | --- | --- | --- |
+| Edition | id, title, responsibility, locator pattern, rights posture, its contents as observed (URL, date, digest) | sigla and locators only; no text of the edition | — |
+| Entry | siglum, the edition's category and label | every entry of the observed contents is placed exactly once, and nothing is placed that the contents lack | — |
+| Work | siglum, category, branch, titles (de, ru, en), the Tree work it stands for, the stand's placement; what the Tree holds of it (witness) and its first publication | the category is the edition's; parts of one Tree work (*Zarathustra* I–IV) keep their own sigla; whether an edition is the first is read from the Tree's claim of first publication, never decided by the stand | work (graft map) |
+| Notebook group | siglum, year and number, branch, dating | the dating is the edition's year label, approximate | historical-process |
+| Branch | order, years, basis | derived from the edition's own divisions (for Nietzsche, the numbering runs of the notebook groups), never authored | navigation-region |
+| Ring | state (`declared`, `gap`, `excluded`), note, the sigla of a declared ring | a gap says what is missing; an exclusion says why | — |
+| Addresses | the units of one work or group in order, read from one observed page or from a Tree record (a structure map of a held witness), with its digest | units belong to their work or group; fragments keep the edition's order; for the Knower, a witness of the Tree is a first edition (TOS-D-0106) | text unit locator |
+
+**Growth.** The foundation first, then the witnesses of the works (for the
+Knower, the first editions the Tree holds and the Tree's claims of first
+publication, which also date the works), then the addresses of units from those
+witnesses' structure maps, then the seed of the thought: its places gathered by a lexical criterion the
+operator sets or asks the stand to set, read one by one. Only a place read in the original enters as a
+conception, with the voice that says it and its dating.
+
 ## Subject, claim and representation
 
 - **The place** is what the work says: the witness's text at a stable address.

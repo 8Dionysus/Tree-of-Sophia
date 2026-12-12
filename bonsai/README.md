@@ -18,6 +18,7 @@ routes.
 | [`zarathustra/`](zarathustra/bonsai.json) | `/zarathustra/` | the book's witnesses (German first editions, Common's English, Antonovsky's Russian of 1913) aligned paragraph by paragraph and sentence by sentence, the places of other works its map cites, the alignment of the corpus works it cites, the Tree's object types of its own words, the [philosophical core](CORE.md) of the book, the [word layer, today's spelling and the origin of every lemma](review/philology/README.md#the-word-layer), the chronology of the book's four parts, of the texts its map rests on and of the thought of eternal recurrence, their places, the graft map, images of works sharing its motifs; the map itself is grafted from the [constructor atlas](../access/web/constructor/README.md) |
 | [`aesthetics/`](aesthetics/bonsai.json) | `/aesthetics/` | the [core of the field](CORE.md#a-core-across-works): thirty-six areas with their questions, 407 concepts, the first conceptions read in the works themselves and the links resting on them; the library of the works and authors those conceptions cite; the alignment of the corpus works they cite; the graft map; images of its areas, authors and works, with the copies of their files in its layer store. It grows from the research batches kept under [review/aesthetics/](review/aesthetics/README.md) |
 | [`population/`](population/bonsai.json) | `/population/` | the [core of a population](CORE.md#a-core-of-a-population): every author of the philosophical corpus, from the registers of persons and works, each member grown from the register rows the identity resolution joined, with its kind, names, the registers' statuses and the reader's verdict; their lives and years of activity in the registers' words or as the line's readers gave them; the graft map. It grows from the research layer kept under [review/population/](review/population/README.md) ([TOS-D-0086](../docs/decisions/TOS-D-0086-research-registers-memory-layer-and-claims.md)) |
+| [`knower/`](knower/bonsai.json) | `/knower/`, not open | the foundation of a [core of a thought](CORE.md#a-core-of-a-thought), Nietzsche's *der Erkennende* followed through everything he wrote: the oeuvre as the eKGWB edition divides it — 33 works under the edition's categories, 176 notebook groups, the letters as a declared ring, the early writings as a stated gap — each by its siglum and placed once, on five branches derived from the edition's numbering runs; the lifetime and the notebook groups' datings; the graft map. It is planted from [review/knower/](review/knower/README.md) ([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md)) |
 | [`shared/`](shared/coastlines.json) | Antiquity and Zarathustra | Natural Earth coastlines under the map of places |
 
 [`zarathustra/held.json`](zarathustra/held.json) keeps whole the stars and links removed by the strict rebuild of 1 November 2026, together with their texts, verdicts, reasons and places, and the earlier texts of what stays. The audit found 19 of the 128 earlier links grounded in a named place in the book; the remaining readings and comparisons are held to grow together with the operator, and the stand neither shows nor binds them.
@@ -472,6 +473,48 @@ its names, and its card (`population-card.mjs`) shows its names, its years in
 the words of the register or of the line's readers with their source and
 footing, the verdict that is not given, and each register row with its node.
 Its tree in the site's choice is a banyan (`access/web/public/trees/population.svg`).
+
+### The oeuvre of one author (`tos.bonsai.oeuvre.v1`)
+
+`knower/oeuvre.json` holds the foundation of a core of a thought, as
+[CORE.md](CORE.md#a-core-of-a-thought) describes it: everything one author wrote
+as a reference edition divides it. `edition` names the edition, its locator
+pattern (`https://www.nietzschesource.org/#eKGWB/{siglum}`), its rights posture
+(`locator-only`: sigla are public metadata, the edition's text stays out) and
+its contents as observed — every entry with the edition's category and label,
+and the page's URL, date, digest and size. `works` keys each work by its
+siglum with its category, branch, titles in German, Russian and English, the
+Tree work it stands for in the graft map and the stand's placement on its
+branch, and, where the stand's first-edition route names it, its `witness` —
+`mapped`, `stand`, `held`, `later` or `open`, with the Tree edition and whether
+the Tree's claim of first publication names that edition as a stage — and its
+`dating`, the situation of its first publication; `nachlass` keys each notebook group (`NF-1881,11`) with its year, number,
+branch and dating; `rings` hold what the stand keeps apart: a declared ring
+names its sigla, a gap says what the edition does not hold, an exclusion says
+why. `branches` are derived from the edition's own divisions, for Nietzsche the
+runs in which the notebook groups are numbered from 1 again.
+
+The check places every entry of the observed contents exactly once — as a work,
+a notebook group or in a ring — and nothing else, and reads every category,
+branch, dating and Tree work an entry names. A work or a group may name
+`addresses/<siglum>.json` (`tos.bonsai.oeuvre.addresses.v1`): its units in
+order, read from one observed page with its digest, or from a Tree record — a
+structure map of a held witness, flat or by series — with its path, digest and
+Tree revision, the witness's edition and item, the first-publication claim
+and its epistemic and review status, what the list `covers`
+(`numbered` or `all`), the numbers a series passes over (`skipped`) and the
+record's review. A unit read from a map is `<siglum>-<unit>`, or
+`<siglum>-<series>-<unit>` in a work numbered chapter by chapter. An address read from a witness of the Tree must come from a
+first edition; a later edition gives none
+([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md)).
+Until then a work's address space is open. The module holds no text.
+
+The modules are written by
+[`review/knower/plant.mjs`](review/knower/plant.mjs) from the observed contents,
+the stand's authored catalogue and the Tree records its first-edition route
+names; `cli.mjs check knower` reports a module or address file that no longer
+equals what they give. Nothing here is admitted to the
+Tree.
 
 ### Graft map (`tos.bonsai.identities.v1`)
 
