@@ -42,7 +42,7 @@ export function contributionOf(record, rules = contract) {
  * decision, their own proposals. `proposalOfReview` maps a review's id to the proposals it decided (the journal's
  * `decided` fold).
  */
-export function chronicleOf(rows, {proposalOfReview = new Map(), rules = contract} = {}) {
+export function chronicleOf(rows, {proposalOfReview = new Map(), olderProposals = new Map(), rules = contract} = {}) {
   const sorted = [...rows].filter(row => row?.record?.id).sort((a, b) => a.seq - b.seq);
   // recent() returns raw acts. Every withdrawal points backwards, so a newer withdrawal
   // of a withdrawal restores the original act without another request per row.
@@ -68,7 +68,7 @@ export function chronicleOf(rows, {proposalOfReview = new Map(), rules = contrac
         if (found.type === 'accept') {
           // A review decides a whole group: every proposal it accepted is a thread of its own.
           const decided = [proposalOfReview.get(record.id) ?? []].flat();
-          const proposals = decided.length ? decided.map(id => records.get(id)) : [undefined];
+          const proposals = decided.length ? decided.map(id => records.get(id) ?? olderProposals.get(id)) : [undefined];
           // Accepted with an edit, the thread reads as the person corrected it (as bonsai/lib/accepted-links.mjs does).
           const edit = record.body?.decision === 'accept-with-edit' ? words(record.body?.edit ?? '') : '';
           for (const proposal of proposals)
@@ -174,19 +174,40 @@ export function mountChronicle(ctx) {
   const marks = () => ctx.getProgress().marks ?? {};
   const learning = () => !!document.querySelector('.is-cognitive:not([hidden])');
 
-  async function readDecided() {
+  let olderProposals = new Map();
+  async function readDecided(fresh = []) {
+    const present = new Set(), accepted = new Set();
+    for (const {record} of [...rows.values(), ...fresh]) {
+      present.add(record.id);
+      if (record.kind === 'review' && contributionOf(record)?.type === 'accept') accepted.add(record.id);
+    }
     // The fold pages by offset: read it to its total, so no accepted thread loses its statement. A failed page keeps
     // the map as it was and says so: the caller holds back what depends on it until a read succeeds.
-    const map = new Map();
+    const map = new Map(), older = new Map();
+    decidedPending = true;
     for (let offset = 0; ;) {
       const decided = await Promise.resolve().then(() => acts.query({view: 'decided', limit: READ_WINDOW, offset})).catch(() => null);
-      if (!decided || !Array.isArray(decided.proposals)) { decidedPending = true; return false; }
+      if (!Array.isArray(decided?.proposals)) return false;
       const page = decided.proposals;
-      for (const row of page) map.set(row.review, [...(map.get(row.review) ?? []), row.proposal]);
+      // The act being accepted can predate this window. Fetch only proposals for
+      // visible human decisions, bounded by the same page size as the bridge.
+      const missing = [];
+      for (const {review, proposal} of page) {
+        if (!accepted.has(review)) continue;
+        if (!map.has(review)) map.set(review, []);
+        map.get(review).push(proposal);
+        if (!present.has(proposal)) missing.push(proposal);
+      }
+      if (missing.length) {
+        const found = await Promise.resolve().then(() => acts.records
+          ? acts.records(missing) : Promise.all(missing.map(id => acts.record(id)))).catch(() => null);
+        if (!found || missing.some((id, index) => found[index]?.id !== id)) return false;
+        for (const proposal of found) older.set(proposal.id, proposal);
+      }
       offset += page.length;
       if (page.length < READ_WINDOW || offset >= (decided?.total ?? 0)) break;
     }
-    proposalOfReview = map; decidedPending = false;
+    proposalOfReview = map; olderProposals = older; decidedPending = false;
     return true;
   }
   // Keep incomplete history separate. The cursor and milestones belong to a complete snapshot.
@@ -201,20 +222,20 @@ export function mountChronicle(ctx) {
       for (const row of page) snapshot.set(row.seq, row);
       if (page.length < limit) break;
     }
+    // A review and the older proposal it decided must be available together.
+    if (!(await readDecided(snapshot.values())) || disposed || snapshot !== loading) return false;
     rows = snapshot; loading = null;
     lastSeq = Math.max(0, ...rows.keys());
-    // Read the fold after the snapshot so every review in the snapshot is already in the fold.
-    await readDecided();
     recompute();
     const since = ctx.getProgress().read?.[door] ?? null;
     if (since !== null) answer([...rows.values()].filter(row => row.seq > since && !byPerson(row.record)));
-    if (!decidedPending) await award({announce: false});
+    await award({announce: false});
     await remember();
     if (!panel.hidden) render();
     onChange();
     return true;
   }
-  const recompute = () => { chronicle = chronicleOf([...rows.values()], {proposalOfReview}); };
+  const recompute = () => { chronicle = chronicleOf([...rows.values()], {proposalOfReview, olderProposals}); };
 
   // What the person did answers at once; what grew from their remark answers when it arrives.
   function answer(fresh) {
@@ -257,7 +278,7 @@ export function mountChronicle(ctx) {
     // A journal that cannot list its acts (an older bridge, a test double) leaves the chronicle to the look alone.
     if (!next || next === acts || disposed || typeof next.recent !== 'function') return;
     unsubscribe?.(); acts = next; rows = new Map(); lastSeq = 0; loading = new Map();
-    proposalOfReview = new Map(); decidedPending = false; recompute();
+    proposalOfReview = new Map(); olderProposals = new Map(); decidedPending = false; recompute();
     // Subscribe before taking the snapshot. Notifications wait for it, including its progress writes.
     reading = reading.then(() => { if (!disposed && next === acts) return readAll(); }).catch(() => {});
     unsubscribe = acts.subscribe?.(() => void heardJournal()) ?? null;
@@ -282,7 +303,7 @@ export function mountChronicle(ctx) {
       const fresh = [...unseen.values()].sort((a, b) => a.seq - b.seq);
       if (!fresh.length && !decidedPending) return;
       // A decision needs the decided fold; if it cannot be read, nothing moves and the next notification tries again.
-      if ((decidedPending || fresh.some(row => ['review', 'withdrawal'].includes(row.record.kind))) && !(await readDecided())) return;
+      if ((decidedPending || fresh.some(row => ['review', 'withdrawal'].includes(row.record.kind))) && !(await readDecided(fresh))) return;
       for (const row of fresh) rows.set(row.seq, row);
       lastSeq = Math.max(lastSeq, ...fresh.map(row => row.seq));
       recompute();

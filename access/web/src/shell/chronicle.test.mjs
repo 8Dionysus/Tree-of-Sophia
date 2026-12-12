@@ -205,13 +205,16 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     chronicle.dispose();
   });
 
-  it('reads the decided fold past its first window',async()=>{
+  it('resolves an earlier proposal on the second page of decisions outside recent history',async()=>{
     const {mountChronicle}=await import('./chronicle.mjs');
     const rows=[];
     for(let index=0;index<1200;index++)rows.push(row({id:`p${index}`,kind:'proposal',author:agent,body:{change:{statement:`Нить ${index}`}}}));
     rows.push(row({id:'v-last',kind:'review',author:person,body:{decision:'accept',reason:'да'}}));
     const decided=[...rows.slice(0,1200).map((item,index)=>({review:index<1199?`v${index}`:'v-last',proposal:item.record.id}))];
-    const acts={query:async({offset=0,limit})=>({total:decided.length,proposals:decided.slice(offset,offset+limit)}),
+    const earlier=rows.splice(0,1200).at(-1).record;
+    earlier.grounds=['left','right'];
+    const records=vi.fn(async()=>[earlier]);
+    const acts={records,query:async({offset=0,limit})=>({total:decided.length,proposals:decided.slice(offset,offset+limit)}),
       recent:async({before=Number.MAX_SAFE_INTEGER,limit=100}={})=>rows.filter(item=>item.seq<before).sort((a,b)=>b.seq-a.seq).slice(0,limit),
       subscribe(){return ()=>{};}};
     let progress={};
@@ -220,6 +223,9 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     const chronicle=mountChronicle({shadow:host.attachShadow({mode:'open'}),el,lang:()=> 'ru',store:{write:async patch=>(progress=mergeProgress(progress,patch))},getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:false,door:'site:home'});
     await chronicle.connect(acts);
     expect(chronicle.chronicle.threads.map(thread=>thread.statement)).toEqual(['Нить 1199']);
+    expect(records).toHaveBeenCalledExactlyOnceWith(['p1199']);
+    expect(chronicle.chronicle.threads[0].places).toEqual(['left','right']);
+    expect(progress.marks['first-thread'].epigraph).toBe('Нить 1199');
     chronicle.dispose();
   });
 
