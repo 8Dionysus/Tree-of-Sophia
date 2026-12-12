@@ -1,0 +1,307 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/hierarchical-source-numbered-unit-page-map.schema.json",
+  "schema_version": "tos_hierarchical_source_numbered_unit_page_map_v1",
+  "map_id": "tos.hierarchical-source-numbered-unit-page-map.friedrich-nietzsche.der-fall-wagner.de-naumann-1888",
+  "work_ref": "tos.work.friedrich-nietzsche.der-fall-wagner",
+  "expression_ref": "tos.expression.friedrich-nietzsche.der-fall-wagner.de-naumann-1888",
+  "edition_ref": "tos.edition.friedrich-nietzsche.der-fall-wagner.leipzig-c-g-naumann-1888",
+  "address_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.mdz-bamberg-scan-pdf",
+    "file_ref": "tos.file.sha256.37fc9eb2d26886be936efe06c7fbeaf9f6dab231b3a81bc2cb5e824e98f984ed",
+    "file_sha256": "37fc9eb2d26886be936efe06c7fbeaf9f6dab231b3a81bc2cb5e824e98f984ed",
+    "inventory_profile": "pdf_pages_v1",
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/resource-inventory.json",
+      "sha256": "941398905d3347609a589f8e75b03ade4870a410683327b7899fcabbda664a3a"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/rights.json",
+      "sha256": "358615051d5f07049ffc525ee1c065619678ae9e020708e23cd848b7de26c299"
+    }
+  },
+  "navigation_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.mdz-bamberg-scan-pdf",
+    "file_ref": "tos.file.sha256.37fc9eb2d26886be936efe06c7fbeaf9f6dab231b3a81bc2cb5e824e98f984ed",
+    "file_sha256": "37fc9eb2d26886be936efe06c7fbeaf9f6dab231b3a81bc2cb5e824e98f984ed",
+    "inventory_profile": "pdf_pages_v1",
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/resource-inventory.json",
+      "sha256": "941398905d3347609a589f8e75b03ade4870a410683327b7899fcabbda664a3a"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/rights.json",
+      "sha256": "358615051d5f07049ffc525ee1c065619678ae9e020708e23cd848b7de26c299"
+    }
+  },
+  "navigation_relation": {
+    "relation_scope": "same-fixity-bound-file-page-index",
+    "address_page_from_navigation_page_offset": 0,
+    "source_visible_compared_address_pages": [],
+    "full_container_page_identity_claimed": false,
+    "textual_identity_claimed": false
+  },
+  "represented_page_range": {
+    "start_page": 14,
+    "end_page": 52,
+    "basis": "source-visible single numbered main sequence: twelve printed number labels between the internal title leaf and the first unnumbered postscript, PDF page = printed page + 13"
+  },
+  "work_boundary": null,
+  "map_authority": "machine_candidates_with_bounded_model_source_visible_gap_review_only",
+  "source_text_included": false,
+  "method": {
+    "name": "series-scoped-fixed-page-number-candidate-verification-plus-source-visible-gap-review",
+    "version": "1",
+    "maker_type": "mixed",
+    "local_payloads_read": true,
+    "candidate_verification_profiles": [
+      "poppler-pdftotext-bbox-short-line-number-candidate-v1"
+    ],
+    "numeric_candidate_normalizations": [
+      "remove non-ASCII alphanumeric characters",
+      "ASCII casefold",
+      "map i l x to 1, o to 0, s to 5, z to 2",
+      "join at most two adjacent same-baseline PDF short-line fragments"
+    ],
+    "series_trials": [
+      {
+        "series_key": "main",
+        "expected_unit_count": 12,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ]
+      }
+    ],
+    "source_visible_review": {
+      "maker_type": "model",
+      "human_repeat_performed": false,
+      "reviewed_address_pages": [
+        14,
+        16,
+        18,
+        23,
+        26,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        52
+      ],
+      "override_unit_refs": [
+        "main:1",
+        "main:2",
+        "main:3",
+        "main:4",
+        "main:5",
+        "main:6",
+        "main:7",
+        "main:8",
+        "main:9",
+        "main:10",
+        "main:11",
+        "main:12"
+      ]
+    },
+    "source_to_target_text_compared": false,
+    "translation_alignment_inferred": false,
+    "semantic_matching_used": false,
+    "no_source_text_emitted": true
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "series_kind": "numbered-main-sequence",
+      "start_page": 14,
+      "end_page": 52,
+      "expected_unit_count": 12,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 14,
+          "resource_id": "pdf-page-0014",
+          "navigation_page": 14,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 16,
+          "resource_id": "pdf-page-0016",
+          "navigation_page": 16,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 18,
+          "resource_id": "pdf-page-0018",
+          "navigation_page": 18,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 23,
+          "resource_id": "pdf-page-0023",
+          "navigation_page": 23,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-4.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 26,
+          "resource_id": "pdf-page-0026",
+          "navigation_page": 26,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-5.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 29,
+          "resource_id": "pdf-page-0029",
+          "navigation_page": 29,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-6.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 33,
+          "resource_id": "pdf-page-0033",
+          "navigation_page": 33,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-7.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 37,
+          "resource_id": "pdf-page-0037",
+          "navigation_page": 37,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-8.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 41,
+          "resource_id": "pdf-page-0041",
+          "navigation_page": 41,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-9.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 45,
+          "resource_id": "pdf-page-0045",
+          "navigation_page": 45,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-10.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 49,
+          "resource_id": "pdf-page-0049",
+          "navigation_page": 49,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-11.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 52,
+          "resource_id": "pdf-page-0052",
+          "navigation_page": 52,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.main.unit-12.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "numbered_unit_count": 12,
+    "machine_number_candidate_count": 0,
+    "source_visible_override_unit_count": 12,
+    "source_visible_reviewed_page_count": 12,
+    "exact_start_page_candidates_materialized": 12,
+    "unresolved_unit_count": 0,
+    "start_pages_monotonic_within_series": true,
+    "all_anchor_statuses": [
+      "proposed"
+    ],
+    "human_review_performed": false,
+    "accepted_german_unit_count": 0
+  },
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/structure/provenance.numbered-unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.hierarchical-source-numbered-unit-page-map.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.2026-12-08",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "fixity-bound German source-page start candidates for independently named series-qualified printed number labels, or for the unlabelled opening unit of a series whose next printed label is 2, verified through disposable embedded OCR navigation where present plus a model-visible review of every represented page; all anchors remain proposed whole-page addresses, the provider OCR remains unaccepted, and no source prose, exact passage end, accepted German, source-to-target passage alignment, translation relation, equivalence, quality, textual or edition identity, semantics, rights clearance, transfer eligibility, target gold, or canon authority follows",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "accepted_german",
+    "provider_ocr_correctness",
+    "full_container_page_identity",
+    "source_to_target_passage_alignment",
+    "translation_correspondence",
+    "translation_equivalence",
+    "translation_quality",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "eligible_target_unit",
+    "target_gold",
+    "canon_promotion"
+  ]
+}

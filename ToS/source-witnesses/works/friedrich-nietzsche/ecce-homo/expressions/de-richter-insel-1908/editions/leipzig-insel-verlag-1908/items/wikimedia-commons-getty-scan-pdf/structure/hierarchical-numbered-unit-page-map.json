@@ -1,0 +1,1315 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/hierarchical-source-numbered-unit-page-map.schema.json",
+  "schema_version": "tos_hierarchical_source_numbered_unit_page_map_v1",
+  "map_id": "tos.hierarchical-source-numbered-unit-page-map.friedrich-nietzsche.ecce-homo.de-richter-insel-1908",
+  "work_ref": "tos.work.friedrich-nietzsche.ecce-homo",
+  "expression_ref": "tos.expression.friedrich-nietzsche.ecce-homo.de-richter-insel-1908",
+  "edition_ref": "tos.edition.friedrich-nietzsche.ecce-homo.leipzig-insel-verlag-1908",
+  "address_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.wikimedia-commons-getty-scan-pdf",
+    "file_ref": "tos.file.sha256.f3058ff02611cc961de1f7c4fbf0ebc0e4427a913da718189b33a0dde11339bc",
+    "file_sha256": "f3058ff02611cc961de1f7c4fbf0ebc0e4427a913da718189b33a0dde11339bc",
+    "inventory_profile": "pdf_pages_v1",
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/resource-inventory.json",
+      "sha256": "1d8bf8cc8c92128002415d2c75b1a4f43a8cb99c16847d7369db5fe2d224a54a"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/rights.json",
+      "sha256": "cfedabb460ee5478be7255f4d0eb540bdf765e6c0cf79abedeb705c323e95660"
+    }
+  },
+  "navigation_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.wikimedia-commons-getty-scan-pdf",
+    "file_ref": "tos.file.sha256.f3058ff02611cc961de1f7c4fbf0ebc0e4427a913da718189b33a0dde11339bc",
+    "file_sha256": "f3058ff02611cc961de1f7c4fbf0ebc0e4427a913da718189b33a0dde11339bc",
+    "inventory_profile": "pdf_pages_v1",
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/resource-inventory.json",
+      "sha256": "1d8bf8cc8c92128002415d2c75b1a4f43a8cb99c16847d7369db5fe2d224a54a"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/rights.json",
+      "sha256": "cfedabb460ee5478be7255f4d0eb540bdf765e6c0cf79abedeb705c323e95660"
+    }
+  },
+  "navigation_relation": {
+    "relation_scope": "same-fixity-bound-file-page-index",
+    "address_page_from_navigation_page_offset": 0,
+    "source_visible_compared_address_pages": [],
+    "full_container_page_identity_claimed": false,
+    "textual_identity_claimed": false
+  },
+  "represented_page_range": {
+    "start_page": 11,
+    "end_page": 134,
+    "basis": "source-visible preface, four chapters, ten per-book subsections and the appended numbered poem checked page by page against the printed contents page, PDF page = printed page + 4; the editor's afterword is outside the range"
+  },
+  "work_boundary": null,
+  "map_authority": "machine_candidates_with_bounded_model_source_visible_gap_review_only",
+  "source_text_included": false,
+  "method": {
+    "name": "series-scoped-fixed-page-number-candidate-verification-plus-source-visible-gap-review",
+    "version": "1",
+    "maker_type": "mixed",
+    "local_payloads_read": true,
+    "candidate_verification_profiles": [
+      "poppler-pdftotext-bbox-short-line-number-candidate-v1"
+    ],
+    "numeric_candidate_normalizations": [
+      "remove non-ASCII alphanumeric characters",
+      "ASCII casefold",
+      "map i l x to 1, o to 0, s to 5, z to 2",
+      "join at most two adjacent same-baseline PDF short-line fragments"
+    ],
+    "series_trials": [
+      {
+        "series_key": "preface",
+        "expected_unit_count": 4,
+        "machine_number_candidate_count": 2,
+        "source_visible_override_unit_keys": [
+          "1",
+          "3"
+        ]
+      },
+      {
+        "series_key": "warum-ich-so-weise-bin",
+        "expected_unit_count": 8,
+        "machine_number_candidate_count": 7,
+        "source_visible_override_unit_keys": [
+          "1"
+        ]
+      },
+      {
+        "series_key": "warum-ich-so-klug-bin",
+        "expected_unit_count": 10,
+        "machine_number_candidate_count": 8,
+        "source_visible_override_unit_keys": [
+          "1",
+          "7"
+        ]
+      },
+      {
+        "series_key": "warum-ich-so-gute-buecher-schreibe",
+        "expected_unit_count": 6,
+        "machine_number_candidate_count": 3,
+        "source_visible_override_unit_keys": [
+          "1",
+          "3",
+          "5"
+        ]
+      },
+      {
+        "series_key": "die-geburt-der-tragoedie",
+        "expected_unit_count": 4,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      {
+        "series_key": "die-unzeitgemaessen",
+        "expected_unit_count": 3,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "series_key": "menschliches-allzumenschliches",
+        "expected_unit_count": 6,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      },
+      {
+        "series_key": "morgenroethe",
+        "expected_unit_count": 2,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "series_key": "also-sprach-zarathustra",
+        "expected_unit_count": 8,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ]
+      },
+      {
+        "series_key": "jenseits-von-gut-und-boese",
+        "expected_unit_count": 2,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "series_key": "goetzen-daemmerung",
+        "expected_unit_count": 3,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "series_key": "der-fall-wagner",
+        "expected_unit_count": 4,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      {
+        "series_key": "warum-ich-ein-schicksal-bin",
+        "expected_unit_count": 9,
+        "machine_number_candidate_count": 6,
+        "source_visible_override_unit_keys": [
+          "1",
+          "3",
+          "4"
+        ]
+      },
+      {
+        "series_key": "ruhm-und-ewigkeit",
+        "expected_unit_count": 4,
+        "machine_number_candidate_count": 0,
+        "source_visible_override_unit_keys": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      }
+    ],
+    "source_visible_review": {
+      "maker_type": "model",
+      "human_repeat_performed": false,
+      "reviewed_address_pages": [
+        11,
+        12,
+        18,
+        34,
+        48,
+        56,
+        60,
+        63,
+        67,
+        69,
+        70,
+        71,
+        73,
+        74,
+        77,
+        79,
+        80,
+        82,
+        83,
+        84,
+        85,
+        86,
+        88,
+        91,
+        93,
+        95,
+        97,
+        98,
+        99,
+        102,
+        105,
+        106,
+        107,
+        109,
+        110,
+        112,
+        113,
+        115,
+        117,
+        120,
+        121,
+        122,
+        131,
+        132,
+        133
+      ],
+      "override_unit_refs": [
+        "preface:1",
+        "preface:3",
+        "warum-ich-so-weise-bin:1",
+        "warum-ich-so-klug-bin:1",
+        "warum-ich-so-klug-bin:7",
+        "warum-ich-so-gute-buecher-schreibe:1",
+        "warum-ich-so-gute-buecher-schreibe:3",
+        "warum-ich-so-gute-buecher-schreibe:5",
+        "die-geburt-der-tragoedie:1",
+        "die-geburt-der-tragoedie:2",
+        "die-geburt-der-tragoedie:3",
+        "die-geburt-der-tragoedie:4",
+        "die-unzeitgemaessen:1",
+        "die-unzeitgemaessen:2",
+        "die-unzeitgemaessen:3",
+        "menschliches-allzumenschliches:1",
+        "menschliches-allzumenschliches:2",
+        "menschliches-allzumenschliches:3",
+        "menschliches-allzumenschliches:4",
+        "menschliches-allzumenschliches:5",
+        "menschliches-allzumenschliches:6",
+        "morgenroethe:1",
+        "morgenroethe:2",
+        "also-sprach-zarathustra:1",
+        "also-sprach-zarathustra:2",
+        "also-sprach-zarathustra:3",
+        "also-sprach-zarathustra:4",
+        "also-sprach-zarathustra:5",
+        "also-sprach-zarathustra:6",
+        "also-sprach-zarathustra:7",
+        "also-sprach-zarathustra:8",
+        "jenseits-von-gut-und-boese:1",
+        "jenseits-von-gut-und-boese:2",
+        "goetzen-daemmerung:1",
+        "goetzen-daemmerung:2",
+        "goetzen-daemmerung:3",
+        "der-fall-wagner:1",
+        "der-fall-wagner:2",
+        "der-fall-wagner:3",
+        "der-fall-wagner:4",
+        "warum-ich-ein-schicksal-bin:1",
+        "warum-ich-ein-schicksal-bin:3",
+        "warum-ich-ein-schicksal-bin:4",
+        "ruhm-und-ewigkeit:1",
+        "ruhm-und-ewigkeit:2",
+        "ruhm-und-ewigkeit:3",
+        "ruhm-und-ewigkeit:4"
+      ]
+    },
+    "source_to_target_text_compared": false,
+    "translation_alignment_inferred": false,
+    "semantic_matching_used": false,
+    "no_source_text_emitted": true
+  },
+  "series": [
+    {
+      "series_key": "preface",
+      "series_sequence": 1,
+      "series_kind": "numbered-preface",
+      "start_page": 11,
+      "end_page": 16,
+      "expected_unit_count": 4,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 11,
+          "resource_id": "pdf-page-0011",
+          "navigation_page": 11,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.preface.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 11,
+          "resource_id": "pdf-page-0011",
+          "navigation_page": 11,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.preface.unit-2.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 12,
+          "resource_id": "pdf-page-0012",
+          "navigation_page": 12,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.preface.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 13,
+          "resource_id": "pdf-page-0013",
+          "navigation_page": 13,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.preface.unit-4.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "warum-ich-so-weise-bin",
+      "series_sequence": 2,
+      "series_kind": "numbered-essay",
+      "start_page": 18,
+      "end_page": 33,
+      "expected_unit_count": 8,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 18,
+          "resource_id": "pdf-page-0018",
+          "navigation_page": 18,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 20,
+          "resource_id": "pdf-page-0020",
+          "navigation_page": 20,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-2.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 22,
+          "resource_id": "pdf-page-0022",
+          "navigation_page": 22,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-3.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 24,
+          "resource_id": "pdf-page-0024",
+          "navigation_page": 24,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-4.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 26,
+          "resource_id": "pdf-page-0026",
+          "navigation_page": 26,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-5.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 27,
+          "resource_id": "pdf-page-0027",
+          "navigation_page": 27,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-6.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 29,
+          "resource_id": "pdf-page-0029",
+          "navigation_page": 29,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-7.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 31,
+          "resource_id": "pdf-page-0031",
+          "navigation_page": 31,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-weise-bin.unit-8.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "warum-ich-so-klug-bin",
+      "series_sequence": 3,
+      "series_kind": "numbered-essay",
+      "start_page": 34,
+      "end_page": 55,
+      "expected_unit_count": 10,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 34,
+          "resource_id": "pdf-page-0034",
+          "navigation_page": 34,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 38,
+          "resource_id": "pdf-page-0038",
+          "navigation_page": 38,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-2.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 40,
+          "resource_id": "pdf-page-0040",
+          "navigation_page": 40,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-3.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 43,
+          "resource_id": "pdf-page-0043",
+          "navigation_page": 43,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-4.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 44,
+          "resource_id": "pdf-page-0044",
+          "navigation_page": 44,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-5.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 46,
+          "resource_id": "pdf-page-0046",
+          "navigation_page": 46,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-6.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 48,
+          "resource_id": "pdf-page-0048",
+          "navigation_page": 48,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-7.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 49,
+          "resource_id": "pdf-page-0049",
+          "navigation_page": 49,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-8.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 50,
+          "resource_id": "pdf-page-0050",
+          "navigation_page": 50,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-9.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 53,
+          "resource_id": "pdf-page-0053",
+          "navigation_page": 53,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-klug-bin.unit-10.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "warum-ich-so-gute-buecher-schreibe",
+      "series_sequence": 4,
+      "series_kind": "numbered-essay",
+      "start_page": 56,
+      "end_page": 67,
+      "expected_unit_count": 6,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 56,
+          "resource_id": "pdf-page-0056",
+          "navigation_page": 56,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-gute-buecher-schreibe.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 59,
+          "resource_id": "pdf-page-0059",
+          "navigation_page": 59,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-gute-buecher-schreibe.unit-2.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 60,
+          "resource_id": "pdf-page-0060",
+          "navigation_page": 60,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-gute-buecher-schreibe.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 62,
+          "resource_id": "pdf-page-0062",
+          "navigation_page": 62,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-gute-buecher-schreibe.unit-4.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 63,
+          "resource_id": "pdf-page-0063",
+          "navigation_page": 63,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-gute-buecher-schreibe.unit-5.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 66,
+          "resource_id": "pdf-page-0066",
+          "navigation_page": 66,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-so-gute-buecher-schreibe.unit-6.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "die-geburt-der-tragoedie",
+      "series_sequence": 5,
+      "series_kind": "numbered-essay",
+      "start_page": 67,
+      "end_page": 73,
+      "expected_unit_count": 4,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 67,
+          "resource_id": "pdf-page-0067",
+          "navigation_page": 67,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.die-geburt-der-tragoedie.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 69,
+          "resource_id": "pdf-page-0069",
+          "navigation_page": 69,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.die-geburt-der-tragoedie.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 70,
+          "resource_id": "pdf-page-0070",
+          "navigation_page": 70,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.die-geburt-der-tragoedie.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 71,
+          "resource_id": "pdf-page-0071",
+          "navigation_page": 71,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.die-geburt-der-tragoedie.unit-4.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "die-unzeitgemaessen",
+      "series_sequence": 6,
+      "series_kind": "numbered-essay",
+      "start_page": 73,
+      "end_page": 79,
+      "expected_unit_count": 3,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 73,
+          "resource_id": "pdf-page-0073",
+          "navigation_page": 73,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.die-unzeitgemaessen.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 74,
+          "resource_id": "pdf-page-0074",
+          "navigation_page": 74,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.die-unzeitgemaessen.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 77,
+          "resource_id": "pdf-page-0077",
+          "navigation_page": 77,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.die-unzeitgemaessen.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "menschliches-allzumenschliches",
+      "series_sequence": 7,
+      "series_kind": "numbered-essay",
+      "start_page": 79,
+      "end_page": 86,
+      "expected_unit_count": 6,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 79,
+          "resource_id": "pdf-page-0079",
+          "navigation_page": 79,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.menschliches-allzumenschliches.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 80,
+          "resource_id": "pdf-page-0080",
+          "navigation_page": 80,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.menschliches-allzumenschliches.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 82,
+          "resource_id": "pdf-page-0082",
+          "navigation_page": 82,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.menschliches-allzumenschliches.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 83,
+          "resource_id": "pdf-page-0083",
+          "navigation_page": 83,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.menschliches-allzumenschliches.unit-4.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 84,
+          "resource_id": "pdf-page-0084",
+          "navigation_page": 84,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.menschliches-allzumenschliches.unit-5.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 85,
+          "resource_id": "pdf-page-0085",
+          "navigation_page": 85,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.menschliches-allzumenschliches.unit-6.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "morgenroethe",
+      "series_sequence": 8,
+      "series_kind": "numbered-essay",
+      "start_page": 86,
+      "end_page": 90,
+      "expected_unit_count": 2,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 86,
+          "resource_id": "pdf-page-0086",
+          "navigation_page": 86,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.morgenroethe.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 88,
+          "resource_id": "pdf-page-0088",
+          "navigation_page": 88,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.morgenroethe.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "also-sprach-zarathustra",
+      "series_sequence": 9,
+      "series_kind": "numbered-essay",
+      "start_page": 91,
+      "end_page": 106,
+      "expected_unit_count": 8,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 91,
+          "resource_id": "pdf-page-0091",
+          "navigation_page": 91,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 93,
+          "resource_id": "pdf-page-0093",
+          "navigation_page": 93,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 95,
+          "resource_id": "pdf-page-0095",
+          "navigation_page": 95,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 97,
+          "resource_id": "pdf-page-0097",
+          "navigation_page": 97,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-4.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 98,
+          "resource_id": "pdf-page-0098",
+          "navigation_page": 98,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-5.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 99,
+          "resource_id": "pdf-page-0099",
+          "navigation_page": 99,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-6.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 102,
+          "resource_id": "pdf-page-0102",
+          "navigation_page": 102,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-7.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 105,
+          "resource_id": "pdf-page-0105",
+          "navigation_page": 105,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.also-sprach-zarathustra.unit-8.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "jenseits-von-gut-und-boese",
+      "series_sequence": 10,
+      "series_kind": "numbered-essay",
+      "start_page": 106,
+      "end_page": 108,
+      "expected_unit_count": 2,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 106,
+          "resource_id": "pdf-page-0106",
+          "navigation_page": 106,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.jenseits-von-gut-und-boese.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 107,
+          "resource_id": "pdf-page-0107",
+          "navigation_page": 107,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.jenseits-von-gut-und-boese.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "goetzen-daemmerung",
+      "series_sequence": 11,
+      "series_kind": "numbered-essay",
+      "start_page": 109,
+      "end_page": 112,
+      "expected_unit_count": 3,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 109,
+          "resource_id": "pdf-page-0109",
+          "navigation_page": 109,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.goetzen-daemmerung.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 110,
+          "resource_id": "pdf-page-0110",
+          "navigation_page": 110,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.goetzen-daemmerung.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 110,
+          "resource_id": "pdf-page-0110",
+          "navigation_page": 110,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.goetzen-daemmerung.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "der-fall-wagner",
+      "series_sequence": 12,
+      "series_kind": "numbered-essay",
+      "start_page": 112,
+      "end_page": 119,
+      "expected_unit_count": 4,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 112,
+          "resource_id": "pdf-page-0112",
+          "navigation_page": 112,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.der-fall-wagner.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 113,
+          "resource_id": "pdf-page-0113",
+          "navigation_page": 113,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.der-fall-wagner.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 115,
+          "resource_id": "pdf-page-0115",
+          "navigation_page": 115,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.der-fall-wagner.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 117,
+          "resource_id": "pdf-page-0117",
+          "navigation_page": 117,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.der-fall-wagner.unit-4.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "warum-ich-ein-schicksal-bin",
+      "series_sequence": 13,
+      "series_kind": "numbered-essay",
+      "start_page": 120,
+      "end_page": 130,
+      "expected_unit_count": 9,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 120,
+          "resource_id": "pdf-page-0120",
+          "navigation_page": 120,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 121,
+          "resource_id": "pdf-page-0121",
+          "navigation_page": 121,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-2.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 121,
+          "resource_id": "pdf-page-0121",
+          "navigation_page": 121,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 122,
+          "resource_id": "pdf-page-0122",
+          "navigation_page": 122,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-4.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 124,
+          "resource_id": "pdf-page-0124",
+          "navigation_page": 124,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-5.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 126,
+          "resource_id": "pdf-page-0126",
+          "navigation_page": 126,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-6.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 126,
+          "resource_id": "pdf-page-0126",
+          "navigation_page": 126,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-7.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 128,
+          "resource_id": "pdf-page-0128",
+          "navigation_page": 128,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-8.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 130,
+          "resource_id": "pdf-page-0130",
+          "navigation_page": 130,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.warum-ich-ein-schicksal-bin.unit-9.source-start-page",
+          "basis": "embedded_pdf_bbox_number_candidate",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "ruhm-und-ewigkeit",
+      "series_sequence": 14,
+      "series_kind": "numbered-essay",
+      "start_page": 131,
+      "end_page": 134,
+      "expected_unit_count": 4,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 131,
+          "resource_id": "pdf-page-0131",
+          "navigation_page": 131,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.ruhm-und-ewigkeit.unit-1.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 132,
+          "resource_id": "pdf-page-0132",
+          "navigation_page": 132,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.ruhm-und-ewigkeit.unit-2.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 133,
+          "resource_id": "pdf-page-0133",
+          "navigation_page": 133,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.ruhm-und-ewigkeit.unit-3.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 133,
+          "resource_id": "pdf-page-0133",
+          "navigation_page": 133,
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.ruhm-und-ewigkeit.unit-4.source-start-page",
+          "basis": "source_visible_gap_review",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "series_count": 14,
+    "numbered_unit_count": 73,
+    "machine_number_candidate_count": 26,
+    "source_visible_override_unit_count": 47,
+    "source_visible_reviewed_page_count": 45,
+    "exact_start_page_candidates_materialized": 73,
+    "unresolved_unit_count": 0,
+    "start_pages_monotonic_within_series": true,
+    "all_anchor_statuses": [
+      "proposed"
+    ],
+    "human_review_performed": false,
+    "accepted_german_unit_count": 0
+  },
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/structure/provenance.numbered-unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.hierarchical-source-numbered-unit-page-map.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.2026-12-08",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "fixity-bound German source-page start candidates for independently named series-qualified printed number labels, or for the unlabelled opening unit of a series whose next printed label is 2, verified through disposable embedded OCR navigation where present plus a model-visible review of every represented page; all anchors remain proposed whole-page addresses, the provider OCR remains unaccepted, and no source prose, exact passage end, accepted German, source-to-target passage alignment, translation relation, equivalence, quality, textual or edition identity, semantics, rights clearance, transfer eligibility, target gold, or canon authority follows",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "accepted_german",
+    "provider_ocr_correctness",
+    "full_container_page_identity",
+    "source_to_target_passage_alignment",
+    "translation_correspondence",
+    "translation_equivalence",
+    "translation_quality",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "eligible_target_unit",
+    "target_gold",
+    "canon_promotion"
+  ]
+}
