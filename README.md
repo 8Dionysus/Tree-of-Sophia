@@ -4,7 +4,7 @@
 
 The Tree of Sophia is an open, computable space for philosophy and its history. You can trace how a line of thought changes within a work, passes from one author to another, and reappears in a different era in a new form. Its scope reaches from Sumerian texts to the present day.
 
-https://github.com/user-attachments/assets/29ef7664-6706-414d-9663-f561b645be24
+https://github.com/user-attachments/assets/b54b0938-888a-424f-affd-2a08a3da411f
 
 ## Where the Tree began
 
