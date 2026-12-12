@@ -172,6 +172,12 @@ and research data have separate distribution paths.
   before testing installation. A push to `main` can reuse a verified PR result
   for the same source tree. The [release procedure](docs/RELEASING.md#pr-main-and-release-qualification)
   requires a fresh full run for the exact release commit.
+- Removed `tos-route-cards` and `tos-agents-route-harness` from the installable
+  commands. The Linux x86_64 archive now contains Access and 16
+  [native commands](rust/crates/tos-foundation/src/native_software_roles.rs).
+- [Publish Bonsai](.github/workflows/publish-bonsai.yml) checks the current
+  main commit, prepares the stand layers, publishes the site to Cloudflare
+  after successful push validation and verifies the live commit marker.
 - The native ZIP ships software without a production dataset. Site deployments,
   signed APKs, corpus admission, interpretation review and downstream imports
   retain their own evidence and version histories.
