@@ -7,16 +7,174 @@ Tracking starts with the community-docs baseline for this repository.
 
 ## [Unreleased]
 
-- Retired the imported Python access SDK; native CLI, HTTP and MCP remain the
-  supported access routes.
+## [0.7.0] - 2026-12-11
 
-- Added Spanish, German and Simplified Chinese presentation for both public
-  Bonsai stands, their research materials and shared reader. Language changes
-  retain exact source locations and personal graph identities; the reader can
-  change its interface language without changing its edition or passage.
-- Simplified contributor documentation around current owner routes, removed
-  stale implementation-status prose and duplicate explanations, and linked
-  cumulative v0.5 campaign snapshots to their immutable Git history.
+### Summary
+
+Tree of Sophia now opens as a map of four research spaces. Follow a thought
+from a constellation to a passage, compare its wording across editions, then
+propose a connection with both passages in view. A reader and a local agent
+can work on the same map. The reader decides what to keep in their stand.
+The Tree reviews candidates separately.
+
+This section covers the [273 commits since v0.6.0](https://github.com/8Dionysus/Tree-of-Sophia/compare/v0.6.0...e494643cf79a41e1cdd8a2d0ad45f42f8892eb09)
+through `e494643cf79a`, plus the release metadata, guide corrections and new
+README demonstration. The native software archive, public site, Android APK
+and research data have separate distribution paths.
+
+### Exploring the Tree
+
+- Replaced the site chooser with a navigable Tree. Its branches come from the
+  [stand manifests](bonsai/README.md). Antiquity, Zarathustra, Aesthetics and
+  Population each have a direct address, a map and a way back to the whole.
+  The shared navigation shows the current path, available quests and pending work.
+- Added three-dimensional trees, previews of what a lens will show, day and
+  night themes, GPU rendering and a common visual language for nodes and links.
+  Grouping views use depth to distinguish stages of interpretation. Dates and
+  geographical coordinates keep their scales in the flat views.
+- Turned cards into a reading workspace with the source passage, interpretations,
+  comparisons and a trail through earlier selections. Open the relevant edition
+  at the cited place, follow a term to its origin or return to a saved reading.
+  Personal graphs, notes, hypotheses and exports stay separate from prepared readings.
+- Added Spanish, German and Simplified Chinese alongside Russian and English in
+  the research interface, library and reader. Changing the interface language
+  preserves the edition, passage and personal graph. A source keeps its wording.
+- Added museum images, author portraits, shared motifs and comparisons on cards,
+  with localized captions, attribution, links to providers and zoomable IIIF
+  images. The media tools retain a provider link when they cannot copy a file.
+- Improved phone layouts, touch selection, map rotation, focus, Back navigation
+  and search. Added an installable web experience, keyboard controls, optional
+  sound cues and a recording mode that clears controls from the frame.
+
+### Texts, translations and research
+
+- **Zarathustra.** Linked the book's voices, figures, formulations and
+  counter-readings to their places in the text. Added a learning mode that asks
+  the reader to discover connections and a workspace for testing other readings.
+  The November audit found a named place in the book for 19 of 128 earlier links.
+  The [held readings](bonsai/zarathustra/held.json) retain their history and reasons.
+  Added a scan-based proofreading pass over Antonovsky's 1913 Russian text,
+  modern German spelling alongside the historical text, and word histories
+  drawing on Wiktionary and the German Text Archive.
+- **Antiquity and the shared reader.** The [public selection](access/public-corpus/README.md)
+  covers 51 works in 139 reading versions. Antiquity and Zarathustra each select
+  all 51. Aesthetics draws on the *Poetics*, *Symposium* and *Enneads* here
+  and also holds passages in its own collection. Multiple representations of
+  one edition count separately. The wider Antiquity library spans 15 branches.
+- Added 17 Karpov translations of Plato to the two already selected. Added
+  all three books of Aristotle's *Rhetoric* in Platonova's 1894 Russian
+  translation, retaining the earlier I.1 reading. Added English witnesses
+  including Dakyns's *Memorabilia* and Guthrie's *Enneads*. Extended Russian
+  readings of Aristotle, Xenophon, Seneca and Marcus Aurelius and German
+  passages of Sextus Empiricus. Coverage varies by passage and edition.
+- Bound partial translation ranges to both text revisions. Improved sentence
+  and clause matching across boundaries, including split sentences and front
+  matter. Corrected passages in the *Republic*, *Sophist*, *Timaeus* and
+  *Apology*. Withheld unreliable Spanish *Enchiridion* matches and guarded
+  the unverified Russian *Politics* edition. The reader exposes passage-level
+  locations and keeps access to retained versions.
+- **Aesthetics.** The [first four registers](bonsai/review/aesthetics/README.md)
+  bring together 36 areas, 407 concepts, 499 works, 501 authors and 810
+  register readings. These counts include research summaries. Readers went
+  back to particular texts and scans, from Plato on painting and Aristotle on
+  plot to Hogarth, Burke and Kant on beauty and the sublime. Added comparisons
+  of English and Russian translations, including work on Hume, Schiller,
+  Nietzsche, Freud and Wilde.
+- Added tools to follow a work across scans, record printed pages, preserve
+  original emphasis and distinguish a transcription from an editorial
+  correction. Edition, attribution, rights by territory, the second reader's
+  judgment and unresolved objections travel with the evidence. Later works
+  and areas with missing texts retain [research records](bonsai/review/aesthetics/)
+  even when only a reference or a lead is available.
+- **Population.** The [identity register](bonsai/review/population/README.md)
+  connects 190 batches to 3,273 members in the stand. It distinguishes people,
+  traditional attributions, pseudonyms and collectives. Names, dates, source
+  rows, gaps, redirects and disagreements remain traceable. Ambiguous matches
+  go to independent readers before their decisions are compared.
+- Consolidated the philosophy atlas's outstanding source anchors. Branches
+  now derive their own lists and manifest metadata from the shared records.
+  Added a definition tree for semantic types and relations, including figures,
+  voices and the ways one passage can repeat, vary, answer, contrast with,
+  frame or echo another.
+
+### Working locally with people and agents
+
+- Added [`tos bridge`](access/README.md#the-persons-bridge) and a local journal
+  shared by the reader and their agents. The journal preserves prior entries
+  if a write fails. Proposals carry the original quotations, edition, licence,
+  revision and grounds for a decision. Accepted links appear in the local
+  stand. Reversible interface edits have their own history, including renames
+  and deletions.
+- Added [stand intake](ToS/candidate-intake/stand-scions/README.md). A link
+  with a registered relation can return to the Tree as an unreviewed claim
+  with candidate occurrences. Unmapped relations stay with the stand.
+  The checked-in intake at the release base contains zero claims.
+- Added the [local agent kit](access/agent-kit/README.md). One MCP server
+  exposes tools from the open page and journal, plus playbooks, screenshots
+  and MP4 recording. Agents can inspect the rendered view, navigate the same
+  space and use the same keymap and touch rules as a person.
+- Added a [Linux desktop app](access/app/README.md) with a personal Tree and
+  an isolated practice copy. By default the updater follows `main`, stages a
+  checked build and switches while the app is closed. It carries local work
+  forward, stops on conflicts, keeps the prior version for rollback and hands
+  the move to the incoming updater.
+- Added [Android 10+ offline reading](access/android/README.md) with all four
+  stands, a bundled public snapshot, local notebooks, import and export,
+  image tiles and German narration of Zarathustra. Signed APKs and in-app
+  updates follow the separate `android-v*` release series.
+
+### Native software and storage
+
+- Added checked operation bindings, temporal and spatial calculations,
+  interval and path reasoning, and bounded projections from prepared values.
+  Separated observations from constraints on an event's actual extent.
+  Added reusable edition builders and moved research commands into
+  `tos-research`, independently of the serving process.
+- Moved JSON Schema evaluation in process and recorded engine identity and
+  limits. Consolidated SHA-256 and hex handling. New canonical JSON digests
+  for source creation and claim revision carry the `jcs1` profile. Verifiers
+  preserve the earlier profiles and recorded hashes for historical records.
+- Strengthened source capture, retained evidence checks and private operations.
+  Physical discovery, schema work and processing now respect the selected
+  inventory and limits. Topology reconciliation declares its batch in JSON.
+- Moved generated stand layers and large public corpus snapshots to
+  digest-addressed storage. Git retains selections, manifests and provenance.
+  A separate private transfer moved 14 photographs and 44 research outputs
+  out of the tracked checkout. [Storage and restoration](docs/STORAGE.md)
+  keep private originals separate from public reading material.
+
+### Compatibility and migration
+
+- The imported Python access SDK has retired. Use the native CLI, HTTP or MCP.
+  `tos-access` and `tos-research` are at 0.7.0. MCP reports the Access package
+  version at initialization and keeps protocol version `2025-11-25`.
+- For knowledge search, select a [prepared SQLite publication and its binding](access/COMPRESSED_SEARCH_V3.md).
+  Compressed V3 replaces the legacy scan, diagnostic query-store reader and
+  indexed V2. Follow the returned cursor to exhaustion. Private PostgreSQL
+  source-text search remains a separate operation.
+- [`tos-reader`](rust/crates/tos-reader/README.md) now reads AdmissionStore V2
+  only. V1 snapshots still anchor V2 history and support migration, source
+  cuts and bootstrap. Preserve them when upgrading.
+- Retired the old atlas web application, its edge API and the D1 publication
+  code. The public Worker serves the research site. Native Access serves the
+  API. See the [retirement inventory](docs/RETIREMENT.md) for retained versions
+  and the separate operational steps.
+
+### Validation and release scope
+
+- Simplified contributor guides, consolidated owner instructions and replaced
+  generated repository governance checks with direct documentation review.
+  Linked older v0.5 campaign snapshots to their immutable history. Documented
+  capacity targets and moved operating limits into deployment profiles.
+- Repo Validation now runs native software fixtures, packaging, Rust groups
+  and PostgreSQL checks in parallel where their inputs allow. It verifies
+  shared build inputs and compares two builds of the archive and its manifest
+  before testing installation. A push to `main` can reuse a verified PR result
+  for the same source tree. The [release procedure](docs/RELEASING.md#pr-main-and-release-qualification)
+  requires a fresh full run for the exact release commit.
+- The native ZIP ships software without a production dataset. Site deployments,
+  signed APKs, corpus admission, interpretation review and downstream imports
+  retain their own evidence and version histories.
 
 ## [0.6.0] - 2026-10-19
 
