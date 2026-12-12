@@ -1,10 +1,22 @@
 import {afterEach,expect,test,vi} from 'vitest';
+import {Window} from 'happy-dom';
+import {html} from './html.mjs';
 import {passage} from './corpus.mjs';
 import {copyStatus,copyScope,sourceLink,teiSource,comparisonScans,libraryViewer} from './downloads.mjs';
 import {sourceOffset} from '../../src/public-research/source-offset.mjs';
 import {articleHref,editionHref,publicRange} from '../../src/corpus-reader/public-links.mjs';
 
 afterEach(()=>vi.unstubAllGlobals());
+
+test('HTML line-ending preprocessing keeps the edition’s exact code points at quote offsets',()=>{
+  const original='🌳\r\nText & &#13;\r<end>\n';
+  const window=new Window();
+  try{
+    // Apply HTML input stream preprocessing before the DOM decodes character references.
+    window.document.body.innerHTML=`<p>${html(original)}</p>`.replace(/\r\n?/g,'\n');
+    expect(window.document.body.textContent).toBe(original);
+  } finally { window.close(); }
+});
 
 test('a reading copy stays bound to its approved text, scope, terms and credit',()=>{
   const url='https://creativecommons.org/licenses/by-sa/4.0/';

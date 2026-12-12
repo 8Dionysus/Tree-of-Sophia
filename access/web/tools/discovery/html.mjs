@@ -8,7 +8,9 @@ export const text = lang => (ru,en) => lang === 'ru' ? ru : lang==='en'?en:local
 export const site = lang => text(lang)('Древо Софии','Tree of Sophia');
 export const library = lang => text(lang)('Библиотека','Library');
 export const home = lang => `/read/${lang}/`;
-export const html = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+// HTML normalizes literal CRLF before character references are decoded. Keep the
+// separate CR so DOM text and citation offsets match the source code points.
+export const html = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll('\r','&#13;');
 export const jsonLd = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<','\\u003c')}</script>`;
 export function external(url) {
   try {
