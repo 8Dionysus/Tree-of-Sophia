@@ -228,34 +228,56 @@ function check(dir) {
 const failure = (kind, message) => Object.assign(new Error(message), {kind});
 
 /**
- * Commits of the checkout that the new version already holds, though not as these commits: the same patch (a rebase),
- * the same tree, or a squash merge whose message lists the commit (GitHub writes «* subject» for each). The person's
- * own interface edits are never taken for these.
+ * Commits whose content is already in main: an exact tree, an exact commit delta, or an exact sequence in a squash.
+ * GitHub's listed subjects find candidates, not evidence. The person's interface commits always travel.
  */
-function landed(from, target) {
+function landed(from, target, commits) {
+  if (!commits.length) return () => false;
   const since = gitOk(from, 'merge-base', 'HEAD', target) ? git(from, 'merge-base', 'HEAD', target) : null;
   if (!since) return () => false;
-  const same = new Set(git(from, 'cherry', target, 'HEAD').split('\n').filter(line => line.startsWith('- ')).map(line => line.slice(2)));
+
+  const interfaceEdit = new RegExp(`^${TRAILER}:`, 'm');
   const trees = new Set(git(from, 'log', '--format=%T', `${since}..${target}`).split('\n').filter(Boolean));
-  // A subject listed in a squash commit counts only with the content to match: every file the local commit touches is
-  // one that squash commit touches too.
-  const listed = new Map();
-  for (const squash of git(from, 'rev-list', `${since}..${target}`).split('\n').filter(Boolean)) {
-    const subjects = git(from, 'log', '-1', '--format=%B', squash).split('\n')
-      .map(line => /^\* (.{12,})$/.exec(line.trim())?.[1]?.trim()).filter(Boolean);
-    if (!subjects.length) continue;
-    const files = new Set(git(from, 'diff-tree', '--no-commit-id', '--name-only', '-r', '-m', '--first-parent', squash).split('\n').filter(Boolean));
-    for (const subject of subjects) listed.set(subject, [...(listed.get(subject) ?? []), files]);
+  const local = commits.map(sha => {
+    const message = git(from, 'log', '-1', '--format=%B', sha);
+    return {sha, subject: message.split('\n')[0].trim(), personal: interfaceEdit.test(message)};
+  });
+  const done = new Set(local.filter(({sha, personal}) => !personal && trees.has(git(from, 'rev-parse', `${sha}^{tree}`))).map(({sha}) => sha));
+  const starts = new Map();
+  local.forEach(({subject, personal}, i) => {
+    if (!personal) starts.set(subject, [...(starts.get(subject) ?? []), i]);
+  });
+  // Raw records identify exact paths, modes and before/after object IDs, including binary and whitespace changes.
+  const delta = (a, b) => sh('git', ['-c', 'core.quotePath=true', 'diff-tree', '--no-commit-id', '--raw',
+    '--no-abbrev', '--no-renames', '-r', a, b], {cwd: from}).stdout.split('\n').filter(Boolean);
+  const deltaKey = changes => changes.sort().join('\n');
+  const exact = new Map();
+  for (const {sha, personal} of local) {
+    if (personal || done.has(sha)) continue;
+    const key = deltaKey(delta(`${sha}^`, sha));
+    if (key) exact.set(key, [...(exact.get(key) ?? []), sha]);
   }
-  const touches = commit => git(from, 'diff-tree', '--no-commit-id', '--name-only', '-r', commit).split('\n').filter(Boolean);
-  return commit => {
-    const message = git(from, 'log', '-1', '--format=%B', commit);
-    if (new RegExp(`^${TRAILER}:`, 'm').test(message)) return false;
-    if (same.has(commit) || trees.has(git(from, 'rev-parse', `${commit}^{tree}`))) return true;
-    const squashes = listed.get(message.split('\n')[0].trim()) ?? [];
-    const own = touches(commit);
-    return own.length > 0 && squashes.some(files => own.every(file => files.has(file)));
-  };
+  for (const upstreamCommit of git(from, 'rev-list', '--no-merges', `${since}..${target}`).split('\n').filter(Boolean)) {
+    const changes = delta(`${upstreamCommit}^`, upstreamCommit);
+    const key = deltaKey(changes);
+    // An ordinary rebase or cherry-pick need not preserve the subject or the surrounding tree.
+    for (const sha of exact.get(key) ?? []) done.add(sha);
+    exact.delete(key);
+    const subjects = git(from, 'log', '-1', '--format=%B', upstreamCommit).split('\n')
+      .map(line => /^\* (.+)$/.exec(line.trim())?.[1]?.trim()).filter(Boolean);
+    if (!subjects.length) continue;
+    const candidates = starts.get(subjects[0]) ?? [];
+    if (!candidates.length) continue;
+    const upstream = new Set(changes);
+    for (const i of candidates) {
+      const chain = local.slice(i, i + subjects.length);
+      if (chain.length !== subjects.length || chain.some(({sha, personal, subject}, j) =>
+        personal || subject !== subjects[j] || (j > 0 && git(from, 'rev-parse', `${sha}^`) !== chain[j - 1].sha))) continue;
+      const own = delta(`${chain[0].sha}^`, chain.at(-1).sha);
+      if (own.length && own.every(change => upstream.has(change))) chain.forEach(({sha}) => done.add(sha));
+    }
+  }
+  return commit => done.has(commit);
 }
 
 /** Pick the person's commits onto the new release and apply their uncommitted Tree; on any conflict, leave it as built. */
@@ -271,8 +293,9 @@ export function carryTree(from, to, base, seen = {}) {
     if (!plain)
       throw failure('merge', `ваша история содержит слияние ${merge.slice(0, 8)} «${git(from, 'log', '-1', '--format=%s', merge)}»; перенос остановлен, чтобы ничего не потерять`);
   }
-  const done = landed(from, base);
-  const commits = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(commit => commit && !done(commit));
+  const candidates = git(from, 'rev-list', '--reverse', '--no-merges', `${base}..HEAD`).split('\n').filter(Boolean);
+  const done = landed(from, base, candidates);
+  const commits = candidates.filter(commit => !done(commit));
   const start = git(to, 'rev-parse', 'HEAD');
   // Commits are made here as the interface's own edits are: with a fallback committer where the machine names none.
   const who = gitOk(to, 'config', 'user.email') ? {} : {GIT_COMMITTER_NAME: env.GIT_COMMITTER_NAME ?? 'ToS interface',

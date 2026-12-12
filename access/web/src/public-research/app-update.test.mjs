@@ -125,7 +125,8 @@ test('commits that main took in by a squash merge are not the person\'s edits', 
   // A pull request's commits sit in the checkout; main got them as one squash commit, with a later fix on top.
   write(checkout, 'feature.txt', 'one\n'); commit(checkout, 'Feature part one of the request');
   write(checkout, 'feature.txt', 'one\ntwo\n'); commit(checkout, 'Feature part two of the request');
-  const f = publish('Feature (#9)\n\n* Feature part one of the request\n\n* Feature part two of the request', dir => { write(dir, 'feature.txt', 'one\ntwo, fixed\n'); write(dir, 'note.txt', 'mine\n'); });
+  publish('Feature (#9)\n\n* Feature part one of the request\n\n* Feature part two of the request', dir => { write(dir, 'feature.txt', 'one\ntwo\n'); write(dir, 'note.txt', 'mine\n'); });
+  const f = publish('Fix feature after the squash', dir => write(dir, 'feature.txt', 'one\ntwo, fixed\n'));
   expect(await update.stage()).toEqual({state: 'staged', sha: f});
   expect(await update.switchRelease()).toEqual({state: 'switched', sha: f});
   const release = readlinkSync(join(root, 'home/app/current'));
@@ -138,10 +139,45 @@ test('a subject listed upstream is not enough: the commit\'s own files must be i
   const current = readlinkSync(join(root, 'home/app/current'));
   git(current, 'reset', '-q', '--hard', 'HEAD~1'); // the merge of the test before
   write(current, 'personal.txt', 'mine\n'); commit(current, 'Update documentation pages');
-  const h = publish('Docs (#10)\n\n* Update documentation pages', dir => write(dir, 'docs.txt', 'theirs\n'));
+  const h = publish('Docs (#10)\n\n* Update documentation pages', dir => {
+    write(dir, 'docs.txt', 'theirs\n');
+    write(dir, 'shared.txt', 'heading\na\nb\nc\nd\ne\nf\nfooter\n');
+  });
   expect(await update.stage()).toEqual({state: 'staged', sha: h});
   expect(await update.switchRelease()).toEqual({state: 'switched', sha: h});
   expect(readFileSync(join(readlinkSync(join(root, 'home/app/current')), 'personal.txt'), 'utf8')).toBe('mine\n');
+});
+
+test('a listed subject and the same file do not hide a different local change', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  const base = readFileSync(join(current, 'shared.txt'), 'utf8');
+  write(current, 'shared.txt', base.replace('heading', 'my heading'));
+  commit(current, 'Refine shared documentation');
+  const distinct = publish('Docs (#11)\n\n* Refine shared documentation', dir =>
+    write(dir, 'shared.txt', base.replace('footer', 'upstream footer')));
+  expect(await update.stage()).toEqual({state: 'staged', sha: distinct});
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: distinct});
+  const release = readlinkSync(join(root, 'home/app/current'));
+  expect(readFileSync(join(release, 'shared.txt'), 'utf8')).toBe(base.replace('heading', 'my heading').replace('footer', 'upstream footer'));
+});
+
+test('an exact ordinary cherry-pick is not replayed over a later upstream fix', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  const base = readFileSync(join(current, 'docs.txt'), 'utf8');
+  write(current, 'docs.txt', base.replace('theirs', 'personal note'));
+  const own = commit(current, 'My note before publication');
+  publish('An unrelated upstream addition', dir => write(dir, 'unrelated.txt', 'upstream\n'));
+  git(seed, 'fetch', '-q', current, own);
+  git(seed, 'cherry-pick', 'FETCH_HEAD');
+  git(seed, 'commit', '-q', '--amend', '-m', 'Publish the note under another title');
+  git(seed, 'push', '-q', 'origin', 'HEAD:main');
+  const fixed = base.replace('theirs', 'corrected public note');
+  const latest = publish('Fix the published note', dir => write(dir, 'docs.txt', fixed));
+  expect(await update.stage()).toEqual({state: 'staged', sha: latest});
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: latest});
+  const release = readlinkSync(join(root, 'home/app/current'));
+  expect(readFileSync(join(release, 'docs.txt'), 'utf8')).toBe(fixed);
+  expect(git(release, 'log', '--format=%s', `${latest}..HEAD`)).not.toContain('My note before publication');
 });
 
 test('what the release\'s own build writes stays as built, the person\'s older copy of it is not carried', async () => {
