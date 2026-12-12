@@ -1,18 +1,25 @@
 # Public research corpus
 
 `selection.v1.json` selects the public source packets, versions, rights records,
-text layers and proposed reading journeys delivered by the two public profiles.
+text layers and proposed reading journeys for the public reader.
 It does not admit a source, translation, interpretation or canon claim. The
 new curated records live with `ToS/source-witnesses/`; journey questions live
 with `ToS/research-packets/public-prototypes-20261026/`.
 
-Both profiles select the same 51 works: *Zarathustra*, the 49 books in the
-retained Antiquity collection, and Xenophon’s *Memorabilia*. The selection
-contains 137 reading versions, including 17 captured Russian Karpov translations
-of Plato from Wikisource and the complete English Dakyns *Memorabilia*. The
-39-chapter reading retains editorial footnotes; the source prints chapter XII
-twice in Book III, and the second is numbered 13 for navigation only. Distinct reading representations of the same edition
-are not additional historical editions.
+Zarathustra and Antiquity each select the same 51 works, comprising
+*Zarathustra*, the 49 books in the retained Antiquity collection and Xenophon’s
+*Memorabilia*. Aesthetics selects three of these works for the shared reader
+(*Poetics*, *Symposium* and *Enneads*) and keeps additional passages in its bonsai.
+
+The [selection](selection.v1.json) contains 139 reading versions. These include
+19 Russian translations of Plato by Karpov from Wikisource, the complete English
+*Memorabilia* by Dakyns and two readings of Platonova’s Russian *Rhetoric*
+(the opening chapter and the full three books). Multiple readings of the same
+edition count as one historical edition.
+
+The 39 chapters of Dakyns’s *Memorabilia* retain the editorial footnotes.
+The source prints chapter XII twice in Book III. The reader numbers the second
+one 13 for navigation only.
 Gutenberg's electronic editions and the pinned Perseus
 repository revision are identified in `acquisition-index.v1.json` and the
 individual source metadata snapshots. These are the selected electronic

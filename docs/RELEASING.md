@@ -109,14 +109,14 @@ owner surfaces.
    and JSON closure without a Python runtime or corpus. Preserve the
    previous prefix and its matching verifier for rollback. This new verifier
    intentionally refuses older mixed Python/native archives.
-   CI prepares eighteen native command roles, receipts, E2E fixture and browser
-   assets once, with the native descriptor's exact feature sets. `software` and
+   CI prepares Access, the [native commands](../rust/crates/tos-foundation/src/native_software_roles.rs),
+   receipts, E2E fixture and browser assets once with the declared feature sets. `software` and
    `software_package` verify and bind that exact-source stage manifest.
    Full fixture cohorts cover Access (including default release actions), Query
    and Command/source (including process-cold Work37), with private Cargo targets
    and fs-verity volumes. The package job installs npm and Playwright dependencies
-   using the signed HTTPS Ubuntu archive and derives limits from nineteen actual
-   executables and bounded inputs.
+   using the signed HTTPS Ubuntu archive and derives limits from the actual
+   executable sizes and bounded inputs.
 
    The package job builds and compares the archive and sidecar twice before
    verify/install. DEFLATE level 3 may differ from older builders; repeated bytes,
@@ -126,20 +126,23 @@ owner surfaces.
    provisional archive and sidecar digests, and uploads the qualified artifact
    under the source SHA. The candidate uses the native prefix without a Python
    wheel; historical Python oracles remain optional comparison tools.
-   Public reading pages also have an independent static-only Cloudflare route.
-   From `access/deploy/cloudflare-worker`, build them with
-   `npm run build:public-research` and inspect the upload with
-   `npm run deploy:public-research:plan`. After the normal review, required CI
-   and merge checks, deploy only
-   `wrangler deploy --config wrangler.public-research.jsonc`. It serves
-   `/`, `/zarathustra*`, `/antiquity*` and `/__research/*` on apex and `www`.
-   Its `/*` routes cover root query strings; unmatched paths receive a 404.
-   It has no D1, R2 or secret bindings. After merge, the operator separately
-   exports D1 and transfers the custom domain before retiring the old Worker
-   and D1. Record its version ID; rollback with
-   `wrangler rollback VERSION_ID --name tree-of-sophia-public-research` restores
-   that Worker's version while preserving its current route patterns. A rollback
-   to an older version requires checking its routes and origin dependencies.
+
+   [Publish Bonsai](../.github/workflows/publish-bonsai.yml) handles the
+   public site after a successful push validation on the current main commit.
+   It checks the source and layer digests, builds the site, deploys the
+   public research Worker and verifies the published commit. The site serves
+   the Tree and all four stands on the apex domain and `www`. A manual
+   software qualification run does not trigger that deployment. The workflow
+   uses R2 to prepare the assets. The deployed
+   [Worker](../access/deploy/cloudflare-worker/wrangler.public-research.jsonc)
+   serves the built files without a runtime R2 or D1 binding. For a local
+   preview from `access/deploy/cloudflare-worker`, run
+   `npm run build:public-research` and `npm run deploy:public-research:plan`.
+   Retain the Worker version ID for rollback with
+   `wrangler rollback VERSION_ID --name tree-of-sophia-public-research`.
+   Check the older version's routes and dependencies before restoring it.
+   Legacy D1 export and cloud retirement remain separate operator actions.
+
    Native prepare fixture calls in CI use a 45-second allowance and a 55-second
    child wait, matching the measured joined maintenance fixture; the native
    product default remains 20 seconds. This allowance is not a production SLO.

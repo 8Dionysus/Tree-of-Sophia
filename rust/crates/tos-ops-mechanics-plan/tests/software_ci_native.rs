@@ -589,7 +589,7 @@ fn software_stage_cli_authenticates_then_binds_synthetic_products() {
     let fixture_messages = producer.join("fixture-cargo.jsonl");
     let event = serde_json::json!({
         "reason":"compiler-artifact",
-        "package_id":format!("path+file://{}#tos-access@0.6.0", producer.join("rust/crates/tos-access").display()),
+        "package_id":format!("path+file://{}#tos-access@0.7.0", producer.join("rust/crates/tos-access").display()),
         "manifest_path":producer.join("rust/crates/tos-access/Cargo.toml"),
         "target":{"name":"tos-e2e-fixture","kind":["bin"],"required-features":["e2e-fixture"]},
         "features":["default","e2e-fixture","source-owner","source-tools"],
