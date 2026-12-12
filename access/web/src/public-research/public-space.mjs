@@ -1381,6 +1381,15 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     const next=id&&id!==lens?id:null;if(next===previewing)return;previewing=next;
     try{sky?.preview?.(next?lensMembersOf(next):null);}catch{sky?.preview?.(null);}
   }
+  function chooseLens(item,refocus){previewLens(null);lens=item.id;delete lensRail.dataset.open;
+      // An open branch reads on the tree, on the scale of time and on the map of places; other lenses look at the whole space.
+      if(route&&!['tree','time','space'].includes(lens)){route=null;routeStepNode=null;shell.dataset.journey='false';}browsingRoutes=false;persistView();paintLenses();reflect();frameSky();
+      // A chosen star the new lens does not show is let go, so its card does not speak of a star that is gone;
+      // one it shows is brought into the free area.
+      if(selected&&!shownView?.nodes?.some(node=>node.id===selected))closePanel();else if(selected)sky?.reveal(selected);
+      // The lenses are drawn again; the keyboard stays on the one it chose.
+      // A chosen lens folded out of sight (a phone's closed overflow) hands the keyboard to More; a visible one keeps it.
+      if(refocus){const pressed=lensList.querySelector('.lens[aria-pressed="true"]');(pressed&&!pressed.getClientRects().length?lensList.querySelector('[data-more]'):pressed)?.focus({preventScroll:true});}}
   function paintLenses(){
     // The lenses are laid again: a lens pointed at before is gone, and so is its preview.
     lensAt.clear();previewLens(null);
@@ -1398,19 +1407,12 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       setHint(b,tr(item.description,locale()));
       // A lens chosen by a pointer is lit at once, and the space is drawn for it after that frame is painted.
       b.addEventListener('click',event=>{
-        if(event.detail>0&&typeof requestAnimationFrame==='function'&&item.id!==lens){const turn=++lensTurn,refocus=lensList.contains(document.activeElement);
+        const turn=++lensTurn,refocus=event.detail===0||lensList.contains(document.activeElement);
+        const change=()=>{if(turn===lensTurn&&!destroyed)chooseLens(item,refocus);};
+        if(event.detail>0&&typeof requestAnimationFrame==='function'&&item.id!==lens){
           for(const other of lensList.querySelectorAll('.lens'))other.setAttribute('aria-pressed',String(other===b||(other.dataset.more!==undefined&&b.dataset.extra==='true')));
-          afterPaint(()=>{if(turn===lensTurn&&!destroyed)chooseLens(item,refocus);});return;}
-        lensTurn++;chooseLens(item,event.detail===0||lensList.contains(document.activeElement));});
-      function chooseLens(item,refocus){previewLens(null);lens=item.id;delete lensRail.dataset.open;
-      // An open branch reads on the tree, on the scale of time and on the map of places; other lenses look at the whole space.
-      if(route&&!['tree','time','space'].includes(lens)){route=null;routeStepNode=null;shell.dataset.journey='false';}browsingRoutes=false;persistView();paintLenses();reflect();frameSky();
-      // A chosen star the new lens does not show is let go, so its card does not speak of a star that is gone;
-      // one it shows is brought into the free area.
-      if(selected&&!shownView?.nodes?.some(node=>node.id===selected))closePanel();else if(selected)sky?.reveal(selected);
-      // The lenses are drawn again; the keyboard stays on the one it chose.
-      // A chosen lens folded out of sight (a phone's closed overflow) hands the keyboard to More; a visible one keeps it.
-      if(refocus){const pressed=lensList.querySelector('.lens[aria-pressed="true"]');(pressed&&!pressed.getClientRects().length?lensList.querySelector('[data-more]'):pressed)?.focus({preventScroll:true});}}
+          afterPaint(()=>{if(turn===lensTurn&&!destroyed)lensTransition(change);});return;}
+        lensTransition(change);});
       // Pointing at a lens, or reaching it by the keyboard, lights in the space the stars it would show.
       // Only a hovering pointer or the keyboard previews a lens: a finger's tap chooses it, and a preview first would only delay the answer.
       b.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')lensAt.enter(item.id);});b.addEventListener('pointerleave',()=>lensAt.leave(item.id));
@@ -1995,6 +1997,23 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // finger comes first, the reading a moment after (INP, the time from an input to the next paint).
   let selectTurn=0,lensTurn=0;
   const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
+  // A new lens morphs the heading and the reading column into their new state (a view transition); the sky itself
+  // switches at once and keeps moving, so the stars are never frozen in a snapshot. Without the platform's view
+  // transitions, or when the reader asks for less motion, the lens simply changes.
+  let lensMotion=null;
+  function endLensMotion(motion){
+    if(motion&&motion===lensMotion){lensMotion=null;document.documentElement.classList.remove('tos-lens-vt');}
+  }
+  function lensTransition(update){
+    if(typeof document.startViewTransition!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){update();return;}
+    const root=document.documentElement;
+    root.classList.add('tos-lens-vt');
+    try{lensMotion=document.startViewTransition(update);}
+    catch{root.classList.remove('tos-lens-vt');update();return;}
+    // An interrupted transition settles independently of the one that replaced it.
+    const motion=lensMotion,finish=()=>endLensMotion(motion);
+    motion.finished.then(finish,finish);
+  }
   function selectActual(id,{reveal=false,paintFirst=false}={}){
     const turn=++selectTurn;
     if(paintFirst&&id!==selected&&typeof requestAnimationFrame==='function'){sky?.select(id);sky?.selectEdge(null);afterPaint(()=>{if(turn===selectTurn&&!destroyed)selectActual(id,{reveal});});return;}
@@ -2912,7 +2931,10 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   const themeEvent=()=>{if(destroyed)return;inkTheme();setLocaleState();};window.addEventListener('site-theme',themeEvent);
   mountWorkbench();
   // The action layer (action-layer.mjs) reaches the space through these: lenses, routes, search, the bench and the card's tools.
-  const actionApi={lenses:()=>lenses.map(item=>({id:item.id,title:item.title})),lens:()=>lens,setLens:id=>{const target=lensList.querySelector(`[data-lens="${CSS.escape(id)}"]`);if(!target)return false;target.click();return true;},
+  const actionApi={lenses:()=>lenses.map(item=>({id:item.id,title:item.title})),lens:()=>lens,setLens:id=>{
+    // The page agent and workspace restore read the new lens synchronously.
+    const item=lenses.find(candidate=>candidate.id===id);if(!item||destroyed)return false;
+    lensTurn++;lensMotion?.skipTransition?.();chooseLens(item,true);return true;},
     routeState:()=>route?{id:route.id,source:route.source,step:routeIndex+1}:null,toggleRoutes:()=>toggleRoutes(),setPassageActions:actions=>standOrigin?.setPassageActions?.(actions),terms:()=>bonsaiFor(profile)?.terms?.terms??[],core:()=>library.space?.core??null,
     addMeasureBlock:render=>{measureBlocks.add(render);if(measureOpen)reflect();return ()=>{measureBlocks.delete(render);};},openMeasure:()=>openMeasure(),
     showChapter:key=>fragments.showChapter(key).catch(()=>notify(t('unavailable'))),
@@ -2933,5 +2955,5 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     gatherNearEdges();
     refreshSky();
   },selection:researchSelection,actions:actionApi,sky:()=>sky,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+    destroy(){if(destroyed)return;destroyed=true;endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }
