@@ -1162,3 +1162,13 @@
   /* Above a folded card's top bar the chip moves up beside the map's row, at the left, clear of the links toggle and the collecting button. */
   #tree.pr-public-space[data-sheet=peek]:not([data-column=overview]) .al-review-chip:not([hidden]){left:calc(10px + var(--ps-safe-l));translate:none;bottom:calc(172px + var(--ps-nav))}
 }
+/* Motion between states (Interop 2026: view transitions, within a page and between pages of the site). Moving between
+   stands crossfades the page; a new lens morphs only the heading and the reading column, while the sky switches at once
+   and stays live. All of it waits for a reader who has not asked for less motion. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  #tree .view-heading{view-transition-name:tos-heading}
+  #tree .ps-column:not([hidden]){view-transition-name:tos-column}
+  ::view-transition-group(*){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,0,0,1)}
+  html.tos-lens-vt{view-transition-name:none}
+}

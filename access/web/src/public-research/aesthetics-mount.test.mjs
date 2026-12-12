@@ -44,6 +44,27 @@ it('mounts Aesthetics and opens its four lenses',async()=>{
         expect(scene.clusters.filter(item=>item.variant==='lane').map(item=>item.title)).toEqual(['Категории','Опыт','Искусство','Мир']);
       }
     }
+    // The browser may still call an interrupted transition's update. The latest choice wins,
+    // including when a workspace is restored synchronously while an animation is pending.
+    const pending=[];
+    document.startViewTransition=update=>{
+      const {promise:finished,resolve}=Promise.withResolvers();
+      pending.push({update,resolve});return {finished};
+    };
+    const [first,second]=view.actions.lenses();
+    const choose=id=>rail.querySelector(`[data-lens="${id}"]`).click();
+    choose(first.id);choose(second.id);
+    pending[1].update();pending[0].update();pending[0].resolve();await Promise.resolve();
+    expect(view.actions.lens()).toBe(second.id);
+    expect(document.documentElement.classList.contains('tos-lens-vt')).toBe(true);
+    pending[1].resolve();await Promise.resolve();
+    expect(document.documentElement.classList.contains('tos-lens-vt')).toBe(false);
+    choose(second.id);
+    expect(view.actions.setLens(first.id)).toBe(true);
+    expect(view.actions.lens()).toBe(first.id);
+    pending[2].update();pending[2].resolve();await Promise.resolve();
+    expect(view.actions.lens()).toBe(first.id);
+    delete document.startViewTransition;
     // A search result says its name once: a concept whose body is its own name shows the name alone.
     const search=view.root.ownerDocument.querySelector('.ps-search');search.value='прекрас';search.dispatchEvent(new window.Event('input'));
     const results=[...view.root.ownerDocument.querySelectorAll('.ps-result')];expect(results.length).toBeGreaterThan(2);

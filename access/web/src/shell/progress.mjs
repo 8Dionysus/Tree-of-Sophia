@@ -17,6 +17,15 @@ export function soundSettings(value) {
   return Object.keys(out).length ? out : null;
 }
 
+/** A mark of the chronicle (TOS-D-0102): when it was earned and the little it keeps (an act, an epigraph, a point of
+ *  the look). Strings only, bounded, so a stored mark can never grow into a second journal. */
+export function markValue(value) {
+  if (!value || typeof value !== 'object' || typeof value.at !== 'string') return null;
+  const out = {at: value.at.slice(0, 40)};
+  for (const key of ['act', 'epigraph', 'source', 'sha', 'name']) if (typeof value[key] === 'string' && value[key]) out[key] = value[key].slice(0, key === 'epigraph' ? 400 : 160);
+  return out;
+}
+
 /**
  * Steps once done stay done: a later write may add steps, never take one away. Uses of an action only grow; a hint
  * set aside stays aside; the level is the person's latest choice.
@@ -30,8 +39,13 @@ export function mergeProgress(old = {}, update = {}) {
   const hints = {...(old.hints ?? {})};
   for (const [id, at] of Object.entries(update.hints ?? {})) if (typeof at === 'string' && !hints[id]) hints[id] = at;
   const sound = soundSettings({...(soundSettings(old.sound) ?? {}), ...(soundSettings(update.sound) ?? {})});
+  // A mark once earned stays as first earned; how far each door's journal was read only moves forward.
+  const marks = {...(old.marks ?? {})};
+  for (const [id, value] of Object.entries(update.marks ?? {})) { const mark = markValue(value); if (mark && !marks[id] && /^[a-z0-9-]{1,48}$/.test(id)) marks[id] = mark; }
+  const read = {...(old.read ?? {})};
+  for (const [door, seq] of Object.entries(update.read ?? {})) if (Number.isSafeInteger(seq) && seq > (read[door] ?? 0) && /^[\w:.-]{1,64}$/.test(door)) read[door] = seq;
   const level = LEVELS.includes(update.level) ? update.level : update.level === null ? null : LEVELS.includes(old.level) ? old.level : null;
-  return {schema: PROGRESS_SCHEMA, steps, quiz, uses, hints, level, ...(sound ? {sound} : {}),
+  return {schema: PROGRESS_SCHEMA, steps, quiz, uses, hints, level, ...(sound ? {sound} : {}), marks, read,
     finished: old.finished ?? (typeof update.finished === 'string' ? update.finished : null)};
 }
 

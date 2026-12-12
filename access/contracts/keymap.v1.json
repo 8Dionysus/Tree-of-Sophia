@@ -323,6 +323,25 @@
       "touch": "tap the sprout on the strip"
     },
     {
+      "id": "chronicle",
+      "chord": "Alt+KeyY",
+      "scope": "anywhere",
+      "action": "tos.app.chronicle",
+      "label": {
+        "ru": "Летопись",
+        "en": "Chronicle"
+      },
+      "mnemonic": {
+        "ru": "Y — years: летопись пишут по летам",
+        "en": "Y for years: a chronicle is written year by year"
+      },
+      "when": "once the chronicle holds a page",
+      "does": "opens or closes the person's chronicle: the milestones earned, the remarks and what grew from them, the threads accepted, the reasons of decisions (TOS-D-0102)",
+      "agent": "press",
+      "owner": "access/web/src/shell/shell.mjs",
+      "touch": "the «Летопись» item on the strip"
+    },
+    {
       "id": "operator",
       "chord": "Alt+KeyO",
       "scope": "anywhere",
