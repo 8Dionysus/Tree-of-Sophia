@@ -45,6 +45,18 @@ describe('a group review and a burst of acts',()=>{
     expect(chronicle.threads.map(thread=>thread.statement)).toEqual(['Первая','Вторая']);
   });
 
+  it('keeps the reason but awards no thread when a decision no longer accepts any proposal',()=>{
+    const rows=[
+      row({id:'p1',kind:'proposal',author:agent,body:{change:{statement:'Первая'}}}),
+      row({id:'v1',kind:'review',author:person,body:{decision:'accept-with-edit',edit:'Поправка',reason:'точнее'}}),
+      row({id:'w1',kind:'withdrawal',author:person,targets:['act:p1']}),
+    ];
+    const chronicle=chronicleOf(rows,{proposalOfReview:new Map()});
+    expect(chronicle.reasons.map(review=>review.reason)).toEqual(['точнее']);
+    expect(chronicle.threads).toEqual([]);
+    expect(newlyEarned(chronicle,{}).some(item=>item.milestone.id==='first-thread')).toBe(false);
+  });
+
   it('shows a link accepted with an edit in the person\'s own wording',()=>{
     const rows=[
       row({id:'p1',kind:'proposal',author:agent,body:{change:{statement:'Как предложил агент'}}}),

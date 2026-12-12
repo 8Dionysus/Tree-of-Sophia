@@ -88,6 +88,8 @@ it('grows the four stands as branches in the order the Tree grew them, the Aesth
   document.body.innerHTML='<div class="home-bar"></div><main class="world"></main>';
   try{
     await import('../home/home.mjs');
+    await window.tosWorldReady;
+    await vi.dynamicImportSettled();
     const links=[...document.querySelectorAll('.world-link')];expect(links.map(link=>new URL(link.href).pathname)).toEqual(['/antiquity/','/zarathustra/','/aesthetics/','/population/']);
     expect(links[2].textContent).toContain('The philosophy of beauty, art and sensory experience');
     links[2].dispatchEvent(new window.Event('tos-open'));

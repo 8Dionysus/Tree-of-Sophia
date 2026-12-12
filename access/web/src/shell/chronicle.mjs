@@ -68,7 +68,7 @@ export function chronicleOf(rows, {proposalOfReview = new Map(), olderProposals 
         if (found.type === 'accept') {
           // A review decides a whole group: every proposal it accepted is a thread of its own.
           const decided = [proposalOfReview.get(record.id) ?? []].flat();
-          const proposals = decided.length ? decided.map(id => records.get(id) ?? olderProposals.get(id)) : [undefined];
+          const proposals = decided.map(id => records.get(id) ?? olderProposals.get(id)).filter(Boolean);
           // Accepted with an edit, the thread reads as the person corrected it (as bonsai/lib/accepted-links.mjs does).
           const edit = record.body?.decision === 'accept-with-edit' ? words(record.body?.edit ?? '') : '';
           for (const proposal of proposals)
@@ -114,6 +114,7 @@ export function newlyEarned(chronicle, marks = {}, {look = null, now = new Date(
     const when = milestone.when ?? {};
     let met = false, mark = {at};
     if (when.contribution === 'remark') met = chronicle.remarks.length > 0;
+    else if (when.contribution === 'accept') met = chronicle.threads.length > 0;
     else if (when.contribution) met = chronicle.reasons.some(item => item.type === when.contribution);
     else if (when.fruit) met = chronicle.remarks.some(item => item.fruits.length > 0);
     else if (when.look === 'kept' && look?.sha) { met = true; mark = {at, sha: look.sha, source: door, epigraph: words(look.subject, 400)}; }
