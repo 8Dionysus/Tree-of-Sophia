@@ -33,7 +33,10 @@ export function createRetainedPublicCorpusProvider({baseUrl='/static/public-corp
   }
   async function snapshot(descriptor,signal){
     let candidate=retainedProviders.get(descriptor.sha256);
-    if(!candidate){candidate=createPublicCorpusProvider({...options,manifestPath:descriptor.path,expectedManifestSha256:descriptor.sha256,expectedManifestBytes:descriptor.bytes});retainedProviders.set(descriptor.sha256,candidate);}
+    // Snapshots predating the separate Aesthetics shelf use the shared catalog.
+    // Only exact document/version references reach these providers, never catalog requests.
+    const snapshotProfile=profile==='aesthetics'?'antiquity':profile;
+    if(!candidate){candidate=createPublicCorpusProvider({...options,profile:snapshotProfile,manifestPath:descriptor.path,expectedManifestSha256:descriptor.sha256,expectedManifestBytes:descriptor.bytes});retainedProviders.set(descriptor.sha256,candidate);}
     const manifest=await candidate.describe({signal});
     if(manifest.revision!==descriptor.revision)throw new CorpusProviderError('invalid_response','The retained manifest revision does not match its descriptor.');
     return candidate;

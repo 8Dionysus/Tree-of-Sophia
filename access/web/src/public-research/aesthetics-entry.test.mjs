@@ -16,7 +16,14 @@ vi.mock('./space-library.mjs',async()=>{
   return {...actual,createPublicSpace:vi.fn(actual.createPublicSpace)};
 });
 vi.mock('../corpus-reader/notebook.mjs',()=>({createCorpusNotebook:()=>({getPreference:async()=>undefined,setPreference:async()=>{},close(){}})}));
-vi.mock('../corpus-reader/retained-public-provider.mjs',()=>({createRetainedPublicCorpusProvider:()=>({describe:async()=>{providerFixture.manifestReady=true;return providerFixture.manifest;},catalog:async()=>({items:[]}),document:async()=>null,structure:async()=>({items:[],nextCursor:null})})}));
+vi.mock('../corpus-reader/retained-public-provider.mjs',async original=>{
+  const {createRetainedPublicCorpusProvider}=await original();
+  return {createRetainedPublicCorpusProvider:options=>createRetainedPublicCorpusProvider({...options,fetch:async path=>{
+    if(!path.endsWith('/manifest.json'))return new Response(null,{status:404});
+    providerFixture.manifestReady=true;
+    return Response.json(providerFixture.manifest);
+  }})};
+});
 vi.mock('../corpus-reader/host.mjs',()=>({mountCorpusEntry:({root,notebook})=>{const opener=document.createElement('button');opener.className='test-reader-open';root.append(opener);return {opener,notebook,reader:{setSelectionActions(){}},open:async()=>{},destroy(){}};}}));
 vi.mock('./workspace-view.mjs',()=>({createPublicResearchOwners:()=>({workspace:null,shelf:null}),mountPublicWorkspaceView:()=>({connectAgentBridge(){},render(){},destroy(){},hasUnsavedDraft:()=>false})}));
 vi.mock('./agent-bridge.mjs',()=>({mountPublicAgentBridge:()=>({destroy(){}})}));

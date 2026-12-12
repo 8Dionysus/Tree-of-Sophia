@@ -133,7 +133,10 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   // ---------------------------------------------------------------- the surface
   const host = el('div', {id: SHELL_ID});
   const shadow = host.attachShadow({mode: 'open'});
-  shadow.append(el('style', {textContent: shadowThemes(css)}));
+  // Preserve the shadow-scoped themes under the published site's style-src 'self'.
+  const sheet = new window.CSSStyleSheet();
+  sheet.replaceSync(shadowThemes(css));
+  shadow.adoptedStyleSheets = [sheet];
   const followTheme = () => { const theme = document.documentElement.getAttribute('data-site-theme'); if (theme) host.setAttribute('data-site-theme', theme); else host.removeAttribute('data-site-theme'); };
   followTheme();
   const strip = el('nav', {className: 'strip'});
