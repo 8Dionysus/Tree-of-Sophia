@@ -42,7 +42,7 @@ async function writePrivate(directory,name,data){
 function reportMarkdown(result){
   const lines=['# ToS search demand analysis','',`Generated: ${result.generatedAt}`,`Pages in index: ${result.coverage.pages}`,`Entities with observations: ${result.coverage.entitiesWithObservation}`,`Unmapped rows: ${result.coverage.unmapped}`,`Ambiguous rows: ${result.coverage.ambiguous}`,'','## Source measurements',''];
   for(const source of result.sources){
-    if(source.measurement==='google_trends_relative')lines.push(`- ${source.provider}, ${source.period}: ${source.records} relative related-query rows, ${Object.keys(source.trendSeeds).length} seeds. Scores are not query volume.`);
+    if(source.measurement==='google_trends_relative')lines.push(`- ${source.provider}, ${source.period}: ${source.records} relative observations, ${Object.keys(source.trendSeeds).length} seeds. Scores are not query volume.`);
     else if(source.measurement==='bing_ai_citations')lines.push(`- Bing AI, ${source.period}: ${source.citations} citations across ${source.records} URL rows.${source.unmapped?' '+source.unmapped+' unresolved URLs.':''}`);
     else if(source.measurement==='site_events')lines.push(`- Site, ${source.period}: ${JSON.stringify(source.events)}. Events are distinct measurements.`);
     else lines.push(`- ${source.provider}, ${source.period}: ${source.records} rows, ${source.clicks??'n/a'} clicks, ${source.impressions??'n/a'} impressions, weighted CTR ${source.weightedCtr===null?'n/a':(source.weightedCtr*100).toFixed(2)+'%'}, ${source.matched} matched, ${source.ambiguous} ambiguous, ${source.unmapped} unmapped.`);

@@ -30,7 +30,7 @@ One input file is supplied for each provider and date window. The selected CSV h
 
 - Search Console accepts aggregate CSV columns for query, page, clicks, impressions, CTR and position. Its Search Analytics JSON endpoint accepts `rows` with `keys`, metrics and optional `dimensions`.
 - Bing and Yandex accept CSV columns with the corresponding English or Russian query, page, click, impression, CTR and position names.
-- Trends related-query CSV accepts `seed`, `view`, `rank`, `query`, and `index_in_seed`. Weekly CSV accepts a week column and one numeric series per header.
+- Trends related-query CSV accepts `seed`, `view`, `rank`, `query`, and `index_in_seed`. Weekly CSV accepts `week`, `week_label` or `Неделя` and one numeric series per remaining header. Weekly references include the series fingerprint so observations on the same line stay distinct.
 
 - Use `bing_ai csv` for the [Bing AI Performance](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) page report with `URL,Citations`. Each exact cited location can be checked separately. Keep the grounding-query sample separate from page rows.
 - Use `google_ai csv` for [Google's generative search performance](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) with `Page` or `Query group` and available `Clicks,Impressions,CTR`. Preserve each source's scope. Total search performance can include generative results, so adding the two reports can count events twice. A visit, a mention and a citation measure different things.
@@ -96,6 +96,8 @@ node access/web/tools/discovery/demand-cli.mjs \
 Three outputs are created. `summary.md` contains counts, not queries. `tasks.json` is a sanitized proposed queue. `analysis.json` contains the full private matching evidence, import file hashes and per-row query metrics. Choose a separate private directory for each run so inputs and evidence remain attributable.
 
 ## Local agent reports
+
+Proposal IDs are reproducible for the same index, origin and imports. A different export or reporting window produces a new assignment even when the graph target recurs. Keep each report with its original queue.
 
 The queue can be handed to an authorized agent inside the local Codex session without sending it to an external service. Share only the selected sanitized task and give the agent an explicit private location for its returned JSON. The agent report format is:
 

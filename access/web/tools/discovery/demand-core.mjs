@@ -24,7 +24,7 @@ export function parseCsv(input){
   row.push(cell);if(row.some(x=>x!==''))rows.push(row);
   if(rows.length<2)throw new TypeError('CSV must have a header and at least one data row.');
   const headers=rows[0].map(x=>norm(x));
-  return rows.slice(1).map((cells,i)=>({...Object.fromEntries(headers.map((h,j)=>[h,cells[j]??''])),__row:i+2}));
+  return rows.slice(1).map(cells=>Object.fromEntries(headers.map((h,j)=>[h,cells[j]??''])));
 }
 
 const HEADERS={
@@ -111,13 +111,20 @@ export function parseImport({provider,format,text,dimensions,period,file='input'
   }else if(format==='csv'){
     const records=parseCsv(text);
     if(provider==='trends'){
+      const weekHeaders=new Set(HEADERS.week.map(norm));
       const trends=records.map((item,i)=>{
         const seed=pick(item,HEADERS.seed),query=pick(item,HEADERS.query),view=pick(item,HEADERS.view),score=number(pick(item,HEADERS.score),'Trends score'),rank=number(pick(item,HEADERS.rank),'Trends rank');
         const week=pick(item,HEADERS.week);
         if(seed&&query)return {provider,format:'related',measurement:'google_trends_relative',period,file,row:i+2,sourceRef:`${file}#row:${i+2}`,seed:String(seed),view:String(view??''),rank,score,query:String(query),queryFingerprint:hash(query),week};
         if(week){
-          const series=Object.entries(item).filter(([key,value])=>key!==norm('week label')&&key!==norm('week')&&value!=='');
-          if(series.length)return series.map(([name,value])=>({provider,format:'weekly',measurement:'google_trends_relative',period,file,row:i+2,sourceRef:`${file}#row:${i+2}`,seed:name,view:'weekly',week,score:number(value,'Trends score'),query:name,queryFingerprint:hash(name)}));
+          const series=Object.entries(item).flatMap(([name,value])=>{
+            if(weekHeaders.has(name)||!name||!value.trim())return [];
+            const queryFingerprint=hash(name);
+            return [{provider,format:'weekly',measurement:'google_trends_relative',period,file,row:i+2,
+              sourceRef:`${file}#row:${i+2}:series:${queryFingerprint}`,seed:name,view:'weekly',week,
+              score:number(value,'Trends score'),query:name,queryFingerprint}];
+          });
+          if(series.length)return series;
         }
         throw new TypeError('Trends CSV needs related-query columns (seed, view, rank, query, index_in_seed) or weekly query columns.');
       });return trends.flat();
@@ -251,7 +258,11 @@ export function analyzeDemand({index,imports,origin='https://treeofsophia.com',n
   validateDiscoveryIndex(index);const aliases=aliasIndex(index),byPath=pageLookup(index,{includeFiles:true}),observations=[];
   const byId=new Map();
   for(const page of index.pages)if(!byId.has(page.id)||page.lang==='en')byId.set(page.id,page);
+  // Row numbers and graph targets recur across exports. Bind the assignment
+  // to the actual input, independently of local paths and report creation time.
+  const batch=createHash('sha256').update(JSON.stringify([origin,index.revision]));
   for(const [sourceIndex,source]of imports.entries())for(const row of source.rows){
+    batch.update(JSON.stringify([source.id,source.sha256,row]));
     const nameMatch=row.query?matchTerm(row.query,aliases):[];
     const pathMatch=row.measurement==='google_trends_relative'?[]:urlMatches(row,byPath,origin);
     // An alias can identify the edition, but only the landing path identifies its passage.
@@ -271,7 +282,7 @@ export function analyzeDemand({index,imports,origin='https://treeofsophia.com',n
       matchStatus:ambiguous?'ambiguous':mapping==='unmapped'?'unmapped':'matched',matchBasis:mapping,mappingConflict,unresolvedContext:unaccounted,
       targetCoverage:targets.length>0,sourceMetric:row.measurement});
   }
-  const suggestions=new Map();
+  const scope=batch.digest('hex'),suggestions=new Map();
   for(const observation of observations){
     if(observation.measurement==='site_events'&&observation.event!=='http_404')continue;
     const intents=observation.measurement==='site_events'?['broken_link']:
@@ -290,7 +301,7 @@ export function analyzeDemand({index,imports,origin='https://treeofsophia.com',n
       const access=type==='download'?editions.map(e=>({id:e.id,path:e.path,mode:e.download,
         files:e.files?.map(f=>({format:f.format,path:f.path,countries:f.countries}))})):undefined;
       const missingFormats=access?formats.filter(format=>!access.some(e=>e.files?.some(f=>f.format===format))):undefined;
-      if(!suggestions.has(key))suggestions.set(key,{id:`proposal-${createHash('sha256').update(key).digest('hex').slice(0,16)}`,kind:type,owner:disambiguate?'search_data_review':intent==='technical_snippet'?'access_and_search_visibility':owners[intent]??owners.research,status:'proposed',targetIds:observation.targetIds,
+      if(!suggestions.has(key))suggestions.set(key,{id:`proposal-${createHash('sha256').update(scope).update(key).digest('hex').slice(0,16)}`,kind:type,owner:disambiguate?'search_data_review':intent==='technical_snippet'?'access_and_search_visibility':owners[intent]??owners.research,status:'proposed',targetIds:observation.targetIds,
         publicPaths:landing?[landing]:type==='broken_link'?[observation.page]:works.map(p=>p.path),editions:access,requestedFormats:access?formats:undefined,missingLocalFormats:missingFormats,
         sourceRefs:[],queryFingerprints:[],evidenceTypes:[],criteria:disambiguate?['Compare the query spelling with each exact matched alias and inspect any landing-page URL.','Resolve the ambiguity manually before assigning work to a page or changing the discovery index.']:intent==='technical_snippet'?['Check index coverage, canonical URL, server-rendered title/description, and the search result against the exact landing page.','Compare CTR and position over the same source and reporting window after a page change.']:criteria[intent]??criteria.research});
       const task=suggestions.get(key);task.sourceRefs.push(observation.sourceRef);if(observation.queryFingerprint)task.queryFingerprints.push(observation.queryFingerprint);task.evidenceTypes.push(observation.measurement);

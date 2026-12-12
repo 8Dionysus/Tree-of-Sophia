@@ -53,6 +53,30 @@ test('Trends remains a relative proxy grouped by seed, never summed into search 
  assert.equal(JSON.stringify(result.recommendations).includes('thus spoke zarathustra pdf'),false);
 });
 
+test('weekly Trends keeps the real series and zero values under every supported week label',()=>{
+ for(const header of ['Week','week_label','Неделя']){
+  const text=`${header},Plato,Aristotle\n2026-01-01,50,60\n2026-01-08,0,`;
+  const rows=parseImport({provider:'trends',format:'csv',period:'p',text});
+  assert.notEqual(rows[0].sourceRef,rows[1].sourceRef);
+  assert.deepEqual(rows.map(r=>[r.week,r.query,r.score,r.row]),[
+   ['2026-01-01','plato',50,2],['2026-01-01','aristotle',60,2],['2026-01-08','plato',0,3]
+  ]);
+ }
+});
+
+test('a report for the same book and row number cannot cross data imports',()=>{
+ const issue=(period,score)=>{
+  const rows=parseImport({provider:'trends',format:'csv',period,text:`week,Lion\n2026-01-01,${score}`});
+  return analyzeDemand({index,imports:[{id:'t',rows}]}).recommendations[0];
+ };
+ const task=issue('p',20);
+ assert.equal(issue('p',20).id,task.id);
+ assert.notEqual(issue('p',21).id,task.id);
+ const report={schema:'tos.demand.agent-report.v1',taskId:task.id,indexRevision:index.revision,status:'completed',
+  summary:'Checked one reading.',evidence:[{sourceRef:task.sourceRefs[0]}]};
+ assert.throws(()=>validateAgentReport({task:issue('next',20),report,indexRevision:index.revision}),/task ID/);
+});
+
 test('classifies intent terms in Cyrillic without ASCII-only word boundaries',()=>{
  assert.deepEqual(classifyIntent('так говорил заратустра читать'),['read']);
  assert.deepEqual(classifyIntent('так говорил заратустра скачать'),['download']);

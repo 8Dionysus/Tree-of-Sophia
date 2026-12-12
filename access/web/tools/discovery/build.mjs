@@ -10,7 +10,7 @@ import {checked,dataPath,digest,editionPath,json,quotePath,readCorpus,unitPath} 
 import {prepareCopies} from './downloads.mjs';
 import {standPath,subjects,subjectPath} from './subjects.mjs';
 import {home,languages} from './html.mjs';
-import {libraryPage,standPage,subjectPage} from './catalogue.mjs';
+import {libraryPage,sharedTitles,standPage,subjectPage} from './catalogue.mjs';
 import {editionPage,textPage,quotePage} from './texts.mjs';
 import {addressIndex,coverage,inventory,publishSitemaps} from './inventory.mjs';
 import {writeEntries} from './entries.mjs';
@@ -65,9 +65,11 @@ for(const stand of stands) {
 for(const l of languages) {
   standalone({path:home(l),body:libraryPage(ctx,l)});
   for(const stand of stands)if(readingLocales(stand.id).includes(l))standalone({path:standPath(stand.id,l),body:standPage(ctx,stand,l)});
-  for(const n of graph.nodes.values())if(n.languages.includes(l)){
-    if(n.document)standalone(subjectPage(ctx,n,l));
-    else pack(subjectPath(n,l),()=>subjectPage(ctx,n,l));
+  const nodes=[...graph.nodes.values()].filter(n=>n.languages.includes(l));
+  const shared=sharedTitles(nodes,l);
+  for(const n of nodes){
+    if(n.document)standalone(subjectPage(ctx,n,l,shared.has(n)));
+    else pack(subjectPath(n,l),()=>subjectPage(ctx,n,l,shared.has(n)));
   }
 }
 for (const e of corpus.editions.values()) {

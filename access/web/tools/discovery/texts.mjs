@@ -15,6 +15,15 @@ const tocName=l=>text(l)('Оглавление','Contents');
 const unitName=(u,l)=>text(l)('Фрагмент ','Passage ')+u.ordinal;
 const editionName=(e,l)=>select(e.witness?.label,l)||e.version.label;
 const heading=(e,part,l)=>corpusSectionLabel(part.label,l,e.version.id)||text(l)('Вступление','Front matter');
+// Many overlapping quotations start at the same word. Keep both ends
+// recognizable in tabs and search results, without changing the cited text.
+function shortTitle(value) {
+  const points=Array.from(value.trim().replace(/\s+/gu,' '));
+  if(points.length<=74)return points.join('');
+  const start=points.slice(0,41).join('').replace(/\s+\S*$/u,'');
+  const end=points.slice(-30).join('').replace(/^\S*\s+/u,'');
+  return start+' … '+end;
+}
 const keyInfo=(e,l)=>`${langName(e.version,l)} · ${editionName(e,l)}`;
 const toReader=(e,u,l)=>link(reader(e,u,l),text(l)('Открыть в Древе','Open in the Tree'));
 const editionRef=(e,l)=>({ '@type':'Book',name:workName(e,l),url:origin+editionPath(e.version),
@@ -189,7 +198,10 @@ export function textPage(e,part,requestedUnit,graph,corpus) {
   const indexed=full&&slice.some(u=>u.text.trim());
   const entity={'@type':'CreativeWork',identifier:full?part.id:first.id,name:title,url:origin+path,
     inLanguage:v.language,isPartOf:editionRef(e,l),isBasedOn:sourceLink(first.sourceUrl??v.sourceUrl),creditText:v.attribution,license:v.license.url};
-  const body=page({path,lang:l,title,head:[workName(e,l),title,langName(v,l)].join(' · '),summary,
+  const parallel=e.document.versions.some(other=>other.id!==v.id&&other.language===v.language);
+  const repeated=full&&sections.some(other=>other!==part&&other.label===part.label);
+  const head=[workName(e,l),title,repeated&&unitName(first,l),langName(v,l),parallel&&shortTitle(editionName(e,l))];
+  const body=page({path,lang:l,title,head:head.filter(Boolean).join(' · '),summary,
     label:full?t('Раздел издания','Section'):t('Текст издания','Edition text'),trail:[...trail(e,l),[editionPath(v),tocName(l)]],
     indexed,content,entity,data:dataPath(v)});
   return {path,body,indexed};
@@ -218,7 +230,7 @@ export function quotePage(q,graph,corpus) {
     isPartOf:editionRef(e,l),isBasedOn:origin+unitPath(v,unit),creditText:v.attribution,license:v.license.url};
   // Whole-unit quotations already have a complete indexed reading page.
   const indexed=Boolean(span.trim()) && (last!==unit||span!==unit.text);
-  return {path,indexed,body:page({lang:l,path,title,head:excerpt(span,74)+' · '+title,
+  return {path,indexed,body:page({lang:l,path,title,head:[shortTitle(span),range,title].join(' · '),
     label:t('Цитата','Quotation'),summary:span,content,trail:[...trail(e,l),[editionPath(v),tocName(l)]],
     entity,data:dataPath(v),indexed})};
 }

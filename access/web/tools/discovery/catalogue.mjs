@@ -173,7 +173,12 @@ function status(n,l) {
   return '';
 }
 
-export function subjectPage(ctx,n,l) {
+export function sharedTitles(nodes,l) {
+  const groups=Object.groupBy(nodes,n=>JSON.stringify([n.stand,titleOf(n,l)]));
+  return new Set(Object.values(groups).filter(group=>group.length>1).flat());
+}
+
+export function subjectPage(ctx,n,l,shared) {
   const {graph,corpus,stands}=ctx, stand=stands.find(s=>s.id===n.stand);
   const t=text(l),title=titleOf(n,l),path=subjectPath(n,l),meta=rawText(n.meta,l),author=n.author;
   const body=paragraphs(n.prose,l),question=rawText(n.question,l),voice=rawText(n.voice,l);
@@ -218,7 +223,11 @@ export function subjectPage(ctx,n,l) {
   };
   const indexed=!n.register&&!n.proposed&&!n.glossaryOnly&&Boolean(versions.length||n.chapter||body.length||n.quotes.length||dates||
     n.pointers.length||(n.fragment&&Object.keys(n.fragment.place.texts??{}).length)||n.steps?.length||n.question||links.length>=2);
-  return {path,indexed,body:page({lang:l,path,title,head:[title,author?titleOf(author,l):titleOf(stand,l)].join(' · '),
+  const parent=titleOf(author||stand,l);
+  const detail=n.fragment?.loc||(n.kind==='interpretation'&&body[0])||(n.kind==='term'&&meta!==title&&meta)||
+    rawText(n.steps?.[0],l)||kindName(n.kind,l);
+  const head=unique([title,(shared||title===parent)&&excerpt(detail,48),parent]).join(' · ');
+  return {path,indexed,body:page({lang:l,path,title,head,
     label:kindName(n.kind,l),summary:description,trail,alternates:inLanguages(lang=>subjectPath(n,lang),n.languages),
     content,entity,indexed})};
 }
