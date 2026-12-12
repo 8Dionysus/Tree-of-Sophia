@@ -1,5 +1,6 @@
 // Plain, script-independent pages, with the same title and appearance as the reader.
 import {localeText,localeValue,LOCALE_NAMES,PUBLIC_LOCALES} from '../../src/public-research/locale.mjs';
+import {repositoryAttributes,repositoryIcon} from '../../src/repository-link.mjs';
 export const origin = 'https://treeofsophia.com';
 export const languages = PUBLIC_LOCALES;
 export const select = (value, lang) => localeValue(value,lang);
@@ -14,6 +15,10 @@ export function external(url) {
     const u = new URL(url);
     return u.protocol === 'https:' && !u.username && !u.password ? u.href : null;
   } catch { return null; }
+}
+export function repository(lang) {
+  const attrs=Object.entries(repositoryAttributes(lang)).map(([k,v])=>`${k}="${html(v)}"`).join(' ');
+  return `<a ${attrs} class="gh-link"><img src="${repositoryIcon}" width="18" height="18" alt=""></a>`;
 }
 export function link(path, label, cls='') {
   return `<a href="${html(path)}"${cls ? ` class="${cls}"` : ''}>${html(label)}</a>`;
@@ -67,7 +72,7 @@ ${alternates ? pairs(alternates) : ''}
 <meta property="og:site_name" content="${name}"><link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/read/reading.css"><script src="/theme.js"></script>
 ${jsonLd(schema)}${content.includes('class="citation"')?'<script defer src="/read/citation.js"></script>':''}
-</head><body>
+</head><body id="top">
 <a class="skip" href="#main">${t('К тексту','Skip to content')}</a>
 <header><div class="bound bar"><a class="brand" href="/?lang=${lang}"><img src="/__research/tree-mark-noon.svg" width="36" height="36" alt="">${name}</a>
 <nav>${path===home(lang)?'':link(home(lang),library(lang))}${switcher}</nav></div></header>
@@ -75,6 +80,7 @@ ${jsonLd(schema)}${content.includes('class="citation"')?'<script defer src="/rea
 ${nav.length ? `<nav class="trail" aria-label="${t('Путь','Breadcrumbs')}">${nav.map(([href,title])=>link(href,title)).join('<span aria-hidden="true">/</span>')}</nav>` : ''}
 <article><div class="kicker">${html(label)}</div><h1 lang="${subjectLanguage}">${html(title)}</h1>${content}</article>
 </main>
-<footer class="bound">${link('/?lang='+lang,name)}${link(home(lang),library(lang))}${link('/read/discovery.json',t('Указатель для агентов','Agent index'))}</footer>
+<footer class="bound">${link('/?lang='+lang,name)}${link(home(lang),library(lang))}${link('/read/discovery.json',t('Указатель для агентов','Agent index'))}
+<div class="foot-end">${link('#top','↑ '+t('Наверх','Back to top'))}${repository(lang)}</div></footer>
 </body></html>`;
 }

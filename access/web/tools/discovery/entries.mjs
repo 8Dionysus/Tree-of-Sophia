@@ -3,7 +3,7 @@ import {libraryLocale} from '../../src/corpus-reader/public-links.mjs';
 import {isAbsolute, join} from 'node:path';
 import {BONSAI_LOCALES} from '../../../../bonsai/lib/locale-tag.mjs';
 
-import {origin as ORIGIN} from './html.mjs';
+import {origin as ORIGIN,repository} from './html.mjs';
 const WORDS = {
   en: {
     site: 'Tree of Sophia', tagline: 'Thought grown from the sources.', homeTitle: 'The Tree and its bonsai',
@@ -90,7 +90,7 @@ function fallback({lang, path, stands, stand = null}) {
   return `<!-- public-entry-fallback:start -->
 <main class="entry-fallback" data-public-entry-fallback aria-labelledby="public-entry-title" lang="${esc(lang)}">
   <div class="entry-shell">
-    <a class="entry-brand" href="${esc(homeUrl)}">${esc(words.site)}</a>
+    <div class="entry-top"><a class="entry-brand" href="${esc(homeUrl)}">${esc(words.site)}</a>${repository(lang)}</div>
     <p class="entry-kicker">${esc(words.tagline)}</p>
     <h1 id="public-entry-title">${esc(h1)}</h1>
     <p class="entry-description">${esc(description)}</p>
