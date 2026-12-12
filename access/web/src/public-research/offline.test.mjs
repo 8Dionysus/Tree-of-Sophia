@@ -69,7 +69,12 @@ test('the service worker serves hashed files from its cache first and a stand\'s
   expect(await (await sw.fetchEvent('https://treeofsophia.com/__research/assets/app-1.js')).text()).toBe('net:/__research/assets/app-1.js');
   expect(await (await sw.fetchEvent('https://treeofsophia.com/zarathustra/?lens=time','navigate')).text()).toBe('net:/zarathustra/');
   await sw.fetchEvent('https://treeofsophia.com/antiquity/?lang=ru&item=plato','navigate');
+  await sw.fetchEvent('https://treeofsophia.com/?lang=zh-CN&item=private','navigate');
+  await sw.fetchEvent('https://treeofsophia.com/read/citation.js');
   sw.online=false;
+  await expect(sw.fetchEvent('https://treeofsophia.com/','navigate')).rejects.toThrow('offline');
+  expect(await (await sw.fetchEvent('https://treeofsophia.com/?lang=zh-CN','navigate')).text()).toBe('net:/');
+  expect(await (await sw.fetchEvent('https://treeofsophia.com/read/citation.js')).text()).toBe('net:/read/citation.js');
   expect(await (await sw.fetchEvent('https://treeofsophia.com/antiquity/?lang=ru','navigate')).text()).toBe('net:/antiquity/');
   await expect(sw.fetchEvent('https://treeofsophia.com/antiquity/?lang=en','navigate')).rejects.toThrow('offline');
   // Without a network the hashed file and the stand's page come from what was kept; the page whatever its query.

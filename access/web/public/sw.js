@@ -16,7 +16,7 @@ function routeOf(url,origin){
   if(STANDS.has(path)||STANDS.has(`${path}/`))return 'page';
   if(path.startsWith('/__research/read/'))return null;
   if(path.startsWith('/read/')&&path.endsWith('/'))return 'page';
-  if(path==='/read/reading.css'||path==='/theme.js'||path.startsWith('/__research/'))return 'root';
+  if(path==='/read/reading.css'||path==='/read/citation.js'||path==='/theme.js'||path.startsWith('/__research/'))return 'root';
   return null;
 }
 
@@ -26,8 +26,9 @@ async function immutable(request){
 }
 // A stand's private view state does not belong in the cache key. Its language does.
 function pageKey(url){
+  if(url.pathname.startsWith('/read/'))return url.pathname;
   const lang=url.searchParams.get('lang');
-  return url.pathname+(lang&&/^(ru|en|es|de|zh-Hans)$/.test(lang)?'?lang='+lang:'');
+  return url.pathname+(lang?'?lang='+encodeURIComponent(lang):'');
 }
 async function page(request){
   const cache=await caches.open(PAGES),key=pageKey(new URL(request.url));

@@ -29,12 +29,12 @@ const rootFile = (pathname: string) => ROOT_FILES.has(pathname)
   || /^\/trees\/[a-z0-9-]+\.svg$/.test(pathname)
   || /^\/cosmos\/[a-z-]+\.webp$/.test(pathname);
 
-async function standPage(env: Env, request: Request, page: string, usePreparedLocale = true): Promise<Response> {
+async function standPage(env: Env, request: Request, page: string): Promise<Response> {
   const url = new URL(request.url);
   const requestedLocale = url.searchParams.get("lang");
   const locale = resolveLocale(requestedLocale, null);
   const stand = page === "/home/" ? "home" : page.replaceAll("/", "");
-  if (requestedLocale && locale && usePreparedLocale) {
+  if (requestedLocale && locale) {
     const localized = await env.ASSETS.fetch(new Request(new URL(`/_entry/${stand}/${locale}/`, request.url), request));
     if (localized.ok || localized.status === 304) return withReaderSecurity(localized);
   }
@@ -46,18 +46,11 @@ async function standPage(env: Env, request: Request, page: string, usePreparedLo
   return withReaderSecurity(new Response(localizeHead(await response.text(), stand, requestedLocale), { status: response.status, headers }));
 }
 
-async function aliasedAssetPage(env: Env, request: Request, page: string): Promise<Response> {
-  const target = new URL(request.url);
-  target.pathname = page;
-  return withReaderSecurity(await env.ASSETS.fetch(new Request(target, request)));
-}
-
 function localeEntryNoIndex(url: URL): boolean {
   return url.searchParams.get("experience") === "reference" && Boolean(url.searchParams.get("item"));
 }
 
-function withLegacyNoIndex(response: Response, noIndex: boolean): Response {
-  if (!noIndex) return response;
+function withLegacyNoIndex(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Robots-Tag", "noindex, follow");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
@@ -195,35 +188,19 @@ export default {
     const stands = await standLists.get(env.ASSETS)!();
     const legacy = localeEntryNoIndex(url);
 
-    // Keep old reference URLs on the same page body while adding only their crawler hint.
+    // Preserve the application's item selection and localized fallback.
+    // Search results should point at the corresponding article in the library.
     if (legacy) {
-      if (["/", "/index.html", "/home", "/home/", "/home/index.html"].includes(url.pathname)) {
-        return withLegacyNoIndex(await standPage(env, request, "/home/", false), true);
+      const path = url.pathname.replace(/^\/__research\//, "/");
+      if (["/", "/index.html", "/home", "/home/", "/home/index.html"].includes(path)) {
+        return withLegacyNoIndex(await standPage(env, request, "/home/"));
       }
-      if (url.pathname.startsWith("/__research/")) {
-        const tail = url.pathname.slice("/__research/".length);
-        if (tail === "home" || tail === "home/" || tail === "home/index.html") {
-          return withLegacyNoIndex(await aliasedAssetPage(env, request, "/home/"), true);
-        }
-        if (tail === "read" || tail.startsWith("read/")) {
-          const target = canonicalReadAlias(tail);
-          return withLegacyNoIndex(target ? await readRoute(env, request, target) : await notFound(env, request), true);
-        }
-        const oldStand = /^([a-z0-9][a-z0-9-]*)(?:\/(?:index\.html)?)?$/.exec(tail)?.[1];
-        if (oldStand && stands.includes(oldStand)) {
-          return withLegacyNoIndex(await aliasedAssetPage(env, request, `/${oldStand}/`), true);
-        }
+      if (path === "/read" || path.startsWith("/read/")) {
+        const target = canonicalReadAlias(path.slice(1));
+        return withLegacyNoIndex(target ? await readRoute(env, request, target) : await notFound(env, request));
       }
-      if (url.pathname === "/read" || url.pathname.startsWith("/read/")) {
-        const target = canonicalReadAlias(url.pathname.slice(1));
-        return withLegacyNoIndex(target ? await readRoute(env, request, target) : await notFound(env, request), true);
-      }
-      const indexedStand = /^\/([a-z0-9][a-z0-9-]*)\/index\.html$/.exec(url.pathname)?.[1];
-      if (indexedStand && stands.includes(indexedStand)) {
-        return withLegacyNoIndex(await standPage(env, request, `/${indexedStand}/`, false), true);
-      }
-      const legacyStand = publicPrototypeAsset(url.pathname, stands);
-      if (legacyStand) return withLegacyNoIndex(await standPage(env, request, legacyStand, false), true);
+      const page = publicPrototypeAsset(path.replace(/\/index\.html$/, "/"), stands);
+      if (page) return withLegacyNoIndex(await standPage(env, request, page));
     }
 
     // Stable public paths replace implementation paths while preserving the full query string.

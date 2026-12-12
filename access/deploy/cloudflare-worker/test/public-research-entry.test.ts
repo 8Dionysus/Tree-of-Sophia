@@ -196,7 +196,7 @@ test("localized entry pages are selected when available and old item routes rece
   assert.equal(old.status, 200);
   assert.equal(await old.text(), localizeHead(STAND, "zarathustra", "en"));
   assert.equal(old.headers.get("X-Robots-Tag"), "noindex, follow");
-  assert.equal(legacy.paths.includes("/_entry/zarathustra/en/"), false);
+  assert.equal(legacy.paths.at(-1), "/zarathustra/");
   const noSlash = await legacy.fetch(new Request("https://treeofsophia.com/zarathustra?lang=en&experience=reference&item=child", { redirect: "manual" }));
   assert.equal(noSlash.status, 200);
   assert.equal(noSlash.headers.get("Location"), null);
@@ -205,8 +205,15 @@ test("localized entry pages are selected when available and old item routes rece
   const oldAlias = await legacy.fetch(new Request("https://treeofsophia.com/__research/zarathustra/?lang=ru&experience=reference&item=child", { redirect: "manual" }));
   assert.equal(oldAlias.status, 200);
   assert.equal(oldAlias.headers.get("Location"), null);
-  assert.equal(await oldAlias.text(), STAND);
+  assert.equal(await oldAlias.text(), localizeHead(STAND, "zarathustra", "ru"));
   assert.equal(oldAlias.headers.get("X-Robots-Tag"), "noindex, follow");
+  const ru = fixture(() => new Response('<main lang="ru">Заратустра</main>'), ["/_entry/zarathustra/ru/"]);
+  for (const path of ["/zarathustra/", "/__research/zarathustra/index.html"]) {
+    const fallback = await ru.fetch(new Request(`https://treeofsophia.com${path}?lang=ru&experience=reference&item=child`));
+    assert.equal(ru.paths.at(-1), "/_entry/zarathustra/ru/");
+    assert.match(await fallback.text(), /<main lang="ru">Заратустра/);
+    assert.equal(fallback.headers.get("X-Robots-Tag"), "noindex, follow");
+  }
   const current = await legacy.fetch(new Request("https://treeofsophia.com/zarathustra/?lang=en"));
   assert.equal(current.headers.get("X-Robots-Tag"), null);
 });
