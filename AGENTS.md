@@ -29,6 +29,7 @@ the touched surface and risk are known.
 | CLI, HTTP, native MCP, site, WebMCP or software/data delivery | [access/AGENTS.md](access/AGENTS.md) and the exact native crate or adapter |
 | A public stand's own data, experiments and export toward the Tree | [bonsai/AGENTS.md](bonsai/AGENTS.md), then the stand in [access/web](access/web/README.md) |
 | Repeatable operation | [mechanics/AGENTS.md](mechanics/AGENTS.md), then the active part |
+| Independent programming language research or a shared experiment | [polyglot-modules/AGENTS.md](polyglot-modules/AGENTS.md) |
 | Durable rationale | [docs/decisions/AGENTS.md](docs/decisions/AGENTS.md) |
 | Measurement, proof pressure, KAG source-return export or memory candidate | [stats](stats/README.md), [evals](evals/README.md), [kag](kag/README.md) or [memo](memo/README.md) |
 | Native implementation, builder, validator or regression | [rust](rust/AGENTS.md); [scripts](scripts/AGENTS.md) and [tests](tests/AGENTS.md) for their local surfaces |

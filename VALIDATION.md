@@ -29,6 +29,7 @@ only; the validator rejects Python commands in the manifest.
 | standalone software | `release` through `tos-release-check`; `software_browser` for browser behavior after the software build |
 | a stand's bonsai under `bonsai/` | `release` builds the stands that read it; `software_browser` runs their tests, which check each bonsai and its export against the Tree's contracts |
 | Rust workspace and crates | `rust_workspace` with the pinned toolchain, WASM target and matching wasm-bindgen CLI; it verifies implemented Rust packages and installed native consumers |
+| independent language research | [Julia package tests and historical study replay](polyglot-modules/julia/README.md#run-and-verify) run in an isolated research job |
 | data or historical integration | select the affected owner operation in `docs/RELEASING.md`; no combined integration gate |
 
 Use the nearest district `VALIDATION.md` for a narrower ToS-owned check,

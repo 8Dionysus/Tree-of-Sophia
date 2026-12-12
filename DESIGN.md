@@ -47,6 +47,15 @@ accepted, rejected and unresolved readings, together with version lineage.
 The [golden-kernel contract](ToS/zarathustra/GOLDEN_GROWTH_KERNEL.md) owns that
 packet's requirements; branch research and review records retain worked cases.
 
+[Programming language modules](polyglot-modules/README.md) explore questions
+from the Tree and bring new ones back from a language's ecosystem. Each
+programme owns its experiments, library and history. A shared study keeps the
+question, alternative models, exact inputs and comparison cases available
+across implementations. [Julia](polyglot-modules/julia/README.md) first tests
+which distinctions survive a change of representation. The maintained Rust
+foundation runs independently of every programme. Findings return through
+the same source and review routes as other proposals.
+
 ## Corpus Evidence Spine
 
 ```text

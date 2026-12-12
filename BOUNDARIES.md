@@ -17,6 +17,7 @@ remains authoritative for ToS meaning.
 | Pressure | ToS route | Stronger or neighboring owner |
 | --- | --- | --- |
 | source witness, work, author, concept, lineage, context | `ToS/` source home, doctrine, canon, review ledger | none inside this ecosystem |
+| exploratory calculations and cross-language comparisons | [programming language research](polyglot-modules/README.md) | source owners judge readings, product owners decide adoption |
 | root authority, public orientation, direction | `README.md`, `CHARTER.md`, `DESIGN.md`, `ROADMAP.md` | `Agents-of-Abyss` only for ecosystem-level law |
 | repeatable ToS operation | `mechanics/` package and part cards | sibling mechanics only when the operation belongs outside ToS |
 | generated reader, compact index, public example, export | source surface -> builder -> generated/exported companion | source remains ToS-authored |

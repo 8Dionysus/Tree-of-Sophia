@@ -15,7 +15,8 @@ Questbook inputs retain their Rust consumers.
 
 Rust selection includes the conformance, workspace and cold-install matrix
 groups plus PostgreSQL. Software selection includes preparation, fixture checks
-and package/browser checks. The required gate aggregates selected jobs and
+and package/browser checks. The independent Julia job tests the portable
+library and replays a pinned study. The required gate aggregates selected jobs and
 verifies candidate digests before publishing the qualified artifact.
 
 [Releasing](../docs/RELEASING.md) owns the complete job matrix, source-CI reuse,

@@ -104,14 +104,15 @@ fn software_ci_actual_history_and_required_gate_are_native() {
         );
         assert_eq!(selection["worker"], full);
         assert_eq!(selection["rust"], true);
+        assert_eq!(selection["julia"], full);
         assert_eq!(selection["forced_full"], full);
         assert!(
             fs::read_to_string(root.join("native-output"))
                 .unwrap()
                 .ends_with(if full {
-                    "software_mode=full\nworker=true\nrust=true\n"
+                    "software_mode=full\nworker=true\nrust=true\njulia=true\n"
                 } else {
-                    "software_mode=reader\nworker=false\nrust=true\n"
+                    "software_mode=reader\nworker=false\nrust=true\njulia=false\n"
                 })
         );
         assert!(
@@ -150,13 +151,14 @@ fn software_ci_actual_history_and_required_gate_are_native() {
             .success()
     );
     let good = serde_json::json!({
-        "plan":{"result":"success","outputs":{"software_mode":"reader","worker":"true","rust":"false"}},
+        "plan":{"result":"success","outputs":{"software_mode":"reader","worker":"true","rust":"false","julia":"false"}},
         "software_prepare":{"result":"success"},
         "software":{"result":"success"},
         "software_package":{"result":"success"},
         "worker":{"result":"success"},
         "rust":{"result":"skipped"},
-        "postgres":{"result":"skipped"}
+        "postgres":{"result":"skipped"},
+        "julia":{"result":"skipped"}
     });
     let native = invoke("gate", Some(&good.to_string()), false, None);
     assert_eq!(native.status.code(), Some(0));
@@ -214,13 +216,14 @@ fn software_ci_actual_history_and_required_gate_are_native() {
         }
     }
     let selected_rust = serde_json::json!({
-        "plan":{"result":"success","outputs":{"software_mode":"full","worker":"true","rust":"true"}},
+        "plan":{"result":"success","outputs":{"software_mode":"full","worker":"true","rust":"true","julia":"true"}},
         "software_prepare":{"result":"success"},
         "software":{"result":"success"},
         "software_package":{"result":"success"},
         "worker":{"result":"success"},
         "rust":{"result":"success"},
-        "postgres":{"result":"success"}
+        "postgres":{"result":"success"},
+        "julia":{"result":"success"}
     });
     assert_eq!(
         invoke("gate", Some(&selected_rust.to_string()), false, None)
