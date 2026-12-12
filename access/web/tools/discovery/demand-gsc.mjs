@@ -6,12 +6,12 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {validateDiscoveryIndex} from './demand-core.mjs';
 
 export const GSC_TOKEN_ENV='GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN';
-export const GSC_DEFAULT_PROPERTY='sc-domain:treeofsophia.com';
+export const GSC_DEFAULT_PROPERTY='https://treeofsophia.com/';
 export const GSC_MAX_DAYS=31;
 export const GSC_MAX_ROWS=50_000;
 export const GSC_PAGE_SIZE=25_000;
 export const GSC_MAX_INSPECT_PATHS=10;
-const ALLOWED_PROPERTIES=new Set([GSC_DEFAULT_PROPERTY,'https://treeofsophia.com/']);
+const ALLOWED_PROPERTIES=new Set([GSC_DEFAULT_PROPERTY,'sc-domain:treeofsophia.com']);
 const REPO_ROOT=resolve(fileURLToPath(new URL('../../../../',import.meta.url)));
 const DEMAND_CLI=fileURLToPath(new URL('./demand-cli.mjs',import.meta.url));
 const API_ROOT='https://www.googleapis.com/webmasters/v3/sites/';

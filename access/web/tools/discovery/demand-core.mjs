@@ -231,14 +231,14 @@ const criteria={
  citation:['Resolve the exact work, version, revision and source unit.','Test the stable citation URL and show its edition and range.'],
  research:['Review the source query against existing pages and aliases.','If no exact coverage exists, propose a bounded research candidate with primary sources and human review; do not mint an ontology record automatically.']
 };
-function pageLookup(index){
+export function pageLookup(index,{includeFiles=false}={}){
   const byPath=new Map();
   for(const page of index.pages)for(const suffix of ['',...(page.addresses??[])]){
     const path=page.path+suffix;
     if(byPath.has(path))throw new TypeError('Duplicate public address '+path);
     byPath.set(path,page);
   }
-  for(const page of index.pages)if(page.index)for(const f of page.files??[]){
+  if(includeFiles)for(const page of index.pages)if(page.index)for(const f of page.files??[]){
     if(f.path?.startsWith('/read/download/'))byPath.set(f.path,page);
   }
   return byPath;
@@ -248,13 +248,16 @@ function urlMatches(row,byPath,origin){
   return page?[{id:page.id,match:'exact_path',pages:[{lang:page.lang,kind:page.kind,path,alias:page.title}]}]:[];
 }
 export function analyzeDemand({index,imports,origin='https://treeofsophia.com',now=new Date().toISOString(),technicalThreshold={minImpressions:20,maxPosition:10,maxCtr:.01}}){
-  validateDiscoveryIndex(index);const aliases=aliasIndex(index),byPath=pageLookup(index),observations=[];
+  validateDiscoveryIndex(index);const aliases=aliasIndex(index),byPath=pageLookup(index,{includeFiles:true}),observations=[];
   const byId=new Map();
   for(const page of index.pages)if(!byId.has(page.id)||page.lang==='en')byId.set(page.id,page);
   for(const [sourceIndex,source]of imports.entries())for(const row of source.rows){
     const nameMatch=row.query?matchTerm(row.query,aliases):[];
     const pathMatch=row.measurement==='google_trends_relative'?[]:urlMatches(row,byPath,origin);
-    const targets=[...new Map([...pathMatch,...nameMatch].map(x=>[x.id,x])).values()];
+    // An alias can identify the edition, but only the landing path identifies its passage.
+    const byTarget=new Map(pathMatch.map(x=>[x.id,x]));
+    for(const match of nameMatch)if(!byTarget.has(match.id))byTarget.set(match.id,match);
+    const targets=[...byTarget.values()];
     const intents=row.query?classifyIntent(row.query):[];
     const pathIds=new Set(pathMatch.map(x=>x.id)),aliasIds=new Set(nameMatch.map(x=>x.id));
     const owner=byPath.get(normPath(row.page,origin));

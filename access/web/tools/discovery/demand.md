@@ -56,7 +56,7 @@ The CLI is local-only. It requires no API key, sends no report to Google, Bing, 
 
 ## Optional Google Search Console API fetch
 
-For an owner-authorized, one-time read-only fetch, `demand-gsc.mjs` obtains Search Analytics rows for `query,page` and immediately invokes the existing demand CLI. It accepts only the `sc-domain:treeofsophia.com` or `https://treeofsophia.com/` property. The date window is inclusive and limited to 31 days; the output cap is 50,000 rows by default and can only be lowered with `--max-rows`.
+For an owner-authorized, one-time read-only fetch, `demand-gsc.mjs` obtains Search Analytics rows for `query,page` and immediately invokes the existing demand CLI. The default property is the URL prefix `https://treeofsophia.com/`. Use `--property sc-domain:treeofsophia.com` for a separately verified domain property. The date window is inclusive and limited to 31 days; the output cap is 50,000 rows by default and can only be lowered with `--max-rows`.
 
 Provide an already-issued OAuth access token only through `GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN`. The script does not run an OAuth flow, look for credentials, accept a token argument, or persist/print the token. The token should carry Google's read-only `https://www.googleapis.com/auth/webmasters.readonly` scope. Requests use finalized `web` data and Google’s official Search Analytics endpoint. See [Search Analytics: query](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) and [Authorize Requests](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing).
 
@@ -149,7 +149,7 @@ Each window must contain one import from the same search provider, with equal-le
 
 ## Inspect explicitly selected Search Console URLs
 
-The optional `demand-inspect.mjs` command checks only exact canonical paths already present in `discovery.json`; it never scans the index automatically. Select at most ten paths per run:
+The optional `demand-inspect.mjs` command checks up to ten explicit HTML addresses in `discovery.json`. Supply a page path or the exact path formed by appending an edition’s listed section, unit or quotation address to its path. Downloads are excluded.
 
 ```sh
 node access/web/tools/discovery/demand-inspect.mjs \

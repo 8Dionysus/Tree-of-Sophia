@@ -2,7 +2,7 @@
 import {readFile,rm} from 'node:fs/promises';
 import {basename,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {validateDiscoveryIndex} from './demand-core.mjs';
+import {pageLookup,validateDiscoveryIndex} from './demand-core.mjs';
 import {createPrivateOutput,GSC_DEFAULT_PROPERTY,GSC_MAX_INSPECT_PATHS,GSC_TOKEN_ENV,gscReadOnlyPost,validateGscProperty,writePrivateFile} from './demand-gsc.mjs';
 
 const ENDPOINT='https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
@@ -34,12 +34,12 @@ function projectResult(selection,payload){
 function selectedPaths(index,paths){
   if(!Array.isArray(paths)||paths.length<1||paths.length>GSC_MAX_INSPECT_PATHS)throw new RangeError(`Select 1 to ${GSC_MAX_INSPECT_PATHS} paths explicitly with --path.`);
   if(new Set(paths).size!==paths.length)throw new TypeError('Selected paths must be unique.');
-  const origin='https://treeofsophia.com';
+  const origin='https://treeofsophia.com',byPath=pageLookup(index);
   return paths.map(path=>{
     if(typeof path!=='string'||!path.startsWith('/')||path.startsWith('//')||path.includes('?')||path.includes('#'))throw new TypeError('Each --path must be an exact canonical path from discovery.json.');
-    const pages=index.pages.filter(page=>page.path===path);if(!pages.length)throw new TypeError(`Selected path is not in discovery.json: ${path}`);
+    const page=byPath.get(path);if(!page)throw new TypeError(`Selected path is not in discovery.json: ${path}`);
     const url=new URL(path,origin);if(url.origin!==origin||decodeURI(url.pathname)!==path||url.search||url.hash)throw new TypeError('Selected path must resolve canonically to treeofsophia.com.');
-    return {path,url:url.href,pageIds:pages.map(page=>({id:page.id,kind:page.kind,lang:page.lang}))};
+    return {path,url:url.href,pageIds:[{id:page.id,kind:page.kind,lang:page.lang}]};
   });
 }
 function isStopError(error){return error.kind!=='missing_token';}
@@ -90,5 +90,12 @@ function parseArgs(args){
 }
 function help(){return `Usage:\n  node ${basename(new URL(import.meta.url).pathname)} --index discovery.json --path /canonical/path/ [--path /another/] --out PRIVATE_DIR [--property PROPERTY]\n\nReads ${GSC_TOKEN_ENV} from the environment only. Checks at most ${GSC_MAX_INSPECT_PATHS} explicitly selected paths from discovery.json.\n`}
 function safeError(error,token){const message=String(error?.message??'Unknown error.');return token?message.split(token).join('[redacted]'):message;}
-async function main(){const args=parseArgs(process.argv.slice(2));if(args.help){process.stdout.write(help());return;}const result=await runDemandInspection({...args,token:process.env[GSC_TOKEN_ENV]});process.stdout.write(JSON.stringify({schema:'tos.gsc.url-inspection-run.v1',...result},null,2)+'\n');}
+async function main(){
+  const args=parseArgs(process.argv.slice(2));
+  if(args.help){process.stdout.write(help());return;}
+  const result=await runDemandInspection({
+    indexPath:args.index,outPath:args.out,paths:args.paths,property:args.property,token:process.env[GSC_TOKEN_ENV]
+  });
+  process.stdout.write(JSON.stringify({schema:'tos.gsc.url-inspection-run.v1',...result},null,2)+'\n');
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(error=>{process.stderr.write(`demand-inspect: ${safeError(error,process.env[GSC_TOKEN_ENV])}\n`);process.exitCode=1;});

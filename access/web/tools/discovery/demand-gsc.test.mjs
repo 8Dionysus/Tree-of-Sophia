@@ -16,9 +16,9 @@ test('validates calendar dates, ordering and a bounded inclusive period',()=>{
  assert.throws(()=>validateGscRange('2026-01-01','2026-02-01'),/limited to 31/);
 });
 
-test('paginates Search Analytics at requested offsets and uses only the fixed domain property',async()=>{
+test('paginates Search Analytics at requested offsets for an explicitly selected domain property',async()=>{
  const calls=[];const pages=[response([row('Thus Spoke Zarathustra')]),response([])];
- const report=await fetchGscSearchAnalytics({token:'in-memory-token',startDate:'2026-01-01',endDate:'2026-01-31',fetchImpl:async(url,options)=>{calls.push({url,options});return pages.shift();},pageSize:1,maxRows:2});
+ const report=await fetchGscSearchAnalytics({property:'sc-domain:treeofsophia.com',token:'in-memory-token',startDate:'2026-01-01',endDate:'2026-01-31',fetchImpl:async(url,options)=>{calls.push({url,options});return pages.shift();},pageSize:1,maxRows:2});
  assert.equal(report.rows.length,1);assert.equal(report.retrieval.truncated,false);assert.equal(report.retrieval.sourceMayOmitRows,true);
  assert.equal(calls.length,2);assert.match(calls[0].url,/sc-domain%3Atreeofsophia.com/u);assert.equal(new URL(calls[0].url).host,'www.googleapis.com');
  assert.equal(calls[0].options.headers.authorization,'Bearer in-memory-token');assert.equal(calls[0].options.redirect,'error');

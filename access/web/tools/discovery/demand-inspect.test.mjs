@@ -1,10 +1,12 @@
 import {test} from 'vitest';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm,stat,writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {inspectSelectedUrls,runDemandInspection} from './demand-inspect.mjs';
-import {GSC_DEFAULT_PROPERTY,GSC_MAX_INSPECT_PATHS} from './demand-gsc.mjs';
+import {GSC_DEFAULT_PROPERTY,GSC_MAX_INSPECT_PATHS,GSC_TOKEN_ENV} from './demand-gsc.mjs';
 
 const paths=['/read/en/zarathustra/','/read/ru/zarathustra/'];
 const index={schema:'tos.discovery.v1',revision:'fixture-revision',pages:paths.map((path,i)=>({id:`work.zarathustra.${i}`,kind:'work',lang:i?'ru':'en',path,title:'Zarathustra',aliases:[],related:[]}))};
@@ -47,5 +49,25 @@ test('writes an opt-in report privately and never writes the token',async()=>{
   const json=await readFile(join(result.outPath,'url-inspection.json'),'utf8');
   assert.equal((await stat(result.outPath)).mode&0o777,0o700);assert.equal((await stat(join(result.outPath,'url-inspection.json'))).mode&0o777,0o600);
   assert.equal(json.includes('never-save-inspection-token'),false);assert.match(json,/lastCrawlTime/u);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('the inspection CLI accepts exact child paths and records missing credentials without a request',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'tos-inspect-cli-'));
+ try{
+  const file=join(root,'discovery.json'),out=join(root,'inspection');
+  const edition={id:'edition',kind:'edition',lang:'de',title:'Edition',aliases:[],related:[],
+    path:'/read/text/edition/',index:'/read/index/edition.json',addresses:['section/one/']};
+  await writeFile(file,JSON.stringify({...index,pages:[...index.pages,edition]}));
+  const selected=[paths[0],edition.path+edition.addresses[0]];
+  const cli=fileURLToPath(new URL('./demand-inspect.mjs',import.meta.url));
+  const run=execFileSync(process.execPath,[cli,'--index',file,'--out',out,...selected.flatMap(path=>['--path',path])],
+    {env:{...process.env,[GSC_TOKEN_ENV]:''},encoding:'utf8'});
+  const report=JSON.parse(await readFile(join(out,'url-inspection.json'),'utf8'));
+  assert.equal(JSON.parse(run).requestCount,0);
+  assert.equal(report.property,'https://treeofsophia.com/');
+  assert.deepEqual(report.checks.map(c=>c.path),selected);
+  assert.equal(report.checks[1].pageIds[0].id,edition.id);
+  assert.ok(report.checks.every(c=>c.status==='UNKNOWN'&&!c.requested&&c.errors[0].kind==='missing_token'));
  }finally{await rm(root,{recursive:true,force:true});}
 });

@@ -94,11 +94,17 @@ test('resolves exact section and quote addresses and keeps unmatched questions s
   'unknown book,/read/text/edition/missing/,18',
   'another book,/read/text/edition/section/missing/,21',
   'Zarathustra in Thus Spoke Zarathustra,,22',
+  'Edition citation,/read/text/edition/u1/,48',
  ].join('\n')});
  const result=analyzeDemand({index:{...index,pages},imports:[{id:'pages',rows}]});
- assert.deepEqual(result.observations.map(r=>r.matchStatus),['matched','matched','unmapped','unmapped','ambiguous']);
+ assert.deepEqual(result.observations.map(r=>r.matchStatus),['matched','matched','unmapped','unmapped','ambiguous','matched']);
  assert.deepEqual(result.observations[0].targetIds,['edition','work.zarathustra']);
  assert.equal(result.observations[1].matches[0].pages[0].path,'/read/text/edition/'+quote);
+ const same=result.observations[5];
+ assert.deepEqual(same.targetIds,['edition']);
+ assert.equal(same.matches[0].match,'exact_path');
+ assert.equal(same.matches[0].pages[0].path,'/read/text/edition/u1/');
+ assert.deepEqual(result.recommendations.find(r=>r.kind==='citation').publicPaths,['/read/text/edition/u1/']);
  assert.equal(result.recommendations.filter(t=>!t.targetIds.length).length,2);
  assert.ok(result.recommendations.every(t=>!t.queryFingerprints.includes(undefined)));
 });
