@@ -1,0 +1,129 @@
+{
+ "schema": "tos.bonsai.knower.catalogue.v1",
+ "posture": {
+  "ru": "Авторский слой стенда: русские и английские названия произведений, ветвь, к которой стенд относит каждое из них, кольца, которые издание держит отдельно или не держит вовсе, и рабочие ключи произведений в карте прививки. Немецкие названия, категории, сиглы и группы записей берутся из наблюдённого оглавления издания, а не отсюда.",
+  "en": "The stand's authored layer: the Russian and English titles of the works, the branch the stand places each in, the rings the edition keeps apart or does not hold, and the works' keys in the graft map. German titles, categories, sigla and notebook groups come from the observed contents of the edition, not from here."
+ },
+ "author": "friedrich-nietzsche",
+ "edition": {
+  "id": "ekgwb",
+  "title": "Digitale Kritische Gesamtausgabe Werke und Briefe (eKGWB)",
+  "responsibility": {
+   "ru": "Фридрих Ницше; цифровое критическое издание под редакцией Паоло Д’Иорио на основе Критического полного собрания сочинений и писем под редакцией Джорджо Колли и Маццино Монтинари (KGW, KGB; Берлин; Нью-Йорк: де Грюйтер, 1967–); Nietzsche Source.",
+   "en": "Friedrich Nietzsche; digital critical edition edited by Paolo D’Iorio on the basis of the critical complete works and letters edited by Giorgio Colli and Mazzino Montinari (KGW, KGB; Berlin and New York: de Gruyter, 1967–); Nietzsche Source."
+  },
+  "locator": "https://www.nietzschesource.org/#eKGWB/{siglum}",
+  "rights": {
+   "ref": "tos.rights.ekgwb.za-i-vorrede-1.v1",
+   "posture": "locator-only",
+   "note": {
+    "ru": "Стенд держит сиглы и локаторы издания как публичные библиографические метаданные, как это допускает запись прав Древа об eKGWB. Тексты издания распространяются по CC BY-NC-ND 4.0 и остаются вне стенда. Страницы с текстами (/texts/) файл robots.txt сайта закрывает для автоматического чтения; стенд их не читает, адреса единиц приходят другим путём.",
+    "en": "The stand keeps the edition's sigla and locators as public bibliographic metadata, as the Tree's rights record for eKGWB allows. The edition's texts are licensed CC BY-NC-ND 4.0 and stay outside the stand. The site's robots.txt closes the text pages (/texts/) to automated readers; the stand reads none of them, and the addresses of units come by another route."
+   }
+  }
+ },
+ "categories": {
+  "published": {"edition_label": "Published Works", "holds": "works", "label": {"ru": "Опубликованные произведения", "en": "Published works"}},
+  "private-print": {"edition_label": "Private Publications", "holds": "works", "label": {"ru": "Частные издания", "en": "Private prints"}},
+  "authorized-manuscript": {"edition_label": "Authorized Manuscripts", "holds": "works", "label": {"ru": "Рукописи, подготовленные к печати", "en": "Manuscripts prepared for print"}},
+  "posthumous-writing": {"edition_label": "Posthumous Writings", "holds": "works", "label": {"ru": "Неопубликованные сочинения", "en": "Unpublished writings"}},
+  "nachlass": {"edition_label": "Posthumous Fragments", "holds": "groups", "label": {"ru": "Посмертные фрагменты: группы записей", "en": "Posthumous fragments: notebook groups"}},
+  "letters": {"edition_label": "Letters", "holds": "ring", "label": {"ru": "Письма", "en": "Letters"}}
+ },
+ "works": {
+  "GT": {"work": "die-geburt-der-tragoedie-aus-dem-geiste", "branch": "run-1869", "title": {"ru": "Рождение трагедии", "en": "The Birth of Tragedy"}, "placement": {"ru": "Первое издание — 1872 г.", "en": "First edition 1872."}},
+  "DS": {"work": "david-strauss-der-bekenner-und-der-schriftsteller", "branch": "run-1869", "title": {"ru": "Давид Штраус, исповедник и писатель", "en": "David Strauss, the Confessor and the Writer"}, "placement": {"ru": "Первая из «Несвоевременных размышлений», 1873 г.", "en": "The first of the Untimely Meditations, 1873."}},
+  "HL": {"work": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben", "branch": "run-1869", "title": {"ru": "О пользе и вреде истории для жизни", "en": "On the Uses and Disadvantages of History for Life"}, "placement": {"ru": "Вторая из «Несвоевременных размышлений», 1874 г.", "en": "The second of the Untimely Meditations, 1874."}},
+  "SE": {"work": "schopenhauer-als-erzieher", "branch": "run-1869", "title": {"ru": "Шопенгауэр как воспитатель", "en": "Schopenhauer as Educator"}, "placement": {"ru": "Третья из «Несвоевременных размышлений», 1874 г.", "en": "The third of the Untimely Meditations, 1874."}},
+  "WB": {"work": "richard-wagner-in-bayreuth", "branch": "run-1875", "title": {"ru": "Рихард Вагнер в Байрейте", "en": "Richard Wagner in Bayreuth"}, "placement": {"ru": "Четвёртая из «Несвоевременных размышлений», 1876 г.", "en": "The fourth of the Untimely Meditations, 1876."}},
+  "NJ": {"work": "ein-neujahrswort", "branch": "run-1869", "title": {"ru": "Новогоднее слово", "en": "A New Year’s Word"}, "placement": {"ru": "Короткое печатное выступление базельских лет; год сверяется с первой публикацией.", "en": "A short printed piece of the Basel years; its year is to be read from its first print."}},
+  "MA-I": {"work": "menschliches-allzumenschliches", "branch": "run-1875", "title": {"ru": "Человеческое, слишком человеческое I", "en": "Human, All Too Human I"}, "placement": {"ru": "Первое издание — 1878 г.; вступительное предисловие добавлено в новом издании 1886 г.", "en": "First edition 1878; the introductory preface was added in the new edition of 1886."}},
+  "MA-II": {"work": "menschliches-allzumenschliches", "branch": "run-1875", "title": {"ru": "Человеческое, слишком человеческое II", "en": "Human, All Too Human II"}, "placement": {"ru": "Соединяет «Смешанные мнения и изречения» (1879) и «Странника и его тень» (1880); вторым томом с предисловием — в 1886 г.", "en": "Joins Assorted Opinions and Maxims (1879) and The Wanderer and His Shadow (1880); a second volume with a preface in 1886."}},
+  "M": {"work": "morgenroethe", "branch": "run-1880", "title": {"ru": "Утренняя заря", "en": "Daybreak"}, "placement": {"ru": "Первое издание — 1881 г.; предисловие — 1886 г.", "en": "First edition 1881; the preface 1886."}},
+  "IM": {"work": "idyllen-aus-messina", "branch": "run-1880", "title": {"ru": "Мессинские идиллии", "en": "Idylls from Messina"}, "placement": {"ru": "Напечатаны в журнале в 1882 г.", "en": "Printed in a journal in 1882."}},
+  "FW": {"work": "die-froehliche-wissenschaft", "branch": "run-1880", "title": {"ru": "Весёлая наука", "en": "The Gay Science"}, "placement": {"ru": "Первое издание (книги I–IV) — 1882 г.; пятая книга, предисловие и «Песни принца Фогельфрай» — во втором издании 1887 г. Ветвь — по первому изданию; поздний слой ждёт датировки по единицам.", "en": "First edition (Books I–IV) 1882; the fifth book, the preface and the Songs of Prince Vogelfrei in the second edition of 1887. The branch follows the first edition; the later stratum awaits a dating by units."}},
+  "Za-I": {"work": "also-sprach-zarathustra", "branch": "run-1882", "title": {"ru": "Так говорил Заратустра I", "en": "Thus Spoke Zarathustra I"}, "placement": {"ru": "Первое издание — 1883 г.", "en": "First edition 1883."}},
+  "Za-II": {"work": "also-sprach-zarathustra", "branch": "run-1882", "title": {"ru": "Так говорил Заратустра II", "en": "Thus Spoke Zarathustra II"}, "placement": {"ru": "Первое издание — 1883 г.", "en": "First edition 1883."}},
+  "Za-III": {"work": "also-sprach-zarathustra", "branch": "run-1882", "title": {"ru": "Так говорил Заратустра III", "en": "Thus Spoke Zarathustra III"}, "placement": {"ru": "Первое издание — 1884 г.", "en": "First edition 1884."}},
+  "Za-IV": {"work": "also-sprach-zarathustra", "branch": "run-1882", "title": {"ru": "Так говорил Заратустра IV", "en": "Thus Spoke Zarathustra IV"}, "placement": {"ru": "Частное издание 1885 г.", "en": "Private print of 1885."}},
+  "JGB": {"work": "jenseits-von-gut-und-boese", "branch": "run-1885", "title": {"ru": "По ту сторону добра и зла", "en": "Beyond Good and Evil"}, "placement": {"ru": "Первое издание — 1886 г.", "en": "First edition 1886."}},
+  "GM": {"work": "zur-genealogie-der-moral", "branch": "run-1885", "title": {"ru": "К генеалогии морали", "en": "On the Genealogy of Morality"}, "placement": {"ru": "Первое издание — 1887 г.", "en": "First edition 1887."}},
+  "WA": {"work": "der-fall-wagner", "branch": "run-1885", "title": {"ru": "Казус Вагнер", "en": "The Case of Wagner"}, "placement": {"ru": "Первое издание — 1888 г.", "en": "First edition 1888."}},
+  "GD": {"work": "goetzen-daemmerung", "branch": "run-1885", "title": {"ru": "Сумерки идолов", "en": "Twilight of the Idols"}, "placement": {"ru": "Написано в 1888 г.; первое издание — в начале 1889 г.", "en": "Written in 1888; first edition early in 1889."}},
+  "SGT": {"work": "sokrates-und-die-griechische-tragoedie", "branch": "run-1869", "title": {"ru": "Сократ и греческая трагедия", "en": "Socrates and Greek Tragedy"}, "placement": {"ru": "Частное издание 1871 г.", "en": "Private print of 1871."}},
+  "NW": {"work": "nietzsche-contra-wagner", "branch": "run-1885", "title": {"ru": "Ницше против Вагнера", "en": "Nietzsche contra Wagner"}, "placement": {"ru": "Составлено в конце 1888 г.; частный тираж не был разослан.", "en": "Compiled at the end of 1888; the private print was not sent out."}},
+  "AC": {"work": "der-antichrist", "branch": "run-1885", "title": {"ru": "Антихрист", "en": "The Antichrist"}, "placement": {"ru": "Завершено в 1888 г.; издано посмертно.", "en": "Completed in 1888; published posthumously."}},
+  "EH": {"work": "ecce-homo", "branch": "run-1885", "title": {"ru": "Ecce homo", "en": "Ecce Homo"}, "placement": {"ru": "Завершено в 1888 г.; издано посмертно.", "en": "Completed in 1888; published posthumously."}},
+  "DD": {"work": "dionysos-dithyramben", "branch": "run-1885", "title": {"ru": "Дионисовы дифирамбы", "en": "Dionysian Dithyrambs"}, "placement": {"ru": "Подготовлены к печати на рубеже 1888 и 1889 гг.", "en": "Prepared for print at the turn of 1888 and 1889."}},
+  "GMD": {"work": "das-griechische-musikdrama", "branch": "run-1869", "title": {"ru": "Греческая музыкальная драма", "en": "The Greek Music Drama"}, "placement": {"ru": "Базельский доклад 1870 г.", "en": "A Basel lecture of 1870."}},
+  "ST": {"work": "sokrates-und-die-tragoedie", "branch": "run-1869", "title": {"ru": "Сократ и трагедия", "en": "Socrates and Tragedy"}, "placement": {"ru": "Базельский доклад 1870 г.", "en": "A Basel lecture of 1870."}},
+  "DW": {"work": "die-dionysische-weltanschauung", "branch": "run-1869", "title": {"ru": "Дионисическое миросозерцание", "en": "The Dionysian World View"}, "placement": {"ru": "Написано в 1870 г.", "en": "Written in 1870."}},
+  "GG": {"work": "die-geburt-des-tragischen-gedankens", "branch": "run-1869", "title": {"ru": "Рождение трагической мысли", "en": "The Birth of Tragic Thought"}, "placement": {"ru": "Написано в 1870 г.", "en": "Written in 1870."}},
+  "BA": {"work": "ueber-die-zukunft-unserer-bildungsanstalten", "branch": "run-1869", "title": {"ru": "О будущности наших образовательных учреждений", "en": "On the Future of Our Educational Institutions"}, "placement": {"ru": "Базельские доклады 1872 г.", "en": "Basel lectures of 1872."}},
+  "CV": {"work": "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern", "branch": "run-1869", "title": {"ru": "Пять предисловий к пяти ненаписанным книгам", "en": "Five Prefaces to Five Unwritten Books"}, "placement": {"ru": "Написано в 1872 г.", "en": "Written in 1872."}},
+  "PHG": {"work": "die-philosophie-im-tragischen-zeitalter-der-griechen", "branch": "run-1869", "title": {"ru": "Философия в трагическую эпоху Греции", "en": "Philosophy in the Tragic Age of the Greeks"}, "placement": {"ru": "Написано около 1873 г.", "en": "Written about 1873."}},
+  "WL": {"work": "ueber-wahrheit-und-luege-im-aussermoralischen-sinne", "branch": "run-1869", "title": {"ru": "Об истине и лжи во вненравственном смысле", "en": "On Truth and Lie in an Extra-Moral Sense"}, "placement": {"ru": "Написано в 1873 г.", "en": "Written in 1873."}},
+  "MD": {"work": "mahnruf-an-die-deutschen", "branch": "run-1869", "title": {"ru": "Воззвание к немцам", "en": "Exhortation to the Germans"}, "placement": {"ru": "Написано в 1873 г.", "en": "Written in 1873."}}
+ },
+ "placement_posture": {
+  "ru": "Место произведения на ветви — предложение стенда по порядку сочинения; годы в его словах ещё не сверены с титулами первых изданий и сверяются, когда приходят свидетели.",
+  "en": "A work's place on a branch is the stand's proposal by the order of composition; the years in its words are not yet checked against the title pages of the first editions and are checked as the witnesses arrive."
+ },
+ "rings": {
+  "letters": {
+   "state": "declared",
+   "category": "letters",
+   "label": {"ru": "Письма", "en": "Letters"},
+   "note": {
+    "ru": "Письма Ницше по годам (BVN) и письма к нему, которые издание держит (BAN, 1881–1883). Кольцо названо, но ещё не посажено: оно нарастает после произведений и тетрадей.",
+    "en": "Nietzsche's letters by year (BVN) and the letters to him the edition holds (BAN, 1881–1883). The ring is named but not yet planted: it grows after the works and the notebooks."
+   }
+  },
+  "early": {
+   "state": "gap",
+   "label": {"ru": "Юношеские и филологические сочинения, лекции", "en": "Early and philological writings, lectures"},
+   "note": {
+    "ru": "Сочинения школьных и студенческих лет, филологические работы и университетские лекции в оглавление eKGWB не входят. Их адреса и свидетели ещё предстоит найти; до тех пор кольцо — явный пробел.",
+    "en": "The writings of the school and student years, the philological work and the university lectures are not in the eKGWB contents. Their addresses and witnesses are still to be found; until then the ring is an explicit gap."
+   }
+  },
+  "compilations": {
+   "state": "excluded",
+   "label": {"ru": "Посмертные компиляции", "en": "Posthumous compilations"},
+   "note": {
+    "ru": "«Воля к власти» (1901, 1906) составлена из тетрадей издателями Архива Ницше; это не произведение Ницше. Стенд читает эти записи в их группах.",
+    "en": "The Will to Power (1901, 1906) was compiled from the notebooks by the editors of the Nietzsche Archive; it is not a work of Nietzsche's. The stand reads those notes in their groups."
+   }
+  }
+ },
+ "resolved": ["also-sprach-zarathustra", "jenseits-von-gut-und-boese", "zur-genealogie-der-moral", "der-fall-wagner", "goetzen-daemmerung", "der-antichrist", "ecce-homo"],
+ "first_editions": {
+  "posture": {
+   "ru": "Путь адресов, который выбрал оператор 2026-12-08 (TOS-D-0106): единицы опубликованных произведений адресуются по свидетелям первых изданий, которые держит Древо, а не по страницам eKGWB. Первое ли издание держит Древо, решает не стенд, а утверждение Древа о первой публикации произведения: издание первое, если утверждение называет его своим этапом. Позднее издание адресов не даёт: оператор подтвердил это 2026-12-08, и адреса произведения, первого издания которого Древо не держит, ждут этого издания. У тетрадей посмертных записей первых изданий нет, их адреса остаются открытыми.",
+   "en": "The route for addresses the operator chose on 2026-12-08 (TOS-D-0106): the units of the published works are addressed from witnesses of first editions the Tree holds, not from the pages of the eKGWB. Whether an edition the Tree holds is the first is decided not by the stand but by the Tree's claim of the work's first publication: an edition is first when that claim names it as one of its stages. A later edition gives no addresses: the operator confirmed this on 2026-12-08, and the addresses of a work whose first edition the Tree does not hold wait for that edition. The notebooks of the posthumous papers have no first editions; their addresses stay open."
+  },
+  "claims": "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl",
+  "works": {
+   "GT": {"open": {"url": "https://www.deutschestextarchiv.de/book/show/nietzsche_tragoedie_1872", "discovery": "tos.discovery.jenseits-naumann-1886-open-scan-witness.2026-07-28", "label": "Nietzsche, Friedrich: Die Geburt der Tragödie aus dem Geiste der Musik. Leipzig, 1872."}},
+   "Za-I": {"claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology", "stage": "part_i_first_print", "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.chemnitz-schmeitzner-1883-part-1", "stand": "zarathustra", "part": "I"},
+   "Za-II": {"claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology", "stage": "part_ii_first_print", "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.chemnitz-schmeitzner-1883-part-2", "stand": "zarathustra", "part": "II"},
+   "Za-III": {"claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology", "stage": "part_iii_first_print", "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.chemnitz-schmeitzner-1884-part-3", "stand": "zarathustra", "part": "III"},
+   "Za-IV": {"claim": "tos.claim.work.also-sprach-zarathustra.first-publication-chronology", "stage": "part_iv_private_print", "edition": "tos.edition.friedrich-nietzsche.also-sprach-zarathustra.leipzig-naumann-1891-part-4", "stand": "zarathustra", "part": "IV"},
+   "JGB": {"claim": "tos.claim.work.jenseits-von-gut-und-boese.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.jenseits-von-gut-und-boese.leipzig-c-g-naumann-1886", "map": "ToS/source-witnesses/works/friedrich-nietzsche/jenseits-von-gut-und-boese/expressions/de-naumann-1886/editions/leipzig-c-g-naumann-1886/items/internet-archive-google-harvard-scan-pdf/structure/numbered-unit-page-map.json"},
+   "GM": {"claim": "tos.claim.work.zur-genealogie-der-moral.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.zur-genealogie-der-moral.leipzig-c-g-naumann-1892-second"},
+   "WA": {"claim": "tos.claim.work.der-fall-wagner.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.der-fall-wagner.leipzig-c-g-naumann-1888", "map": "ToS/source-witnesses/works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/structure/hierarchical-numbered-unit-page-map.json"},
+   "GD": {"claim": "tos.claim.work.goetzen-daemmerung.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.goetzen-daemmerung.leipzig-c-g-naumann-1889", "map": "ToS/source-witnesses/works/friedrich-nietzsche/goetzen-daemmerung/expressions/de-naumann-1889/editions/leipzig-c-g-naumann-1889/items/mdz-bsb-scan-pdf/structure/hierarchical-numbered-unit-page-map.json"},
+   "AC": {"claim": "tos.claim.work.der-antichrist.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1906"},
+   "EH": {"claim": "tos.claim.work.ecce-homo.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.ecce-homo.leipzig-insel-verlag-1908", "map": "ToS/source-witnesses/works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/structure/hierarchical-numbered-unit-page-map.json"}
+  },
+  "warnings_ru": {
+   "also-sprach-zarathustra": "1883 — самая ранняя открытая часть; 1885 замыкает историческую частную последовательность из четырёх частей и не означает, что все четыре части тогда стали общедоступны.",
+   "der-antichrist": "Первая печать 1895 года посмертна и прошла через вмешательство редактора; её дата не указывает на текст, одобренный автором, или на критический текст.",
+   "der-fall-wagner": "Дата официальной публикации не сводит в одно событие более ранние этапы рукописи, дополнений, корректуры, печати и номинального выпуска.",
+   "ecce-homo": "Публикация 1908 года посмертна и редакторская; её дата не может означать завершения, окончательного намерения автора или критического текста.",
+   "goetzen-daemmerung": "Январь 1889 года — грань открытой продажи; печать и получение Ницше готовых экземпляров пришлись на ноябрь 1888 года, а на титуле стоит 1889.",
+   "jenseits-von-gut-und-boese": "Дата первой печати 1886 года не делает поздние авторские исправления в экземпляре C 4619 свидетельством более ранней публикации и не меняет их отдельного статуса свидетеля.",
+   "zur-genealogie-der-moral": "Первая печать 1887 года отлична от точного локального экземпляра второго издания 1892 года и от хронологии рукописи, корректурных листов и критического текста."
+  }
+ }
+}

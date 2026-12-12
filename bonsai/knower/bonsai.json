@@ -1,0 +1,122 @@
+{
+ "schema": "tos.bonsai.v1",
+ "id": "knower",
+ "title": {
+  "ru": "Познающий",
+  "en": "The Knower"
+ },
+ "stand": {
+  "path": "/knower/",
+  "profile": "knower",
+  "consumer": "access/web/src/public-research/"
+ },
+ "posture": {
+  "ru": "Мини-Древо стенда «Познающий»: одна мысль Ницше — познающий, der Erkennende, «мы, познающие» — сквозь всё, что он написал. Сначала сажается основа: все произведения, группы посмертных записей, письма и пробелы так, как их делит справочное издание, с ветвями и хронологией; ядро мысли вырастет на ней. Стенд ещё не открыт. Всё здесь — предложение стенда; в Древо оно попадает только через экспорт кандидатов и маршруты владельцев источников.",
+  "en": "The Knower stand's mini-Tree: one thought of Nietzsche's — the knower, der Erkennende, \"we knowers\" — through everything he wrote. The foundation is planted first: all works, notebook groups, letters and gaps as the reference edition divides them, with branches and chronology; the core of the thought will grow on it. The stand is not open yet. Everything here is the stand's proposal; it reaches the Tree only as exported candidates through the source owners' routes."
+ },
+ "graft": {
+  "tree_revision": "2f2b49a632f9393014c3bb477007f38dc8684380",
+  "grafted": "2026-12-08",
+  "note": {
+   "ru": "Ревизия Древа и дайджесты контрактов и реестров, по которым бонсай сложен. Изменение контракта или реестра сообщается как сдвиг.",
+   "en": "The Tree revision and the digests of the contracts and registries the bonsai was shaped by. A changed contract or registry is reported as drift."
+  },
+  "contracts": {
+   "historicalDate": {
+    "path": "ToS/contracts/historical-claim.schema.json",
+    "sha256": "b3e9a2163e5b8b46f342643d7d0f84949017106fa50e942f83d2306abb887750"
+   },
+   "temporal_claim": {
+    "path": "ToS/contracts/source-temporal-claim.schema.json",
+    "schema_version": "tos_source_temporal_claim_v1",
+    "sha256": "b18e447fe2b6a0e3905c29f0705799fc40293c6e0d635d16bc71294c99d711b4"
+   },
+   "relation_claim": {
+    "path": "ToS/contracts/source-relation-claim.schema.json",
+    "schema_version": "tos_source_relation_claim_v1",
+    "sha256": "14a7bbf923b30ced37953649cfced1b10069adb2f63266c56aea7f115318defe"
+   },
+   "context_claim": {
+    "path": "ToS/contracts/historical-context-claim.schema.json",
+    "schema_version": "tos_historical_context_claim_v1",
+    "sha256": "15e5823b6b812494853076223025250afa9922636ff9509ec20129d8972f894d"
+   },
+   "claim_record": {
+    "path": "ToS/contracts/source-claim-record.schema.json",
+    "sha256": "a50dcc72c65d6429d9708f63c4d95ccdb2e429238be9d8a3b5d57e8a8f79e01d"
+   },
+   "historical_record": {
+    "path": "ToS/contracts/historical-record.schema.json",
+    "schema_version": "tos_historical_record_v1",
+    "sha256": "252cffe61616fd258254b71f42872ee2c8b9446901bd4383e47d21bf4e1376c2"
+   },
+   "relation_types": {
+    "path": "ToS/doctrine/semantic-interchange/relation-types.v1.json",
+    "sha256": "15a865261f47d0369923ad921eaa6baac23b109e80f6ed2f39b5fd127ff30fc7"
+   },
+   "entity_types": {
+    "path": "ToS/doctrine/semantic-interchange/entity-types.v1.json",
+    "sha256": "11963383a99b2ff1f86de963c84b301a9a8ac39a2a7e4ca5981221968f2d89ef"
+   }
+  }
+ },
+ "modules": [
+  {
+   "id": "oeuvre",
+   "path": "oeuvre.json",
+   "format": "tos.bonsai.oeuvre.v1",
+   "spec": "bonsai/CORE.md",
+   "role": {
+    "ru": "Основа: всё, что написал Ницше, как его делит справочное издание (eKGWB), — каждое произведение, группа посмертных записей и кольцо со своей сиглой, ветвью и категорией издания; без текста.",
+    "en": "The foundation: everything Nietzsche wrote as the reference edition (eKGWB) divides it — every work, notebook group and ring with its siglum, branch and the edition's category; no text."
+   },
+   "identities": "an entry is keyed by the edition's siglum; a siglum never changes once planted"
+  },
+  {
+   "id": "chronology",
+   "path": "chronology.json",
+   "format": "tos.bonsai.chronology.v1",
+   "role": {
+    "ru": "Годы жизни Ницше и записи каждой группы, датированные годом, которым издание помечает группу.",
+    "en": "Nietzsche's lifetime and the notes of every group, dated by the year the edition labels the group with."
+   }
+  },
+  {
+   "id": "identities",
+   "path": "identities.json",
+   "format": "tos.bonsai.identities.v1",
+   "role": {
+    "ru": "Карта прививки: какое произведение и какого агента Древа означает каждая запись и держит ли его Древо.",
+    "en": "The graft map: which Tree work and agent each entry stands for and whether the Tree holds it."
+   }
+  }
+ ],
+ "lenses": {
+  "tree": {
+   "positions": "group",
+   "short": {
+    "ru": "Древо",
+    "en": "Tree"
+   },
+   "groups": {
+    "ru": "ветви — серии нумерации групп записей; на них — произведения по категориям издания и группы записей",
+    "en": "branches are the numbering runs of the notebook groups; on them, the works by the edition's categories and the notebook groups"
+   }
+  },
+  "time": {
+   "positions": "measure",
+   "short": {
+    "ru": "Время",
+    "en": "Time"
+   },
+   "measures": {
+    "ru": "годы, как их датирует хронология бонсая",
+    "en": "years, as the bonsai's chronology dates them"
+   },
+   "groups": {
+    "ru": "строки — ветви; записи без датировки — вне шкалы",
+    "en": "rows are the branches; entries without a dating stand off the scale"
+   }
+  }
+ }
+}

@@ -7,6 +7,7 @@ import {chronologyIssues,readChronology} from '../../../../bonsai/lib/chronology
 import {placesIssues,readPlaces} from '../../../../bonsai/lib/places.mjs';
 import {createValidator} from '../../../../bonsai/lib/schema.mjs';
 import {bonsaiIds,checkBonsai,loadBonsai,treeContracts,treeRelations} from '../../../../bonsai/lib/graft.mjs';
+import {readWorld} from '../../tools/world/stands.mjs';
 import {bonsaiFor,loadBonsai as loadStandBonsai} from './bonsai.mjs';
 
 await Promise.all([loadStandBonsai('antiquity'),loadStandBonsai('zarathustra')]);
@@ -165,10 +166,13 @@ describe('every bonsai',()=>{
   const ids=bonsaiIds(root);
   // A bonsai exports datings once it keeps a chronology, and places once it keeps their module; Aesthetics dates its authors and works and names no places yet.
   const dated=ids.filter(id=>loadBonsai(root,id).modules.chronology);
-  it('is found at the repository root, one per stand',()=>{
-    expect(ids).toEqual(['aesthetics','antiquity','population','zarathustra']);
-    expect(dated).toEqual(['aesthetics','antiquity','population','zarathustra']);
-    for(const id of ids)expect(bonsaiFor(id)?.manifest?.id).toBe(id);
+  it('checks all foundations and exposes only the stands with a page',async()=>{
+    expect(ids).toEqual(['aesthetics','antiquity','knower','population','zarathustra']);
+    expect(dated).toEqual(ids);
+    const open=readWorld(root).stands.map(stand=>stand.id).sort();
+    expect(ids.filter(id=>bonsaiFor(id))).toEqual(open);
+    for(const id of open)expect(bonsaiFor(id)?.manifest?.id).toBe(id);
+    expect(await loadStandBonsai('knower')).toBeNull();
   });
   for(const id of ids)it(`${id}: its modules keep their contracts and its export fits the Tree's contracts`,()=>{
     const result=checkBonsai(root,id,{validator:contracts,relations});
