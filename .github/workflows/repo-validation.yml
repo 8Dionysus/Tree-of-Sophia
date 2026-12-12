@@ -32,6 +32,7 @@ jobs:
       software_mode: ${{ steps.select.outputs.software_mode }}
       worker: ${{ steps.select.outputs.worker }}
       rust: ${{ steps.select.outputs.rust }}
+      julia: ${{ steps.select.outputs.julia }}
       executor_sha256: ${{ steps.executors.outputs.executor_sha256 }}
       executor_manifest_sha256: ${{ steps.executors.outputs.executor_manifest_sha256 }}
     steps:
@@ -126,6 +127,46 @@ jobs:
             fi
             "$TOS_SOFTWARE_CI_EXECUTOR" plan --repo-root "$GITHUB_WORKSPACE" --base "$BASE_SHA" "${args[@]}"
           fi
+
+  julia:
+    name: Julia research
+    needs: plan
+    if: ${{ needs.plan.outputs.julia == 'true' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify the Julia runtime
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://julialang-s3.julialang.org/bin/linux/x64/1.13/julia-1.13.5-linux-x86_64.tar.gz \
+            --output julia.tar.gz
+          echo '3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1  julia.tar.gz' | sha256sum --check
+          tar -xzf julia.tar.gz
+          echo "$RUNNER_TEMP/julia-1.13.5/bin" >> "$GITHUB_PATH"
+          echo "JULIA_DEPOT_PATH=$RUNNER_TEMP/julia-depot:" >> "$GITHUB_ENV"
+          echo 'JULIA_LOAD_PATH=@:@stdlib' >> "$GITHUB_ENV"
+      - name: Test the library outside the Tree
+        run: |
+          set -euo pipefail
+          cp -R polyglot-modules/julia/ProjectionWitnesses "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP/ProjectionWitnesses"
+          julia --startup-file=no --project=. test/runtests.jl
+      - name: Replay the pinned prologue and voice studies
+        working-directory: polyglot-modules/julia
+        run: |
+          set -euo pipefail
+          revision="$(julia --startup-file=no -e 'using TOML; print(TOML.parsefile("../studies/representation-loss/v1.toml")["source_commit"])')"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$revision"
+          julia --startup-file=no --project=research -e 'using Pkg; Pkg.instantiate(; julia_version_strict=true)'
+          git diff --exit-code -- research/Project.toml research/Manifest.toml
+          julia --startup-file=no --project=research research/check.jl --snapshot
 
   software_prepare:
     needs: plan
@@ -769,7 +810,7 @@ jobs:
   required_gate:
     name: Repo Validation
     if: ${{ always() }}
-    needs: [plan, software_prepare, software, software_package, worker, rust, postgres]
+    needs: [plan, software_prepare, software, software_package, worker, rust, postgres, julia]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

@@ -18,6 +18,8 @@ Different connections make different claims: “the author cites this text,” �
 
 The map and search are built from this structure. A reader can go from a single line to the argument it belongs to, then follow the same question into another era. Software and agents can follow those same paths, look for particular kinds of connections, and propose new ones with citations.
 
+A [computational study](polyglot-modules/studies/representation-loss/README.md) asks what disappears when we simplify those connections. If we know the chapter and the word *Wiederkunft*, can we tell who said it? [Two passages](polyglot-modules/julia/research/NOTES.md#a-word-can-preserve-the-mode-of-speech-and-lose-the-speaker) let you check the answer.
+
 ## Where the Tree is going
 
 One goal is a **shared research interface for people and agents**. Both work with the same texts and connections. An agent can propose a link directly on the map; a person can open both passages and challenge or accept it. The decision and its grounds remain part of the Tree.

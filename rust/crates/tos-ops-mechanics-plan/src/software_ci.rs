@@ -23,6 +23,7 @@ pub struct Selection {
     pub software_mode: &'static str,
     pub worker: bool,
     pub rust: bool,
+    pub julia: bool,
     pub changed_paths: Vec<String>,
     pub forced_full: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -83,7 +84,7 @@ fn select_checked(
     paths.sort_unstable();
     paths.dedup();
     check()?;
-    let (mut mode, mut worker, mut rust) = (0usize, false, false);
+    let (mut mode, mut worker, mut rust, mut julia) = (0usize, false, false, false);
     for path in &paths {
         check()?;
         let (name, components) = path_components(path)?;
@@ -110,8 +111,14 @@ fn select_checked(
         let fixture = path
             .split('/')
             .any(|part| matches!(part, "fixture" | "fixtures" | "testdata"));
+        // Research replays a pinned historical cohort. Editing today's Tree
+        // does not change that input. Keep unknown module paths conservative.
+        let julia_input = path.starts_with("polyglot-modules/julia/")
+            || path.starts_with("polyglot-modules/studies/representation-loss/");
         if suffix == Some("md") && !fixture {
             let owner_docs = components == 1
+                || julia_input
+                || (components == 2 && path.starts_with("polyglot-modules/"))
                 || [
                     "docs/",
                     "access/",
@@ -136,6 +143,20 @@ fn select_checked(
             if owner_docs {
                 continue;
             }
+        }
+        if julia_input {
+            julia = true;
+            continue;
+        }
+        if path.starts_with("polyglot-modules/")
+            || matches!(
+                path.as_str(),
+                ".github/workflows/repo-validation.yml"
+                    | "rust/crates/tos-ops-mechanics-plan/src/software_ci.rs"
+                    | "rust/crates/tos-ops-mechanics-plan/src/software_ci_main.rs"
+            )
+        {
+            julia = true;
         }
         if path.starts_with("rust/crates/tos-reader/src/") && suffix == Some("rs") {
             // This leaf binary depends only on storage/foundation crates and has
@@ -169,13 +190,14 @@ fn select_checked(
     }
     let forced_full = force_full || paths.is_empty();
     if forced_full {
-        (mode, worker, rust) = (3, true, true);
+        (mode, worker, rust, julia) = (3, true, true, true);
     }
     Ok(Selection {
-        schema_version: 3,
+        schema_version: 4,
         software_mode: MODES[mode],
         worker,
         rust,
+        julia,
         changed_paths: paths,
         forced_full,
         validated_tree: None,
@@ -212,6 +234,7 @@ pub fn reuse_validated_tree(
         selection.software_mode = "none";
         selection.worker = false;
         selection.rust = false;
+        selection.julia = false;
         selection.validated_tree = Some(tree.to_owned());
     }
     Ok(())
@@ -233,9 +256,11 @@ pub fn gate(needs: &Value) -> io::Result<()> {
         .and_then(|o| o.get("worker"))
         .and_then(Value::as_str);
     let rust = outputs.and_then(|o| o.get("rust")).and_then(Value::as_str);
+    let julia = outputs.and_then(|o| o.get("julia")).and_then(Value::as_str);
     if !mode.is_some_and(|m| MODES.contains(&m))
         || !matches!(worker, Some("true" | "false"))
         || !matches!(rust, Some("true" | "false"))
+        || !matches!(julia, Some("true" | "false"))
     {
         return Err(invalid("missing or invalid check selection"));
     }
@@ -246,6 +271,7 @@ pub fn gate(needs: &Value) -> io::Result<()> {
         ("worker", worker == Some("true")),
         ("rust", rust == Some("true")),
         ("postgres", rust == Some("true")),
+        ("julia", julia == Some("true")),
     ] {
         let expected = if required { "success" } else { "skipped" };
         if needs
@@ -400,6 +426,33 @@ pub fn plan(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn research_uses_its_own_job_and_preserves_mixed_consumers() {
+        let choose = |paths: &[&str]| {
+            let s = select(paths.iter().map(|p| (*p).to_owned()).collect(), false).unwrap();
+            (s.software_mode, s.worker, s.rust, s.julia)
+        };
+        let code = "polyglot-modules/julia/ProjectionWitnesses/src/ProjectionWitnesses.jl";
+        let study = "polyglot-modules/studies/representation-loss/v1.toml";
+        assert_eq!(choose(&[code]), ("none", false, false, true));
+        assert_eq!(
+            choose(&[study, "bonsai/a.json"]),
+            ("browser", false, false, true)
+        );
+        assert_eq!(
+            choose(&["polyglot-modules/julia/README.md"]),
+            ("none", false, false, false)
+        );
+        assert_eq!(
+            choose(&["polyglot-modules/other/task"]),
+            ("full", true, true, true)
+        );
+        assert_eq!(
+            choose(&["ToS/canon/edges.csv"]),
+            ("full", true, true, false)
+        );
+    }
+
     #[test]
     fn path_cardinality_is_bounded_by_bytes_and_all_paths_select_checks() {
         for count in [4095, 4096, 4097, 10_000] {
@@ -691,21 +744,23 @@ mod tests {
         for path in ["/absolute", "a/../b", "a\nb"] {
             assert!(select(vec![path.into()], false).is_err());
         }
-        for (mode, worker, rust) in [
-            ("none", false, false),
-            ("none", false, true),
-            ("browser", false, false),
-            ("reader", true, false),
-            ("full", true, true),
-            ("none", true, false),
+        for (mode, worker, rust, julia) in [
+            ("none", false, false, false),
+            ("none", false, false, true),
+            ("none", false, true, false),
+            ("browser", false, false, false),
+            ("reader", true, false, false),
+            ("full", true, true, true),
+            ("none", true, false, false),
         ] {
-            let needs = serde_json::json!({"plan":{"result":"success","outputs":{"software_mode":mode,"worker":worker.to_string(),"rust":rust.to_string()}},
+            let needs = serde_json::json!({"plan":{"result":"success","outputs":{"software_mode":mode,"worker":worker.to_string(),"rust":rust.to_string(),"julia":julia.to_string()}},
                 "software_prepare":{"result":if mode=="none" {"skipped"} else {"success"}},
                 "software":{"result":if mode=="none" {"skipped"} else {"success"}},
                 "software_package":{"result":if mode=="none" {"skipped"} else {"success"}},
                 "worker":{"result":if worker {"success"} else {"skipped"}},
                 "rust":{"result":if rust {"success"} else {"skipped"}},
-                "postgres":{"result":if rust {"success"} else {"skipped"}}});
+                "postgres":{"result":if rust {"success"} else {"skipped"}},
+                "julia":{"result":if julia {"success"} else {"skipped"}}});
             gate(&needs).unwrap();
             for job in [
                 "plan",
@@ -715,6 +770,7 @@ mod tests {
                 "worker",
                 "rust",
                 "postgres",
+                "julia",
             ] {
                 for failure in [Some("failure"), Some("cancelled"), None] {
                     let mut bad = needs.clone();
