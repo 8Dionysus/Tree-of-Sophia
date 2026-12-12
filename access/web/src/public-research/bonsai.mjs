@@ -114,9 +114,5 @@ export function lensPositions(profile,lensId){
   return declared??{positions:'group'};
 }
 
-// The public corpus publishes its works under a profile per stand, and a stand's profile appears in the published
-// manifest only with the next corpus publication. Until `profiles.aesthetics` is published (it is declared in
-// access/public-corpus/selection.v1.json), Aesthetics reads the three corpus works its alignment names through
-// Antiquity's selection, which holds them. Remove this mapping when the manifest carries the profile.
-// The Population holds people, not texts: its space reads the corpus through Antiquity's selection as well.
-export const corpusProfile=profile=>profile==='aesthetics'||profile==='population'?'antiquity':profile;
+// Population is a register of names. Its space uses Antiquity's public reading profile.
+export const corpusProfile=profile=>profile==='population'?'antiquity':profile;

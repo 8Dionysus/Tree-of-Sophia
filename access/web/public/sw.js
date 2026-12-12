@@ -6,7 +6,7 @@
 // of files at once (save a stand for working offline), and is told how far it got. Nothing here is sent anywhere.
 const VERSION='tos-offline-v1';
 const IMMUTABLE=`${VERSION}-immutable`,PAGES=`${VERSION}-pages`,ROOT=`${VERSION}-root`;
-const STANDS=new Set(['/','/zarathustra/','/antiquity/','/aesthetics/']);
+const STANDS=new Set(['/','/zarathustra/','/antiquity/','/aesthetics/','/population/']);
 
 /** How a request is served: 'immutable', 'page', 'root' or null (left to the network). */
 function routeOf(url,origin){
@@ -14,7 +14,9 @@ function routeOf(url,origin){
   const path=url.pathname;
   if(/^\/__research\/(assets\/|layers\/sha256\/[0-9a-f]{64}$)/.test(path))return 'immutable';
   if(STANDS.has(path)||STANDS.has(`${path}/`))return 'page';
-  if(path==='/theme.js'||path.startsWith('/__research/'))return 'root';
+  if(path.startsWith('/__research/read/'))return null;
+  if(path.startsWith('/read/')&&path.endsWith('/'))return 'page';
+  if(path==='/read/reading.css'||path==='/read/citation.js'||path==='/theme.js'||path.startsWith('/__research/'))return 'root';
   return null;
 }
 
@@ -22,10 +24,16 @@ async function immutable(request){
   const cache=await caches.open(IMMUTABLE),kept=await cache.match(request);if(kept)return kept;
   const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response;
 }
+// A stand's private view state does not belong in the cache key. Its language does.
+function pageKey(url){
+  if(url.pathname.startsWith('/read/'))return url.pathname;
+  const lang=url.searchParams.get('lang');
+  return url.pathname+(lang?'?lang='+encodeURIComponent(lang):'');
+}
 async function page(request){
-  const cache=await caches.open(PAGES);
-  try{const response=await fetch(request);if(response.ok)await cache.put(new URL(request.url).pathname,response.clone());return response;}
-  catch(error){const kept=await cache.match(new URL(request.url).pathname,{ignoreSearch:true});if(kept)return kept;throw error;}
+  const cache=await caches.open(PAGES),key=pageKey(new URL(request.url));
+  try{const response=await fetch(request);if(response.ok)await cache.put(key,response.clone());return response;}
+  catch(error){const kept=await cache.match(key);if(kept)return kept;throw error;}
 }
 async function root(request){
   const cache=await caches.open(ROOT),kept=await cache.match(request,{ignoreSearch:true});
@@ -55,7 +63,7 @@ self.addEventListener('message',event=>{
       const url=new URL(address,self.location.origin),route=routeOf(url,self.location.origin);
       try{
         const name=route==='immutable'?IMMUTABLE:route==='page'?PAGES:route==='root'?ROOT:null;if(!name)throw new Error('not kept');
-        const cache=await caches.open(name),key=route==='page'?url.pathname:url.href;
+        const cache=await caches.open(name),key=route==='page'?pageKey(url):url.href;
         if(!(await cache.match(key))){const response=await fetch(url.href,{credentials:'same-origin'});if(!response.ok)throw new Error(String(response.status));await cache.put(key,response);}
         report.done++;
       }catch{report.failed++;}

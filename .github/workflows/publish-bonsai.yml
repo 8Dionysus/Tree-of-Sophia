@@ -196,12 +196,14 @@ jobs:
                  jq -e --arg sha "$TARGET_SHA" '.commit == $sha' >/dev/null; then
               curl --fail --silent --show-error --max-time 20 https://treeofsophia.com/zarathustra/ >/dev/null
               curl --fail --silent --show-error --max-time 20 https://treeofsophia.com/antiquity/ >/dev/null
-              echo "Verified $marker" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+              if npm --prefix access/web run discovery:live; then
+                echo "Verified $marker, library pages, sitemap, discovery data and available sample EPUB" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
             fi
             sleep 5
           done
-          echo '::error::The published commit marker was not observed; inspect the Cloudflare deployment before retrying.'
+          echo '::error::The published marker or library could not be verified. Inspect the Cloudflare deployment before retrying.'
           exit 1
 
   # What R2 now holds leaves the transfer branch; the branch keeps one commit,

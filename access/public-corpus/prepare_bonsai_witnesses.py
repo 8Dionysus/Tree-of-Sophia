@@ -86,6 +86,7 @@ for lang, version_id in [('de', 'dta-first-editions-de'), ('ru', 'wikisource-ant
         version['analysisRef'] = analysis_ref
         version['analysisSha256'] = write(ROOT / analysis_ref, analysis)
     doc['versions'] = [v for v in doc['versions'] if v['id'] != version_id] + [version]
-    manifest['corpus']['dta' if lang=='de' else 'ru'] = {'versionId':version_id,'revision':revision}
+    witness_manifest = manifest['corpus'].setdefault('dta' if lang=='de' else 'ru', {})
+    witness_manifest.update(versionId=version_id, revision=revision)
 write(selection_path,selection)
 write(B / 'witnesses.json',manifest)

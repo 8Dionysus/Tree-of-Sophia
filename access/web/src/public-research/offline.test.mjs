@@ -58,13 +58,25 @@ test('the service worker serves hashed files from its cache first and a stand\'s
   expect(route(new URL('https://treeofsophia.com/__research/assets/app-1.js'),origin)).toBe('immutable');
   expect(route(new URL(`https://treeofsophia.com/__research/layers/sha256/${'a'.repeat(64)}`),origin)).toBe('immutable');
   expect(route(new URL('https://treeofsophia.com/zarathustra/?lens=time'),origin)).toBe('page');
+  expect(route(new URL('https://treeofsophia.com/population/'),origin)).toBe('page');
+  expect(route(new URL('https://treeofsophia.com/read/ru/'),origin)).toBe('page');
+  expect(route(new URL('https://treeofsophia.com/read/download/file.epub'),origin)).toBeNull();
+  expect(route(new URL('https://treeofsophia.com/__research/read/download/file.epub'),origin)).toBeNull();
   expect(route(new URL('https://treeofsophia.com/__research/cosmos.js'),origin)).toBe('root');
   expect(route(new URL('https://treeofsophia.com/__research/public-corpus/manifest.json'),origin)).toBe('root');
   expect(route(new URL('https://images.metmuseum.org/x.jpg'),origin)).toBeNull();
   expect(route(new URL('https://treeofsophia.com/api/x'),origin)).toBeNull();
   expect(await (await sw.fetchEvent('https://treeofsophia.com/__research/assets/app-1.js')).text()).toBe('net:/__research/assets/app-1.js');
   expect(await (await sw.fetchEvent('https://treeofsophia.com/zarathustra/?lens=time','navigate')).text()).toBe('net:/zarathustra/');
+  await sw.fetchEvent('https://treeofsophia.com/antiquity/?lang=ru&item=plato','navigate');
+  await sw.fetchEvent('https://treeofsophia.com/?lang=zh-CN&item=private','navigate');
+  await sw.fetchEvent('https://treeofsophia.com/read/citation.js');
   sw.online=false;
+  await expect(sw.fetchEvent('https://treeofsophia.com/','navigate')).rejects.toThrow('offline');
+  expect(await (await sw.fetchEvent('https://treeofsophia.com/?lang=zh-CN','navigate')).text()).toBe('net:/');
+  expect(await (await sw.fetchEvent('https://treeofsophia.com/read/citation.js')).text()).toBe('net:/read/citation.js');
+  expect(await (await sw.fetchEvent('https://treeofsophia.com/antiquity/?lang=ru','navigate')).text()).toBe('net:/antiquity/');
+  await expect(sw.fetchEvent('https://treeofsophia.com/antiquity/?lang=en','navigate')).rejects.toThrow('offline');
   // Without a network the hashed file and the stand's page come from what was kept; the page whatever its query.
   expect(await (await sw.fetchEvent('https://treeofsophia.com/__research/assets/app-1.js')).text()).toBe('net:/__research/assets/app-1.js');
   expect(await (await sw.fetchEvent('https://treeofsophia.com/zarathustra/?item=child','navigate')).text()).toBe('net:/zarathustra/');
@@ -84,7 +96,7 @@ test('the page may ask the service worker to keep a stand at once, and hears how
 test('a stand keeps the texts of its works: every work\'s manifest, all its pages in every edition and its word forms',async()=>{
   const root='/__research/public-corpus/';
   const files={
-    [`${root}manifest.json`]:{profiles:{antiquity:{documentIds:['w1']},zarathustra:{documentIds:['w2']}},documents:[
+    [`${root}manifest.json`]:{profiles:{antiquity:{documentIds:['w1','w2']},aesthetics:{documentIds:['w1']},zarathustra:{documentIds:['w2']}},documents:[
       {id:'w1',manifest:{path:'documents/a.json',bytes:10}},{id:'w2',manifest:{path:'documents/b.json',bytes:20}}]},
     [`${root}documents/a.json`]:{mappings:{path:'mappings/a.json',bytes:1},versions:[
       {pages:[{path:'pages/a1.json',bytes:100},{path:'pages/a2.json',bytes:200}],analysis:{path:'analyses/a.json',bytes:5000},searchIndex:{path:'indexes/a.json',bytes:90000}},
@@ -92,7 +104,7 @@ test('a stand keeps the texts of its works: every work\'s manifest, all its page
     [`${root}documents/b.json`]:{versions:[{pages:[{path:'pages/b1.json',bytes:1000}]}]},
   };
   const read=vi.fn(async url=>{if(!(url in files))throw new Error(`unexpected ${url}`);return files[url];});
-  // Aesthetics reads the corpus of Antiquity (bonsai.mjs corpusProfile).
+  // Aesthetics keeps its own selection, a subset of Antiquity.
   const aesthetics=await corpusFiles(read,{profile:'aesthetics'});
   expect(aesthetics.urls).toEqual([`${root}analyses/a.json`,`${root}documents/a.json`,`${root}manifest.json`,`${root}mappings/a.json`,`${root}pages/a1.json`,`${root}pages/a2.json`,`${root}pages/a3.json`]);
   // The search index stays with the network.

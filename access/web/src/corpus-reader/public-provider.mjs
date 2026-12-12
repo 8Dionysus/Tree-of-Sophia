@@ -78,7 +78,7 @@ function documentView(document){
 
 export function createPublicCorpusProvider({baseUrl='/static/public-corpus/',profile='zarathustra',fetch:fetcher=globalThis.fetch,manifestPath='manifest.json',expectedManifestSha256=null,expectedManifestBytes=null}={}){
   if(typeof fetcher!=='function')throw new TypeError('A public corpus fetch transport is required.');
-  if(!['zarathustra','antiquity'].includes(profile))throw new TypeError('An explicit public corpus profile is required.');
+  if(!['zarathustra','antiquity','aesthetics'].includes(profile))throw new TypeError('An explicit public corpus profile is required.');
   if(typeof baseUrl!=='string'||!baseUrl.startsWith('/')||baseUrl.startsWith('//')||!baseUrl.endsWith('/')||baseUrl.includes('..')||/[?#\\]/.test(baseUrl))throw new TypeError('The public corpus base must be a same-origin directory.');
   publicPath(manifestPath);
   if(expectedManifestSha256!==null&&!digest(expectedManifestSha256))throw new TypeError('The expected manifest digest must be SHA-256.');
@@ -123,7 +123,7 @@ export function createPublicCorpusProvider({baseUrl='/static/public-corpus/',pro
   async function documentData(id,signal,{outsideProfile=false}={}){
     await describe({signal});
     // Profiles choose the catalog, not access rights. A shared notebook can
-    // reopen an exact public passage from either profile without substitution.
+    // reopen an exact public passage from any profile without substitution.
     const entry=manifest.documents.find(value=>value.id===id);
     if(!entry)fail('document-unavailable','The exact work is not in this public release.');
     let document=cacheGet(documents,id);

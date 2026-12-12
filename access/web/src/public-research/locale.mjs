@@ -35,6 +35,12 @@ export function localeText(source,locale,values=[],context=null){
   return template.replace(/\{(\d+)\}/g,(match,index)=>index<values.length?String(values[index]):match);
 }
 
+// A localized article needs authored wording. The display fallback to English
+// is fine in an interface, but it cannot create a translated search result.
+export function hasLocaleForm(value,language){
+  return Boolean(value?.[language] || (value?.en && translation(value.en,language)!==undefined));
+}
+
 /** Localize explicit authored forms without changing their stored representation. */
 export function localeValue(value,locale){
   if(typeof value==='string')return value;

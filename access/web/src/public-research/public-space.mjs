@@ -29,7 +29,7 @@ import {populationTree} from './population-tree.mjs';
 import {populationEyebrow,populationKindWord,renderPopulationCard} from './population-card.mjs';
 import {populationTimeline} from './population-time.mjs';
 import {PART_TITLES,zarathustraTree} from './space-tree-zarathustra.mjs';
-import {antiquityBook,zarathustraBook} from './reference-outline.mjs';
+import {aestheticsBook,antiquityBook,populationBook,zarathustraBook} from './reference-outline.mjs';
 import {createReferenceBook} from './reference-book.mjs';
 import {articleBody} from './reference-articles.mjs';
 import zarathustraWitnesses from '../../../../bonsai/zarathustra/witnesses.json' with {type:'json'};
@@ -1811,6 +1811,10 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       }
       // The core's own routes are read under the subject they start from; the paths of the atlas stand in the crown.
       bookOutline=zarathustraBook({core,routes:routes.filter(route=>!String(route.id).startsWith('core:')),questions:[...materials.values()].filter(item=>item.kind==='question'),chapters:(zarathustraWitnesses.chapters??[]).map(chapter=>({key:chapter.key,titles:Object.fromEntries(PUBLIC_LOCALES.map(language=>[language,chapterName(chapter,language)]))})),partTitles:PART_TITLES,idOf:id=>index?.resolveId?.(id)??id,citing:key=>[...(cited.get(key)??[])]});
+    }else if(profile==='aesthetics'){
+      bookOutline=aestheticsBook(library.nodes,aestheticsSourceGroups({library,chronology:bonsai.chronology}));
+    }else if(profile==='population'){
+      bookOutline=populationBook(library.nodes);
     }
     return bookOutline;
   }
@@ -1824,7 +1828,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     return entry?{...material,author:entry.author??material.author,meta:entry.meta??material.meta,body:entry.body??material.body,concepts:entry.concepts??material.concepts}:material;
   };
   const bookBranch=id=>bonsai?.collection?.branches?.find(branch=>`antiquity:route:${branch.id}`===id)??null;
-  const bookRoute=id=>profile==='antiquity'?routes.find(route=>`antiquity:route:${route.id}`===id)??null:null;
+  const bookRoute=id=>profile==='aesthetics'?bookMaterial(id)?.route:profile==='antiquity'?routes.find(route=>`antiquity:route:${route.id}`===id)??null:null;
   function bookTitle(id){const item=index?.get?.(id);return (item?.owner==='bonsai/core'&&coreBook?.title(id))||tr(item?.title,locale())||label(bookMaterial(id))||'';}
   function bookKind(id){
     const item=index?.get?.(id),material=bookMaterial(id);
@@ -1836,6 +1840,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     const material=bookMaterial(id);if(!material||material.lexical)return '';
     const branch=bookBranch(material.id);if(branch)return tr(branch.title,locale());
     if(profile==='antiquity'&&(String(material.id).startsWith('antiquity:reading:')||material.kind==='fragment')){const line=sourceLine(material,{materials:previewMaterials,entryByLegacyId:collectionByLegacyId,locale:locale()});if(line)return line;}
+    if(profile==='aesthetics'&&material.kind==='interpretation')return [tr(collectionByLegacyId.get(material.workId)?.title,locale()),material.locus].filter(Boolean).join(' · ');
     if(material.kind==='work'){const author=collectionByLegacyId.get(material.author)?.title;return [tr(author,locale()),tr(material.meta,locale())].filter(Boolean).join(' · ');}
     return tr(material.meta,locale());
   }
@@ -1884,7 +1889,10 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       turnStyle:turn=>{const kind=turn.kind??atlasEdgeFor(turn.edgeId)?.kind??'supports',style=styleOf(kind);return {word:relationWord(kind),color:paint(style.color??'#a5b7cf'),dash:style.dash};},
       passageOf:passageId,catalogId:legacy=>catalogId(String(legacy??'').replace(/^lexical:/,'lexical:')),
       questionsOf:id=>shape.home(id)?.entry?.questions??[],
-      readingsOf:id=>[...materials.values()].filter(item=>item.sourceNodeId===id).map(item=>item.id),
+      readingsOf:id=>{
+        const concept=profile==='aesthetics'&&bookMaterial(id)?.kind==='concept'?bookMaterial(id).legacyId:null;
+        return [...materials.values()].filter(item=>concept?item.concepts?.includes(concept):item.sourceNodeId===id||item.sourceNodeIds?.includes(id)).map(item=>item.id);
+      },
       workTitle:slug=>tr(collectionByLegacyId.get(slug)?.title,locale()),
       worksOf:material=>{const authorId=material.legacyId??material.id;return [...previewMaterials.values()].filter(item=>item.kind==='work'&&((material.works??[]).includes(item.legacyId??item.id)||(authorId&&item.author===authorId))).map(item=>item.id).filter(has);},
       placesOf:id=>(shape.home(id)?.entry?.children??[]).map(entry=>entry.id).filter(Boolean),
@@ -1893,12 +1901,15 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     book=createReferenceBook({profile,index,book:shape,locale,intro:{title:library.space?.title},
       layout:treeLayout,lineColor:line=>paint(line.color??TREE_LINES[line.tone]?.color??'#8ea2ba'),via:treeVia,treeId:id=>index?.get?.(id)?.materialId??id,
       fragments,markTerms:node=>terms.mark(node),showChapter:key=>fragments.showChapter(key).catch(()=>notify(t('unavailable'))),
-      title:bookTitle,kind:bookKind,glimpse:data.glimpse,sourceLine:bookSourceLine,status:id=>{const item=index?.get?.(id);if(item?.owner==='bonsai/core')return coreBook?.statusWord(id)??'';if(item?.kind==='bibliographic-pointer')return t('linkOnly');const material=bookMaterial(id);if(!material)return '';const rung=ladderRung({material});return rung&&rung!=='personal'?t(`rung_${rung}`):'';},
+      title:bookTitle,kind:bookKind,glimpse:data.glimpse,sourceLine:bookSourceLine,status:id=>{if(profile==='population')return '';const item=index?.get?.(id);if(item?.owner==='bonsai/core')return coreBook?.statusWord(id)??'';if(item?.kind==='bibliographic-pointer')return t('linkOnly');const material=bookMaterial(id);if(!material)return '';const rung=ladderRung({material});return rung&&rung!=='personal'?t(`rung_${rung}`):'';},
       facts:(parent,id)=>{const materialId=index?.get?.(id)?.materialId??id;appendDating(parent,materialId);appendPlace(parent,materialId);},
       ends:id=>{const ends=coreBook?.ends(id);if(!ends||!has(ends.from)||!has(ends.to))return null;return {...ends,word:ends.family,color:paint(styleOf('relates').color??'#a5b7cf'),dash:'solid'};},
-      relations:bookRelations,mentions:bookMentions,sources:bookSources,apparatus:(parent,id)=>coreBook?.bookApparatus(parent,id),
+      // Population cards list their members and founding rows themselves.
+      relations:profile==='population'?()=>[]:bookRelations,mentions:profile==='population'?()=>[]:bookMentions,sources:bookSources,apparatus:(parent,id)=>coreBook?.bookApparatus(parent,id),
       countSteps:value=>profile==='antiquity'?countMoves(value):countSteps(value),countRoutes,
-      body:context=>articleBody(context,data)});
+      body:context=>profile==='population'
+        ?renderPopulationCard(context.body,{material:bookMaterial(context.id),bonsai,tr:value=>tr(value,locale()),open:openInBook})
+        :articleBody(context,data)});
     return book;
   }
   function renderContents(parent,options={}){const own=referenceBook();if(!own)return false;own.contents(parent,options);return true;}

@@ -88,6 +88,8 @@
 #research-bar .rb-more:hover,#research-bar .rb-more[aria-expanded=true]{border-color:#c9ad7380;color:#f0dfb8}
 #research-bar .rb-menu{position:absolute;top:calc(100% - 6px);right:16px;z-index:2;display:none;min-width:230px;padding:6px;border:1px solid var(--ps-line-strong);border-radius:8px;background:var(--ps-glass);box-shadow:0 18px 50px #000b}
 #research-bar[data-menu=open] .rb-menu{display:grid;gap:2px}
+#research-bar .rb-menu .gh-link{justify-content:start;text-decoration:none}
+@media(min-width:901px){#research-bar .rb-menu{max-height:calc(100dvh - var(--rb-h) - 12px);overflow-y:auto;overscroll-behavior:contain}}
 /* Folded under "more" (experience-view.mjs), the language and the theme stand first in its list. */
 #research-bar .rb-menu .ps-language{display:grid;gap:6px;margin:0 0 4px;padding:4px 4px 10px;border-bottom:1px solid var(--ps-line)}
 #research-bar .rb-menu .ps-locale-select{width:100%;max-width:none;min-height:36px}
@@ -128,6 +130,8 @@
   #research-bar .ps-search-results{position:fixed;top:calc(var(--rb-h) - 2px);left:8px;right:8px;width:auto;max-height:min(62dvh,560px)}
   #research-bar .pr-toolbar{position:absolute;top:calc(100% - 2px);right:10px;z-index:3;display:none;flex-direction:column;align-items:stretch;gap:10px;width:min(300px,calc(100vw - 20px));margin:0;padding:12px;border:1px solid var(--ps-line-strong);border-radius:10px;background:var(--ps-glass);box-shadow:0 18px 50px #000b}
   #research-bar[data-menu=open] .pr-toolbar{display:flex}
+  /* A narrow open menu can occupy the full screen, including the last touch target. */
+  body:has(#research-bar[data-menu=open]) > #tos-app-shell{--tos-strip-visibility:hidden}
   /* A short screen, or large type, scrolls the menu within itself rather than past the screen's edge. */
   #research-bar .pr-toolbar{max-height:calc(100dvh - var(--rb-h) - 12px);overflow-y:auto;overscroll-behavior:contain}
   #research-bar .pr-toolbar>*{flex-shrink:0}

@@ -22,6 +22,8 @@ import {openActStore} from '../act-journal/store.mjs';
 import {openActJournal} from '../act-journal/bridge.mjs';
 import {mirrorWorkspace} from '../act-journal/workspace-mirror.mjs';
 import {mountPublicAgentBridge} from './agent-bridge.mjs';
+import {labelRepository,repositoryLink} from '../repository-link.mjs';
+import {libraryLocale} from '../corpus-reader/public-links.mjs';
 import {mountAcceptedLinks} from './accepted-links-view.mjs';
 import {createPublicResearchOwners, mountPublicWorkspaceView} from './workspace-view.mjs';
 import {initializePublicReaderRules} from './bootstrap.mjs';
@@ -71,6 +73,8 @@ document.title=`${strings.title} · ${english?localeText('Tree of Sophia',locale
 const h = (tag, cls, value) => { const node = document.createElement(tag); if (cls) node.className = cls; if (value !== undefined) node.textContent = value; return node; };
 const button = (label, cls = '') => { const node = h('button', cls, label); node.type = 'button'; return node; };
 const link = (label, href, cls = '') => { const node = h('a', cls, label); node.href = href; return node; };
+const publicEntryEnabled=document.body?.dataset.publicEntry==='enabled';
+const readerLanguage=()=>libraryLocale(profile,locale);
 const routeBase = location.pathname.startsWith(import.meta.env.BASE_URL) ? import.meta.env.BASE_URL : '/';
 const profileUrl = name => `${routeBase}${name}/`;
 // The site's own address greets the reader with every bonsai to choose from.
@@ -80,6 +84,9 @@ const readerRoot = h('main', 'pr-page pr-space-page');
 readerRoot.id = 'public-reader-host';
 const header = h('header', 'header pr-header');
 header.append(link(english ? localeText('Tree of Sophia',locale) : 'Древо Софии', homeUrl, 'pr-wordmark'), toolbar);
+const libraryLabel=()=>locale==='ru'?'Книги и скачивание':localeText('Books and downloads',locale);
+const libraryLink=publicEntryEnabled?link(libraryLabel(),`/read/${readerLanguage()}/${profile}/`,'experience-button pr-library-menu-link'):null;
+const githubLink=publicEntryEnabled?repositoryLink({menu:true}):null;
 const hero = h('section', 'pr-hero');
 const eyebrow = h('p', 'pr-eyebrow', strings.eyebrow);
 const title = h('h1', '', strings.title);
@@ -98,13 +105,18 @@ const labelSpaces = () => {
   spacesNav.setAttribute('aria-label', english ? localeText('Spaces',locale) : 'Пространства');
   for (const { stand, node } of spaceLinks) {
     node.textContent = standTitle(stand);
-    if (stand.id !== profile) { node.href = `${profileUrl(stand.id)}?lang=${locale}`; node.setAttribute('aria-label', `${english ? localeText('Explore',locale) : 'Перейти'}: ${standTitle(stand)}`); }
+    if (stand.id !== profile) { node.href = locale==='en'?profileUrl(stand.id):`${profileUrl(stand.id)}?lang=${locale}`; node.setAttribute('aria-label', `${english ? localeText('Explore',locale) : 'Перейти'}: ${standTitle(stand)}`); }
   }
 };
 labelSpaces();
 spacesNav.append(...spaceLinks.map(item => item.node));
+const updatePublicEntryControls=()=>{
+  if(githubLink)labelRepository(githubLink,locale);
+  if(libraryLink){libraryLink.textContent=libraryLabel();libraryLink.href=`/read/${readerLanguage()}/${profile}/`;libraryLink.setAttribute('aria-label',libraryLink.textContent);}
+};
+updatePublicEntryControls();
 // Leaving for another bonsai or for the choice of them first keeps this one's question and place.
-const leaveLinks = () => [header.querySelector('.pr-wordmark'), ...spaceLinks.filter(item => item.stand.id !== profile).map(item => item.node)].filter(Boolean);
+const leaveLinks = () => [header.querySelector('.pr-wordmark'), ...spaceLinks.filter(item => item.stand.id !== profile).map(item => item.node),libraryLink].filter(Boolean);
 toolbar.append(spacesNav);
 const questionLabel = h('label', 'pr-question-label', strings.question);
 const question = document.createElement('textarea');
@@ -169,6 +181,10 @@ let branches;
 let stopWorkspaceMirror;
 let stopAcceptedLinks;
 let appDisposed=false;
+function updatePageTitle(subject=''){
+  const brand=english?localeText('Tree of Sophia',locale):'Древо Софии';
+  document.title=[subject,strings.title,brand].filter(Boolean).join(' · ');
+}
 let saveTimer = null;
 let questionTouched = false;
 let questionSequence = 0;
@@ -371,7 +387,7 @@ async function switchProfiles(event) {
     if (!(await persistQuestion())) return;
     const currentRoute = validRoute(location.hash);
     if (currentRoute) await notebook.setPreference(routeKey(profile), currentRoute);
-    const next=new URL(destination,location.href);next.searchParams.set('lang',locale);
+    const next=new URL(destination,location.href);if(locale==='en')next.searchParams.delete('lang');else next.searchParams.set('lang',locale);
     allowProfileLeave = true;
     // A bonsai is reached through the sky between pages (public/cosmos.js); the home page is reached at once.
     const stand = spaceLinks.find(item => item.node === link)?.stand;
@@ -392,7 +408,7 @@ async function setLanguage(value,{updateUrl=true}={}){
   if(value===locale)return;
   try{await loadLocale(value);}catch{return;}
   if(request!==languageRequest||value===locale)return;
-  locale=value;english=copyLocale(locale)==='en';try{localStorage.setItem('tos.public-research.locale.v1',locale);}catch{};strings=stringsFor();document.documentElement.lang=locale;document.title=`${strings.title} · ${english?localeText('Tree of Sophia',locale):'Древо Софии'}`;refreshProviderStatus();
+  locale=value;english=copyLocale(locale)==='en';try{localStorage.setItem('tos.public-research.locale.v1',locale);}catch{};strings=stringsFor();document.documentElement.lang=locale;refreshProviderStatus();
   header.querySelector('.pr-wordmark').textContent=english?localeText('Tree of Sophia',locale):'Древо Софии';
   labelSpaces();
   if(questionLabel.firstChild?.nodeType===Node.TEXT_NODE)questionLabel.firstChild.nodeValue=strings.question;
@@ -401,9 +417,10 @@ async function setLanguage(value,{updateUrl=true}={}){
   questionHistoryTitle.textContent=english?localeText('Previous questions',locale):'Предыдущие вопросы';
   resolveQuestionConflict.textContent=english?localeText('Keep this draft and load the saved question',locale):'Сохранить этот черновик и открыть сохранённый вопрос';
   if(questionHistory.open)void renderQuestionHistory();
-  if(updateUrl){const url=new URL(location.href);url.searchParams.set('lang',locale);history.replaceState(history.state,'',url);}
+  updatePublicEntryControls();
+  if(updateUrl){const url=new URL(location.href);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);history.replaceState(history.state,'',url);}
   setUiLanguage(locale);
-  document.title=`${strings.title} · ${english?localeText('Tree of Sophia',locale):'Древо Софии'}`;
+  updatePageTitle();
   experience?.refreshLocale();cognitive?.refreshLocale();knowing?.refreshLocale();spaceView?.refreshLocale();workspaceView?.refreshLocale?.();agentBridge?.refreshLocale?.();actionLayer?.refreshLocale();
 }
 
@@ -505,13 +522,13 @@ async function start() {
   if(appDisposed)return;
   const provider = createRetainedPublicCorpusProvider({baseUrl: `${import.meta.env.BASE_URL}public-corpus/`, profile: corpusProfile(profile), fetch: globalThis.fetch.bind(globalThis)});
   const manifestPromise=provider.describe().catch(() => null);
-  const publicSpacePromise=manifestPromise.then(manifest=>createPublicSpace({profile,provider,manifest}));
+  const publicSpacePromise=Promise.all([manifestPromise,initializePublicReaderRules()])
+    .then(([manifest])=>createPublicSpace({profile,provider,manifest}));
   const [manifest,publicSpace,secondarySurfaces] = await Promise.all([
     manifestPromise,
     publicSpacePromise,
     androidBuild?null:import('./secondary-surfaces.mjs'),
     restoreQuestion(),
-    initializePublicReaderRules(),
     loadBonsai(profile),
   ]);
   if(appDisposed)return;
@@ -551,8 +568,9 @@ async function start() {
   workspaceView.connectAgentBridge(agentBridge);
   // The learning mode is the sky opened by the person's own links; a stand offers it once it has that sky.
   const learning=profile==='zarathustra';
-  experience=mountResearchExperience({root:readerRoot,header,profile,locale:()=>locale,index:publicSpace.index,space:spaceView,api:window.tosPublicResearch,notebook:entry.notebook,learning,
+  experience=mountResearchExperience({root:readerRoot,header,profile,locale:()=>locale,index:publicSpace.index,space:spaceView,api:window.tosPublicResearch,notebook:entry.notebook,learning,onTitleChange:updatePageTitle,
     onCognitive:detail=>{if(cognitive)void cognitive.record(detail.action,detail).catch(error=>console.error('Research event',error));}});
+  if(libraryLink)header.querySelector('.rb-menu')?.append(libraryLink,githubLink);
   // The agent session lives in the sky's journal.
   knowing=learning?mountKnowing({root:experience.cognitiveRoot,index:publicSpace.index,locale:()=>locale,notebook:entry.notebook,profile,fragments:spaceView.fragments,getSession:()=>cognitive,
     onOpenReference:id=>{experience.open(id);experience.setMode('reference');},onOpenSpace:id=>{experience.open(id);experience.setMode('original');},
@@ -574,14 +592,10 @@ async function start() {
   mountAndroidSurface({stand:profile,getAddress:placeOf});
   // The world of the site's own address lays its path and chooses the next step from the places walked (TOS-D-0100).
   keepPlace(profile,placeOf);
-  mountWorldDoor({href:()=>{const url=new URL(homeUrl,location.href);url.searchParams.set('lang',locale);url.searchParams.set('from',profile);return url.href;}});
+  mountWorldDoor({href:()=>{const url=new URL(homeUrl,location.href);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);url.searchParams.set('from',profile);return url.href;}});
   workspaceView?.render();
   if (manifest && corpusInfo) {
-    // Aesthetics keeps its own count while it reads through the Antiquity fallback.
-    const identities = profile === 'aesthetics' && !Array.isArray(profileInfo?.documentIds)
-      ? (await loadBonsai(profile))?.identities?.works
-      : undefined;
-    const workCount = publicCorpusWorkCount(profile, manifest, identities);
+    const workCount = publicCorpusWorkCount(profile, manifest);
     corpusWorkCount=workCount;refreshProviderStatus();
     entry.opener.disabled = false;
     readerRoot.querySelector('.corpus-open-narrow')?.removeAttribute('disabled');
@@ -602,6 +616,7 @@ async function start() {
   const surfaces=mountSecondaryResearchSurfaces({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,registry:pageAgent.registry,experience,api:window.tosPublicResearch,locale:()=>locale,profile,
     getSession:()=>cognitive?.context?.()?.session_id??null,exportWork:()=>workspaceView?.exportAll?.()});
   ({branches,talk,returnGateway,skyAgents,highlight,heldView,skyWindow,agentField,offline,agentsBoard,collector,deviceHandoff,workplaces,mediaWall,researchTrail}=surfaces);
+  document.querySelector('[data-public-entry-fallback]')?.remove();
   if(!androidBuild)requestAnimationFrame(()=>requestAnimationFrame(()=>window.tosCosmos?.done()));
   // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
   if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));

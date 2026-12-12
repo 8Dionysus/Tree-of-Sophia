@@ -14,9 +14,14 @@ import {scaleLabelClear} from '../../constructor/scale-labels.mjs';
 import {readChronology} from '../../../../bonsai/lib/chronology.mjs';
 import {jaccardDistance} from './space-proximity.mjs';
 import {colonnade} from './space-gatherings.mjs';
+import {aestheticsBook} from './reference-outline.mjs';
 import {makeAesthetics} from './aesthetics-library.mjs';
 describe('Aesthetics field projection',()=>{
   const result=makeAesthetics({field,library:catalog,chronology,placeLabels}),byId=new Map(result.nodes.map(node=>[node.id,node]));
+  it('places every field address under its question, concept or author in the reference',()=>{
+    const book=aestheticsBook(result.nodes,aestheticsSourceGroups({library:result,chronology}));
+    expect(result.nodes.filter(node=>!book.home(node.id)).map(node=>node.id)).toEqual([]);
+  });
   it('shows each conception and every cited place on each of its area routes',()=>{
     for(const item of field.conceptions){const node=byId.get(`aesthetics:reading:${item.id}`);expect(node).toBeDefined();expect(node.sourceNodeIds).toHaveLength(item.formula.cite.length);for(const id of node.sourceNodeIds)expect(byId.get(id)?.kind).toBe('fragment');for(const area of item.areas)expect(result.atlas.routes.find(route=>route.id===area)?.steps.map(step=>step.nodeId)).toContain(node.id);}
   });

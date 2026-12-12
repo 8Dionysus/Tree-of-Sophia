@@ -95,6 +95,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 | TOS-D-0073 | 2026-10-26 | [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) | `docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md` | github/checks, scripts/validation, docs/route-law | access, docs | none | artifact integrity, scoped validation, compatibility | accepted; implementation and platform evidence tracked by the landing PR |
 | TOS-D-0104 | 2026-12-11 | [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) | `docs/decisions/TOS-D-0104-programming-language-modules-for-research.md` | research | docs | none | source-first authority, owner boundary | accepted by explicit operator instruction |
 | TOS-D-0105 | 2026-12-11 | [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) | `docs/decisions/TOS-D-0105-julia-and-replayable-studies.md` | research | docs | none | source-first authority, owner boundary | accepted by explicit operator instruction |
+| TOS-D-0107 | 2026-12-12 | [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) | `docs/decisions/TOS-D-0107-public-reading-and-source-return.md` | access | access | none | source-first authority, owner boundary | accepted by explicit operator instruction |
 
 
 ## Decisions By Date
@@ -277,6 +278,10 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) (`docs/decisions/TOS-D-0105-julia-and-replayable-studies.md`)
 
+## 2026-12-12
+
+- [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
+
 
 ## Decisions By Surface Class
 
@@ -284,6 +289,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 ## access
 
 - [TOS-D-0059 - Partitioned projections and explicit query compilation](TOS-D-0059-partitioned-projections-and-explicit-query-compilation.md) (`docs/decisions/TOS-D-0059-partitioned-projections-and-explicit-query-compilation.md`)
+- [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
 
 ## access/backend
 
@@ -811,6 +817,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0067 - Typed historical-time source wording in Claim navigation](TOS-D-0067-typed-time-claim-navigation.md) (`docs/decisions/TOS-D-0067-typed-time-claim-navigation.md`)
 - [TOS-D-0072 - TOS-D-0072 Repository-independent execution and exports](TOS-D-0072-repository-independent-execution-and-exports.md) (`docs/decisions/TOS-D-0072-repository-independent-execution-and-exports.md`)
 - [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) (`docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md`)
+- [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
 
 ## agent-lane
 
@@ -1482,6 +1489,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) (`docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md`)
 - [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) (`docs/decisions/TOS-D-0105-julia-and-replayable-studies.md`)
+- [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
 
 ## normalized knowledge graph
 
@@ -2046,6 +2054,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0043 - TOS-D-0043 Spark And Legacy Scaffolding Retirement](TOS-D-0043-spark-and-legacy-scaffolding-retirement.md) (`docs/decisions/TOS-D-0043-spark-and-legacy-scaffolding-retirement.md`)
 - [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) (`docs/decisions/TOS-D-0105-julia-and-replayable-studies.md`)
+- [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
 
 ## partial intake
 
@@ -2290,6 +2299,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0072 - TOS-D-0072 Repository-independent execution and exports](TOS-D-0072-repository-independent-execution-and-exports.md) (`docs/decisions/TOS-D-0072-repository-independent-execution-and-exports.md`)
 - [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) (`docs/decisions/TOS-D-0105-julia-and-replayable-studies.md`)
+- [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
 
 ## source-home symmetry
 
@@ -2393,3 +2403,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0103 — The Application Follows Main by Itself](TOS-D-0103-the-application-follows-main-by-itself.md), 2026-12-10, accepted by explicit operator instruction.
 - [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md), 2026-12-11, accepted by explicit operator instruction.
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md), 2026-12-11, accepted by explicit operator instruction.
+- [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md), 2026-12-12, accepted by explicit operator instruction.

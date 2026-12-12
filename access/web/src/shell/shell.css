@@ -3,6 +3,7 @@
   font-family:Georgia,'Times New Roman',serif;color:var(--ink)}
 *{box-sizing:border-box}
 button,a{font:inherit;color:inherit}
+.strip,.hint{visibility:var(--tos-strip-visibility,visible)}
 .strip{transition:bottom .2s ease;position:fixed;left:50%;bottom:calc(14px + var(--lift,0px));transform:translateX(-50%);z-index:2147483500;display:flex;gap:2px;align-items:center;
   padding:4px;border-radius:999px;background:var(--night);border:1px solid var(--line);box-shadow:0 14px 34px -18px #000d}
 .item{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:14px;color:#d8d0bf;

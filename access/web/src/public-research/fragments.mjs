@@ -1,3 +1,4 @@
+import {sourceOffset} from './source-offset.mjs';
 // Fragments instead of retellings.
 //
 // An authored form of a stand is {ru, en, cite}: its own words (a reading, a
@@ -183,15 +184,9 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     }
     if((cite.versionId&&cite.versionId!==versionId)||(cite.revision&&cite.revision!==revision)
       ||(cite.documentId&&cite.documentId!==documentId))throw new TypeError('The citation names a different witness or text layer.');
-    const nativeOffset=(text,offset)=>{
-      if(!Number.isSafeInteger(offset)||offset<0||offset>(legacyOffsets?text.length:Array.from(text).length))throw new TypeError('Citation offset is outside its source unit.');
-      if(!legacyOffsets)return offset;
-      if(offset>0&&offset<text.length&&/[\uD800-\uDBFF]/u.test(text[offset-1])&&/[\uDC00-\uDFFF]/u.test(text[offset]))throw new TypeError('Citation offset splits a Unicode character.');
-      return Array.from(text.slice(0,offset)).length;
-    };
     const selections=units.map((unit,i)=>{
-      const start=i===0&&cite.s!==undefined?nativeOffset(unit.text,cite.s):0;
-      const end=i===units.length-1&&cite.e!==undefined?nativeOffset(unit.text,cite.e):Array.from(unit.text).length;
+      const start=i===0&&cite.s!==undefined?sourceOffset(unit.text,cite.s,legacyOffsets):0;
+      const end=i===units.length-1&&cite.e!==undefined?sourceOffset(unit.text,cite.e,legacyOffsets):Array.from(unit.text).length;
       if(end<start)throw new TypeError('Citation range is reversed.');
       return {unitId:unit.id,start,end,raw:unit.text};
     });

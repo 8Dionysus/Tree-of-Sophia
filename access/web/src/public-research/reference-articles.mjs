@@ -133,7 +133,7 @@ export function articleBody({head,body,id,item,claim,section,field,link,sign,don
   const inquiry=material.inquiry;
   const stepped=new Set([...(material.argument?.steps?.length?material.argument.steps:material.readingSteps??[]).map(step=>step.body),...(material.workMap?.stages??[]).map(stage=>stage.body),...(material.perspectives??[]).map(perspective=>perspective.body),inquiry?.thesis??inquiry?.argument,inquiry?.answer?.text??inquiry?.answer,inquiry?.counterReading?.text].flatMap(cites).map(cite=>JSON.stringify(cite)));
   const own=cites(words).filter(cite=>!stepped.has(JSON.stringify(cite)));
-  if(tr(words))lead(words);
+  if(tr(words)&&tr(words)!==named)lead(words);
   else if(own.length)places(section(body,'places',w('places')),{cite:own});
   if(material.workMap){
     const map=material.workMap,box=section(body,'course',w('courseOfWork'));
@@ -161,9 +161,10 @@ export function articleBody({head,body,id,item,claim,section,field,link,sign,don
     done(box);
   }
   const people=data.eraOf?.(id)??[];if(people.length)links(section(body,'era',w('eraPeople')),people,'');
+  if(data.profile==='aesthetics'&&material.kind==='concept')links(section(body,'readings',w('readings')),data.readingsOf(id),'');
   if(material.kind==='figure'){const works=data.worksOf(material);if(works.length)links(section(body,'works',w('works')),works,'');}
   if(material.kind==='work'){const passages=data.placesOf(id);if(passages.length)links(section(body,'work-places',w('places')),passages,'');}
-  links(body,(material.kind==='interpretation'?[]:material.concepts??[]).map(data.catalogId),w('concepts'));
+  if(material.kind!=='interpretation'||data.profile==='aesthetics')links(body,(material.concepts??[]).map(data.catalogId),w('concepts'));
   if(material.coreId&&material.kind!=='fragment')links(body,[data.idOf(material.coreId)],w('reading'));
 
   // The steps of a reasoning: what each does in the argument, its words and the place it rests on, the question it leaves.
