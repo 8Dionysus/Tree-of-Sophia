@@ -161,6 +161,25 @@ test('a listed subject and the same file do not hide a different local change', 
   expect(readFileSync(join(release, 'shared.txt'), 'utf8')).toBe(base.replace('heading', 'my heading').replace('footer', 'upstream footer'));
 });
 
+test('an exact ordinary cherry-pick is not replayed over a later upstream fix', async () => {
+  const current = readlinkSync(join(root, 'home/app/current'));
+  const base = readFileSync(join(current, 'docs.txt'), 'utf8');
+  write(current, 'docs.txt', base.replace('theirs', 'personal note'));
+  const own = commit(current, 'My note before publication');
+  publish('An unrelated upstream addition', dir => write(dir, 'unrelated.txt', 'upstream\n'));
+  git(seed, 'fetch', '-q', current, own);
+  git(seed, 'cherry-pick', 'FETCH_HEAD');
+  git(seed, 'commit', '-q', '--amend', '-m', 'Publish the note under another title');
+  git(seed, 'push', '-q', 'origin', 'HEAD:main');
+  const fixed = base.replace('theirs', 'corrected public note');
+  const latest = publish('Fix the published note', dir => write(dir, 'docs.txt', fixed));
+  expect(await update.stage()).toEqual({state: 'staged', sha: latest});
+  expect(await update.switchRelease()).toEqual({state: 'switched', sha: latest});
+  const release = readlinkSync(join(root, 'home/app/current'));
+  expect(readFileSync(join(release, 'docs.txt'), 'utf8')).toBe(fixed);
+  expect(git(release, 'log', '--format=%s', `${latest}..HEAD`)).not.toContain('My note before publication');
+});
+
 test('what the release\'s own build writes stays as built, the person\'s older copy of it is not carried', async () => {
   const current = readlinkSync(join(root, 'home/app/current'));
   const k = publish('K', dir => write(dir, 'gen.json', '{"revision":"old"}\n'));

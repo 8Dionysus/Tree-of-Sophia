@@ -228,7 +228,7 @@ function check(dir) {
 const failure = (kind, message) => Object.assign(new Error(message), {kind});
 
 /**
- * Commits whose content is already in main: an exact tree or an exact sequence of changes in a squash.
+ * Commits whose content is already in main: an exact tree, an exact commit delta, or an exact sequence in a squash.
  * GitHub's listed subjects find candidates, not evidence. The person's interface commits always travel.
  */
 function landed(from, target, commits) {
@@ -250,13 +250,25 @@ function landed(from, target, commits) {
   // Raw records identify exact paths, modes and before/after object IDs, including binary and whitespace changes.
   const delta = (a, b) => sh('git', ['-c', 'core.quotePath=true', 'diff-tree', '--no-commit-id', '--raw',
     '--no-abbrev', '--no-renames', '-r', a, b], {cwd: from}).stdout.split('\n').filter(Boolean);
-  for (const squash of git(from, 'rev-list', '--no-merges', `${since}..${target}`).split('\n').filter(Boolean)) {
-    const subjects = git(from, 'log', '-1', '--format=%B', squash).split('\n')
+  const deltaKey = changes => changes.sort().join('\n');
+  const exact = new Map();
+  for (const {sha, personal} of local) {
+    if (personal || done.has(sha)) continue;
+    const key = deltaKey(delta(`${sha}^`, sha));
+    if (key) exact.set(key, [...(exact.get(key) ?? []), sha]);
+  }
+  for (const upstreamCommit of git(from, 'rev-list', '--no-merges', `${since}..${target}`).split('\n').filter(Boolean)) {
+    const changes = delta(`${upstreamCommit}^`, upstreamCommit);
+    const key = deltaKey(changes);
+    // An ordinary rebase or cherry-pick need not preserve the subject or the surrounding tree.
+    for (const sha of exact.get(key) ?? []) done.add(sha);
+    exact.delete(key);
+    const subjects = git(from, 'log', '-1', '--format=%B', upstreamCommit).split('\n')
       .map(line => /^\* (.+)$/.exec(line.trim())?.[1]?.trim()).filter(Boolean);
     if (!subjects.length) continue;
     const candidates = starts.get(subjects[0]) ?? [];
     if (!candidates.length) continue;
-    const upstream = new Set(delta(`${squash}^`, squash));
+    const upstream = new Set(changes);
     for (const i of candidates) {
       const chain = local.slice(i, i + subjects.length);
       if (chain.length !== subjects.length || chain.some(({sha, personal, subject}, j) =>
