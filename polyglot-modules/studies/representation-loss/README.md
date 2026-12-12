@@ -94,6 +94,20 @@ It leaves other questions about the record answerable. A speaker designation
 is a label in the stand. Establishing a historical or personal identity is
 a separate question.
 
+## Supplement · Two voices in the same passage
+
+The [embedded voices supplement](embedded-voices-v1.toml) takes its own
+population from the [stand's voice map](../../../bonsai/zarathustra/core/voices.json)
+at the same source revision. Each row is a segment in the selected layer,
+identified by `voice_descriptor.id`. Keep all segments even when they cover
+exactly the same text. The answer is the segment's speaker designation.
+
+Group by work, chapter and both unit IDs (`spans`). Require equality of the
+whole span. Mere overlap does not suffice. Add the carrier (`via`) and
+speech mode (`contexts`). Then repeat the addressee comparison above,
+treating an absent field as missing. In particular, check how many pairs
+remain comparable after refinement. The results are in `embedded`.
+
 ## Compare implementations
 
 Read the declared files at the pinned source commit and verify SHA-256 on

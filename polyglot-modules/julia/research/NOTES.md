@@ -108,3 +108,31 @@ distinction between those grammatical roles in the evidence it returns?
 Compare a search key with the original form, voice and passage still attached
 against a summary that retains only the search key. Keep proposed grammatical
 readings open to revision.
+
+## 2026-12-12 · A quotation can contain a dialogue
+
+Would the exact location and the voice carrying the quotation tell us
+who speaks? The [supplement](../../studies/representation-loss/embedded-voices-v1.toml)
+changes the unit of observation. Each row is now one embedded segment in
+the [voice map](../../../bonsai/zarathustra/core/voices.json). Multiple
+segments can occupy the very same text.
+
+In [I.02](../../../bonsai/zarathustra/witnesses/I.02.json), the dragon's
+*Du-sollst* and the lion's *ich will* are in one unit. The stand records
+both as quoted voices carried by Zarathustra. In
+[III.12](../../../bonsai/zarathustra/witnesses/III.12.json), *Alles ist
+Schicksal* and *Alles ist Freiheit* likewise occur in one unit. Selecting
+the first or last voice in storage order would hide the other one.
+
+Of 267 embedded segments, seven pairs share a span and five disagree
+on speaker. Adding carrier and mode leaves six pairs, still with five
+disagreements. The five passages are I.01, I.02, I.20, III.12 and IV.15.
+
+Only 126 segments name an addressee. Among these, all three comparable
+pairs give different speakers. Adding the addressee separates all three.
+Every key is now unique. The recovery criterion holds on the 126 rows,
+with **zero repeated keys** on which to test it. The other 141 segments
+leave the full result unresolved.
+
+**Next question.** When two voices share the same unit, what smaller span
+would distinguish the quoted words while preserving the carrier's context?

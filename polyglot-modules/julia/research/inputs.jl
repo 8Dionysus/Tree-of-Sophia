@@ -50,6 +50,17 @@ function inputs(; root=ROOT, snapshot=false)
                addressee=isempty(o.addressee) ? missing : o.addressee)
         end
     end
+    extra = read(joinpath(dirname(STUDY), "embedded-voices-v1.toml"))
+    profile = TOML.parse(String(copy(extra)))
+    profile["basis"] == plan["id"] || error("unexpected basis for embedded voices")
+    segments = JSON.parse(String(load(profile["path"], profile["sha256"])))
+    embedded = [(id=s.voice_descriptor.id, span=(s.voice_descriptor.cite.w, ch, s.u...),
+                 speaker=s.speaker, via=s.via, mode=s.mode, addressee=get(s, "addressee", missing))
+                for ch in sort!(collect(keys(segments))) for s in segments[ch]
+                if s.layer == profile["layer"]]
+    all(r -> length(r.span) == 4 && first(r.span) == voices["work"], embedded) ||
+        error("unexpected embedded voice citation")
     (; study=plan["id"], revision, spec_sha256=digest(spec), graph, edges, registry,
-       focus=voices["focus"], occurrences)
+       focus=voices["focus"], occurrences, embedded,
+       supplement=(study=profile["id"], study_sha256=digest(extra)))
 end

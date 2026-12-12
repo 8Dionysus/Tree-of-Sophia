@@ -18,7 +18,9 @@ function report(result)
         println("  ", join(pair.forward.ids, ", "), " ↔ ", join(pair.backward.ids, ", "))
     end
     println("\nBonsai   target is speaker except speech_mode and dialogue")
-    for (label, sample) in [(result.voices.focus, result.voices.selected), ("all concepts", result.voices.all)]
+    for (label, sample) in ((result.voices.focus, result.voices.selected),
+                            ("all concepts", result.voices.all),
+                            ("embedded voice segments", result.embedded))
         println("\n", label, "   complete / rows, conflicting keys, disagreeing / comparable pairs")
         for (name, a) in pairs(sample)
             println(rpad(string(name), 15), rpad(string(a.status), 13),
@@ -32,6 +34,10 @@ function report(result)
             loc = record.id
             println("  ", record.answer, "   ", loc.first, loc.first == loc.last ? "" : " … $(loc.last)")
         end
+    end
+    println("\nSame span, carrier and mode")
+    for w in result.embedded.contexts.conflicts
+        println("  ", w.key[2], "   ", w.left.answer, " / ", w.right.answer, "   ", w.key[3])
     end
     println("\nJulia exploration   joined pairs / different speakers / affected keys / split pairs")
     for (name, change) in pairs(result.exploration)

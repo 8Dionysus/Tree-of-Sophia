@@ -35,7 +35,8 @@ records, counterexamples and gaps. To inspect one result, look at
 `voices.selected.chapters.conflicts`. The two IDs point to the voices that
 share the word *Wiederkunft* in III.13. The [study](../studies/representation-loss/README.md)
 defines the comparisons. [Research notes](research/NOTES.md) explain the
-findings and the questions they opened.
+findings and the questions they opened. In the [embedded voice supplement](../studies/representation-loss/embedded-voices-v1.toml),
+`embedded.contexts.conflicts` retains both sides of the dialogue in I.02.
 
 ## Programme
 
@@ -52,9 +53,9 @@ findings and the questions they opened.
   groups hid some of the changes. The resulting `contrast` function follows
   the actual pairs that join or split under a change of key.
 - **Open exploration.** Can a search keep the grammatical distinction
-  between *That* and *that* when it ignores case? Can the voice segment
-  help us distinguish a speaker from a voice quoted within the speech?
-  Keep the place, carrier and proposed speaker distinct.
+  between *That* and *that* when it ignores case? How precisely must we
+  locate the words of two voices quoted within one unit? Keep the place,
+  carrier and proposed speaker distinct.
 
 Develop library methods with ordinary Julia values. Keep data-specific
 dependencies in `research/`. Record the motivating question, method, negative

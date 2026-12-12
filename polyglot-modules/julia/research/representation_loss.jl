@@ -32,6 +32,16 @@ function graphs(data)
        family=selected, paired=graph_models(paired, data.graph))
 end
 
+who(rows, key) = audit(rows; key, answer=r -> r.speaker, id=rowid)
+
+function listeners(rows, key)
+    # Hold the population fixed to distinguish selection from refinement.
+    addressed(r) = (key(r)..., r.addressee)
+    known = filter(r -> !ismissing(r.addressee), rows)
+    (; addressed=who(rows, addressed), known_before=who(known, key),
+       known_after=who(known, addressed))
+end
+
 function voices(rows)
     # A concept table is an observation context. The same passage may be
     # indexed under more than one concept. Preserve both ends of a span.
@@ -39,16 +49,17 @@ function voices(rows)
     place(r) = (form(r)..., r.id.chapter)
     mode(r) = (place(r)..., r.mode)
     use(r) = (mode(r)..., r.use)
-    addressed(r) = (use(r)..., r.addressee)
-    speaker(r) = r.speaker
-    who(key, sample=rows) = audit(sample; key, answer=speaker, id=rowid)
-    known = filter(r -> !ismissing(r.addressee), rows)
-    (; forms=who(form), chapters=who(place), modes=who(mode), uses=who(use),
-       addressed=who(addressed),
-       # Hold the population fixed to distinguish selection from refinement.
-       known_before=who(use, known), known_after=who(addressed, known),
+    (; forms=who(rows, form), chapters=who(rows, place), modes=who(rows, mode),
+       uses=who(rows, use), listeners(rows, use)...,
        speech_mode=audit(rows; key=place, answer=r -> r.mode, id=rowid),
        dialogue=audit(rows; key=place, answer=r -> (r.speaker, r.addressee), id=rowid))
+end
+
+function embedded_voices(rows)
+    # Keep every voice sharing a span. Choosing just one by array position
+    # would discard exactly the alternatives under investigation.
+    context(r) = (r.span..., r.via, r.mode)
+    (; spans=who(rows, r -> r.span), contexts=who(rows, context), listeners(rows, context)...)
 end
 
 # A Julia experiment on the same inputs. Keep the shared study's exact
@@ -74,8 +85,9 @@ function study(; snapshot=false, root=ROOT)
                       "Project.toml", "Manifest.toml", "inputs.jl", "representation_loss.jl", "run.jl"]
     code = [(path=p, sha256=digest(read(joinpath(@__DIR__, p)))) for p in implementation]
     provenance = (; study=data.study, source_commit=data.revision, study_sha256=data.spec_sha256,
+                    supplement=data.supplement,
                     julia=string(VERSION), library=string(pkgversion(ProjectionWitnesses)), code)
     (; provenance, graph=graphs(data),
        voices=(; focus=data.focus, selected=voices(focus), all=voices(data.occurrences)),
-       exploration=spelling(data.occurrences))
+       embedded=embedded_voices(data.embedded), exploration=spelling(data.occurrences))
 end

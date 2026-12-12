@@ -55,6 +55,22 @@ end
     @test sample.speech_mode.status == :loss
 end
 
+@testset "two quoted speakers in the same unit" begin
+    expected = reference["embedded"]
+    sample = result.embedded
+    @test sample.spans.rows == expected["rows"]
+    @test sample.spans.comparable == expected["span_pairs"]
+    @test sample.spans.disagreeing == sample.contexts.disagreeing == expected["span_disagreements"]
+    pair = only(w for w in sample.contexts.conflicts if w.key[3] == expected["unit"])
+    @test pair.key[4:end] == (expected["unit"], "zarathustra", "quoted")
+    @test Dict(o.answer => o.id for o in (pair.left, pair.right)) ==
+          Dict(s => expected[s] for s in ("lion", "dragon"))
+    @test sample.addressed.status == :unresolved
+    @test sample.known_before.rows == sample.known_after.rows == expected["known_rows"]
+    @test sample.known_before.comparable == sample.known_before.disagreeing == expected["known_before_pairs"]
+    @test sample.known_after.comparable == expected["known_after_pairs"]
+end
+
 @testset "exploratory changes of search key" begin
     nfc, folded = result.exploration
     @test nfc.joined.pairs == nfc.split.pairs == 0
