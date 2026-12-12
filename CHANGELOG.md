@@ -7,6 +7,13 @@ Tracking starts with the community-docs baseline for this repository.
 
 ## [Unreleased]
 
+### Research
+
+- The first [language programme](polyglot-modules/README.md) uses Julia to
+  trace lost distinctions in the prologue's graph and the stand's speaker
+  attributions. It includes a standalone package and a replay on pinned
+  0.7.0 data. The ordinary Tree runs without Julia.
+
 ## [0.7.0] - 2026-12-11
 
 ### Summary

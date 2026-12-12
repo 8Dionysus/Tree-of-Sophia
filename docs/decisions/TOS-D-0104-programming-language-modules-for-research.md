@@ -8,7 +8,7 @@
 - ToS layers: docs
 - Tree classes: none
 - Guard families: source-first authority, owner boundary
-- Posture: accepted by explicit operator instruction, implementation pending
+- Posture: accepted by explicit operator instruction
 
 ## Context
 
@@ -66,6 +66,9 @@ Choosing the first language, adopting an algorithm in the maintained product
 and accepting a philosophical interpretation remain separate decisions.
 Revisit the boundary with the Rust foundation if an ordinary ToS operation
 would come to depend on a module.
+
+[TOS-D-0105](TOS-D-0105-julia-and-replayable-studies.md) records the first
+language choice and how another implementation can revisit a study.
 
 ## Source Surfaces
 

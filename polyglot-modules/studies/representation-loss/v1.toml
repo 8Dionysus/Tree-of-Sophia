@@ -1,0 +1,53 @@
+id = "representation-loss/v1"
+source_commit = "cef6210c219627386260daa855f3ea5f66cc19ec"
+
+[graph]
+family = ["leads_to", "motivated_by"]
+reverse = "motivated_by"
+keep = "source_edge"
+
+[edges]
+path = "ToS/canon/relations/friedrich-nietzsche/thus-spoke-zarathustra/prologue-1/edges.csv"
+sha256 = "08039b49130f36a2ed4869421d5123885ee69e06f514807e14b656e8cff53d0f"
+
+[predicates]
+path = "ToS/canon/registries/predicates.csv"
+sha256 = "c588b901f4e45de655be619a9cc7a61636cd95856fd06fed5c5b87662ecd1219"
+
+[voices]
+work = "also-sprach-zarathustra"
+focus = "recurrence"
+directory = "bonsai/zarathustra/core/occurrences"
+
+# One fixed cohort. Membership is independent of future additions to the stand.
+[voices.sha256]
+"affirmation.json" = "1779d4cf50f08c88db1ec62eed3f694e73b37ce50e908aa01dd67bb310787dd4"
+"agency.json" = "3b969246c9bc79ae725b3a35ba3da9299fe084f3a40b35d3c76c7893e2ac0c5a"
+"attention.json" = "4eb8d5256310995e9026ccddb6979ca8919f8d28a9f96dccb16759a316db99c8"
+"becoming.json" = "c247598cebf6fc54883582fc6754bf47974ec25a3e1dfcf104b3cdc9882aa89a"
+"bestowing-virtue.json" = "1279ef66a2184486fdc3713d6af028859f7646168fe02ba87df3c5d5b4efa573"
+"bite.json" = "2308d8908a06ac9b013ad472ee60c1e96f8a801ae16cc6f379ed6545b8dbb8ce"
+"child.json" = "a48d6dbd30672583aa9326c4bf8eb6728162b80a2cd6ab0007ab5c1f807307a3"
+"circle.json" = "be0aab5b3df2e0d0ab539637af9fc9dca4bc1a610918cc04f0d0236f014439e3"
+"counterfactual.json" = "540840378152accb019b428ee0961500657549da46e297dec1770b9f20fd84b0"
+"courage.json" = "49e3ceeb0f98750afd033e25820063f0b6ad2b045277697240f4850f7bfe2a8a"
+"creation.json" = "559ac8a3c2161f773e80a1cbe3f9b1ee31fbc10576d66cc3559314645c527d3a"
+"dance.json" = "db0c306a29b945b952cba5513cb5361f8fbc71e63e7740e375a6d86267fee04d"
+"difference.json" = "92acc2972397ab4b5d6a5e560db31f95df3d1e71f58226ff64411bf856a6f870"
+"fate.json" = "4853f01f69b7353ea7bbcb428005d344d5b0cae26a8d91080b2b321a238af72e"
+"gateway.json" = "ec2fab44bccc9f4f3ec7c420b3da95f64a220c4c2bc4db8edaaa96f82f5b8d49"
+"great-noon.json" = "ec6db906c0d404f16b7bff1989573ec089565bedfaf226a5ea60e9ff8022000e"
+"identity.json" = "98cb66d19550834e9c0bdd88825ebaae9b24b3fda4253cdc04ceac7445618f6a"
+"laughter.json" = "79163bab653bca219f3dcb2239634550bc22728487a63602c776f75bb37b2285"
+"lion.json" = "797973ffeaaeb81e44f7a5c464035ba6ff0753542b7702fd28b1faab39ff46f1"
+"memory.json" = "c6ad780a785fae2ae9cbd807468c1d7468600e8cdc388f15047f4ff32ef78132"
+"nausea.json" = "e9bd442ea83f8b181a404cebfaa2b829441d5925493bf2c5d9f89da53058aa7e"
+"necessity.json" = "696dd366301c7f5fada3de7326f9d9aaeb8cbc419dd0c87741644e75fab4882c"
+"overman.json" = "b176d9499849b8895ea84bfb4999bedd45ed5297de8037b9e7f1c3f830022308"
+"present.json" = "ed6bd8b3bcb007aaca2e18f367da7cbd9dd2d7d2c3fe386197a5009ca7662999"
+"recurrence.json" = "d37b854d5bfceace8772397f534e64a9ceab1bb4723d4f4a1b0ee9ddab1ef0e8"
+"ring.json" = "bc39272546825d8a90d4b5131df26ebd20d88656a46cdb86fa1f43c9ef2f84f5"
+"two-paths.json" = "a030484af0aebdc43198f6a47f4ce43b965223d587d88ef73362649d9ce22623"
+"wheel.json" = "2b2f14d4c0fce0b55987298471e466297da3771ec71ac1dd130d529795bc4d9a"
+"will-to-power.json" = "829c19b44f858e8faa08cc65f739510aa2082f6b1a3b6c86c5623d33e5b38b14"
+"will.json" = "f7cd4c58ae76c1263efc21ad8d87e192cbc2ff2b80f78a9319a3d8e9bf031b85"

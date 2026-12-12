@@ -474,10 +474,16 @@ fn verify_commands(root: &Path, prefix: &Path, work: &Path, r: &Run<'_>) -> io::
     if selection["software_mode"] != "browser"
         || selection["rust"] != true
         || selection["worker"] != false
+        || selection["julia"] != false
     {
         return Err(bad("installed CI selector omitted native package consumer"));
     }
-    let mut needs = json!({"plan":{"result":"success","outputs":{"software_mode":"browser","worker":"false","rust":"true"}},"software_prepare":{"result":"success"},"software":{"result":"success"},"software_package":{"result":"success"},"worker":{"result":"skipped"},"rust":{"result":"success"},"postgres":{"result":"success"}});
+    let mut needs = json!({
+        "plan":{"result":"success","outputs":{"software_mode":"browser","worker":"false","rust":"true","julia":"false"}},
+        "software_prepare":{"result":"success"}, "software":{"result":"success"},
+        "software_package":{"result":"success"}, "worker":{"result":"skipped"},
+        "rust":{"result":"success"}, "postgres":{"result":"success"}, "julia":{"result":"skipped"}
+    });
     r.run(
         work,
         vec![ci.clone(), "gate".into()],

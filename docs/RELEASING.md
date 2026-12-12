@@ -209,6 +209,7 @@ the full suite; a missing or failed selector fails the required gate.
 | --- | --- |
 | Human Markdown at root or a known guide home in the [selector](../rust/crates/tos-ops-mechanics-plan/src/software_ci.rs); Rust guides outside `src/` and `tests/`; test README/validation guides | Manual document review; fixture directories retain their consumer route |
 | `AGENTS.md` in those homes | The plan job checks the 800-word limit |
+| Julia code or environment under `polyglot-modules/julia/`, or inputs to `polyglot-modules/studies/representation-loss/` | Isolated Julia package and historical research replay |
 | `ToS/` Markdown, `QUESTBOOK.md`, `quests/` Markdown or `mechanics/questbook/README.md` | Complete Rust consumer lane and installs |
 | `access/web/` or `access/e2e/` code/configuration, or a stand's data under `bonsai/` | Source-bound software preparation, fixture tests, browser build/unit/types/behavior (including each bonsai's check against the Tree's contracts), and isolated package install |
 | `access/tests/fixtures/` | Source-bound software preparation, package/browser checks, reader/API fixture tests, and Rust workspace consumers |
@@ -216,6 +217,19 @@ the full suite; a missing or failed selector fails the required gate.
 | Rust source under `rust/crates/tos-reader/src/` | Rust workspace and isolated exact reader install; the independent browser/package job is omitted |
 | `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `rust/` or `tests/conformance/rust/` | Software contracts, browser assets and native package install, plus pinned Rust workspace formatting, native tests, FND/VAL WASM target checks, isolated exact reader install |
 | Shared contracts/profiles, packaging, dependencies, executable scripts, workflow, structured source surfaces or any other path | Full software release suite, Worker tests and Rust workspace |
+
+The [Julia job](../polyglot-modules/julia/README.md#run-and-verify) also runs
+for its workflow, the native selector and its CLI, unknown module paths and
+forced full runs. It verifies the Julia download, copies the package outside
+the checkout and replays the study from its pinned Git commit using its own
+locked environment. Changes to present-day corpus bytes keep their ordinary
+checks. A new research population requires a new study selection.
+
+Selector schema 4 adds the `julia` flag. Research-only edits select no
+software package. Mixed edits take the union. Verified source-tree reuse
+skips the research job along with the other reused jobs. The required gate
+checks the job's reported outcome. The installed software, native validation
+sequences and data exports remain independent of Julia.
 
 The software selection runs one exact-source producer followed by two required
 consumer aggregates. `software_prepare` produces the native products and receipts, E2E

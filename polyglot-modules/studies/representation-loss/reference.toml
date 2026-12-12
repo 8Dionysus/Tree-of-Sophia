@@ -1,0 +1,28 @@
+# Hand-checked comparisons for another implementation of representation-loss/v1.
+# Edge labels are local to the pinned pack. Pair order is immaterial.
+[graph]
+rows = 125
+raw_pairs = [["m045", "m048"], ["m060", "m063"], ["m089", "m092"]]
+surviving_pairs = [["m089", "m092"]]
+direction_conflicts = [["m045", "m048"], ["m060", "m063"]]
+source_rows = 92
+family_rows = 9
+
+[focus]
+rows = 21
+chapter = "III.13"
+form = "Wiederkunft"
+zarathustra = "tos.text-unit.sid-876a89578dd162d1c3de206ed35206a7"
+animals = "tos.text-unit.sid-f25baa4e2fb13c32304bd277818b128c"
+blank_addressee = "tos.text-unit.sid-1363136fda1d7bb755cfc62d22992c15"
+
+[transfer]
+rows = 3100
+chapters_conflicting_keys = 107
+chapters_disagreeing_pairs = 418
+chapters_comparable_pairs = 3335
+known_rows = 1743
+before_keys_in_conflict = 38
+after_keys_in_conflict = 6
+before_disagreeing_pairs = 119
+after_disagreeing_pairs = 11
