@@ -94,8 +94,13 @@ The command never rewrites witnesses, packets, licences or published files.
 Edition pages and their JSON indexes link to the selected sources. A
 Wikisource `scans` entry with `index` and `leaf` points to the beginning of
 the text in that volume. This is not a locator for every quotation. Other
-`scans` entries identify a comparison copy by title, contributor or year.
-Keep the source of transcription and the comparison copy distinct.
+`scans` entries identify a comparison by title, contributor or year.
+Use `kind: comparison` for an identified comparison copy, `other-print`
+for a different printing or an independent edition where the original
+is unknown, and `catalogue` or `restricted-record` for a record without
+a promise of full access. The printed comparison never replaces the
+source of transcription. Multi-volume links are grouped on the edition
+page under `#scans`.
 
 `teiViewers` preserves links from the selected XML's `sourceDesc`. The
 online audit reports candidates and fails if a listed link disappears.

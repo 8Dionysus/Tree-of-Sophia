@@ -20,6 +20,15 @@ const toReader=(e,u,l)=>link(reader(e,u,l),text(l)('Открыть в Древе
 const editionRef=(e,l)=>({ '@type':'Book',name:workName(e,l),url:origin+editionPath(e.version),
   identifier:e.version.id,inLanguage:e.version.language,bookEdition:editionName(e,l) });
 
+function printLink({url,leaf,label,kind},lang,number) {
+  const t=text(lang);
+  if(leaf)return link(url,t('Начало текста в скане','First scanned page of the text')+(number?' · '+number:''));
+  const title=kind==='restricted-record'?t('Библиотечная карточка, просмотр ограничен','Library record, restricted access'):
+    kind==='catalogue'?t('Карточка издания','Edition record'):
+    kind==='other-print'?t('Скан другого издания','Scan of another edition'):
+    t('Скан для сверки','Scan for comparison');
+  return link(url,title+' · '+label);
+}
 export function sourceLinks(edition,lang) {
   const t=text(lang);
   const sources=edition.sources.map(({url,label})=>link(url,label==='Repository terms'?t('Условия репозитория','Repository terms'):
@@ -28,10 +37,9 @@ export function sourceLinks(edition,lang) {
     label==='XML'?t('Открыть XML у источника','Get XML from source'):
     label==='github.com'?'GitHub':label==='raw.githubusercontent.com'?t('Исходный TEI','TEI source'):
     label==='gutenberg.org'?'Project Gutenberg':label)).join(' · ');
-  const scans=edition.scans.map(({url,leaf,label,restricted},i)=>link(url,leaf?
-    t('Начало текста в скане','First scanned page of the text')+(edition.scans.length>1?' · '+(i+1):''):
-    (restricted?t('Библиотечная карточка, просмотр ограничен','Library record, restricted access'):
-      t('Скан для сверки','Scan for comparison'))+' · '+label));
+  const scans=edition.scans.length>1?
+    [link(editionPath(edition.version)+'#scans',t('Сканы по томам','Scans by volume')+' · '+edition.scans.length)]:
+    edition.scans.map(scan=>printLink(scan,lang));
   const viewers=edition.tei?.viewers??[];
   const libraries=viewers.map(({url,label},i)=>link(url,label+(viewers.length>1?' · '+(i+1):'')));
   if(edition.tei?.catalogue)libraries.push(link(edition.tei.catalogue,'Perseus Atlas'));
@@ -70,11 +78,14 @@ function apparatus(e,l) {
   const {version:v,selected:s,rights:r}=e,t=text(l);
   const notes=copyNotes(e,l).map(x=>paragraph(x,'note')).join('');
   const limits=[s.coverageLimit,s.proofreadingStatus].filter(Boolean).map(x=>`<p class="note">${html(x)}</p>`).join('');
-  const volumes=e.scans.filter(scan=>scan.index).map(scan=>link(scan.index,scan.label));
+  const volumes=e.scans.length>1?
+    `<div id="scans"><h3>${t('Сканы по томам','Scans by volume')}</h3>${list(e.scans.map((scan,i)=>
+      printLink(scan,l,i+1)+(scan.index?' · '+link(scan.index,scan.label):'')),'contents')}</div>`:
+    list(e.scans.filter(scan=>scan.index).map(scan=>link(scan.index,scan.label)),'contents');
   const libraryNote=e.tei?.viewers?.length?paragraph(t(
     'Ссылки на библиотечные экземпляры взяты из описания источника в XML. Год печати и условия просмотра могут отличаться.',
     'These library copies are listed in the source XML. Printing dates and access may vary.'),'note'):'';
-  return section(t('Издание и источник','Edition and source'),credit(e,l)+list(volumes,'contents')+libraryNote+notes+limits+
+  return section(t('Издание и источник','Edition and source'),credit(e,l)+volumes+libraryNote+notes+limits+
     (e.articles.length>1?`<details><summary>Wikisource · ${e.articles.length}</summary>${list(
       e.articles.map(article=>link(article.url,article.label)),'contents')}</details>`:'')+
     (e.files[0]?.countries?paragraph(t('Скачивание здесь доступно в указанных странах. Для остальных стран приведены ссылки на источник.',

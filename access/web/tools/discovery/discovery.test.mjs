@@ -40,6 +40,9 @@ test('a scan stays with its edition and volume and a library link preserves its 
   const choice={scope:copyScope(edition),scans:[page]};
   expect(comparisonScans(edition,choice)).toEqual([{...page,label:'One book.djvu'}]);
   expect(comparisonScans({...edition,version:{...edition.version,revision:'b'}},choice)).toEqual([]);
+  const alternate={url:'https://example.org/other-print',label:'Other edition',kind:'other-print'};
+  expect(comparisonScans(edition,{...choice,scans:[alternate]})).toEqual([alternate]);
+  expect(()=>comparisonScans(edition,{...choice,scans:[{...alternate,kind:'unclassified'}]})).toThrow(/print identification/);
   const other={...page,index:base+'Index:Other_book.djvu'};
   expect(()=>comparisonScans(edition,{...choice,scans:[other]})).toThrow(/volume mismatch/);
   expect(libraryViewer('http://www.archive.org/stream/book#page/149/mode/2up')).toEqual(

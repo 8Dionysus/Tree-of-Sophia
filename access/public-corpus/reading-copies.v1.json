@@ -4,11 +4,25 @@
   "editions": {
     "gutenberg-7205-de": {
       "mode": "provider",
-      "scope": "28e4ffd0b12434c472b29f04acc94d02d94c6dd2b0a018bc5277b760fa65fa55"
+      "scope": "28e4ffd0b12434c472b29f04acc94d02d94c6dd2b0a018bc5277b760fa65fa55",
+      "scans": [
+        {
+          "url": "https://archiv.ub.uni-marburg.de/eb/2012/0072/",
+          "label": "Universitätsbibliothek Marburg · Leipzig, 1893",
+          "kind": "other-print"
+        }
+      ]
     },
     "gutenberg-1998-common-en": {
       "mode": "provider",
-      "scope": "14eaaf613e438f1ec803bce4a3566a3b31fe3a80319b1764df0417dd0812f085"
+      "scope": "14eaaf613e438f1ec803bce4a3566a3b31fe3a80319b1764df0417dd0812f085",
+      "scans": [
+        {
+          "url": "https://books.google.com/books?id=QhOowridPNUC",
+          "label": "Google Books · T. Common, 1909",
+          "kind": "catalogue"
+        }
+      ]
     },
     "dta-first-editions-de": {
       "mode": "cc-by-sa",
@@ -852,7 +866,7 @@
         {
           "url": "https://archive.org/details/deartepoeticalib0000aris",
           "label": "Internet Archive · De arte poetica liber · Oxford",
-          "restricted": true
+          "kind": "restricted-record"
         }
       ]
     },
@@ -924,7 +938,7 @@
         {
           "url": "https://archive.org/details/scriptorumclassi0000unse_g9y4",
           "label": "Internet Archive · W. D. Ross, 1957",
-          "restricted": true
+          "kind": "restricted-record"
         }
       ]
     },
@@ -950,7 +964,7 @@
         {
           "url": "https://archive.org/details/bwb_W7-CSJ-855",
           "label": "Internet Archive · W. D. Ross, 1959",
-          "restricted": true
+          "kind": "restricted-record"
         }
       ]
     },
@@ -1167,7 +1181,14 @@
       "teiCredit": "TEI — Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, David Mimno.",
       "delivery": "reviewed-countries",
       "teiBasis": "edition",
-      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0550.phi001.perseus-lat1/"
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0550.phi001.perseus-lat1/",
+      "scans": [
+        {
+          "url": "https://www.digitale-sammlungen.de/en/details/bsb10241878",
+          "label": "Bayerische Staatsbibliothek · K. Lachmann, 1850",
+          "kind": "other-print"
+        }
+      ]
     },
     "retained-lives-eng2-102e405ff1f2": {
       "mode": "cc-by-sa",
@@ -1198,7 +1219,14 @@
       "teiCredit": "TEI — Editor · John William Basore. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, David Mimno, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
       "delivery": "reviewed-countries",
       "teiBasis": "edition",
-      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi1017.phi013.perseus-lat2/"
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi1017.phi013.perseus-lat2/",
+      "scans": [
+        {
+          "url": "https://doi.org/10.4159/dlcl.seneca_younger-de_beneficiis.1935",
+          "label": "Digital Loeb Classical Library · J. W. Basore, 1935",
+          "kind": "restricted-record"
+        }
+      ]
     },
     "retained-de-beneficiis-en-stewart1887-wikisource": {
       "mode": "cc-by-sa",
@@ -1224,7 +1252,14 @@
     },
     "retained-de-clementia-en-stewart1900-wikisource": {
       "mode": "cc-by-sa",
-      "scope": "3ee7866634f0f5e7f61f456ab7ef95155fcb3a9f5d5dbda985dd16bbd36a8099"
+      "scope": "3ee7866634f0f5e7f61f456ab7ef95155fcb3a9f5d5dbda985dd16bbd36a8099",
+      "scans": [
+        {
+          "url": "https://archive.org/details/minordialoguesto00seneuoft",
+          "label": "Internet Archive · A. Stewart, 1889",
+          "kind": "other-print"
+        }
+      ]
     },
     "retained-academica-lat2-ac7a3da67ef5": {
       "mode": "cc-by-sa",
@@ -1612,11 +1647,40 @@
     },
     "retained-enneads-en-guthrie1918-gutenberg": {
       "mode": "provider",
-      "scope": "283db9bb52d84ecaf0547dffc810ed57fcd19fea0cffae783725f5f30ae99e49"
+      "scope": "283db9bb52d84ecaf0547dffc810ed57fcd19fea0cffae783725f5f30ae99e49",
+      "scans": [
+        {
+          "url": "https://archive.org/details/plotinoscomplete01plot",
+          "label": "Internet Archive · K. S. Guthrie, I, 1918",
+          "kind": "comparison"
+        },
+        {
+          "url": "https://archive.org/details/plotinoscomplete02plot",
+          "label": "Internet Archive · K. S. Guthrie, II, 1918",
+          "kind": "comparison"
+        },
+        {
+          "url": "https://archive.org/details/plotinoscomplete03plot",
+          "label": "Internet Archive · K. S. Guthrie, III, 1918",
+          "kind": "comparison"
+        },
+        {
+          "url": "https://archive.org/details/plotinoscomplete04plot",
+          "label": "Internet Archive · K. S. Guthrie, IV, 1918",
+          "kind": "comparison"
+        }
+      ]
     },
     "retained-memorabilia-en-dakyns1897-gutenberg": {
       "mode": "provider",
-      "scope": "9868232ae4f9ce77bab5c2302753b9990dbf5260ad3c2da0f3e5a6d1fa8bebaf"
+      "scope": "9868232ae4f9ce77bab5c2302753b9990dbf5260ad3c2da0f3e5a6d1fa8bebaf",
+      "scans": [
+        {
+          "url": "https://archive.org/details/WorksOfXenophonV.3Pt.1",
+          "label": "Internet Archive · H. G. Dakyns, III.1, 1897",
+          "kind": "comparison"
+        }
+      ]
     }
   }
 }

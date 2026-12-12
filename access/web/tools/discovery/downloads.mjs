@@ -70,15 +70,17 @@ export function wikiArticles(edition) {
 // Do not carry a comparison over to a different reading with the same title.
 export function comparisonScans(edition,choice) {
   if(!choice?.scans||choice.scope!==copyScope(edition))return [];
-  return choice.scans.map(({url,index,leaf,label,restricted})=>{
+  return choice.scans.map(({url,index,leaf,label,kind})=>{
     const href=external(url);
     checked(href,'invalid comparison URL '+edition.version.id);
     if(!index){
-      checked(label?.trim(),'missing print identification '+edition.version.id);
-      return {url:href,label,restricted:restricted||undefined};
+      const role=kind??'comparison';
+      checked(!leaf&&label?.trim()&&['comparison','other-print','catalogue','restricted-record'].includes(role),
+        'invalid print identification '+edition.version.id);
+      return {url:href,label,kind:role};
     }
     const volume=external(index), host=new URL(edition.version.sourceUrl).host;
-    checked(volume&&host.endsWith('.wikisource.org')&&new URL(href).host===host&&new URL(volume).host===host&&
+    checked(!kind&&volume&&host.endsWith('.wikisource.org')&&new URL(href).host===host&&new URL(volume).host===host&&
       Number.isSafeInteger(leaf)&&leaf>0&&href.endsWith('/'+leaf),'invalid scan reference '+edition.version.id);
     const title=decodeURIComponent(new URL(volume).pathname).split(':').slice(1).join(':').replaceAll('_',' ');
     const page=decodeURIComponent(new URL(href).pathname).split(':').slice(1).join(':').replaceAll('_',' ');
