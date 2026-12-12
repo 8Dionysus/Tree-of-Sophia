@@ -93,6 +93,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 | TOS-D-0071 | 2026-10-11 | [TOS-D-0071 - TOS-D-0071 Transactional source updates and independent projections](TOS-D-0071-transactional-source-and-independent-projections.md) | `docs/decisions/TOS-D-0071-transactional-source-and-independent-projections.md` | access/runtime, corpus/contract, docs/route-law | source-witnesses, contracts, derived-exports, docs | corpus, graph projection, generated companion | source-first authority, exact-byte provenance, compatibility, recovery | accepted direction by explicit operator instruction; implementation in progress |
 | TOS-D-0072 | 2026-10-17 | [TOS-D-0072 - TOS-D-0072 Repository-independent execution and exports](TOS-D-0072-repository-independent-execution-and-exports.md) | `docs/decisions/TOS-D-0072-repository-independent-execution-and-exports.md` | access/runtime, docs/route-law, kag/provider, scripts/validation | access, contracts, mechanics, derived exports, docs | none | source-first authority, artifact integrity, compatibility, scoped validation | accepted by explicit operator instruction |
 | TOS-D-0073 | 2026-10-26 | [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) | `docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md` | github/checks, scripts/validation, docs/route-law | access, docs | none | artifact integrity, scoped validation, compatibility | accepted; implementation and platform evidence tracked by the landing PR |
+| TOS-D-0104 | 2026-12-11 | [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) | `docs/decisions/TOS-D-0104-programming-language-modules-for-research.md` | research | docs | none | source-first authority, owner boundary | accepted by explicit operator instruction, implementation pending |
 
 
 ## Decisions By Date
@@ -269,6 +270,10 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 ## 2026-10-26
 
 - [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) (`docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md`)
+
+## 2026-12-11
+
+- [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 
 
 ## Decisions By Surface Class
@@ -636,6 +641,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0023 - Participant-Scoped Translation Exposure](TOS-D-0023-participant-scoped-translation-exposure.md) (`docs/decisions/TOS-D-0023-participant-scoped-translation-exposure.md`)
 - [TOS-D-0024 - Artifact Witness Spine](TOS-D-0024-artifact-witness-spine.md) (`docs/decisions/TOS-D-0024-artifact-witness-spine.md`)
 - [TOS-D-0025 - Scholarly Composite Witness Spine](TOS-D-0025-scholarly-composite-witness-spine.md) (`docs/decisions/TOS-D-0025-scholarly-composite-witness-spine.md`)
+- [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 
 ## research-packet
 
@@ -957,6 +963,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0071 - TOS-D-0071 Transactional source updates and independent projections](TOS-D-0071-transactional-source-and-independent-projections.md) (`docs/decisions/TOS-D-0071-transactional-source-and-independent-projections.md`)
 - [TOS-D-0072 - TOS-D-0072 Repository-independent execution and exports](TOS-D-0072-repository-independent-execution-and-exports.md) (`docs/decisions/TOS-D-0072-repository-independent-execution-and-exports.md`)
 - [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) (`docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md`)
+- [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 
 ## docs/route-law
 
@@ -1469,6 +1476,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0062 - TOS-D-0062 Independent Software, Corpus and Integration Releases](TOS-D-0062-independent-software-corpus-and-integration-releases.md) (`docs/decisions/TOS-D-0062-independent-software-corpus-and-integration-releases.md`)
 - [TOS-D-0072 - TOS-D-0072 Repository-independent execution and exports](TOS-D-0072-repository-independent-execution-and-exports.md) (`docs/decisions/TOS-D-0072-repository-independent-execution-and-exports.md`)
 - [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) (`docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md`)
+- [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 
 ## normalized knowledge graph
 
@@ -2031,6 +2039,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0031 - TOS-D-0031 AGENTS route topology and progressive disclosure](TOS-D-0031-agents-route-topology-and-progressive-disclosure.md) (`docs/decisions/TOS-D-0031-agents-route-topology-and-progressive-disclosure.md`)
 - [TOS-D-0041 - TOS-D-0041 Prompt-light agent routes and on-demand validation](TOS-D-0041-prompt-light-agent-routes-and-on-demand-validation.md) (`docs/decisions/TOS-D-0041-prompt-light-agent-routes-and-on-demand-validation.md`)
 - [TOS-D-0043 - TOS-D-0043 Spark And Legacy Scaffolding Retirement](TOS-D-0043-spark-and-legacy-scaffolding-retirement.md) (`docs/decisions/TOS-D-0043-spark-and-legacy-scaffolding-retirement.md`)
+- [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 
 ## partial intake
 
@@ -2273,6 +2282,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0070 - TOS-D-0070 Declared source validation scope](TOS-D-0070-declared-source-validation-scope.md) (`docs/decisions/TOS-D-0070-declared-source-validation-scope.md`)
 - [TOS-D-0071 - TOS-D-0071 Transactional source updates and independent projections](TOS-D-0071-transactional-source-and-independent-projections.md) (`docs/decisions/TOS-D-0071-transactional-source-and-independent-projections.md`)
 - [TOS-D-0072 - TOS-D-0072 Repository-independent execution and exports](TOS-D-0072-repository-independent-execution-and-exports.md) (`docs/decisions/TOS-D-0072-repository-independent-execution-and-exports.md`)
+- [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md) (`docs/decisions/TOS-D-0104-programming-language-modules-for-research.md`)
 
 ## source-home symmetry
 
@@ -2373,3 +2383,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0100 — The Site's Address Is the World of the Tree](TOS-D-0100-the-sites-address-is-the-world-of-the-tree.md), 2026-12-10, accepted by explicit operator instruction.
 - [TOS-D-0101 — The Scion: What a Stand Accepted Goes to the Tree's Intake](TOS-D-0101-the-scion-accepted-in-a-stand-goes-to-the-trees-intake.md), 2026-12-10, accepted by explicit operator instruction.
 - [TOS-D-0103 — The Application Follows Main by Itself](TOS-D-0103-the-application-follows-main-by-itself.md), 2026-12-10, accepted by explicit operator instruction.
+- [TOS-D-0104 — Programming Language Modules for Research](TOS-D-0104-programming-language-modules-for-research.md), 2026-12-11, accepted by explicit operator instruction, implementation pending.
