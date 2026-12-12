@@ -189,15 +189,30 @@ export function mountChronicle(ctx) {
     proposalOfReview = map; decidedPending = false;
     return true;
   }
+  // Keep incomplete history separate. The cursor and milestones belong to a complete snapshot.
+  let loading = null;
   async function readAll() {
-    let before = Number.MAX_SAFE_INTEGER;
-    while (rows.size < READ_MAX) {
-      const page = await Promise.resolve().then(() => acts.recent({before, limit: READ_WINDOW})).catch(() => []);
-      for (const row of page) rows.set(row.seq, row);
-      if (page.length < READ_WINDOW) break;
-      before = Math.min(...page.map(row => row.seq));
+    const snapshot = loading;
+    while (snapshot.size < READ_MAX) {
+      const before = snapshot.size ? Math.min(...snapshot.keys()) : Number.MAX_SAFE_INTEGER;
+      const limit = Math.min(READ_WINDOW, READ_MAX - snapshot.size);
+      const page = await Promise.resolve().then(() => acts.recent({before, limit})).catch(() => null);
+      if (disposed || snapshot !== loading || !Array.isArray(page)) return false;
+      for (const row of page) snapshot.set(row.seq, row);
+      if (page.length < limit) break;
     }
+    rows = snapshot; loading = null;
     lastSeq = Math.max(0, ...rows.keys());
+    // Read the fold after the snapshot so every review in the snapshot is already in the fold.
+    await readDecided();
+    recompute();
+    const since = ctx.getProgress().read?.[door] ?? null;
+    if (since !== null) answer([...rows.values()].filter(row => row.seq > since && !byPerson(row.record)));
+    if (!decidedPending) await award({announce: false});
+    await remember();
+    if (!panel.hidden) render();
+    onChange();
+    return true;
   }
   const recompute = () => { chronicle = chronicleOf([...rows.values()], {proposalOfReview}); };
 
@@ -241,30 +256,18 @@ export function mountChronicle(ctx) {
   async function connect(next) {
     // A journal that cannot list its acts (an older bridge, a test double) leaves the chronicle to the look alone.
     if (!next || next === acts || disposed || typeof next.recent !== 'function') return;
-    unsubscribe?.(); acts = next; rows = new Map(); lastSeq = 0;
-    // Listen before reading, so an act that lands while the first read and its progress writes run is not lost;
-    // what it brings waits behind the first read and is reconciled against its cursor.
-    let first;
-    const loaded = new Promise(resolve => { first = resolve; });
-    reading = loaded;
+    unsubscribe?.(); acts = next; rows = new Map(); lastSeq = 0; loading = new Map();
+    proposalOfReview = new Map(); decidedPending = false; recompute();
+    // Subscribe before taking the snapshot. Notifications wait for it, including its progress writes.
+    reading = reading.then(() => { if (!disposed && next === acts) return readAll(); }).catch(() => {});
     unsubscribe = acts.subscribe?.(() => void heardJournal()) ?? null;
-    try {
-      // The fold is read after the journal's snapshot, so every review in the snapshot is already in the fold.
-      await readAll();
-      await readDecided();
-      recompute();
-      // Fruit that grew while the person was away is told once, on the first page that reads it.
-      const since = ctx.getProgress().read?.[door] ?? null;
-      if (since !== null) answer([...rows.values()].filter(row => row.seq > since && !byPerson(row.record)));
-      // Without the decided fold a thread would be saved without its statement: its milestone waits for a good read.
-      if (!decidedPending) await award({announce: false});
-      await remember();
-      onChange();
-    } finally { first(); }
+    await reading;
   }
   function heardJournal() {
     reading = reading.then(async () => {
       if (!acts || disposed) return;
+      // Finish a failed initial page before draining anything that arrived during the outage.
+      if (loading && !(await readAll())) return;
       // Read back to the cursor, a window at a time, so a burst of acts larger than one window is never skipped.
       const unseen = new Map();
       let before = Number.MAX_SAFE_INTEGER;
@@ -332,8 +335,11 @@ export function mountChronicle(ctx) {
   // The gift stays earned, but a withdrawn act must no longer be quoted on its page.
   function canQuote(item, mark) {
     if (!mark.act) return true;
-    if (chronicle.withdrawn.has(mark.act)) return false;
-    return item.id !== 'remark-bore-fruit' || chronicle.remarks.some(r => r.fruits.some(f => f.id === mark.act));
+    // The progress store can outlive this window or come from another door.
+    if (item.id === 'remark-bore-fruit') return chronicle.remarks.some(r => r.fruits.some(f => f.id === mark.act));
+    if (item.id === 'first-remark') return chronicle.remarks.some(r => r.id === mark.act);
+    if (item.id === 'first-thread') return chronicle.threads.some(t => t.id === mark.act && (t.statement || t.reason) === mark.epigraph);
+    return chronicle.reasons.some(r => r.id === mark.act);
   }
   function render() {
     const earned = contract.milestones.filter(item => marks()[item.id]);

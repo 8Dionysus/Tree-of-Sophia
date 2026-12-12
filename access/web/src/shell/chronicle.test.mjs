@@ -137,6 +137,11 @@ describe('the chronicle on the strip',()=>{
     await shell.chronicle.heard();
     expect(panel.textContent).toContain('Здесь Платон спорит сам с собой');
     expect(panel.querySelectorAll('.page')).toHaveLength(1);
+    await acts.add({id:'w3',kind:'withdrawal',author:person,targets:['act:r1']});
+    // Reopen with the saved milestone and a history window containing neither act.
+    await shell.chronicle.connect(journal([row({id:'newer',kind:'note',author:agent,body:{text:'другое'}})]));
+    expect(panel.querySelectorAll('.page')).toHaveLength(1);
+    expect(panel.textContent).not.toContain('Здесь Платон спорит сам с собой');
   });
 });
 
@@ -218,7 +223,7 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     chronicle.dispose();
   });
 
-  it('keeps its cursor when a page of the journal fails, and reads it all on the next notification',async()=>{
+  it.each(['initial','later'])('retries a failed %s history page before advancing the cursor',async phase=>{
     const {mountChronicle}=await import('./chronicle.mjs');
     const rows=[],listeners=new Set();let failOnce=false;
     const acts={query:async()=>({proposals:[]}),
@@ -230,11 +235,12 @@ describe('the chronicle keeps up with the journal and the look',()=>{
     const host=document.createElement('div');document.body.append(host);
     const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(Boolean));return node;};
     const chronicle=mountChronicle({shadow:host.attachShadow({mode:'open'}),el,lang:()=> 'ru',store:{write:async patch=>(progress=mergeProgress(progress,patch))},getProgress:()=>progress,setProgress:next=>{progress=next;},hear(){},say(){},getJson:async()=>null,live:false,door:'site:home'});
-    await chronicle.connect(acts);
+    if(phase==='later')await chronicle.connect(acts);
     rows.push(row({id:'r-early',kind:'ticket',author:person,body:{observation:'Раннее'}}));
     for(let index=0;index<1100;index++)rows.push(row({id:`n${index}`,kind:'note',author:agent,body:{text:'шум'}}));
     failOnce=true;
-    for(const listener of listeners)listener({type:'append'});
+    if(phase==='initial')await chronicle.connect(acts);
+    else for(const listener of listeners)listener({type:'append'});
     await chronicle.heard();
     expect(chronicle.chronicle.remarks).toEqual([]);
     expect(progress.read?.['site:home']??0).toBe(0);
