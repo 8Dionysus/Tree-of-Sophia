@@ -81,7 +81,7 @@ test('locale aliases preserve script choice and authored forms keep source and p
 test('translated reading paths keep all edition and passage addresses',()=>{
   const published=read(new URL('../../public/public-corpus/manifest.json',import.meta.url));
   const addresses=({title,question,readingHypothesis,strongAlternative,steps,...rest})=>({...rest,steps:steps?.map(({title,voice,prompt,...address})=>address)});
-  for(const profile of Object.values(published.profiles))for(const source of profile.journeys){
+  for(const profile of Object.values(published.profiles))for(const source of profile.journeys??[]){
     const original=JSON.stringify(source);
     for(const language of added){
       const translated=localizePublicJourney(source,language);

@@ -59,7 +59,7 @@ export function setUiLanguage(value){
   if(!UI_LANGUAGES.includes(value))throw new Error('Unsupported interface language');
   // A language whose catalog has yet to come speaks it again once it has.
   void loadLocale(value).then(()=>{if(language===value)rebind();},()=>{});
-  if(typeof document!=='undefined'){document.documentElement.lang=value;document.title=value==='ru'?'Древо Софии':UI_CATALOG['Древо Софии']?.[value]||'Tree of Sophia';}
+  if(typeof document!=='undefined')document.documentElement.lang=value;
   if(language===value)return;
   language=value;
   rebind();
@@ -68,5 +68,5 @@ function rebind(){
   for(const ref of targets){const target=ref.deref();if(!target||!target.isConnected){targets.delete(ref);if(target)bindings.delete(target);continue;}
     for(const [key,message]of bindings.get(target)||[]){if(key==='textContent')target.textContent=String(message);else target.setAttribute(key,String(message));}
   }
-  if(typeof document!=='undefined'){document.documentElement.lang=language;document.title=t('Древо Софии');document.dispatchEvent(new CustomEvent('sophia-ui-language',{detail:{language}}));}
+  if(typeof document!=='undefined'){document.documentElement.lang=language;document.dispatchEvent(new CustomEvent('sophia-ui-language',{detail:{language}}));}
 }

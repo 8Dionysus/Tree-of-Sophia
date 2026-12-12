@@ -1,4 +1,4 @@
-import { publicPrototypeAsset, standList, withReaderSecurity } from "./public-prototypes.ts";
+import { isPrivateReadAsset, publicDownloadAsset, publicPrototypeAsset, publicReadDataAsset, publicReadingPage, standList, withReaderSecurity } from "./public-prototypes.ts";
 import { localizeHead, HEADS } from "./public-head.ts";
 import { resolveLocale } from "../../../../bonsai/lib/locale-tag.mjs";
 
@@ -21,18 +21,136 @@ function textResponse(message: string, status: number, method: string): Response
 const ROOT_FILES = new Set([
   "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/robots.txt", "/sitemap.xml", "/theme.js", "/sw.js",
   "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-512-maskable.png",
+  "/cosmos.css", "/cosmos.js", "/tree-mark.svg", "/tree-mark-2x.svg", "/tree-mark-noon.svg",
 ]);
-const rootFile = (pathname: string) => ROOT_FILES.has(pathname) || /^\/og\/[a-z-]+\.jpg$/.test(pathname);
+const rootFile = (pathname: string) => ROOT_FILES.has(pathname)
+  || /^\/sitemap-[1-9]\d*\.xml$/.test(pathname)
+  || /^\/og\/[a-z-]+\.jpg$/.test(pathname)
+  || /^\/trees\/[a-z0-9-]+\.svg$/.test(pathname)
+  || /^\/cosmos\/[a-z-]+\.webp$/.test(pathname);
 
-async function standPage(env: Env, request: Request, page: string): Promise<Response> {
+async function standPage(env: Env, request: Request, page: string, usePreparedLocale = true): Promise<Response> {
+  const url = new URL(request.url);
+  const requestedLocale = url.searchParams.get("lang");
+  const locale = resolveLocale(requestedLocale, null);
+  const stand = page === "/home/" ? "home" : page.replaceAll("/", "");
+  if (requestedLocale && locale && usePreparedLocale) {
+    const localized = await env.ASSETS.fetch(new Request(new URL(`/_entry/${stand}/${locale}/`, request.url), request));
+    if (localized.ok || localized.status === 304) return withReaderSecurity(localized);
+  }
   const response = await env.ASSETS.fetch(new Request(new URL(page, request.url), request));
-  const stand = page.replace(/\//g, "");
-  const lang = new URL(request.url).searchParams.get("lang");
-  if (!response.ok || request.method === "HEAD" || !HEADS[stand] || !resolveLocale(lang, null)) return withReaderSecurity(response);
+  if (!response.ok || request.method === "HEAD" || !HEADS[stand] || !locale) return withReaderSecurity(response);
   const headers = new Headers(response.headers);
   headers.delete("Content-Length");
   headers.delete("ETag");
-  return withReaderSecurity(new Response(localizeHead(await response.text(), stand, lang), { status: response.status, headers }));
+  return withReaderSecurity(new Response(localizeHead(await response.text(), stand, requestedLocale), { status: response.status, headers }));
+}
+
+async function aliasedAssetPage(env: Env, request: Request, page: string): Promise<Response> {
+  const target = new URL(request.url);
+  target.pathname = page;
+  return withReaderSecurity(await env.ASSETS.fetch(new Request(target, request)));
+}
+
+function localeEntryNoIndex(url: URL): boolean {
+  return url.searchParams.get("experience") === "reference" && Boolean(url.searchParams.get("item"));
+}
+
+function withLegacyNoIndex(response: Response, noIndex: boolean): Response {
+  if (!noIndex) return response;
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex, follow");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function redirectPath(url: URL, pathname: string): Response {
+  const target = new URL(url);
+  target.pathname = pathname;
+  return withReaderSecurity(Response.redirect(target.toString(), 308));
+}
+
+async function hashedPage(env: Env, request: Request, pathname: string): Promise<Response | null> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pathname));
+  const bucket = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 3);
+  // Conditions and ranges describe the public HTML path, not this implementation JSON.
+  const index = await env.ASSETS.fetch(new Request(new URL(`/_read/${bucket}.json`, request.url)));
+  if (!index.ok) return null;
+  let pages: unknown;
+  try { pages = JSON.parse(await index.text()); } catch { return null; }
+  if (!pages || typeof pages !== "object" || Array.isArray(pages)) return null;
+  const html = (pages as Record<string, unknown>)[pathname];
+  if (typeof html !== "string" || !html.startsWith("<!doctype html>")) return null;
+  const headers = new Headers(index.headers);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.delete("Content-Length");
+  headers.delete("Content-Encoding");
+  headers.delete("Content-Range");
+  headers.delete("Accept-Ranges");
+  headers.delete("Content-MD5");
+  headers.delete("ETag");
+  return withReaderSecurity(new Response(request.method === "HEAD" ? null : html, { status: 200, headers }));
+}
+
+async function download(env: Env, request: Request, asset: NonNullable<ReturnType<typeof publicDownloadAsset>>): Promise<Response> {
+  const country = request.cf?.country;
+  if (asset.countries && (typeof country !== "string" || !asset.countries.includes(country))) {
+    const countries = asset.countries.join(", ");
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Download availability · Tree of Sophia</title><link rel="stylesheet" href="/read/reading.css"></head>
+      <body><main class="bound"><h1>Download availability</h1>
+      <p>This file is available in ${countries}. <a href="/read/text/${asset.version}/#edition">Open the edition and its sources</a>.</p>
+      <p lang="ru">Этот файл доступен в следующих странах — ${countries}.
+      <a href="/read/text/${asset.version}/#edition">Открыть издание и источники</a>.</p></main></body></html>`;
+    return withReaderSecurity(new Response(request.method === "HEAD" ? null : html, {
+      status: 403, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" },
+    }));
+  }
+  const response = await env.ASSETS.fetch(new Request(new URL(asset.assetPath, request.url), request));
+  if (!response.ok && response.status !== 304) return textResponse("not found", 404, request.method);
+  const headers = new Headers(response.headers);
+  headers.set("Content-Type", asset.extension === "epub" ? "application/epub+zip" : "text/plain; charset=utf-8");
+  if (asset.countries) headers.set("Cache-Control", "private, no-store");
+  headers.set("Content-Disposition", `attachment; filename="${asset.filename}"`);
+  headers.set("X-Robots-Tag", "noindex");
+  const etag = `"sha256-${asset.digest}"`;
+  headers.set("ETag", etag);
+  if (request.headers.get("If-None-Match")?.split(",").some(value => value.trim().replace(/^W\//, "") === etag)) {
+    await response.body?.cancel();
+    headers.delete("Content-Length");
+    return withReaderSecurity(new Response(null, { status: 304, headers }));
+  }
+  return withReaderSecurity(new Response(request.method === "HEAD" ? null : response.body, { status: response.status, statusText: response.statusText, headers }));
+}
+
+function canonicalReadAlias(tail: string): string | null {
+  if (tail === "read" || tail === "read/" || tail === "read/index.html") return "/read/en/";
+  const pathname = `/${tail}`;
+  if (pathname.endsWith("/index.html")) {
+    const target = pathname.slice(0, -"index.html".length);
+    return publicReadingPage(target) ? target : null;
+  }
+  if (publicReadingPage(pathname) || publicReadDataAsset(pathname) || publicDownloadAsset(pathname)) return pathname;
+  if (!pathname.endsWith("/") && publicReadingPage(`${pathname}/`)) return `${pathname}/`;
+  return null;
+}
+
+async function readRoute(env: Env, request: Request, pathname: string): Promise<Response> {
+  if (publicReadingPage(pathname)) {
+    const subject = /^\/read\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/$/.test(pathname);
+    if (subject || /^\/read\/text\/[^/]+\/(?:[^/]+|section\/[^/]+|quote\/[a-f0-9]{64})\/$/.test(pathname)) {
+      return (await hashedPage(env, request, pathname)) ?? await notFound(env, request);
+    }
+    const response = await env.ASSETS.fetch(new Request(new URL(pathname, request.url), request));
+    return response.ok || response.status === 304 ? withReaderSecurity(response) : await notFound(env, request);
+  }
+  const dataAsset = publicReadDataAsset(pathname);
+  if (dataAsset) {
+    const response = await env.ASSETS.fetch(new Request(new URL(dataAsset, request.url), request));
+    return response.ok || response.status === 304 ? withReaderSecurity(response) : await notFound(env, request);
+  }
+  const downloadAsset = publicDownloadAsset(pathname);
+  return downloadAsset ? download(env, request, downloadAsset) : await notFound(env, request);
 }
 
 /** The page for an address the site does not hold, with the status that says so. */
@@ -61,16 +179,92 @@ export default {
       return textResponse("method not allowed", 405, request.method);
     }
 
-    // The public site's main address greets the reader with its bonsai to choose from.
-    // Fetch the directory directly to avoid ASSETS index canonicalization.
-    if (!standLists.has(env.ASSETS)) standLists.set(env.ASSETS, standList(() => env.ASSETS.fetch(new Request(new URL("/stands.json", request.url)))));
-    const page = url.pathname === "/" ? "/home/" : publicPrototypeAsset(url.pathname, await standLists.get(env.ASSETS)!());
-    if (page) return standPage(env, request, page);
+    // Search Console rechecks this exact public file. A static .html asset
+    // would be redirected to its extensionless path by the assets binding.
+    const verification = "googleb493a002a43d67a0.html";
+    if (url.hostname === "treeofsophia.com" && url.pathname === "/" + verification) {
+      return withReaderSecurity(new Response(request.method === "HEAD" ? null : "google-site-verification: " + verification, {
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+      }));
+    }
 
+    // Internal generated maps and files are reachable only through validated routes below.
+    if (isPrivateReadAsset(url.pathname)) return notFound(env, request);
+
+    if (!standLists.has(env.ASSETS)) standLists.set(env.ASSETS, standList(() => env.ASSETS.fetch(new Request(new URL("/stands.json", request.url)))));
+    const stands = await standLists.get(env.ASSETS)!();
+    const legacy = localeEntryNoIndex(url);
+
+    // Keep old reference URLs on the same page body while adding only their crawler hint.
+    if (legacy) {
+      if (["/", "/index.html", "/home", "/home/", "/home/index.html"].includes(url.pathname)) {
+        return withLegacyNoIndex(await standPage(env, request, "/home/", false), true);
+      }
+      if (url.pathname.startsWith("/__research/")) {
+        const tail = url.pathname.slice("/__research/".length);
+        if (tail === "home" || tail === "home/" || tail === "home/index.html") {
+          return withLegacyNoIndex(await aliasedAssetPage(env, request, "/home/"), true);
+        }
+        if (tail === "read" || tail.startsWith("read/")) {
+          const target = canonicalReadAlias(tail);
+          return withLegacyNoIndex(target ? await readRoute(env, request, target) : await notFound(env, request), true);
+        }
+        const oldStand = /^([a-z0-9][a-z0-9-]*)(?:\/(?:index\.html)?)?$/.exec(tail)?.[1];
+        if (oldStand && stands.includes(oldStand)) {
+          return withLegacyNoIndex(await aliasedAssetPage(env, request, `/${oldStand}/`), true);
+        }
+      }
+      if (url.pathname === "/read" || url.pathname.startsWith("/read/")) {
+        const target = canonicalReadAlias(url.pathname.slice(1));
+        return withLegacyNoIndex(target ? await readRoute(env, request, target) : await notFound(env, request), true);
+      }
+      const indexedStand = /^\/([a-z0-9][a-z0-9-]*)\/index\.html$/.exec(url.pathname)?.[1];
+      if (indexedStand && stands.includes(indexedStand)) {
+        return withLegacyNoIndex(await standPage(env, request, `/${indexedStand}/`, false), true);
+      }
+      const legacyStand = publicPrototypeAsset(url.pathname, stands);
+      if (legacyStand) return withLegacyNoIndex(await standPage(env, request, legacyStand, false), true);
+    }
+
+    // Stable public paths replace implementation paths while preserving the full query string.
+    if (url.pathname === "/index.html" || url.pathname === "/home" || url.pathname === "/home/" || url.pathname === "/home/index.html") {
+      return redirectPath(url, "/");
+    }
+    if (url.pathname === "/read/" || url.pathname === "/read") {
+      return redirectPath(url, "/read/en/");
+    }
     if (url.pathname.startsWith("/__research/")) {
-      url.pathname = `/${url.pathname.slice("/__research/".length)}`;
+      const tail = url.pathname.slice("/__research/".length);
+      if (isPrivateReadAsset(`/${tail}`)) return notFound(env, request);
+      if (tail === "home/" || tail === "home" || tail === "home/index.html") {
+        return redirectPath(url, "/");
+      }
+      if (tail === "read" || tail.startsWith("read/")) {
+        const target = canonicalReadAlias(tail);
+        return target ? redirectPath(url, target) : await notFound(env, request);
+      }
+      const oldStand = /^([a-z0-9][a-z0-9-]*)(?:\/(?:index\.html)?)?$/.exec(tail)?.[1];
+      if (oldStand && stands.includes(oldStand)) {
+        return redirectPath(url, `/${oldStand}/`);
+      }
+      url.pathname = `/${tail}`;
       return withReaderSecurity(await env.ASSETS.fetch(new Request(url, request)));
     }
+
+    const indexedPage = /^\/([a-z0-9][a-z0-9-]*)\/index\.html$/.exec(url.pathname)?.[1];
+    if (indexedPage && stands.includes(indexedPage)) {
+      return redirectPath(url, `/${indexedPage}/`);
+    }
+    const stand = publicPrototypeAsset(url.pathname, stands);
+    if (stand && url.pathname !== stand) return redirectPath(url, stand);
+    const page = url.pathname === "/" ? "/home/" : stand;
+    if (page) return standPage(env, request, page);
+
+    if (url.pathname.startsWith("/read/")) {
+      const target = canonicalReadAlias(url.pathname.slice(1));
+      if (target) return target === url.pathname ? readRoute(env, request, target) : redirectPath(url, target);
+    }
+    if (url.pathname.endsWith("/index.html")) return redirectPath(url, url.pathname.slice(0, -"index.html".length));
 
     if (rootFile(url.pathname)) return withReaderSecurity(await env.ASSETS.fetch(new Request(url, request)));
 

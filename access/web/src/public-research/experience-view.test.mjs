@@ -16,6 +16,28 @@ class Element{
 }
 afterEach(()=>vi.unstubAllGlobals());
 
+test('the page title follows article navigation and the selected display language',async()=>{
+  const window={history:{replaceState:vi.fn(),pushState:vi.fn(),state:null},listeners:{},addEventListener(type,listener){this.listeners[type]=listener;},removeEventListener(){},scrollTo(){},scrollY:0};
+  const location={href:'http://localhost/?experience=reference'};
+  vi.stubGlobal('document',{createElement:tag=>new Element(tag)});vi.stubGlobal('window',window);vi.stubGlobal('location',location);vi.stubGlobal('requestAnimationFrame',fn=>fn());
+  const entries=new Map([
+    ['lion',{id:'lion',kind:'conception',title:{ru:'Лев',en:'Lion'},dependencies:[]}],
+    ['child',{id:'child',kind:'conception',title:{ru:'Ребёнок',en:'Child'},dependencies:[]}]
+  ]),index={revision:'current',items:entries,get:id=>entries.get(id),resolveId:id=>id,search:()=>[],references:()=>[]};
+  const root=new Element('root'),header=new Element('header'),space={root:new Element('space'),renderResearch:vi.fn(),fragments:{},selection:()=>null};root.append(space.root);
+  const notebook={getPreference:vi.fn(async()=>undefined),setPreference:vi.fn(async()=>{})},titles=[],locale={value:'en'};
+  const view=mountResearchExperience({root,header,profile:'test',locale:()=>locale.value,index,space,notebook,api:{getQuestion:()=>''},onTitleChange:title=>titles.push(title)});
+  await vi.waitFor(()=>expect(notebook.getPreference).toHaveBeenCalled());
+  view.open('lion');view.open('child');
+  expect(titles.at(-1)).toBe('Child');
+  location.href='http://localhost/?experience=reference&item=lion&revision=current';
+  window.listeners.popstate();
+  expect(titles.at(-1)).toBe('Lion');
+  locale.value='ru';view.refreshLocale();
+  expect(titles.at(-1)).toBe('Лев');
+  view.destroy();
+});
+
 test('reference navigation keeps an unavailable historic version distinct from the current item',async()=>{
   const document={createElement:tag=>new Element(tag)};
   const window={history:{replaceState:vi.fn(),pushState:vi.fn(),state:null},addEventListener(){},removeEventListener(){},scrollTo(){},scrollY:0};

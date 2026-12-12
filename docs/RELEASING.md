@@ -130,7 +130,11 @@ owner surfaces.
    [Publish Bonsai](../.github/workflows/publish-bonsai.yml) handles the
    public site after a successful push validation on the current main commit.
    It checks the source and layer digests, builds the site, deploys the
-   public research Worker and verifies the published commit. The site serves
+   public research Worker and verifies the published commit. The publication
+   job also runs `npm --prefix access/web run discovery:live` against the
+   deployed build. It checks the discovery index and sitemap digests, samples
+   HTML and citations across the stands and verifies an unrestricted EPUB
+   when available. The check uses the public site without a login. The site serves
    the Tree and all four stands on the apex domain and `www`. A manual
    software qualification run does not trigger that deployment. The workflow
    uses R2 to prepare the assets. The deployed

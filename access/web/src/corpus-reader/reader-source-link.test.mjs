@@ -4,13 +4,15 @@ import {Window} from 'happy-dom';
 import {createFixtureProvider} from './fixture-provider.mjs';
 import {mountCorpusReader} from './reader.mjs';
 
-test.each([true, false])('selected passage shows the correct source link (unit-specific: %s)', async unitSpecific => {
+test.each([[true, false], [false, false], [true, true]])('selected passage preserves its locator (specific: %s, public: %s)', async (unitSpecific, published) => {
   const browser = new Window({url: 'https://example.test'});
   vi.stubGlobal('window', browser); vi.stubGlobal('document', browser.document);
   vi.stubGlobal('navigator', browser.navigator); vi.stubGlobal('NodeFilter', browser.NodeFilter);
+  if (published) document.body.dataset.publicEntry = 'enabled';
   const writeText = vi.fn(async () => {});
   Object.defineProperty(browser.navigator, 'clipboard', {value: {writeText}, configurable: true});
   const sourceUrl = unitSpecific ? 'https://www.gutenberg.org/files/42933/42933-h/42933-h.htm#i_1' : 'https://example.test/volume-1';
+  const href = published ? 'https://www.gutenberg.org/ebooks/42933' : sourceUrl;
   const fixture = createFixtureProvider({documentCount: 1, unitCount: 1, languages: ['en']});
   const provider = {...fixture, async document(args) {
     const result = await fixture.document(args);
@@ -26,7 +28,7 @@ test.each([true, false])('selected passage shows the correct source link (unit-s
     await reader.open();
     await vi.waitFor(() => expect(host.querySelector('.cr-unit-marker')).not.toBeNull());
     host.querySelector('.cr-unit-marker').click();
-    await vi.waitFor(() => expect(host.querySelector(`a[href="${sourceUrl}"]`)).not.toBeNull());
+    await vi.waitFor(() => expect(host.querySelector(`a[href="${href}"]`)).not.toBeNull());
     host.querySelector('.cr-copy').click();
     await vi.waitFor(() => expect(writeText).toHaveBeenCalled());
     expect(writeText.mock.calls[0][0]).toContain(sourceUrl);

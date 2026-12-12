@@ -1,0 +1,988 @@
+{
+  "schema": "tos.reading-copies.v1",
+  "modified": "2026-12-12T16:30:00Z",
+  "editions": {
+    "gutenberg-7205-de": {
+      "mode": "provider",
+      "scope": "28e4ffd0b12434c472b29f04acc94d02d94c6dd2b0a018bc5277b760fa65fa55"
+    },
+    "gutenberg-1998-common-en": {
+      "mode": "provider",
+      "scope": "14eaaf613e438f1ec803bce4a3566a3b31fe3a80319b1764df0417dd0812f085"
+    },
+    "dta-first-editions-de": {
+      "mode": "cc-by-sa",
+      "scope": "7e7ff69b937579bcdde2f38fc916712471185104512e3e7f30b9e04ba7451f4f"
+    },
+    "wikisource-antonovsky-1913-ru": {
+      "mode": "cc-by-sa",
+      "scope": "9b88d719f60d63713550a7ea44a5f85e5b6b422d9b2ff2c03f8d957f3177e852"
+    },
+    "perseus-lamb-1924-en": {
+      "mode": "cc-by-sa",
+      "scope": "c44f94f1dd88f656c0d1fed1a7387d0dded911c57a2bd5fb55eabc8574d55ea1",
+      "teiHeaderSha256": "bc992bad9d8564522e466168bfb6f036317ddbc09796442c81ef72b12c1ad97b",
+      "teiCredit": "TEI — Translator · Walter Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg024.perseus-eng2/"
+    },
+    "perseus-burnet-1903-grc": {
+      "mode": "cc-by-sa",
+      "scope": "f0c7837c6d334735ef40c3bb698813aeb16013a1ee33f6a41893da6951be187e",
+      "teiHeaderSha256": "d057aa351a84b3cc35e24dafddea7aee0b511a34fa9e0a3ebba976b724d84f20",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg024.perseus-grc2/"
+    },
+    "retained-meno-eng2-551882c9f7c1": {
+      "mode": "cc-by-sa",
+      "scope": "8e81a50ae2e6e21ee3d1ec82638bee32e6959d87c1f350b09e32a45a680520c8",
+      "teiHeaderSha256": "bc992bad9d8564522e466168bfb6f036317ddbc09796442c81ef72b12c1ad97b",
+      "teiCredit": "TEI — Translator · Walter Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg024.perseus-eng2/"
+    },
+    "retained-meno-grc2-789e95e17b74": {
+      "mode": "cc-by-sa",
+      "scope": "e3f5c2a1491a31db7e5cad7d8acab04c073e8e983f07d052bf50554b84e55308",
+      "teiHeaderSha256": "d057aa351a84b3cc35e24dafddea7aee0b511a34fa9e0a3ebba976b724d84f20",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg024.perseus-grc2/"
+    },
+    "retained-meno-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "64b04ff9185505999a2df994c40366363534e61f282af38f96b3bb41d9c633c0"
+    },
+    "perseus-rackham-1934-en": {
+      "mode": "cc-by-sa",
+      "scope": "6175bc1cfcb0652e887fa496b55d2569894a5287cebe574d966fa89a1a66d490",
+      "teiHeaderSha256": "3bf353e214a8fedd59945214bd3548654197cf7d98a7f06f50673aa308698d53",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · Harris Rackham. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-ethics-eng2-48b644fdab78": {
+      "mode": "cc-by-sa",
+      "scope": "ae940654252362873b414bfbfbe401889fd75f50565f88ff550712683420324a",
+      "teiHeaderSha256": "3bf353e214a8fedd59945214bd3548654197cf7d98a7f06f50673aa308698d53",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · Harris Rackham. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-ethics-grc2-a203a8d2e793": {
+      "mode": "cc-by-sa",
+      "scope": "fc85a227b6c90101ba0027248d629b2ef6da765a980f630aa2578a960612d2a5",
+      "teiHeaderSha256": "0b8aa50faa94301922e4dcb653aaf3fc7601df46afa6754b5f05b3841d6ce8c7",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Ingram Bywater. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "perseus-fowler-1914-en": {
+      "mode": "cc-by-sa",
+      "scope": "97683ec6112f182f2be4052ab9ecd8d24c6dd8aede1ffe5a766af27d61d2cc33",
+      "teiHeaderSha256": "a176598591f05775abce57a5dbbbb263b9623bbfe82b6cef56fe03311e11d384",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg002.perseus-eng2/"
+    },
+    "retained-apology-eng2-09ae91e79022": {
+      "mode": "cc-by-sa",
+      "scope": "4515cc48807a7072eff2d586dafee29b0cb10806964228de6626441c35305132",
+      "teiHeaderSha256": "a176598591f05775abce57a5dbbbb263b9623bbfe82b6cef56fe03311e11d384",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg002.perseus-eng2/"
+    },
+    "retained-apology-grc2-6077e9014cf8": {
+      "mode": "cc-by-sa",
+      "scope": "9cb955c6479285e43c877a496c6105b8f78005f19bc1b8fa2707666267160c89",
+      "teiHeaderSha256": "d025cb475c1ac635d08c3272df0c460353102205ab0a8099268eaea2a0f7ba6e",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg002.perseus-grc2/"
+    },
+    "retained-apology-es-azcarate1871": {
+      "mode": "cc-by-sa",
+      "scope": "2ca3565f1251445f1b1868872ef15445a6b8a3317aeaf719ce4e62c9a1bf4e64"
+    },
+    "retained-apology-ru-karpov1863-do": {
+      "mode": "cc-by-sa",
+      "scope": "56273b77ac5d84cb507858888c3a474ec6be8f6ae4be75746c2aaf8d7fb3b401"
+    },
+    "retained-crito-eng2-88f984ed9fab": {
+      "mode": "cc-by-sa",
+      "scope": "70f3ff6dd8af25d2336a751a389bdc05381a8c404cf241fee06da07252b32807",
+      "teiHeaderSha256": "14321487ec411b370066287b206218c4286ab85b6794a6b461ec8e7337266347",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg003.perseus-eng2/"
+    },
+    "retained-crito-grc2-c75911f867c2": {
+      "mode": "cc-by-sa",
+      "scope": "76ec506f6dd484d24efaeb3b9e8de4fa18986ae2972155137d07eb082a39ebcb",
+      "teiHeaderSha256": "4878a9f8623a0753c4c3929ffa1eeca7294cac89ac858909dd181743eac470b7",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg003.perseus-grc2/"
+    },
+    "retained-crito-es-azcarate1871": {
+      "mode": "cc-by-sa",
+      "scope": "83de7464886783c5eeca0ccc438c05f021642a36ba76e13b89662759342a9f71"
+    },
+    "retained-crito-ru-karpov1863-do": {
+      "mode": "cc-by-sa",
+      "scope": "f18b1706328bcbbc6eb78b023d6b68a27bed61feaf666d529c3ff528301a23d0"
+    },
+    "retained-symposium-eng2-6f555984cdc6": {
+      "mode": "cc-by-sa",
+      "scope": "fcf85e13c637aa5267f6a3012e9a6dffb817dfd8d1dfb760f97b4d014659cfb3",
+      "teiHeaderSha256": "d22a04b8f2f71071ce98cc20e30ed3297df861a22cd2af19410e57f6fc437bd3",
+      "teiCredit": "TEI — Translator · Walter Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg011.perseus-eng2/"
+    },
+    "retained-symposium-grc2-f4437b96a327": {
+      "mode": "cc-by-sa",
+      "scope": "fc20a5ce06caffb2eeaf220ebf9c9562d65f192541af7e03463c22f62bced2af",
+      "teiHeaderSha256": "5402a6350e3a238d97393b93ac213fe7e7189d8a6c8a40b35af3586979399d6b",
+      "teiCredit": "TEI — Editor · John Burnet. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg011.perseus-grc2/"
+    },
+    "retained-symposium-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "fbbe47134edfad3e8488906ee153e1e4d8e4d1b319620b93cdc6a5d3ee6fa260"
+    },
+    "retained-phaedo-eng2-34c17b222112": {
+      "mode": "cc-by-sa",
+      "scope": "d48f5aa0a541b61664c3c03c3b86df4c33fae63159904bc98db5d82f767915f7",
+      "teiHeaderSha256": "80544b422434a175e3a8af9a89120ecd705c20336262ce09cec2108fdac138b2",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg004.perseus-eng2/"
+    },
+    "retained-phaedo-grc2-baf65d8cb72f": {
+      "mode": "cc-by-sa",
+      "scope": "8a1140fefde3c5e8e56cf8a0dfa0bd831f9f7f8b15ce44967d333c2cf609a588",
+      "teiHeaderSha256": "72985bf78e3e384e75a16fdbbbe429c2b3f28e3120104eb18ea5258e59233dcd",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg004.perseus-grc2/"
+    },
+    "retained-phaedo-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "b4fe0be029c7f5200f6747868a317762b9fc0bbcb9670f3a42076d7ba4463472"
+    },
+    "retained-republic-eng2-da9a595341a5": {
+      "mode": "cc-by-sa",
+      "scope": "37939216a5011fa1779c442c3f6e64d2dd6c2016207939ac94b211e83671de8d",
+      "teiHeaderSha256": "aff03ba1244273a7821c9248f9328d5e74b962d6a949a4ed1f4f88395330332c",
+      "teiCredit": "TEI — Translator · Paul Shorey. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg030.perseus-eng2/"
+    },
+    "retained-republic-grc2-5f9f8ad62cdb": {
+      "mode": "cc-by-sa",
+      "scope": "efdd856ac94a4f2af3b2a3f53e053ad6d6513dd510afe2660166aa5a47651a17",
+      "teiHeaderSha256": "c36981629e789dc158629b5778cff06f02841315945cfd12a6af3facc31e3d9a",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg030.perseus-grc2/"
+    },
+    "retained-republic-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "b02984eee6210030053dbc148eb4f95b6663dce544296de5f19e754ed4510670"
+    },
+    "retained-phaedrus-eng2-e330204b07b6": {
+      "mode": "cc-by-sa",
+      "scope": "59cdc62a7ab8fadaff71a466fe6eef2933cc858365a113c8ccf6b7cf5d159545",
+      "teiHeaderSha256": "3c0a2f0b8c8cf6c84e76a69e5ac2adddc263366ccc48d2991845752425d4deb4",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg012.perseus-eng2/"
+    },
+    "retained-phaedrus-grc2-15eb5b0c09bc": {
+      "mode": "cc-by-sa",
+      "scope": "d941657b8a3a3dad31aeaf79ef231370a851b74746971b45a3991580887aa2fc",
+      "teiHeaderSha256": "79081ad5690830570b0ed4fa1f6b8a554ec5b2717c43a5c851a7791d6124b8ba",
+      "teiCredit": "TEI — Editor · John Burnet. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg012.perseus-grc2/"
+    },
+    "retained-phaedrus-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "a770c3aee98a73e5cc9b08c2d5d9ba057f20ea20b43654bdff680341c2d44c54"
+    },
+    "retained-gorgias-eng2-73b83c1b6b55": {
+      "mode": "cc-by-sa",
+      "scope": "df56ebe166efdfa345e13e7384c017de4caed6a1c35f98240ff9b79572d299f7",
+      "teiHeaderSha256": "a63046a9a6190c4f48e621cc4081636c733fb11d56e126405234999c18033db0",
+      "teiCredit": "TEI — Translator · Walter Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg023.perseus-eng2/"
+    },
+    "retained-gorgias-grc2-c0d1fc4fd562": {
+      "mode": "cc-by-sa",
+      "scope": "d514a34578c1a086d3dbfe915f6f96036f053e48cc2030b40822c2c35bbf525c",
+      "teiHeaderSha256": "ab83ae1601eec5e8e412ec46913bef78b14a980438a792e1492ae1f6ccc8bf04",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg023.perseus-grc2/"
+    },
+    "retained-gorgias-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "fa12aabb09a47fee81c58ed026d7e659db6ea31d8531f320afd9ebb0275aefef"
+    },
+    "retained-theaetetus-eng2-a9b74470e497": {
+      "mode": "cc-by-sa",
+      "scope": "c3a47bd41eb9d5f1163245346fbd3c8b1a31375ba288a92613bb08bb6eb905b7",
+      "teiHeaderSha256": "71e84895c27e06971ce83ef6e09e0becb74bcff5cb838d3bf48055d68865f85a",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg006.perseus-eng2/"
+    },
+    "retained-theaetetus-grc2-a1b54593888b": {
+      "mode": "cc-by-sa",
+      "scope": "733cf6c92a0ddcade9d37a972ea4b54087fdc0cb5d0d87ac27cc60c764a49096",
+      "teiHeaderSha256": "4260c3d9fef79f9702d99373e036f5d42ae1232475d69c3f4da07fb527e6d5bc",
+      "teiCredit": "TEI — Editor · John Burnet. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg006.perseus-grc2/"
+    },
+    "retained-theaetetus-ru-karpov1879-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "e3708178668d88012a7ae9de0f5769784d0017f55b12cc00981c3af830d3e705"
+    },
+    "retained-sophist-eng2-189639030058": {
+      "mode": "cc-by-sa",
+      "scope": "a09e9acef01795d254e8b9c902ab52a23e9170c11bc52a5e5c8dea8048c12a06",
+      "teiHeaderSha256": "653f31bea15d86925fb1870e6e4980358d49c7aacb229688e63597d6a71aa844",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg007.perseus-eng2/"
+    },
+    "retained-sophist-grc2-64eb0b7c9135": {
+      "mode": "cc-by-sa",
+      "scope": "83cea611cc315564fc5e07658fbebd8a8e011a4ceaf2310929fb12cbc4404cee",
+      "teiHeaderSha256": "69c5712d5df05cef19971d21358480c63d875e41af8aacb7e438bdf99f2b647e",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg007.perseus-grc2/"
+    },
+    "retained-sophist-ru-karpov1879-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "24d29260e87b7bf518b916332d565597fa19d5b29f44b1344dbe2fca6b3cbe46"
+    },
+    "retained-parmenides-eng2-c2ae85663f35": {
+      "mode": "cc-by-sa",
+      "scope": "2862adba42024c1dfab0b026ee7bf2801a17250fe20f016d2c66989b952152e3",
+      "teiHeaderSha256": "e456ea4de8ea60657142cba985ec39641e9660a31a681def27a32081fc32ffd3",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg009.perseus-eng2/"
+    },
+    "retained-parmenides-grc2-f3c53e5aa78b": {
+      "mode": "cc-by-sa",
+      "scope": "43fe4c6b0f9e278d79b05cb75066ee53d917ffccf1c9176b475f5f800d7de4a7",
+      "teiHeaderSha256": "42d188986e8876ebb568a00220076a3db00d9462f9acea1d3ea7167a7fb0ce89",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg009.perseus-grc2/"
+    },
+    "retained-parmenides-ru-karpov1879-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "9590bc5f4d25db26152f7da4b3907d409739f1b58eedf1c433acb9143e8cd834"
+    },
+    "retained-timaeus-eng2-ca607ac9281d": {
+      "mode": "cc-by-sa",
+      "scope": "a114adb92e4092c4d3646ff8b2fb7eb037e839504176dab058c85ae8224d1885",
+      "teiHeaderSha256": "7cad35cb08d923b1219fb39dfa5e2c6cc876658943612303971e403ab7d51986",
+      "teiCredit": "TEI — Translator · Robert Gregg Bury. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg031.perseus-eng2/"
+    },
+    "retained-timaeus-grc2-f3362749372e": {
+      "mode": "cc-by-sa",
+      "scope": "e7a3eec2ec4e2a18f9ca478a1654e05046ecb1038a733f1930dc7b26805f68c2",
+      "teiHeaderSha256": "b29803035ab8b064aeb5f36cc00b9085fa195d1b6dc083b8f0b5447130f52fe1",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg031.perseus-grc2/"
+    },
+    "retained-timaeus-ru-karpov1879-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "7700035676ecd4c28f80c05c31f0acf9e154397ec4a75e35513463ead3a2fc9f"
+    },
+    "retained-protagoras-eng2-d1374a7ded04": {
+      "mode": "cc-by-sa",
+      "scope": "871e4e6e0d85f445a061120131474392c22b3e0b87bcb71f379172ec84c2efb2",
+      "teiHeaderSha256": "b591084b9e7e3eba4fff954506e74931f3931ec1b330de4ab77b39fa503fd125",
+      "teiCredit": "TEI — Translator · Walter Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg022.perseus-eng2/"
+    },
+    "retained-protagoras-grc2-158f3fa02110": {
+      "mode": "cc-by-sa",
+      "scope": "281c1d85d935ecaa8e682c4905fe6b3e5e7a911b721249fbcca49e3c74aa5f79",
+      "teiHeaderSha256": "af1a65d3da377de55c9be54c3da26132e4be9c71b21d023e72c95bbdd84c85a5",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg022.perseus-grc2/"
+    },
+    "retained-protagoras-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "40fa85884fdb6d570c744ba9d0fc004d4f13e163c20729c846e805627950cef1"
+    },
+    "retained-philebus-eng2-8dd4807e4292": {
+      "mode": "cc-by-sa",
+      "scope": "aa58c853500772492217507eb0135dca7da5f9516a1a1e320f3db9e3f26543c5",
+      "teiHeaderSha256": "07ffede4067ec6842967a131a067f3a52d0cb31fd0ff582219199d9874212aab",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg010.perseus-eng2/"
+    },
+    "retained-philebus-grc2-d082ba8a0f49": {
+      "mode": "cc-by-sa",
+      "scope": "4043313e7878f6834cea83090255b9ca4e203ca181a64e8366175ada595f487b",
+      "teiHeaderSha256": "b6700a7826e74559880c3fe312cb148dc55560b9d30e97a17ac5c76966b63e1b",
+      "teiCredit": "TEI — Editor · John Burnet. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg010.perseus-grc2/"
+    },
+    "retained-philebus-ru-karpov1879-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "7caa50d659d4a8c4d418cb8b8f6473e5dec26aba7ae455cea94a844efdb89f5c"
+    },
+    "retained-laws-eng2-ae45ea865f92": {
+      "mode": "cc-by-sa",
+      "scope": "dcc0c06ff9903bab3e52fde9ffd0869ede71e69559060dd4dda660dea22d3719",
+      "teiHeaderSha256": "9bea1583b348fab768511da9579acb0de0720e67047f0c52fab23a47d76a64c5",
+      "teiCredit": "TEI — Translator · Robert Gregg Bury. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg034.perseus-eng2/"
+    },
+    "retained-laws-grc2-d04a58a42557": {
+      "mode": "cc-by-sa",
+      "scope": "91d03dd62a2f8d45fdcc8d6a286c257e8d6e1f99a3f355c39df0f829fd0b0e8a",
+      "teiHeaderSha256": "da3f9dd9ea706ddb4b0b376eb36705794a9178949264bc24aeb62a388cb486e1",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg034.perseus-grc2/"
+    },
+    "retained-laws-ru-obolensky1827-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "e8b31029711a19acbe65616fd1d86e9fcd82b241f00764019564f2ba7daf5449"
+    },
+    "retained-euthyphro-eng2-45de42bc4cf5": {
+      "mode": "cc-by-sa",
+      "scope": "8a4481b2fb7dc16d50af5a01eb11135144b0acb8727ba2e1b682298a6cd6a433",
+      "teiHeaderSha256": "a38061a8619928b22fed19e1cd55c73a77aadccb22fe3a8e534f0dab1a24e16b",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg001.perseus-eng2/"
+    },
+    "retained-euthyphro-grc1-855af2e1a7fd": {
+      "mode": "cc-by-sa",
+      "scope": "d4965a7c7aadf11bf23a959adffad78d6d073f7ffb389d30885b94baadc86e3d",
+      "teiHeaderSha256": "e190452d194d837f03bb39d10e8c4229ece2fbf4ebaa186b007ef9417f0b9586",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg001.perseus-grc1/"
+    },
+    "retained-euthyphro-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "e8c35c95f345e361d5bb0cae6233889c92f12973779420ff7f75d61caf7208b5"
+    },
+    "retained-laches-eng2-2d484c4f1d9c": {
+      "mode": "cc-by-sa",
+      "scope": "b78c4efbe5ad40c0bd667337b32b8e02c85da53236812b6ba03b47aa93e28359",
+      "teiHeaderSha256": "d942f1b67e57b42591c5e64dedcdc6ef61df8a930b5755ddfeab5722c3c5be1e",
+      "teiCredit": "TEI — Translator · Walter Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg019.perseus-eng2/"
+    },
+    "retained-laches-grc2-5999aba6e5c1": {
+      "mode": "cc-by-sa",
+      "scope": "d2414417639fb7565a78cead44a817eacc8363103fdd828c79c808f5b7c65054",
+      "teiHeaderSha256": "641d4f8ec61f4502f76f7c6307ee5f23ecf13eeafa3915d031199f667bf45b6b",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg019.perseus-grc2/"
+    },
+    "retained-laches-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "8b9c95859f19ab4a68c9c3e59a1b64bfc096b4caca0ae9e8930589a4d384a2ba"
+    },
+    "retained-lysis-eng2-e9034a26b73c": {
+      "mode": "cc-by-sa",
+      "scope": "13a97e9d4e72e12659a9fc874fd7bcf68e0eb316636d7a6f081b92def50722f0",
+      "teiHeaderSha256": "bde3b61e9369bf14e6865d80cb6cfce6c0c21ea740324d99781f1d225a37e8ce",
+      "teiCredit": "TEI — Translator · Walter Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg020.perseus-eng2/"
+    },
+    "retained-lysis-grc2-25d33d60dddc": {
+      "mode": "cc-by-sa",
+      "scope": "2ef60998783eef31fe45c8e042de89229436193b23432d6780cc9938526af5a7",
+      "teiHeaderSha256": "0fce336e251ff87ff57eb4f182f4eee09512b00a5a0176350832677db0687739",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg020.perseus-grc2/"
+    },
+    "retained-lysis-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "dde578c235613b757523bf2edaf07acf738e5ceacffb77bbea5cb2799fd6c5b3"
+    },
+    "retained-cratylus-eng2-bc41d48a9bf2": {
+      "mode": "cc-by-sa",
+      "scope": "52abaf56bcf5b7c939ed9d5662a4d15a63d5c93732c73f12bcb338f1cbdcaf1f",
+      "teiHeaderSha256": "1dd408cdf59b64be0219297172a993020579f0d21aeb37e28bf723f05413f36a",
+      "teiCredit": "TEI — Translator · Harold North Fowler. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg005.perseus-eng2/"
+    },
+    "retained-cratylus-grc2-21f5714a6d7f": {
+      "mode": "cc-by-sa",
+      "scope": "766f694f25d9d12cf09c89584bc947264796fd1eb927472110979a3ac93f722f",
+      "teiHeaderSha256": "5f15a5cb871ba2d244bee9577cc64fe22b4c0db8f2944bedd88970d3a2fb3db2",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg005.perseus-grc2/"
+    },
+    "retained-cratylus-ru-karpov1879-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "9c6040ad7bd748e7fde8566def9c29c2848e927a1cd74086b0e25181d4e780cc"
+    },
+    "retained-ion-eng2-608f92f6d322": {
+      "mode": "cc-by-sa",
+      "scope": "4e00358a9b1a78d5be228266b54496a433696e68440f4c955a18ea1f4b626e93",
+      "teiHeaderSha256": "25238989d2a956e9fec7ed5a9a788b5e2daede04ee0177e5be90018481e6ab6a",
+      "teiCredit": "TEI — Translator · William Rangeley Maitland Lamb. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg027.perseus-eng2/"
+    },
+    "retained-ion-grc2-f36e02046386": {
+      "mode": "cc-by-sa",
+      "scope": "f6353402f45689e16afbe32408f63491cd19a990351f6bef1f9593bea0de6e52",
+      "teiHeaderSha256": "70f38edec1ab21abc8be8968b6243aa025031486fb71ca5fda89f38cf5b76dd6",
+      "teiCredit": "TEI — Editor · John Burnet. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg027.perseus-grc2/"
+    },
+    "retained-ion-ru-karpov1863-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "0bca60d3b9071f566dc5e4c7ab7a2385380c192d56dcc85b6e546d7a465a7857"
+    },
+    "retained-poetics-eng2-38e838987736": {
+      "mode": "cc-by-sa",
+      "scope": "c4aa4cce03a3b063060a91e4b685edc86b515269e22550b6da157d51a4e74ed9",
+      "teiHeaderSha256": "0e7bae427c09d9b357175498f935c42fd3ebe79a3e98555d52d1f82176b5c0ec",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · William Hamilton Fyfe. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-poetics-grc2-ae13b91f8ddc": {
+      "mode": "cc-by-sa",
+      "scope": "cca2dfd53367f66cbf8a9c9115f5a8021d48edf271a5b906b307164d71cdc30a",
+      "teiHeaderSha256": "79c85d34f4dc118727c3f7cfba759d04f9cf4badcd52f1ba7cbcbea288b853b7",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Rudolf Kassel. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-poetics-ru-novosadsky1927-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "f7f68c8aebf283d7a0e5bb20491e7bae8ca4b5653c1cac244e47f12b24fd0d2d",
+      "delivery": "reviewed-countries"
+    },
+    "retained-metaphysics-eng2-4800d7d04a04": {
+      "mode": "cc-by-sa",
+      "scope": "7196a2e25f861f9298a826472b2c2fbdf16c85635091cfcde40c5113db9beab5",
+      "teiHeaderSha256": "ab96f1bbc0a723c8ea33a3e8367d8710db05b9da65ac21d9cf80e21285a0c857",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · Hugh Tredennick. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-metaphysics-grc2-d643d407fae3": {
+      "mode": "cc-by-sa",
+      "scope": "509d3cf2974dd869f1af5a06d1aa7be8afbf2d69b3f8c4d1d830e32ed6d2b771",
+      "teiHeaderSha256": "78effff31f49db382557e261f4e2f6358b3eb175470a07d471452835af6de855",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · William David Ross. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-metaphysics-ru-kubitsky1934-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "124b5bc7d1127242398c4391610c348d88c5bb5ce90ee56ed5cc1faeb99d8b20",
+      "delivery": "reviewed-countries"
+    },
+    "retained-politics-eng2-bc208045921e": {
+      "mode": "cc-by-sa",
+      "scope": "6e5af2c9e6dae11778f27ed84dc3564616d5c5a94c0c6add2c492ad23503304a",
+      "teiHeaderSha256": "1e1ef40b5f94e88775742ada1b57d3e6cee2f341afe8d8df539c1249d46fadee",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · Harris Rackham. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-politics-grc2-8f75cf5319d8": {
+      "mode": "cc-by-sa",
+      "scope": "25028bc60327728a5f92197224b683ee3148d690a9709ae843588f63410ae693",
+      "teiHeaderSha256": "bf40d818366240a76fc2b4bbec71c1fa2b112bcdbf7faaee58ee9d0c74a6518a",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · William David Ross. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-rhetoric-eng2-b831790ab5d0": {
+      "mode": "cc-by-sa",
+      "scope": "2ac6c6920e6c98a078e04e3c06205c5030f36720f1a849b6fe5381391182f693",
+      "teiHeaderSha256": "11a2eac09427992858101ed79c7bd70e8779be256f569135a78dba2a853c50a9",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · John Henry Freese. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-rhetoric-grc2-029229b79ad7": {
+      "mode": "cc-by-sa",
+      "scope": "2e7a941e201e5a49f945826b22e9b3eb89f4e9af21c776c853aef3c0a80b6957",
+      "teiHeaderSha256": "a8dcaf771cd1cf3cb3580e1efee1190d9609a4ff08ef3af6d3c8d6abdd8de57a",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · William David Ross. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-rhetoric-ru-platonova1894": {
+      "mode": "public-domain-text",
+      "delivery": "reviewed-countries",
+      "scope": "a8b0c17d71f29cbc12634dc1aa22975efab727b4b711da90cb29de1f1f3792d1"
+    },
+    "retained-rhetoric-ru-platonova1894-book1-ch1": {
+      "mode": "public-domain-text",
+      "delivery": "reviewed-countries",
+      "scope": "87502eb108b1c415bf1d3455562f870baf2a4e314cb6fa273c963f374f92b666"
+    },
+    "retained-eudemian-ethics-eng2-4786d6b8e62c": {
+      "mode": "cc-by-sa",
+      "scope": "34280a02617ee67e479c4668dba4c945c9e2b083ff5c8b356fc2aec7fc81c5a5",
+      "teiHeaderSha256": "cb4a7aa3c4ee0f5044aaa2ee47252156de65046272ab74289a32e968a15e5a4f",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · Harris Rackham. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-eudemian-ethics-grc2-13af0a98be83": {
+      "mode": "cc-by-sa",
+      "scope": "3d3b246ae515bfde77e35f1784be029ec188dab73a256128909fd2a93f7d7ea6",
+      "teiHeaderSha256": "3c1f25c128917e847f13e404fa84cad21ea31b6247be8d2cedc64581990a5e8f",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Franz Susemihl. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-athenian-constitution-grc2-6e0c298a511e": {
+      "mode": "cc-by-sa",
+      "scope": "ec95a7b09a5b8f3d70dcb3db42afa68265461d724ac1f8983e20824027307a6d",
+      "teiHeaderSha256": "155c7ae60e4299924faccff330ea0c86f3537132a88f910e39aeed9f5d4691cc",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Frederic G Kenyon. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-athenian-constitution-en-kenyon1921-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "bad24f52f758072b8cf8b1c7462c4b722a696b68a981213a746e3046cd4f307d",
+      "delivery": "reviewed-countries"
+    },
+    "retained-economics-eng2-94db9f9b0f00": {
+      "mode": "cc-by-sa",
+      "scope": "f713bfb0930b245aa86ad73b3363e2c7d4f0dcc3ae6ee94413628a6cb7d97ddc",
+      "teiHeaderSha256": "4fdb86e271bc2a4085022eeaeffc6cc858dc045bd5bdae927f13d1265458b8fe",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · George Cyril Armstrong. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-economics-grc2-816d358752f0": {
+      "mode": "cc-by-sa",
+      "scope": "dc9239b882cf3f48cb146fff7c789d57527dd90a194518bb7c998ebb07a2e034",
+      "teiHeaderSha256": "78d3581dbc8f0b004bddade386892c23f7037a6ae0337124bcd860e2ca04f0fe",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · George Cyril Armstrong. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, William Merrill, Elli Mylonas, David Smith. Funder · The Annenberg CPB/Project."
+    },
+    "retained-enchiridion-eng3-1b9fb44a1488": {
+      "mode": "cc-by-sa",
+      "scope": "6159ce40f88bc0bb2adfa428314501fc22d26d6324a193350dfb96d105fabbef",
+      "teiHeaderSha256": "4fe78e8813bc13b0a7fd1321eda2ded0fbb5462853a43ced66967462303dd8ef",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · George Long. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Gregory Crane, Lisa Cerrato, Anne Mahoney, David Mimno. Funder · Tufts University."
+    },
+    "retained-enchiridion-eng4-3b4d896e1334": {
+      "mode": "cc-by-sa",
+      "scope": "03a596fea32e7801c420cf5ded8d8c7ccde09be39f882db951ae3cb4fae97420",
+      "teiHeaderSha256": "5f18e3f130041c2086ab38fe2de409760ec47ff259042873a7207eae2f4ab74a",
+      "teiCredit": "TEI — Translator · Thomas Wentworth Higginson. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Gregory Crane, Lisa Cerrato, Anne Mahoney, David Mimno. Funder · Tufts University.",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0557.tlg002.perseus-eng4/"
+    },
+    "retained-enchiridion-grc2-8142571a22ea": {
+      "mode": "cc-by-sa",
+      "scope": "c961ad56804d93a962e071d090aae09064dcd3be63c34cc254fe878643108a90",
+      "teiHeaderSha256": "ca9201c3479628577a4eb62a8a3b7cad0115ee254b59b6815450d327ae6abd2b",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Heinrich Schenkl. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Gregory Crane, Lisa Cerrato, Anne Mahoney, David Mimno. Funder · Tufts University."
+    },
+    "retained-enchiridion-es-brum1888": {
+      "mode": "cc-by-sa",
+      "scope": "c9e1652569af02c513490668c99db003fab9c7d56511f1224633eb4b024dc408",
+      "delivery": "reviewed-countries"
+    },
+    "retained-discourses-eng3-0a015f293584": {
+      "mode": "cc-by-sa",
+      "scope": "b10c0007c1ac79f45f9e9fd0c8fb155fd96318850d1bb39c68bf7b8a4df67cab",
+      "teiHeaderSha256": "f4ef780a2e65f619f3b2f08fefbb709771fc5f797b216e2e89ff42c6026fb2b9",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · George Long. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Gregory Crane, Lisa Cerrato, Anne Mahoney, David Mimno. Funder · Tufts University."
+    },
+    "retained-discourses-eng4-b760e05d3600": {
+      "mode": "cc-by-sa",
+      "scope": "bf91af16866be07f7095e369bbf1746f0293c4d149cb54d1f49b782192348f03",
+      "teiHeaderSha256": "f2bae419258187039939e1076f1c004064b7a6c02baa25ce5e35157e3773dd53",
+      "teiCredit": "TEI — Translator · Thomas Wentworth Higginson. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Gregory Crane, Lisa Cerrato, Anne Mahoney, David Mimno. Funder · Tufts University.",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0557.tlg001.perseus-eng4/"
+    },
+    "retained-discourses-grc2-8b4749107af1": {
+      "mode": "cc-by-sa",
+      "scope": "4515c44c8602cfef0172b893d50d2fcb9c7d7b99cc6e03cf97c4f073540bb075",
+      "teiHeaderSha256": "3d73aa7b53a3fedc064ae62eafbd07414fc2e1385b4b1fde4e9839f6a51da109",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Heinrich Schenkl. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Gregory Crane, Lisa Cerrato, Anne Mahoney, David Mimno. Funder · Tufts University."
+    },
+    "retained-meditations-grc2-9752103971db": {
+      "mode": "cc-by-sa",
+      "scope": "06c75dd2799049733d35f3cbf3424877d25a0ee96402d89bf61c09b4f6bf5856",
+      "teiHeaderSha256": "9bec54c2ba57d36452c393f9f11bbaa09562a917671b8584262182b04cbe4b77",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Jan Hendrik Leopold. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas. Funder · Google Digital Humanities Awards Program."
+    },
+    "retained-meditations-ru-rogovin1914-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "bdfa5c27f0c4a34fb8a88b744e298684f2259cbdc4570f53fd6d88f851cc46cb",
+      "delivery": "reviewed-countries"
+    },
+    "retained-meditations-en-haines1916-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "59c92024f1602cb189172c6dbb5bcc184bf32ff82fffc32258288e9b0acc5999",
+      "delivery": "reviewed-countries"
+    },
+    "retained-on-nature-eng1-1b87a6b50d94": {
+      "mode": "cc-by-sa",
+      "scope": "435fb9a27682b755483a79cff2c3261c1f7937a9c537fe6a7e4d9b3f87e09dd7",
+      "teiHeaderSha256": "48b079b2325567c10e3a684498c1da93ae4d2e3df46c334724f778c1447ec949",
+      "teiCredit": "TEI — Editor · William Ellery Leonard. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, David Mimno.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0550.phi001.perseus-eng1/"
+    },
+    "retained-on-nature-lat1-d976ad4b361c": {
+      "mode": "cc-by-sa",
+      "scope": "d2dfc9a125839b862821146b781245c843744368f05ae08b7e0cdd15da87d536",
+      "teiHeaderSha256": "2dc247ff042bef3067e0af62e8cba3676d43767ae649d6ae7302cb75306a7c91",
+      "teiCredit": "TEI — Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, David Mimno.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0550.phi001.perseus-lat1/"
+    },
+    "retained-lives-eng2-102e405ff1f2": {
+      "mode": "cc-by-sa",
+      "scope": "e44f74f85406f54d5809149cffb2f6df1cba41f4a01bc0f946ba68676e727ebf",
+      "teiHeaderSha256": "569818a056dd58f8c3b8ff6bea6657e3f4f6d10f5721341efbcbd9be09f13dec",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · R. D. Hicks. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · National Endowment for the Humanities Division of Preservation and Access."
+    },
+    "retained-lives-grc2-0e2d2c8f873c": {
+      "mode": "cc-by-sa",
+      "scope": "6e79fbaabfc00e71ff833f6efaba332739deb1c7d5211d9fe7979f6936ed842c",
+      "teiHeaderSha256": "5e937069e40135ac9968a48beb01d7a9354a199df87ab56a4092f8aaadacaba2",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · R. D. Hicks. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · National Endowment for the Humanities Division of Preservation and Access."
+    },
+    "retained-de-beneficiis-lat2-ffde84f4348b": {
+      "mode": "cc-by-sa",
+      "scope": "ccea3464d39ca7ddacb0ff16e699a55693202f035e827ac8dc630e9f235160ad",
+      "teiHeaderSha256": "bae4a4f470f55b4cc3f65b704357575fa9b22d79fce3982b843bda4b3e956638",
+      "teiCredit": "TEI — Editor · John William Basore. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, David Mimno, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi1017.phi013.perseus-lat2/"
+    },
+    "retained-de-beneficiis-en-stewart1887-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "f0f2d55a56ab2b2d972c5d3911066ffde5ff13ef2a5c9d5cb9786a2762c3fc16"
+    },
+    "retained-de-clementia-lat2-a170840d8fc4": {
+      "mode": "cc-by-sa",
+      "scope": "97370e9340657cc5e103a2540e0fb4dab59296cdffbb8c3ddd7ecb5b6597b897",
+      "teiHeaderSha256": "f2d54373ea050112ee667b84be74f1dd931f0087530bee96e1f0712f9868a0fe",
+      "teiCredit": "TEI — Editor · John W. Basore. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, David Mimno, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi1017.phi014.perseus-lat2/"
+    },
+    "retained-de-clementia-en-stewart1900-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "3ee7866634f0f5e7f61f456ab7ef95155fcb3a9f5d5dbda985dd16bbd36a8099"
+    },
+    "retained-academica-lat2-ac7a3da67ef5": {
+      "mode": "cc-by-sa",
+      "scope": "daa3c32afaa327f820422a6570ddf1540964dfa5e6738076cf47088d9e8580e3",
+      "teiHeaderSha256": "0bb62668a2bac0b6acbd503c1bc0a5baa1b964ea0efba91cc7fdb6370d4f1395",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Otto Plasberg. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities."
+    },
+    "retained-academica-en-yonge1891-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "12f95631faae86c73ef8e745d044fc0fe2bdbff677814375d517c5afb2486851"
+    },
+    "retained-de-amicitia-eng2-6a03bcb9876b": {
+      "mode": "cc-by-sa",
+      "scope": "c1f0eabcf450f6a7cd2584d32f0df2b7f6e9dbb0f2db8e16904aeb0c20e33fb9",
+      "teiHeaderSha256": "d9764f0d0bbabc79296598938f490766a697ec2e69b1c85001eab60e87875b08",
+      "teiCredit": "TEI — Translator · William Armistead Falconer. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0474.phi052.perseus-eng2/"
+    },
+    "retained-de-amicitia-lat2-e630a1b1cf47": {
+      "mode": "cc-by-sa",
+      "scope": "2e562cd7e75a90654cd0188079fdfd5e12eb3204808494fd7045a45c148f2979",
+      "teiHeaderSha256": "2f77e4e22ca782dbac2199b57db7f20f36dc541cd94665d977f19da50323e387",
+      "teiCredit": "TEI — Editor · William Armistead Falconer. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0474.phi052.perseus-lat2/"
+    },
+    "retained-de-fato-lat1-b6f9f292b185": {
+      "mode": "cc-by-sa",
+      "scope": "1eee77a848d7548d383c36697472a4c2c3386716c8eef34ba1145bc442de441a",
+      "teiHeaderSha256": "8fa7b958a6189c1842361c5a6b36959c2d66b811a1ac3109a517435bce1079e5",
+      "teiCredit": "TEI — Editor · Carl Friedrich Wilhelm Müller. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "repository",
+      "teiNotice": "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/8668397510ca77fec6406f7d48f405e50d296764/README.md"
+    },
+    "retained-de-finibus-bonorum-et-malorum-lat2-3c7d3cbaeb78": {
+      "mode": "cc-by-sa",
+      "scope": "b4de481ff2485acd8c04c5e7da9de6fecbad78a66c7a31d1188b4eec23191311",
+      "teiHeaderSha256": "25dca174f8d1e87b9b97debc5e082471c18324926563c27ee5a72b9974dbb9b3",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Theodor Schiche. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities."
+    },
+    "retained-de-finibus-en-yonge1891-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "10df0ddaf44947e56a03b6952d569a1feb160104dc197a4382eb98d273938d44"
+    },
+    "retained-de-natura-deorum-lat1-65b3bfade332": {
+      "mode": "cc-by-sa",
+      "scope": "9bc8fcc2913aeaa9f325eb434d29b1f5bb0f1627481b782a1d84766cc3001b4f",
+      "teiHeaderSha256": "5182d10041d838823e47f21c3b70b641af6a496f13a9663b9753f528f999c41d",
+      "teiCredit": "TEI — Editor · Otto Plasberg. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "teiBasis": "repository",
+      "teiNotice": "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/8668397510ca77fec6406f7d48f405e50d296764/README.md",
+      "delivery": "reviewed-countries"
+    },
+    "retained-de-natura-deorum-en-yonge1888-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "0bd7de25f4128a96d0cfb61380a97db87e313d7bf2df283be44bdf8795670b52"
+    },
+    "retained-de-officiis-eng1-2b4576da006d": {
+      "mode": "cc-by-sa",
+      "scope": "8b372d4f52c47c164831bd572efe0ddb8b9b856cbe25929fd99996e2e993d6d9",
+      "teiHeaderSha256": "593a1b1077fdef28ca8e5c69bbde9f82baae75e20a2949f5a91ab55889dae699",
+      "teiCredit": "TEI — Translator · Walter Miller. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "edition",
+      "teiNotice": "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi0474.phi055.perseus-eng1/"
+    },
+    "retained-de-officiis-lat1-d38269c25f13": {
+      "mode": "cc-by-sa",
+      "scope": "ab5b4460dbacae713ee799c1af10b3cefd94b69ce9de6326372d731c4c3c9304",
+      "teiHeaderSha256": "592692bbe93f91452f3c6928a4a49effa22b5f516e832df36451c1f88572cea1",
+      "teiCredit": "TEI — Editor · Walter Miller. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities.",
+      "delivery": "reviewed-countries",
+      "teiBasis": "repository",
+      "teiNotice": "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/8668397510ca77fec6406f7d48f405e50d296764/README.md"
+    },
+    "retained-adversus-coloten-eng2-c060f2811326": {
+      "mode": "cc-by-sa",
+      "scope": "8f63b41e1e6e9ab44f564ba0fe685245ace334bede13fb81f628116fc26d689d",
+      "teiHeaderSha256": "660847660bf802a01617b8efb377453181665fd44770d3849c9468c525f0840c",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · William W. Goodwin. Translator · A. G. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas, Angelia Hanhardt. Funder · The National Endowment for the Humanities. Karina Cooper — Center for Hellenic Studies — CTS conversion."
+    },
+    "retained-adversus-coloten-grc2-a0c4aaf0b14d": {
+      "mode": "cc-by-sa",
+      "scope": "c1124469147ffe04a232893850c99cc55c21d932dc10c2d7ba74c71a84187705",
+      "teiHeaderSha256": "557690bb358be44442cdfd2e1a1330a7e6b021a85ffd3ffb9c0b531fb4756c26",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Grēgorios N. Vernardakēs. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas, Angelia Hanhardt. Funder · The National Endowment for the Humanities. Karina Cooper — Center for Hellenic Studies — CTS conversion."
+    },
+    "retained-de-stoicorum-repugnantiis-eng2-20f16866bada": {
+      "mode": "cc-by-sa",
+      "scope": "cac4c690826d5a6a6aea8e0285829880c04e2087f17c5476a7a7707a4a91a4ab",
+      "teiHeaderSha256": "02ef250224cbbc3e0f4b4195d15878d0271a8e68e377e52a978fe6a36f37e43d",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · William W. Goodwin. Translator · E. Smith. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas, Angelia Hanhardt. Funder · The National Endowment for the Humanities. Michael Konieczny — Center for Hellenic Studies — CTS conversion."
+    },
+    "retained-de-stoicorum-repugnantiis-grc2-b5cdc78d145b": {
+      "mode": "cc-by-sa",
+      "scope": "c2dd1b5d3e6d30a79b86b33e9157359e2caca2dbaa8c1931f12e13529a0720e5",
+      "teiHeaderSha256": "d13a294a1a9f033901597659def9cfdb563811b6afd23e0e504eb1b13a3c2b1e",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Grēgorios N. Vernardakēs. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas, Angelia Hanhardt, Michael Konieczny. Funder · The National Endowment for the Humanities."
+    },
+    "retained-de-virtute-morali-eng3-81445a208e14": {
+      "mode": "cc-by-sa",
+      "scope": "e51c1cb91f6772894c745065328a3c2df35b4b05c46e36a40cd33e022bbc4b18",
+      "teiHeaderSha256": "c4dbf593944054e881e5c6748f115f419fccc9234b6a97565531c8e5c5f303f5",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · William Clark Helmbold. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas, Angelia Hanhardt. Funder · The National Endowment for the Humanities. Sophia Elzie — Center for Hellenic Studies — CTS conversion."
+    },
+    "retained-de-virtute-morali-eng4-f15cf9998980": {
+      "mode": "cc-by-sa",
+      "scope": "393f006f0502bffce0c761717763d7318ab953ea851b421f648025cc79685fed",
+      "teiHeaderSha256": "1eded0def35c316dd192ce0a039068ec583df13360ce1e4814653498d76a2219",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · William W. Goodwin. Translator · Matthew Morgan. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas, Angelia Hanhardt. Funder · The National Endowment for the Humanities. Sophia Elzie — Center for Hellenic Studies — CTS conversion."
+    },
+    "retained-de-virtute-morali-grc2-da8a3870d245": {
+      "mode": "cc-by-sa",
+      "scope": "d8b60ed0fdbbb8b4033f9c83ecdfbdf493cea1ab91f297d0e47e9b891aae9fe3",
+      "teiHeaderSha256": "4ac5c176904e4e4e703340ca68987ad042845f4cef10117039d20d8ceba41f34",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Grēgorios N. Vernardakēs. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Lisa Cerrato, Rashmi Singhal, Bridget Almas, Angelia Hanhardt. Funder · The National Endowment for the Humanities. Sophia Elzie — Center for Hellenic Studies — CTS conversion."
+    },
+    "retained-lucullus-lat2-188a8e14f1e5": {
+      "mode": "cc-by-sa",
+      "scope": "ec06683fa01058ea5ac6f389a90a051b2388c8057910b8b3496632f9f77d7313",
+      "teiHeaderSha256": "89da42bdc415bc1bee8b4131e89dcaeb4c13aef398db02bc6492a9975de1222b",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Otto Plasberg. Sponsor · Perseus Project, Tufts University. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · The National Endowment for the Humanities."
+    },
+    "retained-lucullus-en-yonge1891-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "6a888670f98f7bcd7dbb581e17381e66b9b8ed34a4cbe7424024fb0ab58159a1"
+    },
+    "retained-ancient-medicine-grc2-87c2fd0da8d9": {
+      "mode": "cc-by-sa",
+      "scope": "41520b54ff67c9f887cebdca22e42df72721c025f879db9ab0990c4c9ef9c0d3",
+      "teiHeaderSha256": "45892d39f46fa4a99861b01cc01fca0d1b6e1312574e4ac05cf7fa3a79c0be70",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · William Henry Samuel Jones. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · National Library of Medicine History of Medicine Division."
+    },
+    "retained-ancient-medicine-eng3-04ab4db8b597": {
+      "mode": "cc-by-sa",
+      "scope": "f43f8a0bf15e9b88757b0a32fd58bb6206df0fa1b752889b57d918874ba625f2",
+      "teiHeaderSha256": "f2a56c087fa824530fce7b1854fee484f810aecbc869ea4696959aeefc6997eb",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · Francis Adams. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · National Library of Medicine History of Medicine Division."
+    },
+    "retained-sacred-disease-grc2-e4cb3d67f410": {
+      "mode": "cc-by-sa",
+      "scope": "b4f5a5c001e39568a21f4894b7ba31fdedec0338b39929f20499a506737060dd",
+      "teiHeaderSha256": "8e81979cc27e94bd1ea517dc2ee6dd69516d709abc0d8ead9da0e4fa69d1ac6f",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Émile Littré. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · National Library of Medicine History of Medicine Division."
+    },
+    "retained-sacred-disease-eng2-b8ea5e9ced0b": {
+      "mode": "cc-by-sa",
+      "scope": "c78fa433da068fb8228a7d6328325d93c32adfdd24e1435e88a41086cdb24dee",
+      "teiHeaderSha256": "0b64786256b2cf28a9ba7f24aad29897b3c6fffd88bcec260643b1bbc2d32223",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Translator · Francis Adams. Principal · Gregory Crane. Prepared under the supervision of Bridget Almas, Lisa Cerrato, Rashmi Singhal. Funder · National Library of Medicine History of Medicine Division."
+    },
+    "retained-isagoge-tlg2034-tlg006-opp-grc1-6d1f2edc5db2": {
+      "mode": "cc-by-sa",
+      "scope": "5665f0ed4e8bd3eb3d91b3a18c00715699135252ff0cfb92c95b9bbd2d7ffdc6",
+      "teiHeaderSha256": "c30a1fd77d4eb813e11516e0b59f87153a53086e23b1a8744440707d0ef96d9e",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Adolf Busse. Sponsor · University of Leipzig. Funder · European Social Fund Saxony. Principal · Gregory Crane. Principal · Monica Berti. Gregory R. Crane — Editor-in-Chief, Perseus Digital Library. Digital Divide Data — Corrected and encoded the text. Matt Munson — Project Manager (University of Leipzig). Annette Geßner — Project Assistant (University of Leipzig). Thibault Clérice — Lead Developer (University of Leipzig), 2015 - 2017. Bruce Robertson — Technical Advisor."
+    },
+    "retained-isagoge-tlg2034-tlg006-opp-lat1-f4d6073fdf6a": {
+      "mode": "cc-by-sa",
+      "scope": "438efcf6de5c939524387e7bedde7d901d65f22ccd6fcb0801a2041cc3396fb6",
+      "teiHeaderSha256": "1deced0df10139248e4b808da41833dff3d7f862429997d6648c1ad9a221b9fb",
+      "delivery": "reviewed-countries",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Adolf Busse. Sponsor · University of Leipzig. Funder · European Social Fund Saxony. Principal · Gregory Crane. Principal · Monica Berti. Gregory R. Crane — Editor-in-Chief, Perseus Digital Library. Digital Divide Data — Corrected and encoded the text. Matt Munson — Project Manager (University of Leipzig). Annette Geßner — Project Assistant (University of Leipzig). Thibault Clérice — Lead Developer (University of Leipzig), 2015 - 2017. Bruce Robertson — Technical Advisor."
+    },
+    "retained-isagoge-en-owen1853-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "f7c19baaee915259ab6b930cd308760b23b40283110940f8535a62857fe76978"
+    },
+    "retained-enneads-tlg2000-tlg001-1st1k-grc1-29a60f460974": {
+      "mode": "cc-by-sa",
+      "scope": "e7d81847afdd5f6f86da0fe628d3e7c9bbfdc635679b8cfe2ecece55a0418622",
+      "teiHeaderSha256": "54bd0614f2982b594dd306a6ddf17e2223c0ca5e17a3a5b94fa5996e54496aff",
+      "teiBasis": "header",
+      "teiCredit": "TEI — Editor · Richard Volkmann. Funder · Google Digital Humanities Awards Program. Principal · Gregory Crane. Digital Divide Data — Corrected and encoded the text. Gregory Crane — Editor-in-Chief, Perseus Digital Library. Matt Munson — Project Manager (University of Leipzig). Annette Gessner — Project Assistant (University of Leipzig). Thibault Clérice — Lead Developer (University of Leipzig). Bruce Robertson — Technical Advisor."
+    },
+    "retained-enneads-en-mackenna1917-wikisource": {
+      "mode": "cc-by-sa",
+      "scope": "914baec3149f92195f1437cc513a7cd9f395d4a266ec82b19a2873b25f1f3a2e",
+      "delivery": "reviewed-countries"
+    },
+    "retained-enneads-en-guthrie1918-gutenberg": {
+      "mode": "provider",
+      "scope": "283db9bb52d84ecaf0547dffc810ed57fcd19fea0cffae783725f5f30ae99e49"
+    },
+    "retained-memorabilia-en-dakyns1897-gutenberg": {
+      "mode": "provider",
+      "scope": "9868232ae4f9ce77bab5c2302753b9990dbf5260ad3c2da0f3e5a6d1fa8bebaf"
+    }
+  }
+}

@@ -9,6 +9,9 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .home-bar{position:fixed;inset:0 0 auto auto;z-index:3000;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-height:36px;padding:16px 20px 0}
 .home-select{appearance:none;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--muted);font:500 12px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
 .home-select:hover{color:var(--ink)}
+.home-library{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:color-mix(in srgb,var(--ground) 78%,transparent);color:var(--muted);font:500 12px/1 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;cursor:pointer}
+.home-library:hover{color:var(--ink)}
+.home-library:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .home-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .home-select option{background:var(--ground);color:var(--ink)}
 .home-tree svg,.home-tree img{display:block;width:100%;height:100%;overflow:visible}
@@ -70,6 +73,6 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-path[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.world-detail,.world-link,.world-name,.world-crown{transition:none}}
 @media (max-width:620px){.home-bar{padding:12px 14px 0}.world-name{font-size:18px}.world-link{max-width:62vw}.world-crown-line{display:none}.world-crown{left:16px;top:14px}.world-crown-name{font-size:0;gap:0}}
-html[data-tos-android] .home-bar .home-select{min-height:44px}
+html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .home-library{min-height:44px}
 .world-fold>.home-tree{width:72px;height:72px;margin:2px 0 4px;overflow:visible}
 .world-stand[data-side=left] .world-fold>.home-tree{margin-left:auto}

@@ -6,6 +6,7 @@ button, textarea { font: inherit; }
 .pr-header { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #c6ad7140; }
 .pr-wordmark { color: #e8e1d2; text-decoration: none; letter-spacing: .09em; font: 600 13px/1.2 system-ui, sans-serif; text-transform: uppercase; }
 .pr-toolbar { display: flex; align-items: center; gap: 8px; }
+.pr-library-menu-link { text-decoration: none; }
 .pr-toolbar .corpus-open { border: 1px solid #b79b60; color: #f0e6cd; background: #b79b601a; border-radius: 999px; padding: 10px 17px; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
 .pr-hero { width: min(760px, 100%); margin: clamp(80px, 15vh, 154px) auto 0; }
 .pr-eyebrow { margin: 0 0 20px; color: #c5aa6d; font: 600 11px/1.3 system-ui, sans-serif; letter-spacing: .19em; text-transform: uppercase; }

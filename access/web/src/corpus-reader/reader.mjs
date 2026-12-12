@@ -1,3 +1,4 @@
+import {catalogueHref,editionHref} from './public-links.mjs';
 import {copyText,downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,shownLanguages} from '../public-research/locale.mjs';
 import {localeText,copyLocale} from '../public-research/locale.mjs';
@@ -135,10 +136,15 @@ function safeExternalUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   try {
     const url = new URL(value, document.baseURI);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+    return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password ? url.href : '';
   } catch {
     return '';
   }
+}
+
+function externalLink(value) {
+  const url = safeExternalUrl(value);
+  return url && document.body.dataset.publicEntry === 'enabled' ? catalogueHref(new URL(url)) : url;
 }
 
 function selectedOffsets(row, node, offset) {
@@ -1330,11 +1336,17 @@ export function mountCorpusReader({
     tools.lastChild.setAttribute('aria-label', t('bookmark'));
     tools.append(button(t('copy'), copySelected, 'cr-copy'));
     const sourceVersion = activeVersion(selected.versionId);
-    const sourceUrl = safeExternalUrl(attr(selected.unit?.sourceUrl)) || safeExternalUrl(attr(sourceVersion?.sourceUrl || sourceVersion?.source_url || activeDocument()?.sourceUrl));
+    const sourceUrl = externalLink(attr(selected.unit?.sourceUrl)) || externalLink(attr(sourceVersion?.sourceUrl || sourceVersion?.source_url || activeDocument()?.sourceUrl));
     if (sourceUrl) {
       const sourceLink = element('a', 'text-button', sourceLinkLabel(sourceUrl, uiLocale()));
       sourceLink.href = sourceUrl; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer';
       tools.append(sourceLink);
+    }
+    const address = document.body.dataset.publicEntry==='enabled' && selected.unit && editionHref(sourceVersion,selected.unit);
+    if(address){
+      const permanent = element('a','text-button',uiLocale()==='ru'?'Страница фрагмента':localeText('Passage page',uiLocale()));
+      permanent.href=address; permanent.target='_blank'; permanent.rel='noopener';
+      tools.append(permanent);
     }
     body.append(tools);
     const label = element('label', 'cr-note-label', `${t('addNote')} · ${unitLabel(selected.unit)}`);
@@ -1452,25 +1464,31 @@ export function mountCorpusReader({
     for (const version of shownVersions(state.document)) {
       const status = isTextAvailable(version) ? '' : catalogAvailability(version);
       const section = element('section', 'cr-source'); section.append(element('h3', '', [editionRepresentationLabel(version),versionLanguage(version), localized(version.edition, uiLocale()), status].filter(Boolean).join(' · ') || t('edition')));
-      const sourceUrl = safeExternalUrl(attr(version.sourceUrl || version.source_url || version.source?.url || version.source?.href));
+      const sourceUrl = externalLink(attr(version.sourceUrl || version.source_url || version.source?.url || version.source?.href));
+      const edition = document.body.dataset.publicEntry==='enabled' && editionHref(version);
+      if (edition) {
+        const entry=element('a','',uiLocale()==='ru'?'Издание и скачивание':localeText('Edition and downloads',uiLocale()));
+        entry.href=edition; entry.target='_blank'; entry.rel='noopener';
+        section.append(entry);
+      }
       if (version.attribution) section.append(element('p', '', localized(version.attribution, uiLocale())));
       if (version.retainedSnapshot) section.append(element('p','',copyLocale(uiLocale())==='en'
         ? `Retained corpus snapshot: ${version.snapshotRevision}` : `Сохранённый снимок корпуса: ${version.snapshotRevision}`));
       if (version.witnessNote) section.append(element('p', '', localized(version.witnessNote, uiLocale())));
       if (version.transcriptionNote) section.append(element('p', '', localized(version.transcriptionNote, uiLocale())));
-      const additionalSources = Array.isArray(version.additionalSourceUrls) ? version.additionalSourceUrls.map(safeExternalUrl).filter(Boolean) : [];
+      const additionalSources = Array.isArray(version.additionalSourceUrls) ? version.additionalSourceUrls.map(externalLink).filter(Boolean) : [];
       if (sourceUrl) { const link = element('a', '', `${sourceLinkLabel(sourceUrl, uiLocale())}${additionalSources.length ? ' · 1' : ''}`); link.href = sourceUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; section.append(link); }
       for (const [index, url] of additionalSources.entries()) {
         const link = element('a', '', `${sourceLinkLabel(url, uiLocale())} · ${index + 2}`);
         link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; section.append(link);
       }
       for (const witness of version.witnessSources ?? []) {
-        const url = safeExternalUrl(witness?.url);
+        const url = externalLink(witness?.url);
         if (!url || url === sourceUrl || additionalSources.includes(url)) continue;
         const link = element('a', '', `${sourceLinkLabel(url, uiLocale())}${witness.part ? ` · ${witness.part}` : ''}`);
         link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; section.append(link);
       }
-      const licenseUrl = safeExternalUrl(attr(version.license?.url));
+      const licenseUrl = externalLink(attr(version.license?.url));
       if (licenseUrl) {
         const notice = element('p', '', copyLocale(uiLocale)==='en' ? localeText('Source text projection · ',locale) : 'Текстовая проекция источника · ');
         const link = element('a', '', localized(version.license?.label, uiLocale()) || (copyLocale(uiLocale)==='en' ? localeText('License',locale) : 'Лицензия'));

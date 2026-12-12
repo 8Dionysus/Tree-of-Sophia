@@ -16,19 +16,19 @@ const LANGUAGE_NAMES={en:'English',ru:'Русский',es:'Español',de:'Deutsch
 // Russian counts in three forms: one, a few, many.
 const ruCount=(n,[one,few,many])=>{const a=n%10,b=n%100;return `${n} ${a===1&&b!==11?one:a>=2&&a<=4&&(b<12||b>14)?few:many}`;};
 const COPY={
-  en:{site:'Tree of Sophia',tagline:'Thought grown from the sources',language:'Language',theme:'Theme',world:'The Tree and its bonsai',
+  en:{site:'Tree of Sophia',tagline:'Thought grown from the sources',language:'Language',theme:'Theme',library:'Library',world:'The Tree and its bonsai',
     graft:(r,t)=>`The Tree holds ${r} of its ${t} names`,waiting:n=>n===1?'1 proposal awaits your decision':`${n} proposals await your decision`,
     path:(d,t)=>`${d} of ${t} branches walked`,continue:'Continue where you stopped',unwalked:'You have not been here yet'},
-  ru:{site:'Древо Софии',tagline:'Мысль, выращенная из источников',language:'Язык',theme:'Тема',world:'Древо и его бонсай',
+  ru:{site:'Древо Софии',tagline:'Мысль, выращенная из источников',language:'Язык',theme:'Тема',library:'Библиотека',world:'Древо и его бонсай',
     graft:(r,t)=>`Древо держит ${r} из ${t} имён`,waiting:n=>`${ruCount(n,['предложение ждёт','предложения ждут','предложений ждут'])} вашего решения`,
     path:(d,t)=>`Пройдено ${d} из ${t} ветвей`,continue:'Продолжить с того места, где остановились',unwalked:'Здесь вы ещё не были'},
-  es:{site:'Árbol de Sofía',tagline:'Pensamiento que crece de las fuentes',language:'Idioma',theme:'Tema',world:'El Árbol y sus bonsáis',
+  es:{site:'Árbol de Sofía',tagline:'Pensamiento que crece de las fuentes',language:'Idioma',theme:'Tema',library:'Biblioteca',world:'El Árbol y sus bonsáis',
     graft:(r,t)=>`El Árbol guarda ${r} de sus ${t} nombres`,waiting:n=>n===1?'1 propuesta espera su decisión':`${n} propuestas esperan su decisión`,
     path:(d,t)=>`${d} de ${t} ramas recorridas`,continue:'Seguir donde lo dejó',unwalked:'Aún no ha estado aquí'},
-  de:{site:'Tree of Sophia',tagline:'Denken, aus den Quellen gewachsen',language:'Sprache',theme:'Design',world:'Der Baum und seine Bonsais',
+  de:{site:'Tree of Sophia',tagline:'Denken, aus den Quellen gewachsen',language:'Sprache',theme:'Design',library:'Bibliothek',world:'Der Baum und seine Bonsais',
     graft:(r,t)=>`Der Baum hält ${r} von ${t} Namen`,waiting:n=>n===1?'1 Vorschlag wartet auf Ihre Entscheidung':`${n} Vorschläge warten auf Ihre Entscheidung`,
     path:(d,t)=>`${d} von ${t} Ästen begangen`,continue:'Dort weiter, wo Sie aufgehört haben',unwalked:'Hier waren Sie noch nicht'},
-  'zh-Hans':{site:'智慧之树',tagline:'从原典中生长出的思想',language:'语言',theme:'主题',world:'智慧之树与它的盆景',
+  'zh-Hans':{site:'智慧之树',tagline:'从原典中生长出的思想',language:'语言',theme:'主题',library:'图书馆',world:'智慧之树与它的盆景',
     graft:(r,t)=>`树已收录其 ${t} 个名称中的 ${r} 个`,waiting:n=>`${n} 条提议等待您的决定`,
     path:(d,t)=>`已走过 ${t} 根枝中的 ${d} 根`,continue:'从上次停下的地方继续',unwalked:'您还没有来过这里'},
 };
@@ -47,14 +47,16 @@ const reducedMotion=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce
 const stands=WORLD.stands.map(stand=>({...stand,href:`${base}${stand.path.replace(/^\//,'')}`}));
 const bar=document.querySelector('.home-bar'),host=document.querySelector('.world');
 const language=make('select','home-select'),theme=make('select','home-select');
+const publicEntry=document.body?.dataset.publicEntry==='enabled';
+const library=publicEntry?make('a','home-library'):null;
 for(const value of BONSAI_LOCALES){const option=make('option','',LANGUAGE_NAMES[value]);option.value=value;option.lang=value;language.append(option);}
 for(const value of [{id:SYSTEM_THEME},...THEMES]){const option=make('option');option.value=value.id;theme.append(option);}
-bar.replaceChildren(language,theme);
+bar.replaceChildren(...[language,theme,library].filter(Boolean));
 const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
 
-const withLocale=href=>{const url=new URL(href,location.origin);url.searchParams.set('lang',locale);return url.pathname+url.search+url.hash;};
+const withLocale=href=>{const url=new URL(href,location.origin);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);return url.pathname+url.search+url.hash;};
 const enter=stand=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
   const href=withLocale(next?.stand===stand.id&&next.why==='continue'?(place||stand.href):(android||stand.href));
@@ -77,17 +79,19 @@ function render(){
   document.documentElement.lang=locale==='zh-Hans'?'zh':locale;document.title=words.site;
   host.setAttribute('aria-label',words.world);
   language.value=locale;language.setAttribute('aria-label',words.language);
+  if(library){library.textContent=words.library;library.href=`/read/${locale}/`;library.setAttribute('aria-label',words.library);}
   theme.setAttribute('aria-label',words.theme);
   for(const option of theme.options){const named=THEMES.find(item=>item.id===option.value)??{id:SYSTEM_THEME,name:SYSTEM_NAME};option.textContent=THEME_NAMES[locale]?.[named.id]??named.name[locale==='ru'?'ru':'en'];}
   theme.value=themeChoice();
   if(updates)updates.textContent=say(updateCopy);
   chooseNext();walkPath();world.words();
 }
-language.addEventListener('change',()=>{locale=resolveLocale(language.value);try{localStorage.setItem(LOCALE_KEY,locale);}catch{}render();});
+language.addEventListener('change',()=>{locale=resolveLocale(language.value);try{localStorage.setItem(LOCALE_KEY,locale);}catch{}render();const url=new URL(location.href);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);history.replaceState(history.state,'',`${url.pathname}${url.search}${url.hash}`);});
 theme.addEventListener('change',()=>{applyTheme(theme.value);});
 applyTheme(currentTheme(),{save:false});
 mountAndroidSurface();
 render();
+document.querySelector('[data-public-entry-fallback]')?.remove();
 // Back from a stand through the browser's history (bfcache), the page is not run again: the walk is read afresh.
 window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();walkPath();}});
 // Once the Tree has grown, it turns the next branch toward the eye; a reader who already turned it keeps their view.

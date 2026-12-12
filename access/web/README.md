@@ -267,6 +267,67 @@ used where the same word has different roles, such as `corpus-reader:Reading`
 for reading a book rather than an interpretative reading. Translation checks
 compare language coverage, placeholders and the authored Bonsai display forms.
 
+## Public reading, citation and search
+
+The public site build also writes a library. Start at [Книги и скачивание](https://treeofsophia.com/read/ru/)
+or [Books and downloads](https://treeofsophia.com/read/en/). Follow ordinary
+links to a work, its author, a chapter, a concept or the sources of a claim.
+Each entry includes its text, sources and available connections before any
+JavaScript starts. Open the research space from there to compare passages,
+inspect a relationship or continue in the reader. Existing application and
+snapshot links keep their original meanings.
+
+- `/read/{language}/` and the stand directories list the available material.
+  Each article uses one stable path per authored presentation, with a
+  canonical link, reciprocal language links and JSON-LD. Translate the
+  owning display catalogues to add languages. Original passages retain
+  their own language.
+- `/read/text/{version}/` identifies a reading version. Sections, units and
+  selected quotes have addressable pages. A quote key binds the version,
+  text revision, first and last units and exact Unicode offsets. Cite that
+  address together with the revision and the link to the pinned reader.
+  A newer text can never stand in for an earlier quote. Keep earlier source
+  snapshots when refreshing the [public corpus](../public-corpus/README.md).
+- `/read/discovery.json` lists subjects, translations, related IDs, edition
+  addresses and available files. Resolve a version's `index` for its ordered
+  sections, units, source locators and quote boundaries. `/read/coverage.json`
+  reports the actual build. Discovery data describes public readings and
+  proposals. Admission remains with the owning branch.
+- `/sitemap.xml` lists the indexable subset. Short locations, repeated text
+  and unresolved registers can still have useful addresses. Crawling,
+  ranking and external citations are separate observations.
+
+Prepare the layers, locked packages and WASM using
+[RELEASING](../../docs/RELEASING.md). Run from the repository root.
+
+```sh
+npm --prefix access/web run build:public-research
+npm --prefix access/web run budget:public-research
+npm --prefix access/web run discovery:verify
+```
+
+The public build runs the last check automatically. Re-run it independently
+on a built Worker directory to verify all rendered addresses, actual text,
+quote boundaries, download hashes, links and sitemap membership. The check
+uses a local asset binding and exercises the Worker, including unavailable
+country cases. After publication, the release workflow runs
+`npm --prefix access/web run discovery:live` from this same build.
+For a local Worker preview pass `-- http://127.0.0.1:PORT` after the
+command. This checks the live revision, index, sitemap, pages on each
+stand and a sample file when one is publicly available. Compare the
+snapshot revision before reporting new readings.
+
+For a stand record, `tos.bonsai.research-item` returns `public_path`
+when a corresponding article is published. For a public source,
+`tos.bonsai.read-source` can return a quotation's `public_path`
+and a link for each unit. A locator, a reading and an exact source span
+may have distinct addresses. Only the matched span is a quotation.
+
+For new versions and corrections, run the [copy review](../public-corpus/README.md#reading-files)
+before publication. For private metrics and agent proposals use the
+[search demand workflow](tools/discovery/demand.md). Never place its input,
+queue or reports in the delivery directory.
+
 ## WebMCP
 
 When the browser provides `document.modelContext`, WebMCP registers actions for

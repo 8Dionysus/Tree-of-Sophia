@@ -7,6 +7,7 @@
 // has authored; an empty part is left out.
 
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
+import {articleHref} from '../corpus-reader/public-links.mjs';
 import {drawTree} from './reference-tree.mjs';
 import {keepQuotesOnce} from './quote-once.mjs';
 import './reference-book.css';
@@ -265,7 +266,17 @@ export function createReferenceBook(source){
     endsOf(text,id);
     const line=source.sourceLine(id);if(line)text.append(plainNames(make('p','rb-source',line)));
     const facts=make('div','rb-facts');source.facts(facts,id);if(facts.childElementCount)text.append(facts);
-    text.append(actionsOf(id));
+    const actions=actionsOf(id);
+    text.append(actions);
+    if(document.body.dataset.publicEntry==='enabled'){
+      const lang=resolveLocale(locale());
+      articleHref(profile,id,lang).then(href=>{
+        if(!href)return;
+        const address=make('a','rb-source-link',lang==='ru'?'Постоянная страница':localeText('Permanent page',lang));
+        address.href=href;
+        actions.append(address);
+      });
+    }
     // The opening — the question, the lead with its grounds, the book's own formula — runs the width of the text
     // and its margin under the head; the body follows it.
     const opening=make('div','rb-opening'),body=make('div','rb-body');

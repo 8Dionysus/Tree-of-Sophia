@@ -33,6 +33,120 @@ proposed after a bounded source-visible agent review for research use; formal
 alignment admission remains pending. Editorial notes retained by the TEI extraction remain
 visible in the reading text.
 
+## Reading files
+
+[reading-copies.v1.json](reading-copies.v1.json) selects the distribution
+route for each version. Each scope digest binds the work, credit, version,
+source, publication packet, rights record, licence, reading extent and
+proofreading state. A new or changed version keeps its source link while
+its own files await a decision. A failed packet, text or rights digest
+stops the public build.
+
+From the repository root, with the selected layers present, run
+
+```sh
+npm --silent --prefix access/web run discovery:copies
+# Optional online audit of the commit-pinned XML, with a total byte budget
+npm --silent --prefix access/web run discovery:copies -- --verify-tei 67108864
+```
+
+The JSON report lists the exact evidence, scope, remaining checks and
+removed version IDs. Inspect the source and the territories of each
+assessment before updating a choice. A source register can identify an
+edition or a candidate URL. Only a separate assessment of the text, its
+translation, digital edition and intended distribution can authorize a copy.
+Keep private registers and agent reports outside this repository.
+
+### Follow Wikisource revisions
+
+Run `npm --silent --prefix access/web run discovery:wikisource -- 50`
+from the repository root with the selected layers present. The argument
+is a maximum number of sequential API calls. Save stdout in private
+storage. The command sends public revision numbers from the rights
+records and recorded page lists to the corresponding Wikisource site.
+It reads [revision metadata](https://www.mediawiki.org/wiki/API:Revisions)
+and returns the edition, the expected and observed revision IDs, the
+comparison link and a list of cases for an agent to inspect.
+
+An unchanged article can include a changed scan page. For readings with
+saved transclusion IDs the command checks both. For the Antonovsky scan,
+the witness records a cutoff across all pages. A newer edit flags the page,
+without assuming its previous state or the nature of the change. Where only
+article IDs are known, the report makes that narrower scope visible.
+Review differences against the exact print witness. Preserve historical
+omissions and existing corrections. Markup or proofread-status changes do
+not warrant replacing text. A missing revision returns a nonzero status.
+The command never rewrites witnesses, packets, licences or published files.
+
+### Distribution decisions
+
+- The [CC BY-SA terms](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)
+  cover the rights offered by the licensor. Retain the original credit,
+  licence link, change statement, source return and share-alike terms.
+  Check underlying translations and editorial contributions separately.
+- A [Public Domain Mark](https://creativecommons.org/publicdomain/mark/1.0/)
+  describes a status. For the two Platonova readings use the translation
+  assessment and each reading's own preparation notes. Keep the excerpt
+  distinct from the full electronic reading.
+- `reviewed-countries` limits **our file delivery** to the explicit countries
+  in the selected record where territorial questions remain. It adds no
+  terms to the reader's licence. The release may remove this limitation
+  after evidence covers the outstanding rights. A country list alone is
+  insufficient to establish a licence.
+- Follow the [Project Gutenberg linking policy](https://www.gutenberg.org/policy/linking.html)
+  through the official eBook page. Keep the download formats and terms
+  there with their provider.
+
+For TEI, compare the exact source commit and header digest with the
+version's publication evidence. The October 2026
+[publication review](../../ToS/research-packets/public-prototypes-20261026/PUBLICATION-REVIEW.md)
+describes the Lamb, Burnet and Fowler versions as carrying a file licence.
+The pinned headers for these three readings contain no `availability`
+element. Distinguish a file declaration from the repository default and its
+item-specific caveat in the
+[Greek](https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/341e309c821d5eca8c976bebca77c28b10bad58f/README.md)
+and [Latin](https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/8668397510ca77fec6406f7d48f405e50d296764/README.md)
+repositories.
+
+For each selected XML the build binds the acquisition digest, publication
+packet and reading revision. The online command compares the complete
+upstream file digest and the exact TEI header against the choice and exits
+with a failure on disagreement. Multiple readings can share one XML. The
+reading page and files preserve the edition, title-statement credits,
+source URL, licence and changes. The published copies explicitly offer
+the changes back to Perseus.
+
+- `header` means the pinned XML declares the licence.
+- `edition` uses the default at the pinned commit after checking the file
+  and its catalogue metadata for exceptions. The publisher also supplies
+  a licence for that exact edition identifier. Its current XML link can
+  resolve to a later revision. Always use the pinned file for fixity.
+- `repository` covers the older Latin readings of *De Fato*, *De Natura
+  Deorum* and *De Officiis*. Their individual source and rights assessments,
+  pinned repository terms and header checks apply. The current catalogue
+  lacks these exact identifiers. Keep distribution within the reviewed
+  territories. Newer readings cannot supply their licence or their text.
+- An unresolved `review-tei` keeps the public source link and withholds
+  local files.
+
+Use the underlying print contributors as a separate warning signal when
+considering international delivery. For this selection we held expansion
+for unresolved contributors and deaths after 1925 pending territorial
+review. Older dates alone confer no rights. The electronic contributions
+still carry their own terms. See the [CC access guidance](https://creativecommons.org/faq/#can-i-share-cc-licensed-material-on-password-protected-sites).
+An explicit country rule applies to the additional file only. A reader
+outside the selected countries can still follow the published source.
+
+The public build generates EPUB and UTF-8 TXT from the ordered units in
+the selected snapshot. It includes the extent and source notes in each
+file and the digest and size in the public index. Change the owning
+witness first when corrections arrive. Compare unit IDs, ordinals,
+changed passages and omissions, retain the predecessor, reassess the
+copy scope and run the [site verification](../web/README.md#public-reading-citation-and-search).
+Validate new EPUBs with [EPUBCheck](https://www.w3.org/publishing/epubcheck/).
+Withdraw a copy by removing its choice or marking it for review and
+rebuilding the release. Confirm that its former file URL no longer resolves.
+
 ## Rebuild
 
 The maintained native owner is `tos-access public-corpus-build`. With a binary
@@ -57,11 +171,62 @@ version for the source panel. Pages contain at most 40 units and 262144 bytes; o
 does not fold case, spelling or Unicode, and does not infer lemmas. A bounded
 page scan remains available when an index exceeds its cap.
 
-Review the fresh output, then replace `access/web/public/public-corpus/` as a
+If a selected text-layer file is absent from the checkout but its exact revision
+is present in the last published snapshot, stage the closed builder input set
+without restoring raw text into the checkout:
+
+```sh
+python3 access/public-corpus/recover_missing_layers.py \
+  --source-root /absolute/Tree-of-Sophia \
+  --published-snapshot /absolute/previous-public-corpus \
+  --expected-manifest-sha256 <verified-prior-manifest-sha256> \
+  --stage-root /absolute/scratch/public-corpus-inputs \
+  --report /absolute/scratch/public-corpus-recovery.json
+
+tos-access public-corpus-build \
+  --source-root /absolute/scratch/public-corpus-inputs \
+  --selection access/public-corpus/selection.v1.json \
+  --output /absolute/fresh-public-corpus \
+  --max-input-bytes 536870912 --max-output-bytes 268435456 --max-seconds 180
+```
+
+The manifest SHA pins the prior snapshot. Recovery then requires the same work,
+version and text revision, verifies each published page and unit, and checks
+that every ordered unit matches one contiguous packet content anchor before it
+writes into the external stage. A present but digest-mismatching source file
+stops for packet regeneration; it is never replaced by older reader text. The
+helper also enforces each selected packet's public visibility and digest-bound
+redistribution record. Keep the stage and its recovery receipt outside the
+checkout; the helper does not modify the published snapshot.
+
+Before refreshing, verify that the current public layers are present. Then
+combine the native build with the exact previous snapshot so earlier pinned
+links and citations remain addressable:
+
+```sh
+node bonsai/lib/layers.mjs status access/public-corpus
+
+python3 access/public-corpus/retain_snapshot.py \
+  --previous-snapshot /absolute/current-public-corpus \
+  --expected-previous-manifest-sha256 <verified-current-manifest-sha256> \
+  --expected-previous-retained-sha256 <verified-current-retained-sha256> \
+  --fresh-build /absolute/fresh-public-corpus \
+  --output /absolute/merged-public-corpus \
+  --report /absolute/scratch/public-corpus-retention.json
+```
+
+The retention step verifies every previous and fresh manifest, document and
+referenced asset by SHA-256; preserves old assets byte-for-byte; adds the prior
+current manifest to `revisions/` and `retained.json`; and refuses to remove
+published work/version IDs or renumber citation units. The retention report
+records any source revisions that changed. This is structural and fixity
+verification; it does not review a transcription or change rights.
+
+Review the merged output, then replace `access/web/public/public-corpus/` as a
 whole and build the public Worker assets. Its pages, indexes, document
 manifests and analyses live in R2 and stay out of git; `layers.json` here is
 their digest manifest, and the snapshot's own `manifest.json`, `retained.json`,
-`revisions/` and `mappings/` stay tracked. After replacing the snapshot:
+`revisions/` and `mappings/` stay tracked. After replacing the merged snapshot:
 
 ```sh
 node bonsai/lib/layers.mjs manifest access/public-corpus   # the new digests
