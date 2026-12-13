@@ -59,11 +59,12 @@ const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
 
-const enter=stand=>{
+const enter=async stand=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
   const href=withLocale(next?.stand===stand.id&&next.why==='continue'?(place||stand.href):(android||stand.href));
-  // The sky between pages (public/cosmos.js) comes up before the bonsai is reached, so the way there leads through it.
-  if(window.tosCosmos)void window.tosCosmos.show({stand:stand.id,title:say(stand.title)}).then(()=>location.assign(href));else location.assign(href);
+  // On the site the destination paints its own sky. Keep this page usable if the navigation is cancelled.
+  if(!publicEntry)await window.tosCosmos?.show({stand:stand.id,title:say(stand.title)});
+  location.assign(href);
 };
 const world=mountWorld({host,world:{stands},title:()=>copy().site,enter,reducedMotion,miniature:id=>bonsaiTree(id,0),
   copy:()=>({...copy(),title:stand=>say(stand.title),summary:stand=>say(stand.summary)})});

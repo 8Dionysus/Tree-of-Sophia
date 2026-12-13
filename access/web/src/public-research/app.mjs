@@ -397,9 +397,9 @@ async function switchProfiles(event) {
     const currentRoute = validRoute(location.hash);
     if (currentRoute) await notebook.setPreference(routeKey(profile), currentRoute);
     allowProfileLeave = true;
-    // A bonsai is reached through the sky between pages (public/cosmos.js); the home page is reached at once.
+    // A cancelled navigation must leave the current stand uncovered. Public entries paint their own sky.
     const stand = spaceLinks.find(item => item.node === link)?.stand;
-    if (stand) await window.tosCosmos?.show({stand: stand.id, title: link.textContent.trim()});
+    if (stand && !publicEntryEnabled) await window.tosCosmos?.show({stand: stand.id, title: link.textContent.trim()});
     location.assign(destination);
   } catch {
     allowProfileLeave = false;
@@ -623,6 +623,7 @@ async function start() {
   const surfaces=mountSecondaryResearchSurfaces({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,registry:pageAgent.registry,experience,api:window.tosPublicResearch,locale:()=>locale,profile,
     getSession:()=>cognitive?.context?.()?.session_id??null,exportWork:()=>workspaceView?.exportAll?.()});
   ({branches,talk,returnGateway,skyAgents,highlight,heldView,skyWindow,agentField,offline,agentsBoard,collector,deviceHandoff,workplaces,mediaWall,researchTrail}=surfaces);
+  if(publicEntryEnabled)document.documentElement.dataset.ready='true';
   if(!androidBuild)requestAnimationFrame(()=>requestAnimationFrame(()=>window.tosCosmos?.done()));
   // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
   if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));
@@ -672,7 +673,8 @@ function onPageHide(event) {
   else disposeApp();
 }
 function onBeforeUnload(event) {
-  if (!allowProfileLeave && (questionTouched || workspaceView?.hasUnsavedDraft?.())) { event.preventDefault(); event.returnValue = ''; }
+  if (allowProfileLeave) { allowProfileLeave = false; return; }
+  if (questionTouched || workspaceView?.hasUnsavedDraft?.()) { event.preventDefault(); event.returnValue = ''; }
 }
 for(const node of leaveLinks())node.addEventListener('click',onSwitchProfile);
 window.addEventListener('pagehide',onPageHide);

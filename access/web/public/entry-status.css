@@ -1,12 +1,14 @@
 /* Always usable with the system fonts, even if all of the reader assets are missing. */
-.entry-load-error {
+:is(.entry-load-error,.entry-wait) {
   --night:#080f1c; --horizon:#152337; --stars:#e7c994; --heading:#f4ebd9; --quiet:#b8c5d5;
+}
+.entry-load-error {
   position:fixed; inset:0; display:grid; overflow:auto; box-sizing:border-box; z-index:2147483001;
   padding:max(32px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
   color:var(--quiet); background:radial-gradient(ellipse at 50% 35%,var(--horizon),var(--night) 72%);
   font:16px/1.5 system-ui,sans-serif; text-align:center; outline:0;
 }
-:root[data-site-theme=noon] .entry-load-error {
+:root[data-site-theme=noon] :is(.entry-load-error,.entry-wait) {
   --night:#eee7d9; --horizon:#fffdf6; --stars:#845a20; --heading:#2c2923; --quiet:#5c574f;
 }
 .entry-load-error section { box-sizing:border-box; width:min(100%,48rem); margin:auto; padding:0; border:0; }
@@ -46,4 +48,36 @@
 @media (max-height:460px) {
   .entry-load-error .problem-sky { display:none }
   .entry-load-error h1 { margin-top:16px; font-size:2rem }
+}
+
+/* The links belong to the document itself, even if the reader's scripts never arrive.
+   Keep the first moments of an ordinary entrance clear. A late start hides both notices. */
+:root[data-ready=true] .entry-load-error[data-stalled] { display:none }
+@media (scripting:enabled) {
+  :root:not([data-ready=true]) .entry-wait {
+    position:fixed; z-index:2147483001; bottom:max(5vh,env(safe-area-inset-bottom)); inset-inline:12px;
+    /* The generic [hidden] rule also applies to the unstyled, script-free copy. */
+    display:flex!important; width:fit-content; max-width:calc(100% - 24px); margin:auto; box-sizing:border-box;
+    flex-wrap:wrap; justify-content:center; align-items:center; column-gap:18px; padding:6px 20px;
+    border:1px solid color-mix(in srgb,var(--stars) 25%,transparent); border-radius:28px;
+    font:14px/1.45 system-ui,sans-serif; text-align:center; color:var(--quiet);
+    background:color-mix(in srgb,var(--night) 94%,transparent);
+    visibility:hidden; animation:entry-assistance .3s ease 8s forwards;
+  }
+  body:has(.world:empty) .entry-wait {
+    bottom:auto; top:50%; transform:translateY(-50%);
+    border:0; background:transparent; border-radius:0;
+  }
+  body:has(.world:empty) .entry-wait::before {
+    content:''; width:100%; height:min(24vh,96px); margin-bottom:24px;
+    background:url(/tree-mark.svg) center/contain no-repeat;
+  }
+  :root[data-site-theme=noon] body:has(.world:empty) .entry-wait::before { background-image:url(/tree-mark-noon.svg) }
+  .entry-wait a { display:inline-flex; min-height:44px; align-items:center; color:var(--stars); text-decoration:underline; text-underline-offset:4px }
+  .entry-wait a:hover { color:var(--heading) }
+  @keyframes entry-assistance { from { opacity:0 } to { opacity:1; visibility:visible } }
+  @media (max-width:540px) { .entry-wait span { width:100%; padding-top:8px } }
+  @media (prefers-reduced-motion:reduce) {
+    :root:not([data-ready=true]) .entry-wait { animation-duration:0s }
+  }
 }
