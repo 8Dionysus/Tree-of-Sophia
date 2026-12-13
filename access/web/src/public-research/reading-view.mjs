@@ -758,8 +758,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       const missing=[...keys].filter(key=>!books.has(key));
       if(missing.length)await Promise.all(missing.map(book));
       if(ticket!==request||!dialog.open)return;
-      if(side.route!==route()||side.detached!==current.detached||side.study!==study){
-        side.replaceChildren(menu());side.route=route();side.detached=current.detached;side.study=study;
+      if(side.index!==index||side.route!==route()||side.detached!==current.detached||side.study!==study){
+        side.replaceChildren(menu());side.index=index;side.route=route();side.detached=current.detached;side.study=study;
       }
       drawMain();drawRight();
       if(!core)drawNav(0);
@@ -823,7 +823,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     stopPassageVoice(dialog);
     if(popup.open)shut();
     pinned=null;history=[];current=null;cached=null;selectedWords=null;
-    side.route=null;side.study=null;
+    side.index=null;side.route=null;side.study=null;
     document.removeEventListener('selectionchange',onSelection);
     onVisibility?.(false);
     header.replaceChildren();main.replaceChildren();right.replaceChildren();side.replaceChildren();
