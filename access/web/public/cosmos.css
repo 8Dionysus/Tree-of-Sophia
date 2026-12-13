@@ -5,7 +5,7 @@
 
 /* From one page of the site to the next the view dissolves, so the sky a page called up passes into the sky of the
    page that arrives without a seam. */
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 
 .tos-cosmos{position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:none;contain:strict;opacity:1;visibility:visible;transition:opacity .5s cubic-bezier(.3,0,.2,1)}
 .tos-cosmos[data-state=off]{opacity:0;visibility:hidden;transition:none}
