@@ -80,7 +80,15 @@ async function page(path,expected=BONSAI_LOCALES) {
 
 for(const stand of ['',...report.stands]){
   const route=stand?'/'+stand+'/':'/';
-  for(const lang of BONSAI_LOCALES)await page(route+(lang==='en'?'':'?lang='+lang));
+  for(const lang of BONSAI_LOCALES){
+    const path=route+(lang==='en'?'':'?lang='+lang);
+    const html=await page(path);
+    // A scripted first frame must be safe even when no entry module has run yet.
+    const interactive=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi,'');
+    checked(html.includes('data-public-entry-fallback')&&!interactive.includes('data-public-entry-fallback'),'static entry covers '+path);
+    const modules=[...interactive.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/g)];
+    checked(modules.length&&modules.every(([,src])=>/-[\w-]{8}\.js$/.test(src)),'unversioned offline module on '+path);
+  }
 }
 for(const p of index.pages) {
   const summary=await page(p.path,forms.get(p.id));

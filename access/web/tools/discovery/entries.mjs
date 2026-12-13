@@ -6,30 +6,35 @@ import {BONSAI_LOCALES} from '../../../../bonsai/lib/locale-tag.mjs';
 import {origin as ORIGIN,repository} from './html.mjs';
 const WORDS = {
   en: {
+    failed: 'The page could not load.', retry: 'Try again',
     site: 'Tree of Sophia', tagline: 'Thought grown from the sources.', homeTitle: 'The Tree and its bonsai',
     homeDescription: 'One Tree, a branch for every bonsai.', library: 'Library',
     stands: 'Branches of the Tree', explore: 'Explore this branch in the library', allWorks: 'Browse the library',
     home: 'Home', languages: 'Languages', branch: 'A branch of the Tree of Sophia.',
   },
   ru: {
+    failed: 'Не удалось загрузить страницу.', retry: 'Повторить',
     site: 'Древо Софии', tagline: 'Мысль, выращенная из источников.', homeTitle: 'Древо и его бонсай',
     homeDescription: 'Одно Древо и ветвь для каждого бонсай.', library: 'Библиотека',
     stands: 'Ветви Древа', explore: 'Исследовать эту ветвь в библиотеке', allWorks: 'Открыть библиотеку',
     home: 'Главная', languages: 'Языки', branch: 'Ветвь Древа Софии.',
   },
   es: {
+    failed: 'No se pudo cargar la página.', retry: 'Reintentar',
     site: 'Árbol de Sofía', tagline: 'Pensamiento que crece de las fuentes.', homeTitle: 'El Árbol y sus bonsáis',
     homeDescription: 'Un Árbol, una rama para cada bonsái.', library: 'Biblioteca',
     stands: 'Ramas del Árbol', explore: 'Explorar esta rama en la biblioteca', allWorks: 'Abrir la biblioteca',
     home: 'Inicio', languages: 'Idiomas', branch: 'Una rama del Árbol de Sofía.',
   },
   de: {
+    failed: 'Die Seite konnte nicht geladen werden.', retry: 'Erneut versuchen',
     site: 'Tree of Sophia', tagline: 'Denken, aus den Quellen gewachsen.', homeTitle: 'Der Baum und seine Bonsais',
     homeDescription: 'Ein Baum, ein Ast für jeden Bonsai.', library: 'Bibliothek',
     stands: 'Äste des Baums', explore: 'Diesen Ast in der Bibliothek erkunden', allWorks: 'Bibliothek öffnen',
     home: 'Startseite', languages: 'Sprachen', branch: 'Ein Ast des Tree of Sophia.',
   },
   'zh-Hans': {
+    failed: '页面加载失败。', retry: '重试',
     site: '智慧之树', tagline: '从原典中生长出的思想。', homeTitle: '智慧之树与它的盆景',
     homeDescription: '一棵树，为每一盆盆景留下一根枝条。', library: '图书馆',
     stands: '智慧之树的枝条', explore: '在图书馆中探索这根枝条', allWorks: '打开图书馆',
@@ -87,7 +92,9 @@ function fallback({lang, path, stands, stand = null}) {
     ${stands.map(item => `<li><a href="${esc(localizedPath(item.path, lang))}"${item.id === stand.id ? ' aria-current="page"' : ''}>${esc(valuesFor(item.title, lang))}</a></li>`).join('')}
   </ul></nav>` : `<nav class="entry-stands-nav" aria-label="${esc(words.stands)}">${standLinks(stands, null, lang)}</nav>`;
   const h1 = stand ? title : words.homeTitle;
+  // The HTML parser decides before the first paint. A slow module must never expose a second page.
   return `<!-- public-entry-fallback:start -->
+<noscript>
 <main class="entry-fallback" data-public-entry-fallback aria-labelledby="public-entry-title" lang="${esc(lang)}">
   <div class="entry-shell">
     <div class="entry-top"><a class="entry-brand" href="${esc(homeUrl)}">${esc(words.site)}</a>${repository(lang)}</div>
@@ -101,6 +108,14 @@ function fallback({lang, path, stands, stand = null}) {
     ${languageNav(path, lang)}
   </div>
 </main>
+</noscript>
+<template id="entry-load-error">
+  <div class="entry-load-error" role="alert">
+    <p>${esc(words.failed)}</p>
+    <button type="button">${esc(words.retry)}</button>
+    <a href="${esc(standLibraryUrl ?? libraryUrl)}">${esc(words.library)}</a>
+  </div>
+</template>
 <!-- public-entry-fallback:end -->`;
 }
 
