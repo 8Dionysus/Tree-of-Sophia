@@ -103,7 +103,7 @@ export function mountOffline({shell,actionLayer,locale=()=> 'ru',profile='zarath
   let texts=null;const corpusTexts=()=>texts??=corpusFiles(fetchJson,{profile}).catch(error=>{texts=null;throw error;});
   async function urlsToKeep({images,versions=false,texts:withTexts=false}){
     const pages=[new URL(view.location.href).pathname];
-    const root=['/theme.js',`${BASE}theme.js`,`${BASE}cosmos.js`,`${BASE}cosmos.css`,`${BASE}favicon.svg`,`${BASE}asset-manifest.json`];
+    const root=['/theme.js',`${BASE}theme.js`,`${BASE}cosmos.js`,`${BASE}cosmos.css`,`${BASE}entry-status.js`,`${BASE}entry-status.css`,`${BASE}favicon.svg`,`${BASE}asset-manifest.json`];
     // The page names its own scripts and styles; the build's list leads from them to everything they may load.
     const named=[...doc.querySelectorAll('script[src],link[rel="stylesheet"][href],link[rel="modulepreload"][href]')].map(node=>new URL(node.getAttribute('src')??node.getAttribute('href'),view.location.href).pathname)
       .filter(path=>path.startsWith(`${BASE}assets/`)).map(path=>path.slice(BASE.length));

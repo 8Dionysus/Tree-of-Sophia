@@ -1,0 +1,49 @@
+/* Always usable with the system fonts, even if all of the reader assets are missing. */
+.entry-load-error {
+  --night:#080f1c; --horizon:#152337; --stars:#e7c994; --heading:#f4ebd9; --quiet:#b8c5d5;
+  position:fixed; inset:0; display:grid; overflow:auto; box-sizing:border-box; z-index:2147483001;
+  padding:max(32px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  color:var(--quiet); background:radial-gradient(ellipse at 50% 35%,var(--horizon),var(--night) 72%);
+  font:16px/1.5 system-ui,sans-serif; text-align:center; outline:0;
+}
+:root[data-site-theme=noon] .entry-load-error {
+  --night:#eee7d9; --horizon:#fffdf6; --stars:#845a20; --heading:#2c2923; --quiet:#5c574f;
+}
+.entry-load-error section { box-sizing:border-box; width:min(100%,48rem); margin:auto; padding:0; border:0; }
+.entry-load-error .problem-brand {
+  display:inline-flex; align-items:center; gap:11px; font:500 12px/1.4 system-ui,sans-serif;
+  color:var(--heading); text-decoration:none; text-transform:uppercase; letter-spacing:.22em;
+}
+.problem-brand::before { content:''; width:29px; height:29px; background:url(/tree-mark.svg) center/contain no-repeat }
+:root[data-site-theme=noon] .problem-brand::before { background-image:url(/tree-mark-noon.svg) }
+.entry-load-error .problem-sky {
+  display:block; width:min(76%,21rem); height:auto; max-height:19vh; margin:clamp(16px,4vh,50px) auto 14px;
+  color:var(--stars); filter:drop-shadow(0 0 8px color-mix(in srgb,currentColor 45%,transparent));
+}
+.entry-load-error h1 {
+  margin:0; color:var(--heading); font:400 clamp(2rem,4.5vw,3.65rem)/1.16 Georgia,'Times New Roman',serif;
+  letter-spacing:-.025em; text-wrap:balance; overflow-wrap:anywhere;
+}
+.entry-load-error p {
+  margin:1.1rem auto 0; color:var(--quiet); max-width:26em; text-wrap:balance; font:400 clamp(16px,1.4vw,18px)/1.55 system-ui,sans-serif;
+}
+.problem-actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 22px; margin:clamp(22px,4.6vh,44px) 0 0 }
+.problem-actions :is(a,button) {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 4px;
+  background:none; border:0; color:var(--stars); text-decoration:none; font:500 15px/1.4 system-ui,sans-serif;
+  cursor:pointer; text-underline-offset:5px;
+}
+.problem-actions :is(button,.problem-retry) {
+  background:var(--stars); color:var(--night); border-radius:28px; padding:10px 24px; font-weight:600;
+}
+.problem-actions a:not(.problem-retry):hover { text-decoration:underline }
+.problem-actions :is(button,.problem-retry):hover { background:var(--heading) }
+.entry-load-error :is(a,button):focus-visible { outline:2px solid var(--stars); outline-offset:5px }
+@media (max-width:560px) {
+  .problem-actions { max-width:19rem; margin-inline:auto; column-gap:24px }
+  .problem-actions :is(button,.problem-retry) { width:100% }
+}
+@media (max-height:460px) {
+  .entry-load-error .problem-sky { display:none }
+  .entry-load-error h1 { margin-top:16px; font-size:2rem }
+}

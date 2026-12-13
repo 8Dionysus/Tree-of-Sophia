@@ -20,6 +20,7 @@ const makeOutput=()=>{
 <link rel="stylesheet" href="/cosmos.css"><script src="/theme.js"></script>
 <script src="/cosmos.js" data-${stand?'stand="antiquity"':'cosmos="off"'}></script>
 </head><body><div ${stand?'id="public-research" data-profile="antiquity"':'class="home-bar"'}></div>
+<script type="module" src="/assets/optional-abcd1234.js"></script>
 <script type="module" src="/src/${stand?'public-research/app.mjs':'home/home.mjs'}"></script></body></html>`;
   for(const [id,isStand] of [['home',false],['antiquity',true]]){
     mkdirSync(join(out,id),{recursive:true});writeFileSync(join(out,id,'index.html'),template(isStand));
@@ -46,6 +47,8 @@ it('writes five localized entry documents, reciprocal alternates, metadata, and 
   expect(home).toContain('href="/favicon.svg?v=sophia"');
   expect(home).toContain('https://treeofsophia.com/og/antiquity-en.jpg');
   expect(home).toContain('src="/src/home/home.mjs"');
+  expect(home.match(/<script [^>]+data-entry-main>/g)).toEqual(['<script type="module" src="/src/home/home.mjs" data-entry-main>']);
+  expect(home).toContain('<template id="entry-problem">');
   expect(home.match(/data-public-entry-fallback/g)).toHaveLength(1);
   expect(home.match(/data-public-entry-jsonld/g)).toHaveLength(1);
   expect(JSON.parse(home.match(/<script type="application\/ld\+json" data-public-entry-jsonld>(.*?)<\/script>/s)[1]).inLanguage).toBe('en');
@@ -67,6 +70,8 @@ it('writes five localized entry documents, reciprocal alternates, metadata, and 
   expect(chinese).toContain('<p class="entry-description">古代哲学。</p>');
   expect(chinese).toContain('href="https://treeofsophia.com/antiquity/?lang=zh-Hans" data-public-entry-canonical');
   expect(chinese).toContain('href="/read/zh-Hans/antiquity/"');
+  expect(chinese).toContain('src="/src/public-research/app.mjs" data-entry-main>');
+  expect(chinese).toContain('暂时遇到技术问题');
   expect(chinese).toContain('href="/read/zh-Hans/"');
   expect(JSON.parse(chinese.match(/<script type="application\/ld\+json" data-public-entry-jsonld>(.*?)<\/script>/s)[1]).inLanguage).toBe('zh-Hans');
 });
