@@ -141,7 +141,12 @@ html[data-tos-android] .tos-cosmos[data-state=leaving] :is(.cosmos-plane,.cosmos
 html[data-tos-android] .tos-cosmos[data-state=leaving] *{animation-play-state:paused}
 html[data-tos-android] .cosmos-title{animation-duration:220ms}
 
-/* A static public entry stays readable above the opening sky until the interactive page is mounted. */
+.entry-load-error{position:fixed;inset:0;display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;align-content:center;background:var(--ground,#070f1b);color:var(--ink,#e4e6ea);font:16px/1.5 system-ui,sans-serif}
+.entry-load-error p{margin:0;text-align:center;width:100%}
+.entry-load-error a,.entry-load-error button{font:inherit;color:inherit}
+.entry-load-error button{cursor:pointer;border-radius:24px;padding:8px 20px;border:1px solid;background:transparent}
+
+/* The static entry is only parsed by browsers with scripting disabled. */
 .entry-fallback{position:fixed;inset:0;z-index:2147483001;overflow:auto;padding:clamp(24px,7vw,88px) clamp(18px,6vw,72px);color:#e8e1d2;background:radial-gradient(ellipse at 50% 10%,#1d3037 0,#101820 58%,#0c1117 100%);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif}
 /* An ordinary external link, never an embedded third-party widget. */
 .gh-link{display:inline-flex;justify-content:center;align-items:center;width:40px;min-height:40px;border-radius:50%;text-decoration:none;gap:9px}

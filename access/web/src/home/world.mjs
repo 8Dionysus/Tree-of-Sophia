@@ -119,10 +119,10 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   const tree=growTree(world),stands=new Map(world.stands.map(stand=>[stand.id,stand]));
   const canvas=make('canvas','world-canvas');canvas.setAttribute('aria-hidden','true');
   const names=make('ol','world-names');names.setAttribute('role','list');
-  const crown=make('h1','world-crown'),stones=make('button','world-path');stones.type='button';stones.hidden=true;
+  const crown=make('h1','world-crown'),stones=make('span','world-path');stones.hidden=true;
   host.append(canvas,crown,names,stones);
   const context=canvas.getContext('2d');
-  let width=1,height=1,ratio=1,colors=null,sprites=null,sky=null;
+  let width=1,height=1,ratio=1,detailSpace=0,detailSide=0,colors=null,sprites=null,sky=null;
   const rest={...REST,yaw:restYaw(tree)};
   let pose={...rest,focus:null,lean:0},from=null,to=null,tweenStart=0,tweenMs=0;
   let grown=reducedMotion?1:0,growStart=0,frameRequest=0,focused=null,hovered=null;
@@ -132,7 +132,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   // ── the names: one link per stand at its branch tip, its detail unfolding only when the branch is chosen
   const items=new Map(tree.branches.map(branch=>{
     const stand=stands.get(branch.id),item=make('li','world-stand'),link=make('a','world-link');
-    link.href=stand.href;link.dataset.stand=stand.id;
+    link.dataset.stand=stand.id;
     const name=make('span','world-name'),quest=make('span','world-quest'),detail=make('span','world-detail'),fold=make('span','world-fold');
     const reason=make('span','world-reason'),summary=make('span','world-summary'),graft=make('span','world-graft');
     quest.hidden=true;reason.hidden=true;fold.append(reason,summary,graft);detail.append(fold);
@@ -153,6 +153,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const c=copy();crown.replaceChildren(make('span','world-crown-name',title()),make('span','world-crown-line',c.tagline));
     for(const [id,parts] of items){
       const stand=stands.get(id);
+      parts.link.href=stand.href;
       parts.name.textContent=c.title(stand);
       parts.summary.textContent=c.summary(stand);parts.summary.hidden=!parts.summary.textContent;
       parts.graft.textContent=stand.total?c.graft(stand.resolved,stand.total):'';parts.graft.hidden=!stand.total;
@@ -196,11 +197,14 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
 
   function resize(){
     const box=host.getBoundingClientRect();width=Math.max(1,box.width);height=Math.max(1,box.height);
+    const style=getComputedStyle(host);
+    detailSpace=parseFloat(style.getPropertyValue('--world-detail-space'))||0;
+    detailSide=parseFloat(style.getPropertyValue('--world-detail-side'))||0;
     ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(6e6/(width*height)));
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;
     sky=null;draw();
   }
-  const viewport=()=>({left:0,right:width,top:Math.min(96,height*.13),bottom:height-Math.min(68,height*.08)});
+  const viewport=()=>({left:detailSide,right:width,top:Math.min(96,height*(detailSide ? .25 : .13)),bottom:height-Math.min(68,height*(detailSide ? .17 : .08))-detailSpace});
   const frameOf=(p=pose)=>worldFrame(tree,p,viewport());
 
   // ── drawing
@@ -317,18 +321,19 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       label.x=label.side==='right'?Math.min(label.x,width-edge-w):Math.max(label.x,edge+w);
       label.x=clamp(label.x,edge,width-edge);
     }
-    // The names' own sizes, measured when their words change; an open name stands above the rest and is not moved.
-    const shift=settleLabels(labels.filter(label=>label.id!==chosen).map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
+    // In the compact layout the detail is separate. All names, including the chosen one, must stay tappable.
+    const shift=settleLabels(labels.filter(label=>detailSpace||detailSide||label.id!==chosen).map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
     for(const label of labels)label.y+=shift[label.id]??0;
     return {labels,chosen};
   }
   function place(frame){
-    crown.style.opacity=String(clamp(grown*2-1,0,1));
     const {labels,chosen}=layout(frame),nearest=Math.max(...labels.map(label=>label.z));
     for(const label of labels){
       const parts=items.get(label.id),branch=tree.branches.find(item=>item.id===label.id);
       const begin=.25+.35*branch.index/Math.max(1,tree.branches.length-1),shown=clamp((ease(clamp(grown,0,1))-begin-.22)/.16,0,1);
-      parts.item.style.transform=`translate(${label.x.toFixed(1)}px,${label.y.toFixed(1)}px)`;
+      // A transform would pin the fixed detail to its branch instead of the viewport on a phone.
+      parts.item.style.left=`${label.x.toFixed(1)}px`;
+      parts.item.style.top=`${label.y.toFixed(1)}px`;
       // A name stands on the side its branch reaches to, so it never covers the branch's own leaves.
       parts.item.dataset.side=label.side;
       const open=chosen===label.id;
@@ -336,8 +341,6 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       parts.item.style.zIndex=String(open?5000:Math.round(1000+label.z));
       if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));parts.item.classList.toggle('is-open',open);
     }
-    const ground=pathStones(Math.max(1,path?.total??1)),last=projectPoint(frame,ground[Math.min(path?.done??0,ground.length-1)]);
-    stones.style.transform=`translate(${last.x.toFixed(1)}px,${(last.y+14).toFixed(1)}px)`;
   }
 
   // ── motion: only while something changes
