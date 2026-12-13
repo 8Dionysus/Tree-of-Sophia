@@ -54,25 +54,30 @@ export function readingIndex({routes,topics=[],questions=[],entries=[],units=[],
   return {paths,subjects,places,starts,startsByRoute,families,questions:questionsById,byChapter,byTopic,revision,sourceHash,counts};
 }
 
-async function digest(text){
-  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+async function digest(input){
+  const hash=await crypto.subtle.digest('SHA-256',typeof input==='string'?new TextEncoder().encode(input):input);
   return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
 }
 
 // Validate in isolation, including the source text, before swapping the active reading.
 // The input never supplies a URL, an HTML template, an alias for a Tree ID or an admission.
-export async function readStudy(file){
-  const raw=await file.text();
-  const data=JSON.parse(raw);
+export async function readStudy(file,current){
+  // File names and modification times are not identities. A byte-for-byte
+  // match can reuse the already validated index of this mounted stand.
+  const bytes=await file.arrayBuffer();
+  const fingerprint=digest(bytes);
+  if(current&&await fingerprint===current.fileHash)return current;
+  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
   requireValue(data.schema==='tos.reading.v1'&&data.work===WORK&&named(data.revision)&&/^[a-f0-9]{64}$/.test(data.sourceHash));
   requireValue(Array.isArray(data.units)&&data.units.length&&Array.isArray(data.routes)&&data.routes.length);
   for(const entry of data.entries??[]){
     requireValue(!entry.names||Array.isArray(entry.names)&&entry.names.every(named));
     requireValue(!entry.changes||Array.isArray(entry.changes)&&entry.changes.every(x=>named(x.reading)));
   }
-  const chapters=new Map(),places=byId(data.units),sources=[];
+  const places=byId(data.units),sources=[];
+  const keys=[...new Set(data.units.map(u=>u.c))];
+  const chapters=new Map(await Promise.all(keys.map(async key=>[key,await loadChapter(key)])));
   for(const unit of data.units){
-    if(!chapters.has(unit.c))chapters.set(unit.c,await loadChapter(unit.c));
     const chapter=chapters.get(unit.c),text=chapter.units.de[chapter.index.de.get(unit.id)]?.raw;
     requireValue(named(text));
     sources.push([unit.id,text]);
@@ -82,7 +87,13 @@ export async function readStudy(file){
     requireValue(!unit.alignment||Array.isArray(unit.alignment)&&unit.alignment.every(named));
   }
   requireValue(await digest(JSON.stringify(sources))===data.witnessHash);
+  let slice=performance.now();
   for(const route of data.routes){
+    if(performance.now()-slice>12){
+      if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+      else await new Promise(resolve=>setTimeout(resolve,0));
+      slice=performance.now();
+    }
     requireValue(Array.isArray(route.steps)&&(!route.prior_routes||Array.isArray(route.prior_routes)));
     for(const step of route.steps){
       requireValue(named(step.reading)&&Array.isArray(step.cites)&&step.cites.length);
@@ -97,7 +108,7 @@ export async function readStudy(file){
     }
   }
   const index=readingIndex(data);
-  index.fileHash=await digest(raw);
+  index.fileHash=await fingerprint;
   return index;
 }
 
@@ -109,14 +120,38 @@ export function bookSteps(route,chapters){
   return all.sort((x,y)=>compareChapters(x.cite.c,y.cite.c)||x.a-y.a||x.s-y.s||x.b-y.b||x.e-y.e||x.i-y.i);
 }
 
+// Index only chapters the reader visits. Multi-paragraph grounds are filed
+// against every covered unit, then deduplicated when the selection spans units.
+const unitIndexes=new WeakMap();
+function atUnits(index,chapter,focus){
+  if(!unitIndexes.has(index))unitIndexes.set(index,new WeakMap());
+  const chapterIndex=unitIndexes.get(index);
+  if(!chapterIndex.has(chapter)){
+    const units=new Map();
+    for(const hit of index.byChapter.get(chapter.key)??[]){
+      const loc=rangeOf(hit.cite,chapter);
+      if(!loc)continue;
+      const item={hit,loc};
+      for(let i=loc.a;i<=loc.b;i++){
+        if(!units.has(i))units.set(i,[]);
+        units.get(i).push(item);
+      }
+    }
+    chapterIndex.set(chapter,units);
+  }
+  const units=chapterIndex.get(chapter);
+  if(focus.a===focus.b)return units.get(focus.a)??[];
+  const found=new Set();
+  for(let i=focus.a;i<=focus.b;i++)for(const item of units.get(i)??[])found.add(item);
+  return found;
+}
+
 // Each route is shown once, ranked by its nearest occurrence. Keep every return,
 // including repeated use of the same words at two distinct steps of a route.
 export function returnsAt(index,chapter,cite){
   const focus=rangeOf(cite,chapter),groups=new Map(),ranges=new Map();
   if(!focus)return {rows:[],ranges:[]};
-  for(const hit of index.byChapter.get(cite.c)??[]){
-    const loc=rangeOf(hit.cite,chapter);
-    if(!loc||loc.a>focus.b||loc.b<focus.a)continue;
+  for(const {hit,loc} of atUnits(index,chapter,focus)){
     const exact=['a','s','b','e'].every(k=>focus[k]===loc[k]);
     const overlaps=!(loc.b===focus.a&&loc.e<=focus.s||loc.a===focus.b&&loc.s>=focus.e);
     const rank=exact?0:overlaps?1:2;
@@ -146,4 +181,39 @@ export function standReading(core,tr){
     }
   }
   return readingIndex({routes,topics:[...subjects.values()]});
+}
+
+// Keep search off the opening path. Each match carries the exact step and
+// quotation that supplied the words, even when the route has a different title.
+const searchText=new WeakMap();
+const fold=s=>s.toLowerCase().replace(/\s+/gu,' ').trim();
+function searchable(record){
+  if(!searchText.has(record)){
+    const lines=[];
+    const put=(value,i,j=0)=>{
+      if(named(value))lines.push({value,key:fold(value),i,j});
+    };
+    for(const value of [record.title,record.text,record.scope,record.question,record.conclusion,
+      record.limit,record.counterreading,record.alternative,record.id,...record.forms??[]])put(value);
+    for(const [i,step] of (record.steps??[]).entries()){
+      put(step.title,i);put(step.reading,i);
+      step.cites.forEach((cite,j)=>put(cite.q,i,j));
+    }
+    searchText.set(record,lines);
+  }
+  return searchText.get(record);
+}
+
+export function searchReadings(items,query){
+  const needle=fold(query),hits=[];
+  for(const record of items){
+    if(!needle){hits.push({record});continue;}
+    const line=searchable(record).find(x=>x.key.includes(needle));
+    if(!line)continue;
+    const at=line.key.indexOf(needle),start=Math.max(0,at-43),end=at+needle.length+60;
+    const text=line.value.replace(/\s+/gu,' ').trim();
+    hits.push({record,i:line.i,j:line.j,
+      sample:line.value===record.title?'':(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'')});
+  }
+  return hits;
 }

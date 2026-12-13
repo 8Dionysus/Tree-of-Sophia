@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {readingIndex,returnsAt,bookSteps} from './reading-index.mjs';
+import {readingIndex,returnsAt,bookSteps,searchReadings} from './reading-index.mjs';
 
 const chapter={key:'I.01',index:{de:new Map([['u',0]])},units:{de:[{raw:'eins zwei drei'}]}};
 const cite=(s,e)=>({w:'also-sprach-zarathustra',c:chapter.key,u:['u','u'],s,e});
@@ -15,6 +15,24 @@ test('same paragraph keeps distinct quotes, encounter counts and the original st
   const ordered=bookSteps(path,new Map([[chapter.key,chapter]]));
   expect(ordered.map(x=>[x.i,x.j])).toEqual([[0,1],[1,0],[0,0]]);
   expect(path.steps[0].cites[0]).toEqual(second);
+});
+
+test('a search inside a route leads to the matching step and the exact words',()=>{
+  const route={...path,steps:[step(first),{reading:'Ход мысли',cites:[first,{...second,q:'euch\nfinden'}]}]};
+  expect(searchReadings([route],'EUCH  finden')).toMatchObject([{i:1,j:1,sample:'euch finden'}]);
+  expect(searchReadings([route],'мысли')).toMatchObject([{i:1,j:0}]);
+  expect(searchReadings([path],'мысли')).toEqual([]);
+});
+
+test('a return spanning two paragraphs is reachable from both but listed only once',()=>{
+  const pages={key:chapter.key,index:{de:new Map([['u',0],['v',1]])},units:{de:[...chapter.units.de,{raw:'vier'}]}};
+  const range={...first,u:['u','v'],e:2};
+  const index=readingIndex({routes:[{...path,steps:[step(range)]}]});
+  for(const u of [['u','u'],['v','v'],['u','v']]){
+    const {rows,ranges}=returnsAt(index,pages,{...range,u});
+    expect(rows[0].hits).toHaveLength(1);
+    expect(ranges.map(x=>x.cite)).toEqual([range]);
+  }
 });
 
 test('a concept and a route can share a name, but route pointers must resolve before the index is offered',()=>{
