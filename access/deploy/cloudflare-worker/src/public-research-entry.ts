@@ -1,6 +1,7 @@
 import { isPrivateReadAsset, publicDownloadAsset, publicPrototypeAsset, publicReadDataAsset, publicReadingPage, standList, withReaderSecurity } from "./public-prototypes.ts";
 import { localizeHead, HEADS } from "./public-head.ts";
 import { resolveLocale } from "../../../../bonsai/lib/locale-tag.mjs";
+import { entryProblem } from "../../../web/src/entry-problem.mjs";
 
 
 interface Env {
@@ -29,14 +30,38 @@ const rootFile = (pathname: string) => ROOT_FILES.has(pathname)
   || /^\/trees\/[a-z0-9-]+\.svg$/.test(pathname)
   || /^\/cosmos\/[a-z-]+\.webp$/.test(pathname);
 
-async function standPage(env: Env, request: Request, page: string): Promise<Response> {
+// Only HTML documents get a recovery page. Scripts, JSON and downloads retain their own HTTP contract.
+async function documentResponse(request: Request, load: () => Promise<Response>): Promise<Response> {
+  const response = await load().catch(() => null);
+  if (response && response.status < 500) return response;
+  if (response) await response.body?.cancel().catch(() => {});
+  const url = new URL(request.url);
+  const locale = resolveLocale(url.searchParams.get("lang"), null)
+    ?? resolveLocale(url.pathname.match(/^\/read\/([^/]+)\//)?.[1], null)
+    ?? resolveLocale(request.headers.get("Accept-Language")?.split(",")[0]?.split(";")[0]);
+  const { lang, title, site, content } = entryProblem(locale);
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title} · ${site}</title><link rel="stylesheet" href="/__research/entry-status.css">
+    <script src="/theme.js"></script></head><body>${content}</body></html>`;
+  return withReaderSecurity(new Response(request.method === "HEAD" ? null : html, {
+    status: 503,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  }));
+}
+
+function standPage(env: Env, request: Request, page: string): Promise<Response> {
+  return documentResponse(request, () => standAsset(env, request, page));
+}
+
+async function standAsset(env: Env, request: Request, page: string): Promise<Response> {
   const url = new URL(request.url);
   const requestedLocale = url.searchParams.get("lang");
   const locale = resolveLocale(requestedLocale, null);
   const stand = page === "/home/" ? "home" : page.replaceAll("/", "");
   if (requestedLocale && locale) {
     const localized = await env.ASSETS.fetch(new Request(new URL(`/_entry/${stand}/${locale}/`, request.url), request));
-    if (localized.ok || localized.status === 304) return withReaderSecurity(localized);
+    if (localized.ok || localized.status === 304 || localized.status >= 500) return withReaderSecurity(localized);
   }
   const response = await env.ASSETS.fetch(new Request(new URL(page, request.url), request));
   if (!response.ok || request.method === "HEAD" || !HEADS[stand] || !locale) return withReaderSecurity(response);
@@ -67,6 +92,7 @@ async function hashedPage(env: Env, request: Request, pathname: string): Promise
   const bucket = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 3);
   // Conditions and ranges describe the public HTML path, not this implementation JSON.
   const index = await env.ASSETS.fetch(new Request(new URL(`/_read/${bucket}.json`, request.url)));
+  if (index.status >= 500) return index;
   if (!index.ok) return null;
   let pages: unknown;
   try { pages = JSON.parse(await index.text()); } catch { return null; }
@@ -129,14 +155,14 @@ function canonicalReadAlias(tail: string): string | null {
 }
 
 async function readRoute(env: Env, request: Request, pathname: string): Promise<Response> {
-  if (publicReadingPage(pathname)) {
+  if (publicReadingPage(pathname)) return documentResponse(request, async () => {
     const subject = /^\/read\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/$/.test(pathname);
     if (subject || /^\/read\/text\/[^/]+\/(?:[^/]+|section\/[^/]+|quote\/[a-f0-9]{64})\/$/.test(pathname)) {
       return (await hashedPage(env, request, pathname)) ?? await notFound(env, request);
     }
     const response = await env.ASSETS.fetch(new Request(new URL(pathname, request.url), request));
-    return response.ok || response.status === 304 ? withReaderSecurity(response) : await notFound(env, request);
-  }
+    return response.ok || response.status === 304 || response.status >= 500 ? withReaderSecurity(response) : await notFound(env, request);
+  });
   const dataAsset = publicReadDataAsset(pathname);
   if (dataAsset) {
     const response = await env.ASSETS.fetch(new Request(new URL(dataAsset, request.url), request));
