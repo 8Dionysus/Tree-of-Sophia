@@ -49,6 +49,9 @@ it('writes five localized entry documents, reciprocal alternates, metadata, and 
   expect(home).toContain('src="/src/home/home.mjs"');
   expect(home.match(/<script [^>]+data-entry-main>/g)).toEqual(['<script type="module" src="/src/home/home.mjs" data-entry-main>']);
   expect(home).toContain('<template id="entry-problem">');
+  const helpers = [...home.matchAll(/data-entry-status[^>]*"(\/__research\/assets\/entry-status-[a-f0-9]+\.(?:css|js))"/g)];
+  expect(helpers).toHaveLength(2);
+  for (const [,url] of helpers) expect(readFileSync(join(out,url.slice('/__research/'.length))).length).toBeGreaterThan(0);
   expect(home.match(/data-public-entry-fallback/g)).toHaveLength(1);
   expect(home.match(/data-public-entry-jsonld/g)).toHaveLength(1);
   expect(JSON.parse(home.match(/<script type="application\/ld\+json" data-public-entry-jsonld>(.*?)<\/script>/s)[1]).inLanguage).toBe('en');

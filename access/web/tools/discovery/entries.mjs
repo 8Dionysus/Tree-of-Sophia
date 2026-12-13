@@ -1,3 +1,4 @@
+import {digest} from './corpus.mjs';
 import {entryProblem} from '../../src/entry-problem.mjs';
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import {libraryLocale} from '../../src/corpus-reader/public-links.mjs';
@@ -88,6 +89,7 @@ function fallback({lang, path, stands, stand = null}) {
     ${stands.map(item => `<li><a href="${esc(localizedPath(item.path, lang))}"${item.id === stand.id ? ' aria-current="page"' : ''}>${esc(valuesFor(item.title, lang))}</a></li>`).join('')}
   </ul></nav>` : `<nav class="entry-stands-nav" aria-label="${esc(words.stands)}">${standLinks(stands, null, lang)}</nav>`;
   const h1 = stand ? title : words.homeTitle;
+  const problem = entryProblem(lang,standLibraryUrl ?? libraryUrl);
   // The HTML parser decides before the first paint. A slow module must never expose a second page.
   return `<!-- public-entry-fallback:start -->
 <noscript>
@@ -106,8 +108,9 @@ function fallback({lang, path, stands, stand = null}) {
 </main>
 </noscript>
 <template id="entry-problem">
-  ${entryProblem(lang,standLibraryUrl ?? libraryUrl).content}
+  ${problem.content}
 </template>
+${problem.waiting}
 <!-- public-entry-fallback:end -->`;
 }
 
@@ -118,7 +121,7 @@ function replaceMeta(html, selector, value) {
   return html.replace(pattern, `$1${escaped}$2`);
 }
 
-function renderPage(template, {lang, path, stands, stand = null}) {
+function renderPage(template, {lang, path, stands, stand = null, status}) {
   const words = WORDS[lang];
   const title = stand ? `${valuesFor(stand.title, lang)} · ${words.site}` : words.site;
   const description = stand ? valuesFor(stand.summary, lang) || words.branch : `${words.tagline} ${words.homeDescription}`;
@@ -144,8 +147,8 @@ function renderPage(template, {lang, path, stands, stand = null}) {
     (tag,src) => main.test(src) ? tag.replace(/>$/, ' data-entry-main>') : tag);
   if (html.match(/ data-entry-main>/g)?.length !== 1) throw new Error('Missing or ambiguous startup module on '+path);
   html = html.replace(/<head>/i, `<head>
-<link data-entry-status rel="stylesheet" href="/__research/entry-status.css">
-<script data-entry-status defer src="/__research/entry-status.js"></script>`);
+<link data-entry-status rel="stylesheet" href="${status.css}">
+<script data-entry-status defer src="${status.js}"></script>`);
   const head = `<link rel="canonical" href="${esc(absolute(canonicalPath(path, lang)))}" data-public-entry-canonical>\n${alternates(path)}\n`;
   const schemaMarkup = `<script type="application/ld+json" data-public-entry-jsonld>${JSON.stringify(stand
     ? {'@context': 'https://schema.org', '@type': 'WebPage', url: absolute(canonicalPath(path, lang)), name: valuesFor(stand.title, lang),
@@ -171,12 +174,21 @@ export function writeEntries({repo, out, stands}) {
     }
     seen.add(stand.id);
   }
+  // Even an older offline worker serves content-addressed helpers for this exact document.
+  mkdirSync(join(out,'assets'), {recursive:true});
+  const status = {};
+  for (const ext of ['js','css']) {
+    const bytes = readFileSync(new URL(`../../public/entry-status.${ext}`,import.meta.url));
+    const name = `entry-status-${digest(bytes).slice(0,16)}.${ext}`;
+    writeFileSync(join(out,'assets',name),bytes);
+    status[ext] = '/__research/assets/'+name;
+  }
   const pages = [{id: 'home', path: '/', stand: null}, ...stands.map(stand => ({id: stand.id, path: stand.path, stand}))];
   const templates = new Map(pages.map(page => [page.id, readFileSync(join(out, page.id, 'index.html'), 'utf8')]));
   const sitemapPaths = [];
   for (const page of pages) {
     for (const lang of BONSAI_LOCALES) {
-      const html = renderPage(templates.get(page.id), {...page, lang, stands});
+      const html = renderPage(templates.get(page.id), {...page, lang, stands, status});
       if (lang === 'en') {
         writeFileSync(join(out, page.id, 'index.html'), html);
         sitemapPaths.push(page.path);
