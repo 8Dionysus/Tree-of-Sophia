@@ -104,7 +104,7 @@ export function mountContextActions(root,actionsLabel){
   on(root,'pointermove',event=>{
     if(waiting&&event.pointerType==='mouse'&&!event.buttons){
       const target=waiting;cancel();
-      opening=setTimeout(()=>show(target,'hover'),anchor?180:290);
+      opening=setTimeout(()=>{if(target.matches(':hover'))show(target,'hover');},anchor?180:290);
     }
     if(press&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>9)stopPress();
   });
@@ -137,7 +137,11 @@ export function mountContextActions(root,actionsLabel){
   on(document,'focusin',event=>{
     if(anchor&&!panel.contains(event.target)&&event.target!==opener)hide();
   });
-  on(document,'scroll',event=>{if(!panel.contains(event.target))hide();});
+  on(document,'scroll',event=>{
+    // A scroll-into-view can settle just after pointer entry. At the end of
+    // the delay we check the real hover target, including when it has moved.
+    if(press||anchor&&!panel.contains(event.target))hide();
+  });
   on(window,'resize',()=>hide());
   window.addEventListener('blur',()=>hide(),{signal:life.signal});
   function attach(target,describe,{split=false}={}){

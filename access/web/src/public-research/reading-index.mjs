@@ -194,10 +194,14 @@ function searchable(record){
       if(named(value))lines.push({value,key:fold(value),i,j});
     };
     for(const value of [record.title,record.text,record.scope,record.question,record.conclusion,
-      record.limit,record.counterreading,record.alternative,record.id,...record.forms??[]])put(value);
-    for(const [i,step] of (record.steps??[]).entries()){
+      record.limit,record.counterreading,record.alternative,record.id])put(value);
+    // Only word families have a Set of forms, built here from validated terms.
+    // Extra fields in a reading file must not turn a topic into a family or route.
+    if(record.forms instanceof Set)for(const form of record.forms)put(form);
+    if(Array.isArray(record.steps))for(const [i,step] of record.steps.entries()){
+      if(!Array.isArray(step?.cites))continue;
       put(step.title,i);put(step.reading,i);
-      step.cites.forEach((cite,j)=>put(cite.q,i,j));
+      step.cites.forEach((cite,j)=>put(cite?.q,i,j));
     }
     searchText.set(record,lines);
   }

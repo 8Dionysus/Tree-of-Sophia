@@ -319,19 +319,22 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     }
     return r.steps.map((s,i)=>({i,j:current.i===i?current.j:0,cite:s.cites[current.i===i?current.j:0]}));
   }
-  function pinAction(cite){
+  function pinAction(cite,button){
     const same=pinned&&citationId(cite)===citationId(pinned);
     if(pinned&&!same)return {label:say('Сравнить','Compare')+' · '+address(pinned),run:()=>compareWith(cite)};
     return {label:same?say('Снять','Unpin'):say('Закрепить','Pin'),run:()=>{
       pinned=same?null:cite;drawRight();
-      if(pinned)note(say('Закреплено','Pinned')+' · '+address(cite));
+      if(popup.contains(button)){
+        popup.querySelector('.rm-pin-label')?.remove();
+        if(pinned)button.append(el('small','rm-pin-label',say('Закреплено','Pinned')));
+      }else if(pinned)note(say('Закреплено','Pinned')+' · '+address(cite));
     }};
   }
   function withPassage(button,cite,title,label,run){
     if(!cite)return button;
     return contextActions.attach(button,()=>({
       caption:address(cite),title,detail:'«'+excerpt(words(cite),139)+'»',
-      actions:[{label,run},pinAction(cite)],
+      actions:[{label,run},pinAction(cite,button)],
     }));
   }
   function chart(){
@@ -590,8 +593,13 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   }
   function selectWords(list,cite){
     const body=block('rm-pad',para(say('Каждое число учитывает только те маршруты, которые цитируют эти слова целиком.','Each count includes only routes citing precisely these words.')));
-    for(const row of list)body.append(listItem(words(row.cite),sectionName('paths')+' · '+row.ids.size,
-      ()=>inspect(row.cite,{filter:0}),citationId(row.cite)===citationId(cite)));
+    for(const row of list){
+      const go=()=>inspect(row.cite,{filter:0});
+      const count=sectionName('paths')+' · '+row.ids.size;
+      const item=listItem(words(row.cite),count,go,citationId(row.cite)===citationId(cite));
+      if(pinned&&citationId(row.cite)===citationId(pinned))item.append(el('small','rm-pin-label',say('Закреплено','Pinned')));
+      body.append(withPassage(item,row.cite,count,say('К словам','To text'),go));
+    }
     show(say('Цитаты','Quotations')+' · '+address(cite),body);
   }
   function drawReturns(rows){

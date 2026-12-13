@@ -22,6 +22,8 @@ test('a search inside a route leads to the matching step and the exact words',()
   expect(searchReadings([route],'EUCH  finden')).toMatchObject([{i:1,j:1,sample:'euch finden'}]);
   expect(searchReadings([route],'мысли')).toMatchObject([{i:1,j:0}]);
   expect(searchReadings([path],'мысли')).toEqual([]);
+  expect(searchReadings([{title:'Wahn',forms:{},steps:{}}],'wahn')).toHaveLength(1);
+  expect(searchReadings([{title:'Безумие',forms:new Set(['Wahn'])}],'wahn')).toHaveLength(1);
 });
 
 test('a return spanning two paragraphs is reachable from both but listed only once',()=>{
