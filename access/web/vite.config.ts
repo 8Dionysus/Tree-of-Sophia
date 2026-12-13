@@ -155,7 +155,8 @@ export default defineConfig(({ mode }) => {
     rollupOptions: {
       input: worldInputs(REPO),
       output: {
-        entryFileNames: chunk=>`assets/${chunk.name.replaceAll('/','-')}.js`,
+        // The offline worker keeps /assets/ by URL indefinitely, including the world's entry module.
+        entryFileNames: chunk=>`assets/${chunk.name.replaceAll('/','-')}-[hash].js`,
         chunkFileNames: "assets/[name]-[hash].js",
         // Zarathustra's witnesses load a part of the book at a time; group them by part.
         manualChunks: id=>{

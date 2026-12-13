@@ -78,12 +78,18 @@ const readerLanguage=()=>libraryLocale(profile,locale);
 const routeBase = location.pathname.startsWith(import.meta.env.BASE_URL) ? import.meta.env.BASE_URL : '/';
 const profileUrl = name => `${routeBase}${name}/`;
 // The site's own address greets the reader with every bonsai to choose from.
-const homeUrl = routeBase === '/' ? '/' : `${routeBase}home/`;
+const homeUrl = () => {
+  const url = new URL(routeBase === '/' ? '/' : `${routeBase}home/`, location.href);
+  if (locale !== 'en') url.searchParams.set('lang', locale);
+  url.searchParams.set('from', profile);
+  return url.href;
+};
 const toolbar = h('nav', 'main-tools pr-toolbar');
 const readerRoot = h('main', 'pr-page pr-space-page');
 readerRoot.id = 'public-reader-host';
 const header = h('header', 'header pr-header');
-header.append(link(english ? localeText('Tree of Sophia',locale) : 'Древо Софии', homeUrl, 'pr-wordmark'), toolbar);
+const wordmark = h('a', 'pr-wordmark');
+header.append(wordmark, toolbar);
 const libraryLabel=()=>locale==='ru'?'Книги и скачивание':localeText('Books and downloads',locale);
 const libraryLink=publicEntryEnabled?link(libraryLabel(),`/read/${readerLanguage()}/${profile}/`,'experience-button pr-library-menu-link'):null;
 const githubLink=publicEntryEnabled?repositoryLink({menu:true}):null;
@@ -102,6 +108,8 @@ const spaceLinks = STANDS.map(stand => {
   return { stand, node };
 });
 const labelSpaces = () => {
+  wordmark.textContent=english?localeText('Tree of Sophia',locale):'Древо Софии';
+  wordmark.href=homeUrl();
   spacesNav.setAttribute('aria-label', english ? localeText('Spaces',locale) : 'Пространства');
   for (const { stand, node } of spaceLinks) {
     node.textContent = standTitle(stand);
@@ -116,7 +124,7 @@ const updatePublicEntryControls=()=>{
 };
 updatePublicEntryControls();
 // Leaving for another bonsai or for the choice of them first keeps this one's question and place.
-const leaveLinks = () => [header.querySelector('.pr-wordmark'), ...spaceLinks.filter(item => item.stand.id !== profile).map(item => item.node),libraryLink].filter(Boolean);
+const leaveLinks = () => [wordmark, ...spaceLinks.filter(item => item.stand.id !== profile).map(item => item.node),libraryLink].filter(Boolean);
 toolbar.append(spacesNav);
 const questionLabel = h('label', 'pr-question-label', strings.question);
 const question = document.createElement('textarea');
@@ -380,6 +388,7 @@ function confirmDraftNavigation() {
 }
 
 async function switchProfiles(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const link = event.currentTarget, destination = link.href;
   try {
@@ -387,12 +396,11 @@ async function switchProfiles(event) {
     if (!(await persistQuestion())) return;
     const currentRoute = validRoute(location.hash);
     if (currentRoute) await notebook.setPreference(routeKey(profile), currentRoute);
-    const next=new URL(destination,location.href);if(locale==='en')next.searchParams.delete('lang');else next.searchParams.set('lang',locale);
     allowProfileLeave = true;
     // A bonsai is reached through the sky between pages (public/cosmos.js); the home page is reached at once.
     const stand = spaceLinks.find(item => item.node === link)?.stand;
     if (stand) await window.tosCosmos?.show({stand: stand.id, title: link.textContent.trim()});
-    location.assign(next.toString());
+    location.assign(destination);
   } catch {
     allowProfileLeave = false;
     status.textContent = english ? localeText('Could not save this profile before switching.',locale) : 'Не удалось сохранить состояние профиля перед переключением.';
@@ -409,7 +417,6 @@ async function setLanguage(value,{updateUrl=true}={}){
   try{await loadLocale(value);}catch{return;}
   if(request!==languageRequest||value===locale)return;
   locale=value;english=copyLocale(locale)==='en';try{localStorage.setItem('tos.public-research.locale.v1',locale);}catch{};strings=stringsFor();document.documentElement.lang=locale;refreshProviderStatus();
-  header.querySelector('.pr-wordmark').textContent=english?localeText('Tree of Sophia',locale):'Древо Софии';
   labelSpaces();
   if(questionLabel.firstChild?.nodeType===Node.TEXT_NODE)questionLabel.firstChild.nodeValue=strings.question;
   question.placeholder=strings.placeholder;
@@ -592,7 +599,7 @@ async function start() {
   mountAndroidSurface({stand:profile,getAddress:placeOf});
   // The world of the site's own address lays its path and chooses the next step from the places walked (TOS-D-0100).
   keepPlace(profile,placeOf);
-  mountWorldDoor({href:()=>{const url=new URL(homeUrl,location.href);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);url.searchParams.set('from',profile);return url.href;}});
+  mountWorldDoor({href:homeUrl});
   workspaceView?.render();
   if (manifest && corpusInfo) {
     const workCount = publicCorpusWorkCount(profile, manifest);
@@ -616,7 +623,6 @@ async function start() {
   const surfaces=mountSecondaryResearchSurfaces({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,registry:pageAgent.registry,experience,api:window.tosPublicResearch,locale:()=>locale,profile,
     getSession:()=>cognitive?.context?.()?.session_id??null,exportWork:()=>workspaceView?.exportAll?.()});
   ({branches,talk,returnGateway,skyAgents,highlight,heldView,skyWindow,agentField,offline,agentsBoard,collector,deviceHandoff,workplaces,mediaWall,researchTrail}=surfaces);
-  document.querySelector('[data-public-entry-fallback]')?.remove();
   if(!androidBuild)requestAnimationFrame(()=>requestAnimationFrame(()=>window.tosCosmos?.done()));
   // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
   if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));
@@ -661,7 +667,10 @@ function disposeApp() {
   delete window.tosPublicResearch;
   void persistQuestion().finally(() => Promise.resolve(entry?.destroy()).finally(() => notebook.close()));
 }
-function onPageHide(event) { if(!event.persisted)disposeApp(); }
+function onPageHide(event) {
+  if (event.persisted) allowProfileLeave = false;
+  else disposeApp();
+}
 function onBeforeUnload(event) {
   if (!allowProfileLeave && (questionTouched || workspaceView?.hasUnsavedDraft?.())) { event.preventDefault(); event.returnValue = ''; }
 }

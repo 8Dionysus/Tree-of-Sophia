@@ -45,7 +45,8 @@ const copy=()=>COPY[locale]??COPY.en;
 const say=value=>value?.[locale]??value?.en??'';
 const reducedMotion=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;}})();
 
-const stands=WORLD.stands.map(stand=>({...stand,href:`${base}${stand.path.replace(/^\//,'')}`}));
+const withLocale=href=>{const url=new URL(href,location.origin);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);return url.pathname+url.search+url.hash;};
+const stands=WORLD.stands.map(stand=>({...stand,get href(){return withLocale(`${base}${stand.path.replace(/^\//,'')}`);}}));
 const bar=document.querySelector('.home-bar'),host=document.querySelector('.world');
 const language=make('select','home-select'),theme=make('select','home-select');
 const publicEntry=document.body?.dataset.publicEntry==='enabled';
@@ -58,7 +59,6 @@ const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
 
-const withLocale=href=>{const url=new URL(href,location.origin);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);return url.pathname+url.search+url.hash;};
 const enter=stand=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
   const href=withLocale(next?.stand===stand.id&&next.why==='continue'?(place||stand.href):(android||stand.href));
@@ -94,7 +94,6 @@ theme.addEventListener('change',()=>{applyTheme(theme.value);});
 applyTheme(currentTheme(),{save:false});
 mountAndroidSurface();
 render();
-document.querySelector('[data-public-entry-fallback]')?.remove();
 // Back from a stand through the browser's history (bfcache), the page is not run again: the walk is read afresh.
 window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();walkPath();}});
 // Once the Tree has grown, it turns the next branch toward the eye; a reader who already turned it keeps their view.

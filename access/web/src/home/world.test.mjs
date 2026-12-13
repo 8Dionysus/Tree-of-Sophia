@@ -163,15 +163,24 @@ describe('the camera in a person\'s hands',()=>{
       host.getBoundingClientRect=()=>({left:0,top:0,width:390,height:844,right:390,bottom:844});
       const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:()=>{},copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:true});
       world.zoomBy(2.8);for(let t=0;t<40&&frames.length;t++)frames.splice(0).forEach(fn=>fn(t*1000));
-      const shown=Object.fromEntries([...host.querySelectorAll('.world-stand')].map(item=>[item.querySelector('a').getAttribute('href'),item.style.transform]));
+      const shown=Object.fromEntries([...host.querySelectorAll('.world-stand')].map(item=>[item.querySelector('a').getAttribute('href'),[item.style.left,item.style.top].map(parseFloat)]));
       for(const stand of world.look().stands){
-        const [x,y]=shown[stand.href].match(/-?[\d.]+/g).map(Number);
+        const [x,y]=shown[stand.href];
         expect(Math.abs(x-stand.x)).toBeLessThanOrEqual(.5);expect(Math.abs(y-stand.y)).toBeLessThanOrEqual(.5);
         expect(world.predict(stand.id)).toEqual({x:stand.x,y:stand.y});
         expect(world.predict(stand.id,{zoom:40})).toEqual({x:stand.x,y:stand.y});
         expect(stand.x).toBeGreaterThanOrEqual(8);expect(stand.x).toBeLessThanOrEqual(382);
       }
       expect(world.camera().zoom).toBeGreaterThan(2);
+      // Opening a wide detail under the mouse must not switch sides between pointerenter and click.
+      const targets=()=>world.look().stands.map(({id,x,y,side})=>({id,x,y,side}));
+      const before=targets();
+      for(const link of host.querySelectorAll('.world-link')){
+        Object.defineProperty(link,'offsetWidth',{value:335});
+        link.dispatchEvent(new window.Event('pointerenter'));
+        expect(targets()).toEqual(before);
+        link.dispatchEvent(new window.Event('pointerleave'));
+      }
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
