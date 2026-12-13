@@ -2,16 +2,16 @@
 import {resolveLocale} from '../../../bonsai/lib/locale-tag.mjs';
 
 const messages = {
-  ru: ['Древо Софии', 'Технические неполадки', 'Не удалось открыть страницу. Попробуйте ещё раз через несколько минут.', 'Повторить', 'К Древу', 'Библиотека'],
-  en: ['Tree of Sophia', 'Technical difficulties', 'This page could not open. Please try again in a few minutes.', 'Try again', 'Back to the Tree', 'Library'],
-  es: ['Árbol de Sofía', 'Problemas técnicos', 'No se pudo abrir la página. Inténtalo de nuevo en unos minutos.', 'Reintentar', 'Volver al Árbol', 'Biblioteca'],
-  de: ['Tree of Sophia', 'Technische Störung', 'Die Seite konnte nicht geöffnet werden. Bitte versuche es in wenigen Minuten erneut.', 'Erneut versuchen', 'Zum Baum', 'Bibliothek'],
-  'zh-Hans': ['智慧之树', '暂时遇到技术问题', '页面暂时无法打开，请稍后再试。', '重试', '返回智慧之树', '图书馆'],
+  ru: ['Древо Софии', 'Технические неполадки', 'Не удалось открыть страницу. Попробуйте ещё раз через несколько минут.', 'Повторить', 'К Древу', 'Библиотека', 'Загрузка затянулась'],
+  en: ['Tree of Sophia', 'Technical difficulties', 'This page could not open. Please try again in a few minutes.', 'Try again', 'Back to the Tree', 'Library', 'Still loading'],
+  es: ['Árbol de Sofía', 'Problemas técnicos', 'No se pudo abrir la página. Inténtalo de nuevo en unos minutos.', 'Reintentar', 'Volver al Árbol', 'Biblioteca', 'La carga está tardando'],
+  de: ['Tree of Sophia', 'Technische Störung', 'Die Seite konnte nicht geöffnet werden. Bitte versuche es in wenigen Minuten erneut.', 'Erneut versuchen', 'Zum Baum', 'Bibliothek', 'Das Laden dauert länger'],
+  'zh-Hans': ['智慧之树', '暂时遇到技术问题', '页面暂时无法打开，请稍后再试。', '重试', '返回智慧之树', '图书馆', '加载时间较长'],
 };
 
 export function entryProblem(language, branchLibrary) {
   const lang=resolveLocale(language);
-  const [site,title,text,retry,home,library]=messages[lang];
+  const [site,title,text,retry,home,library,slow]=messages[lang];
   const root=lang==='en'?'/':'/?lang='+lang;
   const destination=branchLibrary??'/read/'+lang+'/';
   // Only the build supplies a branch path. The retry link uses the current document, never a reflected URL.
@@ -35,5 +35,9 @@ export function entryProblem(language, branchLibrary) {
       </div>
     </section>
   </main>`;
-  return {lang,title,site,content};
+  const waiting=`<aside class="entry-wait" hidden lang="${lang}">
+    <span role="status">${slow}</span>
+    <a href="" data-entry-retry>${retry}</a><a href="${destination}">${library}</a>
+  </aside>`;
+  return {lang,title,site,content,waiting};
 }

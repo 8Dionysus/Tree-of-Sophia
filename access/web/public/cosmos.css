@@ -11,14 +11,14 @@
 .tos-cosmos[data-state=off]{opacity:0;visibility:hidden;transition:none}
 .tos-cosmos[data-state=off] *{animation-play-state:paused!important}
 .tos-cosmos[data-state=rising]{opacity:0;transition:none}
-.tos-cosmos[data-state=leaving]{opacity:0;transition:opacity 1.15s cubic-bezier(.45,0,.3,1) .2s}
+.tos-cosmos[data-state=leaving]{opacity:0;transition:opacity .68s cubic-bezier(.45,0,.3,1)}
 .cosmos-field,.cosmos-ground,.cosmos-deep,.cosmos-veil{position:absolute;inset:0}
 
 /* The depths of the field. The whole time the sky is up, the view drifts forward into it, fastest at first and
    settling, the nearer depths faster than the far ones, as in a real depth. When the page is ready the view flies
    through: each depth is carried past on its own plane, the nearest the most, and the sky dissolves into the tree. */
 .cosmos-plane,.cosmos-depth{position:absolute;inset:0;transform-origin:50% 46%}
-.cosmos-plane{transition:transform 1.5s cubic-bezier(.5,0,.8,.4)}
+.cosmos-plane{transition:transform .75s cubic-bezier(.5,0,.8,.4)}
 .tos-cosmos[data-state=off] .cosmos-plane,.tos-cosmos[data-state=rising] .cosmos-plane{transition:none}
 .cosmos-depth{will-change:transform;animation:cosmos-dolly-far 60s cubic-bezier(.2,.5,.45,1) both}
 .cosmos-depth canvas{position:absolute;inset:0;width:100%;height:100%}

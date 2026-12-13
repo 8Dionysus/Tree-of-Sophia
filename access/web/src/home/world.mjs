@@ -371,12 +371,12 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   function on(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
 
   function hover(id){if(hovered===id)return;hovered=id;if(id)sound('space.hover');draw();}
-  function choose(id,{turn=true}={}){
+  function choose(id,{turn=true,duration}={}){
     if(!stands.has(id))return Promise.resolve();
     const changed=focused!==id;focused=id;onFocus(id);if(changed)sound('space.select');
     const branch=tree.branches.find(item=>item.id===id),middle=bezier(branch.curve,.8);
     draw();
-    return turn?moveTo({yaw:facingYaw(tree,id,pose.yaw),pitch:clamp(pose.pitch,.08,.3),zoom:Math.max(pose.zoom,1.06),focus:middle,lean:.22}):Promise.resolve();
+    return turn?moveTo({yaw:facingYaw(tree,id,pose.yaw),pitch:clamp(pose.pitch,.08,.3),zoom:Math.max(pose.zoom,1.06),focus:middle,lean:.22},duration):Promise.resolve();
   }
   function frameAll(){cancelEntry();focused=null;if(document.activeElement?.closest?.('.world-link'))document.activeElement.blur();onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
   function step(delta){
@@ -397,10 +397,12 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const stand=stands.get(id);if(!stand||entered)return;
     const ticket=++entry;
     sound('door.open');
-    await choose(id);if(ticket!==entry)return;
-    if(!reducedMotion)await moveTo({zoom:Math.min(LIMITS.zoom[1],pose.zoom*1.9),focus:stand?tree.branches.find(item=>item.id===id).curve[3]:pose.focus,lean:.9},520);
+    await choose(id,{duration:360});if(ticket!==entry)return;
+    if(!reducedMotion)await moveTo({zoom:Math.min(LIMITS.zoom[1],pose.zoom*1.9),focus:stand?tree.branches.find(item=>item.id===id).curve[3]:pose.focus,lean:.9},320);
     if(ticket!==entry||entered)return;
-    entered=true;enter(stand);
+    // A navigation can be stopped before pagehide. The current Tree must still accept another click.
+    entered=true;
+    try { await enter(stand); } finally { entered=false; }
   }
   function sound(event){document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event,by:'person'}}));}
 
