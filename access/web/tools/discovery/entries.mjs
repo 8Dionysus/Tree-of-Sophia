@@ -1,3 +1,4 @@
+import {entryProblem} from '../../src/entry-problem.mjs';
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import {libraryLocale} from '../../src/corpus-reader/public-links.mjs';
 import {isAbsolute, join} from 'node:path';
@@ -6,35 +7,30 @@ import {BONSAI_LOCALES} from '../../../../bonsai/lib/locale-tag.mjs';
 import {origin as ORIGIN,repository} from './html.mjs';
 const WORDS = {
   en: {
-    failed: 'The page could not load.', retry: 'Try again',
     site: 'Tree of Sophia', tagline: 'Thought grown from the sources.', homeTitle: 'The Tree and its bonsai',
     homeDescription: 'One Tree, a branch for every bonsai.', library: 'Library',
     stands: 'Branches of the Tree', explore: 'Explore this branch in the library', allWorks: 'Browse the library',
     home: 'Home', languages: 'Languages', branch: 'A branch of the Tree of Sophia.',
   },
   ru: {
-    failed: 'Не удалось загрузить страницу.', retry: 'Повторить',
     site: 'Древо Софии', tagline: 'Мысль, выращенная из источников.', homeTitle: 'Древо и его бонсай',
     homeDescription: 'Одно Древо и ветвь для каждого бонсай.', library: 'Библиотека',
     stands: 'Ветви Древа', explore: 'Исследовать эту ветвь в библиотеке', allWorks: 'Открыть библиотеку',
     home: 'Главная', languages: 'Языки', branch: 'Ветвь Древа Софии.',
   },
   es: {
-    failed: 'No se pudo cargar la página.', retry: 'Reintentar',
     site: 'Árbol de Sofía', tagline: 'Pensamiento que crece de las fuentes.', homeTitle: 'El Árbol y sus bonsáis',
     homeDescription: 'Un Árbol, una rama para cada bonsái.', library: 'Biblioteca',
     stands: 'Ramas del Árbol', explore: 'Explorar esta rama en la biblioteca', allWorks: 'Abrir la biblioteca',
     home: 'Inicio', languages: 'Idiomas', branch: 'Una rama del Árbol de Sofía.',
   },
   de: {
-    failed: 'Die Seite konnte nicht geladen werden.', retry: 'Erneut versuchen',
     site: 'Tree of Sophia', tagline: 'Denken, aus den Quellen gewachsen.', homeTitle: 'Der Baum und seine Bonsais',
     homeDescription: 'Ein Baum, ein Ast für jeden Bonsai.', library: 'Bibliothek',
     stands: 'Äste des Baums', explore: 'Diesen Ast in der Bibliothek erkunden', allWorks: 'Bibliothek öffnen',
     home: 'Startseite', languages: 'Sprachen', branch: 'Ein Ast des Tree of Sophia.',
   },
   'zh-Hans': {
-    failed: '页面加载失败。', retry: '重试',
     site: '智慧之树', tagline: '从原典中生长出的思想。', homeTitle: '智慧之树与它的盆景',
     homeDescription: '一棵树，为每一盆盆景留下一根枝条。', library: '图书馆',
     stands: '智慧之树的枝条', explore: '在图书馆中探索这根枝条', allWorks: '打开图书馆',
@@ -109,12 +105,8 @@ function fallback({lang, path, stands, stand = null}) {
   </div>
 </main>
 </noscript>
-<template id="entry-load-error">
-  <div class="entry-load-error" role="alert">
-    <p>${esc(words.failed)}</p>
-    <button type="button">${esc(words.retry)}</button>
-    <a href="${esc(standLibraryUrl ?? libraryUrl)}">${esc(words.library)}</a>
-  </div>
+<template id="entry-problem">
+  ${entryProblem(lang,standLibraryUrl ?? libraryUrl).content}
 </template>
 <!-- public-entry-fallback:end -->`;
 }
@@ -144,6 +136,16 @@ function renderPage(template, {lang, path, stands, stand = null}) {
     .replace(/\s*<link rel="canonical"[^>]*data-public-entry-canonical[^>]*>/g, '')
     .replace(/\s*<link rel="alternate"[^>]*data-public-entry-alternate[^>]*>/g, '')
     .replace(/\s*<script type="application\/ld\+json" data-public-entry-jsonld>[\s\S]*?<\/script>/g, '');
+  // Vite also emits shared chunks as module scripts. Only the application entry owns startup.
+  html = html.replace(/\sdata-entry-main(?=[\s>])/g, '')
+    .replace(/\s*<(?:link|script) data-entry-status[^>]*>(?:<\/script>)?/g, '');
+  const main = stand ? /\/app(?:-[\w-]{8}\.js|\.mjs)$/ : /\/(?:home-index-[\w-]{8}\.js|home\.mjs)$/;
+  html = html.replace(/<script\b[^>]*type="module"[^>]*src="([^"]+)"[^>]*>/g,
+    (tag,src) => main.test(src) ? tag.replace(/>$/, ' data-entry-main>') : tag);
+  if (html.match(/ data-entry-main>/g)?.length !== 1) throw new Error('Missing or ambiguous startup module on '+path);
+  html = html.replace(/<head>/i, `<head>
+<link data-entry-status rel="stylesheet" href="/__research/entry-status.css">
+<script data-entry-status defer src="/__research/entry-status.js"></script>`);
   const head = `<link rel="canonical" href="${esc(absolute(canonicalPath(path, lang)))}" data-public-entry-canonical>\n${alternates(path)}\n`;
   const schemaMarkup = `<script type="application/ld+json" data-public-entry-jsonld>${JSON.stringify(stand
     ? {'@context': 'https://schema.org', '@type': 'WebPage', url: absolute(canonicalPath(path, lang)), name: valuesFor(stand.title, lang),

@@ -1,5 +1,5 @@
 /* The library uses the Tree's midnight and noon papers. Reading needs neither scripts nor web fonts. */
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 :root{--paper:#f7f3e9;--sheet:#efe9dc;--ink:#202925;--quiet:#605c50;--edge:#cdc6b3;--accent:#895126;--link:#225851;--serif:Georgia,"Noto Serif","DejaVu Serif",serif;--sans:system-ui,-apple-system,sans-serif;color-scheme:light}
 :root[data-site-theme=midnight]{--paper:#070f1b;--sheet:#0f1b2a;--ink:#e8e9ed;--quiet:#a4b6ca;--edge:#304058;--accent:#e1c582;--link:#b5d6df;color-scheme:dark}
 *{box-sizing:border-box}

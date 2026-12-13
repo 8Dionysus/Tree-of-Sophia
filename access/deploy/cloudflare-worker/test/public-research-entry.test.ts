@@ -18,6 +18,28 @@ function fixture(fetchAsset: (request: Request) => Promise<Response> | Response,
   return { paths, fetch: (request: Request) => worker.fetch(request, env as never, {} as never) };
 }
 
+test("a failed HTML origin returns a localized, uncached 503 without reflecting the request or replacing assets", async () => {
+  const app = fixture(request => {
+    if (new URL(request.url).pathname === "/home/") throw new Error("private origin details");
+    return new Response("upstream error", { status: 502 });
+  });
+  for (const path of ["/?lang=ru", "/zarathustra/?lang=ru", "/read/ru/", "/read/ru/work/plato.meno/"]) {
+    const request = new Request("https://treeofsophia.com" + path + (path.includes("?") ? "&" : "?") + "item=private");
+    const response = await app.fetch(request);
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+    const html = await response.text();
+    assert.match(html, /Технические неполадки/);
+    assert.match(html, /href="">Повторить/);
+    assert.doesNotMatch(html, /private|upstream error/);
+    assert.equal(await (await app.fetch(new Request(request, { method: "HEAD" }))).text(), "");
+  }
+  const asset = await app.fetch(new Request("https://treeofsophia.com/__research/assets/app-test.js"));
+  assert.equal(asset.status, 502);
+  assert.equal(await asset.text(), "upstream error");
+});
+
 test("public page paths map to their MPA HTML and receive security headers", async () => {
   const app = fixture(request => new Response(new URL(request.url).pathname, {
     headers: { "Content-Type": "text/html; charset=utf-8" },
