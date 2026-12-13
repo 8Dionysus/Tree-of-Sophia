@@ -56,7 +56,11 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-stand[data-side=right] .world-link{left:-4px}
 .world-stand[data-side=left] .world-link{right:-4px;align-items:flex-end;text-align:end}
 .world-stand[data-side=left] .world-quest{right:auto;left:-6px}
-/* The detail folds as one row: closed, it takes no room and no pointer, so a drag beneath a name reaches the Tree. */
+/* The folded detail must not widen the hit target or the name can capture clicks on other branches. */
+.world-stand:not(.is-open) .world-detail{max-width:0;pointer-events:none}
+@media (min-width:921px) and (min-height:641px){
+  .world-stand.is-open .world-link{max-width:min(34ch,42vw,var(--name-room))}
+}
 .world-detail{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s .4s}
 .world-fold{display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .world-detail{grid-template-columns:1fr}

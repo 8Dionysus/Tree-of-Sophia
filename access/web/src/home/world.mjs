@@ -312,17 +312,17 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const labels=worldLabels(tree,frame),chosen=hovered??focused;
     for(const label of labels)label.side=label.x>=trunkX?'right':'left';
     // Every name stays whole on screen: it turns to the side with room, and on a narrow screen slides in.
-    // The open name is measured as it stands now (its detail unfolded); the rest by their measured sizes.
+    // Hover must not move the name out from under the pointer. Pick the side before the detail opens,
+    // leaving a readable column for it where it shares the link.
     const edge=8;
     for(const label of labels){
-      const w=(label.id===chosen?items.get(label.id).link.offsetWidth:0)||sizes.get(label.id)?.w||(label.id===chosen?200:120);
+      const w=Math.max(sizes.get(label.id)?.w??120,detailSpace||detailSide?0:220);
       if(label.side==='right'&&label.x+w>width-edge&&label.x-w>=edge)label.side='left';
       else if(label.side==='left'&&label.x-w<edge&&label.x+w<=width-edge)label.side='right';
       label.x=label.side==='right'?Math.min(label.x,width-edge-w):Math.max(label.x,edge+w);
       label.x=clamp(label.x,edge,width-edge);
     }
-    // In the compact layout the detail is separate. All names, including the chosen one, must stay tappable.
-    const shift=settleLabels(labels.filter(label=>detailSpace||detailSide||label.id!==chosen).map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
+    const shift=settleLabels(labels.map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
     for(const label of labels)label.y+=shift[label.id]??0;
     return {labels,chosen};
   }
@@ -337,6 +337,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       // A name stands on the side its branch reaches to, so it never covers the branch's own leaves.
       parts.item.dataset.side=label.side;
       const open=chosen===label.id;
+      if(open)parts.link.style.setProperty('--name-room',`${(label.side==='left'?label.x:width-label.x)-28}px`);
       parts.item.style.opacity=String(shown*(open?1:clamp(.55+(label.z-nearest+400)/700,.45,1)));
       parts.item.style.zIndex=String(open?5000:Math.round(1000+label.z));
       if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));parts.item.classList.toggle('is-open',open);

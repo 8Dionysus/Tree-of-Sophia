@@ -172,6 +172,15 @@ describe('the camera in a person\'s hands',()=>{
         expect(stand.x).toBeGreaterThanOrEqual(8);expect(stand.x).toBeLessThanOrEqual(382);
       }
       expect(world.camera().zoom).toBeGreaterThan(2);
+      // Opening a wide detail under the mouse must not switch sides between pointerenter and click.
+      const targets=()=>world.look().stands.map(({id,x,y,side})=>({id,x,y,side}));
+      const before=targets();
+      for(const link of host.querySelectorAll('.world-link')){
+        Object.defineProperty(link,'offsetWidth',{value:335});
+        link.dispatchEvent(new window.Event('pointerenter'));
+        expect(targets()).toEqual(before);
+        link.dispatchEvent(new window.Event('pointerleave'));
+      }
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
