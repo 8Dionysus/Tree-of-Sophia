@@ -322,17 +322,6 @@
     reset:function(){stay();host.dataset.state='off';release();}
   };
   window.tosCosmos=api;
-  // Only a failed entry module warrants a retry. Slow requests, images and optional imports do not.
-  function entryError(event){
-    if(!event.target.matches?.('script[type="module"][src]'))return;
-    var notice=document.getElementById('entry-load-error');
-    if(!notice)return;
-    api.reset();
-    notice.content.querySelector('button').addEventListener('click',function(){location.reload();});
-    document.body.replaceChildren(notice.content);
-  }
-  window.addEventListener('error',entryError,true);
-  document.addEventListener('DOMContentLoaded',function(){window.removeEventListener('error',entryError,true);},{once:true});
   // A page restored from the history is already itself: the sky that led away from it is not left standing over it.
   window.addEventListener('pageshow',function(event){if(event.persisted)api.reset();});
   // A sky that waited too long gives way all the same: the page shows its own state, an error included.
