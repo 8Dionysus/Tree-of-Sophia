@@ -48,8 +48,12 @@ function worker({online=true}={}){
     keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)};
   const self={location:new URL('https://treeofsophia.com/sw.js'),addEventListener:(type,fn)=>{listeners[type]=fn;},skipWaiting:async()=>{},clients:{claim:async()=>{}}};
   vm.runInNewContext(readFileSync(new URL('../../public/sw.js',import.meta.url),'utf8'),{self,caches,fetch:network,URL,Response,Set,Map,Promise,String,Array,Error});
-  const fetchEvent=async(url,mode='no-cors')=>{let answered=null;listeners.fetch({request:{url,method:'GET',mode},respondWith:value=>{answered=value;}});return answered?await answered:null;};
-  return {self,stores,network,fetchEvent,set online(value){online=value;},listeners};
+  const fetchEvent=async(url,mode='no-cors',cache='default')=>{
+    let answered=null;
+    listeners.fetch({request:{url,method:'GET',mode,cache},respondWith:value=>{answered=value;},waitUntil:()=>{}});
+    return answered?await answered:null;
+  };
+  return {self,stores,network,caches,fetchEvent,set online(value){online=value;},listeners};
 }
 
 test('the service worker serves hashed files from its cache first and a stand\'s page from the network first',async()=>{
@@ -81,6 +85,28 @@ test('the service worker serves hashed files from its cache first and a stand\'s
   expect(await (await sw.fetchEvent('https://treeofsophia.com/__research/assets/app-1.js')).text()).toBe('net:/__research/assets/app-1.js');
   expect(await (await sw.fetchEvent('https://treeofsophia.com/zarathustra/?item=child','navigate')).text()).toBe('net:/zarathustra/');
   await expect(sw.fetchEvent('https://treeofsophia.com/antiquity/','navigate')).rejects.toThrow('offline');
+});
+
+test('an unavailable or unwritable offline cache cannot block the live site', async()=>{
+  const sw=worker();
+  for(const put of [()=>Promise.reject(new Error('full')),()=>new Promise(()=>{})]){
+    sw.caches.open=async()=>({match:async()=>undefined,put});
+    for(const path of ['/','/__research/assets/app-1.js','/__research/cosmos.js']){
+      const response=await sw.fetchEvent('https://treeofsophia.com'+path,path==='/'?'navigate':'no-cors');
+      expect(await response.text()).toBe('net:'+path);
+    }
+  }
+  sw.caches.open=async()=>{throw new Error('denied');};
+  expect((await sw.fetchEvent('https://treeofsophia.com/zarathustra/','navigate')).ok).toBe(true);
+});
+
+test('refreshing a page also refreshes its startup helpers, with the saved copy available offline',async()=>{
+  const sw=worker(),url='https://treeofsophia.com/__research/cosmos.js';
+  await sw.fetchEvent(url);
+  sw.network.mockResolvedValueOnce(new Response('updated'));
+  expect(await (await sw.fetchEvent(url,'no-cors','reload')).text()).toBe('updated');
+  sw.online=false;
+  expect(await (await sw.fetchEvent(url,'no-cors','reload')).text()).toBe('updated');
 });
 
 test('the page may ask the service worker to keep a stand at once, and hears how far it got',async()=>{

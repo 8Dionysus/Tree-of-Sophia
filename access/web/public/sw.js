@@ -20,9 +20,21 @@ function routeOf(url,origin){
   return null;
 }
 
-async function immutable(request){
-  const cache=await caches.open(IMMUTABLE),kept=await cache.match(request);if(kept)return kept;
-  const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response;
+// The offline copy is optional. A full disk or a denied Cache Storage operation must not
+// turn a successful response into a network error, or hold the whole body before first paint.
+async function cached(store,key,options){
+  try{return await (await caches.open(store)).match(key,options);}catch{return undefined;}
+}
+async function fresh(event,store,key){
+  const response=await fetch(event.request);
+  if(response.ok&&response.status!==206){
+    const copy=response.clone();
+    event.waitUntil(caches.open(store).then(cache=>cache.put(key,copy)).catch(()=>{}));
+  }
+  return response;
+}
+async function immutable(event){
+  return await cached(IMMUTABLE,event.request) ?? fresh(event,IMMUTABLE,event.request);
 }
 // A stand's private view state does not belong in the cache key. Its language does.
 function pageKey(url){
@@ -30,16 +42,19 @@ function pageKey(url){
   const lang=url.searchParams.get('lang');
   return url.pathname+(lang?'?lang='+encodeURIComponent(lang):'');
 }
-async function page(request){
-  const cache=await caches.open(PAGES),key=pageKey(new URL(request.url));
-  try{const response=await fetch(request);if(response.ok)await cache.put(key,response.clone());return response;}
-  catch(error){const kept=await cache.match(key);if(kept)return kept;throw error;}
+async function page(event){
+  const key=pageKey(new URL(event.request.url));
+  try{return await fresh(event,PAGES,key);}
+  catch(error){const kept=await cached(PAGES,key);if(kept)return kept;throw error;}
 }
-async function root(request){
-  const cache=await caches.open(ROOT),kept=await cache.match(request,{ignoreSearch:true});
-  const fresh=fetch(request).then(async response=>{if(response.ok)await cache.put(request,response.clone());return response;});
-  if(kept){fresh.catch(()=>{});return kept;}
-  return fresh;
+async function root(event){
+  const request=event.request;
+  const kept=await cached(ROOT,request,{ignoreSearch:true});
+  const update=fresh(event,ROOT,request);
+  if(!kept)return update;
+  if(request.cache==='reload'||request.cache==='no-cache')return update.catch(()=>kept);
+  event.waitUntil(update.catch(()=>{}));
+  return kept;
 }
 
 self.addEventListener('install',event=>{event.waitUntil(self.skipWaiting());});
@@ -50,9 +65,9 @@ self.addEventListener('activate',event=>{event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
   const request=event.request;if(request.method!=='GET')return;
   const route=routeOf(new URL(request.url),self.location.origin);
-  if(route==='immutable')event.respondWith(immutable(request));
-  else if(route==='page'&&request.mode==='navigate')event.respondWith(page(request));
-  else if(route==='root')event.respondWith(root(request));
+  if(route==='immutable')event.respondWith(immutable(event));
+  else if(route==='page'&&request.mode==='navigate')event.respondWith(page(event));
+  else if(route==='root')event.respondWith(root(event));
 });
 // {type:'keep', urls:[...]} keeps each file by its own route; the port hears {done, total, failed} as it goes.
 self.addEventListener('message',event=>{

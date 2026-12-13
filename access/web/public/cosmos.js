@@ -294,7 +294,7 @@
   function leave(){
     waiting=null;if(host.dataset.state!=='on')return;
     host.dataset.state='leaving';
-    leaving=setTimeout(function(){host.dataset.state='off';release();},android?260:reduced?500:1700);
+    leaving=setTimeout(function(){host.dataset.state='off';release();},android?260:reduced?360:760);
   }
   var api={
     /** Call the sky up before leaving for a bonsai; resolves once it covers the page. */
@@ -315,7 +315,7 @@
     /** The page is ready: at its first quiet moment the view flies through the depths and opens onto the tree. */
     done:function(){
       if(host.dataset.state!=='on'||waiting)return;
-      if(android)leave();
+      if(android||document.body?.dataset.publicEntry==='enabled')leave();
       else waiting=idle(leave,800);
     },
     /** Put the sky away at once (a page brought back from the history). */
@@ -324,7 +324,7 @@
   window.tosCosmos=api;
   // A page restored from the history is already itself: the sky that led away from it is not left standing over it.
   window.addEventListener('pageshow',function(event){if(event.persisted)api.reset();});
-  // A sky that waited too long gives way all the same: the page shows its own state, an error included.
+  // The animation can never outlive its page's ordinary startup window.
   if(startOn)setTimeout(function(){api.done();},45000);
   // The page that only calls the sky up (the home page) fetches the near galaxies while the reader looks round, so the
   // page the reader goes to finds them at hand.
