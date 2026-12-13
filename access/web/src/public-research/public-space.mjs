@@ -1571,6 +1571,23 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     if(id.startsWith('aesthetics:'))return null;
     return profile==='zarathustra'?{profile:'zarathustra',subject:material.coreId??id}:null;
   }
+  // The map stays mounted while the reader inspects a route. Keep private readings
+  // local to this stand instance, separate from the saved graph and the learning mode.
+  let readingView;
+  async function openReading(selection){
+    try{
+      const {createReadingView}=await import('./reading-view.mjs');
+      if(destroyed||shell.classList.contains('experience-space-inactive'))return;
+      readingView??=createReadingView({host:shell,core,locale,fragments,bench:benchView,
+        openMaterial:id=>previewMaterial(id),routes,material:id=>previewMaterials.get(id),stepMaterial,stepWitnesses});
+      await readingView.open(selection);
+    }catch{notify(t('unavailable'));}
+  }
+  function readingButton(parent,selection){
+    const go=button(copyLocale(locale)==='ru'?'Карта чтения →':localeText('Reading map',locale)+' →','ps-reading-open');
+    go.addEventListener('click',()=>void openReading(selection));
+    parent.append(go);
+  }
   function appendMedia(parent,material){
     const owner=mediaOwner(material);if(!owner)return;
     const slot=el('div','ps-media-slot');parent.append(slot);
@@ -1686,7 +1703,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     const nodeTitle=label(node.ownerType==='personal-hypothesis'?node:material??node),part=partName(profile,material,locale(),{moveIds});into.append(peopled?populationEyebrow(material,value=>tr(value,locale())):kindLine(material,node),el('h1','',keepDots(node.ownerType==='personal-hypothesis'&&nodeTitle.length>120?kindName(node.kind):nodeTitle)));
     // A move names its author, work and place right under its title.
     const witness=part&&!material?.route&&!peopled?sourceLine(material,{materials:previewMaterials,entryByLegacyId:collectionByLegacyId,locale:locale()}):'';if(witness)into.append(el('p','ps-source-line',witness));
-    if(!peopled){
+    const compact=material?.coreId&&coreView&&!bench&&!pane&&node.ownerType!=='personal-hypothesis';
+    if(!peopled&&!compact){
       // An author's portrait stands right under the name; every image a bonsai binds to this subject follows in the order of its role.
       appendMedia(into,material);
       // A star names when and where its text was written, in the bonsai's own kinds of dating and with their sources;
@@ -1694,8 +1712,9 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       appendDating(into,material?.id);appendPlace(into,material?.id);
     }
     if(lens==='proximity'&&proximityLens)appendDistance(into,material?.id);
-    if(!peopled){into.append(ladderLine(ladderRung({material,node})));appendPaths(into,material);}
+    if(!peopled&&!compact){into.append(ladderLine(ladderRung({material,node})));appendPaths(into,material);}
     const branchRoute=profile!=='zarathustra'?routeItems().find(item=>item.source==='atlas'&&(item.id===material?.route?.id||`${profile}:route:${item.id}`===material?.id)):null;
+    if(branchRoute?.steps?.length&&!pane)readingButton(into,{branch:branchRoute.id});
     if(branchRoute&&!pane){const walk=button(`${t('walkBranch')} · ${countMoves(branchRoute.steps?.length??0)} →`,'primary ps-walk-branch');walk.addEventListener('click',()=>{closePanel();startRoute(branchRoute);});into.append(walk);}if(node.ownerType==='personal-hypothesis'&&nodeTitle.length>120)into.append(el('p','ps-personal-title',nodeTitle));
     if(node.ownerType==='personal-hypothesis'){
       if(node.body)into.append(el('p','body',node.body));
@@ -1703,7 +1722,19 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       const proposals=personalProposals(ownerHyp?.id??node.workspaceHypothesisId);
       appendPersonalProposals(into,proposals);
     }else if(material?.coreId&&coreView){
-      (pane?paneCore(pane):coreView).node(into,material.coreId,{bench:pane?false:bench});appendResearchReferences(into,material.coreId);
+      const reading=compact?(box,context)=>{
+        const record=core.records[material.coreId],title=tr(record.title,locale());
+        if(title&&title!==nodeTitle)box.prepend(el('p','ps-reading-alias',title));
+        readingButton(box,{object:material.coreId});
+        appendMedia(box,material);
+        const info=el('details','ps-reading-context');
+        info.append(el('summary','',copyLocale(locale)==='ru'?'Роль, место и время':localeText('Role, place and time',locale)),context);
+        appendDating(info,material.id);appendPlace(info,material.id);
+        if(info.childElementCount>1)box.append(info);
+        box.append(ladderLine(ladderRung({material,node})));
+        appendPaths(box,material);
+      }:null;
+      (pane?paneCore(pane):coreView).node(into,material.coreId,{bench:pane?false:bench,reading});appendResearchReferences(into,material.coreId);
     }else if(peopled&&renderPopulationCard(into,{material,bonsai,tr:value=>tr(value,locale()),open:materialId=>previewMaterial(materialId)})){
       // The Population's own card: names, years with their sources and footing, the verdict, the register rows.
     }else if(material){
@@ -2171,7 +2202,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       benchButton?.setAttribute('aria-pressed',String(open));
       if(open){skyMoved=sky?.moving?.()??true;sky?.motion?.(false);}else{if(skyMoved)sky?.motion?.(true);paintBenchAdd();restoreFocus();}
     },stand:{
-      index,core,notify,
+      index,core,notify,openReading:core?openReading:null,
       renderCard:(into,subject,pane)=>subject.kind==='edge'?renderEdge(subject.id,{into,pane}):renderNode(subject.id,{into,pane}),
       titleOf:subjectTitle,kindOf:subjectKind,toSubject:benchSubject,
       markTerms:node=>{if(node)terms.mark(node);},
@@ -2934,6 +2965,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   const restoredRoute=routeItems().find(item=>`${item.source}:${item.id}`===savedRoute);
   if(restoredRoute){startRoute(restoredRoute);const step=Math.max(0,Math.min((restoredRoute.steps?.length??1)-1,Number.isSafeInteger(savedStep)?savedStep-1:0));if(restoredRoute.source==='atlas')goRouteStep(step);else goJourneyStep(step);}
   else if(savedRoute)persistView();
+  else if(viewParams.has('treeCard'))openResearch(viewParams.get('treeCard'));
   setLocaleState();frameSky();shell.dataset.ready='true';
   // Once the stand has drawn, the rest of the shared library arrives in a quiet moment.
   if(moreCollection){const idle=window.requestIdleCallback?callback=>window.requestIdleCallback(callback,{timeout:5000}):callback=>setTimeout(callback,1800);idle(()=>{if(!destroyed)void loadMoreCollection().catch(()=>{});});}
@@ -2966,5 +2998,5 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     gatherNearEdges();
     refreshSky();
   },selection:researchSelection,actions:actionApi,sky:()=>sky,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+    destroy(){if(destroyed)return;destroyed=true;readingView?.dispose();endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }

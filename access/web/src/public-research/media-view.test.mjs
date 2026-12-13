@@ -76,3 +76,20 @@ test('the offline media wall uses packaged previews for every display size', asy
     vi.unstubAllEnvs();
   }
 });
+
+test('a carousel changes the picture and its holder together and wraps by keyboard',()=>{
+  const {window,card,view}=setup();
+  try{
+    const items=readMedia(zarathustraMedia).forSubject('wheel');
+    view.render(card,items);
+    const first=card.querySelector('img').src,holder=card.querySelector('figcaption a').href;
+    const next=card.querySelector('.ps-gallery-tools button:last-child');
+    next.click();
+    expect(card.querySelectorAll('figure')).toHaveLength(1);
+    expect(card.querySelector('img').src).not.toBe(first);
+    expect(card.querySelector('figcaption a').href).not.toBe(holder);
+    next.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));
+    expect(card.querySelector('img').src).toBe(first);
+    expect(card.querySelector('figcaption a').href).toBe(holder);
+  }finally{vi.unstubAllGlobals();}
+});

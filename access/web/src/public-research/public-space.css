@@ -1176,3 +1176,18 @@
   ::view-transition-group(*){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,0,0,1)}
   html.tos-lens-vt{view-transition-name:none}
 }
+
+/* The work, its question and its words lead the card. Holders and dates remain available. */
+#tree .ps-gallery-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ps-gold);font:13px var(--ps-sans)}
+#tree .ps-gallery-tools button{font:24px/1 var(--ps-serif);border:1px solid var(--ps-line-strong);width:36px;height:34px;color:inherit;border-radius:6px;background:transparent}
+#tree .ps-gallery-tools button:hover,#tree .ps-reading-open:hover{background:#dcc69023}
+#tree .ps-reading-open{font:500 14px/1.4 var(--ps-sans);color:var(--ps-gold);border:1px solid var(--ps-gold-line);border-radius:7px;background:#dcc6900b;padding:8px 14px;margin:8px 0 14px}
+#tree .ps-reading-context{font:13px/1.6 var(--ps-sans);margin:8px 0 16px;color:var(--ps-muted)}
+#tree .ps-reading-context summary{cursor:pointer;color:var(--ps-gold)}
+#tree .ps-reading-alias{font:italic 17px/1.4 var(--ps-serif);color:var(--ps-text);margin:0 0 14px}
+#tree .ps-core-card:has(>.ps-reading-open)>.ps-kernel-header{margin:0}
+#tree .ps-core-card:has(>.ps-reading-open)>.ps-kernel-header .ps-core-kind:not(:has(.ps-core-status)){display:none}
+#tree .ps-core-card:has(>.ps-reading-open)>.ps-core-formula{padding-bottom:4px;border-bottom:0}
+#tree .ps-core-card:has(>.ps-reading-open)>.ps-core-formula>.ps-fragment{margin-bottom:6px}
+#tree .ps-core-card>.ps-media-slot .ps-media-open img{max-height:215px}
+#tree .ps-core-card>.ps-media-slot .ps-media-list{gap:8px;border-block:1px solid var(--ps-line);padding-block:12px}
