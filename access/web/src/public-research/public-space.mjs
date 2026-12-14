@@ -2311,12 +2311,15 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // The close button climbs one level: a chosen star or link, then the open branch, then the column itself.
   function closeColumnLayer({collapse=true}={}){
     const mode=columnMode(),wasOpen=columnOpen;
+    // A tap painted optimistically must not reopen a card after the reader closes it.
+    selectTurn++;
     if(mode==='measure'){measureOpen=false;reflect();return true;}
     if(mode==='node'||mode==='edge'){selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);if(!route)columnOpen=false;}
     else if(mode==='overview'&&browsingRoutes)browsingRoutes=false;
     else if(mode==='route'){closeRoute();return true;}
     else if(collapse)columnOpen=false;
     else return false;
+    if(!desktop()&&columnOpen&&sheetFull){sheetFull=false;reading.scrollTop=0;}
     reflect();refitAfter(wasOpen);
     return true;
   }
@@ -2329,23 +2332,31 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function raiseSheet(){if(!columnOpen){toggleSheet();return;}if(!sheetFull){sheetFull=true;shell.dataset.sheet='full';}}
   function lowerSheet(){if(sheetFull||columnOpen)toggleSheet();}
   // The finger is followed over the whole window: a quick pull leaves the top bar before its first move arrives.
-  let sheetDrag=null,dragClick=false;
+  let sheetDrag=null,sheetClick=null;
   const moveSheetDrag=event=>{
     if(sheetDrag?.id!==event.pointerId)return;const dy=event.clientY-sheetDrag.y;
     if(!sheetDrag.moved){if(Math.abs(dy)<8)return;sheetDrag.moved=true;shell.dataset.dragging='true';}
     reading.style.translate=`0 ${dy<0?Math.max(-48,dy/3):dy}px`;
   };
   const endSheetDrag=event=>{
-    if(sheetDrag?.id!==event.pointerId)return;const {moved,y}=sheetDrag;sheetDrag=null;
+    if(sheetDrag?.id!==event.pointerId)return;const {moved,y,start}=sheetDrag;sheetDrag=null;
     window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);
-    if(!moved)return;delete shell.dataset.dragging;reading.style.translate='';dragClick=true;setTimeout(()=>{dragClick=false;},0);
-    if(event.type!=='pointerup')return;const dy=event.clientY-y;if(dy<-36)raiseSheet();else if(dy>36)lowerSheet();
+    if(!moved)return;delete shell.dataset.dragging;reading.style.translate='';
+    if(event.type!=='pointerup')return;
+    sheetClick=start;
+    const dy=event.clientY-y;if(dy<-36)raiseSheet();else if(dy>36)lowerSheet();
   };
   panelTop.addEventListener('pointerdown',event=>{
-    if(desktop()||event.button>0||event.target.closest('button:not(.ps-column-title)'))return;sheetDrag={id:event.pointerId,y:event.clientY,moved:false};
+    if(desktop()||sheetDrag||event.isPrimary===false||event.button>0||event.target.closest('button:not(.ps-column-title)'))return;
+    sheetDrag={id:event.pointerId,y:event.clientY,moved:false,start:event.target};
     window.addEventListener('pointermove',moveSheetDrag);window.addEventListener('pointerup',endSheetDrag);window.addEventListener('pointercancel',endSheetDrag);
   });
-  const swallowDragClick=event=>{if(dragClick){dragClick=false;event.stopPropagation();event.preventDefault();}};window.addEventListener('click',swallowDragClick,true);
+  const clearSheetClick=()=>{sheetClick=null;};
+  const swallowDragClick=event=>{
+    const start=sheetClick;clearSheetClick();
+    if(start&&event.detail>0&&panelTop.contains(event.target)&&(start===event.target||panelTitle.contains(start)&&panelTitle.contains(event.target))){event.stopPropagation();event.preventDefault();}
+  };
+  window.addEventListener('pointerdown',clearSheetClick,true);window.addEventListener('click',swallowDragClick,true);
   function openColumn(){const wasOpen=columnOpen;columnOpen=true;renderColumn();refitAfter(wasOpen);}
   // A column or sheet opened or closed beside the scale of time changes its free area, so the scale refits; elsewhere the camera stays.
   // A sheet that opens or closes changes the room an aspect has: it is laid out and framed again.
@@ -2675,8 +2686,6 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
           renderColumn();
         } else if (!personal.hidden) {
           closePersonal();
-        } else if ((selected || selectedEdge) && !route) {
-          closePanel();
         } else if (!closeColumnLayer({collapse: !desktop() && columnOpen})) {
           // A phone's open sheet folds down first; a wide column stays where it is.
           return;
@@ -2900,6 +2909,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     const storage=storageOf();
     // A reader who asked not to see it again is settled at once, without touching storage again this visit.
     if(controlsDismissed(storage)){controlsDone=true;return;}
+    // A narrow screen starts with a usable map. The controls button remains available on demand.
+    if(!desktop()){controlsDone=true;return;}
     // On a flat lens it waits for the first space that turns.
     if(measuredLens(lens))return;
     // Not over a chosen star or link, a route, a press, the library, the reader or a search that has the reader's attention,
@@ -2966,5 +2977,5 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     gatherNearEdges();
     refreshSky();
   },selection:researchSelection,actions:actionApi,sky:()=>sky,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+    destroy(){if(destroyed)return;destroyed=true;endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointerdown',clearSheetClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }

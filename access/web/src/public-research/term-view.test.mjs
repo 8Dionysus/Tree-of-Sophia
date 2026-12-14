@@ -96,7 +96,7 @@ it('marks quoted it-was forms without matching ordinary past-tense words',()=>{
 
 // A minimal element for the card: enough to read what it says and press its button.
 const fakeElement=()=>class Element{
-  constructor(tag){this.tagName=tag.toUpperCase();this.dataset={};this.style={};this.attrs={};this.children=[];this.listeners={};this.hidden=false;}
+  constructor(tag){this.tagName=tag.toUpperCase();this.dataset={};this.style={};this.attrs={};this.children=[];this.listeners={};this.hidden=false;this.offsetHeight=160;}
   setAttribute(k,v){this.attrs[k]=v;} removeAttribute(k){delete this.attrs[k];}
   append(...nodes){for(const node of nodes){node.parentElement=this;this.children.push(node);}}
   replaceChildren(...nodes){this.children=[];this.append(...nodes);}
@@ -148,7 +148,7 @@ it('shows where a word leads: the node’s kind, title and opening line, and ope
   const span=word('phantasia','antiquity:catalog:lexical:phantasia');handlers.focusin({target:span});
   const card=body.children[0];
   expect(card.dataset.stand).toBe('antiquity');expect(card.hidden).toBe(false);
-  expect(all(card).map(node=>node.className).filter(Boolean)).toEqual(['ps-term-card','ps-term-kind','ps-term-star','ps-term-title','ps-term-lead','ps-term-open']);
+  expect(all(card).map(node=>node.className).filter(Boolean)).toEqual(['ps-term-card','ps-term-head','ps-term-kind','ps-term-star','ps-term-close','ps-term-title','ps-term-lead','ps-term-open']);
   expect(text(card)).toContain('Concept');expect(text(card)).toContain('Impression');expect(text(card)).toContain('An impression meets judgment.');
   // The card speaks of the node; the words of the original and the translations belong to the philological core.
   expect(text(card)).not.toContain('φαντασία');expect(text(card)).not.toContain('A gloss of the philological core.');
@@ -211,4 +211,22 @@ it('releases observers for removed roots while preserving connected or reattache
   removals.callback([{removedNodes:[live]}]);expect(liveObserver.disconnected).toBe(false);
   terms.dispose();expect(removals.disconnected).toBe(true);expect(liveObserver.disconnected).toBe(true);
   vi.unstubAllGlobals();
+});
+
+it('keeps touch previews in the visible viewport and dismisses just the top layer',()=>{
+  const {handlers,body,word}=stubPage();
+  vi.stubGlobal('visualViewport',{offsetLeft:0,offsetTop:36,width:320,height:205});
+  const openNode=vi.fn(),terms=createTerms({module:{terms:[{id:'x'}]},nodeOf:()=> 'node:x',describe:()=>({kind:'Concept',title:'X'}),openNode});
+  const span=word('x','node:x');handlers.focusin({target:span});
+  const card=body.children[0],close=all(card).find(node=>node.className==='ps-term-close');
+  expect(card.style.width).toBe('304px');
+  expect(card.style.maxHeight).toBe('189px');
+  expect(parseInt(card.style.top)).toBeGreaterThanOrEqual(44);
+  expect(parseInt(card.style.top)+160).toBeLessThanOrEqual(233);
+  close.listeners.click();
+  expect(card.hidden).toBe(true);expect(openNode).not.toHaveBeenCalled();
+  handlers.focusin({target:span});
+  const stopImmediatePropagation=vi.fn();handlers.keydown({key:'Escape',preventDefault:vi.fn(),stopImmediatePropagation});
+  expect(stopImmediatePropagation).toHaveBeenCalled();expect(card.hidden).toBe(true);
+  terms.dispose();vi.unstubAllGlobals();
 });
