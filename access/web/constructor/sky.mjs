@@ -12,7 +12,8 @@ import deployment from '../../profiles/deployment-profile.default.v1.json' with 
 // makes a plain drag pan and leaves turning to Shift+drag, and getViewport
 // supplies the actually free area. For a space that is read in depth: rest is
 // the pose the view returns to and frames in; intro lets the space turn into
-// that pose once, so its volume shows; holdToMove (ms) picks a star up only
+// that pose once, or 'settled' starts in its final framing after a handoff.
+// holdToMove (ms) picks a star up only
 // once it is held still, while a quick drag from a star turns the view with
 // turnFromStars; touch gives two fingers the pan and the pinch; secondaryPan
 // pans with the right or middle button; inertia lets a turn coast to rest;
@@ -1025,7 +1026,10 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     nextFrameAt=Math.max(now,nextFrameAt+interval);frameInterval=interval;
     if(resizePending)resize();
     const domFrame=full;domDirty=false;let shifted=false;
-    const started=performance.now(),elapsed=last?(now-last)/1000:1/60,dt=Math.min(elapsed,.05),ease=(reduced.matches||still)?1:1-Math.exp(-dt*5);last=now;
+    // The arrival cover already introduced the stand. Fit the map and its labels
+    // together before that cover lifts, then animate subsequent input normally.
+    const settle=still||reduced.matches||(intro==='settled'&&frameCount===0);
+    const started=performance.now(),elapsed=last?(now-last)/1000:1/60,dt=Math.min(elapsed,.05),ease=settle?1:1-Math.exp(-dt*5);last=now;
     if(playing&&!still)skyTime+=dt*.60;
     const nodeTurning=nodes.some(n=>n.turningView),coasting=velocity&&!drag&&!still&&!nodeTurning;
     if(coasting){
@@ -1127,7 +1131,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     }
     // A star warms when pointed at or chosen and cools when let go; its halo opens as it is chosen and its orbit follows;
     // a pointed link warms the same way, and a chosen one lights from its source to its target. Each takes a few frames.
-    const settle=still||reduced.matches,warmBy=settle?1:1-Math.exp(-dt*16),haloBy=settle?1:1-Math.exp(-dt*10),orbitBy=settle?1:1-Math.exp(-dt*5.5);
+    const warmBy=settle?1:1-Math.exp(-dt*16),haloBy=settle?1:1-Math.exp(-dt*10),orbitBy=settle?1:1-Math.exp(-dt*5.5);
     const toward=(value,target,by)=>{if(value==null)return target;const next=value+(target-value)*by;if(Math.abs(next-target)<.01)return target;layoutMoving=true;return next;};
     for(const n of nodes){const warmNow=n.id===selectedId||n.id===hover||(holdToMove>0&&n.dragging),ringed=n.id===selectedId||n.id===linkFrom;n.warm=toward(n.warm,warmNow?1:0,warmBy);n.halo=toward(n.halo,ringed?1:0,haloBy);n.orbit=toward(n.orbit,ringed?1:0,orbitBy);}
     for(const edge of edges)edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight?1:0,warmBy);
@@ -1288,8 +1292,8 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     // While the view moves, the names choose their places every other frame and keep them between; a change to the
     // scene itself (a star chosen or pointed at, a new state, names to measure) has them choose at once.
     let choose=true;
-    if(domFrame){choose=still||reduced.matches||namesWanted||measureLabels||namesHeld||!(drag||nodeTurning||velocity||!resting||now<introUntil);namesHeld=!choose;if(choose)namesWanted=false;}
-    const taken=domFrame?labelsForScene(near,focusEdges,kept,keptEdges,now,dt,still||reduced.matches,choose):null;if(domFrame&&labelsSettling)layoutMoving=true;
+    if(domFrame){choose=settle||namesWanted||measureLabels||namesHeld||!(drag||nodeTurning||velocity||!resting||now<introUntil);namesHeld=!choose;if(choose)namesWanted=false;}
+    const taken=domFrame?labelsForScene(near,focusEdges,kept,keptEdges,now,dt,settle,choose):null;if(domFrame&&labelsSettling)layoutMoving=true;
     if(domFrame)placeStars(now,false);
     // A plane's name keeps to one of its corners or edges where no other name stands.
     if(domFrame)for(const plane of planes){
@@ -1729,7 +1733,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       }
       // A measured layout is seen straight on, so the view's tilt does not bend its measure; a space rests in its own pose.
       velocity=null;tyaw=nearestTurn(measured?0:restYaw,tyaw);tpitch=measured?0:restPitch;tzoom=1;tpan={x:0,y:0};
-      const introNow=intro&&!measured&&!introDone&&!reduced.matches;
+      const introNow=intro===true&&!measured&&!introDone&&!reduced.matches;
       // The first framing is where the view begins, unless the space is to turn into it; later framings ease there.
       if(!framedOnce){framedOnce=true;if(rest&&!introNow){yaw=tyaw;pitch=tpitch;}}
       if(introNow){introDone=true;introPending=true;}
