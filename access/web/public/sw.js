@@ -41,6 +41,9 @@ async function fresh(event,store,key){
   return response;
 }
 async function immutable(event){
+  // A successful retry repairs the original offline copy, including for the next visit.
+  const url=new URL(event.request.url);
+  if(url.search==='?tos-retry=1'&&url.pathname.endsWith('.js'))return fresh(event,IMMUTABLE,url.origin+url.pathname);
   const kept=await cached(IMMUTABLE,event.request);
   return usable(event.request.url,kept)?kept:fresh(event,IMMUTABLE,event.request);
 }

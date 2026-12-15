@@ -14,8 +14,8 @@ import {readMedia} from '../../../../bonsai/lib/media.mjs';
 // A stand loads its own bonsai when it opens, and nothing of another's: the
 // manifests are small and always here, the modules come with their stand.
 // Vite transforms dynamic JSON imports into JavaScript modules in development.
-// Some browsers remember even a failed import for this document. A fragment gives
-// the retry a fresh module identity without changing the HTTP or offline cache key.
+// A failed import can stay in the document's module map. Use a distinct request
+// for its one retry: a fragment alone can reuse the same bad HTTP response.
 function readData(load){
   return load().catch(error=>{
     if(!(error instanceof TypeError))throw error;
@@ -26,7 +26,7 @@ function readData(load){
     const bundled=/^\/__research\/assets\/[\w-]+\.js$/.test(url.pathname)&&!url.search;
     const local=import.meta.env.DEV&&url.pathname.startsWith('/__research/');
     if(url.origin!==location.origin||url.username||url.password||(!bundled&&!local))throw error;
-    url.hash='retry';
+    url.searchParams.set('tos-retry','1');
     return import(/* @vite-ignore */ url.href);
   }).then(module=>module.default);
 }

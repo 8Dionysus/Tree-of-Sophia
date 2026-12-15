@@ -99,7 +99,10 @@ test('a successful HTML response cannot displace a script or get stuck under a m
   const cache=await sw.caches.open('tos-offline-v1-immutable');
   expect(await cache.match(url)).toBeUndefined();
   await cache.put(url,gateway()); // An earlier worker saved this response.
-  expect(await (await sw.fetchEvent(url)).text()).toBe('net:/__research/assets/core-1.js');
+  sw.network.mockResolvedValueOnce(gateway());
+  await sw.fetchEvent(url);
+  expect(sw.network).toHaveBeenCalledTimes(2);
+  expect(await (await sw.fetchEvent(url+'?tos-retry=1')).text()).toBe('net:/__research/assets/core-1.js');
   sw.online=false;
   expect(await (await sw.fetchEvent(url)).text()).toBe('net:/__research/assets/core-1.js');
 });
