@@ -178,6 +178,16 @@
       "identities": "objects name the atlas’s material IDs and the forms of its modules; saved graphs do not depend on this module"
     },
     {
+      "id": "route-crossings",
+      "path": "route-crossings.json",
+      "format": "tos.bonsai.route-crossings.v1",
+      "role": {
+        "ru": "Предложенные прочтения двух ходов мысли. Каждая сторона отсылает к шагу маршрута и его месту в оригинале.",
+        "en": "Proposed readings of two lines of thought. Both sides refer to a route step and its original passage."
+      },
+      "identities": "references the stable IDs of chains and steps in the core"
+    },
+    {
       "id": "core",
       "path": "core/core.json",
       "format": "tos.bonsai.core.v1",
