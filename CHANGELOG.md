@@ -16,11 +16,9 @@ When the same phrase occurs twice in a paragraph, each occurrence opens
 at its own position. Compare the passages side by side and return to the
 step that brought you there.
 
-This section covers the [10 source commits since v0.7.0](https://github.com/8Dionysus/Tree-of-Sophia/compare/v0.7.0...9397e68f2763e1ff1496b07fc680f147fb8c3b7d)
-through `9397e68f2763e1ff1496b07fc680f147fb8c3b7d`, plus the proposed release
-metadata. Android-only work is outside this range. The native software
-archive, public-site deployment, Android APK and research data have separate
-release paths.
+This release covers the [complete change history since v0.7.0](https://github.com/8Dionysus/Tree-of-Sophia/compare/v0.7.0...v0.8.0).
+The native software archive, public-site deployment, Android APK and research
+data follow separate release paths.
 
 ### Following a thought to a source and back
 
