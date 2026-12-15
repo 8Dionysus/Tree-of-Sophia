@@ -121,6 +121,17 @@ describe('the sound language', () => {
       expect(oscillators.length + ctx.made.filter(n => n.kind === 'source').length).toBeGreaterThan(0);
     }
   });
+  it('never opens an audio device for a silent branch tap', () => {
+    let opens = 0;
+    class Device { constructor() { opens++; return Object.assign(fakeContext(), {state: 'running', currentTime: 0}); } }
+    const player = createPlayer(contract, {settings: quiet, AudioContextClass: Device});
+    player.resume();
+    expect(player.event('door.open').play).toBe(false);
+    expect(opens).toBe(0);
+    player.set({mode: 'full'});
+    expect(player.event('door.open').play).toBe(true);
+    expect(opens).toBe(1);
+  });
   it('stays silent without audio and says why', () => {
     const player = createPlayer(contract, {AudioContextClass: null});
     expect(player.play('accept')).toMatchObject({play: false, why: 'no audio'});

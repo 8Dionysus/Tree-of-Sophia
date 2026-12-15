@@ -62,14 +62,17 @@ it('keeps the night’s cascade for every family it turns, and leaves the others
 
 it('follows the system’s light or dark until the reader chooses a theme',()=>{
   const boot=readFileSync(new URL('../../public/theme.js',import.meta.url),'utf8');
-  const run=(saved,dark,dataset={})=>{const attributes={},root={dataset,setAttribute:(key,value)=>{attributes[key]=value;},style:{}};
-    new Function('document','localStorage','matchMedia',boot)({documentElement:root},{getItem:()=>saved},query=>({matches:/dark/.test(query)?dark:!dark}));
+  const run=(saved,dark,dataset={},back)=>{const attributes={},root={dataset,setAttribute:(key,value)=>{attributes[key]=value;},style:{}};
+    new Function('document','localStorage','matchMedia','performance','history',boot)(
+      {documentElement:root,querySelector:()=>null},{getItem:()=>saved},query=>({matches:/dark/.test(query)?dark:!dark}),
+      {getEntriesByType:()=>[{type:back?'back_forward':'navigate'}]},{state:{treeTheme:back}});
     return [attributes['data-site-theme'],root.style.colorScheme];};
   expect(run(null,true)).toEqual(['midnight','dark']);expect(run(null,false)).toEqual(['noon','light']);
   expect(run('noon',true)).toEqual(['noon','light']);expect(run('midnight',false)).toEqual(['midnight','dark']);
   // On the home page a saved stand preference must not flash before the system palette.
   expect(run('noon',true,{systemTheme:''})).toEqual(['midnight','dark']);
   expect(run('midnight',false,{systemTheme:''})).toEqual(['noon','light']);
+  expect(run('midnight',true,{systemTheme:''},'noon')).toEqual(['noon','light']);
   // A theme the site no longer has gives way to the system's.
   expect(run('dawn',false)).toEqual(['noon','light']);
 });

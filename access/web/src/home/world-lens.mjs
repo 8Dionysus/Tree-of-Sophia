@@ -6,11 +6,11 @@ import {bonsaiUrl} from './home-bonsai.mjs';
 import './world-lens.css';
 
 const words={
-  ru:['К Древу','Предыдущий бонсай','Следующий бонсай','Открыть бонсай','В Древе','Ещё без связи','Все группы','Приблизить'],
-  en:['Back to the Tree','Previous bonsai','Next bonsai','Open bonsai','In the Tree','Not yet linked','All groups','Zoom in'],
-  es:['Volver al Árbol','Bonsái anterior','Bonsái siguiente','Abrir bonsái','En el Árbol','Sin vincular','Todos los grupos','Ampliar'],
-  de:['Zum Baum','Voriger Bonsai','Nächster Bonsai','Bonsai öffnen','Im Baum','Noch ohne Zuordnung','Alle Gruppen','Vergrößern'],
-  'zh-Hans':['返回智慧之树','上一个盆景','下一个盆景','打开盆景','树中已有','尚未关联','所有组','放大'],
+  ru:['К Древу','Открыть бонсай','В Древе','Ещё без связи','Все группы','Приблизить'],
+  en:['Back to the Tree','Open bonsai','In the Tree','Not yet linked','All groups','Zoom in'],
+  es:['Volver al Árbol','Abrir bonsái','En el Árbol','Sin vincular','Todos los grupos','Ampliar'],
+  de:['Zum Baum','Bonsai öffnen','Im Baum','Noch ohne Zuordnung','Alle Gruppen','Vergrößern'],
+  'zh-Hans':['返回智慧之树','打开盆景','树中已有','尚未关联','所有组','放大'],
 };
 const make=(tag,cls,text)=>{
   const el=document.createElement(tag);el.className=cls;
@@ -47,40 +47,31 @@ export function graduation(rings){
   });
 }
 
-// Keep the image visible until its vector replacement is ready. Ignore a late fetch after a swipe or close.
-async function unfold(mini,tree,id){
-  const image=mini.querySelector('img');
-  if(!image||mini.classList.contains('is-mark'))return;
-  try{
-    const response=await fetch(bonsaiUrl(id));
-    if(!response.ok)return;
-    const text=await response.text();
-    if(!tree.isConnected||mini.parentNode!==tree||mini.querySelector('svg'))return;
-    const drawing=new DOMParser().parseFromString(text,'image/svg+xml').documentElement;
-    if(drawing.localName!=='svg')return;
-    drawing.setAttribute('aria-hidden','true');drawing.setAttribute('focusable','false');
-    drawing.querySelectorAll('.tree-pad').forEach((pad,i)=>pad.style.setProperty('--p',i));
-    drawing.querySelectorAll('.tree-star').forEach((star,i)=>star.style.setProperty('--t',(i*.37%1*3).toFixed(2)));
-    mini.append(document.importNode(drawing,true));image.hidden=true;
-  }catch{} // Offline: the image can still be magnified.
-}
-
-export function openLens({host,stands,id,copy,pick,close,sound,motion,go,reveal}){
-  const [backLabel,prevLabel,nextLabel,openLabel,held,waiting,all,zoomLabel]=words[copy.locale]??words.en;
+export function openLens({host,stands,id,copy,pick,close,sound,motion,go}){
+  const [backLabel,openLabel,held,waiting,all,zoomLabel]=words[copy.locale]??words.en;
   const dialog=make('dialog','bonsai-lens');
   const bar=make('header','lens-bar'),back=make('button','lens-back',backLabel);
-  const prev=make('button','lens-prev','‹'),next=make('button','lens-next','›');
   back.setAttribute('aria-label',backLabel);
-  prev.setAttribute('aria-label',prevLabel);next.setAttribute('aria-label',nextLabel);
   const count=make('span','lens-count'),nav=make('div','lens-nav');
-  const tabs=stands.map((stand,i)=>{
+  const tabs=stands.map(stand=>{
     const tab=make('button','lens-tab'),img=make('img');
     img.alt='';img.src=bonsaiUrl(stand.id);img.decoding='async';img.draggable=false;
     tab.title=copy.title(stand);tab.setAttribute('aria-label',tab.title);
-    tab.append(img);tab.onclick=()=>{if(current!==stand)display(stand,Math.sign(i-stands.indexOf(current)));};
+    tab.append(img);
+    const choose=()=>{if(current!==stand)display(stand);};
+    // Immediately after a swipe the browser can suppress the synthetic click.
+    // A stationary touch still chooses its tab once. Keep native keyboard and mouse clicks.
+    let press;
+    tab.onpointerdown=e=>{press=e.pointerType==='touch'&&e.isPrimary?e:null;};
+    tab.onpointerup=e=>{
+      if(press?.pointerId===e.pointerId&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)<9)choose();
+      press=null;
+    };
+    tab.onpointercancel=()=>{press=null;};
+    tab.onclick=choose;
     return tab;
   });
-  nav.append(prev,...tabs,next);
+  nav.append(...tabs);
   bar.append(back,nav,motion);
   const main=make('div','lens-main'),stage=make('div','lens-stage');
   const face=svg('svg',{viewBox:'-350 -350 700 700','aria-hidden':true,class:'lens-face'});
@@ -145,46 +136,14 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go,reveal}
   notes.append(line,heading,summary,total,groups,legend,open);
   main.append(stage,notes);dialog.append(bar,main);host.append(dialog);
 
-  let current,source,selected=null,returning=false,rows=[],slices=[],active,scale,ghost;
+  let current,selected=null,returning=false,rows=[],slices=[],active,scale,entrance;
   const still=()=>host.classList.contains('is-still')||!dialog.animate;
-  const flights=new Set();
-  function animate(node,frames,duration,delay=0,easing='cubic-bezier(.22,.73,.18,1)'){
-    if(!node||still())return;
-    const animation=node.animate(frames,{duration,delay,fill:returning?'both':'backwards',easing});
-    flights.add(animation);
-    animation.onfinish=animation.oncancel=()=>flights.delete(animation);
-    return animation;
-  }
-  function stop(){
-    for(const a of flights)a.cancel();
-    flights.clear();ghost?.remove();ghost=null;
-  }
-  function rise(node,transform,duration,delay){
-    return animate(node,[{opacity:0,transform},{opacity:1,transform:'none'}],duration,delay);
-  }
-  function lift(rect,back=false){
-    if(still()||!rect?.width)return;
-    const end=tree.getBoundingClientRect();
-    if(!end.width)return;
-    const dx=rect.x+rect.width*.5-end.x-end.width*.5;
-    const dy=rect.y+rect.height*.5-end.y-end.height*.5;
-    const k=rect.width/end.width;
-    const frames=[{transform:'translate('+dx+'px,'+dy+'px) scale('+k+')'},
-      {transform:'translate('+dx*.43+'px,'+(dy*.43-end.height*.12)+'px) scale('+(k*.43+.57)+')',offset:back?.43:.57},
-      {transform:'none'}];
-    return animate(tree,back?frames.reverse():frames,back?460:760,0,'cubic-bezier(.32,.05,.18,1)');
-  }
-  // All moving surfaces share one clock. There is at most one outgoing postcard, however
-  // quickly the carousel is spun. Its light image never duplicates the SVG's internal IDs.
-  function depart(direction){
-    if(still()||!tree.firstChild)return;
-    ghost=make('div','lens-tree lens-ghost');
-    const img=make('img');img.src=bonsaiUrl(current.id);img.alt='';ghost.append(img);
-    stage.insertBefore(ghost,tree);
-    const gone=ghost;
-    const exit=animate(ghost,[{opacity:1,transform:'none'},
-      {opacity:0,transform:'translateX('+(-direction*37)+'%) scale(.79) rotate('+(-direction*5)+'deg)'}],330,0,'cubic-bezier(.4,0,.52,1)');
-    exit.finished.then(()=>gone.remove(),()=>gone.remove());
+  // One surface, one reversible native animation. The controls, illustration and
+  // scales never fly across one another. A change of tab is always explicit.
+  function appear(){
+    if(still())return;
+    entrance=dialog.animate([{opacity:0},{opacity:0,offset:.28},{opacity:1}],
+      {duration:300,easing:'ease-in-out'});
   }
   let angle=0;
   function highlight(index){
@@ -207,24 +166,18 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go,reveal}
     highlight(selected);
     sound(selected===null?'space.settle':'unfold',current.id,selected===null?0:Math.sin(scale[selected].angle)*.72);
   }
-  function restore(){
-    if(source)source.querySelector('.home-tree')?.style.removeProperty('visibility');
-    tree.replaceChildren();
-  }
-  function display(stand,direction=0){
+  function display(stand){
     if(returning)return;
     if(groups.contains(document.activeElement))total.focus({preventScroll:true});
-    stop();
-    if(direction)depart(direction);
-    zoom(false);restore();current=stand;selected=null;active=undefined;rows=[];slices=[];
-    source=pick(stand.id);
+    zoom(false);current=stand;selected=null;active=undefined;rows=[];slices=[];
+    pick(stand.id);
     dialog.dataset.tree=stand.id;
-    const original=source.querySelector('.home-tree'),rect=original?.getBoundingClientRect();
-    const mini=make('span','home-tree'),img=make('img');
-    // A newly chosen branch may not have decoded its small card yet.
-    img.src=bonsaiUrl(stand.id);img.alt='';img.decoding='async';mini.append(img);tree.append(mini);
-    if(original)original.style.visibility='hidden';
-    void unfold(mini,tree,stand.id);
+    // Reuse the decoded thumbnail. SVG stays vector at any zoom without expanding
+    // every leaf's <use> subtree on the live page during a camera move.
+    const mini=make('span','home-tree');
+    const picture=tabs[stands.indexOf(stand)].firstChild.cloneNode();
+    picture.decoding='sync';mini.append(picture);
+    tree.replaceChildren(mini);
     const index=stands.indexOf(stand);
     count.textContent=String(index+1).padStart(2,'0')+'  /  '+String(stands.length).padStart(2,'0');
     tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
@@ -253,71 +206,34 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go,reveal}
       row.addEventListener('blur',()=>highlight(selected));
     }
     highlight(null);
-    if(!dialog.open)dialog.showModal();
-    if(!direction){
-      lift(rect);
-      rise(dialog,'none',300,0);
-      rise(bar,'translateY(-14px)',450,115);
-      rise(dial,'scale(.77) rotate(-24deg)',880,60);
-      rise(face,'scale(.87) rotate(13deg)',730,145);
-      rise(floor,'scale(.5)',530,230);
-    }
-    if(direction){
-      rise(tree,'translateX('+direction*34+'%) scale(.8) rotate('+direction*5+'deg)',530,75);
-      rise(face,'rotate('+direction*28+'deg)',540,20);
-      animate(dial,[{transform:'rotate('+direction*16+'deg)'},{transform:'none'}],650);
-    }
-    const delay=direction?50:210;
-    for(const [i,el] of [line,heading,summary,total,...rows,legend,open].entries()){
-      rise(el,direction?'translateX('+direction*25+'px)':'translateY(13px)',400,delay+i*22);
-    }
     dialog.scrollTop=0;
+    if(!dialog.open){dialog.showModal();appear();}
   }
-  function step(n){display(stands[(stands.indexOf(current)+stands.length+n)%stands.length],n);}
-  let hand=null;
-  stage.addEventListener('pointerdown',e=>{
-    hand=!zoomed&&e.isPrimary&&e.pointerType!=='mouse'?{x:e.clientX,y:e.clientY}:null;
-  });
-  stage.addEventListener('pointercancel',()=>{hand=null;});
-  stage.addEventListener('pointerup',e=>{
-    if(!hand)return;
-    const dx=e.clientX-hand.x,dy=e.clientY-hand.y;hand=null;
-    if(Math.abs(dx)>Math.max(stage.clientWidth*.12,Math.abs(dy)*1.5)){moved=true;step(dx<0?1:-1);}
-  });
   async function retreat(){
     if(returning)return;
     returning=true;
-    stop();zoom(false);
-    reveal();
-    const destination=source.querySelector('.home-tree')?.getBoundingClientRect();
-    const finish=lift(destination,true);
-    if(finish){
-      animate(notes,[{opacity:1},{opacity:0,transform:'translateY(18px)'}],225);
-      animate(face,[{opacity:1},{opacity:0,transform:'scale(.84) rotate(-23deg)'}],330);
-      animate(dial,[{opacity:1},{opacity:0,transform:'scale(.71) rotate(19deg)'}],390);
-      animate(dialog,[{opacity:1},{opacity:0}],470,0,'ease-in');
-      await finish.finished.catch(()=>{});
+    if(entrance&&!still()){
+      entrance.reverse();
+      await entrance.finished.catch(()=>{});
     }
     if(dialog.open)dialog.close();
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();void retreat();});
-  back.onclick=retreat;prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+  back.onclick=retreat;
   total.onclick=()=>select(null);
   open.onclick=event=>{
     if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
     if(returning)return;
-    stop();zoom(false);
-    void go(current.id,tree.getBoundingClientRect());
+    void go(current.id);
   };
   dialog.addEventListener('keydown',event=>{
     const action=bindingFor(keymap,event,['world','anywhere'])?.action;
-    if(action==='tos.world.previous'||action==='tos.world.next')step(action==='tos.world.next'?1:-1);
-    else if(action==='tos.world.frame'||action==='tos.app.world')retreat();
+    if(action==='tos.world.frame'||action==='tos.app.world')retreat();
     else return;
     event.preventDefault();event.stopPropagation();
   });
-  const stopFlight=()=>{if(still())stop();};
+  const stopFlight=()=>{if(still()){entrance?.cancel();entrance=null;}};
   motion.addEventListener('click',stopFlight);
   const preference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   preference?.addEventListener('change',stopFlight);
@@ -325,7 +241,7 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go,reveal}
     motion.removeEventListener('click',stopFlight);
     preference?.removeEventListener('change',stopFlight);
     if(!dialog.isConnected)return;
-    stop();restore();dialog.remove();close(current.id);
+    entrance?.cancel();dialog.remove();close(current.id);
   },{once:true});
   display(stands.find(s=>s.id===id));
   return dialog;

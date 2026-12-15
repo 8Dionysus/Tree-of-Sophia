@@ -1,5 +1,4 @@
 /* An astrolabe shared by the entrance, the close view and the stand. */
-@media (scripting:enabled) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 .tos-cosmos,.bonsai-lens{--tint:#f9c878;--brass:#e7c990;--glint:#fff2ce;--aura:#ba6d39}
 :is(.tos-cosmos,.bonsai-lens)[data-tree=antiquity]{--tint:#a6edd0;--aura:#267e79}
 :is(.tos-cosmos,.bonsai-lens)[data-tree=zarathustra]{--tint:#ffc073;--aura:#bc5024}
@@ -8,16 +7,23 @@
 .tos-cosmos[data-day=true],:root[data-site-theme=noon] .bonsai-lens{--brass:#84571e;--glint:#532e16}
 .sophia-dial{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;color:var(--brass);stroke:currentColor;stroke-width:1;pointer-events:none}
 .tos-cosmos{
-  --size:min(66vh,92vw,760px);--center:44%;--ease:cubic-bezier(.44,0,.2,1);
+  --size:min(66vh,92vw,760px);--center:44%;
   position:fixed;inset:0;z-index:2147483000;contain:strict;overflow:hidden;text-align:center;
-  color:#fff4df;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;
+  color:#fff4df;touch-action:none;user-select:none;-webkit-user-select:none;
   --sky:#060d1c;--path:#3f71a65e;--mist:#514d995e;--vignette:#01050f91;--light:#ffde92
 }
 .tos-cosmos[data-day=true]{
   --sky:#fbf3df;--path:#62908e4d;--mist:#eecba966;--vignette:#c2a1753d;--light:#735324;color:#37291e
 }
 .tos-cosmos[data-state=off]{display:none}
-.tos-cosmos[data-state=leaving],.tos-cosmos[data-state=returning]{pointer-events:none}
+.tos-cosmos[data-state=leaving]{pointer-events:none}
+.tos-cosmos.is-handoff .cosmos-heading{display:none}
+.tos-cosmos.is-handoff .cosmos-title::after{display:none}
+.tos-cosmos.is-handoff .cosmos-sky{
+  background:radial-gradient(1px 1px at 19px 57px,var(--brass),transparent) 0 0/133px 157px,
+    radial-gradient(1px 1px at 60px 4px,var(--glint),transparent) 0 0/233px 187px;
+  opacity:.55
+}
 .cosmos-field,.cosmos-sky,.cosmos-near,.cosmos-field::after,.cosmos-heart::before,.cosmos-dial,.cosmos-dial::before,.cosmos-dial::after{
   position:absolute;inset:0;pointer-events:none
 }
@@ -89,17 +95,10 @@
 @keyframes cosmos-approach{from{transform:scale(1)}to{transform:scale(1.16)}}
 @keyframes cosmos-breathe{to{opacity:.66;transform:scale(1.14)}}
 @media(prefers-reduced-motion:no-preference){
-  .tos-cosmos:not(.is-still) .cosmos-dial::after,.tos-cosmos:not(.is-still) .cosmos-orbit{animation:cosmos-orbit 9s var(--age) linear infinite}
-  .tos-cosmos:not(.is-still) .cosmos-heart::before{animation:cosmos-breathe 3.2s var(--age) ease-in-out alternate infinite}
-  .tos-cosmos:not(.is-still) .cosmos-hero{animation:cosmos-approach 20s var(--age) ease-in-out alternate infinite}
+  .tos-cosmos:not(.is-still,.is-handoff) .cosmos-dial::after,.tos-cosmos:not(.is-still,.is-handoff) .cosmos-orbit{animation:cosmos-orbit 9s linear infinite}
+  .tos-cosmos:not(.is-still,.is-handoff) .cosmos-heart::before{animation:cosmos-breathe 3.2s ease-in-out alternate infinite}
+  .tos-cosmos:not(.is-still,.is-handoff) .cosmos-hero{animation:cosmos-approach 20s ease-in-out alternate infinite}
 }
-.tos-cosmos[data-state=leaving]{opacity:0;transition:opacity .52s .16s ease-in}
-.tos-cosmos[data-state=leaving] .cosmos-dial{transform:scale(1.64) rotate(19deg);opacity:0;transition:transform .72s var(--ease),opacity .5s .1s ease-out}
-.tos-cosmos[data-state=leaving] .cosmos-mark{transform:scale(1.21);opacity:0;transition:transform .62s var(--ease),opacity .44s ease-in}
-.tos-cosmos[data-state=leaving] .cosmos-near{transform:scale(1.42);transition:transform .72s var(--ease)}
-.tos-cosmos[data-state=leaving] .cosmos-sky{transform:scale(1.12);transition:transform .72s var(--ease)}
-.tos-cosmos[data-state=leaving] :is(.cosmos-heading,.cosmos-title){opacity:0;transition:opacity .25s}
-.tos-cosmos[data-state=returning]{opacity:0;transition:opacity .5s ease-in}
 @media(prefers-reduced-motion:reduce){.tos-cosmos *{transition:none!important}}
 
 /* The static entry is only parsed by browsers with scripting disabled. */

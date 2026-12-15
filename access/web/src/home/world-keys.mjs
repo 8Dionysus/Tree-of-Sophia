@@ -38,7 +38,7 @@ export function mountWorldKeys({world,doc=document}){
   return ()=>doc.removeEventListener('keydown',onKey);
 }
 
-/** Alt+W on a stand: back to the world, with this stand's branch to be turned toward the eye there. */
+/** Alt+W on a stand: back to the world, with this stand highlighted in the saved view. */
 export function mountWorldDoor({href,doc=document,go=url=>location.assign(url)}){
   const onKey=event=>{
     if(event.defaultPrevented)return;

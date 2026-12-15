@@ -1,4 +1,4 @@
-// Keep the small illustration isolated from page layout. Only the lens needs thousands of individual SVG leaves.
+// Keep the small illustration isolated from page layout. The lens uses the same external SVG.
 const ASSETS=import.meta.env.BASE_URL;
 
 export const bonsaiUrl=id=>`${ASSETS}trees/${id}.svg`;

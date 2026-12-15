@@ -97,16 +97,14 @@ const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
 
-const enter=async (stand,flight)=>{
+const enter=(stand,{paused})=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
   const href=withLocale(next?.stand===stand.id&&next.why==='continue'?(place||stand.href):(android||stand.href));
-  // On the site the destination paints its own sky. Keep this page usable if the navigation is cancelled.
-  if(await window.tosCosmos?.show({stand:stand.id,title:say(stand.title),...flight})===false)return;
-  if(!flight.valid()){window.tosCosmos?.reset();return;}
+  window.tosCosmos?.carry?.(stand.id,paused);
   location.assign(href);
 };
-// Each visit follows the system, even after trying another palette here or saving a choice in a stand.
-applyTheme(SYSTEM_THEME,{save:false});
+// A fresh visit follows the system. Back returns to the light in which the branch was chosen.
+// public/theme.js applies the matching palette before the first paint.
 const world=mountWorld({host,landscape,world:{stands},title:()=>copy().site,enter,reducedMotion,miniature:bonsaiTree,
   copy:()=>({...copy(),locale,kind:kind=>RINGS[locale][kinds.indexOf(kind)]??kind,title:stand=>say(stand.title),summary:stand=>say(stand.summary),
     ring(kind,n,total){return `${this.kind(kind)} · ${n} / ${total}`;}})});
@@ -138,11 +136,10 @@ theme.addEventListener('change',()=>setTheme(theme.value));
 mountAndroidSurface();
 render();
 // Back from a stand through the browser's history (bfcache), the page is not run again: the walk is read afresh.
-window.addEventListener('pageshow',event=>{if(event.persisted){applyTheme(SYSTEM_THEME,{save:false});chooseNext();walkPath();}});
-// Once the Tree has grown, it turns the next branch toward the eye; a reader who already turned it keeps their view.
-// A reader who came back from a stand (Alt+W, the Tree's mark) finds that stand's branch turned toward them instead.
+window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();walkPath();}});
+// A suggestion highlights a branch. The reader alone turns the camera.
 const from=stands.some(stand=>stand.id===query.get('from'))?query.get('from'):null;
-world.on(kind=>{if(kind==='grown'&&(from||next)&&!world.touched())void world.choose(from??next.stand);});
+world.on(kind=>{if(kind==='grown'&&(from||next)&&!world.touched())void world.choose(from??next.stand,{turn:false});});
 // The keys (from the one registry) and the agents' verbs come right after the first view, not before it.
 const page=document;
 const keysReady=import('./world-keys.mjs').then(module=>module.mountWorldKeys({world,doc:page}));

@@ -280,7 +280,7 @@ const worldBars = (voice, world) => world.hidden && !voice.calls ? 'hidden' : wo
 
 /**
  * The page's player. `settings` = {mode, volume, hand}; `world()` gives {hidden, reducedMotion}. Nothing sounds until
- * `unlock()` (a key or a touch of the page); without Web Audio the player is silent and says so. `resumeMs` is how long a
+ * a voice is allowed to play. Without Web Audio the player is silent and says so. `resumeMs` is how long a
  * voice waits for the audio to start: the deployment profile's web.sound_resume_ms (measured per machine); without it a
  * voice waits as long as the audio takes.
  */
@@ -292,10 +292,12 @@ export function createPlayer(contract, {settings = {...contract.defaults}, world
   const player = {
     get settings() { return {...state}; },
     get ready() { return !!ctx && ctx.state === 'running'; },
+    resume() {
+      if (ctx?.state === 'suspended') void ctx.resume();
+    },
     unlock() {
       if (!AudioContextClass) return false;
       if (!ctx) { ctx = new AudioContextClass({latencyHint: 'interactive'}); output = createOutput(ctx, {volume: state.volume}); }
-      if (ctx.state === 'suspended') void ctx.resume();
       return true;
     },
     set(next) {

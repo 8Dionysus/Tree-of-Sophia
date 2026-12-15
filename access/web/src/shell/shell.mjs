@@ -208,7 +208,9 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   };
   const hear = (name, how = {}) => heard(sound?.event(name, how), name);
   const sounding = (action, how = {}) => heard(sound?.action(action, how), action);
-  for (const type of ['pointerdown', 'keydown']) on(window, type, () => sound?.unlock(), {capture: true, passive: true});
+  // The first tap often navigates without playing any voice. Resume an existing
+  // device here, but let the player's first audible decision open a new one.
+  for (const type of ['pointerdown', 'keydown']) on(window, type, () => sound?.resume(), {capture: true, passive: true});
   on(document, 'tos-action', event => { const {action, by = 'person', key} = event.detail ?? {}; if (action) sounding(action, {by, key}); });
   on(document, 'tos-sound', event => { const {event: name, by = 'person', key, pan} = event.detail ?? {}; if (name) hear(name, {by, key, pan}); });
   on(document, 'public-research-open', event => hear('reader.open', {key: event.detail?.id}));

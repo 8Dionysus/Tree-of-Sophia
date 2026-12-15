@@ -1,5 +1,5 @@
-// The same astronomical instrument belongs to the branch, the lens and the stand. Only its
-// address and animation clock cross the document boundary. No snapshots of the reader's screen.
+// One navigation, one owner. Home hands the chosen branch to the next document.
+// Only the arriving page can paint a cover and it retires as soon as the reader is ready.
 (function(){
   'use strict';
   const script=document.currentScript,root=document.documentElement;
@@ -61,13 +61,39 @@
     return svg;
   }
 
-  const host=make('tos-cosmos');host.setAttribute('aria-hidden','true');host.dataset.state='off';
+  function carry(id,paused=false){
+    if(!TREES.includes(id))return;
+    try{sessionStorage.setItem(carryKey,JSON.stringify({id,at:Date.now(),day:root.dataset.siteTheme==='noon',paused}));}catch{}
+  }
+  window.tosCosmos={carry,compass};
+  if(!opening)return;
+  let from;
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(carryKey));sessionStorage.removeItem(carryKey);
+    const age=Date.now()-saved?.at;
+    if(saved?.id===stand&&age>=0&&age<15000)from=saved;
+  }catch{}
+  const day=from?from.day:root.dataset.siteTheme==='noon';
+  if(from){
+    window.tosCosmos.handoff=true;
+    root.dataset.siteTheme=day?'noon':'midnight';
+    root.style.colorScheme=day?'light':'dark';
+  }
+  const host=make('tos-cosmos');
+  host.setAttribute('aria-hidden','true');
+  host.dataset.state='on';
+  host.dataset.day=String(day);
+  if(TREES.includes(stand))host.dataset.tree=stand;
+  if(from)host.classList.add('is-handoff');
+  host.classList.toggle('is-still',!!(from?.paused||reduced?.matches));
   const field=make('cosmos-field',host),heart=make('cosmos-heart',host);
   const sky=make('cosmos-sky',field),near=make('cosmos-near',field);
-  const dial=make('cosmos-dial',heart),mark=make('cosmos-mark',heart);
-  const heading=make('cosmos-heading',host),title=make('cosmos-title',host);
-  const parent=document.body||root;
-  parent.append(host);
+  const dial=make('cosmos-dial',heart);
+  dial.append(compass());
+  make('cosmos-mark',heart);
+  make('cosmos-heading',host).textContent=brand[localeNow()]||brand.en;
+  make('cosmos-title',host).textContent=titleFor(stand);
+  (document.body||root).append(host);
 
   // One bounded, transparent plate. The wash underneath is CSS and survives a
   // lost canvas. A faint angled band of dust, point stars and diffraction spikes at three depths.
@@ -135,110 +161,36 @@
     atlas.src=plates+'atlas.webp';
   }
 
-  let departure=null,timeout,retire,arrival,ascent,started;
-  function release(){
-    epoch++;clearTimeout(timeout);clearTimeout(retire);clearTimeout(arrival);
-    host.dataset.state='off';
-    for(const node of [heart,mark,field,title,heading])node.getAnimations?.().forEach(a=>a.cancel());
-    sky.replaceChildren();near.replaceChildren();dial.replaceChildren();
-    if(host.parentNode!==parent)parent.append(host);
-    ascent=null;
+  // On a branch tap the actual map takes priority over the deep-sky decorations.
+  // No extra canvases, secondary image requests, spinning dials or minimum display time.
+  if(!from){
+    make('cosmos-orbit',dial);
+    try{cosmos(day);}catch{} // The opaque CSS plate survives loss of the drawing context.
   }
-  function finish(accepted){
-    if(!departure)return;
-    const done=departure;departure=null;
-    clearTimeout(timeout);
-    if(accepted){
-      try{sessionStorage.setItem(carryKey,JSON.stringify({id:host.dataset.tree,started,day:host.dataset.day,still:host.classList.contains('is-still')}));}catch{}
-      // A browser may cancel a navigation without dispatching pagehide.
-      timeout=setTimeout(reset,5000);
-    }
-    done(accepted);
-  }
+  let deadline=setTimeout(done,45000);
   function reset(){
-    finish(false);release();
+    clearTimeout(deadline);
+    epoch++;
+    host.dataset.state='off';
+    host.replaceChildren();
+    window.removeEventListener('pageshow',resume);
   }
-  function still(){return host.classList.contains('is-still');}
-  function prepare(id,label,carry,paused){
-    started=carry?.started??Date.now();
-    const day=carry?carry.day==='true':root.dataset.siteTheme==='noon';
-    host.dataset.day=String(day);
-    host.classList.toggle('is-still',!!(paused||reduced?.matches||carry?.still));
-    if(TREES.includes(id))host.dataset.tree=id;else delete host.dataset.tree;
-    heading.textContent=brand[localeNow()]||brand.en;title.textContent=label||titleFor(id);
-    host.style.setProperty('--age',-Math.max(0,Date.now()-started)+'ms');
-    host.dataset.state='on';
-    dial.append(compass());make('cosmos-orbit',dial);
-    try{cosmos(day);}catch{} // The instrument and the book remain usable without a 2D context.
-  }
-  function lift(rect){
-    const end=mark.getBoundingClientRect();
-    if(!rect?.width||!end.width)return;
-    const dx=rect.x+rect.width/2-end.x-end.width/2,dy=rect.y+rect.height/2-end.y-end.height/2;
-    const begin='translate('+dx+'px,'+dy+'px) scale('+rect.width/end.width+')';
-    const frames=[{transform:begin,opacity:rect.width<end.width*.5?0:1},{transform:'none',opacity:1}];
-    return heart.animate(frames,{duration:640,fill:'backwards',easing:'cubic-bezier(.24,.7,.18,1)'});
-  }
-  function show({stand:id,title:label,from,dialog,paused}={}){
-    reset();
-    if(dialog?.open)dialog.append(host);
-    prepare(id,label,null,paused);
-    const ms=still()||!heart.animate?0:650;
-    if(ms){
-      ascent=lift(from);
-      field.animate([{opacity:0,transform:'scale(1.08)'},{opacity:1,transform:'none'}],{duration:520,easing:'ease-in-out'});
-      dial.animate([{opacity:0,transform:'rotate(-34deg) scale(.8)'},{opacity:1,transform:'none'}],{duration:620,easing:'ease-out'});
-      for(const el of [title,heading])el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
-        {duration:380,delay:210,easing:'ease-out',fill:'backwards'});
-    }
-    return new Promise(resolve=>{
-      departure=resolve;
-      if(ms)timeout=setTimeout(()=>finish(true),ms);else finish(true);
-    });
-  }
-  function leave(back){
-    if(host.dataset.state!=='on')return;
-    clearTimeout(timeout);
-    if(still()){release();return;}
-    if(back&&ascent){
-      // Reverse from the exact pose on screen, even on an immediate Escape.
-      ascent.playbackRate=-1.3;ascent.play();
-    }
-    host.dataset.state=back?'returning':'leaving';
-    retire=setTimeout(release,back?530:740);
-  }
+  function resume(e){if(e.persisted)reset();}
   function done(){
     if(host.dataset.state!=='on')return;
-    clearTimeout(arrival);
-    // No fixed wait on a warm navigation. A direct URL gets a single readable first frame.
-    const remaining=still()?0:Math.min(440,440-(Date.now()-started));
-    if(remaining>0)arrival=setTimeout(()=>leave(false),remaining);else leave(false);
-  }
-  function skip(){
-    if(departure)finish(true);
-    else if(host.dataset.state==='leaving'||host.dataset.state==='returning')release();
-  }
-  window.tosCosmos={show,done,reset,compass};
-  window.addEventListener('pageshow',e=>{if(e.persisted)leave(true);});
-  window.addEventListener('keydown',e=>{
-    if(host.dataset.state==='off')return;
-    if(departure&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){
-      e.preventDefault();e.stopImmediatePropagation();return;
+    clearTimeout(deadline);
+    if(host.classList.contains('is-still')||reduced?.matches||document.hidden||!host.animate)return reset();
+    host.dataset.state='leaving';
+    // Remove the silhouette and lettering first so an unrelated map can never
+    // be read through them. Animate the two flat plates in the native compositor.
+    for(const el of [heart,host.querySelector('.cosmos-heading'),host.querySelector('.cosmos-title')]){
+      el.animate([{opacity:1},{opacity:0}],{duration:110,fill:'forwards',easing:'ease-in'});
     }
-    if(e.key==='Escape'&&departure){e.preventDefault();e.stopImmediatePropagation();finish(false);leave(true);}
-    else if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skip();}
-  },true);
-  host.addEventListener('click',skip);
-  reduced?.addEventListener?.('change',e=>{if(e.matches){host.classList.add('is-still');skip();}});
-  if(opening){
-    let carry;
-    try{
-      const saved=JSON.parse(sessionStorage.getItem(carryKey));sessionStorage.removeItem(carryKey);
-      const elapsed=Date.now()-saved?.started;
-      if(saved?.id===stand&&elapsed>=0&&elapsed<15000)carry=saved;
-    }catch{}
-    prepare(stand,null,carry,false);
-    if(!carry&&!still()&&heart.animate)heart.animate([{opacity:.35,transform:'scale(.86)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
-    timeout=setTimeout(done,45000);
+    const reveal=host.animate([{opacity:1},{opacity:0}],{duration:155,delay:105,fill:'forwards',easing:'ease-out'});
+    reveal.onfinish=reveal.oncancel=reset;
+    deadline=setTimeout(reset,450);
   }
+  window.tosCosmos.done=done;
+  window.tosCosmos.reset=reset;
+  window.addEventListener('pageshow',resume);
 })();

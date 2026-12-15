@@ -18,6 +18,7 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .world-canvas,.world-leaves{width:100%;height:100%}
 .world-canvas{position:absolute;inset:0;display:block;cursor:grab}
+.world-canvas.on-branch{cursor:pointer}
 .world-canvas:active{cursor:grabbing}
 /* The same mark occupies the corner before the module arrives and while the Tree grows. */
 .world:empty::before,.world-crown{position:fixed;left:24px;top:20px;z-index:3000;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
@@ -100,7 +101,6 @@ html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .
 :is(.world-motion,.world-reset):is(:hover,:focus-visible){color:var(--accent);border-color:currentColor}
 @media(max-width:860px){.world-motion{right:max(64px,calc(env(safe-area-inset-right) + 60px))}}
 
-@keyframes starlight{0%,100%{opacity:.44;scale:.76}36%{opacity:1;scale:1.15}}
 .world-fold[aria-busy=true]{cursor:progress;opacity:.7}
 .home-bar .home-settings{display:grid;place-items:center;min-width:42px;padding:0;color:var(--ink)}
 
@@ -119,12 +119,9 @@ html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .
 .world-sky canvas.world-water{bottom:0;height:calc(100% - var(--waterline) + 1px)}
 .world-sky canvas.world-ground{width:auto;transform-origin:0 0}
 @media(prefers-reduced-motion:no-preference){
-  .world:not(.is-still) :is(.world-canvas,.world-leaves,.world-names,.world-crown,.world-ground,.world-path,.world-heavens),body:has(.world:not(.is-still)) .home-bar{transition:opacity .38s ease}
-  .world:not(.is-still) .world-sky{transition:transform .95s cubic-bezier(.23,.68,.14,1)}
-  .world.is-near:not(.is-still) .world-sky{transform:scale(1.075)}
-  .world:not(.is-still){transition:transform .52s cubic-bezier(.27,.7,.23,1)}
-  .world.is-departing:not(.is-still){transform:scale(1.19)}
-  .world.is-departing .world-names,body:has(.world.is-departing) .home-bar{opacity:0}
+  .world:not(.is-still) :is(.world-canvas,.world-leaves,.world-names,.world-crown,.world-ground,.world-path,.world-heavens),body:has(.world:not(.is-still)) .home-bar{transition:opacity .17s ease}
+  .world:not(.is-still) .world-sky{transition:transform .48s cubic-bezier(.23,.68,.14,1)}
+  .world.is-near:not(.is-still) .world-sky{transform:scale(1.035)}
 }
 .home-bar .home-cycle{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--ink)}
 .home-cycle svg{color:var(--accent)}

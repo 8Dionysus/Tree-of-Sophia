@@ -23,7 +23,6 @@
 .lens-bar .world-motion{position:static;justify-self:end;border:1px solid var(--rule);background:color-mix(in srgb,var(--ground) 52%,transparent)}
 .lens-nav{display:flex;align-items:center;gap:clamp(5px,1vw,16px)}
 .lens-nav button{width:46px;height:46px;border-radius:50%;text-align:center;position:relative}
-.lens-nav :is(.lens-prev,.lens-next){font:30px/1 Georgia,serif;padding-bottom:6px;background:color-mix(in srgb,var(--ground) 44%,transparent)}
 .lens-nav .lens-tab{background:color-mix(in srgb,var(--ground) 71%,transparent);box-shadow:0 0 0 1px var(--rule)}
 .lens-tab img{width:82%;height:82%;display:block;margin:auto;opacity:.68;pointer-events:none}
 .lens-nav .lens-tab[aria-pressed=true]{box-shadow:0 0 0 1px var(--brass),0 0 0 4px var(--ground),0 0 0 5px var(--metal),0 0 24px var(--aura)}
@@ -53,11 +52,6 @@
 .lens-needle circle{fill:none}
 .lens-floor{position:absolute;pointer-events:none;top:76.6%;left:16%;width:68%;height:6%;fill:none;stroke:var(--metal)}
 .lens-tree{position:absolute;width:66%;height:66%;left:17%;top:17%;pointer-events:none}
-.lens-ghost img,.lens-tree .home-tree svg{display:block;width:100%;height:100%;overflow:visible}
-.home-tree img[hidden]{display:none}
-.home-tree .tree-star{fill:var(--accent);transform-box:fill-box;transform-origin:center}
-.home-tree .tree-crown{filter:drop-shadow(0 0 5px var(--accent))}
-.lens-tree .tree-petals{transform-box:fill-box;transform-origin:center}
 .lens-readout{
   position:absolute;top:94%;left:50%;translate:-50%;padding:7px 16px;max-width:98%;width:max-content;box-sizing:border-box;
   border:1px solid var(--metal);border-radius:20px;background:var(--ground);color:var(--ink);text-align:center;pointer-events:none;
@@ -68,7 +62,8 @@
 .lens-glass svg{position:absolute;right:-2%;bottom:0;width:20px;height:20px;stroke:var(--brass);fill:none;stroke-width:1.6;stroke-linecap:round;padding:11px;border:1px solid var(--metal);border-radius:50%;background:var(--raised);pointer-events:none}
 .bonsai-lens .lens-glass[aria-pressed=true]{cursor:zoom-out;touch-action:none}
 .lens-glass[aria-pressed=true] path:last-of-type{display:none}
-.lens-tree.is-zoomed{clip-path:circle(50%);background:color-mix(in srgb,var(--ground) 84%,transparent)}
+.lens-tree{clip-path:circle(50%)}
+.lens-tree.is-zoomed{background:color-mix(in srgb,var(--ground) 84%,transparent)}
 .lens-tree.is-zoomed .home-tree{transform:scale(var(--magnification))}
 .lens-notes{max-width:495px;min-width:0}
 .lens-index{display:flex;align-items:center;gap:11px;color:var(--brass);font:500 11px/1.5 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-bottom:clamp(9px,1.7vh,24px)}
@@ -100,21 +95,13 @@
 }
 .lens-enter::after{content:'⟶';font-size:23px}
 .lens-enter:hover::after{translate:5px}
-@keyframes lens-bough{0%,100%{transform:translate(0,0)}53%{transform:translate(1.5px,-2px)}}
-@keyframes lens-drift{0%{opacity:0;transform:translate(-5%,-43%) rotate(3deg)}35%{opacity:.9}70%{opacity:.66}100%{opacity:0;transform:translate(3%,25%) rotate(-5deg)}}
+@keyframes lens-light{from{opacity:.55}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
-  .world:not(.is-still) .lens-tree .tree-star{animation:starlight 4s calc(var(--t,0)*-1s) ease-in-out infinite}
-  .world:not(.is-still) .lens-tree .tree-pad{animation:lens-bough 6s calc(var(--p,0)*-.56s) ease-in-out infinite}
-  .world:not(.is-still) .lens-tree .tree-petals{animation:lens-drift 7s -2s linear infinite}
+  .world:not(.is-still) .lens-floor{animation:lens-light 4s ease-in-out infinite alternate}
   .world:not(.is-still) .lens-needle{transition:transform .52s cubic-bezier(.2,.72,.16,1)}
   .world:not(.is-still) .lens-tree .home-tree{transition:transform .32s cubic-bezier(.22,.73,.28,1)}
-  .lens-bar,.lens-stage,.lens-notes{transition:opacity .22s ease-out,transform .32s ease-out}
-  .bonsai-lens:has(>.tos-cosmos[data-state=on]) .lens-notes{transform:translateX(32px)}
   .lens-sector,.lens-sector path,.lens-tab img,.lens-enter::after{transition:opacity .24s,stroke .24s,translate .32s}
 }
-/* The portal takes the exact size and position of this tree before carrying it to centre. */
-.bonsai-lens:has(>.tos-cosmos) .lens-tree{visibility:hidden}
-.bonsai-lens:has(>.tos-cosmos[data-state=on]) :is(.lens-stage,.lens-notes,.lens-bar){opacity:0;pointer-events:none}
 .world.is-still .bonsai-lens *{transition:none;animation:none}
 body:has(.bonsai-lens[open]) #tos-app-shell{--tos-strip-visibility:hidden}
 @media(max-width:1060px),(max-height:730px){
@@ -133,8 +120,7 @@ body:has(.bonsai-lens[open]) #tos-app-shell{--tos-strip-visibility:hidden}
   .lens-bar .lens-back{font-size:0;gap:0;justify-content:center;width:36px}
   .lens-bar .world-motion{width:36px;height:36px}
   .lens-nav{gap:clamp(5px,2vw,10px)}
-  .lens-nav button{width:clamp(31px,9vw,42px);height:clamp(31px,9vw,42px)}
-  .lens-nav :is(.lens-prev,.lens-next){width:28px}
+  .lens-nav button{width:clamp(38px,10vw,42px);height:clamp(38px,10vw,42px)}
   .lens-main{display:flex;flex-direction:column;gap:16px;padding:6px 7vw max(25px,env(safe-area-inset-bottom));justify-content:center}
   .lens-stage{width:min(91vw,38vh);flex:none}
   .lens-main:has(.lens-row:nth-child(7)) .lens-stage{width:min(90vw,32vh)}

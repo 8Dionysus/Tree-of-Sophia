@@ -397,12 +397,8 @@ async function switchProfiles(event) {
     const currentRoute = validRoute(location.hash);
     if (currentRoute) await notebook.setPreference(routeKey(profile), currentRoute);
     allowProfileLeave = true;
-    // A cancelled navigation must leave the current stand uncovered. Public entries paint their own sky.
     const stand = spaceLinks.find(item => item.node === link)?.stand;
-    if (stand && !publicEntryEnabled && await window.tosCosmos?.show({stand: stand.id, title: link.textContent.trim()}) === false) {
-      allowProfileLeave = false;
-      return;
-    }
+    if (stand) window.tosCosmos?.carry?.(stand.id);
     location.assign(destination);
   } catch {
     allowProfileLeave = false;

@@ -139,25 +139,29 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   let quests=new Map(),path=null,next=null,dragging=null,touched=false;
   const listeners=new Set(),sizes=new Map();
 
-  // Keep only a settled view in this tab. A normal visit still follows the reader's path.
+  // Each history entry owns its camera. Returning through the stand's Tree link can
+  // also recover that pose from this tab, even without the browser's back/forward cache.
   const key='tos.world.camera.v1';
   try{
-    if(document.wasDiscarded||performance.getEntriesByType?.('navigation')[0]?.type==='reload'){
-      const saved=JSON.parse(sessionStorage.getItem(key));
-      if(saved&&[saved.yaw,saved.pitch,saved.zoom].every(Number.isFinite)){
-        const branch=tree.branches.find(b=>b.id===saved.focused);
-        focused=branch?.id??null;
-        pose={yaw:saved.yaw,pitch:clamp(saved.pitch,...LIMITS.pitch),zoom:clamp(saved.zoom,...LIMITS.zoom),
-          focus:branch?bezier(branch.curve,.8):null,lean:branch&&saved.lean ? .1 : 0};
-        grown=1;touched=true;
-      }
-    }else sessionStorage.removeItem(key);
+    const nav=performance.getEntriesByType?.('navigation')[0]?.type;
+    const via=new URLSearchParams(window.location.search).get('from');
+    const prior=nav==='back_forward'?window.history.state?.treeCamera:null;
+    const saved=prior??(document.wasDiscarded||nav==='reload'||nav==='back_forward'||via?
+      JSON.parse(window.sessionStorage.getItem(key)):null);
+    if(saved&&[saved.yaw,saved.pitch,saved.zoom].every(Number.isFinite)){
+      focused=stands.has(via)?via:stands.has(saved.focused)?saved.focused:null;
+      const focus=Array.isArray(saved.focus)&&saved.focus.length===3&&saved.focus.every(Number.isFinite)?saved.focus:null;
+      pose={yaw:saved.yaw,pitch:clamp(saved.pitch,...LIMITS.pitch),zoom:clamp(saved.zoom,...LIMITS.zoom),
+        focus,lean:focus&&saved.lean===.1 ? .1 : 0};
+      paused=saved.paused===true;grown=1;touched=true;
+    }
   }catch{}
-  on(kind=>{
-    if(kind!=='settle'||pose.lean>.1)return;
-    const {yaw,pitch,zoom,lean}=pose;
-    try{sessionStorage.setItem(key,JSON.stringify({yaw,pitch,zoom,lean,focused}));}catch{}
-  });
+  function rememberPose(leaving=false){
+    const snapshot={...pose,focused,paused};
+    try{window.sessionStorage.setItem(key,JSON.stringify(snapshot));}catch{}
+    if(leaving)try{window.history.replaceState({...window.history.state,treeCamera:snapshot,treeTheme:document.documentElement.dataset.siteTheme},'');}catch{}
+  }
+  on(kind=>{if(kind==='settle')rememberPose();});
 
   // ── the names: one link per stand at its branch tip, its detail unfolding only when the branch is chosen
   const items=new Map(tree.branches.map(branch=>{
@@ -295,7 +299,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     animate(ink,art,scene,clock,trace,pointed,reducedMotion?null:life);
     paintCost+=(performance.now()-start-paintCost)*.18;
   }
-  function draw(revealing=false){
+  function draw(){
     if(disposed||suspended)return;
     if(stale){sizeLayer(canvas,ratio);sizeLayer(leaves,leafRatio);}
     // Commit one palette per painted frame. Several changes can arrive before a single repaint.
@@ -317,7 +321,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     }
     const base=projectPoint(frame,tree.trunk[0]);
     sky.fit(base.y);
-    if(lens&&!revealing)return;
+    if(lens)return;
     context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(leafRatio,0,0,leafRatio,0,0);
     context.clearRect(0,0,width,height);
     host.classList.toggle('is-close',pose.zoom>1.2);
@@ -520,31 +524,20 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   // Back from the stand through the browser's history, the page is the one left: the door opens again.
   const reopen=event=>{if(event.persisted){entered=false;cancelEntry();visibility();}};
   window.addEventListener('pageshow',reopen);
-  async function go(id,from){
+  async function go(id){
     const stand=stands.get(id);if(!stand||entered)return;
     const ticket=++entry;
-    const valid=()=>!disposed&&ticket===entry;
-    touched=true;
-    if(!from){
-      // Approach the chosen shoot on the side where the hand found it. The angle and scale
-      // the reader chose survive Back; the branch does not turn away before the handoff.
-      interrupt();await choose(id,{turn:false});
-      if(!valid())return;
-      const limb=scene?.order.find(e=>e.branch.id===id);
-      const bud=limb?.twigs.at(-1)?.tip;
-      const target=items.get(id).name.getBoundingClientRect();
-      from=bud&&bud.x>=0&&bud.x<=width&&bud.y>=0&&bud.y<=height?
-        {x:bud.x-29,y:bud.y-29,width:58,height:58}:target;
-      host.style.transformOrigin=(from.x+from.width/2)+'px '+(from.y+from.height/2)+'px';
-      host.classList.add('is-departing');
-    }
-    if(!valid()||entered)return;
-    entered=true;sky?.finish?.();stopAmbient();
+    touched=true;interrupt();
+    // Coalesce commands in the same task, without waiting for a turn or an interstitial.
+    await Promise.resolve();
+    if(disposed||ticket!==entry||entered)return;
+    entered=true;
+    focused=id;onFocus(id);rememberPose(true);
     sound('door.open',id);
-    try{await enter(stand,{from,dialog:lens,paused:paused||reducedMotion,valid});}
-    finally{host.classList.remove('is-departing');entered=false;startAmbient();}
+    try{await enter(stand,{paused:paused||reducedMotion});}
+    finally{entered=false;}
   }
-  // The drawing moves out of its small frame into the lens. Keep the original name a direct way in.
+  // The inspection button alone opens the lens. Names and branches always open their stand.
   async function examine(id){
     if(lens||entered)return;
     touched=true;const ticket=++entry;
@@ -556,26 +549,17 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     if(!module||typeof HTMLDialogElement==='undefined')return void go(id);
     interrupt();stopAmbient();
     const pick=key=>{
-      const part=items.get(key);
-      part.link.dispatchEvent(new Event('tos-open'));
       if(focused!==key){focused=key;onFocus(key);sound('space.select',key,0);}
-      return part.fold;
-    };
-    // The lens can change the choice. Put its real destination in place behind the glass
-    // before the miniature flies back, even after a swipe or a resize.
-    const reveal=()=>{
-      hover(null);draw(true);
-      host.classList.remove('is-near');
     };
     const close=key=>{
       lens=null;host.classList.remove('is-near');host.append(motion);
       hover(null);draw();startAmbient();
       sound('space.settle');
       items.get(key).fold.focus({preventScroll:true});
-      if(id!==key)void choose(key);
+      rememberPose();
     };
     sky?.finish?.();sound('unfold',id);
-    lens=module.openLens({host,stands:[...stands.values()],id,copy:copy(),pick,close,sound,motion,go,reveal});
+    lens=module.openLens({host,stands:[...stands.values()],id,copy:copy(),pick,close,sound,motion,go});
     host.classList.add('is-near');
   }
   function sound(event,key,position){
@@ -585,7 +569,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event,by:'person',key,pan}}));
   }
 
-  // ── the person's hands: drag turns, two fingers pinch nearer or farther, the wheel brings nearer, a click chooses
+  // ── the person's hands: drag turns, two fingers pinch nearer or farther, the wheel brings nearer, a tap enters
   // A drag can start on a name. Capture there so a tap still follows the real link, while
   // a pan or pinch consumes the synthetic click the browser sends after pointerup.
   const pointers=new Map();let pinch=null,panning=false;
@@ -602,20 +586,26 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     // A second finger turns the drag into a pinch; the turn made so far stays, and no click is read from it.
     panning=pointers.size>=2;
     if(pointers.size===2){dragging=null;pinch={spread:spread(),zoom:pose.zoom};return;}
-    if(pointers.size===1&&!pinch)dragging={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:pose.yaw,pitch:pose.pitch};
+    if(pointers.size===1&&!pinch)dragging={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:pose.yaw,pitch:pose.pitch,
+      branch:event.currentTarget===canvas?branchAt(event.clientX,event.clientY)?.branch:null,
+      threshold:event.pointerType==='touch'?9:4};
   });
   gesture('pointermove',event=>{
     if(pointers.has(event.pointerId))pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if(pinch){if(pointers.size>=2){pose={...pose,zoom:clamp(pinch.zoom*spread()/pinch.spread,...LIMITS.zoom)};request();}return;}
     if(dragging&&event.pointerId===dragging.id){
       const dx=event.clientX-dragging.x,dy=event.clientY-dragging.y;
-      if(!panning&&Math.hypot(dx,dy)<4)return;
+      if(!panning&&Math.hypot(dx,dy)<dragging.threshold)return;
       interrupt();pose={...pose,yaw:dragging.yaw+dx*.0065,pitch:clamp(dragging.pitch-dy*.0035,...LIMITS.pitch)};
       if(!panning){panning=true;hover(null);sound('space.turn');}
       request();return;
     }
     // A preview stays reachable while crossing the gap between its name and its card.
-    if(!pointers.size&&!to&&event.currentTarget===canvas){const hit=branchAt(event.clientX,event.clientY);hover(hit?.branch.id??hovered,hit);}
+    if(!pointers.size&&!to&&event.currentTarget===canvas&&event.pointerType!=='touch'){
+      const hit=branchAt(event.clientX,event.clientY);
+      canvas.classList.toggle('on-branch',!!hit);
+      hover(hit?.branch.id??hovered,hit);
+    }
   });
   const lift=event=>{
     pointers.delete(event.pointerId);
@@ -625,19 +615,21 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   };
   const release=event=>{
     if(lift(event)||!dragging||event.pointerId!==dragging.id)return;
-    panning||=Math.hypot(event.clientX-dragging.x,event.clientY-dragging.y)>=4;
+    const {x,y,threshold,branch}=dragging;
+    panning||=Math.hypot(event.clientX-x,event.clientY-y)>=threshold;
     dragging=null;
-    if(!panning){
-      if(event.currentTarget!==canvas)return;
-      const hit=branchAt(event.clientX,event.clientY),id=hit?.branch.id;
-      if(id&&event.pointerType==='touch'&&hit.twig&&pointed?.twig!==hit.twig){
-        // The first touch reads the exact ring. Its name remains a direct way in.
-        if(focused!==id)choose(id);
-        hover(id,hit);
-      }else if(id){hover(id,hit);if(focused!==id)choose(id);}
-      else if(focused||hovered)frameAll();
+    if(panning){request();emit('settle');return;}
+    if(event.currentTarget!==canvas){
+      if(event.pointerType==='touch'){
+        // A swipe can suppress the next synthetic click. Consume it if it does arrive.
+        panning=true;void go(event.currentTarget.dataset.stand);
+      }
+      return;
     }
-    else{request();emit('settle');}
+    // Choose the branch the finger landed on. Wind, a moving pointer and a second
+    // paint between press and release cannot turn this tap into a different choice.
+    if(branch)void go(branch.id);
+    else hover(null);
   };
   gesture('pointerup',release);
   const cancelDrag=event=>{
@@ -656,19 +648,34 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     wheelIdle=setTimeout(()=>{wheelIdle=null;request();if(!to)emit('settle');},interval*3);
     request();
   },{passive:false});
-  canvas.addEventListener('dblclick',()=>frameAll());
 
-  /** The branch under a screen point: the nearest branch line or leaf within reach of a finger. */
+  // Measure to the projected strokes, including each twig, not only to the
+  // vertices of the curve. A gap between samples must not swallow a tap at high zoom.
   function branchAt(x,y){
-    const frame=scene?.frame??frameOf(),px=x,py=y;let best=null,distance=26;
-    for(const branch of tree.branches){
-      for(let i=0;i<=12;i++){const p=projectPoint(frame,bezier(branch.curve,.25+.75*i/12)),d=Math.hypot(p.x-px,p.y-py);if(d<distance){distance=d;best={branch};}}
-      const bough=scene?.order.find(entry=>entry.branch===branch);
-      for(const {twig,leaves} of bough?.twigs??[]){
-        for(const {x,y} of leaves){
-          const d=Math.hypot(x-px,y-py);
-          if(d<distance){distance=d;best={branch,twig};}
-        }
+    const frame=scene?.frame??frameOf();
+    let best=null,distance=26**2;
+    function segment(ax,ay,bx,by,branch,twig){
+      const dx=bx-ax,dy=by-ay;
+      const t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);
+      const d=(x-ax-dx*t)**2+(y-ay-dy*t)**2;
+      if(d<distance){best={branch,twig};distance=d;}
+    }
+    function curve(branch,twig,amount){
+      const path=(twig??branch).curve,begin=twig?0:.1;
+      if(amount<=begin)return;
+      let a=projectPoint(frame,bezier(path,begin));
+      const steps=twig?5:12;
+      for(let i=1;i<=steps;i++){
+        const b=projectPoint(frame,bezier(path,lerp(begin,amount,i/steps)));
+        segment(a.x,a.y,b.x,b.y,branch,twig);a=b;
+      }
+    }
+    for(const {branch,amount,twigs} of scene?.order??canopy(tree,frame,ease(grown))){
+      curve(branch,null,amount);
+      for(const {twig,extension,leaves} of twigs){
+        curve(branch,twig,extension);
+        if(extension<=.55)continue;
+        for(const spot of leaves)segment(spot.u,spot.v,spot.x,spot.y,branch,twig);
       }
     }
     return best;
@@ -696,7 +703,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     setQuests(byStand){quests=new Map(Object.entries(byStand??{}).filter(([id,count])=>stands.has(id)&&count>0));words();},
     /** The path walked: {done, total} or null. */
     setPath(value){path=value&&value.total?{done:clamp(value.done|0,0,value.total),total:value.total|0}:null;words();},
-    /** The step to take next: {stand, text} or null; the branch turns toward the eye once the Tree has grown. */
+    /** The suggested branch, without changing the camera. */
     setNext(value){next=value&&stands.has(value.stand)?value:null;words();},
     words,choose:(id,options)=>{cancelEntry();return choose(id,options);},step,frame:frameAll,enter:go,
     turn:({yaw,pitch,zoom}={},ms)=>moveTo({...(Number.isFinite(yaw)?{yaw}:{}),...(Number.isFinite(pitch)?{pitch}:{}),...(Number.isFinite(zoom)?{zoom}:{})},ms),

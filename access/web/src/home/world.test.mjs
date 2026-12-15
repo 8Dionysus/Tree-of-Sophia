@@ -216,7 +216,7 @@ describe('the camera in a person\'s hands',()=>{
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
-  it('zooms with a two-finger pinch and does not turn while it lasts',async()=>{
+  it('keeps a pinch separate from a single tap that opens the actual branch without turning',async()=>{
     const {Window}=await import('happy-dom');
     const window=new Window({url:'http://localhost/home/'});const document=window.document;
     const frames=[];const raf=fn=>{frames.push(fn);return frames.length;};
@@ -225,7 +225,9 @@ describe('the camera in a person\'s hands',()=>{
     try{
       const {mountWorld}=await import('./world.mjs');
       const host=document.createElement('main');document.body.append(host);
-      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:()=>{},copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:true});
+      host.getBoundingClientRect=()=>({left:0,top:0,width:1280,height:800,right:1280,bottom:800});
+      const visits=[];
+      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:stand=>visits.push(stand.id),copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:true});
       const canvas=host.querySelector('canvas'),before=world.camera();
       const touch=(type,pointerId,clientX,clientY)=>canvas.dispatchEvent(new window.PointerEvent(type,{pointerId,clientX,clientY,button:0,bubbles:true}));
       touch('pointerdown',1,300,400);touch('pointerdown',2,400,400);
@@ -235,6 +237,14 @@ describe('the camera in a person\'s hands',()=>{
       touch('pointerup',2,500,400);touch('pointermove',1,200,500);
       expect(world.camera().yaw).toBe(before.yaw);
       touch('pointerup',1,200,500);
+      await Promise.resolve();expect(visits).toEqual([]);
+      const view=world.camera(),frame=worldFrame(world.tree,view,view.viewport);
+      const branch=world.tree.branches.find(item=>item.id==='zarathustra');
+      const {x,y}=projectPoint(frame,bezier(branch.curve,.62));
+      touch('pointerdown',3,x,y);touch('pointerup',3,x,y);
+      await Promise.resolve();
+      expect(visits).toEqual(['zarathustra']);
+      expect(world.camera()).toEqual(view);
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });

@@ -25,29 +25,32 @@ test('the sky keeps to the site policy: no inline style, its mark by a relative 
   for(const name of plates)expect(existsSync(new URL(`../../public/cosmos/${name}.webp`,import.meta.url))).toBe(true);
 });
 
-test('Escape returns to the same open lens, while a confirmed jump carries its tree, theme and motion preference',async()=>{
+test('a tap leaves home untouched and only the selected destination owns the brief cover',async()=>{
   const {Window}=await import('happy-dom');
-  const w=new Window({url:'https://localhost/home/?lang=ru'}),doc=w.document;
-  try{
-    const script=doc.createElement('script');script.dataset.cosmos='off';
+  const page=(id,carry)=>{
+    const w=new Window({url:'https://localhost/'+(id||'home')+'/?lang=ru'}),doc=w.document;
+    const script=doc.createElement('script');
+    if(id)script.dataset.stand=id;else script.dataset.cosmos='off';
     Object.defineProperty(doc,'currentScript',{value:script});
-    // The illustrated fallback and navigation must work without a canvas.
-    w.HTMLCanvasElement.prototype.getContext=()=>null;
-    w.HTMLElement.prototype.animate=()=>({cancel(){}});
+    if(carry)w.sessionStorage.setItem('tos.cosmos.carry',carry);
     w.eval(read('../../public/cosmos.js'));
-    const dialog=doc.createElement('dialog');doc.body.append(dialog);dialog.showModal();
-    const jump=w.tosCosmos.show({stand:'antiquity',dialog});
-    expect(dialog.querySelector('.tos-cosmos').dataset.tree).toBe('antiquity');
-    w.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',cancelable:true}));
-    expect(await jump).toBe(false);
-    expect(dialog.open).toBe(true);
-    expect(w.sessionStorage.getItem('tos.cosmos.carry')).toBeNull();
-    doc.documentElement.dataset.siteTheme='noon';
-    expect(await w.tosCosmos.show({stand:'zarathustra',dialog,paused:true})).toBe(true);
-    expect(JSON.parse(w.sessionStorage.getItem('tos.cosmos.carry'))).toMatchObject({id:'zarathustra',day:'true',still:true});
-    w.tosCosmos.reset();
-    expect(dialog.querySelector('.tos-cosmos')).toBeNull();
-    expect(doc.querySelectorAll('.tos-cosmos')).toHaveLength(1);
-    expect(doc.querySelector('.tos-cosmos canvas')).toBeNull();
-  }finally{await w.happyDOM.abort();}
+    return w;
+  };
+  const home=page();
+  let reader;
+  try{
+    home.document.documentElement.dataset.siteTheme='noon';
+    home.tosCosmos.carry('zarathustra',true);
+    expect(home.document.querySelector('.tos-cosmos')).toBeNull();
+    reader=page('zarathustra',home.sessionStorage.getItem('tos.cosmos.carry'));
+    const cover=reader.document.querySelector('.tos-cosmos');
+    expect(reader.tosCosmos.handoff).toBe(true);
+    expect(cover.dataset.tree).toBe('zarathustra');
+    expect(cover.dataset.day).toBe('true');
+    expect(cover.querySelector('canvas,img')).toBeNull();
+    expect(reader.sessionStorage.getItem('tos.cosmos.carry')).toBeNull();
+    reader.tosCosmos.done();
+    expect(cover.dataset.state).toBe('off');
+    expect(cover.childElementCount).toBe(0);
+  }finally{await home.happyDOM.abort();await reader?.happyDOM.abort();}
 });
