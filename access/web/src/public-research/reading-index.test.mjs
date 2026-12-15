@@ -2,7 +2,8 @@ import {beforeAll,expect,test} from 'vitest';
 import {readFileSync} from 'node:fs';
 import * as rules from '../../../deploy/cloudflare-worker/generated/tos_web_rules.js';
 import {configureResearchIndexSearch} from './research-index.mjs';
-import {readingIndex,returnsAt,bookSteps,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
+import {readChapter} from '../../../../bonsai/lib/witnesses.mjs';
+import {readingIndex,returnsAt,bookSteps,locateQuotation,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
 
 beforeAll(()=>{
   const binary=readFileSync(new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm',import.meta.url));
@@ -44,6 +45,18 @@ test('a search inside a route leads to the matching step and the exact words',()
   expect(searchReadings([{title:'Name\ud800'},route],'euch finden')).toMatchObject([{i:1,j:1}]);
   expect(searchReadings([{title:'Wahn',forms:{},steps:{}}],'wahn')).toHaveLength(1);
   expect(searchReadings([{title:'Безумие',forms:new Set(['Wahn'])}],'wahn')).toHaveLength(1);
+});
+
+test('a quotation in wider grounds must have one verifiable place in the German text',()=>{
+  const book=readChapter({key:'I.01',rows:[],units:{de:[
+    ['a','v','eins\nzwei eins'],['b','p','zu¬\nsammen drei']
+  ]}});
+  const ground={w:first.w,c:book.key,u:['a','b'],q:'zwei eins zusammen'};
+  expect(locateQuotation(ground,book)).toEqual({w:first.w,c:book.key,u:['a','b'],s:5,e:10});
+  expect(locateQuotation({...ground,q:'eins'},book)).toBeNull();
+  expect(locateQuotation({...ground,u:['a','a'],q:'drei'},book)).toBeNull();
+  expect(locateQuotation({...ground,q:'eins zwei'},book)).toMatchObject({u:['a','a'],s:0,e:9});
+  expect(ground.s).toBeUndefined();
 });
 
 test('an overlap follows selected positions across lines, even when the same words repeat',()=>{

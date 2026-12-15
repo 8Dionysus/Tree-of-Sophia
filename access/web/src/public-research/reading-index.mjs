@@ -1,9 +1,9 @@
 // Navigation only. Entries name records in their own collection. A shared paragraph
 // or a shared topic never creates an edge between statements in the stand.
 import {citationId,createReadingSearch} from './research-index.mjs';
-import {rangeOf,WORK} from './bench/place.mjs';
+import {citeOfSelection,rangeOf,rawOffset,wordsOf,WORK} from './bench/place.mjs';
 import {loadChapter,compareChapters} from './bench/witnesses.mjs';
-import {citeIssues} from '../../../../bonsai/lib/witnesses.mjs';
+import {citeIssues,fragmentOf} from '../../../../bonsai/lib/witnesses.mjs';
 
 const requireValue=ok=>{if(!ok)throw new Error('Invalid reading package');};
 const named=x=>typeof x==='string'&&x.trim().length>0;
@@ -218,6 +218,29 @@ export function standReading(core,tr){
   return readingIndex({routes,topics:[...subjects.values()]});
 }
 
+// A quotation can be shorter than the cited grounds. Resolve it for navigation
+// only, within those grounds. Keep the original address if the text repeats.
+export function locateQuotation(cite,chapter){
+  if(Number.isInteger(cite.s)&&Number.isInteger(cite.e))return cite;
+  const phrase=cite.q?.replace(/\s+/g,' ').trim();
+  if(!phrase)return null;
+  const units=fragmentOf(cite,chapter,'de')?.units;
+  if(!units)return null;
+  // displayText keeps verse breaks as a single newline. Preserve its offsets.
+  const text=units.map(u=>u.text.slice(u.from,u.to)).join(' ').replace(/\n/g,' ');
+  if(text===phrase)return cite;
+  const at=text.indexOf(phrase);
+  if(at<0||at!==text.lastIndexOf(phrase))return null;
+  function point(pos){
+    for(const {index,from,to} of units){
+      if(pos<=to-from)return {index,offset:rawOffset(chapter.units.de[index],from+pos)};
+      pos-=to-from+1;
+    }
+  }
+  const found=citeOfSelection(chapter,'de',point(at),point(at+phrase.length)).cite;
+  return wordsOf(found,chapter)===phrase?found:null;
+}
+
 // Give the original words precedence over commentary at equal match quality.
 // tos-query owns matching, normalization and excerpt boundaries.
 function readingFields(record){
@@ -280,9 +303,12 @@ export function searchReadings(items,query){
     for(const [row,column,sample,whole=[]] of native.search(query)){
       const record=state.records[start+row];
       if(column===null){hits.push({record});continue;}
-      const {value,i,j}=fields[row][column];
-      const occurrences=whole.map(k=>fields[row][k]).filter(hit=>hit.bounded);
-      hits.push({record,i,j:j??0,occurrences,sample:i===undefined&&value===record.title?'':sample});
+      const {value,i,j,bounded}=fields[row][column];
+      const matches=whole.map(k=>fields[row][k]);
+      const occurrences=matches.filter(hit=>hit.bounded);
+      // The chapter may not be loaded yet. Do not count unverified ranges.
+      const locate=bounded===false?matches:undefined;
+      hits.push({record,i,j:j??0,occurrences,locate,sample:i===undefined&&value===record.title?'':sample});
     }
   }
   return hits;
