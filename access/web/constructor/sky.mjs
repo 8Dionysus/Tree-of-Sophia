@@ -1,3 +1,4 @@
+import {fogLayers} from './sky-fog.mjs';
 import { SophiaGpuCanvas } from '../src/observatory/gpu-canvas.js';
 import {AGENT_NEAR_ZOOM,agentTextImages,drawAgentMarks} from './sky-agent-marks.mjs';
 import {validateSkyPose} from './sky-pose.mjs';
@@ -20,7 +21,7 @@ import deployment from '../../profiles/deployment-profile.default.v1.json' with 
 // depthCue dims what lies further back; planarMoves keeps a moved star in its
 // own depth; onPose hears every turn of the view. Such a space may lay its
 // stars on named planes of depth (state.planes), shown while it turns.
-export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}, onBackground=null, getViewport=null, rotate=true, dragNodes=true, rest=null, intro=false, holdToMove=0, turnFromStars=false, touch=false, secondaryPan=false, inertia=false, depthCue=false, planarMoves=false, onPose=null, nativeTitles=true, onEdgeHover=null, onThreadSelect=null, threadsFor=null, obstacles=null, controls=null}) {
+export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, onEdgeSelect=()=>{}, onBackground=null, getViewport=null, rotate=true, dragNodes=true, rest=null, intro=false, holdToMove=0, turnFromStars=false, touch=false, secondaryPan=false, inertia=false, depthCue=false, planarMoves=false, onPose=null, nativeTitles=true, onEdgeHover=null, onThreadSelect=null, threadsFor=null, obstacles=null, controls=null}) {
   // The device's own steering (turn and zoom speed, coasting, inversion), read at every gesture.
   const steer=()=>controls?.()??{};
   let canvas=root.querySelector('canvas'),ctx,renderer='canvas-fallback';
@@ -69,45 +70,17 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     for(const[x,y,r,c]of clouds){const a=ng.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,c+'b0');a.addColorStop(.5,c+'65');a.addColorStop(1,c+'00');ng.fillStyle=a;ng.fillRect(0,0,1100,780)}
     ctx.invalidateImage?.(nebula);
   }
-  function cloudHash(x,y,seed){
-    let n=Math.imul(x,374761393)+Math.imul(y,668265263)+seed;
-    n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;
-  }
-  function cloudGrid(frequency,seed){
-    // One extra column covers the horizontal warp and one covers interpolation.
-    const stride=frequency+2,corners=new Float64Array(stride*(frequency+1));
-    for(let y=0;y<=frequency;y++)for(let x=0;x<stride;x++)corners[y*stride+x]=cloudHash(x,y,seed);
-    return {frequency,stride,corners};
-  }
-  function noise(x,y,{stride,corners}){
-    const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
-    const point=iy*stride+ix,a=corners[point],b=corners[point+1],c=corners[point+stride],d=corners[point+stride+1];
-    return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v;
-  }
-  function cloudTexture(color,seedValue){
-    const c=document.createElement('canvas');c.width=320;c.height=240;
-    const g=c.getContext('2d'),im=g.createImageData(c.width,c.height),data=im.data;
-    const columns=Array.from({length:c.width},(_,x)=>{
-      const nx=x/c.width;
-      return {nx,bandCenter:.43+Math.sin(nx*4.4+seedValue)*.14,edge:Math.sin(Math.PI*nx)};
-    });
-    const octaves=[3,6,12,24].map((frequency,index)=>cloudGrid(frequency,Math.imul(seedValue+index,1442695041)));
-    for(let y=0;y<c.height;y++){
-      const ny=y/c.height,rowEdge=Math.sin(Math.PI*ny);
-      for(let x=0;x<c.width;x++){
-        const {nx,bandCenter,edge}=columns[x];
-        const warp=noise(nx*3,ny*3,octaves[0])*.8;
-        let f=0,amp=.55;
-        for(const octave of octaves){const freq=octave.frequency;f+=noise(nx*freq+warp,ny*freq,octave)*amp;amp*=.5;}
-        const band=Math.exp(-Math.pow((ny-bandCenter)/.23,2));
-        const density=Math.max(0,f-.34)*band*(edge*rowEdge);
-        const j=(y*c.width+x)*4;data[j]=color[0];data[j+1]=color[1];data[j+2]=color[2];data[j+3]=Math.min(130,Math.round(density*220));
-      }
+  let fog;
+  function clouds(){
+    if(!fog){
+      fog=(preparedFog?.()??fogLayers()).map(({data,width,height})=>{
+        const c=document.createElement('canvas');c.width=width;c.height=height;
+        const g=c.getContext('2d'),image=g.createImageData(width,height);
+        image.data.set(data);g.putImageData(image,0,0);return c;
+      });
     }
-    g.putImageData(im,0,0);return c;
+    return fog;
   }
-  const fogBack=cloudTexture([76,102,151],17),fogFront=cloudTexture([111,91,136],53);
-
   // ── The day. A light page shows this canvas through invert(1) hue-rotate(180deg) contrast(1.25) saturate(1.25)
   // (site-theme.css): the night turned over. The day's own light and colours are drawn here as the night colours
   // that filter turns into them, so the day is a cosmos turned over: lit paper where the night was dark, tinted
@@ -493,14 +466,14 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     ctx.globalAlpha=.3*keep;ctx.drawImage(dayShadow,mid.x-rx*.32,mid.y-ry*.32,rx*.64,ry*.64);
     ctx.globalAlpha=1;
   }
-  function paintFog(texture,phase,alpha){
+  function paintFog(layer,phase,alpha){
     // The night's clouds turn over into blue blots on the day's paper; the day has its air and its lamp instead.
     if(daylight())return;
     ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=alpha;
     // The fog leans with the turn and comes back round with it.
     ctx.translate(w*.5+Math.sin(skyTime*.025+phase)*w*.026+eye.x*16-Math.sin(yaw)*27,h*.51+Math.cos(skyTime*.019+phase)*h*.024+eye.y*12);
     ctx.rotate(Math.sin(skyTime*.013+phase)*.055-Math.sin(yaw)*.035);
-    ctx.drawImage(texture,-w*.72,-h*.68,w*1.44,h*1.36);ctx.restore();
+    ctx.drawImage(clouds()[layer],-w*.72,-h*.68,w*1.44,h*1.36);ctx.restore();
   }
   function paintStars(layer,count){
     for(let i=0;i<count;i++){
@@ -560,14 +533,15 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       n.measurementKey=key;
       let subWidth=0;if(sub){ng.font=subFont;subWidth=ng.measureText(n.subtitle).width;}
       ng.font=font;
-      const textWidth=Math.max(ng.measureText(text).width,subWidth);
+      const titleWidth=ng.measureText(text).width;
+      const textWidth=Math.max(titleWidth,subWidth);
       const multiline=n.labelLines>1;
       n.labelWidth=Math.min(maxWidth,Math.max(50,textWidth+(multiline?8:4)));
-      const lines=multiline?lineCount(text,n.labelWidth-8,n.labelLines,false):1;
+      const lines=multiline&&titleWidth>n.labelWidth-8?lineCount(text,n.labelWidth-8,n.labelLines,false):1;
       n.titleHeight=lineHeight*lines+(multiline?2:0);n.labelHeight=n.titleHeight+subHeight;
       // A name that must be read is shown whole: as wide as it needs up to 260 px, over as many as three lines.
       n.fullWidth=Math.min(n.labelMaxWidth??260,Math.max(n.labelWidth,textWidth+8));
-      n.fullTitleHeight=lineHeight*lineCount(text,n.fullWidth-8,3)+2;n.fullHeight=n.fullTitleHeight+subHeight;
+      n.fullTitleHeight=lineHeight*(titleWidth>n.fullWidth-8?lineCount(text,n.fullWidth-8,3):1)+2;n.fullHeight=n.fullTitleHeight+subHeight;
     }
     // A scale's labels are measured in their own type, so a name never loses its end to a guess.
     for(const c of clusters)if(c.variant&&!underStars.has(c.variant)){ng.font=getComputedStyle(c.title).font||'12px sans-serif';c.textWidth=ng.measureText(c.title.textContent).width;}
@@ -1072,7 +1046,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
     ctx.beginFrame?.();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
     // The night's nebula is the night's own; turned over for the day it would lie on the paper as a cold stain.
     if(daylight())paintDay();else ctx.drawImage(nebula,0,0,w,h);
-    const count=Math.round(dust.length*design.density);paintStars(0,count);paintFog(fogBack,.2,.85);paintStars(1,count);paintFog(fogFront,2.4,.46);
+    const count=Math.round(dust.length*design.density);paintStars(0,count);paintFog(0,.2,.85);paintStars(1,count);paintFog(1,2.4,.46);
     // On a frame of the sky alone the middle of the scene (the ground's shade, the planes, lines, links and stars) is laid
     // again as the last full frame drew it; a full frame draws it and keeps it.
     keptRun=null;
