@@ -84,6 +84,9 @@ pub struct ReadingIndexSearch {
     records: Vec<Vec<ReadingField>>,
 }
 
+/// Record, preferred field, excerpt and all whole-field matches in source order.
+pub type ReadingMatch = (usize, Option<usize>, String, Vec<usize>);
+
 struct ReadingField {
     display: String,
     folded: String,
@@ -114,20 +117,32 @@ impl ReadingIndexSearch {
         Ok(Self { records })
     }
 
-    /// Return the first matching field per record. The browser owns its
-    /// address (route, step and quotation), never a guessed string offset.
-    pub fn search(&self, query: &str) -> Vec<(usize, Option<usize>, String)> {
+    /// Prefer the whole field over a substring, breaking ties in field order.
+    /// Retain every repetition. The browser owns each field's address
+    /// (route, step and quotation), never a guessed string offset.
+    pub fn search(&self, query: &str) -> Vec<ReadingMatch> {
         let phrase = reading_text(query).to_lowercase();
         self.records
             .iter()
             .enumerate()
             .filter_map(|(row, fields)| {
                 if phrase.is_empty() {
-                    return Some((row, None, String::new()));
+                    return Some((row, None, String::new(), Vec::new()));
                 }
-                fields.iter().enumerate().find_map(|(column, field)| {
-                    let offset = field.folded.find(&phrase)?;
-                    Some((row, Some(column), field.excerpt(offset, phrase.len())))
+                let mut partial = None;
+                let mut whole = Vec::new();
+                for (column, field) in fields.iter().enumerate() {
+                    if field.folded == phrase {
+                        whole.push(column);
+                    } else if whole.is_empty() && partial.is_none() {
+                        partial = field.folded.find(&phrase).map(|at| (column, field, at));
+                    }
+                }
+                if let Some(&column) = whole.first() {
+                    return Some((row, Some(column), fields[column].display.clone(), whole));
+                }
+                partial.map(|(column, field, at)| {
+                    (row, Some(column), field.excerpt(at, phrase.len()), whole)
                 })
             })
             .collect()
@@ -172,8 +187,9 @@ mod tests {
         let mut rows = vec![vec!["euch".to_string(), "finden".to_string()]];
         rows.extend(vec![
             vec![
-                "euch und finden".to_string(),
-                "euch\nfinden".to_string()
+                "euch finden und verlieren".to_string(),
+                "euch\nfinden".to_string(),
+                "EUCH finden".to_string()
             ];
             105
         ]);
@@ -181,7 +197,13 @@ mod tests {
         let index = ReadingIndexSearch::new(&serde_json::to_vec(&rows).unwrap()).unwrap();
         let matches = index.search("  EUCH  finden ");
         assert_eq!(matches.len(), 105);
-        assert_eq!(matches[104], (105, Some(1), "euch finden".to_string()));
+        assert_eq!(
+            matches[104],
+            (105, Some(1), "euch finden".to_string(), vec![1, 2])
+        );
+        let partial = index.search("find");
+        assert_eq!(partial[1].1, Some(0));
+        assert!(partial[1].3.is_empty());
         assert!(index.search("истина")[0].2.ends_with("ИСТИНА"));
         assert_eq!(index.search("  ").len(), rows.len());
     }
