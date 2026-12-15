@@ -14,48 +14,65 @@ import {readMedia} from '../../../../bonsai/lib/media.mjs';
 // A stand loads its own bonsai when it opens, and nothing of another's: the
 // manifests are small and always here, the modules come with their stand.
 // Vite transforms dynamic JSON imports into JavaScript modules in development.
-const json=module=>module.default;
+// Some browsers remember even a failed import for this document. A fragment gives
+// the retry a fresh module identity without changing the HTTP or offline cache key.
+function readData(load){
+  return load().catch(error=>{
+    if(!(error instanceof TypeError))throw error;
+    const source=/dynamically imported module:\s*(https?:\/\/\S+)$/i.exec(error.message)?.[1];
+    // Browsers that omit the URL can still rerun the original loader.
+    if(!source)return load();
+    const url=new URL(source);
+    const bundled=/^\/__research\/assets\/[\w-]+\.js$/.test(url.pathname)&&!url.search;
+    const local=import.meta.env.DEV&&url.pathname.startsWith('/__research/');
+    if(url.origin!==location.origin||url.username||url.password||(!bundled&&!local))throw error;
+    url.hash='retry';
+    return import(/* @vite-ignore */ url.href);
+  }).then(module=>module.default);
+}
+const optionalData=load=>load?readData(load):Promise.resolve(null);
+
 // The Antiquity collection also serves the shared library of another stand, which needs nothing else of Antiquity's.
 let collectionLoad=null;
 /** The Antiquity collection alone, loaded once. */
 export function loadAntiquityCollection(){
-  collectionLoad??=import('../../../../bonsai/antiquity/collection.json').then(json).catch(error=>{collectionLoad=null;throw error;});
+  collectionLoad??=readData(()=>import('../../../../bonsai/antiquity/collection.json')).catch(error=>{collectionLoad=null;throw error;});
   return collectionLoad;
 }
 // How the translations render the terms (bonsai/<stand>/renderings.json) lives in R2 with the word layer; absent, the stand shows no renderings.
-const RENDERINGS=import.meta.glob('../../../../bonsai/*/renderings.json',{import:'default'});
-const renderingsOf=profile=>RENDERINGS[`../../../../bonsai/${profile}/renderings.json`]?.()??Promise.resolve(null);
+const RENDERINGS=import.meta.glob('../../../../bonsai/*/renderings.json');
+const renderingsOf=profile=>optionalData(RENDERINGS[`../../../../bonsai/${profile}/renderings.json`]);
 const LOADERS=Object.freeze({
   aesthetics:()=>Promise.all([
-    import('../../../../bonsai/aesthetics/field.json'),
-    import('../../../../bonsai/aesthetics/library.json'),
-    import('../../../../bonsai/aesthetics/chronology.json'),
-    import('../../../../bonsai/aesthetics/identities.json'),
-    import('virtual:tos-aesthetics-place-labels'),
-  ]).then(([field,library,chronology,identities,placeLabels])=>({field:json(field),library:json(library),chronology:json(chronology),identities:json(identities),placeLabels:json(placeLabels)})),
+    readData(()=>import('../../../../bonsai/aesthetics/field.json')),
+    readData(()=>import('../../../../bonsai/aesthetics/library.json')),
+    readData(()=>import('../../../../bonsai/aesthetics/chronology.json')),
+    readData(()=>import('../../../../bonsai/aesthetics/identities.json')),
+    readData(()=>import('virtual:tos-aesthetics-place-labels')),
+  ]).then(([field,library,chronology,identities,placeLabels])=>({field,library,chronology,identities,placeLabels})),
   antiquity:()=>Promise.all([
-    loadAntiquityCollection().then(collection=>({default:collection})),
-    import('../../../../bonsai/antiquity/first-branches.json'),
-    import('../../../../bonsai/antiquity/chronology.json'),
-    import('../../../../bonsai/antiquity/places.json'),
-    import('../../../../bonsai/antiquity/identities.json'),
-    import('../../../../bonsai/shared/coastlines.json'),
-  ]).then(([collection,firstBranches,chronology,places,identities,basemap])=>({collection:json(collection),firstBranches:json(firstBranches),chronology:json(chronology),places:json(places),identities:json(identities),basemap:json(basemap)})),
+    loadAntiquityCollection(),
+    readData(()=>import('../../../../bonsai/antiquity/first-branches.json')),
+    readData(()=>import('../../../../bonsai/antiquity/chronology.json')),
+    readData(()=>import('../../../../bonsai/antiquity/places.json')),
+    readData(()=>import('../../../../bonsai/antiquity/identities.json')),
+    readData(()=>import('../../../../bonsai/shared/coastlines.json')),
+  ]).then(([collection,firstBranches,chronology,places,identities,basemap])=>({collection,firstBranches,chronology,places,identities,basemap})),
   zarathustra:()=>Promise.all([
-    import('../../../../bonsai/zarathustra/chronology.json'),
-    import('../../../../bonsai/zarathustra/places.json'),
-    import('../../../../bonsai/zarathustra/identities.json'),
-    import('../../../../bonsai/shared/coastlines.json'),
-    import('./bonsai/zarathustra/core.mjs').then(json),
+    readData(()=>import('../../../../bonsai/zarathustra/chronology.json')),
+    readData(()=>import('../../../../bonsai/zarathustra/places.json')),
+    readData(()=>import('../../../../bonsai/zarathustra/identities.json')),
+    readData(()=>import('../../../../bonsai/shared/coastlines.json')),
+    readData(()=>import('./bonsai/zarathustra/core.mjs')),
     // These readings already live in the shared reader. Keep the data chunk independent of the app.
-    import('../../../../bonsai/zarathustra/core/semantic-uses.json',{with:{type:'json'}}).then(json),
+    readData(()=>import('../../../../bonsai/zarathustra/core/semantic-uses.json',{with:{type:'json'}})),
     renderingsOf('zarathustra'),
-  ]).then(([chronology,places,identities,basemap,core,semanticUses,renderings])=>({chronology:json(chronology),places:json(places),identities:json(identities),basemap:json(basemap),core:{...core,semanticUses},renderings})),
+  ]).then(([chronology,places,identities,basemap,core,semanticUses,renderings])=>({chronology,places,identities,basemap,core:{...core,semanticUses},renderings})),
   // The Population stand reads its members and their lives; the graft map stays with the export.
   population:()=>Promise.all([
-    import('../../../../bonsai/population/population.json'),
-    import('../../../../bonsai/population/chronology.json'),
-  ]).then(([population,chronology])=>({population:json(population),chronology:json(chronology)})),
+    readData(()=>import('../../../../bonsai/population/population.json')),
+    readData(()=>import('../../../../bonsai/population/chronology.json')),
+  ]).then(([population,chronology])=>({population,chronology})),
 });
 const BONSAI={
   aesthetics:Object.freeze({manifest:aestheticsManifest}),
@@ -65,24 +82,13 @@ const BONSAI={
 };
 const loading=new Map();
 // A stand's philological core (bonsai/<stand>/terms.json) comes with it where the stand keeps one.
-const TERMS=import.meta.glob('../../../../bonsai/*/terms.json',{import:'default'});
-const termsOf=profile=>TERMS[`../../../../bonsai/${profile}/terms.json`]?.()??Promise.resolve(null);
-
-// The module loader reuses successful imports. Allow a single retry of a failed
-// data fetch before rejecting the shared promise, without restarting the reader.
-async function readStand(profile){
-  const read=()=>Promise.all([LOADERS[profile](),termsOf(profile)]);
-  try{return await read();}
-  catch(error){
-    if(!(error instanceof TypeError))throw error;
-    return read();
-  }
-}
+const TERMS=import.meta.glob('../../../../bonsai/*/terms.json');
+const termsOf=profile=>optionalData(TERMS[`../../../../bonsai/${profile}/terms.json`]);
 
 /** Load a stand's bonsai modules once; later calls share the same load. */
 export function loadBonsai(profile){
   if(!LOADERS[profile])return Promise.resolve(null);
-  if(!loading.has(profile))loading.set(profile,readStand(profile).then(([modules,terms])=>(BONSAI[profile]=Object.freeze({...BONSAI[profile],...modules,terms}))).catch(error=>{loading.delete(profile);throw error;}));
+  if(!loading.has(profile))loading.set(profile,Promise.all([LOADERS[profile](),termsOf(profile)]).then(([modules,terms])=>(BONSAI[profile]=Object.freeze({...BONSAI[profile],...modules,terms}))).catch(error=>{loading.delete(profile);throw error;}));
   return loading.get(profile);
 }
 
