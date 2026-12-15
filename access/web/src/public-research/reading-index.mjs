@@ -148,11 +148,17 @@ function atUnits(index,chapter,focus){
 
 // Each route is shown once, ranked by its nearest occurrence. Keep every return,
 // including repeated use of the same words at two distinct steps of a route.
+// A whole paragraph may be addressed either implicitly or by explicit
+// offsets. Compare its extent in the chapter without changing the stored ID.
+export function sameExtent(a,b){
+  return !!a&&!!b&&a.a===b.a&&a.b===b.b&&a.s===b.s&&a.e===b.e;
+}
+
 export function returnsAt(index,chapter,cite){
   const focus=rangeOf(cite,chapter),groups=new Map(),ranges=new Map();
   if(!focus)return {rows:[],ranges:[]};
   for(const {hit,loc} of atUnits(index,chapter,focus)){
-    const exact=['a','s','b','e'].every(k=>focus[k]===loc[k]);
+    const exact=sameExtent(focus,loc);
     const overlaps=!(loc.b===focus.a&&loc.e<=focus.s||loc.a===focus.b&&loc.s>=focus.e);
     const rank=exact?0:overlaps?1:2;
     const key=citationId(hit.cite);
@@ -242,7 +248,9 @@ function catalogue(items){
 function prepareBatch(state){
   const start=state.offset;
   const fields=state.records.slice(start,start+64).map(readingFields);
-  const native=createReadingSearch(fields.map(lines=>lines.map(line=>line.value)));
+  // A JSON escape can contain a lone UTF-16 surrogate. Send only Unicode
+  // scalars to the UTF-8 binding, preserving the original record for display.
+  const native=createReadingSearch(fields.map(lines=>lines.map(line=>line.value.toWellFormed())));
   state.batches.push({native,fields,start});
   state.offset+=fields.length;
 }

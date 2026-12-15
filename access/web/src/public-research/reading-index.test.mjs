@@ -23,6 +23,9 @@ test('same paragraph keeps distinct quotes, encounter counts and the original st
   expect(matchingReturns(rows,2).map(row=>[row.id,row.hits.map(h=>[h.i,h.j])])).toEqual([['a',[[0,0]]],['c',[[0,0]]]]);
   expect(matchingReturns(rows,0)[0].hits).toHaveLength(2);
   expect(ranges.map(range=>range.ids.size)).toEqual([1,1,2]);
+  const full=readingIndex({routes:[{...path,steps:[step(cite(0,14))]}]});
+  const {s,e,...implicit}=first;
+  expect(returnsAt(full,chapter,implicit).rows[0].hits[0].rank).toBe(0);
   const ordered=bookSteps(path,new Map([[chapter.key,chapter]]));
   expect(ordered.map(x=>[x.i,x.j])).toEqual([[0,1],[1,0],[0,0]]);
   expect(path.steps[0].cites[0]).toEqual(second);
@@ -33,6 +36,7 @@ test('a search inside a route leads to the matching step and the exact words',()
   expect(searchReadings([route],'EUCH  finden')).toMatchObject([{i:1,j:1,sample:'euch finden'}]);
   expect(searchReadings([route],'мысли')).toMatchObject([{i:1,j:0}]);
   expect(searchReadings([path],'мысли')).toEqual([]);
+  expect(searchReadings([{title:'Name\ud800'},route],'euch finden')).toMatchObject([{i:1,j:1}]);
   expect(searchReadings([{title:'Wahn',forms:{},steps:{}}],'wahn')).toHaveLength(1);
   expect(searchReadings([{title:'Безумие',forms:new Set(['Wahn'])}],'wahn')).toHaveLength(1);
 });

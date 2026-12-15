@@ -7,7 +7,7 @@ import {wordsOf,WORK,rangeOf,rawOffset,citeOfSelection} from './bench/place.mjs'
 import {chapterName} from './fragments.mjs';
 import {citationId,citedPlaces} from './research-index.mjs';
 import {listenButton,stopPassageVoice} from './passage-voice.mjs';
-import {readStudy,readingIndex,standReading,returnsAt,bookSteps,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
+import {readStudy,readingIndex,standReading,returnsAt,sameExtent,bookSteps,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
 import './reading-view.css';
 
 const block=(cls,...items)=>{const box=el('div',cls);box.append(...items.filter(Boolean));return box;};
@@ -79,6 +79,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     const {a,b}=rangeOf(c,books.get(c.c));
     return c.c+':'+(a+1)+(a===b?'':'–'+(b+1));
   };
+  const sameWords=(a,b)=>a.w===b.w&&a.c===b.c&&
+    sameExtent(rangeOf(a,books.get(a.c)),rangeOf(b,books.get(b.c)));
   const wording=new WeakMap(),orderedSteps=new WeakMap();
   const words=c=>{
     if(!wording.has(c))wording.set(c,wordsOf(c,books.get(c.c)));
@@ -365,7 +367,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     return r.steps.map((s,i)=>({i,j:current.i===i?current.j:0,cite:s.cites[current.i===i?current.j:0]}));
   }
   function pinAction(cite,button){
-    const same=pinned&&citationId(cite)===citationId(pinned);
+    const same=pinned&&sameWords(cite,pinned);
     if(pinned&&!same)return {label:say('Сравнить','Compare')+' · '+address(pinned),run:()=>compareWith(cite,pinned,button)};
     return {label:same?say('Снять','Unpin'):say('Закрепить','Pin'),run:()=>{
       pinned=same?null:cite;drawRight();
@@ -377,11 +379,11 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   }
   function withPassage(button,cite,title,label,run,source){
     if(!cite)return button;
-    const compare=source&&citationId(cite)!==citationId(source);
+    const compare=source&&!sameWords(cite,source);
     return contextActions.attach(button,()=>{
       const actions=[{label,run}];
       if(compare)actions.push({label:say('Сравнить с выделением','Compare with selection'),run:()=>compareWith(cite,source,button)});
-      if(!compare||!pinned||citationId(pinned)!==citationId(source))actions.push(pinAction(cite,button));
+      if(!compare||!pinned||!sameWords(pinned,source))actions.push(pinAction(cite,button));
       return {caption:address(cite),title,detail:'«'+excerpt(words(cite),139)+'»',actions};
     },{split:!!source});
   }
@@ -660,8 +662,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     for(const row of list){
       const go=()=>inspect(row.cite,{filter:0});
       const count=sectionName('paths')+' · '+row.ids.size;
-      const item=listItem(words(row.cite),count,go,citationId(row.cite)===citationId(cite));
-      if(pinned&&citationId(row.cite)===citationId(pinned))item.append(el('small','rm-pin-label',say('Закреплено','Pinned')));
+      const item=listItem(words(row.cite),count,go,sameWords(row.cite,cite));
+      if(pinned&&sameWords(row.cite,pinned))item.append(el('small','rm-pin-label',say('Закреплено','Pinned')));
       body.append(withPassage(item,row.cite,count,say('К словам','To text'),go));
     }
     show(say('Цитаты','Quotations')+' · '+address(cite),body);
@@ -748,7 +750,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     const tools=block('rm-row',action(say('Контекст','Context'),()=>{dialog.close();void fragments.showChapter(cite.c,cite);},'rm-link'));
     if(ranges.length)tools.append(action(say('Цитаты','Quotes')+' · '+ranges.length,()=>selectWords(ranges,cite),'rm-link'));
     tools.append(action(pinned?say('Снять','Unpin')+' '+address(pinned):say('Закрепить','Pin'),()=>{pinned=pinned?null:cite;drawRight();},'rm-link'));
-    if(pinned&&citationId(pinned)!==citationId(cite))tools.append(action(say('Сравнить','Compare'),()=>compareWith(cite),'rm-secondary'));
+    if(pinned&&!sameWords(pinned,cite))tools.append(action(say('Сравнить','Compare'),()=>compareWith(cite),'rm-secondary'));
     if(bench)tools.append(action(say('На Верстак','To workbench'),async()=>{
       const ticket=request;
       try{
