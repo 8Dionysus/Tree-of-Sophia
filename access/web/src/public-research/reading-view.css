@@ -93,6 +93,20 @@
 #tree .rm-pad,#tree .rm-subject,#tree .rm-pair>.rm-passage{padding:22px 28px}
 #tree .rm-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #tree .rm-subject{max-height:70dvh;overflow:auto}
+#tree .rm-sheet>.rm-tabs{display:none}
+#tree .rm-scope{padding:0 0 8px;border-bottom:1px solid var(--ps-line);margin:0 0 8px}
+#tree .rm-joint{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#tree .rm-joint::before{content:'∩';color:var(--ps-gold);font:1.3em var(--ps-serif)}
+#tree .rm-reader .rm-joint .rm-icon{border:0;color:var(--ps-muted)}
+#tree .rm-rank-note{display:block;padding:6px 4px 2px}
+#tree .rm-returns q{quotes:'«' '»';overflow-wrap:anywhere}
+#tree .rm-sheet .rm-returns q{font-size:1.1em;color:var(--ps-text)}
+#tree .rm-sheet .rm-returns mark{color:var(--ps-ink)}
+#tree .rm-reader .rm-anchor,#tree .rm-reader .rm-pivot{justify-content:flex-start;color:var(--rm-accent);padding:4px 6px}
+#tree .rm-reader .rm-anchor{font:italic var(--rm-body)/1.38 var(--ps-serif);border-radius:0;border-left:2px solid var(--ps-gold);padding-left:12px;margin-bottom:9px}
+#tree .rm-reader .rm-pivot{font:1.16em/1.32 var(--ps-serif);min-width:0;margin-right:auto}
+#tree .rm-sheet .rm-tabs button:disabled{opacity:.65}
+#tree .rm-sheet .rm-item:focus-visible{outline-offset:-2px}
 #tree .rm-pair>:first-child{background:var(--rm-card);border-right:1px solid var(--ps-line)}
 #tree .rm-reader .rm-find{font:max(16px,var(--rm-body)) var(--ps-sans);background:transparent;color:inherit;border:0;border-bottom:1px solid var(--ps-line-strong);width:100%;margin-bottom:12px;padding:10px}
 #tree .rm-notice:not(:empty){position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:var(--rm-card);border:1px solid var(--ps-gold-line);color:var(--ps-ink);padding:11px 20px;border-radius:8px;max-width:90%;pointer-events:none}
@@ -133,6 +147,7 @@
 #tree .rm-returns summary{padding:10px 6px;min-height:var(--tos-tap)}
 #tree .rm-returns details[open]{padding-left:14px;border-left:2px solid var(--ps-line)}
 #tree .rm-compare>.rm-tabs{justify-content:center;padding:6px}
+#tree .rm-reader .rm-back{margin:4px 15px;max-width:calc(100% - 30px)}
 #tree .rm-extract{display:none}
  #tree .rm-reader button:focus-visible{outline-offset:-2px}
 #tree .rm-reader .rm-item.is-on{background:#83d3bc0d}
@@ -151,6 +166,8 @@
   #tree .rm-reader :is(.rm-link,.rm-secondary,.rm-tabs button,.rm-tags button){font-size:var(--rm-control);padding-inline:7px}
   #tree .rm-reader kbd{display:none}
   #tree .rm-reader .rm-stop b{width:36px;height:36px}
+  #tree .rm-returns .cx-split{width:100%;align-items:center}
+  #tree .rm-returns .cx-split .cx-more{color:var(--rm-accent);border-radius:6px}
   #tree .rm-reader .rm-label{font-size:var(--rm-control)}
 }
 /* Wide desks have a fourth, independently scrollable column for returns. */
@@ -209,7 +226,14 @@
   #tree .rm-passage{margin-top:0}
   #tree .rm-passage h3,#tree .rm-reader h3{font-size:var(--rm-body)}
   #tree .rm-reader blockquote{max-height:none}
-  #tree .rm-reader .rm-subject{max-height:calc(88dvh - 70px)}
+  #tree .rm-reader .rm-subject{max-height:calc(88dvh - 70px);padding:6px 12px}
+  #tree .rm-reader .rm-popup.rm-wide:has(.rm-sheet){width:100vw;max-width:100vw;max-height:100dvh;border-radius:0;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  #tree .rm-sheet .rm-pair{grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+  #tree .rm-reader .rm-sheet .rm-subject{max-height:calc(100dvh - 58px)}
+  #tree .rm-reader .rm-sheet .rm-pivot{font-size:var(--rm-control)}
+  #tree .rm-reader .rm-sheet .rm-anchor{display:block;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:var(--rm-control);margin-bottom:0}
+  #tree .rm-reader .rm-sheet .rm-scope{margin-bottom:0;padding-bottom:0}
+  #tree .rm-reader .rm-sheet .rm-tabs button{font-size:var(--rm-small)}
   #tree .rm-reader .rm-tabs button{padding-inline:5px}
   #tree .rm-reader .rm-pophead{position:static}
   #tree .rm-query{position:static}
@@ -229,6 +253,18 @@
   #tree .rm-reader blockquote{max-height:none;overflow:visible}
   #tree .rm-reader .rm-pair{display:block}
   #tree .rm-reader .rm-subject{max-height:none;overflow:visible}
+  #tree .rm-sheet>.rm-tabs{display:flex;padding:4px 12px;background:var(--rm-card);border-bottom:1px solid var(--ps-line)}
+  #tree .rm-sheet>.rm-tabs button{flex:1 1 auto}
+  #tree .rm-sheet[data-section=topics] .rm-subject:last-child,
+  #tree .rm-sheet[data-section=routes] .rm-subject:first-child{display:none}
+  #tree .rm-sheet .rm-pair>:first-child{border-right:none}
+  #tree .rm-sheet .rm-subject{padding:14px 15px}
+  #tree .rm-reader .rm-sheet .rm-scope .rm-tabs button{flex:auto}
+  #tree .rm-reader .rm-sheet .rm-anchor{font-size:var(--rm-control);margin-bottom:2px}
+  #tree .rm-sheet .rm-returns .rm-tabs button{font-size:var(--rm-detail);padding-inline:5px}
+  #tree .rm-reader .rm-sheet .rm-pivot{font-size:var(--rm-control)}
+  #tree .rm-reader .rm-sheet .rm-scope{margin-bottom:4px;padding-bottom:5px}
+  #tree .rm-popup:has(.rm-sheet) .rm-pophead{position:static}
   #tree .rm-reader .rm-popup{max-height:97dvh;max-width:100vw}
   #tree .rm-reader .rm-notice:not(:empty){width:93%;padding:10px 13px;font-size:var(--rm-small)}
   #tree .rm-reader .rm-pophead h3{font-size:var(--rm-body)}

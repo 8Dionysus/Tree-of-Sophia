@@ -1,6 +1,6 @@
 // Navigation only. Entries name records in their own collection. A shared paragraph
 // or a shared topic never creates an edge between statements in the stand.
-import {citationId} from './research-index.mjs';
+import {citationId,createReadingSearch} from './research-index.mjs';
 import {rangeOf,WORK} from './bench/place.mjs';
 import {loadChapter,compareChapters} from './bench/witnesses.mjs';
 import {citeIssues} from '../../../../bonsai/lib/witnesses.mjs';
@@ -167,6 +167,35 @@ export function returnsAt(index,chapter,cite){
   return {rows,ranges:[...ranges.values()].sort((x,y)=>x.a-y.a||x.s-y.s||x.b-y.b||x.e-y.e)};
 }
 
+// One route can quote the selection at one step and its neighbour at another.
+// Within a filter, promote the first matching step and keep its siblings.
+export function matchingReturns(rows,rank){
+  if(rank===-1)return rows;
+  const result=[];
+  for(const {id,hits} of rows){
+    const matches=hits.filter(hit=>hit.rank===rank);
+    if(matches.length)result.push({id,hits:matches});
+  }
+  return result;
+}
+
+// Both fragments use displayed offsets in the same German units. A repeated
+// word elsewhere in a line must not be mistaken for the selected occurrence.
+export function splitQuote(units,selection){
+  let text='',start,end;
+  for(const u of units){
+    const target=selection[u.index-selection[0].index];
+    if(text)text+=' ';
+    if(target&&target.to>u.from&&target.from<u.to){
+      start??=text.length+Math.max(0,target.from-u.from);
+      end=text.length+Math.min(u.to,target.to)-u.from;
+    }
+    text+=u.text.slice(u.from,u.to);
+  }
+  if(start==null)return [text,'',''];
+  return [text.slice(0,start),text.slice(start,end),text.slice(end)];
+}
+
 export function standReading(core,tr){
   const routes=[],subjects=new Map();
   for(const chain of core.chains??[]){
@@ -183,41 +212,72 @@ export function standReading(core,tr){
   return readingIndex({routes,topics:[...subjects.values()]});
 }
 
-// Keep search off the opening path. Each match carries the exact step and
-// quotation that supplied the words, even when the route has a different title.
-const searchText=new WeakMap();
-const fold=s=>s.toLowerCase().replace(/\s+/gu,' ').trim();
-function searchable(record){
-  if(!searchText.has(record)){
-    const lines=[];
-    const put=(value,i,j=0)=>{
-      if(named(value))lines.push({value,key:fold(value),i,j});
-    };
-    for(const value of [record.title,record.text,record.scope,record.question,record.conclusion,
-      record.limit,record.counterreading,record.alternative,record.id])put(value);
-    // Only word families have a Set of forms, built here from validated terms.
-    // Extra fields in a reading file must not turn a topic into a family or route.
-    if(record.forms instanceof Set)for(const form of record.forms)put(form);
-    if(Array.isArray(record.steps))for(const [i,step] of record.steps.entries()){
-      if(!Array.isArray(step?.cites))continue;
-      put(step.title,i);put(step.reading,i);
-      step.cites.forEach((cite,j)=>put(cite?.q,i,j));
-    }
-    searchText.set(record,lines);
+// Preserve field order and citation pointers in the adapter. Text matching,
+// normalization and excerpt boundaries are owned by tos-query.
+function readingFields(record){
+  const lines=[];
+  const put=(value,i,j=0)=>{
+    if(named(value))lines.push({value,i,j});
+  };
+  for(const value of [record.title,record.text,record.scope,record.question,record.conclusion,
+    record.limit,record.counterreading,record.alternative,record.id])put(value);
+  if(record.forms instanceof Set)for(const form of record.forms)put(form);
+  if(Array.isArray(record.steps))for(const [i,step] of record.steps.entries()){
+    if(!Array.isArray(step?.cites))continue;
+    put(step.title,i);put(step.reading,i);
+    step.cites.forEach((cite,j)=>put(cite?.q,i,j));
   }
-  return searchText.get(record);
+  return lines;
+}
+
+const searches=new WeakMap();
+function catalogue(items){
+  if(!searches.has(items))searches.set(items,{records:[...items.values()],batches:[],offset:0});
+  return searches.get(items);
+}
+
+// A single WASM transfer of the 943-route reading blocked the first key for
+// about 100 ms. Prepare the open catalogue between browser tasks. A query
+// arriving early consumes the remainder in order, never a partial result.
+function prepareBatch(state){
+  const start=state.offset;
+  const fields=state.records.slice(start,start+64).map(readingFields);
+  const native=createReadingSearch(fields.map(lines=>lines.map(line=>line.value)));
+  state.batches.push({native,fields,start});
+  state.offset+=fields.length;
+}
+
+export async function prepareReadingSearch(items){
+  if(searches.has(items))return;
+  const state=catalogue(items);
+  while(state.offset<state.records.length){
+    if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+    else await new Promise(resolve=>setTimeout(resolve,0));
+    if(searches.get(items)!==state||state.offset===state.records.length)return;
+    prepareBatch(state);
+  }
 }
 
 export function searchReadings(items,query){
-  const needle=fold(query),hits=[];
-  for(const record of items){
-    if(!needle){hits.push({record});continue;}
-    const line=searchable(record).find(x=>x.key.includes(needle));
-    if(!line)continue;
-    const at=line.key.indexOf(needle),start=Math.max(0,at-43),end=at+needle.length+60;
-    const text=line.value.replace(/\s+/gu,' ').trim();
-    hits.push({record,i:line.i,j:line.j,
-      sample:line.value===record.title?'':(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'')});
+  if(!query)return Array.from(items.values(),record=>({record}));
+  const state=catalogue(items);
+  while(state.offset<state.records.length)prepareBatch(state);
+  const hits=[];
+  for(const {native,fields,start} of state.batches){
+    for(const [row,column,sample] of native.search(query)){
+      const record=state.records[start+row];
+      if(column===null){hits.push({record});continue;}
+      const {value,i,j}=fields[row][column];
+      hits.push({record,i,j,sample:value===record.title?'':sample});
+    }
   }
   return hits;
+}
+
+export function releaseReadingSearch(index){
+  if(!index)return;
+  for(const items of [index.paths,index.subjects,index.questions,index.places,index.families]){
+    for(const {native} of searches.get(items)?.batches??[])native.free();
+    searches.delete(items);
+  }
 }
