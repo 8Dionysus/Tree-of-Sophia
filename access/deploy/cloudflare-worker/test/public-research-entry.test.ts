@@ -18,7 +18,29 @@ function fixture(fetchAsset: (request: Request) => Promise<Response> | Response,
   return { paths, fetch: (request: Request) => worker.fetch(request, env as never, {} as never) };
 }
 
-test("a failed HTML origin returns a localized, uncached 503 without reflecting the request or replacing assets", async () => {
+test("entry logs distinguish browser reports from asset failures and discard private fields", async t => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const origin = "https://treeofsophia.com";
+  const app = fixture(() => new Response("private body", {headers: {"Content-Type":"text/html"}}));
+  const record = {id:"123456789abc", stage:"data-retry", stand:"zarathustra", entry:"app-DohYv2nx.js",
+    asset:"core-HBJGV-pl.js", status:503, mime:"html", ms:212, online:true, controlled:true, error:"TypeError"};
+  const post = (data: object, from = origin) => app.fetch(new Request(origin + "/__diagnostics/entry", {
+    method:"POST", headers:{Origin:from, "Sec-Fetch-Site":"same-origin", "X-ToS-Entry":JSON.stringify(data)}
+  }));
+  assert.equal((await post(record,"https://other.invalid")).status,403);
+  assert.equal((await post({...record, asset:"core.js?private"})).status,400);
+  assert.equal((await post({...record, error:"private error"})).status,400);
+  assert.equal(warn.mock.callCount(),0);
+  assert.equal((await post({...record, stack:"private stack"})).status,204);
+  assert.deepEqual(warn.mock.calls[0].arguments,[{message:"tos.entry",source:"browser",...record}]);
+  const response = await app.fetch(new Request(origin + "/__research/assets/core-HBJGV-pl.js?tos-retry=1&item=private"));
+  assert.equal(response.status,200);
+  assert.deepEqual(warn.mock.calls[1].arguments,[{message:"tos.entry",source:"worker",stage:"asset",
+    asset:record.asset,retry:true,status:200,mime:"html"}]);
+});
+
+test("a failed HTML origin returns a localized, uncached 503 without reflecting the request or replacing assets", async t => {
+  const log = t.mock.method(console, "error", () => {});
   const app = fixture(request => {
     if (new URL(request.url).pathname === "/home/") throw new Error("private origin details");
     return new Response("upstream error", { status: 502 });
@@ -31,6 +53,9 @@ test("a failed HTML origin returns a localized, uncached 503 without reflecting 
     assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
     const html = await response.text();
     assert.match(html, /Технические неполадки/);
+    const id = html.match(/class="problem-code">#([0-9a-f]{12})</)?.[1];
+    assert.ok(id);
+    assert.equal(log.mock.calls.at(-1).arguments[0].id,id);
     assert.match(html, /href="">Повторить/);
     assert.doesNotMatch(html, /private|upstream error/);
     assert.equal(await (await app.fetch(new Request(request, { method: "HEAD" }))).text(), "");

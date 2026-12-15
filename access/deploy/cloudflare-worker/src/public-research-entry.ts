@@ -1,5 +1,6 @@
 import { isPrivateReadAsset, publicDownloadAsset, publicPrototypeAsset, publicReadDataAsset, publicReadingPage, standList, withReaderSecurity } from "./public-prototypes.ts";
 import { localizeHead, HEADS } from "./public-head.ts";
+import { entryReport, logAsset } from "./entry-log.ts";
 import { resolveLocale } from "../../../../bonsai/lib/locale-tag.mjs";
 import { entryProblem } from "../../../web/src/entry-problem.mjs";
 
@@ -36,10 +37,15 @@ async function documentResponse(request: Request, load: () => Promise<Response>)
   if (response && response.status < 500) return response;
   if (response) await response.body?.cancel().catch(() => {});
   const url = new URL(request.url);
+  const id = crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+  console.error({message: "tos.entry", source: "worker", stage: "document", id,
+    stand: url.pathname.match(/^\/(antiquity|aesthetics|population|zarathustra)\//)?.[1]
+      ?? (url.pathname.startsWith("/read/") ? "library" : "home"),
+    status: response?.status ?? 0, served: 503});
   const locale = resolveLocale(url.searchParams.get("lang"), null)
     ?? resolveLocale(url.pathname.match(/^\/read\/([^/]+)\//)?.[1], null)
     ?? resolveLocale(request.headers.get("Accept-Language")?.split(",")[0]?.split(";")[0]);
-  const { lang, title, site, content } = entryProblem(locale);
+  const { lang, title, site, content } = entryProblem(locale, undefined, id);
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${title} · ${site}</title><link rel="stylesheet" href="/__research/entry-status.css">
@@ -187,6 +193,7 @@ const standLists = new WeakMap<Fetcher, () => Promise<readonly string[]>>();
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/__diagnostics/entry") return entryReport(request, url);
     if (url.pathname === "/health" || ["/api/", "/__edge/", "/static/"].some(prefix => url.pathname.startsWith(prefix))) {
       return notFound(env, request);
     }
@@ -251,7 +258,11 @@ export default {
         return redirectPath(url, `/${oldStand}/`);
       }
       url.pathname = `/${tail}`;
-      return withReaderSecurity(await env.ASSETS.fetch(new Request(url, request)));
+      let response: Response;
+      try { response = await env.ASSETS.fetch(new Request(url, request)); }
+      catch (error) { logAsset(url, null); throw error; }
+      logAsset(url, response);
+      return withReaderSecurity(response);
     }
 
     const indexedPage = /^\/([a-z0-9][a-z0-9-]*)\/index\.html$/.exec(url.pathname)?.[1];
