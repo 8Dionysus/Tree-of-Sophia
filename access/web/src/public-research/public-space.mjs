@@ -2396,7 +2396,15 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function toggleSheet(){if(desktop()){reading.scrollTo?.({top:0,behavior:'smooth'});return;}if(sheetFull){sheetFull=false;reading.scrollTop=0;renderColumn();return;}const wasOpen=columnOpen;columnOpen=!columnOpen;renderColumn();refitAfter(wasOpen);}
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
   let sheetFull=false;
-  reading.addEventListener('scroll',()=>{if(sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;sheetFull=true;shell.dataset.sheet='full';},{passive:true});
+  reading.addEventListener('scroll',()=>{
+    if(sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;
+    // Auto-expansion is part of the scroll. Keep the text under the finger:
+    // a moving button can otherwise deliver a tap to the illustration below.
+    const top=reading.getBoundingClientRect().top,scroll=reading.scrollTop;
+    sheetFull=true;shell.dataset.sheet='full';
+    reading.getAnimations?.().find(a=>a.transitionProperty==='max-height')?.finish();
+    reading.scrollTop=Math.max(0,scroll+reading.getBoundingClientRect().top-top);
+  },{passive:true});
   // The sheet also follows the finger by its top bar, as a bottom sheet does: a pull up raises it one step, a pull down lowers it one.
   // The title's tap does the same for a pointer that does not drag, and for the keyboard.
   function raiseSheet(){if(!columnOpen){toggleSheet();return;}if(!sheetFull){sheetFull=true;shell.dataset.sheet='full';}}
