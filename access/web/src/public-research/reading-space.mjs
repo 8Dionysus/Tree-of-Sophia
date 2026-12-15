@@ -2,7 +2,7 @@
 // this lens is merged into the saved sky, its labels, or the research model.
 import {mountConstructorSky} from '../../constructor/sky.mjs';
 import {btn,el} from './bench/views/dom.mjs';
-import {bookSteps,matchingReturns,routeCrossings,splitQuote} from './reading-index.mjs';
+import {bookSteps,comparisonPoint,matchingReturns,routeCrossings,splitQuote} from './reading-index.mjs';
 import {fragmentOf} from '../../../../bonsai/lib/witnesses.mjs';
 import {currentTheme,THEMES} from './site-theme.mjs';
 import './reading-space.css';
@@ -403,7 +403,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
       side.dataset.strand=key;
       const label=key.toUpperCase()+' · '+step+' '+(i+1)+(s.cites.length>1?' · '+quote+' '+(j+1):'')+' · '+address(cite);
       const select=action(label+' ↗',()=>read(cite,target),'rs-open-step');
-      const sameChapter=cite.c===other.cite.c;
+      const sameChapter=!target.ambiguous&&!other.ambiguous&&cite.c===other.cite.c;
       const text=quotation(cite,sameChapter,sameChapter&&fragmentOf(other.cite,books.get(cite.c),'de').units);
       side.append(select,el('h3','',path.title),text);
       if(s.reading||s.title)side.append(el('p','',s.reading||s.title));
@@ -446,7 +446,8 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
       catch{if(turn===ticket&&live())detail.replaceChildren(el('p','',say('Недоступно','Unavailable')));return;}
       if(turn!==ticket||!live())return;
     }
-    pair=next;flanks=turns;
+    for(const [id,p] of turns)turns.set(id,comparisonPoint(p,books));
+    pair={...next,a:turns.get('a0'),b:turns.get('b0')};flanks=turns;
     pairText();drawPair();
     if(focus)detail.querySelector('.rs-occurrences')?.focus({preventScroll:true});
   }
@@ -548,6 +549,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
         loading=false;
       }
       ordered=view.order==='text'?bookSteps(route,books):route.steps.map((s,n)=>({i:n,j:n===i?j:0,cite:s.cites[n===i?j:0]}));
+      if(view.compareQuotes)ordered=ordered.map(p=>comparisonPoint(p,books));
       active=ordered.findIndex(x=>x.i===i&&x.j===j);
     }else{
       items=matchingReturns(data(),view.rank);

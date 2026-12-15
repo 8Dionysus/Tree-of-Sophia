@@ -167,30 +167,24 @@ export function sameExtent(a,b){
   return !!a&&!!b&&a.a===b.a&&a.b===b.b&&a.s===b.s&&a.e===b.e;
 }
 
-// The route comparison needs just the hits, not the reader's full index
-// of ranges, citation IDs and sorted route groups for each quotation.
-function eachReturn(index,chapter,cite,visit){
-  const focus=rangeOf(cite,chapter);
-  if(!focus)return;
-  for(const {hit,loc} of atUnits(index,chapter,focus)){
-    const exact=sameExtent(focus,loc);
-    const overlaps=!(loc.b===focus.a&&loc.e<=focus.s||loc.a===focus.b&&loc.s>=focus.e);
-    const rank=exact?0:overlaps?1:2;
-    visit(hit,loc,rank);
-  }
+function returnRank(focus,loc){
+  if(sameExtent(focus,loc))return 0;
+  return loc.b===focus.a&&loc.e<=focus.s||loc.a===focus.b&&loc.s>=focus.e?2:1;
 }
 
 // Each route is shown once, ranked by its nearest occurrence. Keep every return,
 // including repeated use of the same words at two distinct steps of a route.
 export function returnsAt(index,chapter,cite){
-  const groups=new Map(),ranges=new Map();
-  eachReturn(index,chapter,cite,(hit,loc,rank)=>{
+  const focus=rangeOf(cite,chapter),groups=new Map(),ranges=new Map();
+  if(!focus)return {rows:[],ranges:[]};
+  for(const {hit,loc} of atUnits(index,chapter,focus)){
+    const rank=returnRank(focus,loc);
     const key=citationId(hit.cite);
     if(!ranges.has(key))ranges.set(key,{...loc,cite:hit.cite,ids:new Set()});
     ranges.get(key).ids.add(hit.id);
     if(!groups.has(hit.id))groups.set(hit.id,{id:hit.id,hits:[]});
     groups.get(hit.id).hits.push({...hit,rank});
-  });
+  }
   const rows=[...groups.values()];
   for(const row of rows)row.hits.sort((x,y)=>x.rank-y.rank);
   rows.sort((a,b)=>a.hits[0].rank-b.hits[0].rank);
@@ -209,6 +203,15 @@ export function matchingReturns(rows,rank){
   return result;
 }
 
+// The author's wider grounds stay on the step. A quotation within them
+// is useful for comparison only if its exact location can be recovered.
+export function comparisonPoint(point,books){
+  const {cite}=point;
+  if(!cite.q||Number.isInteger(cite.s)&&Number.isInteger(cite.e))return point;
+  const exact=locateQuotation(cite,books.get(cite.c));
+  return exact?{...point,cite:exact}:{...point,ambiguous:true};
+}
+
 // Only expand the chosen route. The book may contain many thousands of
 // overlaps. Keep distinct occurrences, including two uses in the same step.
 export function routeCrossings(index,at,books){
@@ -222,14 +225,20 @@ export function routeCrossings(index,at,books){
   }
   readings.sort((x,y)=>priority(x.a)-priority(y.a));
   for(const [i,s] of route.steps.entries())for(const [j,cite] of s.cites.entries()){
-    const a={id:at.id,i,j,cite},chapter=books.get(cite.c);
-    eachReturn(index,chapter,cite,(hit,_,rank)=>{
-      if(hit.id===at.id)return;
+    const a=comparisonPoint({id:at.id,i,j,cite},books),chapter=books.get(cite.c);
+    const focus=rangeOf(a.cite,chapter);
+    if(!focus||a.ambiguous)continue;
+    for(const {hit,loc} of atUnits(index,chapter,focus)){
+      if(hit.id===at.id)continue;
+      const b=comparisonPoint(hit,books);
+      const span=b===hit?loc:rangeOf(b.cite,chapter);
+      if(b.ambiguous||!span||span.a>focus.b||span.b<focus.a)continue;
+      const rank=returnRank(focus,span);
       const kind=rank===2?'near':'shared';
       const key=kind+':'+hit.id;
       if(!groups.has(key))groups.set(key,[]);
-      groups.get(key).push({a,b:{...hit,rank},kind});
-    });
+      groups.get(key).push({a,b:{...b,rank},kind});
+    }
   }
   const score=p=>priority(p.a)*3+p.b.rank;
   const matches=Array.from(groups.values(),points=>{
@@ -324,7 +333,7 @@ export function splitQuote(units,selection){
   return [text.slice(0,start),text.slice(start,end),text.slice(end)];
 }
 
-export function standReading(core,tr){
+export function standReading(core,tr,proposals=[]){
   const routes=[],subjects=new Map();
   for(const chain of core.chains??[]){
     if(chain.admission!=='map'||!chain.steps?.length)continue;
@@ -338,7 +347,7 @@ export function standReading(core,tr){
     }
   }
   const admitted=new Set(routes.map(r=>r.id));
-  const crossings=core.crossings?.filter(x=>admitted.has(x.a.id)&&admitted.has(x.b.id))
+  const crossings=proposals.filter(x=>admitted.has(x.a.id)&&admitted.has(x.b.id))
     .map(x=>({...x,reading:tr(x.reading)}));
   return readingIndex({routes,topics:[...subjects.values()],crossings});
 }

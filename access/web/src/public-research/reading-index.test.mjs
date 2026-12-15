@@ -37,12 +37,21 @@ test('a crossing keeps both grounds and repeated hits separate from an interpret
 test('the stand resolves proposed comparisons by stable steps on admitted routes only',()=>{
   const read=file=>JSON.parse(readFileSync(new URL('../../../../bonsai/zarathustra/'+file+'.json',import.meta.url)));
   const chains=read('core/chains'),crossings=read('route-crossings').items;
-  const stand=chains=>standReading({chains,crossings,records:{}},x=>x?.ru);
+  const stand=chains=>standReading({chains,records:{}},x=>x?.ru,crossings);
   const index=stand(chains);
   expect(index.crossings).toHaveLength(crossings.length);
   for(const [n,x] of index.crossings.entries())for(const k of ['a','b'])
     expect(index.paths.get(x[k].id).steps[x[k].i].id).toBe(crossings[n][k].step);
   expect(stand(chains.slice(0,1)).crossings).toEqual([]);
+});
+
+test('different short quotations within wide grounds do not share words',()=>{
+  const book=readChapter({key:'I.01',rows:[],units:{de:[['u','p','eins zwei drei eins']]}});
+  const routes=['zwei','drei','eins'].map(q=>({id:q,title:q,steps:[step({w:first.w,c:book.key,u:['u','u'],q})]}));
+  const index=readingIndex({routes});
+  const rows=routeCrossings(index,{id:'drei',i:0,j:0},new Map([[book.key,book]]));
+  expect(rows).toMatchObject([{kind:'near',a:{cite:{s:10,e:14}},b:{cite:{s:5,e:9}}}]);
+  expect(routes[0].steps[0].cites[0]).not.toHaveProperty('s');
 });
 
 test('the public sky finds a card without adding a reading route or accepting a file-supplied star',()=>{

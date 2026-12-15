@@ -55,7 +55,7 @@ function sameSelection(a,b){
   return a.branch===b.branch&&a.object===b.object;
 }
 
-export function createReadingView({host,core,locale,fragments,bench,controlPrefs,contextActions,onVisibility,openMaterial,routes,material,stepMaterial,stepWitnesses}){
+export function createReadingView({host,core,crossings,locale,fragments,bench,controlPrefs,contextActions,onVisibility,openMaterial,routes,material,stepMaterial,stepWitnesses}){
   const tr=x=>localeValue(x,locale());
   const say=(ru,en)=>copyLocale(locale)==='ru'?ru:localeText(en,locale);
   const dialog=el('dialog','rm-reader'),popup=el('dialog','rm-popup');
@@ -491,7 +491,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
           if(!path){inspect(cite,{detached:true,space:null});return;}
           const {id,i,j}=path;
           const target={...state(id,i,j),order:view.order,toSource:!view.path&&!view.cross};
-          if(follow)target.space={path:{id,i,j},order:view.order,rank:-1,hits:[],at:0};
+          if(cite!==index.paths.get(id)?.steps[i].cites[j])target.inspect=cite;
+          if(follow)target.space={path:{id,i,j},order:view.order,rank:-1,hits:[],at:0,compareQuotes:true};
           visit(target);
         },
         openCard:id=>{
@@ -1164,7 +1165,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
         })
       }))});
     }
-    const result=standReading(core,tr);
+    const result=standReading(core,tr,crossings);
     // A card can have places without being part of an authored route. They are
     // offered separately, never counted as a new route or a conceptual link.
     if(selection.object||selection.cite){

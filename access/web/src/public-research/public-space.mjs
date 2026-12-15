@@ -1583,6 +1583,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       const {createReadingView}=await import('./reading-view.mjs');
       if(destroyed||shell.classList.contains('experience-space-inactive'))return;
       readingView??=createReadingView({host:shell,core,locale,fragments,bench:benchView,controlPrefs,contextActions,
+        crossings:bonsaiFor(profile)?.crossings?.items,
         onVisibility:open=>pauseMap('reader',open),
         openMaterial:id=>previewMaterial(id),routes,material:id=>previewMaterials.get(id),stepMaterial,stepWitnesses});
       await readingView.open(selection);
