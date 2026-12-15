@@ -16,7 +16,7 @@ function byId(rows){
   return map;
 }
 
-export function readingIndex({routes,topics=[],questions=[],entries=[],units=[],revision='',sourceHash=''}){
+export function readingIndex({routes,topics=[],questions=[],entries=[],units=[],crossings=[],revision='',sourceHash=''}){
   const paths=byId(routes),subjects=byId(topics),places=byId(units),starts=byId(entries);
   const questionsById=byId(questions),byChapter=new Map(),byTopic=new Map();
   const counts={steps:0,cites:0},families=new Map();
@@ -51,7 +51,22 @@ export function readingIndex({routes,topics=[],questions=[],entries=[],units=[],
     requireValue(!startsByRoute.has(item.route));
     startsByRoute.set(item.route,item);
   }
-  return {paths,subjects,places,starts,startsByRoute,families,questions:questionsById,byChapter,byTopic,revision,sourceHash,counts};
+  // Interpretations belong to this edition only. Never infer one from a
+  // repeated citation, an opposing reading of one route, or a common topic.
+  requireValue(Array.isArray(crossings));
+  const point=ref=>{
+    const path=paths.get(ref.id);
+    requireValue(ref.step===undefined||named(ref.step)&&ref.i===undefined);
+    const i=ref.step===undefined?ref.i:path?.steps.findIndex(s=>s.id===ref.step);
+    const j=ref.j??0;
+    requireValue(Number.isInteger(i)&&Number.isInteger(j)&&path?.steps[i]?.cites[j]);
+    return {id:path.id,i,j,cite:path.steps[i].cites[j]};
+  };
+  const readings=[...byId(crossings).values()].map(({id,a,b,kind,reading})=>{
+    requireValue(a.id!==b.id&&named(reading)&&['convergence','divergence','contradiction','comparison'].includes(kind));
+    return {id,a:point(a),b:point(b),kind,reading};
+  });
+  return {paths,subjects,places,starts,startsByRoute,families,questions:questionsById,byChapter,byTopic,revision,sourceHash,counts,crossings:readings};
 }
 
 async function digest(input){
@@ -152,21 +167,30 @@ export function sameExtent(a,b){
   return !!a&&!!b&&a.a===b.a&&a.b===b.b&&a.s===b.s&&a.e===b.e;
 }
 
-// Each route is shown once, ranked by its nearest occurrence. Keep every return,
-// including repeated use of the same words at two distinct steps of a route.
-export function returnsAt(index,chapter,cite){
-  const focus=rangeOf(cite,chapter),groups=new Map(),ranges=new Map();
-  if(!focus)return {rows:[],ranges:[]};
+// The route comparison needs just the hits, not the reader's full index
+// of ranges, citation IDs and sorted route groups for each quotation.
+function eachReturn(index,chapter,cite,visit){
+  const focus=rangeOf(cite,chapter);
+  if(!focus)return;
   for(const {hit,loc} of atUnits(index,chapter,focus)){
     const exact=sameExtent(focus,loc);
     const overlaps=!(loc.b===focus.a&&loc.e<=focus.s||loc.a===focus.b&&loc.s>=focus.e);
     const rank=exact?0:overlaps?1:2;
+    visit(hit,loc,rank);
+  }
+}
+
+// Each route is shown once, ranked by its nearest occurrence. Keep every return,
+// including repeated use of the same words at two distinct steps of a route.
+export function returnsAt(index,chapter,cite){
+  const groups=new Map(),ranges=new Map();
+  eachReturn(index,chapter,cite,(hit,loc,rank)=>{
     const key=citationId(hit.cite);
     if(!ranges.has(key))ranges.set(key,{...loc,cite:hit.cite,ids:new Set()});
     ranges.get(key).ids.add(hit.id);
     if(!groups.has(hit.id))groups.set(hit.id,{id:hit.id,hits:[]});
     groups.get(hit.id).hits.push({...hit,rank});
-  }
+  });
   const rows=[...groups.values()];
   for(const row of rows)row.hits.sort((x,y)=>x.rank-y.rank);
   rows.sort((a,b)=>a.hits[0].rank-b.hits[0].rank);
@@ -183,6 +207,36 @@ export function matchingReturns(rows,rank){
     if(matches.length)result.push({id,hits:matches});
   }
   return result;
+}
+
+// Only expand the chosen route. The book may contain many thousands of
+// overlaps. Keep distinct occurrences, including two uses in the same step.
+export function routeCrossings(index,at,books){
+  const route=index.paths.get(at.id);
+  const groups=new Map();
+  const priority=p=>p.i===at.i?(p.j===at.j?0:1):2;
+  const readings=[];
+  for(const x of index.crossings){
+    if(x.a.id===at.id)readings.push(x);
+    else if(x.b.id===at.id)readings.push({...x,a:x.b,b:x.a});
+  }
+  readings.sort((x,y)=>priority(x.a)-priority(y.a));
+  for(const [i,s] of route.steps.entries())for(const [j,cite] of s.cites.entries()){
+    const a={id:at.id,i,j,cite},chapter=books.get(cite.c);
+    eachReturn(index,chapter,cite,(hit,_,rank)=>{
+      if(hit.id===at.id)return;
+      const kind=rank===2?'near':'shared';
+      const key=kind+':'+hit.id;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push({a,b:{...hit,rank},kind});
+    });
+  }
+  const score=p=>priority(p.a)*3+p.b.rank;
+  const matches=Array.from(groups.values(),points=>{
+    points.sort((a,b)=>score(a)-score(b));
+    return {...points[0],points};
+  });
+  return readings.concat(matches.sort((x,y)=>score(x)-score(y)));
 }
 
 // A public card may cite a passage that is in no chain. Index only the
@@ -283,7 +337,10 @@ export function standReading(core,tr){
       subjects.get(key).routes.push(chain.id);
     }
   }
-  return readingIndex({routes,topics:[...subjects.values()]});
+  const admitted=new Set(routes.map(r=>r.id));
+  const crossings=core.crossings?.filter(x=>admitted.has(x.a.id)&&admitted.has(x.b.id))
+    .map(x=>({...x,reading:tr(x.reading)}));
+  return readingIndex({routes,topics:[...subjects.values()],crossings});
 }
 
 // A quotation can be shorter than the cited grounds. Resolve it for navigation

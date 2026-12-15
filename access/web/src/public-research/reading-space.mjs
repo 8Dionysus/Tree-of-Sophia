@@ -2,7 +2,7 @@
 // this lens is merged into the saved sky, its labels, or the research model.
 import {mountConstructorSky} from '../../constructor/sky.mjs';
 import {btn,el} from './bench/views/dom.mjs';
-import {bookSteps,matchingReturns,splitQuote} from './reading-index.mjs';
+import {bookSteps,matchingReturns,routeCrossings,splitQuote} from './reading-index.mjs';
 import {fragmentOf} from '../../../../bonsai/lib/witnesses.mjs';
 import {currentTheme,THEMES} from './site-theme.mjs';
 import './reading-space.css';
@@ -51,16 +51,21 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   const close=action('×',()=>leave(),'rs-close',say('Вернуться к чтению','Back to reading'));
   const head=group('rs-head',el('span','rs-kicker',badge+' · '+address(anchor)),el('q','',words(anchor)));
   head.lastChild.lang='de';
+  const origin=[...head.childNodes];
   modal.setAttribute('aria-label',say('Место на Древе','Passage on the Tree'));
   modal.append(group('rs-top',head,close),tools,skyBox,panel);
   host.append(modal);modal.showModal();
   let sky,observer,ticket=0,items=[],start=0,end=0,active=-1,preview=-1,loading=false;
-  let route,ordered,position,previous,next,chooser,delay,overlap;
+  let route,ordered,position,previous,next,chooser,delay,overlap,cross,comparisons;
   let width=skyBox.clientWidth,height=skyBox.clientHeight;
   const data=()=>view.cards?cards:rows;
-  const total=()=>loading?0:route?ordered.length:items.length;
+  const total=()=>loading?0:cross?items.length:route?ordered.length:items.length;
   const point=k=>route?ordered[k]:items[k]?.hits[view.hits[k]??0];
   const title=k=>{
+    if(cross){
+      const {a,b,reading}=items[k];
+      return (reading?short(reading)+' · ':'')+(cross.global?short(index.paths.get(a.id).title)+' × ':'')+index.paths.get(b.id).title;
+    }
     const hit=point(k);
     return route?step+' '+(hit.i+1)+(view.order==='text'?' · '+(hit.j+1):'')
       :view.cards?card(hit.id).title:index.paths.get(hit.id).title;
@@ -95,17 +100,25 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   function reset(){
     // The original citation is the hub. The current page of neighbours
     // and its selected occurrence survive a trip along an argument.
-    view.path=null;
-    draw();
+    const fromPair=!!view.cross;
+    if(fromPair){delete view.cross;comparisons=null;}
+    else view.path=null;
+    draw().then(()=>{if(fromPair)modal.querySelector('.rs-cross')?.focus({preventScroll:true});});
   }
   function cancel(event){
     event.preventDefault();
-    if(view.path)reset();else leave();
+    if(view.cross||view.path)reset();else leave();
   }
   modal.addEventListener('cancel',cancel);
   modal.addEventListener('keydown',event=>{
     event.stopPropagation();
     if(event.ctrlKey||event.altKey||event.metaKey||event.target.tagName==='SELECT')return;
+    if(event.target===query){
+      if(event.key==='Escape'){event.preventDefault();find.click();}
+      if(event.key==='Enter')chooser.focus();
+      return;
+    }
+    if(event.key==='/'&&cross){event.preventDefault();find.click();return;}
     const delta={ArrowLeft:-1,ArrowRight:1,Home:-active,End:total()-1-active}[event.key];
     if(delta!==undefined){event.preventDefault();choose(active+delta);}
     if(event.key==='+'||event.key==='=')sky?.zoomBy(1.25);
@@ -115,12 +128,102 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     Object.assign(view,{cards:isCard,rank,at:0,hits:[]});
     draw();
   }
+  const crossingName=say('Пересечения','Crossings');
+  const kinds={convergence:say('Схождение','Convergence'),divergence:say('Расхождение','Divergence'),
+    contradiction:say('Противоречие','Contradiction'),comparison:say('Общий разбор','Joint reading'),
+    shared:say('Общие слова','Shared words'),near:say('Один абзац','Same paragraph')};
+  const query=el('input','rs-query rs-choose');
+  query.type='search';query.autocomplete='off';query.spellcheck=false;
+  query.placeholder=say('Название маршрута или разбор','Route title or reading');
+  query.setAttribute('aria-label',query.placeholder);
+  const find=action(say('Поиск','Search'),()=>{
+    if(!cross||loading)return;
+    if(cross.search){
+      cross.search=false;
+      const selected=items[active];
+      cross.query='';
+      filterPairs();
+      cross.row=Math.max(0,items.indexOf(selected));
+      draw();
+    }else{
+      cross.search=true;
+      searchBar();query.focus();
+    }
+  },'rs-find');
+  close.before(find);
+  query.oninput=()=>{
+    if(loading)return;
+    cross.query=query.value;
+    cross.row=cross.pair=0;
+    filterPairs();fillChooser();selectPair();
+  };
+  const names=group('rs-pair');
+  function searchBar(){
+    find.hidden=!cross;
+    find.setAttribute('aria-pressed',String(!!cross?.search));
+    query.value=cross?.query||'';
+    if(!cross)head.replaceChildren(...origin);
+    else head.replaceChildren(el('span','rs-kicker',badge),cross.search?query:names);
+  }
+  function filterPairs(){
+    const q=cross.query?.trim().toLowerCase();
+    items=(cross.global?index.crossings:comparisons).filter(x=>{
+      if(cross.kind&&x.kind!==cross.kind)return false;
+      return !q||[index.paths.get(x.a.id).title,index.paths.get(x.b.id).title,x.reading].some(s=>s?.toLowerCase().includes(q));
+    });
+    active=items.length?cross.row:-1;
+  }
+  function selectPair(){
+    if(active>=0){choose(active);return;}
+    ticket++;pair=null;
+    sky?.update({nodes:[],edges:[]},{});
+    names.replaceChildren();
+    detail.replaceChildren(el('p','',cross.query?.trim()?say('Совпадений нет.','No matches.')
+      :say('Других маршрутов с этими местами нет.','No other routes cite these passages.')));
+  }
+  function crossings(at){
+    return action(crossingName,()=>{
+      view.cross={at:at&&{id:at.id,i:at.i,j:at.j},global:!at,kind:'',row:0,pair:0};
+      draw();
+    },'rs-cross');
+  }
+  function crossingTools(){
+    const parent=route?step:view.cards?say('Карточки','Cards'):paths;
+    tools.append(action('↩ '+parent,reset,'rs-return',parent));
+    const scope=el('select','rs-choose rs-scope'),filter=el('select','rs-choose rs-kind');
+    scope.setAttribute('aria-label',say('Где искать','Search in'));
+    filter.setAttribute('aria-label',crossingName);
+    if(cross.at)scope.append(new Option(say('Этот маршрут','This route'),'local'));
+    if(index.crossings.length)scope.append(new Option(say('Все разборы','All readings'),'global'));
+    scope.value=cross.global?'global':'local';
+    scope.disabled=scope.length<2;
+    const change=(global,kind,focus)=>{
+      Object.assign(cross,{global,kind,row:0,pair:0});
+      draw();
+      tools.querySelector(focus)?.focus({preventScroll:true});
+    };
+    scope.onchange=()=>change(scope.value==='global','','.rs-scope');
+    const list=cross.global?index.crossings:comparisons;
+    for(const [kind,label] of Object.entries({'':all,...kinds})){
+      const n=kind?list.filter(x=>x.kind===kind).length:list.length;
+      if(n||!kind)filter.append(new Option(label+' · '+n,kind));
+    }
+    filter.value=cross.kind;
+    filter.onchange=()=>change(cross.global,filter.value,'.rs-kind');
+    tools.append(scope,filter);
+  }
   function navigation(){
     tools.replaceChildren();
-    if(route){
-      tools.append(action('↩ '+paths,reset,'rs-return'),el('span','rs-name',route.title));
+    if(cross)crossingTools();
+    else if(route){
+      tools.append(action('↩ '+paths,reset,'rs-return',paths),el('span','rs-name',route.title));
       const order=(name,value)=>tab(name,view.order===value,()=>{view.order=value;draw();});
-      tools.append(group('rs-tabs',order(argument,'steps'),order(text,'text')));
+      const picker=el('select','rs-choose rs-order');
+      picker.setAttribute('aria-label',say('Порядок','Order'));
+      picker.append(new Option(argument,'steps'),new Option(text,'text'));
+      picker.value=view.order;
+      picker.onchange=()=>{view.order=picker.value;draw();tools.querySelector('.rs-order')?.focus();};
+      tools.append(group('rs-tabs',order(argument,'steps'),order(text,'text')),picker,crossings(view.path));
     }else{
       const tabs=group('rs-tabs',tab(paths+' · '+rows.length,!view.cards,()=>switchGroup(false,-1)),
         tab(say('Карточки','Cards')+' · '+cards.length,view.cards,()=>switchGroup(true,-1)));
@@ -142,20 +245,25 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
         tools.append(filters,picker);
       }
     }
-    chooser=el('select','rs-choose');chooser.setAttribute('aria-label',route?step:view.cards?say('Карточки','Cards'):paths);
-    for(let k=0;k<total();k++)chooser.append(new Option((k+1)+' · '+title(k)+(route?' · '+address(point(k).cite):''),k));
+    chooser=el('select','rs-choose');chooser.setAttribute('aria-label',cross?say('Пара маршрутов','Route pair'):route?step:view.cards?say('Карточки','Cards'):paths);
+    fillChooser();
     chooser.addEventListener('change',()=>choose(chooser.selectedIndex));
     previous=action('‹',()=>choose(active-1),'rs-arrow',say('Назад','Back'));
     next=action('›',()=>choose(active+1),'rs-arrow',say('Дальше','Next'));
     position=el('span','rs-count');position.setAttribute('aria-live','polite');
     bar.replaceChildren(previous,position,next,chooser);
-    bar.hidden=!total();panel.replaceChildren(bar,detail);
+    panel.replaceChildren(bar,detail);
   }
-  function quotation(cite,mark){
+  function fillChooser(){
+    chooser.replaceChildren(...Array.from({length:total()},(_,k)=>
+      new Option((k+1)+' · '+title(k)+(route&&!cross?' · '+address(point(k).cite):''),k)));
+    bar.hidden=!total();
+  }
+  function quotation(cite,mark,selection=original){
     const line=el('blockquote');line.lang='de';
     if(mark){
       const units=fragmentOf(cite,books.get(cite.c),'de').units;
-      const [left,match,right]=splitQuote(units,original);
+      const [left,match,right]=splitQuote(units,selection);
       if(match){line.append(left,el('mark','',match),right);return line;}
     }
     line.textContent=words(cite);
@@ -171,6 +279,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     if(!hit){
       detail.append(caption(address(anchor)),quotation(anchor,false),
         el('p','',say('У этого места нет обращений в открытом указателе.','No references to this passage in the open index.')));
+      if(index.crossings.length)detail.append(crossings(null));
       return;
     }
     const {cite,i,j,id}=hit;
@@ -211,6 +320,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
       view.path={id,i,j};draw();
     },'rs-primary'));
     if(item)controls.append(action(say('Открыть карточку','Open card')+' ↗',()=>openCard(id),'rs-primary'));
+    if(!route&&(path||index.crossings.length))controls.append(crossings(path?hit:null));
     controls.append(action((route?say('Открыть шаг','Open step'):say('К словам','To text'))+' ↗',()=>read(cite,path&&{id:path.id,i,j})));
     if(benchButton){const bench=benchButton(cite);bench.classList.add('rs-action');controls.append(bench);}
     detail.append(controls);
@@ -227,22 +337,141 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
       if(!route&&overlap)detail.append(el('small','',say('Один маршрут может входить в несколько групп.','A route can appear in more than one group.')));
     }
   }
+  // The two paths keep their own order. They both point to a reading in
+  // the middle, never from the first proposition to the second one.
+  const strands={a:'#77d7c5',b:'#dcb475'};
+  let pair,flanks;
+  function drawPair(){
+    if(!sky||!pair)return;
+    const compact=width<640||height<360;
+    const nodes=[],edges=[],labels={};
+    const add=(id,title,subtitle,x,y,color,side)=>{
+      nodes.push({id,title,subtitle,color,position:[x,y,0],major:true,prominent:true,
+        labelMaxWidth:id==='meet'?152:compact?104:176,labelLines:2,labelSide:side,accessibilityLabel:title+' '+subtitle});
+      labels[id]=title;
+    };
+    const link=(id,from,to,color,label)=>edges.push({id,from,to,color,label,kind:'relates',highlight:true,labelOneLine:true});
+    const tone=pair.kind==='contradiction'?'#ef8b7b':pair.kind==='divergence'?'#c2a7ed':'#8ac0e7';
+    add('meet',width<310?'A × B':kinds[pair.kind],'',0,0,tone,'right');
+    for(const key of ['a','b']){
+      const sign=key==='a'?-1:1;
+      for(const d of [-1,0,1]){
+        const id=key+d,p=flanks.get(id);
+        if(!p)continue;
+        const main=!d,letter=key.toUpperCase();
+        const name=main?letter+' · '+address(p.cite):step+' '+(p.i+1);
+        const subtitle=main?index.paths.get(p.id).title:words(p.cite);
+        add(id,name,compact?'':short(subtitle),d*302,sign*(main?106:155),strands[key],sign<0?'above':'below');
+        if(main)link('join'+key,id,'meet',tone,kinds[pair.kind]);
+        else link('side'+id,d<0?id:key+0,d<0?key+0:id,strands[key],argument);
+      }
+    }
+    sky.update({nodes,edges},labels);
+    sky.select('meet',{reveal:false});fit();
+  }
+  function pairText(){
+    const row=items[active];
+    detail.replaceChildren();
+    names.replaceChildren();
+    detail.scrollTop=0;
+    const cap=el('div','rs-kicker rs-verdict',kinds[pair.kind]);
+    cap.dataset.kind=pair.kind;
+    cap.append(el('span','rs-edition',' · '+badge));
+    detail.append(cap);
+    if(pair.reading){
+      cap.append(' · '+say('Прочтение','Reading'));
+      detail.append(el('p','rs-sense',pair.reading));
+    }else{
+      detail.append(el('small','rs-hint',pair.kind==='near'
+        ?say('Разные слова одного абзаца.','Different words in one paragraph.')
+        :say('Совпадение слов оставляет вопрос о согласии открытым.','Shared words leave agreement open.')));
+    }
+    if(row.points?.length>1){
+      const hits=el('select','rs-choose rs-occurrences');
+      hits.setAttribute('aria-label',say('Пары цитат','Quotation pairs'));
+      const tag=p=>(p.i+1)+'.'+(p.j+1);
+      row.points.forEach(({a,b},n)=>hits.append(new Option((n+1)+' / '+row.points.length+' · '+address(a.cite)+' · A '+tag(a)+' × B '+tag(b),n)));
+      hits.selectedIndex=cross.pair;
+      hits.onchange=()=>{cross.pair=hits.selectedIndex;showPair(true);};
+      detail.append(hits);
+    }
+    for(const key of ['a','b']){
+      const target=pair[key],other=pair[key==='a'?'b':'a'];
+      const {id,i,j,cite}=target,path=index.paths.get(id),s=path.steps[i];
+      names.append(action(key.toUpperCase()+' · '+path.title,()=>focusStar(key+'0'),'rs-name'));
+      const side=el('section','rs-strand');
+      side.dataset.strand=key;
+      const label=key.toUpperCase()+' · '+step+' '+(i+1)+(s.cites.length>1?' · '+quote+' '+(j+1):'')+' · '+address(cite);
+      const select=action(label+' ↗',()=>read(cite,target),'rs-open-step');
+      const sameChapter=cite.c===other.cite.c;
+      const text=quotation(cite,sameChapter,sameChapter&&fragmentOf(other.cite,books.get(cite.c),'de').units);
+      side.append(select,el('h3','',path.title),text);
+      if(s.reading||s.title)side.append(el('p','',s.reading||s.title));
+      const controls=group('rs-buttons',action(say('Пройти маршрут','Follow route')+' →',()=>read(cite,target,true)));
+      if(benchButton){const bench=benchButton(cite);bench.classList.add('rs-action');controls.append(bench);}
+      if(path.conclusion){
+        const more=el('details');
+        more.append(el('summary','',say('Вывод','Conclusion')),el('p','',path.conclusion));
+        if(path.limit)more.append(el('p','',path.limit));
+        side.append(more);
+      }
+      side.append(controls);
+      detail.append(side);
+    }
+    for(const line of detail.querySelectorAll('blockquote')){
+      if(line.scrollHeight<=line.clientHeight)continue;
+      line.tabIndex=0;
+      const match=line.querySelector('mark');
+      if(match)line.scrollTop=match.getBoundingClientRect().top-line.getBoundingClientRect().top-line.clientHeight/4;
+    }
+  }
+  async function showPair(focus=false){
+    const row=items[active],next=row.points?.[cross.pair]??row;
+    const turns=new Map(),turn=++ticket;
+    pair=null;
+    for(const key of ['a','b']){
+      const p=next[key],steps=index.paths.get(p.id).steps;
+      turns.set(key+0,p);
+      for(const d of [-1,1]){
+        const i=p.i+d,cite=steps[i]?.cites[0];
+        if(cite)turns.set(key+d,{id:p.id,i,j:0,cite});
+      }
+    }
+    const missing=new Set([...turns.values()].map(p=>p.cite.c).filter(c=>!books.has(c)));
+    if(missing.size){
+      sky?.update({nodes:[],edges:[]},{});
+      names.replaceChildren();
+      detail.replaceChildren(el('p','',say('Загрузка…','Loading…')));
+      try{await Promise.all([...missing].map(book));}
+      catch{if(turn===ticket&&live())detail.replaceChildren(el('p','',say('Недоступно','Unavailable')));return;}
+      if(turn!==ticket||!live())return;
+    }
+    pair=next;flanks=turns;
+    pairText();drawPair();
+    if(focus)detail.querySelector('.rs-occurrences')?.focus({preventScroll:true});
+  }
   function choose(k,edge=false){
     if(k<0||k>=total())return;
-    clearTimeout(delay);preview=-1;view.edge=edge;
-    if(route){
+    clearTimeout(delay);preview=-1;
+    if(cross){
+      if(cross.row!==k)cross.pair=0;
+      cross.row=k;
+    }else if(route){
       const {i,j}=ordered[k];view.path={id:route.id,i,j};
     }else view.at=k;
     active=k;
     previous.disabled=k===0;next.disabled=k===total()-1;
     position.textContent=(k+1)+' / '+total();
     chooser.selectedIndex=k;
+    if(cross){void showPair();return;}
+    view.edge=edge;
     if(k<start||k>=end)render();
     sky?.select('p'+k,{reveal:false});
     describe(k);
   }
   function render(){
     if(!sky||!live()||loading)return;
+    if(cross){drawPair();return;}
     const compact=width<570||height<355;
     const count=compact?(route?3:4):width<880?5:7;
     const focus=Math.max(0,active);
@@ -257,6 +486,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   }
   const fit=()=>sky.frame({x:[-405,405],y:[-228,228]});
   function edgePreview(id){
+    if(cross)return;
     const k=id?Number(id.slice(1)):-1;
     clearTimeout(delay);
     if(preview===k||loading||k>=total()||!live()||detail.contains(document.activeElement))return;
@@ -267,6 +497,17 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   }
   const focusStar=id=>{
     if(loading)return;
+    if(cross){
+      if(!pair)return;
+      const key=id.replace(/^side/,'');
+      if(!flanks.has(key)){sky?.select('meet',{reveal:false});detail.scrollTop=0;return;}
+      const p=flanks.get(key);
+      if(key.endsWith('0')){
+        sky?.select(key,{reveal:false});
+        detail.querySelector('[data-strand='+key[0]+']')?.scrollIntoView({block:'start'});
+      }else read(p.cite,p);
+      return;
+    }
     if(id==='source'){leave();return;}
     const k=Number(id.slice(1));
     choose(k,id.startsWith('e'));
@@ -277,7 +518,25 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     loading=false;
     preview=-1;
     route=view.path&&index.paths.get(view.path.id);
-    if(route){
+    cross=view.cross;
+    pair=null;
+    modal.classList.toggle('rs-comparing',!!cross);
+    searchBar();
+    if(cross){
+      if(cross.at&&!comparisons){
+        const steps=index.paths.get(cross.at.id).steps;
+        const missing=new Set(steps.flatMap(s=>s.cites.map(c=>c.c)).filter(c=>!books.has(c)));
+        if(missing.size){
+          loading=true;tools.replaceChildren();panel.replaceChildren(el('p','',say('Загрузка…','Loading…')));
+          try{await Promise.all([...missing].map(book));}
+          catch{if(turn===ticket&&live())reset();return;}
+          if(!live()||turn!==ticket)return;
+          loading=false;
+        }
+        comparisons=routeCrossings(index,cross.at,books);
+      }
+      filterPairs();
+    }else if(route){
       const {i,j}=view.path;
       const missing=[...new Set(route.steps.flatMap(s=>s.cites.map(c=>c.c)))].filter(key=>!books.has(key));
       if(missing.length){
@@ -295,7 +554,9 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
       active=items.length?view.at:-1;
     }
     navigation();render();
-    if(active<0)describe(-1);else choose(active,!!route&&view.edge);
+    if(cross)selectPair();
+    else if(active<0)describe(-1);
+    else choose(active,!!route&&view.edge);
     if(!modal.contains(document.activeElement))close.focus({preventScroll:true});
   }
   try{
