@@ -2401,6 +2401,9 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     // Auto-expansion is part of the scroll. Keep the text under the finger:
     // a moving button can otherwise deliver a tap to the illustration below.
     const top=reading.getBoundingClientRect().top,scroll=reading.scrollTop;
+    // A short scroll may not yet have enough text above it to fill the
+    // extra space. The sheet can grow at most to the top or its content.
+    if(scroll<Math.min(top,reading.scrollHeight-reading.clientHeight))return;
     sheetFull=true;shell.dataset.sheet='full';
     reading.getAnimations?.().find(a=>a.transitionProperty==='max-height')?.finish();
     reading.scrollTop=Math.max(0,scroll+reading.getBoundingClientRect().top-top);
