@@ -1,5 +1,6 @@
 // The static scene can stand on its own. No extra motion code or loop for reduced motion.
 import './world-motion.css';
+import {releaseSky} from './world-sky.mjs';
 
 // Only opacity and placement change in transit. Each sky has already been painted, including all snow and stars.
 export function crossSky(before,after){
@@ -25,7 +26,7 @@ export function crossSky(before,after){
   const sweep=move(after.node,[{opacity:0},{opacity:1}]);
   after.finish=sweep.onfinish=()=>{
     after.finish=sweep.onfinish=null;
-    before.node.remove();dusk?.remove();
+    releaseSky(before.node);dusk?.remove();
     for(const a of fx)a.cancel();
   };
 }

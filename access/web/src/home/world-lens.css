@@ -37,7 +37,10 @@
 .lens-sector.is-lit .lens-track{stroke:var(--accent);stroke-width:3}
 .lens-sector.is-lit .lens-full{filter:drop-shadow(0 0 3px var(--accent))}
 .lens-tree{position:absolute;width:65%;height:65%;left:17.5%;top:15.5%;pointer-events:none}
-.lens-tree .home-tree{display:block;width:100%;height:100%}
+.home-tree img[hidden]{display:none}
+.home-tree .tree-star{fill:var(--accent);transform-box:fill-box;transform-origin:center}
+.home-tree .tree-crown{filter:drop-shadow(0 0 5px var(--accent))}
+.lens-tree .home-tree svg{display:block;width:100%;height:100%;overflow:visible}
 .lens-readout{position:absolute;inset:80% 4% auto;color:var(--ink);text-align:center;font:500 clamp(12px,1vw,16px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px var(--ground)}
 .lens-notes{max-width:470px;min-width:0}
 .lens-title{font:400 clamp(30px,min(4.1vw,7vh),68px)/1.13 Sophia,Georgia,serif;color:var(--ink);margin:0;letter-spacing:-.035em;overflow-wrap:anywhere}

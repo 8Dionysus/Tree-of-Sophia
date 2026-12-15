@@ -28,19 +28,19 @@ const RINGS={
 };
 const kinds=['works','agents','places','artifacts','representations','expressions','witness_units','organizations'];
 const COPY={
-  en:{settings:'View settings',inspect:'Look closer',pause:'Pause the scene',resume:'Resume the scene',site:'Tree of Sophia',tagline:'Thought grown from the sources',language:'Language',theme:'Theme',library:'Library',world:'The Tree and its bonsai',
+  en:{frame:'Show the whole Tree',settings:'View settings',inspect:'Look closer',pause:'Pause the scene',resume:'Resume the scene',site:'Tree of Sophia',tagline:'Thought grown from the sources',language:'Language',theme:'Theme',library:'Library',world:'The Tree and its bonsai',
     graft:(r,t)=>`The Tree holds ${r} of its ${t} names`,waiting:n=>n===1?'1 proposal awaits your decision':`${n} proposals await your decision`,
     path:(d,t)=>`${d} of ${t} branches walked`,continue:'Continue where you stopped',unwalked:'You have not been here yet'},
-  ru:{settings:'Настройки вида',inspect:'Рассмотреть',pause:'Остановить движение',resume:'Возобновить движение',site:'Древо Софии',tagline:'Мысль, выращенная из источников',language:'Язык',theme:'Тема',library:'Библиотека',world:'Древо и его бонсай',
+  ru:{frame:'Показать Древо целиком',settings:'Настройки вида',inspect:'Рассмотреть',pause:'Остановить движение',resume:'Возобновить движение',site:'Древо Софии',tagline:'Мысль, выращенная из источников',language:'Язык',theme:'Тема',library:'Библиотека',world:'Древо и его бонсай',
     graft:(r,t)=>`Древо держит ${r} из ${t} имён`,waiting:n=>`${ruCount(n,['предложение ждёт','предложения ждут','предложений ждут'])} вашего решения`,
     path:(d,t)=>`Пройдено ${d} из ${t} ветвей`,continue:'Продолжить с того места, где остановились',unwalked:'Здесь вы ещё не были'},
-  es:{settings:'Ajustes de vista',inspect:'Ver de cerca',pause:'Pausar la escena',resume:'Reanudar la escena',site:'Árbol de Sofía',tagline:'Pensamiento que crece de las fuentes',language:'Idioma',theme:'Tema',library:'Biblioteca',world:'El Árbol y sus bonsáis',
+  es:{frame:'Ver el Árbol completo',settings:'Ajustes de vista',inspect:'Ver de cerca',pause:'Pausar la escena',resume:'Reanudar la escena',site:'Árbol de Sofía',tagline:'Pensamiento que crece de las fuentes',language:'Idioma',theme:'Tema',library:'Biblioteca',world:'El Árbol y sus bonsáis',
     graft:(r,t)=>`El Árbol guarda ${r} de sus ${t} nombres`,waiting:n=>n===1?'1 propuesta espera su decisión':`${n} propuestas esperan su decisión`,
     path:(d,t)=>`${d} de ${t} ramas recorridas`,continue:'Seguir donde lo dejó',unwalked:'Aún no ha estado aquí'},
-  de:{settings:'Ansicht einstellen',inspect:'Näher ansehen',pause:'Bewegung anhalten',resume:'Bewegung fortsetzen',site:'Tree of Sophia',tagline:'Denken, aus den Quellen gewachsen',language:'Sprache',theme:'Design',library:'Bibliothek',world:'Der Baum und seine Bonsais',
+  de:{frame:'Ganzen Baum zeigen',settings:'Ansicht einstellen',inspect:'Näher ansehen',pause:'Bewegung anhalten',resume:'Bewegung fortsetzen',site:'Tree of Sophia',tagline:'Denken, aus den Quellen gewachsen',language:'Sprache',theme:'Design',library:'Bibliothek',world:'Der Baum und seine Bonsais',
     graft:(r,t)=>`Der Baum hält ${r} von ${t} Namen`,waiting:n=>n===1?'1 Vorschlag wartet auf Ihre Entscheidung':`${n} Vorschläge warten auf Ihre Entscheidung`,
     path:(d,t)=>`${d} von ${t} Ästen begangen`,continue:'Dort weiter, wo Sie aufgehört haben',unwalked:'Hier waren Sie noch nicht'},
-  'zh-Hans':{settings:'显示设置',inspect:'仔细查看',pause:'暂停动画',resume:'继续动画',site:'智慧之树',tagline:'从原典中生长出的思想',language:'语言',theme:'主题',library:'图书馆',world:'智慧之树与它的盆景',
+  'zh-Hans':{frame:'查看整棵树',settings:'显示设置',inspect:'仔细查看',pause:'暂停动画',resume:'继续动画',site:'智慧之树',tagline:'从原典中生长出的思想',language:'语言',theme:'主题',library:'图书馆',world:'智慧之树与它的盆景',
     graft:(r,t)=>`树已收录其 ${t} 个名称中的 ${r} 个`,waiting:n=>`${n} 条提议等待您的决定`,
     path:(d,t)=>`已走过 ${t} 根枝中的 ${d} 根`,continue:'从上次停下的地方继续',unwalked:'您还没有来过这里'},
 };

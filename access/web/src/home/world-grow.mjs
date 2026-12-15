@@ -62,11 +62,12 @@ export function growTree(world){
   const grow=trunk=>stands.map((stand,index)=>{
     const tier=index===summit?n-1:index===n-1&&summit>=0?summit:index;
     const t=n===1?.5:tier/(n-1);
-    const at=timeAtHeight(trunk,bezier(base,.18+.52*t)[1]),from=bezier(trunk,at);
+    const at=timeAtHeight(trunk,bezier(base,.15+.59*t)[1]),from=bezier(trunk,at);
     const turn=.55+index*GOLDEN,dir=[Math.cos(turn),0,Math.sin(turn)];
     const total=stand.total??0,length=Math.min(374,(206+58*Math.log10(1+total))*(1-.13*t));
-    const lift=index===summit?.33:.25-.06*t;
-    const curve=[from,add(from,add(scale(dir,length*.28),[0,-length*.34,0])),add(from,add(scale(dir,length*.67),[0,length*.06,0])),add(from,add(scale(dir,length),[0,-length*lift,0]))];
+    // Slight lateral sweep leaves a visible bow even when looking along the branch.
+    const lift=.20+.13*t,curl=scale([-dir[2],0,dir[0]],length*(tier%2?.23:-.23));
+    const curve=[from,add(from,add(scale(dir,length*.28),[0,-length*.34,0])),add(from,add(scale(dir,length*.67),curl)),add(from,add(scale(dir,length),[0,-length*lift,0]))];
     const width=6+3.5*Math.log10(1+total);
     const random=seeded(seedOf(stand.id));
     const rings=(stand.rings??[]).filter(ring=>ring.resolved+ring.toMint>0);
@@ -103,7 +104,7 @@ export function growTree(world){
   // The crown rises above every branch: the Tree is more than any of its bonsai.
   let branches=grow(base);
   // Extend only the free leader. Moving each graft up as well would push the upper leaves past it.
-  const highest=Math.min(CROWN[1],...branches.flatMap(branch=>branch.twigs.flatMap(twig=>twig.leaves.map(leaf=>leaf.p[1]))))-64;
+  const highest=Math.min(CROWN[1],...branches.flatMap(branch=>branch.twigs.flatMap(twig=>twig.leaves.map(leaf=>leaf.p[1]))))-88;
   const trunk=trunkCurve(highest),crown=trunk[3];
   branches=grow(trunk);
   // Roots spread under the ground the trunk stands on; the path of initiation lies along them.

@@ -112,10 +112,24 @@ describe('the world on screen',()=>{
     }
     expect(LIMITS.zoom[0]).toBeLessThan(1);
   });
-  it('moves a farther name clear of a nearer one it would cover, and leaves names apart where they stand',()=>{
-    const shift=settleLabels([{id:'near',x:100,y:100,w:120,h:30,side:'right',z:50},{id:'far',x:110,y:110,w:120,h:30,side:'right',z:-50},{id:'away',x:600,y:100,w:120,h:30,side:'left',z:0}]);
-    expect(shift.near).toBe(0);expect(shift.away).toBe(0);
-    expect(Math.abs(shift.far)).toBeGreaterThanOrEqual(26);
+  it('can pan from the leader to the roots at maximum zoom after choosing any branch',()=>{
+    const phone={left:0,right:390,top:118,bottom:580};
+    for(const branch of tree.branches)for(const [i,pitch] of LIMITS.pitch.entries()){
+      const focus=bezier(branch.curve,.8);
+      const frame=worldFrame(tree,{yaw:facingYaw(tree,branch.id),pitch,zoom:LIMITS.zoom[1],focus,lean:.1},phone);
+      const {x,y}=projectPoint(frame,tree.trunk[i===0?3:0]);
+      expect(x).toBeGreaterThan(phone.left);expect(x).toBeLessThan(phone.right);
+      expect(y).toBeGreaterThan(phone.top);expect(y).toBeLessThan(phone.bottom);
+    }
+  });
+  it('keeps a column ordered between the toolbar and the card, leaving the other side independent',()=>{
+    const labels=[{side:'left',x:140,w:130,y:350,tier:1},{side:'left',x:130,w:120,y:310,tier:3},
+      {side:'left',x:140,w:130,y:260,tier:2},{side:'right',x:210,w:115,y:100,tier:0}];
+    settleLabels(labels,[{l:40,r:150,t:78,b:120}],76,220);
+    expect(labels.map(l=>l.y)).toEqual([220,124,172,100]);
+    labels[1].y=105;
+    settleLabels(labels,[{l:40,r:150,t:78,b:120}],76,220);
+    expect(labels[1].y).toBe(120);
   });
 });
 

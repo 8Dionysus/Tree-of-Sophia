@@ -1,5 +1,5 @@
 // The two postcards are reduced plates of the real scene. Switching the landscape leaves the camera and theme alone.
-import {skyField} from './world-sky.mjs';
+import {skyField,releaseSky} from './world-sky.mjs';
 import * as lake from './world-lake.mjs';
 import {ledge} from './world-summit.mjs';
 import {almanac} from './world-almanac.mjs';
@@ -19,12 +19,13 @@ const make=(tag,cls,text)=>{
   return el;
 };
 function preview(card,summit){
+  if(card.firstChild)releaseSky(card.firstChild);
   const day=document.documentElement.dataset.siteTheme==='noon';
   const sky=skyField({width:540,height:222},day,1,147,summit?null:lake);
   const {node}=sky,paint=skyMap(sky);
   if(summit){
     const stone=document.createElement('canvas');stone.width=540;stone.height=222;
-    const ctx=stone.getContext('2d');
+    const ctx=stone.getContext('2d',{willReadFrequently:true});
     ctx.translate(216,155);ctx.scale(.58,.58);ledge(ctx,day);node.append(stone);
   }
   card.replaceChildren(node);return paint;
@@ -83,6 +84,7 @@ export function showSettings(words,locale,theme,clock,landscape,change){
   dialog.onclose=()=>{
     dispose?.();window.removeEventListener('site-theme',draw);
     // This select lives across visits. Detach it so it cannot keep two rendered postcards alive.
+    for(const {canvas} of slides)releaseSky(canvas.firstChild);
     theme.remove();dialog.remove();
   };
   dialog.append(heading,close,view,list,row);

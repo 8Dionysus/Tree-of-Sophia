@@ -7,7 +7,7 @@ const unit=t=>Math.min(1,Math.max(0,t));
 export function lakefront(plate,h,day,ratio,noise,skyline){
   const light=plate.width*(day?.78:.18);
   const w=plate.width,sea=plate.height,random=seeded(313);
-  const g=plate.getContext('2d');
+  const g=plate.getContext('2d',{willReadFrequently:true});
   // Successive ridges emerge from haze. The closest shore bears little wind-beaten firs.
   const shades=day?['#9fbdd1','#749eb8','#5b8399','#3a6369','#244a4e']:['#365682','#243f63','#152c4c','#0a2038','#061423'];
   const u=Math.min(w,h);
@@ -59,7 +59,7 @@ export function lakefront(plate,h,day,ratio,noise,skyline){
   // Keep the two halves separate. Moving the waterline never resamples the whole scene on the CPU.
   const water=document.createElement('canvas');
   water.width=w;water.height=h-sea;
-  const ctx=water.getContext('2d');
+  const ctx=water.getContext('2d',{willReadFrequently:true});
   ctx.fillStyle=day?'#80b2ba':'#091832';ctx.fillRect(0,0,w,h-sea);
   ctx.globalAlpha=.58;
   for(let y=0;y<h-sea;y+=2){

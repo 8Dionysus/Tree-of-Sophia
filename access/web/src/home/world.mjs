@@ -4,7 +4,7 @@
 // space: a mark at a branch, stones along the roots, a branch turned toward the eye. The screen is a function of the
 // world's data and the camera (constructor/sky-camera.mjs), so an agent reads and predicts it exactly (tosWorld,
 // tos.world.*). The motion of the living canopy is independent of the pose and never moves a navigation target.
-import {skyField} from './world-sky.mjs';
+import {skyField,releaseSky} from './world-sky.mjs';
 import {worldPaint,canopy,animate} from './world-paint.mjs';
 import {cameraFrame,projectPoint} from '../../constructor/sky-camera.mjs';
 import {bezier,growTree,pathStones,treePoints} from './world-grow.mjs';
@@ -55,10 +55,13 @@ export function facingYaw(tree,id,current=REST.yaw){
 }
 
 /** The middle and extent of the Tree, for framing. */
+const extents=new WeakMap();
 export function treeBounds(tree){
+  if(extents.has(tree))return extents.get(tree);
   const points=treePoints(tree),low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
   for(const point of points)for(let i=0;i<3;i++){low[i]=Math.min(low[i],point[i]);high[i]=Math.max(high[i],point[i]);}
-  return {center:low.map((value,i)=>(value+high[i])/2),size:high.map((value,i)=>value-low[i])};
+  const bounds={center:low.map((value,i)=>(value+high[i])/2),size:high.map((value,i)=>value-low[i])};
+  extents.set(tree,bounds);return bounds;
 }
 
 /**
@@ -68,30 +71,40 @@ export function treeBounds(tree){
 export function worldFrame(tree,{yaw=REST.yaw,pitch=REST.pitch,zoom=REST.zoom,focus=null,lean=0}={},viewport){
   const {center,size}=treeBounds(tree),span=Math.max(size[0],size[2])*.86;
   const fit=Math.min(820/Math.max(1,span),500/Math.max(1,size[1]));
-  // Keep the root on the central axis. A portrait screen leaves more room between levels.
-  const axis=[0,center[1],0],middle=focus?axis.map((value,i)=>lerp(value,focus[i],lean)):axis;
-  const aspect=(viewport.bottom-viewport.top)/Math.max(1,viewport.right-viewport.left);
-  return cameraFrame({yaw,pitch,zoom,center:middle,fit,viewport,stretchX:1,stretchY:clamp(aspect*1.5,1,1.74)});
+  // A longer lens keeps rear shoots above their grafts. At close range vertical travel also pans
+  // between crown and roots, so both remain reachable at every azimuth and magnification.
+  const axis=[0,center[1],0],height=viewport.bottom-viewport.top;
+  const stretchY=clamp(height*1.6/Math.max(1,viewport.right-viewport.left),1,1.86);
+  const tilt=(pitch-REST.pitch)/(pitch<REST.pitch?REST.pitch-LIMITS.pitch[0]:LIMITS.pitch[1]-REST.pitch);
+  const aim=focus?Math.min(.9,lean*clamp(1+(zoom-1)*5,1,8.8))*(1-tilt*tilt):0;
+  const middle=aim?axis.map((value,i)=>lerp(value,focus[i],aim)):axis;
+  const frame=cameraFrame({yaw,pitch:(.02+.082*tilt)*stretchY,zoom,center:middle,fit,viewport,stretchX:1,stretchY,focal:4800});
+  const end=projectPoint(frame,tree.trunk[tilt<0?3:0]);
+  const margin=height*.09;
+  frame.pan.y=tilt<0?-tilt*Math.max(0,viewport.top+margin-end.y):tilt*Math.min(0,viewport.bottom-margin-end.y);
+  return frame;
 }
 
-/**
- * Names that would cover each other move apart: the nearer name (larger z) keeps its place, a farther one steps down
- * (or up, whichever is shorter) just clear of it. `boxes`: {id, x, y, w, h, side, z}; returns id → vertical shift.
- */
-export function settleLabels(boxes,gap=6){
-  const placed=[],shift={};
-  const span=box=>box.side==='left'?[box.x-box.w,box.x]:[box.x,box.x+box.w];
-  for(const box of [...boxes].sort((a,b)=>b.z-a.z)){
-    let dy=0;
-    for(let round=0;round<boxes.length;round++){
-      const [l,r]=span(box),hit=placed.find(other=>{const [ol,or]=span(other);return l<or&&r>ol&&box.y+dy<other.y+other.dy+other.h&&box.y+dy+box.h>other.y+other.dy;});
-      if(!hit)break;
-      const down=hit.y+hit.dy+hit.h+gap-(box.y+dy),up=hit.y+hit.dy-gap-box.h-(box.y+dy);
-      dy+=Math.abs(up)<down?up:down;
+/** Keep names in tier order within their column. Of the available positions, prefer a short
+ * guide and a clear gap in the crown. Reserve room for all remaining labels before placing each. */
+export function settleLabels(labels,foliage,top,bottom){
+  for(const side of ['left','right']){
+    const group=labels.filter(l=>l.side===side).sort((a,b)=>b.tier-a.tier);
+    const gap=Math.max(0,Math.min(48,(bottom-top)/Math.max(1,group.length-1)));
+    let floor=top;
+    for(const [i,label] of group.entries()){
+      const ceiling=Math.max(floor,bottom-(group.length-i-1)*gap);
+      const x=label.x-(side==='left'?label.w:0);
+      const blocks=foliage.filter(c=>c.l<x+label.w&&c.r>x);
+      const cost=y=>Math.abs(y-label.y)+blocks.reduce((s,c)=>s+Math.max(0,Math.min(y-c.t,c.b-y))*2,0);
+      let best=clamp(label.y,floor,ceiling),score=cost(best);
+      for(const c of blocks)for(const y of [c.t,c.b]){
+        if(y<floor||y>ceiling)continue;
+        const v=cost(y);if(v<score){best=y;score=v;}
+      }
+      label.y=best;floor=best+gap;
     }
-    shift[box.id]=dy;placed.push({...box,dy});
   }
-  return shift;
 }
 
 /** Where every name of the world stands on the screen in a frame: each stand at its branch tip, the crown, the path. */
@@ -110,9 +123,11 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   const crown=make('h1','world-crown'),stones=make('span','world-path');stones.hidden=true;
   const leaves=make('canvas','world-leaves');leaves.setAttribute('aria-hidden','true');
   const motion=make('button','world-motion');motion.type='button';
-  host.append(canvas,leaves,crown,names,stones,motion);
+  const overview=make('button','world-reset','⛶');overview.type='button';overview.hidden=true;
+  overview.addEventListener('click',()=>frameAll());
+  host.append(canvas,leaves,crown,names,stones,motion,overview);
   const context=canvas.getContext('2d'),ink=leaves.getContext('2d');
-  let width=1,height=1,ratio=1,detailSpace=0,detailSide=0,day=false,art=null,sky=null,scene=null;
+  let width=1,height=1,ratio=1,leafRatio=1,detailSpace=0,detailSide=0,day=false,art=null,sky=null,scene=null;
   // One foreground clock. If painting takes more than half a frame, leave the other half to the reader.
   const interval=1000/30;
   let frameGap=0,paintCost=0,movingCost=0;
@@ -124,10 +139,30 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   let quests=new Map(),path=null,next=null,dragging=null,touched=false;
   const listeners=new Set(),sizes=new Map();
 
+  // Keep only a settled view in this tab. A normal visit still follows the reader's path.
+  const key='tos.world.camera.v1';
+  try{
+    if(document.wasDiscarded||performance.getEntriesByType?.('navigation')[0]?.type==='reload'){
+      const saved=JSON.parse(sessionStorage.getItem(key));
+      if(saved&&[saved.yaw,saved.pitch,saved.zoom].every(Number.isFinite)){
+        const branch=tree.branches.find(b=>b.id===saved.focused);
+        focused=branch?.id??null;
+        pose={yaw:saved.yaw,pitch:clamp(saved.pitch,...LIMITS.pitch),zoom:clamp(saved.zoom,...LIMITS.zoom),
+          focus:branch?bezier(branch.curve,.8):null,lean:branch&&saved.lean ? .1 : 0};
+        grown=1;touched=true;
+      }
+    }else sessionStorage.removeItem(key);
+  }catch{}
+  on(kind=>{
+    if(kind!=='settle'||pose.lean>.1)return;
+    const {yaw,pitch,zoom,lean}=pose;
+    try{sessionStorage.setItem(key,JSON.stringify({yaw,pitch,zoom,lean,focused}));}catch{}
+  });
+
   // ── the names: one link per stand at its branch tip, its detail unfolding only when the branch is chosen
   const items=new Map(tree.branches.map(branch=>{
     const stand=stands.get(branch.id),item=make('li','world-stand'),link=make('a','world-link');
-    link.dataset.stand=stand.id;
+    link.dataset.stand=stand.id;link.draggable=false;
     const sign=make('div','world-sign'),inspect=make('span','world-inspect');
     const name=make('span','world-name'),quest=make('span','world-quest'),detail=make('span','world-detail'),fold=make('button','world-fold');
     const reason=make('span','world-reason'),summary=make('span','world-summary'),graft=make('span','world-graft');
@@ -141,16 +176,15 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     fold.addEventListener('focus',()=>{if(!lens)hover(stand.id);});
     link.addEventListener('click',event=>{
       if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-      event.preventDefault();go(stand.id);
+      event.preventDefault();if(!event.detail||!panning)go(stand.id);
     });
     sign.addEventListener('pointerenter',e=>{if(!lens&&e.pointerType!=='touch')hover(stand.id);});
-    sign.addEventListener('pointerleave',e=>{if(!lens&&e.pointerType!=='touch')hover(null);});
     link.addEventListener('focus',()=>{touched=true;if(focused!==stand.id)choose(stand.id,{turn:false});});
     return [branch.id,{item,sign,link,name,quest,detail,fold,inspect,reason,summary,graft}];
   }));
 
   function words(){
-    const c=copy();motionLabel();crown.replaceChildren(make('span','world-crown-name',title()),make('span','world-crown-line',c.tagline));
+    const c=copy();motionLabel();overview.setAttribute('aria-label',overview.title=c.frame+' (O)');crown.replaceChildren(make('span','world-crown-name',title()),make('span','world-crown-line',c.tagline));
     for(const [id,parts] of items){
       const stand=stands.get(id);
       parts.link.href=stand.href;
@@ -192,39 +226,57 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
         water=module;
       },()=>{landscape='summit';}).then(()=>{
         loading=null;if(disposed)return;
-        readColors();motionLabel();request();startAmbient();
+        request();
       });
       return;
     }
     const lake=landscape==='lake'?water:null;
     if(art&&noon===day&&art.lake===lake)return;
     day=noon;
-    art=worldPaint(day,tree,lake);
+    art=worldPaint(day,tree,lake);motionLabel();startAmbient();
   }
 
   // Typography changes with the viewport and language. No layout reads during a camera turn.
   function measureNames(){
     for(const [id,parts] of items){
-      const box=parts.name.getBoundingClientRect();
-      if(box.width)sizes.set(id,{w:box.width+(detailSpace&&width<600?16:28),h:box.height+12});
+      const box=parts.sign.getBoundingClientRect();
+      if(box.width)sizes.set(id,box.width);
     }
   }
+  // Stretch the last complete frame while the host is being resized. Never allocate a 1×1 scene for a hidden tab.
+  let resizeTimer,wheelIdle,suspended=false,stale=false,recover=false;
   function resize(){
-    const box=host.getBoundingClientRect(),oldWidth=width,oldHeight=height;
-    width=Math.max(1,box.width);height=Math.max(1,box.height);
+    const box=host.getBoundingClientRect(),resume=suspended;
+    suspended=!box.width||!box.height;
+    if(suspended){stopAmbient();return;}
+    const density=Math.min(window.devicePixelRatio||1,2,Math.sqrt(3e6/(box.width*box.height)));
+    if(width===box.width&&height===box.height&&density===ratio&&sky){if(recover||resume)request();startAmbient();return;}
+    width=box.width;height=box.height;ratio=density;
+    leafRatio=Math.min(ratio,1.5);
     const style=getComputedStyle(host);
     detailSpace=parseFloat(style.getPropertyValue('--world-detail-space'))||0;
-    detailSide=parseFloat(style.getPropertyValue('--world-detail-side'))||0;
+    detailSide=Math.min(width*.33,parseFloat(style.getPropertyValue('--world-detail-side'))||0);
     measureNames();
-    ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(6e6/(width*height)));
-    if(sky&&oldWidth===width&&oldHeight===height&&canvas.width===Math.round(width*ratio))return;
-    for(const layer of [canvas,leaves]){
-      layer.width=Math.round(width*ratio);layer.height=Math.round(height*ratio);
-      layer.style.width=`${width}px`;layer.style.height=`${height}px`;
-    }
-    sky?.finish?.();sky?.node.remove();sky=null;scene=null;request();
+    stale=true;scene=null;request();startAmbient();
   }
-  const viewport=()=>({left:detailSide,right:width,top:detailSpace?clamp(height*.16,112,144):Math.min(96,height*(detailSide ? .25 : .13)),bottom:height-Math.min(144,height*(detailSide ? .20 : .16))-detailSpace});
+  function scheduleResize(){
+    clearTimeout(resizeTimer);
+    if(!sky||suspended)resize();
+    else resizeTimer=setTimeout(resize,interval*3);
+  }
+  function sizeLayer(layer,density){
+    const w=Math.max(1,Math.round(width*density)),h=Math.max(1,Math.round(height*density));
+    if(layer.width!==w)layer.width=w;
+    if(layer.height!==h)layer.height=h;
+  }
+  function restore(){
+    if(disposed)return;
+    recover=true;scene=null;sky?.finish?.();request();
+  }
+  // Context events do not bubble. Capture them on the host, including the replaceable background layers.
+  host.addEventListener('contextlost',restore,true);
+  host.addEventListener('contextrestored',restore,true);
+  const viewport=()=>({left:detailSide,right:width,top:detailSpace?clamp(height*.14,84,130):Math.min(96,height*(detailSide ? .21 : .13)),bottom:height-Math.min(144,height*(detailSide ? .18 : .16))-detailSpace});
   const frameOf=(p=pose)=>worldFrame(tree,p,viewport());
 
   // The landscape is cached. The base layer, dial and words only change on camera, selection or data changes.
@@ -244,28 +296,35 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     paintCost+=(performance.now()-start-paintCost)*.18;
   }
   function draw(){
+    if(disposed||suspended)return;
+    if(stale){sizeLayer(canvas,ratio);sizeLayer(leaves,leafRatio);}
+    // Commit one palette per painted frame. Several changes can arrive before a single repaint.
+    if(recover)art=null;
+    readColors();
     const prior=scene?.pose===pose?scene:null;
     const frame=prior?.frame??frameOf();
     if(!art){place(frame);return;}
-    if(!sky||sky.day!==day||sky.lake!==art.lake){
+    if(stale||recover||!sky||sky.art!==art){
       sky?.finish?.();
       const old=sky,scale=Math.min(1,ratio);
       sky=skyField({width:Math.ceil(width*scale),height:Math.ceil(height*scale)},day,scale,Math.max(1,viewport().bottom-height*.092),art.lake);
-      host.insertBefore(sky.node,canvas);clock?.attach(sky);
+      sky.art=art;host.insertBefore(sky.node,canvas);clock?.attach(sky);
       if(old){
-        if(!reducedMotion&&!paused&&!document.hidden&&life&&sky.node.animate)life.crossSky(old,sky);
-        else old.node.remove();
+        if(!stale&&!recover&&!reducedMotion&&!paused&&!document.hidden&&life&&sky.node.animate)life.crossSky(old,sky);
+        else releaseSky(old.node,old.art===art);
       }
+      stale=recover=false;
     }
     const base=projectPoint(frame,tree.trunk[0]);
     sky.fit(lens?height:base.y);
-    context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(ratio,0,0,ratio,0,0);
+    context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(leafRatio,0,0,leafRatio,0,0);
     context.clearRect(0,0,width,height);
     if(lens)return;
+    overview.hidden=Math.abs(pose.zoom-1)<.05&&Math.abs(pose.pitch-rest.pitch)<.02&&Math.abs(angleTo(pose.yaw,rest.yaw)-pose.yaw)<.1;
     art.ground(sky.node,base,width,height);
     const start=performance.now(),moving=grown<1||!!to||!!dragging||!!pinch;
     const grow=ease(clamp(grown,0,1)),chosen=hovered??focused,order=canopy(tree,frame,grow,prior?.order);
-    const quick=moving&&(frameGap>interval||movingCost>interval/2);
+    const quick=!!dragging||!!pinch||!!wheelIdle||moving&&(frameGap>interval||movingCost>interval/2);
     scene={tree,frame,pose,order,grow,chosen,quick,width,height};
     art.plate(context,frame,grow,chosen,order,quick);
     if(path?.total)pathStones(path.total).forEach((point,k)=>{
@@ -286,32 +345,33 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
 
   // ── the names follow their branch tips
-  /** Where each name stands in `frame`: its branch tip, turned to the side with room, slid inside the screen, parted from its neighbours.
-   *  One layout for drawing, for look() and for predict(), so what agents are told is where the names are. */
+  // Use the same projected crowns for the renderer, predictions and pointer targets. A label cannot
+  // escape through a toolbar or run beneath the detail card, even when its branch is outside a close-up.
   function layout(frame){
     const labels=worldLabels(tree,frame),chosen=hovered??focused;
-    const compact=detailSpace||detailSide,edge=compact?12:24;
-    // Keep the name clear of its whole canopy, even when that canopy projects beyond its branch tip.
-    // A narrow screen has vertical space instead. The hit target never depends on hover or the breeze.
+    const order=scene?.frame===frame?scene.order:canopy(tree,frame,1);
+    const foliage=[];
+    const edge=width<600?8:18,left=detailSide+edge,right=width-edge,mid=(right+left)/2;
+    const top=width>740&&!detailSide?99:76;
+    const bottom=height-(detailSide?84:detailSpace?213:205);
     for(const [i,label] of labels.entries()){
-      const branch=tree.branches[i],right=label.x>=projectPoint(frame,branch.curve[0]).x;
-      const drawn=scene?.frame===frame?scene.order.find(entry=>entry.branch===branch):null;
-      const points=drawn?drawn.twigs.flatMap(t=>t.leaves.map(s=>s.p)):branch.twigs.flatMap(t=>t.leaves.map(leaf=>projectPoint(frame,leaf.p)));
-      const size=sizes.get(label.id)??{w:128,h:32},w=Math.max(size.w,compact?0:244);
-      label.side=right?'right':'left';
-      const outer=right?Math.max(label.x,...points.map(p=>p.x))+27:Math.min(label.x,...points.map(p=>p.x))-27;
-      label.x=right?clamp(outer,edge,width-edge-w):clamp(outer,edge+w,width-edge);
-      if(detailSpace&&width<600)label.x=right?width-edge-w:edge+w;
-      if(Math.abs(label.x-outer)>24||detailSpace&&width<600){
-        const above=branch.tier>=tree.branches.length/2;
-        const west=right?label.x:label.x-size.w;
-        const near=points.filter(p=>p.x>west-13&&p.x<west+size.w+13);
-        label.y=above?Math.min(label.y,...near.map(p=>p.y))-18:Math.max(label.y,...near.map(p=>p.y))+35;
+      const branch=tree.branches[i],limb=order.find(item=>item.branch===branch);
+      label.anchor=limb.twigs.at(-1)?.tip??projectPoint(frame,branch.tip);
+      const w=sizes.get(label.id)??136;
+      let west=label.x,east=label.x;
+      for(const {leaves} of limb.twigs){
+        let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+        for(const {p} of leaves){
+          l=Math.min(l,p.x);r=Math.max(r,p.x);t=Math.min(t,p.y);b=Math.max(b,p.y);
+        }
+        west=Math.min(west,l);east=Math.max(east,r);
+        foliage.push({l:l-13,r:r+13,t:t-34,b:b+34});
       }
-      label.y=clamp(label.y,Math.min(92,height*.2),height-(compact?detailSpace+62:144));
+      label.side=label.x<projectPoint(frame,branch.curve[0]).x?'left':'right';
+      label.x=label.side==='left'?Math.max(left+w,Math.min(west-26,mid-6)):Math.min(right-w,Math.max(east+26,mid+6));
+      label.w=w;label.tier=branch.tier;
     }
-    const shift=settleLabels(labels.map(label=>({...label,y:label.y-24,...(sizes.get(label.id)??{w:120,h:28})})));
-    for(const label of labels)label.y+=shift[label.id]??0;
+    settleLabels(labels,foliage,top,bottom);
     return {labels,chosen};
   }
   function place(frame){
@@ -324,16 +384,21 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       parts.item.style.top=`${label.y.toFixed(1)}px`;
       // A name stands on the side its branch reaches to, so it never covers the branch's own leaves.
       parts.item.dataset.side=label.side;
-      if(art&&shown>0){
-        const p=projectPoint(frame,branch.tip),dx=label.x-p.x,dy=label.y-6-p.y;
+      if(art&&shown>0&&label.anchor.y>0&&label.anchor.y<height&&label.anchor.x>0&&label.anchor.x<width){
+        const p=label.anchor,dir=label.side==='left'?1:-1,dy=p.y-label.y;
         context.globalAlpha=shown*(label.id===chosen?.82:.55);
         context.strokeStyle=art.gold;context.lineWidth=.8;
         context.beginPath();context.moveTo(p.x,p.y);
-        context.lineTo(p.x+dx*.58,p.y+dy);context.lineTo(label.x,p.y+dy);context.stroke();
+        if((p.x-label.x)*dir>0){
+          context.lineTo(label.x+14*dir,label.y);context.lineTo(label.x,label.y);
+        }else if(Math.abs(dy)>22){
+          // Narrow screens can put the shoot directly above the lettering.
+          context.lineTo(label.x+dir*8,label.y+Math.sign(dy)*22);
+        }
+        context.stroke();
         context.globalAlpha=1;
       }
       const open=chosen===label.id;
-      if(open)parts.sign.style.setProperty('--name-room',`${(label.side==='left'?label.x:width-label.x)-52}px`);
       parts.item.style.opacity=String(shown*(open?1:clamp(1+(label.z-nearest)/1800,.82,1)));
       parts.item.style.zIndex=String(open?5000:Math.round(1000+label.z));
       if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));
@@ -354,14 +419,14 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     idleFrame=0;lastTime=lastFrame=null;
   }
   function startAmbient(){
-    if(disposed||idleFrame||lens||!art||paused||reducedMotion||document.hidden||!host.isConnected)return;
+    if(disposed||suspended||idleFrame||lens||!art||paused||reducedMotion||document.hidden||!host.isConnected)return;
     if(!life){
       awakening??=import('./world-motion.mjs').then(module=>{life=module;startAmbient();},()=>{awakening=null;});
       return;
     }
     idleFrame=requestAnimationFrame(breathe);
   }
-  let lastFrame=null;
+  let lastFrame=null,lastDraw=null;
   function breathe(now){
     idleFrame=0;
     if(lastTime===null)lastTime=now;
@@ -372,11 +437,17 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     lastFrame=now;
     if(now-lastTime>=(frameRequest?interval:Math.max(interval,frameGap*1.3,2*paintCost))-1){
       elapsed+=(now-lastTime)/1000;lastTime=now;
-      if(!frameRequest)paintLeaves();
+      if(!frameRequest&&lastDraw!==now)paintLeaves();
     }
     startAmbient();
   }
-  function visibility(){if(document.hidden){stopAmbient();sky?.finish?.();}else startAmbient();}
+  function visibility(){
+    if(document.hidden){stopAmbient();sky?.finish?.();return;}
+    // Some embedded views discard backing stores without dispatching context events.
+    const plate=sky?.node.firstChild?.getContext('2d');
+    if(plate&&(plate.isContextLost?.()||!plate.getImageData(0,0,1,1).data[3]))restore();
+    resize();request();startAmbient();
+  }
   function updateMotion(){
     if(reducedMotion||paused){
       sky?.finish?.();stopAmbient();
@@ -391,17 +462,17 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   document.addEventListener('visibilitychange',visibility);
 
   function tick(now){
-    frameRequest=0;let more=false;
+    frameRequest=0;lastDraw=now;let more=false;
     if(grown<1){if(!growStart)growStart=now;grown=clamp((now-growStart)/2200,0,1);more=grown<1;if(grown>=1)queueMicrotask(()=>emit('grown'));}
     if(to){
       const t=clamp((now-tweenStart)/Math.max(1,tweenMs),0,1),k=ease(t);
-      pose={yaw:lerp(from.yaw,to.yaw,k),pitch:lerp(from.pitch,to.pitch,k),zoom:lerp(from.zoom,to.zoom,k),focus:to.focus??from.focus,lean:lerp(from.lean,to.lean,k)};
+      pose={yaw:lerp(from.yaw,to.yaw,k),pitch:lerp(from.pitch,to.pitch,k),zoom:lerp(from.zoom,to.zoom,k),focus:from.focus&&to.focus?from.focus.map((v,i)=>lerp(v,to.focus[i],k)):to.focus??from.focus,lean:lerp(from.lean,to.lean,k)};
       if(t>=1){pose={...to};to=null;emit('settle');}else more=true;
     }
     draw();
     if(more)request();
   }
-  const request=()=>{if(!frameRequest)frameRequest=requestAnimationFrame(tick);};
+  const request=()=>{if(!disposed&&!frameRequest)frameRequest=requestAnimationFrame(tick);};
   /** The pose a turn to `target` ends in: the camera's limits hold for a move and for its prediction alike. */
   const limited=target=>{const goal={...pose,...target};goal.pitch=clamp(goal.pitch,...LIMITS.pitch);goal.zoom=clamp(goal.zoom,...LIMITS.zoom);return goal;};
   function moveTo(target,ms=720){
@@ -426,13 +497,14 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
   function choose(id,{turn=true,duration}={}){
     if(!stands.has(id))return Promise.resolve();
+    if(hovered&&hovered!==id)hover(null);
     const changed=focused!==id;focused=id;onFocus(id);if(changed)sound('space.select',id);
     const branch=tree.branches.find(item=>item.id===id),middle=bezier(branch.curve,.8);
     if(changed&&currents.includes(branch)&&!paused&&!reducedMotion)signal={index:currents.indexOf(branch),start:elapsed};
     if(!turn)request();
-    return turn?moveTo({yaw:facingYaw(tree,id,pose.yaw),pitch:clamp(pose.pitch,.08,.3),zoom:Math.max(pose.zoom,1.025),focus:middle,lean:.10},duration):Promise.resolve();
+    return turn?moveTo({yaw:facingYaw(tree,id,pose.yaw),pitch:REST.pitch,zoom:Math.max(pose.zoom,1.025),focus:middle,lean:.10},duration):Promise.resolve();
   }
-  function frameAll(){cancelEntry();hover(null);focused=null;if(document.activeElement?.closest?.('.world-link'))document.activeElement.blur();onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
+  function frameAll(){touched=true;cancelEntry();hover(null);focused=null;if(document.activeElement?.closest?.('.world-link'))document.activeElement.blur();onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
   function step(delta){
     touched=true;cancelEntry();hover(null);
     const ids=tree.branches.map(branch=>branch.id),at=ids.indexOf(focused);
@@ -445,7 +517,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   let entry=0,entered=false;
   const cancelEntry=()=>{entry++;};
   // Back from the stand through the browser's history, the page is the one left: the door opens again.
-  const reopen=event=>{if(event.persisted){entered=false;cancelEntry();}};
+  const reopen=event=>{if(event.persisted){entered=false;cancelEntry();visibility();}};
   window.addEventListener('pageshow',reopen);
   async function go(id){
     const stand=stands.get(id);if(!stand||entered)return;
@@ -495,26 +567,34 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
 
   // ── the person's hands: drag turns, two fingers pinch nearer or farther, the wheel brings nearer, a click chooses
-  const pointers=new Map();let pinch=null;
+  // A drag can start on a name. Capture there so a tap still follows the real link, while
+  // a pan or pinch consumes the synthetic click the browser sends after pointerup.
+  const pointers=new Map();let pinch=null,panning=false;
+  function gesture(type,fn,options){
+    canvas.addEventListener(type,fn,options);
+    for(const {link} of items.values())link.addEventListener(type,fn,options);
+  }
   const spread=()=>{const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));};
-  canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0)return;touched=true;cancelEntry();
-    sky?.finish?.();pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});canvas.setPointerCapture?.(event.pointerId);
+  gesture('pointerdown',event=>{
+    if(event.button!==0)return;touched=true;cancelEntry();interrupt();
+    sky?.finish?.();pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});event.currentTarget.setPointerCapture?.(event.pointerId);
     // A second finger turns the drag into a pinch; the turn made so far stays, and no click is read from it.
-    if(pointers.size===2){dragging=null;interrupt();pinch={spread:spread(),zoom:pose.zoom};return;}
-    if(pointers.size===1&&!pinch)dragging={id:event.pointerId,x:event.clientX,y:event.clientY,moved:0,yaw:pose.yaw,pitch:pose.pitch};
+    panning=pointers.size>=2;
+    if(pointers.size===2){dragging=null;pinch={spread:spread(),zoom:pose.zoom};return;}
+    if(pointers.size===1&&!pinch)dragging={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:pose.yaw,pitch:pose.pitch};
   });
-  canvas.addEventListener('pointermove',event=>{
+  gesture('pointermove',event=>{
     if(pointers.has(event.pointerId))pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if(pinch){if(pointers.size>=2){pose={...pose,zoom:clamp(pinch.zoom*spread()/pinch.spread,...LIMITS.zoom)};request();}return;}
     if(dragging&&event.pointerId===dragging.id){
-      const dx=event.clientX-dragging.x,dy=event.clientY-dragging.y;dragging.moved=Math.max(dragging.moved,Math.hypot(dx,dy));
-      if(dragging.moved<4)return;
-      interrupt();pose={...pose,yaw:dragging.yaw+dx*.0065,pitch:clamp(dragging.pitch+dy*.0035,...LIMITS.pitch)};
-      if(!dragging.turning){dragging.turning=true;hover(null);sound('space.turn');}
+      const dx=event.clientX-dragging.x,dy=event.clientY-dragging.y;
+      if(!panning&&Math.hypot(dx,dy)<4)return;
+      interrupt();pose={...pose,yaw:dragging.yaw+dx*.0065,pitch:clamp(dragging.pitch-dy*.0035,...LIMITS.pitch)};
+      if(!panning){panning=true;hover(null);sound('space.turn');}
       request();return;
     }
-    if(!pointers.size){const hit=branchAt(event.clientX,event.clientY);hover(hit?.branch.id??null,hit);}
+    // A preview stays reachable while crossing the gap between its name and its card.
+    if(!pointers.size&&!to&&event.currentTarget===canvas){const hit=branchAt(event.clientX,event.clientY);hover(hit?.branch.id??hovered,hit);}
   });
   const lift=event=>{
     pointers.delete(event.pointerId);
@@ -523,27 +603,43 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     return false;
   };
   const release=event=>{
-    if(lift(event)||!dragging||event.pointerId!==dragging.id)return;const click=dragging.moved<4;dragging=null;
-    if(click){
+    if(lift(event)||!dragging||event.pointerId!==dragging.id)return;
+    panning||=Math.hypot(event.clientX-dragging.x,event.clientY-dragging.y)>=4;
+    dragging=null;
+    if(!panning){
+      if(event.currentTarget!==canvas)return;
       const hit=branchAt(event.clientX,event.clientY),id=hit?.branch.id;
       if(id&&event.pointerType==='touch'&&hit.twig&&pointed?.twig!==hit.twig){
         // The first touch reads the exact ring. Its name remains a direct way in.
         if(focused!==id)choose(id);
         hover(id,hit);
-      }else if(id)focused===id?go(id):choose(id);
-      else if(focused)frameAll();
+      }else if(id){hover(id,hit);if(focused!==id)choose(id);}
+      else if(focused||hovered)frameAll();
     }
     else{request();emit('settle');}
   };
-  canvas.addEventListener('pointerup',release);
-  canvas.addEventListener('pointercancel',event=>{lift(event);if(dragging?.id===event.pointerId)dragging=null;});
-  canvas.addEventListener('pointerleave',event=>{if(!dragging&&event.pointerType!=='touch')hover(null);});
-  canvas.addEventListener('wheel',event=>{sky?.finish?.();event.preventDefault();touched=true;cancelEntry();interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
+  gesture('pointerup',release);
+  const cancelDrag=event=>{
+    if(!pointers.has(event.pointerId))return;
+    lift(event);if(dragging?.id===event.pointerId)dragging=null;request();
+  };
+  gesture('pointercancel',cancelDrag);
+  gesture('lostpointercapture',cancelDrag);
+  const leave=event=>{if(!dragging&&event.pointerType!=='touch')hover(null);};
+  host.addEventListener('pointerleave',leave);
+  gesture('wheel',event=>{
+    sky?.finish?.();event.preventDefault();touched=true;cancelEntry();interrupt();
+    const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?height:1);
+    pose={...pose,zoom:clamp(pose.zoom*Math.exp(-clamp(delta,-240,240)*.0014),...LIMITS.zoom)};
+    clearTimeout(wheelIdle);
+    wheelIdle=setTimeout(()=>{wheelIdle=null;request();if(!to)emit('settle');},interval*3);
+    request();
+  },{passive:false});
   canvas.addEventListener('dblclick',()=>frameAll());
 
   /** The branch under a screen point: the nearest branch line or leaf within reach of a finger. */
   function branchAt(x,y){
-    const box=host.getBoundingClientRect(),px=x-box.left,py=y-box.top,frame=frameOf();let best=null,distance=26;
+    const frame=scene?.frame??frameOf(),px=x,py=y;let best=null,distance=26;
     for(const branch of tree.branches){
       for(let i=0;i<=12;i++){const p=projectPoint(frame,bezier(branch.curve,.25+.75*i/12)),d=Math.hypot(p.x-px,p.y-py);if(d<distance){distance=d;best={branch};}}
       const bough=scene?.order.find(entry=>entry.branch===branch);
@@ -557,10 +653,10 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     return best;
   }
 
-  const observer=new ResizeObserver(resize);observer.observe(host);
+  const observer=new ResizeObserver(scheduleResize);observer.observe(host);
   const themeWatch=new MutationObserver(()=>{
     if((document.documentElement.dataset.siteTheme==='noon')===day)return;
-    readColors();request();
+    request();
   });
   themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme']});
   readColors();resize();words();startAmbient();
@@ -572,7 +668,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     tree,clock:clockReady,
     setLandscape(value){
       if(value===landscape)return;
-      landscape=value;readColors();request();
+      landscape=value;request();
       sound(value==='lake'?'space.settle':'unfold');
     },
     /** Proposals waiting for the person, by stand id. */
@@ -603,7 +699,15 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     /** Whether the reader has already turned or chosen: the world then makes no turn of its own. */
     touched:()=>touched,
     on,
-    destroy(){disposed=true;clock?.destroy();entry++;sky?.finish?.();lens?.close();lens?.remove();stopAmbient();motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
+    destroy(){
+      disposed=true;entry++;clearTimeout(resizeTimer);clearTimeout(wheelIdle);clock?.destroy();stopAmbient();
+      host.removeEventListener('pointerleave',leave);
+      host.removeEventListener('contextlost',restore,true);host.removeEventListener('contextrestored',restore,true);
+      motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);
+      window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();
+      if(frameRequest)cancelAnimationFrame(frameRequest);
+      sky?.finish?.();if(sky)releaseSky(sky.node);lens?.close();lens?.remove();host.replaceChildren();listeners.clear();
+    },
   };
   return handle;
 }

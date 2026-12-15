@@ -9,7 +9,7 @@ const clamp=x=>Math.min(1,Math.max(0,x));
 function luminary(solar){
   const disc=document.createElement('canvas');
   disc.width=disc.height=440;disc.className='world-orb';
-  const g=disc.getContext('2d'),random=seeded(588);
+  const g=disc.getContext('2d',{willReadFrequently:true}),random=seeded(588);
   g.translate(220,220);
   const glow=g.createRadialGradient(0,0,30,0,0,220);
   glow.addColorStop(0,solar?'#fff9c7':'#cce7ff85');
@@ -73,7 +73,7 @@ function phase(g,{lit,tilt},day){
 
 function reflection(){
   const el=document.createElement('canvas');el.width=300;el.height=240;el.className='world-glitter';
-  const g=el.getContext('2d'),random=seeded(547);
+  const g=el.getContext('2d',{willReadFrequently:true}),random=seeded(547);
   g.fillStyle='#fff7de';
   for(let i=0;i<480;i++){
     const y=random()*240,wave=(random()-.5)*(68+y*.91)*random();
@@ -123,7 +123,7 @@ export function skyMap({node,skyline,w,h,sea,lake,day}){
       const key=solar?'sun':[Math.round(lit*500),Math.round(tilt*2)].join('/');
       if(key!==signature){
         if(!signature)disc.width=disc.height=440;
-        const g=disc.getContext('2d');
+        const g=disc.getContext('2d',{willReadFrequently:true});
         if(solar)g.drawImage(sunArt??=luminary(true),0,0);
         else phase(g,value,day);
         signature=key;

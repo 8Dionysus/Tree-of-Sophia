@@ -26,7 +26,7 @@ export function worldPaint(day,tree,lake){
     .filter(group=>group.length);
   // A soft pen for the pools of light. Keep the opacity of the fine lines independent of the haze.
   const pen=document.createElement('canvas');pen.width=pen.height=128;
-  const brush=pen.getContext('2d'),halo=brush.createRadialGradient(64,64,0,64,64,64);
+  const brush=pen.getContext('2d',{willReadFrequently:true}),halo=brush.createRadialGradient(64,64,0,64,64,64);
   halo.addColorStop(0,day?'#dea842':'#fff1ac');halo.addColorStop(.17,'#ffbc5980');halo.addColorStop(.5,'#f89a3923');halo.addColorStop(1,'#f8963500');
   brush.fillStyle=halo;brush.fillRect(0,0,128,128);
   function glow(g,x,y,r,alpha){
@@ -62,12 +62,12 @@ export function worldPaint(day,tree,lake){
   // The roots and their outcrop turn together. Cache the stone and grass between turns.
   let shore;
   function ground(node,base,width,height){
-    // At portrait scale the entire cliff fits in its 500 × 600 design grid.
-    const density=summit&&width<500?1:2;
+    // In a compact view the entire cliff fits in its 500 × 600 design grid.
+    const density=summit&&width<1000?1:2;
     if(!shore||(summit&&shore.width!==500*density)){
       shore?.remove();shore=document.createElement('canvas');
       shore.width=summit?500*density:1152;shore.height=summit?600*density:336;
-      const ctx=shore.getContext('2d');
+      const ctx=shore.getContext('2d',{willReadFrequently:true});
       if(summit){ctx.scale(density,density);ctx.translate(324,6);ledge(ctx,day);}
       else lake.island(ctx,{gold,shade,glow,bark,silver});
     }

@@ -15,17 +15,24 @@ function field(random){
   };
 }
 
+// Static surfaces favour CPU backing so that losing the compositor need not erase the landscape.
+// Release retired bitmaps promptly, including offscreen postcards. A resize can reuse the outcrop.
+export function releaseSky(node,keepGround=false){
+  node.remove();
+  for(const c of node.querySelectorAll('canvas'))if(!keepGround||!c.classList.contains('world-ground'))c.width=0;
+}
+
 export function skyField({width:w,height:h},day,ratio,horizon,lake){
   const node=document.createElement('div'),plate=document.createElement('canvas');
   node.className='world-sky';node.setAttribute('aria-hidden','true');
   const sea=lake?Math.max(1,Math.min(h-1,Math.round(horizon*ratio))):h;
   plate.width=w;plate.height=sea;
-  const g=plate.getContext('2d',{alpha:false}),random=seeded(313),noise=field(random);
+  const g=plate.getContext('2d',{willReadFrequently:true}),random=seeded(313),noise=field(random);
   const skyline=new Float32Array(w+1).fill(sea);
   // Turbulence in a long, oblique band. Sample the washes at their own resolution; line work stays device sharp.
   const wash=document.createElement('canvas');
   const scale=Math.max(4*ratio,Math.max(w,h)/340),nx=wash.width=Math.ceil(w/scale),ny=wash.height=Math.ceil(sea/scale);
-  const brush=wash.getContext('2d'),image=brush.createImageData(nx,ny),pixels=image.data;
+  const brush=wash.getContext('2d',{willReadFrequently:true}),image=brush.createImageData(nx,ny),pixels=image.data;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const x=(i-nx/2)/ny,y=j/ny;
     const cloud=noise(x*3,y*4)*.48+noise(x*8,y*9)*.26+noise(x*20,y*21)*.14+noise(x*57,y*62)*.08+noise(x*130,y*151)*.04;
