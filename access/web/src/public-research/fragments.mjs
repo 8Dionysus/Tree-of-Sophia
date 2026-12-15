@@ -269,7 +269,6 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
       if(!reader||dialog.open)return;
       chapterRequests.cancel();reader.voice.stop();reader.releasePlace?.();reader.current=null;
     });
-    (host()??document.body).append(dialog);
     reader={dialog,titles,body,foot,previous,next,close,listen,pace,voiceLine,current:null,data:null,voice:null};
     reader.voice=createChapterVoice({...androidBuild&&localChapterSpeech(),light:sentence=>lightSentence(reader,sentence),onState:value=>paintVoice(reader,value)});
     if(androidBuild)window.addEventListener('tos-android-inactive',pauseChapter);
@@ -381,7 +380,12 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     view.foot.append(credit);
     // The pages of the editions, where a witness has a page map: behind the technical door (TOS-D-0084).
     void editionPagesSection(document,locale,{data,languages:shownColumns}).then(section=>{if(section&&view.current?.key===key)view.foot.append(section);}).catch(()=>{});
-    if(!view.dialog.open)view.dialog.showModal();
+    if(!view.dialog.open){
+      // Android Back closes the last open dialog in document order. A chapter
+      // previously opened from a card now belongs above the reading map.
+      (host()??document.body).append(view.dialog);
+      view.dialog.showModal();
+    }
     view.releasePlace=keepPlace(view.body,grid,first?.querySelector('mark'));
   }
 

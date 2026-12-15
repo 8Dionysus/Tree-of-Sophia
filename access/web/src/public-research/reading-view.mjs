@@ -163,7 +163,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     const r=index.paths.get(id);
     const info=match?.sample?(match.i===undefined?'':say('Шаг','Step')+' '+(match.i+1)+' · ')+match.sample:say('Шагов','Steps')+' · '+r.steps.length;
     const repeats=match?.occurrences?.length>1?' · '+matchCount(match.occurrences):'';
-    return listItem(r.title,info+repeats,()=>visit({...state(id,match?.i,match?.j),from,lookup:match?.lookup,locate:match?.locate}),id===current.id);
+    return listItem(r.title,info+repeats,()=>visit({...state(id,match?.i,match?.j),from,lookup:match?.lookup,locate:match?.locate,toSource:match?.toSource}),id===current.id);
   }
   function chooseEntry(e){visit(state(e.route,e.i,e.j));}
   function catalog(kind,query='',focusId,whole=false){
@@ -492,7 +492,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     const list=block('rm-pad rm-returns');
     listOf(list,hits,({i,j,inspect})=>{
       const cite=inspect??r.steps[i].cites[j];
-      const go=()=>visit({...state(r.id,i,j),order,lookup,inspect});
+      const go=()=>visit({...state(r.id,i,j),order,lookup,inspect,toSource:true});
       const title=address(cite)+' · '+say('Шаг','Step')+' '+(i+1)+' · '+say('Цитата','Quotation')+' '+(j+1);
       const row=listItem('',title,go,i===current.i&&j===current.j);
       row.firstChild.lang='de';

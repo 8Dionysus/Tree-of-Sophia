@@ -308,7 +308,7 @@ export function searchReadings(items,query){
       const occurrences=matches.filter(hit=>hit.bounded);
       // The chapter may not be loaded yet. Do not count unverified ranges.
       const locate=bounded===false?matches:undefined;
-      hits.push({record,i,j:j??0,occurrences,locate,sample:i===undefined&&value===record.title?'':sample});
+      hits.push({record,i,j:j??0,occurrences,locate,toSource:j!==undefined,sample:i===undefined&&value===record.title?'':sample});
     }
   }
   return hits;
