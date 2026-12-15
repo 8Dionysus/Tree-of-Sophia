@@ -223,6 +223,37 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   let reader=null;
   const chapterRequests=createLatestFragmentRequest();
   const pauseChapter=()=>reader?.voice.pause();
+  // Keep the cited words in view when the two columns stack, a font changes
+  // or the phone turns. Once the reader scrolls away, follow their paragraph.
+  function keepPlace(body,grid,mark){
+    let anchor=mark,ratio=.5,top=0,height,width;
+    function place(){
+      height=body.scrollHeight;width=body.clientWidth;
+      if(!anchor||!body.clientHeight)return;
+      const frame=body.getBoundingClientRect(),box=anchor.getBoundingClientRect();
+      body.scrollTop+=box.top+box.height*ratio-frame.top-frame.height/2;
+      top=body.scrollTop;
+    }
+    function moved(){
+      // The browser clamps scrollTop before notifying resize observers when
+      // the chapter gets shorter. That scroll is not the reader moving on.
+      if(body.scrollTop===top||height!==body.scrollHeight||width!==body.clientWidth||!body.clientHeight)return;
+      top=body.scrollTop;
+      const frame=body.getBoundingClientRect(),y=frame.top+frame.height/2;
+      const hit=document.elementFromPoint(frame.left+frame.width/4,y);
+      anchor=top>0&&body.contains(hit)&&hit.closest('p[data-unit],.ps-parallel-row');
+      if(anchor){
+        const box=anchor.getBoundingClientRect();
+        ratio=(y-box.top)/box.height;
+      }
+    }
+    if(!mark)body.scrollTop=0;
+    place();
+    const resize=new ResizeObserver(place);
+    resize.observe(body);resize.observe(grid);
+    body.addEventListener('scroll',moved);
+    return ()=>{resize.disconnect();body.removeEventListener('scroll',moved);};
+  }
   function parallel(){
     if(reader)return reader;
     const dialog=el('dialog','ps-dialog ps-parallel');
@@ -234,15 +265,17 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     const body=el('div','ps-parallel-body'),foot=el('div','ps-parallel-foot'),voiceLine=el('p','ps-parallel-voice');voiceLine.hidden=true;voiceLine.setAttribute('aria-live','polite');
     dialog.append(head,body,voiceLine,foot);
     close.addEventListener('click',()=>dialog.close());
-    dialog.addEventListener('close',()=>{chapterRequests.cancel();reader?.voice.stop();});
-    (host()??document.body).append(dialog);
+    dialog.addEventListener('close',()=>{
+      if(!reader||dialog.open)return;
+      chapterRequests.cancel();reader.voice.stop();reader.releasePlace?.();reader.current=null;
+    });
     reader={dialog,titles,body,foot,previous,next,close,listen,pace,voiceLine,current:null,data:null,voice:null};
     reader.voice=createChapterVoice({...androidBuild&&localChapterSpeech(),light:sentence=>lightSentence(reader,sentence),onState:value=>paintVoice(reader,value)});
     if(androidBuild)window.addEventListener('tos-android-inactive',pauseChapter);
     listen.addEventListener('click',()=>reader.voice.toggle());
     pace.addEventListener('click',()=>{const rates=[1,1.25,1.5,.8],at=rates.indexOf(reader.voice.rate);pace.textContent=`${reader.voice.setRate(rates[(at+1)%rates.length])}×`;});
-    previous.addEventListener('click',()=>{const at=CHAPTER_KEYS.indexOf(reader.current?.key);if(at>0)void showChapter(CHAPTER_KEYS[at-1]).catch(error=>onError?.(error));});
-    next.addEventListener('click',()=>{const at=CHAPTER_KEYS.indexOf(reader.current?.key);if(at>=0&&at<CHAPTER_KEYS.length-1)void showChapter(CHAPTER_KEYS[at+1]).catch(error=>onError?.(error));});
+    previous.addEventListener('click',()=>{const at=CHAPTER_KEYS.indexOf(reader.current?.key);if(at>0)void showChapter(CHAPTER_KEYS[at-1],null,reader.current?.reading).catch(error=>onError?.(error));});
+    next.addEventListener('click',()=>{const at=CHAPTER_KEYS.indexOf(reader.current?.key);if(at>=0&&at<CHAPTER_KEYS.length-1)void showChapter(CHAPTER_KEYS[at+1],null,reader.current?.reading).catch(error=>onError?.(error));});
     return reader;
   }
   // The sentence being read, and its partner in the translation beside it, are lit; the original keeps in view.
@@ -271,16 +304,23 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     view.voiceLine.hidden=state==='idle';
     view.voiceLine.textContent=state==='idle'?'':`${words('voiceSentence').replace('{0}',String(index+1)).replace('{1}',String(total))}${voiced?(androidBuild?` · ${words('voiceSynthetic')}`:''):` · ${words('voiceSilent')}`}`;
   }
-  async function showChapter(key,cite=null){
+  async function showChapter(key,cite=null,reading=null){
     const view=parallel(),current=chapterRequests.begin(),[data,info]=await Promise.all([chapter(key),witnesses()]);
-    if(!current()||reader!==view)return;
-    view.current={key,cite};view.data=data;
+    if(!current()||reader!==view||reading&&!reading.active())return;
+    view.current={key,cite,reading};view.data=data;
+    // The translation chosen on the reading map follows the reader across chapters.
     const {primary,alternate}=readingLanguages(locale());
-    const columns=[...new Set(['de',...primary.filter(language=>language!=='de'),...(alternate&&alternate!=='de'?[alternate]:[])])].filter(language=>info.witnesses[language]);
+    const languages=reading?[reading.language]:[...primary,alternate];
+    const columns=[...new Set(['de',...languages])].filter(language=>language&&info.witnesses[language]);
     const shownColumns=columns.length>1?columns.slice(0,2):columns;
     view.titles.replaceChildren(...shownColumns.map(language=>{const h=el(language==='de'?'h2':'p',language==='de'?'':'ps-parallel-subtitle',chapterTitle(data,language)||'—');h.lang=language==='zh-Hans'?'zh':language;return h;}));
     const at=CHAPTER_KEYS.indexOf(key);view.previous.disabled=at<=0;view.next.disabled=at<0||at>=CHAPTER_KEYS.length-1;
-    view.previous.setAttribute('aria-label',words('parallelPrevious'));view.next.setAttribute('aria-label',words('parallelNext'));view.close.setAttribute('aria-label',words('close'));
+    view.previous.setAttribute('aria-label',words('parallelPrevious'));view.next.setAttribute('aria-label',words('parallelNext'));
+    const closeText=reading?reading.back+' · '+reading.address:words('close');
+    view.close.setAttribute('aria-label',closeText);view.close.title=closeText;
+    view.close.classList.toggle('ps-parallel-back',!!reading);
+    view.close.textContent=reading?'↩':'×';
+    if(reading)view.close.append(el('span','',reading.address));
     hint?.(view.previous,words('parallelPrevious'));hint?.(view.next,words('parallelNext'));
     const cited=new Map();
     if(cite){
@@ -311,6 +351,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
       }
       grid.append(line);
     });
+    view.releasePlace?.();
     view.body.replaceChildren(grid);
     // Listening starts at the cited place, or at the chapter's beginning.
     view.voice.load(data,{target:shownColumns.find(language=>language!=='de')??null,start:first?[...grid.children].indexOf(first):0});
@@ -328,7 +369,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     // One action, one button per edition: the footer stays one line even on a phone.
     if(editions.length){
       const group=el('span','ps-parallel-editions');group.append(el('span','ps-parallel-editions-label',`↗ ${words('fragmentEdition')}`));
-      for(const [code,address] of editions){const open=button(code,'text-button');open.setAttribute('aria-label',`${words('fragmentEdition')} · ${code}`);open.addEventListener('click',()=>{view.dialog.close();void openAddress(address).catch(error=>onError?.(error));});group.append(open);}
+      for(const [code,address] of editions){const open=button(code,'text-button');open.setAttribute('aria-label',`${words('fragmentEdition')} · ${code}`);open.addEventListener('click',()=>{view.dialog.close();reading?.leave();void openAddress(address).catch(error=>onError?.(error));});group.append(open);}
       view.foot.append(group);
     }
     // The credits take one line and open in full on demand.
@@ -339,8 +380,13 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     view.foot.append(credit);
     // The pages of the editions, where a witness has a page map: behind the technical door (TOS-D-0084).
     void editionPagesSection(document,locale,{data,languages:shownColumns}).then(section=>{if(section&&view.current?.key===key)view.foot.append(section);}).catch(()=>{});
-    if(!view.dialog.open)view.dialog.showModal();
-    (first??grid.firstElementChild)?.scrollIntoView({block:first?'center':'start'});
+    if(!view.dialog.open){
+      // Android Back closes the last open dialog in document order. A chapter
+      // previously opened from a card now belongs above the reading map.
+      (host()??document.body).append(view.dialog);
+      view.dialog.showModal();
+    }
+    view.releasePlace=keepPlace(view.body,grid,first?.querySelector('mark'));
   }
 
   // ── One fragment: the place, its caption, the way to the original and to the whole. ──
@@ -610,7 +656,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   async function placeLabel(cite){const data=await externalPlaces();return localeValue(data.places?.[cite?.w]?.[cite?.loc]?.label,locale());}
   /** Begin loading the chapters these places stand in, so opening them later is immediate. Failures wait for the real read. */
   function preload(cites=[]){if(profile!=='zarathustra')return;void witnesses().catch(()=>{});for(const key of new Set(cites.map(cite=>cite?.c).filter(value=>typeof value==='string')))void chapter(key).catch(()=>{});}
-  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();if(androidBuild)window.removeEventListener('tos-android-inactive',pauseChapter);reader?.voice.dispose();reader?.dialog.remove();reader=null;}};
+  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();if(androidBuild)window.removeEventListener('tos-android-inactive',pauseChapter);reader?.releasePlace?.();reader?.voice.dispose();reader?.dialog.remove();reader=null;}};
 }
 
 export {CHAPTER_KEYS,copyLocale};

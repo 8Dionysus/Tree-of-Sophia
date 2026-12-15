@@ -1,3 +1,4 @@
+import {iconElement} from './space-icons.mjs';
 import {keyLabel} from './control-prefs.mjs';
 import {btn,el,offsetIn} from './bench/views/dom.mjs';
 import {copyLocale,localeValue,localeText} from './locale.mjs';
@@ -7,7 +8,7 @@ import {wordsOf,WORK,rangeOf,rawOffset,citeOfSelection} from './bench/place.mjs'
 import {chapterName} from './fragments.mjs';
 import {citationId,citedPlaces} from './research-index.mjs';
 import {listenButton,stopPassageVoice} from './passage-voice.mjs';
-import {readStudy,readingIndex,standReading,returnsAt,sameExtent,bookSteps,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
+import {readStudy,readingIndex,standReading,returnsAt,sameExtent,locateQuotation,bookSteps,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
 import './reading-view.css';
 
 const block=(cls,...items)=>{const box=el('div',cls);box.append(...items.filter(Boolean));return box;};
@@ -42,7 +43,7 @@ function listOf(parent,items,render,more,reveal=-1){
   function add(){
     next.remove();
     const end=Math.min(items.length,Math.max(at+(at?32:12),reveal+1));
-    for(;at<end;at++)parent.append(render(items[at]));
+    for(;at<end;at++)parent.append(render(items[at],at));
     if(at<items.length){next.textContent=more+' · '+(items.length-at);parent.append(next);}
   }
   const next=action('',add,'rm-secondary');
@@ -65,7 +66,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   host.append(dialog);
   const message=el('div','rm-notice');message.setAttribute('role','status');dialog.append(message);
   const books=new Map();
-  let base,study,index,current,selection,pinned,witnesses,resume,loadId=0,request=0,history=[],cursor=-1,lang,noticeTimer;
+  let base,study,index,current,selection,pinned,witnesses,resume,parked,loadId=0,request=0,history=[],cursor=-1,lang,noticeTimer;
   const phone=matchMedia('(max-width:739px) and (min-height:521px), (max-width:639px)');
   const medium=matchMedia('(min-width:640px) and (max-width:1049px)');
   const nav=block('rm-panels');
@@ -74,7 +75,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   const searchKey=()=>activePrefs()?.keys.search??'Slash';
   const narrow=()=>phone.matches;
   const more=say('Показать ещё','Show more');
-  const route=()=>index.focused?.id===current.id?index.focused:index.paths.get(current.id);
+  const route=(at=current)=>index.focused?.id===at.id?index.focused:index.paths.get(at.id);
   const step=()=>route()?.steps[current.i];
   const address=c=>{
     const {a,b}=rangeOf(c,books.get(c.c));
@@ -107,10 +108,15 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     if(!popup.open)popup.showModal();
     popup.scrollTop=0;
   }
+  // On wide screens the witness and its links scroll independently.
+  const scrollers=()=>[main,right,grid,side,...right.querySelectorAll('.rm-witness,.rm-links,.rm-original,.rm-translation')];
+  function remember(){
+    if(current&&dialog.open)current.scroll=scrollers().map(part=>part.scrollTop);
+  }
   function visit(value,save=true){
     if(popup.open)shut();
     if(save){
-      if(current)current.scroll=[main.scrollTop,right.scrollTop,grid.scrollTop,side.scrollTop];
+      remember();
       history.splice(++cursor);
       history.push(value);
     }
@@ -119,7 +125,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   }
   function back(delta){
     if(!history[cursor+delta])return;
-    current.scroll=[main.scrollTop,right.scrollTop,grid.scrollTop,side.scrollTop];
+    if(!delta){shut();return;}
+    remember();
     cursor+=delta;visit(history[cursor],false);
   }
   function pane(which){
@@ -156,7 +163,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     const r=index.paths.get(id);
     const info=match?.sample?(match.i===undefined?'':say('Шаг','Step')+' '+(match.i+1)+' · ')+match.sample:say('Шагов','Steps')+' · '+r.steps.length;
     const repeats=match?.occurrences?.length>1?' · '+matchCount(match.occurrences):'';
-    return listItem(r.title,info+repeats,()=>visit({...state(id,match?.i,match?.j),from,lookup:match?.lookup}),id===current.id);
+    return listItem(r.title,info+repeats,()=>visit({...state(id,match?.i,match?.j),from,lookup:match?.lookup,locate:match?.locate,toSource:match?.toSource}),id===current.id);
   }
   function chooseEntry(e){visit(state(e.route,e.i,e.j));}
   function catalog(kind,query='',focusId,whole=false){
@@ -297,6 +304,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       for(const e of index.starts.values())result.append(action(e.title,()=>chooseEntry(e),!current.detached&&e.route===current.id?'is-on':''));
     }
     result.append(label(say('Указатели','Indexes')));
+    if(narrow())result.append(action(historyName(),showHistory,'rm-small-history'));
     for(const k of ['subjects','paths','questions','places','families'])if(index[k].size){
       const line=action(sectionName(k),()=>catalog(k));line.append(el('small','',index[k].size));result.append(line);
     }
@@ -309,11 +317,11 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       if(bench)result.append(action(say('Мои фрагменты','My excerpts'),savedPlaces,'rm-saved'));
       result.append(label(say('Редакция','Edition')));
       if(study){
-        result.append(action(welcome(),()=>use(base),index===base?'is-on':''),
-          action(say('Исследование','Study')+' · '+study.revision,()=>use(study),index===study?'is-on':''));
+        result.append(action(welcome(),()=>switchEdition(base),index===base?'is-on':''),
+          action(say('Исследование','Study')+' · '+study.revision,()=>switchEdition(study),index===study?'is-on':''));
       }
       result.append(action(say('Открыть файл чтения','Open reading file'),pickFile,'rm-import',say('Выберите файл или перетащите его сюда','Choose a file or drop it here')));
-      if(study)result.append(action(say('Выгрузить из памяти','Unload from memory'),()=>{loadId++;study=null;use(base);}));
+      if(study)result.append(action(say('Выгрузить из памяти','Unload from memory'),unload));
     }
     return result;
   }
@@ -338,9 +346,10 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       const next=await readStudy(file,study);
       if(ticket!==loadId||!dialog.open)return;
       if(study===next){
-        if(index!==study)use(study);
+        switchEdition(study);
         note(say('Эта редакция уже открыта','This edition is already open'));return;
       }
+      if(index===base)parked=position();
       study=next;use(study);
       note(say('Цитаты сверены. Частное чтение в памяти этой страницы.','Quotations checked. Reading held in this page only.'));
     }catch{
@@ -353,9 +362,32 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     input.onchange=()=>{if(input.files[0])void apply(input.files[0]);};
     input.click();
   }
-  function use(next,automatic=false){
+  // Public and private routes are independent. Only a switch can restore
+  // the other position. Replacing or unloading the file drops its old trail.
+  function position(){
+    remember();
+    return {history,cursor,pinned,lang};
+  }
+  function switchEdition(next){
+    if(index===next){if(popup.open)shut();return;}
+    const saved=parked;
+    parked=position();
+    use(next,false,saved);
+  }
+  function unload(){
+    loadId++;
+    const saved=index===base?position():parked;
+    study=parked=null;
+    use(base,false,saved);
+  }
+  function use(next,automatic=false,saved=null){
     if(next!==index)releaseReadingSearch(index);
-    index=next;history=[];cursor=-1;current=null;pinned=null;
+    index=next;
+    if(saved){
+      ({history,cursor,pinned,lang}=saved);
+      visit(history[cursor],false);return;
+    }
+    history=[];cursor=-1;current=null;pinned=null;
     const e=[...index.starts.values()].find(x=>x.object&&x.object===selection.object);
     if(e){chooseEntry(e);return;}
     // The workbench identifies a passage, not a preferred interpretation of it.
@@ -456,14 +488,20 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   function showOccurrences(){
     const {lookup,order}=current,r=route(),hits=lookup.occurrences;
     const selected=hits.findIndex(h=>h.i===current.i&&h.j===current.j);
+    const severalSteps=hits.some(hit=>hit.i!==hits[0].i);
     const list=block('rm-pad rm-returns');
-    listOf(list,hits,({i,j})=>{
-      const cite=r.steps[i].cites[j];
-      const go=()=>visit({...state(r.id,i,j),order,lookup});
+    listOf(list,hits,({i,j,inspect})=>{
+      const cite=inspect??r.steps[i].cites[j];
+      const go=()=>visit({...state(r.id,i,j),order,lookup,inspect,toSource:true});
       const title=address(cite)+' · '+say('Шаг','Step')+' '+(i+1)+' · '+say('Цитата','Quotation')+' '+(j+1);
       const row=listItem('',title,go,i===current.i&&j===current.j);
       row.firstChild.lang='de';
       row.firstChild.append(...quoteContext(cite,86));
+      // One passage can support several different steps of the argument.
+      if(severalSteps){
+        const reading=r.steps[i].reading||titleFor(r,i);
+        if(reading)row.append(el('small','rm-step-reading',excerpt(reading,135)));
+      }
       return withPassage(row,cite,title,say('К словам','To text'),go,here());
     },more,selected);
     show(matchCount(hits)+' · «'+excerpt(hits[0].value)+'»',list);
@@ -790,8 +828,27 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       visit({...current,inspect:null,filter:-1,side:'paths',scroll:null,toSource:true});
     },'rm-secondary'));
     const chapter=books.get(cite.c);
+    if(!current.inspect&&cite.q){
+      const part=locateQuotation(cite,chapter);
+      if(part&&part!==cite){
+        const go=()=>inspect(part);
+        const link=action('«'+excerpt(words(part),56)+'» ↗',go,'rm-link rm-quoted');
+        link.lang='de';
+        right.append(withPassage(link,part,titleFor(route(),current.i),say('К словам','To text'),go,cite));
+      }
+    }
     const {rows,ranges}=references(cite);
-    const tools=block('rm-row',action(say('Контекст','Context'),()=>{dialog.close();void fragments.showChapter(cite.c,cite);},'rm-link'));
+    // The chapter is a detour over the map. Only opening a full library edition
+    // leaves it. A late chapter response must never cover a newer selection.
+    const tools=block('rm-row',action(say('Контекст','Context'),async()=>{
+      const ticket=request;
+      const active=()=>ticket===request&&dialog.open&&here()===cite;
+      stopPassageVoice(dialog);
+      try{
+        await fragments.showChapter(cite.c,cite,{language:lang,active,
+          back:say('Вернуться к чтению','Back to reading'),address:address(cite),leave:()=>dialog.close()});
+      }catch{if(active())note(say('Не удалось открыть это место.','Could not open this passage.'));}
+    },'rm-link'));
     const repeat=occurrenceLink();
     if(repeat)tools.append(repeat);
     if(ranges.length)tools.append(action(say('Цитаты','Quotes')+' · '+ranges.length,()=>selectWords(ranges,cite),'rm-link'));
@@ -803,7 +860,10 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
         const laid=await bench.layPassage({cite,language:'de'});
         if(ticket!==request||!dialog.open)return;
         if(!laid){note(say('Недоступно','Unavailable'));return;}
-        dialog.close();
+        // Remember the way back only in this page. The saved fragment carries
+        // its source address, never the private route, search or interpretation.
+        remember();
+        dialog.close('workbench');
         await bench.ctx.open({kind:'fragment',id:laid.id});
       }catch{if(dialog.open)note(say('Недоступно','Unavailable'));}
     },'rm-link'));
@@ -874,15 +934,71 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     box.append(block('rm-line',label(name),percent),size,label(say('Контраст знаков','Contrast of signs')),contrast,sample);
     show(say('Вид текста','Text appearance'),box);
   }
+  // These are visits in the current reading, not links claimed by the author.
+  const historyName=()=>say('История чтения','Reading history');
+  function visited(at){
+    const r=at.detached?null:route(at),s=r?.steps[at.i];
+    const c=at.inspect??s?.cites[at.j];
+    // A quick second navigation can overtake a chapter request.
+    const cite=c&&books.has(c.c)?c:null;
+    const title=r?.title??(cite?chapterName(books.get(c.c),locale()):c?.c);
+    const number=r?.collection?say('Место','Place'):say('Шаг','Step');
+    const caption=[cite&&address(cite),s&&number+' '+(at.i+1),
+      !at.inspect&&s?.cites.length>1&&say('Цитата','Quotation')+' '+(at.j+1)].filter(Boolean).join(' · ');
+    return {cite,title,caption};
+  }
+  function showHistory(){
+    const list=block('rm-pad rm-returns rm-trail');
+    const selected=history.length-1-cursor,source=visited(current).cite;
+    listOf(list,history.slice().reverse(),(at,i)=>{
+      const {title,caption,cite}=visited(at);
+      const go=()=>back(selected-i);
+      const row=listItem(title,'',go,i===selected);
+      if(i===selected)row.setAttribute('aria-current','location');
+      row.prepend(el('small','rm-when',caption));
+      if(cite){
+        const line=el('small','rm-snippet');
+        line.lang='de';line.append(...quoteContext(cite,80));row.append(line);
+      }
+      return withPassage(row,cite,title,say('Вернуться к чтению','Back to reading'),go,source);
+    },more,selected);
+    show(historyName()+' · '+history.length,list);
+    const chosen=list.querySelector('[aria-current]');
+    chosen.focus({preventScroll:true});
+    chosen.scrollIntoView({block:'center'});
+  }
+  function historyArrow(delta){
+    const label=delta<0?say('Назад','Back'):say('Вперёд','Forward');
+    const go=()=>back(delta);
+    const key=action(delta<0?'←':'→',go,'rm-icon',label);
+    return contextActions.attach(key,()=>{
+      const at=history[cursor+delta];
+      if(!at)return {};
+      const {title,caption,cite}=visited(at);
+      const actions=[{label,run:go}];
+      const source=visited(current).cite;
+      const compare=cite&&source&&!sameWords(cite,source);
+      if(compare)actions.push({
+        label:say('Сравнить с выделением','Compare with selection'),run:()=>compareWith(cite,source)});
+      actions.push({label:historyName(),count:history.length,run:showHistory});
+      let detail=cite&&excerpt(words(cite),110);
+      if(compare&&words(cite)===words(source)){
+        const [before,phrase,after]=quoteContext(cite,70);
+        detail=before+'«'+phrase.textContent+'»'+after;
+      }
+      return {title,caption,detail,actions};
+    });
+  }
   function drawHeader(){
-    const prev=action('←',()=>back(-1),'rm-icon',say('Назад','Back')),next=action('→',()=>back(1),'rm-icon',say('Вперёд','Forward'));
-    prev.disabled=cursor<=0;next.disabled=cursor>=history.length-1;
+    const prev=historyArrow(-1),next=historyArrow(1);
+    const trail=action('',showHistory,'rm-secondary rm-history',historyName());
+    trail.append(iconElement(document,'time'),el('span','rm-history-label',say('История','History')));
     const search=action('',()=>catalog('paths'),'rm-secondary rm-search',say('Поиск','Search'));
     search.append(el('span','',say('Поиск','Search')),el('kbd','',keyLabel(searchKey())));
     const buttons=[action('☰',()=>show(say('Указатели','Indexes'),menu()),'rm-icon rm-mobile',say('Указатели','Indexes')),
-      el('span','rm-name',say('Карта чтения','Reading map')),prev,next,search];
+      el('span','rm-name',say('Карта чтения','Reading map')),prev,next,trail,search];
     if(activePrefs())buttons.push(action('Aa',appearance,'rm-icon rm-appearance',say('Вид текста','Text appearance')));
-    buttons.push(action('×',()=>dialog.close(),'rm-icon',say('К карте','Back to map')));
+    buttons.push(action('×',()=>{remember();dialog.close();},'rm-icon',say('К карте','Back to map')));
     header.replaceChildren(...buttons);
   }
   async function paint(){
@@ -897,14 +1013,27 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       const missing=[...keys].filter(key=>!books.has(key));
       if(missing.length)await Promise.all(missing.map(book));
       if(ticket!==request||!dialog.open)return;
+      if(current.locate){
+        const locate=({i,j})=>{
+          const cite=route().steps[i].cites[j];
+          return locateQuotation(cite,books.get(cite.c));
+        };
+        const found=locate(current);
+        if(found&&found!==active())current.inspect=found;
+        current.lookup.occurrences=current.locate.flatMap(hit=>{
+          const range=locate(hit);
+          if(!range)return [];
+          return [{...hit,inspect:range===route().steps[hit.i].cites[hit.j]?null:range}];
+        });
+        current.locate=null;
+      }
       if(side.index!==index||side.route!==route()||side.detached!==current.detached||side.study!==study){
         side.replaceChildren(menu());side.index=index;side.route=route();side.detached=current.detached;side.study=study;
       }
       drawMain();drawRight();
       if(!core)drawNav(0);
       dialog.dataset.reading=index===study?'study':'base';
-      const scroll=current.scroll??[0,0,0,0];
-      [main,right,grid,side].forEach((part,i)=>{part.scrollTop=scroll[i];});
+      scrollers().forEach((part,i)=>{part.scrollTop=current.scroll?.[i]??0;});
       if(current.toSource&&!current.scroll)focusSource();
     }catch(error){
       if(ticket!==request)return;
@@ -957,8 +1086,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     request++;loadId++;
     releaseReadingSearch(index);
     if(current){
-      current.scroll=[main.scrollTop,right.scrollTop,grid.scrollTop,side.scrollTop];
-      resume={selection,locale:locale(),history,cursor,pinned,lang,private:index===study};
+      const benchCite=dialog.returnValue==='workbench'?here():null;
+      resume={selection,locale:locale(),...position(),private:index===study,benchCite};
     }
     stopPassageVoice(dialog);
     if(popup.open)shut();
@@ -991,6 +1120,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       else note(say('Откройте один файл чтения','Open one reading file'));
     });
   }
+  dialog.addEventListener('cancel',remember);
   dialog.addEventListener('close',close);
   popup.addEventListener('cancel',event=>{
     const back=popup.querySelector('.rm-back');
@@ -1009,20 +1139,22 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   });
   return {
     async open(start){
-      selection=start;
+      const last=resume?.locale===locale()?resume:null;
+      const returning=last?.benchCite&&start.cite?sameSelection({cite:last.benchCite},start)
+        :last&&sameSelection(last.selection,start);
+      // Rebuild a card's own collection from the card, even when its exact
+      // quotation brought us back from a different window on the workbench.
+      selection=returning?last.selection:start;
       lang=copyLocale(locale)==='ru'?'ru':'en';
       if(core)witnesses=await witnessManifest();
       if(start.cite)await book(start.cite.c);
       if(!dialog.isConnected||host.classList.contains('experience-space-inactive'))return;
-      base=makeBase();dialog.showModal();
+      base=makeBase();dialog.returnValue='';dialog.showModal();
       onVisibility?.(true);
       document.addEventListener('selectionchange',onSelection);
-      const last=resume;resume=null;
-      if(last&&last.locale===locale()&&sameSelection(last.selection,start)){
-        index=last.private?study:base;
-        ({history,cursor,pinned,lang}=last);
-        visit(history[cursor],false);
-      }else use(study??base,true);
+      resume=null;
+      if(returning)use(last.private?study:base,false,last);
+      else{parked=null;use(study??base,true);}
     },
     dispose(){phone.removeEventListener('change',resize);medium.removeEventListener('change',resize);unlisten?.();close();dialog.remove();}
   };
