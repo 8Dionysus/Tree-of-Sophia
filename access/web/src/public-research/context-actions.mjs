@@ -20,7 +20,7 @@ export function mountContextActions(root,actionsLabel){
   const panel=make('div','ps-context');
   panel.setAttribute('popover','manual');
   panel.setAttribute('role','menu');
-  let anchor,opener,opening,leaving,press,held,via,waiting;
+  let anchor,opener,origin,opening,leaving,press,held,via,waiting;
   const on=(node,name,fn)=>node.addEventListener(name,fn,{capture:true,signal:life.signal});
   const find=el=>el?.closest?.('[data-context-action]');
   const stopPress=()=>{clearTimeout(press?.timer);press=null;};
@@ -63,6 +63,7 @@ export function mountContextActions(root,actionsLabel){
     (node.closest('dialog[open]')??root).append(panel);
     panel.showPopover?.();
     const box=node.getBoundingClientRect(),size=panel.getBoundingClientRect();
+    origin=box;
     const spaceBelow=innerHeight-box.bottom;
     const side=spaceBelow>=size.height+16||box.top<spaceBelow?'bottom':'top';
     // On hover there must be a continuous pointer path into the menu, even
@@ -128,6 +129,12 @@ export function mountContextActions(root,actionsLabel){
     event.preventDefault();event.stopPropagation();
     if(!held||held!==target)show(target,'pointer');
   });
+  // Android Back dispatches cancel directly to the top dialog. A menu
+  // inside it gets the first Back, just as it does for Escape.
+  on(document,'cancel',event=>{
+    if(!anchor||panel.closest('dialog[open]')!==event.target)return;
+    event.preventDefault();event.stopPropagation();hide(via==='keys');
+  });
   on(document,'keydown',event=>{
     const target=find(event.target);
     if(target&&records.has(target)&&(event.key==='ArrowDown'||event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')){
@@ -149,9 +156,12 @@ export function mountContextActions(root,actionsLabel){
     if(anchor&&!panel.contains(event.target)&&event.target!==opener)hide();
   });
   on(document,'scroll',event=>{
-    // A scroll-into-view can settle just after pointer entry. At the end of
-    // the delay we check the real hover target, including when it has moved.
-    if(press||anchor&&!panel.contains(event.target))hide();
+    if(press){hide();return;}
+    if(!anchor||panel.contains(event.target))return;
+    // Focus can queue scroll after the menu has already been positioned.
+    // Only dismiss if the opener actually moved.
+    const box=opener.getBoundingClientRect();
+    if(box.x!==origin.x||box.y!==origin.y)hide();
   });
   on(window,'resize',()=>hide());
   window.addEventListener('blur',()=>hide(),{signal:life.signal});

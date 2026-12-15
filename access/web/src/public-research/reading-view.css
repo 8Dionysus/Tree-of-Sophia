@@ -156,7 +156,11 @@
 #tree .rm-links .rm-address>button{margin:8px 0 16px}
 #tree .rm-reader .rm-original{user-select:text;-webkit-user-select:text}
 #tree .rm-source ::selection{background:var(--rm-accent);color:var(--rm-page)}
-#tree .rm-reader .rm-select{margin-top:6px;color:var(--rm-accent);border-color:currentColor}
+#tree .rm-reader .rm-select{color:var(--rm-accent);border-color:currentColor}
+#tree .rm-picked{margin:8px 0;padding:0 10px 8px;border-left:2px solid var(--rm-accent);background:#83d3bc0d}
+#tree .rm-picked q{flex:1;min-width:0;color:var(--ps-ink);font:italic var(--rm-body)/1.35 var(--ps-serif)}
+#tree .rm-picked:not([hidden])+.rm-line [data-voice=de],
+#tree .rm-witness:has(.rm-picked:not([hidden]))>.rm-place-tools{display:none}
 #tree .rm-returns summary{padding:10px 6px;min-height:var(--tos-tap)}
 #tree .rm-returns details[open]{padding-left:14px;border-left:2px solid var(--ps-line)}
 #tree .rm-compare>.rm-tabs{justify-content:center;padding:6px}
@@ -179,8 +183,8 @@
   #tree .rm-reader :is(.rm-link,.rm-secondary,.rm-tabs button,.rm-tags button){font-size:var(--rm-control);padding-inline:7px}
   #tree .rm-reader kbd{display:none}
   #tree .rm-reader .rm-stop b{width:36px;height:36px}
-  #tree .rm-returns .cx-split{width:100%;align-items:center}
-  #tree .rm-returns .cx-split .cx-more{color:var(--rm-accent);border-radius:6px}
+  #tree :is(.rm-returns,.rm-neighbors) .cx-split{width:100%;align-items:center}
+  #tree :is(.rm-returns,.rm-neighbors) .cx-split .cx-more{color:var(--rm-accent);border-radius:6px}
   #tree .rm-reader .rm-label{font-size:var(--rm-control)}
 }
 /* Wide desks have a fourth, independently scrollable column for returns. */
@@ -254,7 +258,8 @@
 @media(max-width:739px) and (min-height:521px),(max-width:639px){
   #tree .rm-reader[open]{grid-template-rows:auto auto minmax(0,1fr)}
   #tree .rm-panels{display:flex;gap:3px;padding:0 8px;background:var(--rm-card);border-bottom:1px solid var(--ps-line)}
-  #tree .rm-panels button{flex:1 1 auto;font:500 var(--rm-small)/1.2 var(--ps-sans);border-bottom:3px solid transparent;border-radius:0;padding:6px 3px;min-height:max(42px,var(--tos-tap))}
+  #tree .rm-panels button{flex:1 0 auto;font:500 min(var(--rm-small),4.65vw)/1.2 var(--ps-sans);border-bottom:3px solid transparent;border-radius:0;padding:6px 3px;min-height:max(42px,var(--tos-tap))}
+  #tree .rm-panels [data-pane=links]{flex-shrink:1}
   #tree .rm-panels [aria-pressed=true]{color:var(--rm-accent);border-bottom-color:currentColor}
   #tree .rm-grid{display:block;overflow:hidden}
   #tree .rm-reader .rm-reference,#tree .rm-lookup{display:block}

@@ -815,13 +815,19 @@
 .ps-fragment-note-context{margin:5px 0 0 16px;color:var(--ps-ink,#e4e6ea);font:12px/1.45 var(--ps-sans,system-ui,sans-serif)}
 .ps-fragment-note,.ps-fragment-cite .ps-fragment-whole{color:var(--ps-gold-soft,#d6c59c);text-decoration:underline;text-underline-offset:3px}
 .ps-fragment-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:4px 0 0 16px}
-/* In a card the way to the whole work leads its own line, and the passage's small tools share the next. */
-#tree .ps-column .ps-fragment-tools>.ps-fragment-whole{order:-2}
+/* Keep both routes to the source visible beside the passage, above the small tools. */
+#tree .ps-column .ps-fragment-tools :is(.ps-fragment-whole,.ps-fragment-map,.cx-split){order:-2}
+#tree .ps-column .ps-fragment-tools:has(.ps-fragment-map) button{
+  min-height:var(--ps-panel-tap,var(--tos-tap));min-width:var(--ps-panel-tap,0);
+  font-size:max(14px,calc(13px / var(--ui-text-scale,1)));border-radius:5px;
+}
+#tree .ps-column .ps-fragment-tools .ps-fragment-map{padding-inline:5px;font-variant-numeric:tabular-nums;color:var(--ps-gold);font-weight:550}
+#tree .ps-column .ps-fragment-tools .cx-more{color:var(--ps-gold);font-size:18px;background:none;border:0;align-items:center;justify-content:center;cursor:pointer}
 #tree .ps-column .ps-fragment-tools:has(>.ps-fragment-whole)::before{content:'';order:-1;flex-basis:100%;height:0}
 /* A passage's small tools (original, the bench, copy) are the same under every passage of a card: as in the reference
    book they appear where the reader points at the passage or reaches it by keyboard; the way to the whole work stays. */
 @media(hover:hover){
-  #tree .ps-column .ps-fragment .ps-fragment-tools>:not(.ps-fragment-whole){opacity:0;transition:opacity .18s}
+  #tree .ps-column .ps-fragment .ps-fragment-tools>:not(.ps-fragment-whole,.cx-split){opacity:0;transition:opacity .18s}
   #tree .ps-column .ps-fragment:is(:hover,:focus-within) .ps-fragment-tools>*{opacity:1}
 }
 @media(hover:hover) and (prefers-reduced-motion:reduce){#tree .ps-column .ps-fragment .ps-fragment-tools>*{transition:none}}
