@@ -37,6 +37,8 @@ test('a search inside a route leads to the matching step and the exact words',()
   expect(searchReadings([route],'EUCH  finden')).toMatchObject([{i:1,j:1,occurrences:[{i:1,j:1},{i:2,j:0}],sample:'euch finden'}]);
   expect(searchReadings([route],'find')).toMatchObject([{i:0,j:0,occurrences:[]}]);
   expect(searchReadings([route],'Ход мысли')).toMatchObject([{i:1,j:0,occurrences:[]}]);
+  const paragraph={steps:[step(first,{u:['u','u'],q:'euch finden'})]};
+  expect(searchReadings([paragraph],'euch finden')).toMatchObject([{i:0,j:1,occurrences:[]}]);
   expect(searchReadings([route],'мысли')).toMatchObject([{i:1,j:0}]);
   expect(searchReadings([path],'мысли')).toEqual([]);
   expect(searchReadings([{title:'Name\ud800'},route],'euch finden')).toMatchObject([{i:1,j:1}]);

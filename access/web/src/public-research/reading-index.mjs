@@ -232,7 +232,10 @@ function readingFields(record){
     if(!Array.isArray(step?.cites))continue;
     put(step.title,i);put(step.reading,i);
     step.cites.forEach((cite,j)=>{
-      if(named(cite?.q))quotes.push({value:cite.q,i,j});
+      if(!named(cite?.q))return;
+      // A stand can quote a few words while addressing a whole paragraph.
+      // Only a bounded fragment can be opened as those exact words.
+      quotes.push({value:cite.q,i,j,bounded:Number.isInteger(cite.s)&&Number.isInteger(cite.e)});
     });
   }
   return quotes.concat(lines);
@@ -278,7 +281,7 @@ export function searchReadings(items,query){
       const record=state.records[start+row];
       if(column===null){hits.push({record});continue;}
       const {value,i,j}=fields[row][column];
-      const occurrences=whole.map(k=>fields[row][k]).filter(hit=>hit.j!==undefined);
+      const occurrences=whole.map(k=>fields[row][k]).filter(hit=>hit.bounded);
       hits.push({record,i,j:j??0,occurrences,sample:i===undefined&&value===record.title?'':sample});
     }
   }
