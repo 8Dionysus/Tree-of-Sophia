@@ -1,0 +1,43 @@
+.tos-cosmos{--surface:#070e1dd9;--rim:#d3bb8547}
+.tos-cosmos[data-day=true]{--surface:#fff9edeb;--rim:#55371245}
+.flight-controls,.flight-tools{
+  display:flex;gap:1px;position:absolute;z-index:3;align-items:center;
+  border:1px solid var(--rim);border-radius:40px;padding:2px;
+  background:var(--surface);box-shadow:0 3px 22px #0002;color:var(--brass)
+}
+.flight-controls{top:max(16px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right))}
+.flight-tools{bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50% 0}
+.flight-tools[hidden],.tos-cosmos button[hidden],.flight-plate[hidden]{display:none}
+.tos-cosmos :is(.flight-controls,.flight-tools) button{
+  appearance:none;display:grid;place-items:center;width:42px;height:42px;min-width:0;min-height:0;box-sizing:border-box;
+  border:0;padding:0;background:transparent;border-radius:50%;color:inherit;cursor:pointer;touch-action:manipulation
+}
+.tos-cosmos :is(.flight-controls,.flight-tools) button:is(:hover,:focus-visible,[aria-pressed=true]){
+  background:color-mix(in srgb,var(--brass) 19%,transparent);color:var(--glint)
+}
+.tos-cosmos button:focus-visible{outline:1px solid var(--brass);outline-offset:-2px}
+.tos-cosmos :is(.flight-controls,.flight-tools) svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.tos-cosmos [data-flight=music][aria-pressed=false]::after{content:'';position:absolute;width:22px;height:1px;background:currentColor;rotate:45deg;box-shadow:0 -2px var(--surface)}
+.tos-cosmos.is-held{cursor:grab}
+.tos-cosmos.is-held:active{cursor:grabbing}
+.tos-cosmos.is-held *{animation-play-state:paused!important}
+.tos-cosmos.is-held .cosmos-credit{
+  bottom:calc(max(12px,env(safe-area-inset-bottom)) + 54px);text-shadow:0 0 3px var(--sky),0 0 7px var(--sky)
+}
+.tos-cosmos.is-held :is(.cosmos-heading,.cosmos-title){visibility:hidden}
+.tos-cosmos.is-held:is(.is-photo,.is-enlarged) :is(.cosmos-heart,.cosmos-spark),.tos-cosmos.is-photo .cosmos-field{visibility:hidden}
+/* Keep the photograph and its credits on the same dark mount in both themes. */
+:root[data-site-theme] .tos-cosmos.is-held.is-photo{background:#030815;color:#fff4df;--sky:#030815;--brass:#f6d79a;--ink:#dbe5f3;--surface:#070e1de8;--rim:#d3bb8547;--glint:#fff2ce}
+.flight-plate,.cosmos-stars{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;max-width:none}
+.tos-cosmos .cosmos-credit{z-index:2;pointer-events:none}
+.tos-cosmos[data-state=leaving] .flight-controls{visibility:hidden}
+@media (max-height:510px){
+  .flight-controls{top:max(6px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right))}
+  .flight-tools{left:max(9px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));translate:none}
+  .tos-cosmos.is-held .cosmos-credit{bottom:9px;left:auto;right:14px;width:auto;text-align:right}
+  .tos-cosmos.is-held .cosmos-plate-name{display:block;margin:0}
+}
+@media (max-height:510px) and (max-width:452px){
+  .tos-cosmos.is-held .cosmos-credit{bottom:60px;left:0;right:0;text-align:center}
+  .flight-tools{left:50%;translate:-50% 0}
+}

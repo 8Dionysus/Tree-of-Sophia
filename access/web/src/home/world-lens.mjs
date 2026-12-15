@@ -3,6 +3,7 @@
 import keymap from '../../../contracts/keymap.v1.json' with {type:'json'};
 import {bindingFor} from '../keymap.mjs';
 import {bonsaiUrl} from './home-bonsai.mjs';
+import {viewGestures} from '../view-gestures.mjs';
 import './world-lens.css';
 
 const words={
@@ -47,7 +48,7 @@ export function graduation(rings){
   });
 }
 
-export function openLens({host,stands,id,copy,pick,close,sound,motion,go}){
+export function openLens({host,stands,id,copy,pick,close,sound,motion,go,resume}){
   const [backLabel,openLabel,held,waiting,all,zoomLabel]=words[copy.locale]??words.en;
   const dialog=make('dialog','bonsai-lens');
   const bar=make('header','lens-bar'),back=make('button','lens-back',backLabel);
@@ -91,38 +92,44 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go}){
   icon.append(svg('circle',{cx:10,cy:10,r:7}),svg('path',{d:'M15 15l6 6M7 10h6'}),svg('path',{d:'M10 7v6'}));
   glass.append(icon);
   stage.append(face,floor,tree,glass,readout);
-  const magnification=2.65;
-  tree.style.setProperty('--magnification',magnification);
-  let zoomed=false,drag=null,moved=false,originX=.5,originY=.5;
-  function aim(x,y){
-    const clamp=v=>Math.max(-.08,Math.min(1.08,v));
-    originX=clamp(x);originY=clamp(y);
-    if(tree.firstChild)tree.firstChild.style.transformOrigin=originX*100+'% '+originY*100+'%';
+  // Translation is a fraction of the specimen, so a turn of the phone
+  // keeps the same branch in view. Only a tap toggles the close view.
+  let magnification=1,x=0,y=0;
+  const poses=new Map();
+  const gestures=new AbortController();
+  function paint(){
+    const edge=(magnification-1)/2;
+    x=Math.max(-edge,Math.min(edge,x));y=Math.max(-edge,Math.min(edge,y));
+    tree.classList.toggle('is-zoomed',magnification>1);
+    tree.style.setProperty('--magnification',magnification);
+    tree.style.setProperty('--x',x*100+'%');tree.style.setProperty('--y',y*100+'%');
+    glass.setAttribute('aria-pressed',String(magnification>1));
   }
-  function zoom(value){
-    zoomed=value;tree.classList.toggle('is-zoomed',value);
-    glass.setAttribute('aria-pressed',String(value));
-    if(value)aim(.5,.5);
-    else if(tree.firstChild)tree.firstChild.style.removeProperty('transform-origin');
-  }
-  glass.onpointerdown=e=>{
-    moved=false;drag={x:e.clientX,y:e.clientY,originX,originY,span:glass.clientWidth*(magnification-1)};
-    if(zoomed)glass.setPointerCapture?.(e.pointerId);
-  };
-  glass.onpointerup=glass.onpointercancel=()=>{drag=null;};
-  glass.onpointermove=e=>{
-    if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)moved=true;
-    if(!zoomed)return;
-    // Drag the drawing directly on touch. A hovering mouse points to the place to inspect.
-    if(drag&&moved)aim(drag.originX+(drag.x-e.clientX)/drag.span,drag.originY+(drag.y-e.clientY)/drag.span);
-    else if(e.pointerType==='mouse'&&!drag){
-      const box=glass.getBoundingClientRect();
-      aim((e.clientX-box.x)/box.width,(e.clientY-box.y)/box.height);
+  function zoom(by,cx,cy){
+    const before=magnification;
+    magnification=Math.max(1,Math.min(6,before*by));
+    const box=glass.getBoundingClientRect();
+    if(box.width&&cx!=null){
+      x+=((cx-box.left)/box.width-.5-x)*(1-magnification/before);
+      y+=((cy-box.top)/box.height-.5-y)*(1-magnification/before);
     }
+    paint();
+  }
+  function pan(dx,dy,pinch){
+    if(!pinch&&magnification===1)zoom(1.55);
+    x+=dx/Math.max(1,glass.clientWidth);y+=dy/Math.max(1,glass.clientHeight);paint();
+  }
+  const resetPointers=viewGestures(glass,{signal:gestures.signal,pan,zoom});
+  glass.onclick=()=>{
+    zoom(magnification>1?1/magnification:2.65);
+    sound(magnification>1?'unfold':'space.settle',current.id,0);
   };
-  glass.onclick=e=>{
-    if(e.detail&&moved)return;
-    zoom(!zoomed);sound(zoomed?'unfold':'space.settle',current.id,0);
+  glass.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(['+','=','-','0'].includes(e.key))zoom(e.key==='0'?1/magnification:e.key==='-'?1/1.32:1.32);
+    else if(e.key.startsWith('Arrow'))pan(e.key==='ArrowLeft'?30:e.key==='ArrowRight'?-30:0,e.key==='ArrowUp'?30:e.key==='ArrowDown'?-30:0);
+    else return;
+    e.preventDefault();e.stopPropagation();
   };
   const notes=make('section','lens-notes'),heading=make('h2','lens-title');
   heading.id='lens-title';dialog.setAttribute('aria-labelledby',heading.id);
@@ -166,10 +173,15 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go}){
     highlight(selected);
     sound(selected===null?'space.settle':'unfold',current.id,selected===null?0:Math.sin(scale[selected].angle)*.72);
   }
+  dialog.snapshot=()=>({id:current.id,magnification,x,y,selected,scroll:dialog.scrollTop});
   function display(stand){
     if(returning)return;
     if(groups.contains(document.activeElement))total.focus({preventScroll:true});
-    zoom(false);current=stand;selected=null;active=undefined;rows=[];slices=[];
+    if(current)poses.set(current.id,dialog.snapshot());
+    resetPointers();
+    const saved=poses.get(stand.id)??(resume?.id===stand.id?resume:null);
+    current=stand;selected=null;active=undefined;rows=[];slices=[];
+    magnification=saved?.magnification??1;x=saved?.x??0;y=saved?.y??0;paint();
     pick(stand.id);
     dialog.dataset.tree=stand.id;
     // Reuse the decoded thumbnail. SVG stays vector at any zoom without expanding
@@ -205,9 +217,13 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go}){
       row.addEventListener('focus',()=>highlight(i));
       row.addEventListener('blur',()=>highlight(selected));
     }
-    highlight(null);
-    dialog.scrollTop=0;
-    if(!dialog.open){dialog.showModal();appear();}
+    if(saved&&rows[saved.selected]){
+      selected=saved.selected;rows[selected].setAttribute('aria-pressed','true');
+      total.setAttribute('aria-pressed','false');
+    }
+    highlight(selected);
+    if(!dialog.open){dialog.showModal();if(!resume)appear();}
+    dialog.scrollTop=saved?.scroll??0;
   }
   async function retreat(){
     if(returning)return;
@@ -238,7 +254,7 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion,go}){
   const preference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   preference?.addEventListener('change',stopFlight);
   dialog.addEventListener('close',()=>{
-    motion.removeEventListener('click',stopFlight);
+    gestures.abort();motion.removeEventListener('click',stopFlight);
     preference?.removeEventListener('change',stopFlight);
     if(!dialog.isConnected)return;
     entrance?.cancel();dialog.remove();close(current.id);

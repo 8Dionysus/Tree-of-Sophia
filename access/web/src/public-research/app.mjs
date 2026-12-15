@@ -13,6 +13,7 @@ import {mountActionLayer} from './action-layer.mjs';
 import {mountActDesk} from './act-desk.mjs';
 import {androidBuild,mountAndroidSurface} from '../platform/android.mjs';
 import {keepPlace} from '../home/world-memory.mjs';
+import {mountFlight} from './cosmos-flight.mjs';
 import {mountWorldDoor} from '../home/world-keys.mjs';
 import {createControlPrefs} from './control-prefs.mjs';
 // How this device steers the stand: one set of preferences for the space, its keys and the reading size.
@@ -38,6 +39,7 @@ const profile = ['antiquity','aesthetics','population'].includes(root?.dataset.p
 const requestedLocale=new URLSearchParams(location.search).get('lang');
 let savedLocale;try{savedLocale=localStorage.getItem('tos.public-research.locale.v1');}catch{}
 let locale=initialLocale({requested:requestedLocale,saved:savedLocale,system:navigator.languages??[navigator.language]});
+window.tosCosmos?.attach?.(mountFlight);
 // The page speaks its reader's language from its first word; English and Russian need no catalog.
 try{await loadLocale(locale);}catch{locale=copyLocale(locale);}
 let english=copyLocale(locale)==='en';
@@ -188,7 +190,7 @@ let talk;
 let branches;
 let stopWorkspaceMirror;
 let stopAcceptedLinks;
-let appDisposed=false;
+let appDisposed=false,saveCamera;
 function updatePageTitle(subject=''){
   const brand=english?localeText('Tree of Sophia',locale):'Древо Софии';
   document.title=[subject,strings.title,brand].filter(Boolean).join(' · ');
@@ -530,13 +532,16 @@ async function start() {
   const manifestPromise=provider.describe().catch(() => null);
   const publicSpacePromise=Promise.all([manifestPromise,initializePublicReaderRules()])
     .then(([manifest])=>createPublicSpace({profile,provider,manifest}));
-  const [manifest,publicSpace,secondarySurfaces] = await Promise.all([
+  const [manifest,publicSpace] = await Promise.all([
     manifestPromise,
     publicSpacePromise,
-    androidBuild?null:import('./secondary-surfaces.mjs'),
     restoreQuestion(),
     loadBonsai(profile),
   ]);
+  if(appDisposed)return;
+  // Yield after hashing and indexing so that input can reach the flight
+  // between preparation of the library and construction of the map.
+  if(window.scheduler?.yield)await window.scheduler.yield();
   if(appDisposed)return;
   const profileInfo = manifest?.profiles?.[profile];
   const corpusInfo = manifest?.profiles?.[corpusProfile(profile)];
@@ -598,6 +603,7 @@ async function start() {
   mountAndroidSurface({stand:profile,getAddress:placeOf});
   // The world of the site's own address lays its path and chooses the next step from the places walked (TOS-D-0100).
   keepPlace(profile,placeOf);
+  saveCamera=rememberCamera();
   mountWorldDoor({href:homeUrl});
   workspaceView?.render();
   if (manifest && corpusInfo) {
@@ -610,29 +616,66 @@ async function start() {
     entry.opener.disabled = true;
     readerRoot.querySelector('.corpus-open-narrow')?.setAttribute('disabled','');
   }
-  // On Android, let the complete map frame reach the screen before parsing and
-  // mounting secondary tools. The website keeps its established cover timing.
-  if(androidBuild)await new Promise(resolve=>requestAnimationFrame(()=>{
-    if(!appDisposed)window.tosCosmos?.done();
+  // A first projection is enough to start the arrival. The optional tools
+  // can load after that paint on both web and Android.
+  await new Promise(resolve=>requestAnimationFrame(()=>{
+    if(!appDisposed){
+      if(publicEntryEnabled)document.documentElement.dataset.ready='true';
+      window.tosCosmos?.done(spaceView);
+    }
     window.setTimeout(resolve,0);
   }));
   if(appDisposed)return;
-  const {mountSecondaryResearchSurfaces}=secondarySurfaces??await import('./secondary-surfaces.mjs');
-  if(appDisposed)return;
+  // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
+  if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));
+  const {mountSecondaryResearchSurfaces}=await import('./secondary-surfaces.mjs').catch(error=>{
+    console.error('Secondary research tools unavailable',error);return {};
+  });
+  if(appDisposed||!mountSecondaryResearchSurfaces)return;
   const surfaces=mountSecondaryResearchSurfaces({shell:spaceView.root,actionLayer,acts:actJournal,actDesk,space:spaceView,registry:pageAgent.registry,experience,api:window.tosPublicResearch,locale:()=>locale,profile,
     getSession:()=>cognitive?.context?.()?.session_id??null,exportWork:()=>workspaceView?.exportAll?.()});
   ({branches,talk,returnGateway,skyAgents,highlight,heldView,skyWindow,agentField,offline,agentsBoard,collector,deviceHandoff,workplaces,mediaWall,researchTrail}=surfaces);
-  if(publicEntryEnabled)document.documentElement.dataset.ready='true';
-  if(!androidBuild)requestAnimationFrame(()=>requestAnimationFrame(()=>window.tosCosmos?.done()));
-  // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
-  if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));
+}
+
+// Keep the camera in this tab. An incoming shared link, new revision or
+// different target always uses the view chosen by that address.
+function rememberCamera(){
+  const sky=spaceView.sky?.();
+  if(!sky?.capturePose)return;
+  const key='tos.map.camera.v1.'+profile;
+  const frame=()=>JSON.stringify([spaceView.index?.revision,spaceView.actions.lens(),spaceView.actions.routeState(),
+    actionLayer.currentTarget().id,experience.getState().mode,location.hash]);
+  try{
+    const nav=performance.getEntriesByType('navigation')[0]?.type;
+    const prior=nav==='back_forward'?history.state?.mapCamera:null;
+    const saved=prior??((window.tosCosmos?.handoff||nav==='reload'||nav==='back_forward')?JSON.parse(sessionStorage.getItem(key)):null);
+    if(saved?.frame===frame()){
+      if(saved.w===innerWidth&&saved.h===innerHeight)sky.restorePose(saved.pose);
+      else{
+        const {yaw,pitch,zoom,pan}=saved.pose;
+        sky.lookAt({yaw,pitch,zoom,pan:{x:pan[0]*innerWidth/saved.w,y:pan[1]*innerHeight/saved.h}});
+      }
+    }
+  }catch{} // Denied storage or a stale pose leaves the natural fit intact.
+  function save(){
+    if(appDisposed)return;
+    try{
+      const mapCamera={frame:frame(),pose:sky.capturePose(),w:innerWidth,h:innerHeight};
+      sessionStorage.setItem(key,JSON.stringify(mapCamera));
+      history.replaceState({...history.state,mapCamera},'');
+    }catch{}
+  }
+  // Save settled moves, then capture one final target before teardown if
+  // the reader left while the camera was still approaching it.
+  sky.onRest?.(save);
+  return save;
 }
 
 const onPublicSpaceLocale=event=>setLanguage(event.detail?.locale);
 const onSwitchProfile=event=>void switchProfiles(event);
 function disposeApp() {
   if(appDisposed)return;
-  appDisposed=true;clearTimeout(saveTimer);window.tosShell?.dispose();
+  appDisposed=true;clearTimeout(saveTimer);window.tosCosmos?.reset?.();window.tosShell?.dispose();
   for(const node of leaveLinks())node.removeEventListener('click',onSwitchProfile);
   header.removeEventListener('public-space-locale',onPublicSpaceLocale);
   question.removeEventListener('input',scheduleQuestionSave);
@@ -668,6 +711,7 @@ function disposeApp() {
   void persistQuestion().finally(() => Promise.resolve(entry?.destroy()).finally(() => notebook.close()));
 }
 function onPageHide(event) {
+  saveCamera?.();
   if (event.persisted) allowProfileLeave = false;
   else disposeApp();
 }

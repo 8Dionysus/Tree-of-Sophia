@@ -53,6 +53,9 @@ test('one tap opens one deep field for the chosen stand, even when motion is pau
     expect(cover.querySelectorAll('.cosmos-hero')).toHaveLength(5);
     expect(cover.querySelectorAll('canvas').length).toBeLessThanOrEqual(1);
     expect(reader.sessionStorage.getItem('tos.cosmos.carry')).toBeNull();
+    // A request to go straight to the map while paused during loading
+    // still dismisses the field when the first frame becomes available.
+    reader.tosCosmos.attach(({hold,advance})=>{hold(true);advance();});
     reader.tosCosmos.done();
     expect(cover.dataset.state).toBe('off');
     expect(cover.childElementCount).toBe(0);

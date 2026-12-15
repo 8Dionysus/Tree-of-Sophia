@@ -39,7 +39,7 @@
 }
 .tos-cosmos[data-day=true]{--sky:#fcf5e4;--veil:#f9eac2a6;--light:#93602b;--ink:#514537;color:#39200d}
 .tos-cosmos[data-state=off]{display:none}
-.tos-cosmos[data-state=leaving]{pointer-events:none}
+.tos-cosmos[data-state=leaving]{background:transparent}
 .tos-cosmos.is-handoff .cosmos-heading{display:none}
 .cosmos-field,.cosmos-deep,.cosmos-sky,.cosmos-near,.cosmos-field::after,.cosmos-heart::before,.cosmos-dial,.cosmos-dial::before,.cosmos-dial::after{
   position:absolute;inset:0;pointer-events:none;transform-origin:50% var(--center)
@@ -152,7 +152,18 @@
 @keyframes cosmos-orbit{to{transform:rotate(1turn)}}
 @keyframes cosmos-deep{from{transform:scale(1)}to{transform:scale(1.18)}}
 @keyframes cosmos-drift{from{transform:scale(.92)}to{transform:scale(1.68)}}
-@keyframes cosmos-approach{from{transform:scale(var(--start))}to{transform:scale(var(--end))}}
+/* The camera moves through a stack of planes. Translation, camera travel
+   and foreshortening share the same inverse distance on each plane. */
+.tos-cosmos{--arc:7vmin;--rise:4vmin;--roll:4deg}
+.tos-cosmos[data-tree=zarathustra]{--arc:3vmin;--rise:10vmin;--roll:-2deg}
+.tos-cosmos[data-tree=antiquity]{--arc:-9vmin;--rise:-3vmin;--roll:3deg}
+.tos-cosmos[data-tree=aesthetics]{--arc:9vmin;--rise:-6vmin;--roll:-7deg}
+.tos-cosmos[data-tree=population]{--arc:-5vmin;--rise:7vmin;--roll:7deg}
+@keyframes cosmos-approach{
+  from{transform:perspective(100vmin) translate3d(calc(-1 * var(--arc) * var(--depth)),calc(-1 * var(--rise) * var(--depth)),calc(-27vmin * var(--depth))) rotate(calc(var(--roll) * var(--depth)))}
+  53%{transform:perspective(100vmin) translate3d(0,0,0) rotate(0deg)}
+  to{transform:perspective(100vmin) translate3d(calc(var(--rise) * var(--depth)),calc(-1 * var(--arc) * var(--depth)),calc(31vmin * var(--depth))) rotate(calc(-1.2 * var(--roll) * var(--depth)))}
+}
 @keyframes cosmos-seed{
   0%{transform:translate(var(--dx),var(--dy)) scale(.42);opacity:.75}
   68%{transform:translate(var(--tip-x),var(--tip-y)) scale(1.26);opacity:1}
@@ -167,7 +178,7 @@
 @media(prefers-reduced-motion:no-preference){
   .tos-cosmos:not(.is-still) .cosmos-deep{animation:cosmos-deep 10s cubic-bezier(.19,.43,.5,1) both}
   .tos-cosmos:not(.is-still) .cosmos-plate{animation:cosmos-drift 5.5s cubic-bezier(.22,.44,.46,.88) both}
-  .tos-cosmos:not(.is-still) .cosmos-plane{animation:cosmos-approach 3.6s cubic-bezier(.16,.42,.6,.88) both}
+  .tos-cosmos:not(.is-still) .cosmos-plane{animation:cosmos-approach 2.45s cubic-bezier(.21,.46,.61,.86) both}
   .tos-cosmos:not(.is-still) .cosmos-spark{animation:cosmos-seed .81s .1s cubic-bezier(.35,.15,.22,1) both}
   .tos-cosmos:not(.is-still) .cosmos-heart{animation:cosmos-resolve .68s .21s cubic-bezier(.22,.65,.22,1) both}
   .tos-cosmos:not(.is-still) .cosmos-dial::after,.tos-cosmos:not(.is-still) .cosmos-orbit{animation:cosmos-orbit 9s linear infinite}

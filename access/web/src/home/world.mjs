@@ -131,7 +131,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   // One foreground clock. If painting takes more than half a frame, leave the other half to the reader.
   const interval=1000/30;
   let frameGap=0,paintCost=0,movingCost=0;
-  let lens=null,pointed=null,paused=false,elapsed=0,lastTime=null,signal=null,idleFrame=0;
+  let resumeLens=null,lens=null,pointed=null,paused=false,elapsed=0,lastTime=null,signal=null,idleFrame=0;
   const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const rest={...REST,yaw:restYaw(tree)};
   let pose={...rest,focus:null,lean:0},from=null,to=null,tweenStart=0,tweenMs=0;
@@ -146,6 +146,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     const nav=performance.getEntriesByType?.('navigation')[0]?.type;
     const via=new URLSearchParams(window.location.search).get('from');
     const prior=nav==='back_forward'?window.history.state?.treeCamera:null;
+    resumeLens=prior?.lens;
     const saved=prior??(document.wasDiscarded||nav==='reload'||nav==='back_forward'||via?
       JSON.parse(window.sessionStorage.getItem(key)):null);
     if(saved&&[saved.yaw,saved.pitch,saved.zoom].every(Number.isFinite)){
@@ -159,6 +160,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   function rememberPose(leaving=false){
     const snapshot={...pose,focused,paused};
     try{window.sessionStorage.setItem(key,JSON.stringify(snapshot));}catch{}
+    if(leaving&&lens)snapshot.lens=lens.snapshot();
     if(leaving)try{window.history.replaceState({...window.history.state,treeCamera:snapshot,treeTheme:document.documentElement.dataset.siteTheme},'');}catch{}
   }
   on(kind=>{if(kind==='settle')rememberPose();});
@@ -542,7 +544,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     finally{entered=false;}
   }
   // The inspection button alone opens the lens. Names and branches always open their stand.
-  async function examine(id){
+  async function examine(id,resume){
     if(lens||entered)return;
     touched=true;const ticket=++entry;
     const fold=items.get(id).fold;
@@ -550,7 +552,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     const module=await import('./world-lens.mjs').catch(()=>null);
     fold.removeAttribute('aria-busy');
     if(ticket!==entry||!host.isConnected)return;
-    if(!module||typeof HTMLDialogElement==='undefined')return void go(id);
+    if(!module||typeof HTMLDialogElement==='undefined')return resume?undefined:void go(id);
     interrupt();stopAmbient();
     const pick=key=>{
       if(focused!==key){focused=key;onFocus(key);sound('space.select',key,0);}
@@ -562,8 +564,8 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       items.get(key).fold.focus({preventScroll:true});
       rememberPose();
     };
-    sky?.finish?.();sound('unfold',id);
-    lens=module.openLens({host,stands:[...stands.values()],id,copy:copy(),pick,close,sound,motion,go});
+    sky?.finish?.();if(!resume)sound('unfold',id);
+    lens=module.openLens({host,stands:[...stands.values()],id,copy:copy(),pick,close,sound,motion,go,resume});
     host.classList.add('is-near');
   }
   function sound(event,key,position){
@@ -692,6 +694,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   });
   themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme']});
   readColors();resize();words();startAmbient();
+  if(focused&&resumeLens?.id===focused)void examine(focused,resumeLens);
   document.fonts?.ready?.then(()=>words());
   if(reducedMotion)queueMicrotask(()=>emit('grown'));
 

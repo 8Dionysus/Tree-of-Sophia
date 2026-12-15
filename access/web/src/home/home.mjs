@@ -99,7 +99,8 @@ if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAnd
 
 const enter=(stand,{paused,origin})=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
-  const href=withLocale(next?.stand===stand.id&&next.why==='continue'?(place||stand.href):(android||stand.href));
+  const path=new URL(stand.href,location.origin).pathname;
+  const href=withLocale(android||(place?.split(/[?#]/,1)[0]===path?place:stand.href));
   window.tosCosmos?.carry?.(stand.id,paused,origin);
   location.assign(href);
 };

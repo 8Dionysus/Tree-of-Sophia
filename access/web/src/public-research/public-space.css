@@ -1235,6 +1235,15 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree.pr-public-space[data-sheet=open]:has(.ps-reading-open) .ps-map-tools{bottom:calc(16px + var(--ps-card-height) + var(--ps-nav))}
   body:has(#tree.pr-public-space:is([data-sheet=full],[data-sheet=open]))>#tos-app-shell{--tos-strip-visibility:hidden}
 }
+/* On small phones place the links beside the floating action, one row
+   above the seven map commands. Keep touch targets whole at 320px. */
+@media(max-width:400px){
+  #tree.pr-public-space[data-sheet=peek] .ps-relations{translate:0 -60px}
+  #tree.pr-public-space .ps-map-tools{right:50%;translate:50% 0}
+}
+@media(max-width:345px){
+  #tree.pr-public-space .ps-map-tools{gap:0;padding-inline:0}
+}
 @media(max-width:410px){
   #research-bar .ps-search:not(:focus)::placeholder{color:transparent}
   #research-bar .ps-search-box:has(.ps-search:placeholder-shown:not(:focus))::after{
