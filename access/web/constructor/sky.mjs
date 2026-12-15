@@ -1704,7 +1704,7 @@ export function mountConstructorSky(root, {onSelect, onMove, onEdgeSelect=()=>{}
       pan={x:pose.pan[0],y:pose.pan[1]};tpan={...pan};center=[...pose.center];targetCenter=[...pose.center];fitScale=targetFit=pose.fit;
       // A pose restored before any framing turns about its own fit.
       if(!frontFit)frontFit=pose.fit;fittedFor='';kick();},
-    select(id){const changed=id!==selectedId;selectedId=id;updateThreads();if(changed&&id)neighbourhoodPending=id;kick()},
+    select(id,{reveal=true}={}){const changed=id!==selectedId;selectedId=id;updateThreads();if(changed&&id&&reveal)neighbourhoodPending=id;kick()},
     selectEdge(id){const changed=id!==selectedEdgeId;selectedEdgeId=id;if(changed&&id){neighbourhoodPending={edge:id};edgeChosenAt=performance.now();}kick()},
     link(id){linkFrom=id;kick()},
     zoomBy(factor){if(Number.isFinite(factor)&&factor>0)zoomTo(tzoom*factor);},
