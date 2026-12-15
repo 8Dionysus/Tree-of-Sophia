@@ -55,7 +55,7 @@ function sameSelection(a,b){
   return a.branch===b.branch&&a.object===b.object;
 }
 
-export function createReadingView({host,core,locale,fragments,bench,controlPrefs,contextActions,onVisibility,openMaterial,routes,material,stepMaterial,stepWitnesses}){
+export function createReadingView({host,core,crossings,locale,fragments,bench,controlPrefs,contextActions,onVisibility,openMaterial,routes,material,stepMaterial,stepWitnesses}){
   const tr=x=>localeValue(x,locale());
   const say=(ru,en)=>copyLocale(locale)==='ru'?ru:localeText(en,locale);
   const dialog=el('dialog','rm-reader'),popup=el('dialog','rm-popup');
@@ -306,6 +306,10 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     if(narrow())result.append(action(historyName(),showHistory,'rm-small-history'));
     for(const k of ['subjects','paths','questions','places','families'])if(index[k].size){
       const line=action(sectionName(k),()=>catalog(k));line.append(el('small','',index[k].size));result.append(line);
+      if(k==='paths'&&index.crossings.length){
+        const pairs=action(say('Пересечения','Crossings'),()=>project(here(),null,true),'rm-crossings');
+        pairs.append(el('small','',index.crossings.length));result.append(pairs);
+      }
     }
     const related=current.detached?[]:index.byTopic.get(current.id)??[];
     if(related.length){
@@ -455,12 +459,14 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   function dismissSpace(){
     closeSpace?.();closeSpace=null;
   }
-  function project(cite,path){
+  function project(cite,path,allReadings=false){
     if(popup.open)shut();
     // A browser selection disappears on focus change. Give that exact
     // range its own visit so Back highlights it again, including on touch.
     if(!sameWords(cite,here()))inspect(cite,{detached:true});
-    void spatialView({path,order:current.order,rank:-1,hits:[],at:0});
+    const view={path,order:current.order,rank:-1,hits:[],at:0};
+    if(allReadings)view.cross={global:true,kind:'',row:0,pair:0};
+    void spatialView(view);
   }
   async function spatialView(view){
     const ticket=request;
@@ -481,9 +487,13 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
           return {title:tr(record.title),reading:tr(record.question??record.conception?.question??record.essence?.question)};
         },
         leave:()=>{delete current.space;dismissSpace();},
-        read:(cite,path)=>{
-          if(path)visit({...state(path.id,path.i,path.j),order:view.order,toSource:!view.path});
-          else inspect(cite,{detached:true,space:null});
+        read:(cite,path,follow=false)=>{
+          if(!path){inspect(cite,{detached:true,space:null});return;}
+          const {id,i,j}=path;
+          const target={...state(id,i,j),order:view.order,toSource:!view.path&&!view.cross};
+          if(cite!==index.paths.get(id)?.steps[i].cites[j])target.inspect=cite;
+          if(follow)target.space={path:{id,i,j},order:view.order,rank:-1,hits:[],at:0,compareQuotes:true};
+          visit(target);
         },
         openCard:id=>{
           remember();dismissSpace();
@@ -1155,7 +1165,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
         })
       }))});
     }
-    const result=standReading(core,tr);
+    const result=standReading(core,tr,crossings);
     // A card can have places without being part of an authored route. They are
     // offered separately, never counted as a new route or a conceptual link.
     if(selection.object||selection.cite){

@@ -79,8 +79,10 @@ const LOADERS=Object.freeze({
     readData(()=>import('./bonsai/zarathustra/core.mjs')),
     // These readings already live in the shared reader. Keep the data chunk independent of the app.
     readData(()=>import('../../../../bonsai/zarathustra/core/semantic-uses.json',{with:{type:'json'}})),
+    // Proposed readings have no part in the historical core's revision.
+    readData(()=>import('../../../../bonsai/zarathustra/route-crossings.json')),
     renderingsOf('zarathustra'),
-  ]).then(([chronology,places,identities,basemap,core,semanticUses,renderings])=>({chronology,places,identities,basemap,core:{...core,semanticUses},renderings})),
+  ]).then(([chronology,places,identities,basemap,core,semanticUses,crossings,renderings])=>({chronology,places,identities,basemap,core:{...core,semanticUses},crossings,renderings})),
   // The Population stand reads its members and their lives; the graft map stays with the export.
   population:()=>Promise.all([
     readData(()=>import('../../../../bonsai/population/population.json')),
