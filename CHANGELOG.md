@@ -12,18 +12,18 @@ Tracking starts with the community-docs baseline for this repository.
 ### Summary
 
 Follow a thought from a card in the Tree to the words that support it.
-When the same phrase occurs twice in a paragraph, each occurrence opens
-at its own position. Compare the passages side by side and return to the
-step that brought you there.
+For citations with exact ranges, each occurrence of a phrase in a paragraph
+opens at its marked position. Citations without a marked range open with
+paragraph-level context. Compare passages side by side.
 
 This release covers the [complete change history since v0.7.0](https://github.com/8Dionysus/Tree-of-Sophia/compare/v0.7.0...v0.8.0).
 The native software archive, public-site deployment, Android APK and research
 data follow separate release paths.
 
-### Following a thought to a source and back
+### Following a thought to its source
 
-- Open a reading map from a card, follow an argument or its quotations in book
-  order, and return to a chosen passage. Context actions are available on
+- Open a reading map from a card and follow an argument or its quotations in
+  book order. Context actions are available on
   topics, steps, passages and links through pointer, keyboard or touch.
 - Compare two ranges in one paragraph. The view distinguishes identical words,
   overlapping citations and nearby passages while keeping source text,
@@ -31,6 +31,8 @@ data follow separate release paths.
 - Load optional local reading from a separate file. Before it becomes active,
   check its quotations against the source. Build the return index on demand
   and recognize identical files when they are loaded again.
+- Listen to selected text with an available on-device voice and browse a card's
+  multiple materials with previous/next controls.
 
 ### Reading library and citations
 
@@ -60,6 +62,7 @@ data follow separate release paths.
 - Show contributions and milestones in the Chronicle. Withdrawing a remark
   hides its quotation while preserving the decision history. Undo restores
   the quotation. Honor reduced motion and allow interrupted reads to retry.
+- Animate lens and stand changes while respecting reduced-motion settings.
 - Preserve distinct local desktop edits during updates. The updater skips only
   identical trees or an exact contiguous squash sequence. Differing edits go
   through the existing replay or conflict path.
