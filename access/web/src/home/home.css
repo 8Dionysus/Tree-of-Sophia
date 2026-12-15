@@ -89,7 +89,7 @@ html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .
   .world-sign{padding-inline:6px}
   .world-name{font-size:15px}
 }
-.world.is-near :is(.world-names,.world-crown,.world-path,.world-leaves),body:has(.world.is-near) .home-bar{opacity:0;pointer-events:none}
+.world.is-near :is(.world-names,.world-crown,.world-path,.world-canvas,.world-leaves,.world-ground,.world-heavens),body:has(.world.is-near) .home-bar{opacity:0;pointer-events:none}
 .world.is-near .world-names *{pointer-events:none}
 @media (max-width:370px){.home-bar{padding-right:8px;gap:4px;max-width:calc(100% - 68px)}.home-select,.home-library{padding:0 6px}}
 
@@ -118,7 +118,14 @@ html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .
 .world-sky>canvas:first-child{height:var(--waterline,100%)}
 .world-sky canvas.world-water{bottom:0;height:calc(100% - var(--waterline) + 1px)}
 .world-sky canvas.world-ground{width:auto;transform-origin:0 0}
-.world.is-near .world-ground{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) :is(.world-canvas,.world-leaves,.world-names,.world-crown,.world-ground,.world-path,.world-heavens),body:has(.world:not(.is-still)) .home-bar{transition:opacity .38s ease}
+  .world:not(.is-still) .world-sky{transition:transform .95s cubic-bezier(.23,.68,.14,1)}
+  .world.is-near:not(.is-still) .world-sky{transform:scale(1.075)}
+  .world:not(.is-still){transition:transform .52s cubic-bezier(.27,.7,.23,1)}
+  .world.is-departing:not(.is-still){transform:scale(1.19)}
+  .world.is-departing .world-names,body:has(.world.is-departing) .home-bar{opacity:0}
+}
 .home-bar .home-cycle{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--ink)}
 .home-cycle svg{color:var(--accent)}
 .home-cycle svg g,[data-site-theme=noon] .home-cycle svg>path{display:none}

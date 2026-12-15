@@ -399,7 +399,10 @@ async function switchProfiles(event) {
     allowProfileLeave = true;
     // A cancelled navigation must leave the current stand uncovered. Public entries paint their own sky.
     const stand = spaceLinks.find(item => item.node === link)?.stand;
-    if (stand && !publicEntryEnabled) await window.tosCosmos?.show({stand: stand.id, title: link.textContent.trim()});
+    if (stand && !publicEntryEnabled && await window.tosCosmos?.show({stand: stand.id, title: link.textContent.trim()}) === false) {
+      allowProfileLeave = false;
+      return;
+    }
     location.assign(destination);
   } catch {
     allowProfileLeave = false;

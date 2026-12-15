@@ -295,7 +295,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     animate(ink,art,scene,clock,trace,pointed,reducedMotion?null:life);
     paintCost+=(performance.now()-start-paintCost)*.18;
   }
-  function draw(){
+  function draw(revealing=false){
     if(disposed||suspended)return;
     if(stale){sizeLayer(canvas,ratio);sizeLayer(leaves,leafRatio);}
     // Commit one palette per painted frame. Several changes can arrive before a single repaint.
@@ -316,10 +316,10 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       stale=recover=false;
     }
     const base=projectPoint(frame,tree.trunk[0]);
-    sky.fit(lens?height:base.y);
+    sky.fit(base.y);
+    if(lens&&!revealing)return;
     context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(leafRatio,0,0,leafRatio,0,0);
     context.clearRect(0,0,width,height);
-    if(lens)return;
     host.classList.toggle('is-close',pose.zoom>1.2);
     overview.hidden=Math.abs(pose.zoom-1)<.05&&Math.abs(pose.pitch-rest.pitch)<.02&&Math.abs(angleTo(pose.yaw,rest.yaw)-pose.yaw)<.1;
     art.ground(sky.node,base,width,height);
@@ -520,16 +520,29 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   // Back from the stand through the browser's history, the page is the one left: the door opens again.
   const reopen=event=>{if(event.persisted){entered=false;cancelEntry();visibility();}};
   window.addEventListener('pageshow',reopen);
-  async function go(id){
+  async function go(id,from){
     const stand=stands.get(id);if(!stand||entered)return;
     const ticket=++entry;
-    sound('door.open');
-    await choose(id,{duration:360});if(ticket!==entry)return;
-    if(!reducedMotion&&!paused)await moveTo({zoom:Math.min(LIMITS.zoom[1],pose.zoom*1.9),focus:stand?tree.branches.find(item=>item.id===id).curve[3]:pose.focus,lean:.9},320);
-    if(ticket!==entry||entered)return;
-    // A navigation can be stopped before pagehide. The current Tree must still accept another click.
-    entered=true;
-    try { await enter(stand); } finally { entered=false; }
+    const valid=()=>!disposed&&ticket===entry;
+    touched=true;
+    if(!from){
+      // Approach the chosen shoot on the side where the hand found it. The angle and scale
+      // the reader chose survive Back; the branch does not turn away before the handoff.
+      interrupt();await choose(id,{turn:false});
+      if(!valid())return;
+      const limb=scene?.order.find(e=>e.branch.id===id);
+      const bud=limb?.twigs.at(-1)?.tip;
+      const target=items.get(id).name.getBoundingClientRect();
+      from=bud&&bud.x>=0&&bud.x<=width&&bud.y>=0&&bud.y<=height?
+        {x:bud.x-29,y:bud.y-29,width:58,height:58}:target;
+      host.style.transformOrigin=(from.x+from.width/2)+'px '+(from.y+from.height/2)+'px';
+      host.classList.add('is-departing');
+    }
+    if(!valid()||entered)return;
+    entered=true;sky?.finish?.();stopAmbient();
+    sound('door.open',id);
+    try{await enter(stand,{from,dialog:lens,paused:paused||reducedMotion,valid});}
+    finally{host.classList.remove('is-departing');entered=false;startAmbient();}
   }
   // The drawing moves out of its small frame into the lens. Keep the original name a direct way in.
   async function examine(id){
@@ -548,17 +561,22 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       if(focused!==key){focused=key;onFocus(key);sound('space.select',key,0);}
       return part.fold;
     };
-    const close=(key,entering)=>{
+    // The lens can change the choice. Put its real destination in place behind the glass
+    // before the miniature flies back, even after a swipe or a resize.
+    const reveal=()=>{
+      hover(null);draw(true);
+      host.classList.remove('is-near');
+    };
+    const close=key=>{
       lens=null;host.classList.remove('is-near');host.append(motion);
       hover(null);draw();startAmbient();
-      if(entering){void go(key);return;}
       sound('space.settle');
       items.get(key).fold.focus({preventScroll:true});
       if(id!==key)void choose(key);
     };
-    sound('unfold',id);
-    lens=module.openLens({host,stands:[...stands.values()],id,copy:copy(),pick,close,sound,motion});
-    host.classList.add('is-near');draw();
+    sky?.finish?.();sound('unfold',id);
+    lens=module.openLens({host,stands:[...stands.values()],id,copy:copy(),pick,close,sound,motion,go,reveal});
+    host.classList.add('is-near');
   }
   function sound(event,key,position){
     if(window.navigator?.userActivation?.hasBeenActive===false)return;

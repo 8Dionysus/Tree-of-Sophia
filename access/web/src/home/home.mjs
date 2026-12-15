@@ -97,11 +97,12 @@ const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
 
-const enter=async stand=>{
+const enter=async (stand,flight)=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
   const href=withLocale(next?.stand===stand.id&&next.why==='continue'?(place||stand.href):(android||stand.href));
   // On the site the destination paints its own sky. Keep this page usable if the navigation is cancelled.
-  if(!publicEntry)await window.tosCosmos?.show({stand:stand.id,title:say(stand.title)});
+  if(await window.tosCosmos?.show({stand:stand.id,title:say(stand.title),...flight})===false)return;
+  if(!flight.valid()){window.tosCosmos?.reset();return;}
   location.assign(href);
 };
 // Each visit follows the system, even after trying another palette here or saving a choice in a stand.
