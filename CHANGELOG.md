@@ -7,12 +7,80 @@ Tracking starts with the community-docs baseline for this repository.
 
 ## [Unreleased]
 
-### Research
+## [0.8.0] - 2026-12-14
 
-- The first [language programme](polyglot-modules/README.md) uses Julia to
-  trace lost distinctions in the prologue's graph and the stand's speaker
-  attributions. It includes a standalone package and a replay on pinned
-  0.7.0 data. The ordinary Tree runs without Julia.
+### Summary
+
+Follow a thought from a card in the Tree to the words that support it.
+For citations with exact ranges, each occurrence of a phrase in a paragraph
+opens at its marked position. Citations without a marked range open with
+paragraph-level context. Compare passages side by side.
+
+This release covers the [complete change history since v0.7.0](https://github.com/8Dionysus/Tree-of-Sophia/compare/v0.7.0...v0.8.0).
+The native software archive, public-site deployment, Android APK and research
+data follow separate release paths.
+
+### Following a thought to its source
+
+- Open a reading map from a card and follow an argument or its quotations in
+  book order. Context actions are available on
+  topics, steps, passages and links through pointer, keyboard or touch.
+- Compare two ranges in one paragraph. The view distinguishes identical words,
+  overlapping citations and nearby passages while keeping source text,
+  translation and interpretation separate.
+- Load optional local reading from a separate file. Before it becomes active,
+  check its quotations against the source. Build the return index on demand
+  and recognize identical files when they are loaded again.
+- Listen to selected text with an available on-device voice and browse a card's
+  multiple materials with previous/next controls.
+
+### Reading library and citations
+
+- Add linked, script-independent reading pages with canonical language routes,
+  exact quotations, source revision, context, attribution, structured data and
+  a public address index. The reader and WebMCP point to the same addresses.
+- Generate EPUB and TXT editions for 135 selected readings and link four
+  Gutenberg editions at their providers. Existing rights assessments still
+  determine where each copy can be downloaded. Keep links to the source
+  for readers who cannot download a local copy.
+- Keep the previous corpus snapshot. Add routes back to the library from long
+  texts and missing pages, retain locale on older reader links and provide
+  revision-check and search-analysis tools whose observations and proposals
+  remain private.
+
+### Reliable navigation and recovery
+
+- Avoid flashing a text page over the Tree while an entry loads. Keep all four
+  branches reachable on compact screens and preserve existing saved pages.
+- Keep the reader open through recoverable failures. Localized technical error
+  pages offer retry, the library or the Tree. Canceled navigation and stalled
+  startup keep the Tree accessible. The retry button stays visible in the
+  daytime theme.
+- Recover dropped stand data imports and keep gateway pages out of offline
+  script storage. A successful retry repairs an older invalid copy.
+
+### Chronicle and local updates
+
+- Show contributions and milestones in the Chronicle. Withdrawing a remark
+  hides its quotation while preserving the decision history. Undo restores
+  the quotation. Honor reduced motion and allow interrupted reads to retry.
+- Animate lens and stand changes while respecting reduced-motion settings.
+- Preserve distinct local desktop edits during updates. The updater skips only
+  identical trees or an exact contiguous squash sequence. Differing edits go
+  through the existing replay or conflict path.
+- Shorten the README walkthrough to the launch animation and final reading.
+
+### Language research
+
+- Start the [language programme](polyglot-modules/README.md) with a standalone
+  Julia package. Replay how a graph can lose distinctions in the prologue or
+  in the attribution of speech on pinned 0.7.0 data. The study retains its
+  counterexamples. The Tree runs without Julia.
+
+### Compatibility
+
+- Advance the native `tos-access` and `tos-research` package versions to
+  `0.8.0` and synchronize the lockfile and version-specific build fixture.
 
 ## [0.7.0] - 2026-12-11
 

@@ -276,7 +276,7 @@ async function rememberedFingerprint(library,profile,inputs){
 }
 
 /** Prepare a profile-specific, metadata-bounded Constructor library for the public space. */
-export async function createPublicSpace({profile, provider, manifest: publicManifest} = {}) {
+export async function createPublicSpace({profile, provider, manifest: publicManifest, bonsaiPromise} = {}) {
   if (!['zarathustra', 'antiquity', 'aesthetics', 'population'].includes(profile)) throw new TypeError('An explicit public space profile is required.');
   // The stand's own bonsai arrives with it; another stand's never does.
   const usesPublicCollection = profile === 'zarathustra' || profile === 'antiquity';
@@ -286,7 +286,7 @@ export async function createPublicSpace({profile, provider, manifest: publicMani
       .then(manifest=>({manifest, selected: null, documents: new Map()}));
   const [sources,bonsai,makeLocalLibrary] = await Promise.all([
     sourcesPromise,
-    loadBonsai(profile),
+    bonsaiPromise??loadBonsai(profile),
     profile==='aesthetics'?import('./aesthetics-library.mjs').then(module=>module.makeAesthetics)
       :profile==='population'?import('./population-library.mjs').then(module=>module.makePopulation):null,
   ]);
@@ -307,7 +307,7 @@ export async function createPublicSpace({profile, provider, manifest: publicMani
     // graphs retain their stable material IDs and their original backup.
     prepared.graphPredecessors??=[];
     prepared.graphPredecessors.unshift({fingerprint:prepared.library.fingerprint,materialIds:prepared.library.nodes.map(node=>node.id)});
-    const rawCore=(await loadBonsai(profile)).core;
+    const rawCore=bonsai.core;
     // The core's revision is the digest of its canonical form, taken when the page is built (vite.config.ts).
     prepared.library.space.researchRevision=researchRevision;
     attachCore(prepared.library,rawCore);

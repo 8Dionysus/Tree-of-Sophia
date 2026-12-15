@@ -529,14 +529,16 @@ async function start() {
   if(appDisposed)return;
   const provider = createRetainedPublicCorpusProvider({baseUrl: `${import.meta.env.BASE_URL}public-corpus/`, profile: corpusProfile(profile), fetch: globalThis.fetch.bind(globalThis)});
   const manifestPromise=provider.describe().catch(() => null);
+  // Share this attempt even if it fails before the manifest or rules arrive.
+  const bonsaiPromise=loadBonsai(profile);
   const publicSpacePromise=Promise.all([manifestPromise,initializePublicReaderRules()])
-    .then(([manifest])=>createPublicSpace({profile,provider,manifest}));
+    .then(([manifest])=>createPublicSpace({profile,provider,manifest,bonsaiPromise}));
   const [manifest,publicSpace,secondarySurfaces] = await Promise.all([
     manifestPromise,
     publicSpacePromise,
     androidBuild?null:import('./secondary-surfaces.mjs'),
     restoreQuestion(),
-    loadBonsai(profile),
+    bonsaiPromise,
   ]);
   if(appDisposed)return;
   const profileInfo = manifest?.profiles?.[profile];
