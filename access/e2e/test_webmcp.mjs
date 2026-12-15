@@ -76,6 +76,30 @@ test('test_reader_positions_survive_pagehide_before_debounce',async()=>withVite(
   }finally{await browser.close();}
 }));
 
+test('a dropped data module retries once for all callers without publishing a partial graph',async()=>withVite(async base=>{
+  const browser=await chromium.launch({headless:true,...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});
+  try{
+    for(const persistent of [false,true]){
+      const page=await browser.newPage();
+      let attempts=0;
+      await page.route('**/module-check',route=>route.fulfill({contentType:'text/html',body:'<!doctype html>'}));
+      await page.route(/\/bonsai\/zarathustra\/core\.mjs(?:\?|$)/,route=>{
+        attempts++;
+        return attempts===1||persistent?route.abort('failed'):route.continue();
+      });
+      await page.goto(base+'/module-check');
+      const result=await page.evaluate(async()=>{
+        const {loadBonsai,bonsaiFor}=await import('/__research/src/public-research/bonsai.mjs');
+        const calls=await Promise.allSettled([loadBonsai('zarathustra'),loadBonsai('zarathustra')]);
+        return {statuses:calls.map(call=>call.status),loaded:!!bonsaiFor('zarathustra').core?.proposed?.length};
+      });
+      assert.equal(attempts,2);
+      assert.deepEqual(result,{statuses:Array(2).fill(persistent?'rejected':'fulfilled'),loaded:!persistent});
+      await page.close();
+    }
+  }finally{await browser.close();}
+}));
+
 // 20. Real chapter imports cannot reopen a closed reader or replace newer navigation.
 test('test_fragment_reader_close_navigation_and_disposal', {timeout:90000}, async()=>withVite(async base=>{
   const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});
