@@ -146,14 +146,14 @@ function atUnits(index,chapter,focus){
   return found;
 }
 
-// Each route is shown once, ranked by its nearest occurrence. Keep every return,
-// including repeated use of the same words at two distinct steps of a route.
 // A whole paragraph may be addressed either implicitly or by explicit
 // offsets. Compare its extent in the chapter without changing the stored ID.
 export function sameExtent(a,b){
   return !!a&&!!b&&a.a===b.a&&a.b===b.b&&a.s===b.s&&a.e===b.e;
 }
 
+// Each route is shown once, ranked by its nearest occurrence. Keep every return,
+// including repeated use of the same words at two distinct steps of a route.
 export function returnsAt(index,chapter,cite){
   const focus=rangeOf(cite,chapter),groups=new Map(),ranges=new Map();
   if(!focus)return {rows:[],ranges:[]};
@@ -218,12 +218,12 @@ export function standReading(core,tr){
   return readingIndex({routes,topics:[...subjects.values()]});
 }
 
-// Preserve field order and citation pointers in the adapter. Text matching,
-// normalization and excerpt boundaries are owned by tos-query.
+// Give the original words precedence over commentary at equal match quality.
+// tos-query owns matching, normalization and excerpt boundaries.
 function readingFields(record){
-  const lines=[];
-  const put=(value,i,j=0)=>{
-    if(named(value))lines.push({value,i,j});
+  const quotes=[],lines=[];
+  const put=(value,i)=>{
+    if(named(value))lines.push({value,i});
   };
   for(const value of [record.title,record.text,record.scope,record.question,record.conclusion,
     record.limit,record.counterreading,record.alternative,record.id])put(value);
@@ -231,9 +231,11 @@ function readingFields(record){
   if(Array.isArray(record.steps))for(const [i,step] of record.steps.entries()){
     if(!Array.isArray(step?.cites))continue;
     put(step.title,i);put(step.reading,i);
-    step.cites.forEach((cite,j)=>put(cite?.q,i,j));
+    step.cites.forEach((cite,j)=>{
+      if(named(cite?.q))quotes.push({value:cite.q,i,j});
+    });
   }
-  return lines;
+  return quotes.concat(lines);
 }
 
 const searches=new WeakMap();
@@ -272,11 +274,12 @@ export function searchReadings(items,query){
   while(state.offset<state.records.length)prepareBatch(state);
   const hits=[];
   for(const {native,fields,start} of state.batches){
-    for(const [row,column,sample] of native.search(query)){
+    for(const [row,column,sample,whole=[]] of native.search(query)){
       const record=state.records[start+row];
       if(column===null){hits.push({record});continue;}
       const {value,i,j}=fields[row][column];
-      hits.push({record,i,j,sample:value===record.title?'':sample});
+      const occurrences=whole.map(k=>fields[row][k]).filter(hit=>hit.j!==undefined);
+      hits.push({record,i,j:j??0,occurrences,sample:i===undefined&&value===record.title?'':sample});
     }
   }
   return hits;

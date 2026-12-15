@@ -65,7 +65,9 @@ export function mountContextActions(root,actionsLabel){
     const box=node.getBoundingClientRect(),size=panel.getBoundingClientRect();
     const spaceBelow=innerHeight-box.bottom;
     const side=spaceBelow>=size.height+16||box.top<spaceBelow?'bottom':'top';
-    const {x,y}=placeHint(box,size,{width:innerWidth,height:innerHeight},side);
+    // On hover there must be a continuous pointer path into the menu, even
+    // when a slow frame outlasts the leave delay.
+    const {x,y}=placeHint(box,size,{width:innerWidth,height:innerHeight},side,source==='hover'?{gap:0}:undefined);
     panel.style.left=x+'px';panel.style.top=y+'px';
     panel.dataset.side=side;
     anchor.setAttribute('aria-expanded','true');opener.setAttribute('aria-expanded','true');
@@ -80,7 +82,7 @@ export function mountContextActions(root,actionsLabel){
     if(!target||target===find(event.relatedTarget))return;
     // A new block can appear under a stationary cursor after a navigation.
     // Wait for actual movement before starting the hover delay.
-    waiting=target;
+    waiting={target};
   });
   on(root,'pointerout',event=>{
     if(event.pointerType!=='mouse'||anchor&&via!=='hover')return;
@@ -103,8 +105,17 @@ export function mountContextActions(root,actionsLabel){
   });
   on(root,'pointermove',event=>{
     if(waiting&&event.pointerType==='mouse'&&!event.buttons){
-      const target=waiting;cancel();
-      opening=setTimeout(()=>{if(target.matches(':hover'))show(target,'hover');},anchor?180:290);
+      // Crossing one row on the way to the next must not put a menu under
+      // the pointer. Restart the dwell only after deliberate movement.
+      const {target,x,y}=waiting;
+      if(x===undefined||Math.hypot(event.clientX-x,event.clientY-y)>4){
+        clearTimeout(opening);clearTimeout(leaving);
+        waiting.x=event.clientX;waiting.y=event.clientY;
+        opening=setTimeout(()=>{
+          waiting=null;
+          if(target.matches(':hover'))show(target,'hover');
+        },anchor?180:290);
+      }
     }
     if(press&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>9)stopPress();
   });

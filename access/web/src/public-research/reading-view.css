@@ -139,6 +139,8 @@
 #tree .rm-query{position:sticky;top:0;background:var(--rm-page);border-bottom:1px solid var(--ps-line);padding:10px 22px}
 #tree .rm-catalog .rm-results{padding:18px 24px}
 #tree .rm-catalog .rm-item:focus-visible{outline-offset:-2px}
+/* Keep the search box under the pointer as a long result list shrinks. */
+#tree .rm-popup:has(.rm-catalog){margin-block-start:6dvh}
 #tree .rm-popup:has(.rm-catalog) .rm-pophead{position:static}
 #tree .rm-links .rm-address>button{margin:8px 0 16px}
 #tree .rm-reader .rm-original{user-select:text;-webkit-user-select:text}
@@ -266,6 +268,7 @@
   #tree .rm-reader .rm-sheet .rm-scope{margin-bottom:4px;padding-bottom:5px}
   #tree .rm-popup:has(.rm-sheet) .rm-pophead{position:static}
   #tree .rm-reader .rm-popup{max-height:97dvh;max-width:100vw}
+  #tree .rm-reader .rm-popup:has(.rm-catalog){margin-block-start:1.5dvh}
   #tree .rm-reader .rm-notice:not(:empty){width:93%;padding:10px 13px;font-size:var(--rm-small)}
   #tree .rm-reader .rm-pophead h3{font-size:var(--rm-body)}
   #tree .rm-name{display:none}

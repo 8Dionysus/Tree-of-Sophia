@@ -32,8 +32,11 @@ test('same paragraph keeps distinct quotes, encounter counts and the original st
 });
 
 test('a search inside a route leads to the matching step and the exact words',()=>{
-  const route={...path,steps:[step(first),{reading:'Ход мысли',cites:[first,{...second,q:'euch\nfinden'}]}]};
-  expect(searchReadings([route],'EUCH  finden')).toMatchObject([{i:1,j:1,sample:'euch finden'}]);
+  const route={...path,title:'euch finden',steps:[step({...first,q:'euch finden und verlieren'}),
+    {reading:'Ход мысли',cites:[first,{...second,q:'euch\nfinden'}]},step({...first,q:'EUCH finden'})]};
+  expect(searchReadings([route],'EUCH  finden')).toMatchObject([{i:1,j:1,occurrences:[{i:1,j:1},{i:2,j:0}],sample:'euch finden'}]);
+  expect(searchReadings([route],'find')).toMatchObject([{i:0,j:0,occurrences:[]}]);
+  expect(searchReadings([route],'Ход мысли')).toMatchObject([{i:1,j:0,occurrences:[]}]);
   expect(searchReadings([route],'мысли')).toMatchObject([{i:1,j:0}]);
   expect(searchReadings([path],'мысли')).toEqual([]);
   expect(searchReadings([{title:'Name\ud800'},route],'euch finden')).toMatchObject([{i:1,j:1}]);
