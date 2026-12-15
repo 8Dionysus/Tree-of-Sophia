@@ -9,8 +9,8 @@
 import {DEFAULT_LOCALE,localeText,localeValue,resolveLocale} from './locale.mjs';
 
 const WORDS={
-  ru:{open:'Перейти к узлу'},
-  en:{open:'Open node'},
+  ru:{open:'Перейти к узлу',close:'Закрыть'},
+  en:{open:'Open node',close:'Close'},
 };
 const words=locale=>{const ru=resolveLocale(locale)==='ru';return ru?WORDS.ru:Object.fromEntries(Object.entries(WORDS.en).map(([key,value])=>[key,localeText(value,locale)]));};
 
@@ -183,16 +183,23 @@ export function createTerms({module,locale=()=>DEFAULT_LOCALE,nodeOf=()=>null,de
   function paint(span){
     const id=span.dataset.node,node=describe(id);if(!node)return false;
     const kind=make('p','ps-term-kind');const star=make('span','ps-term-star');star.setAttribute('aria-hidden','true');kind.append(star,make('span','',node.kind??''));
-    const rows=[kind,make('p','ps-term-title',node.title??'')];
+    const head=make('div','ps-term-head'),close=make('button','ps-term-close','×');
+    close.type='button';close.setAttribute('aria-label',words(locale()).close);
+    close.addEventListener('click',dismiss);head.append(kind,close);
+    const rows=[head,make('p','ps-term-title',node.title??'')];
     if(node.lead)rows.push(make('p','ps-term-lead',node.lead));
     const go=make('button','ps-term-open',words(locale()).open);go.type='button';go.addEventListener('click',()=>{hide(true);openNode(id);});rows.push(go);
     card.replaceChildren(...rows);card.setAttribute('aria-label',node.title??'');return true;
   }
   function place(span){
-    const r=span.getBoundingClientRect(),width=Math.min(320,innerWidth-16);card.style.width=`${width}px`;
-    const left=Math.max(8,Math.min(innerWidth-width-8,r.left+r.width/2-width/2));card.style.left=`${Math.round(left)}px`;
-    const height=card.offsetHeight,below=r.bottom+8+height<=innerHeight-8;
-    card.style.top=`${Math.round(below?r.bottom+8:Math.max(8,r.top-8-height))}px`;
+    const r=span.getBoundingClientRect(),view=globalThis.visualViewport;
+    const x=view?.offsetLeft??0,y=view?.offsetTop??0,w=view?.width??innerWidth,h=view?.height??innerHeight;
+    const width=Math.max(0,Math.min(320,w-16));
+    card.style.width=`${width}px`;card.style.maxHeight=`${Math.max(0,h-16)}px`;
+    const left=Math.max(x+8,Math.min(x+w-width-8,r.left+r.width/2-width/2));card.style.left=`${Math.round(left)}px`;
+    const height=card.offsetHeight,below=r.bottom+8+height<=y+h-8;
+    const desired=below?r.bottom+8:r.top-8-height;
+    card.style.top=`${Math.round(Math.max(y+8,Math.min(y+h-height-8,desired)))}px`;
   }
   const release=span=>{if(!span)return;delete span.dataset.shown;span.removeAttribute('aria-describedby');};
   function show(span){
@@ -206,6 +213,11 @@ export function createTerms({module,locale=()=>DEFAULT_LOCALE,nodeOf=()=>null,de
     clearTimeout(showTimer);clearTimeout(hideTimer);
     const done=()=>{card.hidden=true;release(shownFor);shownFor=null;};
     if(now)done();else hideTimer=setTimeout(done,160);
+  }
+  let restoring=null;
+  function dismiss(){
+    const anchor=shownFor,restore=card.contains(document.activeElement);hide(true);
+    if(restore&&anchor?.isConnected){restoring=anchor;try{anchor.focus({preventScroll:true});}finally{restoring=null;}}
   }
   const follow=span=>{hide(true);if(span?.dataset.node)openNode(span.dataset.node);};
   const termOf=event=>event.target?.closest?.('.ps-term');
@@ -224,17 +236,20 @@ export function createTerms({module,locale=()=>DEFAULT_LOCALE,nodeOf=()=>null,de
   };
   const key=event=>{
     // Escape closes the card and only the card: whatever stands beneath it stays.
-    if(event.key==='Escape'&&!card.hidden){event.preventDefault();hide(true);return;}
+    if(event.key==='Escape'&&!card.hidden){event.preventDefault();event.stopImmediatePropagation();dismiss();return;}
     // A real link follows on Enter by itself, through its click.
     const span=termOf(event);if(!span||span.href)return;
     if(event.key==='Enter'){event.preventDefault();follow(span);}
   };
-  const focus=event=>{const span=termOf(event);if(span)show(span);};
+  const focus=event=>{const span=termOf(event);if(span&&span!==restoring)show(span);};
   const blur=event=>{if(termOf(event)&&!card.contains(event.relatedTarget))hide();};
-  card.addEventListener('pointerenter',()=>clearTimeout(hideTimer));card.addEventListener('pointerleave',()=>hide());card.addEventListener('focusout',event=>{if(!card.contains(event.relatedTarget)&&!event.relatedTarget?.closest?.('.ps-term'))hide();});
+  card.addEventListener('pointerenter',()=>clearTimeout(hideTimer));card.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')hide();});card.addEventListener('focusout',event=>{if(!card.contains(event.relatedTarget)&&!event.relatedTarget?.closest?.('.ps-term'))hide();});
   document.addEventListener('pointerover',over);document.addEventListener('pointerout',out);document.addEventListener('pointerdown',down,true);
   document.addEventListener('click',click,true);document.addEventListener('keydown',key,true);document.addEventListener('focusin',focus);document.addEventListener('focusout',blur);
-  const scrolled=()=>{if(!card.hidden)hide(true);};addEventListener('scroll',scrolled,{passive:true,capture:true});
+  const scrolled=event=>{if(!card.hidden&&(!event.target?.nodeType||!card.contains(event.target)))hide(true);};
+  const view=globalThis.visualViewport,fitViewport=()=>{if(shownFor&&!card.hidden)place(shownFor);};
+  addEventListener('scroll',scrolled,{passive:true,capture:true});
+  view?.addEventListener?.('resize',fitViewport);view?.addEventListener?.('scroll',fitViewport);
   return {
     mark,
     get size(){return nodes.size;},
@@ -243,6 +258,7 @@ export function createTerms({module,locale=()=>DEFAULT_LOCALE,nodeOf=()=>null,de
       document.removeEventListener('pointerover',over);document.removeEventListener('pointerout',out);document.removeEventListener('pointerdown',down,true);
       document.removeEventListener('click',click,true);document.removeEventListener('keydown',key,true);document.removeEventListener('focusin',focus);document.removeEventListener('focusout',blur);
       removeEventListener('scroll',scrolled,{capture:true});
+      view?.removeEventListener?.('resize',fitViewport);view?.removeEventListener?.('scroll',fitViewport);
     },
   };
 }
