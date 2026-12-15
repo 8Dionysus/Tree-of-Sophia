@@ -562,7 +562,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       const next={w:WORK,c:cite.c,u:[unit.id,unit.id]};
       const go=()=>inspect(next,{detached:true,pane:'thought',toSource:false});
       const button=listItem((n<a?'← ':'→ ')+address(next),excerpt(words(next),98),go);
-      bar.append(withPassage(button,next,chapterName(chapter,locale()),say('К словам','To text'),go,cite));
+      bar.append(withPassage(button,next,chapterName(chapter,locale()),say('К словам','To text'),
+        ()=>inspect(next,{detached:true}),cite));
     }
     return bar;
   }
@@ -853,8 +854,10 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   }
   function chapterButton(cite){
     return action(say('Контекст','Context'),async()=>{
+      // Reading the chapter may collapse the browser selection. Its
+      // lifetime follows the underlying visit, including chapter changes.
       const ticket=request;
-      const active=()=>ticket===request&&dialog.open&&(here()===cite||selectedWords===cite);
+      const active=()=>ticket===request&&dialog.open;
       stopPassageVoice(dialog);
       try{
         await fragments.showChapter(cite.c,cite,{language:lang,active,
