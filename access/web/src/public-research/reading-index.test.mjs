@@ -1,0 +1,87 @@
+import {beforeAll,expect,test} from 'vitest';
+import {readFileSync} from 'node:fs';
+import * as rules from '../../../deploy/cloudflare-worker/generated/tos_web_rules.js';
+import {configureResearchIndexSearch} from './research-index.mjs';
+import {readingIndex,returnsAt,bookSteps,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
+
+beforeAll(()=>{
+  const binary=readFileSync(new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm',import.meta.url));
+  rules.initSync({module:new WebAssembly.Module(binary)});
+  configureResearchIndexSearch(rules);
+});
+
+const chapter={key:'I.01',index:{de:new Map([['u',0]])},units:{de:[{raw:'eins zwei drei'}]}};
+const cite=(s,e)=>({w:'also-sprach-zarathustra',c:chapter.key,u:['u','u'],s,e});
+const step=(...cites)=>({cites});
+const first=cite(0,4),second=cite(5,9);
+const path={id:'a',title:'A',steps:[step(second,first),step(first)]};
+
+test('same paragraph keeps distinct quotes, encounter counts and the original step order',()=>{
+  const index=readingIndex({routes:[path,{id:'b',title:'B',steps:[step(cite(2,7))]},{id:'c',title:'C',steps:[step(second)]}]});
+  const {rows,ranges}=returnsAt(index,chapter,first);
+  expect(rows.map(row=>[row.id,row.hits.map(h=>h.rank)])).toEqual([['a',[0,0,2]],['b',[1]],['c',[2]]]);
+  expect(matchingReturns(rows,2).map(row=>[row.id,row.hits.map(h=>[h.i,h.j])])).toEqual([['a',[[0,0]]],['c',[[0,0]]]]);
+  expect(matchingReturns(rows,0)[0].hits).toHaveLength(2);
+  expect(ranges.map(range=>range.ids.size)).toEqual([1,1,2]);
+  const full=readingIndex({routes:[{...path,steps:[step(cite(0,14))]}]});
+  const {s,e,...implicit}=first;
+  expect(returnsAt(full,chapter,implicit).rows[0].hits[0].rank).toBe(0);
+  const ordered=bookSteps(path,new Map([[chapter.key,chapter]]));
+  expect(ordered.map(x=>[x.i,x.j])).toEqual([[0,1],[1,0],[0,0]]);
+  expect(path.steps[0].cites[0]).toEqual(second);
+});
+
+test('a search inside a route leads to the matching step and the exact words',()=>{
+  const route={...path,title:'euch finden',steps:[step({...first,q:'euch finden und verlieren'}),
+    {reading:'Ход мысли',cites:[first,{...second,q:'euch\nfinden'}]},step({...first,q:'EUCH finden'})]};
+  expect(searchReadings([route],'EUCH  finden')).toMatchObject([{i:1,j:1,occurrences:[{i:1,j:1},{i:2,j:0}],sample:'euch finden'}]);
+  expect(searchReadings([route],'find')).toMatchObject([{i:0,j:0,occurrences:[]}]);
+  expect(searchReadings([route],'Ход мысли')).toMatchObject([{i:1,j:0,occurrences:[]}]);
+  const paragraph={steps:[step(first,{u:['u','u'],q:'euch finden'})]};
+  expect(searchReadings([paragraph],'euch finden')).toMatchObject([{i:0,j:1,occurrences:[]}]);
+  expect(searchReadings([route],'мысли')).toMatchObject([{i:1,j:0}]);
+  expect(searchReadings([path],'мысли')).toEqual([]);
+  expect(searchReadings([{title:'Name\ud800'},route],'euch finden')).toMatchObject([{i:1,j:1}]);
+  expect(searchReadings([{title:'Wahn',forms:{},steps:{}}],'wahn')).toHaveLength(1);
+  expect(searchReadings([{title:'Безумие',forms:new Set(['Wahn'])}],'wahn')).toHaveLength(1);
+});
+
+test('an overlap follows selected positions across lines, even when the same words repeat',()=>{
+  const line={index:2,text:'euch und euch',from:0,to:13},next={index:3,text:'finden.',from:0,to:7};
+  const focus=[{...line,from:9},{...next,to:6}];
+  expect(splitQuote([line,next],focus)).toEqual(['euch und ','euch finden','.']);
+  expect(splitQuote([{...line,to:4}],focus)).toEqual(['euch','','']);
+  expect(splitQuote([{...next,from:2}],focus)).toEqual(['','nden','.']);
+});
+
+test('typing before the catalogue finishes preparing includes late citations and survives unloading',async()=>{
+  const paths=new Map(Array.from({length:140},(_,i)=>[i,{title:'Route '+i,steps:[step(first,{...second,q:'euch finden'})]}]));
+  const pending=prepareReadingSearch(paths);
+  const found=searchReadings(paths,'euch finden');
+  expect(found).toHaveLength(paths.size);
+  expect(found.at(-1)).toMatchObject({record:paths.get(139),i:0,j:1});
+  releaseReadingSearch({paths});
+  await pending;
+  expect(searchReadings(paths,'Route 139')).toHaveLength(1);
+  releaseReadingSearch({paths});
+});
+
+test('a return spanning two paragraphs is reachable from both but listed only once',()=>{
+  const pages={key:chapter.key,index:{de:new Map([['u',0],['v',1]])},units:{de:[...chapter.units.de,{raw:'vier'}]}};
+  const range={...first,u:['u','v'],e:2};
+  const index=readingIndex({routes:[{...path,steps:[step(range)]}]});
+  for(const u of [['u','u'],['v','v'],['u','v']]){
+    const {rows,ranges}=returnsAt(index,pages,{...range,u});
+    expect(rows[0].hits).toHaveLength(1);
+    expect(ranges.map(x=>x.cite)).toEqual([range]);
+  }
+});
+
+test('a concept and a route can share a name, but route pointers must resolve before the index is offered',()=>{
+  const topic={id:'a',title:'Subject',routes:['a']};
+  const index=readingIndex({routes:[path],topics:[topic]});
+  expect(index.byTopic.get('a')).toEqual([topic]);
+  expect(index.paths.get('a')).toBe(path);
+  expect(()=>readingIndex({routes:[path,path]})).toThrow();
+  expect(()=>readingIndex({routes:[path],topics:[{...topic,routes:['missing']}]})).toThrow();
+});

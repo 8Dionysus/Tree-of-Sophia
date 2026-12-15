@@ -6,7 +6,7 @@ import {copyLocale,localeText} from '../locale.mjs';
 export const WORDS={
   ru:{
     bench:'Верстак',openBench:'Открыть верстак',closeBench:'Вернуться к небу',benchCount:'На верстаке: {0}',
-    newBench:'Новый верстак',benchName:'Верстак {0}',question:'Вопрос или название верстака',removeBench:'Убрать этот верстак',
+    readingMap:'Карта чтения',newBench:'Новый верстак',benchName:'Верстак {0}',question:'Вопрос или название верстака',removeBench:'Убрать этот верстак',
     layouts:'Раскладка',preset_reading:'Чтение',preset_parallel:'Параллель',preset_analysis:'Разбор',preset_compare:'Сопоставление',
     presetHint_reading:'Текст и слово рядом',presetHint_parallel:'Оригинал и перевод строка к строке',presetHint_analysis:'Текст, карточка и слово, под ними моя мысль',presetHint_compare:'Две карточки или два фрагмента рядом',
     breathing:'Дыхание',breathingOn:'Окна сами дают место работе',breathingOff:'Окна стоят, как вы их поставили',undo:'Отменить',redo:'Вернуть',
@@ -46,7 +46,7 @@ export const WORDS={
   },
   en:{
     bench:'Workbench',openBench:'Open the workbench',closeBench:'Back to the sky',benchCount:'On the workbench: {0}',
-    newBench:'New workbench',benchName:'Workbench {0}',question:'The bench’s question or name',removeBench:'Remove this workbench',
+    readingMap:'Reading map',newBench:'New workbench',benchName:'Workbench {0}',question:'The bench’s question or name',removeBench:'Remove this workbench',
     layouts:'Layout',preset_reading:'Reading',preset_parallel:'Parallel',preset_analysis:'Close study',preset_compare:'Comparison',
     presetHint_reading:'The text and the word side by side',presetHint_parallel:'Original and translation line by line',presetHint_analysis:'Text, card and word, with my thought below',presetHint_compare:'Two cards or two fragments side by side',
     breathing:'Breathing',breathingOn:'Windows make room for the work',breathingOff:'Windows stay where you put them',undo:'Undo',redo:'Redo',

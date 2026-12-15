@@ -859,6 +859,27 @@ mod wasm {
     }
 
     #[wasm_bindgen]
+    pub struct ReadingIndexSearchV1 {
+        inner: tos_query::research_index_search::ReadingIndexSearch,
+    }
+
+    #[wasm_bindgen]
+    impl ReadingIndexSearchV1 {
+        #[wasm_bindgen(constructor)]
+        pub fn new(documents_json: &[u8]) -> Result<ReadingIndexSearchV1, JsValue> {
+            Ok(Self {
+                inner: tos_query::research_index_search::ReadingIndexSearch::new(documents_json)
+                    .map_err(|e| JsValue::from_str(&e))?,
+            })
+        }
+
+        pub fn search(&self, query: &str) -> Result<Vec<u8>, JsValue> {
+            serde_json::to_vec(&self.inner.search(query))
+                .map_err(|e| JsValue::from_str(&e.to_string()))
+        }
+    }
+
+    #[wasm_bindgen]
     pub fn research_operation_wasm_v1(raw: &[u8]) -> Result<Vec<u8>, JsValue> {
         let request = serde_json::from_slice(raw).map_err(|e| JsValue::from_str(&e.to_string()))?;
         let result =
