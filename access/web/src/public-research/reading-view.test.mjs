@@ -5,6 +5,33 @@ import {mountContextActions} from './context-actions.mjs';
 import {loadChapter} from './bench/witnesses.mjs';
 import {WORK} from './bench/place.mjs';
 
+it('opens a card at the cited words and keeps the preceding place in its reading history',async()=>{
+  const chapter=await loadChapter('I.07');
+  const unit=chapter.units.de.find(u=>u.raw.includes('ihm zum Wesen'));
+  const whole={w:WORK,c:chapter.key,u:[unit.id,unit.id]};
+  const s=unit.raw.indexOf('ihm zum Wesen'),part={...whole,s,e:s+3};
+  const host=document.createElement('div');
+  document.body.append(host);
+  const contextActions=mountContextActions(host,()=>'Actions');
+  const core={records:{figure:{title:'Figure',cite:whole,reading:{grounds:[part]}}}};
+  const view=createReadingView({host,locale:()=>'en',core,contextActions});
+  const mark=()=>host.querySelector('.rm-original mark')?.textContent;
+  try{
+    await view.open({object:'figure'});
+    await vi.waitFor(()=>expect(mark()).toContain('ihm zum Wesen'));
+    host.querySelector('.rm-reader').close();
+    await vi.waitFor(()=>expect(mark()).toBeUndefined());
+    await view.open({object:'figure',passage:part});
+    expect(mark()).toBe('ihm');
+    expect(host.querySelector('.rm-stop[aria-current] b').textContent).toBe('2');
+    host.querySelector('.rm-reader').close();
+    await vi.waitFor(()=>expect(mark()).toBeUndefined());
+    await view.open({object:'figure',passage:{...part}});
+    host.querySelector('.rm-bar [aria-label="Back"]').click();
+    expect(mark()).toContain('ihm zum Wesen');
+  }finally{contextActions.dispose();view.dispose();host.remove();}
+});
+
 it('restores the argument only for the range sent to the workbench, even when words repeat',async()=>{
   const chapter=await loadChapter('I.01'),phrase='Beides';
   const unit=chapter.units.de.find(u=>u.raw.includes(phrase)&&u.raw.indexOf(phrase)!==u.raw.lastIndexOf(phrase));

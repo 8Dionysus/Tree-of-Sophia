@@ -47,6 +47,7 @@ import {signElement,starKind} from './space-glyphs.mjs';
 import {controlsDismissed,controlsShouldOpen,mountControls} from './space-controls.mjs';
 import {besidePosition,disputes,ownTitle,readingsAround,restsOn,routeStars,routeWithRecords,threadsIntoDark,pathThrough} from './space-play.mjs';
 import {chapterName,citesOf,createFragments} from './fragments.mjs';
+import {passageAddress,wordsOf} from './bench/place.mjs';
 import {createStandOrigin} from './word-origin-menu.mjs';
 import {coreContext} from './core-projection.mjs';
 import {createCoreView} from './core-view.mjs';
@@ -129,7 +130,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   const quote=text=>{const language=resolveLocale(locale);return language==='de'?`„${text}“`:['ru','es'].includes(language)?`«${text}»`:`“${text}”`;};
   const openPublicAddress=address=>api.open(Object.fromEntries(Object.entries(address).filter(([key])=>['documentId','versionId','unitId','revision','reference'].includes(key))));
   // The work's own text in place of a retelling: cited places, opened in the whole work.
-  const fragments=createFragments({profile,locale,t:key=>t(key),provider:api.provider,openAddress:openPublicAddress,hint:(element,text)=>setHint(element,text),onError:()=>notify(t('unavailable')),host:()=>shell,decorate:node=>terms.mark(node)});
+  const fragments=createFragments({profile,locale,cardPassage,t:key=>t(key),provider:api.provider,openAddress:openPublicAddress,hint:(element,text)=>setHint(element,text),onError:()=>notify(t('unavailable')),host:()=>shell,decorate:node=>terms.mark(node)});
   // A word of the book selected in a quotation or the parallel reading offers its origin.
   const standOrigin=profile==='zarathustra'?createStandOrigin({root:document.body,locale,renderings:bonsaiFor(profile)?.renderings,terms:bonsaiFor(profile)?.terms,fragment:cite=>fragments.fragment(cite),
     openPlace:place=>void fragments.showChapter(place.chapter,place.language==='de'?{w:'also-sprach-zarathustra',c:place.chapter,u:[place.unitId,place.unitId],s:place.start,e:place.end}:null).catch(()=>notify(t('unavailable')))}):null;
@@ -1587,8 +1588,27 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       await readingView.open(selection);
     }catch{notify(t('unavailable'));}
   }
+  const readingName=()=>contextLabel('Карта чтения','Reading map');
+  // The card opens its argument. A citation opens these exact words, even
+  // when the displayed translation spans a longer sentence.
+  function cardPassage(object,cite,chapter,tools,whole){
+    if(!core?.records[object])return;
+    const address=passageAddress(cite,chapter),go=()=>void openReading({object,passage:cite});
+    const link=button(readingName()+' · '+address,'text-button ps-fragment-map');
+    link.addEventListener('click',go);
+    whole.setAttribute('aria-label',t('fragmentWhole'));
+    whole.textContent='↗ '+contextLabel('Глава','Chapter');
+    const group=contextActions.attach(link,()=>{
+      const text=wordsOf(cite,chapter),swap=tools.querySelector('.ps-fragment-swap');
+      const actions=[{label:readingName(),run:go},{label:t('fragmentWhole'),run:()=>whole.click()}];
+      if(swap)actions.push({label:swap.textContent,run:()=>swap.click()});
+      return {caption:address+' · DE',title:chapterName(chapter,locale()),
+        detail:text.length>160?text.slice(0,160).replace(/\s+\S*$/,'')+'…':text,actions};
+    },{split:true});
+    tools.prepend(group,whole);
+  }
   function readingButton(parent,selection){
-    const go=button(copyLocale(locale)==='ru'?'Карта чтения →':localeText('Reading map',locale)+' →','ps-reading-open');
+    const go=button(readingName()+' →','ps-reading-open');
     go.addEventListener('click',()=>void openReading(selection));
     if(selection.object)parent.querySelector('.ps-kernel-header')?.after(go);
     else parent.append(go);
@@ -2376,7 +2396,18 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function toggleSheet(){if(desktop()){reading.scrollTo?.({top:0,behavior:'smooth'});return;}if(sheetFull){sheetFull=false;reading.scrollTop=0;renderColumn();return;}const wasOpen=columnOpen;columnOpen=!columnOpen;renderColumn();refitAfter(wasOpen);}
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
   let sheetFull=false;
-  reading.addEventListener('scroll',()=>{if(sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;sheetFull=true;shell.dataset.sheet='full';},{passive:true});
+  reading.addEventListener('scroll',()=>{
+    if(sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;
+    // Auto-expansion is part of the scroll. Keep the text under the finger:
+    // a moving button can otherwise deliver a tap to the illustration below.
+    const top=reading.getBoundingClientRect().top,scroll=reading.scrollTop;
+    // A short scroll may not yet have enough text above it to fill the
+    // extra space. The sheet can grow at most to the top or its content.
+    if(scroll<Math.min(top,reading.scrollHeight-reading.clientHeight))return;
+    sheetFull=true;shell.dataset.sheet='full';
+    reading.getAnimations?.().find(a=>a.transitionProperty==='max-height')?.finish();
+    reading.scrollTop=Math.max(0,scroll+reading.getBoundingClientRect().top-top);
+  },{passive:true});
   // The sheet also follows the finger by its top bar, as a bottom sheet does: a pull up raises it one step, a pull down lowers it one.
   // The title's tap does the same for a pointer that does not drag, and for the keyboard.
   function raiseSheet(){if(!columnOpen){toggleSheet();return;}if(!sheetFull){sheetFull=true;shell.dataset.sheet='full';}}

@@ -4,7 +4,7 @@ import {btn,el,offsetIn} from './bench/views/dom.mjs';
 import {copyLocale,localeValue,localeText} from './locale.mjs';
 import {fragmentOf} from '../../../../bonsai/lib/witnesses.mjs';
 import {loadChapter,witnessManifest} from './bench/witnesses.mjs';
-import {wordsOf,WORK,rangeOf,rawOffset,citeOfSelection} from './bench/place.mjs';
+import {wordsOf,WORK,rangeOf,passageAddress,rawOffset,citeOfSelection} from './bench/place.mjs';
 import {chapterName} from './fragments.mjs';
 import {citationId,citedPlaces} from './research-index.mjs';
 import {listenButton,stopPassageVoice} from './passage-voice.mjs';
@@ -77,10 +77,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   const more=say('Показать ещё','Show more');
   const route=(at=current)=>index.focused?.id===at.id?index.focused:index.paths.get(at.id);
   const step=()=>route()?.steps[current.i];
-  const address=c=>{
-    const {a,b}=rangeOf(c,books.get(c.c));
-    return c.c+':'+(a+1)+(a===b?'':'–'+(b+1));
-  };
+  const address=c=>passageAddress(c,books.get(c.c));
   const sameWords=(a,b)=>a.w===b.w&&a.c===b.c&&
     sameExtent(rangeOf(a,books.get(a.c)),rangeOf(b,books.get(b.c)));
   const wording=new WeakMap(),orderedSteps=new WeakMap();
@@ -142,7 +139,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     if(witness)witness.scrollTop=0;
   }
   function inspect(cite,extra={}){
-    visit({...current,inspect:cite,filter:-1,side:'paths',family:null,scroll:null,toSource:true,pane:'text',...extra});
+    visit({...current,cardPassage:null,inspect:cite,filter:-1,side:'paths',family:null,scroll:null,toSource:true,pane:'text',...extra});
   }
   function placeRow(unit,family,search){
     const cite={w:WORK,c:unit.c,u:[unit.id,unit.id]};
@@ -350,7 +347,8 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
         note(say('Эта редакция уже открыта','This edition is already open'));return;
       }
       if(index===base)parked=position();
-      study=next;use(study);
+      const passage=current.cardPassage;
+      study=next;use(study,false,null,passage&&study.places.has(passage.u[0])?passage:null);
       note(say('Цитаты сверены. Частное чтение в памяти этой страницы.','Quotations checked. Reading held in this page only.'));
     }catch{
       if(ticket===loadId)note(say('Файл или источник не совпал. Сохранено прежнее чтение.','File or source mismatch. The previous reading is still open.'));
@@ -380,14 +378,28 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     study=parked=null;
     use(base,false,saved);
   }
-  function use(next,automatic=false,saved=null){
+  function use(next,automatic=false,saved=null,passage=null){
     if(next!==index)releaseReadingSearch(index);
     index=next;
     if(saved){
       ({history,cursor,pinned,lang}=saved);
-      visit(history[cursor],false);return;
+      if(!passage){visit(history[cursor],false);return;}
+    }else{
+      history=[];cursor=-1;current=null;pinned=null;
     }
-    history=[];cursor=-1;current=null;pinned=null;
+    if(passage){
+      // Use the cited place in the card's collection when available. Never
+      // infer a preferred argument from a quotation in the study.
+      const key=citationId(passage);
+      const last=history[cursor];
+      if(last?.cardPassage&&citationId(last.cardPassage)===key){
+        visit(last,false);focusSource();return;
+      }
+      const i=index.focused?.steps.findIndex(s=>citationId(s.cites[0])===key)??-1;
+      const place=i<0?{inspect:passage,detached:true,order:'steps',filter:-1,side:'paths'}:state(index.focused.id,i);
+      visit({...place,cardPassage:passage,pane:'text',toSource:true});
+      return;
+    }
     const e=[...index.starts.values()].find(x=>x.object&&x.object===selection.object);
     if(e){chooseEntry(e);return;}
     // The workbench identifies a passage, not a preferred interpretation of it.
@@ -412,15 +424,16 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     }
     return r.steps.map((s,i)=>({i,j:current.i===i?current.j:0,cite:s.cites[current.i===i?current.j:0]}));
   }
+  const pinName=()=>address(pinned)+' · «'+excerpt(words(pinned),28)+'»';
   function pinAction(cite,button){
     const same=pinned&&sameWords(cite,pinned);
-    if(pinned&&!same)return {label:say('Сравнить','Compare')+' · '+address(pinned),run:()=>compareWith(cite,pinned,button)};
+    if(pinned&&!same)return {label:say('Сравнить','Compare')+' · '+pinName(),run:()=>compareWith(cite,pinned,button)};
     return {label:same?say('Снять','Unpin'):say('Закрепить','Pin'),run:()=>{
       pinned=same?null:cite;drawRight();
       if(popup.contains(button)){
         popup.querySelector('.rm-pin-label')?.remove();
         if(pinned)button.append(el('small','rm-pin-label',say('Закреплено','Pinned')));
-      }else if(pinned)note(say('Закреплено','Pinned')+' · '+address(cite));
+      }else if(pinned)note(say('Закреплено','Pinned')+' · '+pinName());
     }};
   }
   function withPassage(button,cite,title,label,run,source){
@@ -540,16 +553,22 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     const {rows}=references(cite);
     return {title:address(cite),cite,rows,lookup:current.lookup};
   }
-  function detachedPlace(){
-    const cite=here(),chapter=books.get(cite.c);
+  function neighbors(cite,chapter){
     const {a,b}=rangeOf(cite,chapter);
     const bar=block('rm-neighbors');
     for(const n of [a-1,b+1]){
       const unit=chapter.units.de[n];
       if(!unit)continue;
       const next={w:WORK,c:cite.c,u:[unit.id,unit.id]};
-      bar.append(listItem((n<a?'← ':'→ ')+address(next),excerpt(words(next),98),()=>inspect(next,{detached:true,pane:'thought',toSource:false})));
+      const go=()=>inspect(next,{detached:true,pane:'thought',toSource:false});
+      const button=listItem((n<a?'← ':'→ ')+address(next),excerpt(words(next),98),go);
+      bar.append(withPassage(button,next,chapterName(chapter,locale()),say('К словам','To text'),
+        ()=>inspect(next,{detached:true}),cite));
     }
+    return bar;
+  }
+  function detachedPlace(){
+    const cite=here(),chapter=books.get(cite.c);
     const group=block('rm-heading',label(badge()+' · '+address(cite)),headline(chapterName(chapter,locale())));
     if(current.lookup)group.append(returnSearch(current.lookup));
     if(current.family)group.append(action('↩ '+current.family.title,()=>familyPage(current.family),'rm-link'));
@@ -561,7 +580,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     const content=block('rm-content',label(say('Чтение абзаца','Reading a paragraph')),
       para(words(cite)),action(say('К словам','To text')+' ↗',focusSource,'rm-link'),
       topics.size?label(say('Темы связанных маршрутов','Topics on matching routes')):null,tags);
-    main.replaceChildren(group,content,bar);
+    main.replaceChildren(group,content,neighbors(cite,chapter));
   }
   function drawMain(){
     if(current.detached){detachedPlace();return;}
@@ -630,6 +649,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
         if(before!==r[key])add(pair(say('Прежде','Before'),before,'rm-old'),pair(say('Теперь','Now'),r[key],'rm-new'));
       }
     }
+    if(r.collection&&current.panel==='step')content.append(neighbors(here(),books.get(here().c)));
     main.replaceChildren(heading,chart(),content);
   }
   function voices(chapter,cite){
@@ -651,7 +671,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     if(!quote||!selection?.rangeCount||selection.isCollapsed)return;
     const range=selection.getRangeAt(0),chapter=books.get(here().c);
     const point=(node,offset)=>{
-      const line=node.parentElement?.closest('p');
+      const line=(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('p');
       if(!line||!quote.contains(line))return;
       const index=Number(line.dataset.unit);
       const shown=offsetIn(line,node,offset);
@@ -666,10 +686,29 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
   let selectedWords;
   function onSelection(){
     if(!dialog.open||popup.open)return;
-    const button=right.querySelector('.rm-select');
-    if(!button)return;
-    selectedWords=readSelection();
-    button.hidden=!selectedWords;
+    const tools=right.querySelector('.rm-picked');
+    if(!tools)return;
+    const cite=readSelection();
+    // Keyboard focus can collapse a native selection before activation.
+    // Keep the displayed range only while its own controls hold focus.
+    if(!cite&&tools.contains(document.activeElement))return;
+    if(cite&&selectedWords&&sameWords(cite,selectedWords))return;
+    if(!cite&&!selectedWords)return;
+    selectedWords=cite;
+    stopPassageVoice(tools);
+    tools.hidden=!cite;
+    tools.replaceChildren();
+    if(!cite)return;
+    const sample=el('q','',excerpt(words(cite),58));sample.lang='de';
+    const clear=action('×',()=>{
+      document.getSelection()?.removeAllRanges();
+      clear.blur();onSelection();
+    },'rm-link',say('Закрыть','Close'));
+    const inspectWords=action(say('Разобрать выделение','Inspect selection'),()=>inspect(cite,{detached:true}),'rm-secondary rm-select');
+    const pin=pinAction(cite,inspectWords);
+    const row=block('rm-row',inspectWords,action(pin.label,pin.run,'rm-link'),chapterButton(cite),bench&&benchButton(cite),
+      listenButton(words(cite),'de',locale,'rm-link'));
+    tools.append(block('rm-line',sample,clear),row);
   }
   function passage(cite,compare=false){
     const chapter=books.get(cite.c);
@@ -687,15 +726,17 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       if(k===lang)return;
       lang=k;
       stopPassageVoice(box);
+      selectedWords=null;
       box.replaceWith(passage(cite));
     });
-    const select=action(say('Разобрать выделение','Inspect selection'),()=>{
-      if(selectedWords)inspect(selectedWords,{detached:true});
-    },'rm-secondary rm-select');
-    select.hidden=true;
-    select.addEventListener('pointerdown',e=>e.preventDefault());
     box.append(quote);
-    if(!compare)box.append(select);
+    if(!compare){
+      const tools=block('rm-picked');
+      tools.hidden=true;
+      tools.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
+      tools.addEventListener('focusout',()=>queueMicrotask(onSelection));
+      box.append(tools);
+    }
     box.append(block('rm-line',voice,!compare&&language()));
     if(lang!=='de'){
       const version=fragmentOf(cite,chapter,lang);
@@ -811,6 +852,35 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     }
     return cached;
   }
+  function chapterButton(cite){
+    return action(say('Контекст','Context'),async()=>{
+      // Reading the chapter may collapse the browser selection. Its
+      // lifetime follows the underlying visit, including chapter changes.
+      const ticket=request;
+      const active=()=>ticket===request&&dialog.open;
+      stopPassageVoice(dialog);
+      try{
+        await fragments.showChapter(cite.c,cite,{language:lang,active,
+          back:say('Вернуться к чтению','Back to reading'),address:address(cite),leave:()=>dialog.close()});
+      }catch{if(active())note(say('Не удалось открыть это место.','Could not open this passage.'));}
+    },'rm-link');
+  }
+  function benchButton(cite){
+    return action(say('На Верстак','To workbench'),async()=>{
+      const ticket=request;
+      try{
+        const laid=await bench.layPassage({cite,language:'de'});
+        if(ticket!==request||!dialog.open)return;
+        if(!laid){note(say('Недоступно','Unavailable'));return;}
+        // Keep the path back in this page only. The saved fragment carries
+        // its source address, never the private route, search or reading.
+        if(citationId(here())!==citationId(cite))inspect(cite,{detached:true});
+        remember();
+        dialog.close('workbench');
+        await bench.ctx.open({kind:'fragment',id:laid.id});
+      }catch{if(dialog.open)note(say('Недоступно','Unavailable'));}
+    },'rm-link');
+  }
   function drawRight(){
     stopPassageVoice(right);
     selectedWords=null;
@@ -838,35 +908,13 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
       }
     }
     const {rows,ranges}=references(cite);
-    // The chapter is a detour over the map. Only opening a full library edition
-    // leaves it. A late chapter response must never cover a newer selection.
-    const tools=block('rm-row',action(say('Контекст','Context'),async()=>{
-      const ticket=request;
-      const active=()=>ticket===request&&dialog.open&&here()===cite;
-      stopPassageVoice(dialog);
-      try{
-        await fragments.showChapter(cite.c,cite,{language:lang,active,
-          back:say('Вернуться к чтению','Back to reading'),address:address(cite),leave:()=>dialog.close()});
-      }catch{if(active())note(say('Не удалось открыть это место.','Could not open this passage.'));}
-    },'rm-link'));
+    const tools=block('rm-row rm-place-tools',chapterButton(cite));
     const repeat=occurrenceLink();
     if(repeat)tools.append(repeat);
     if(ranges.length)tools.append(action(say('Цитаты','Quotes')+' · '+ranges.length,()=>selectWords(ranges,cite),'rm-link'));
-    tools.append(action(pinned?say('Снять','Unpin')+' '+address(pinned):say('Закрепить','Pin'),()=>{pinned=pinned?null:cite;drawRight();},'rm-link'));
+    tools.append(action(pinned?say('Снять','Unpin')+' '+pinName():say('Закрепить','Pin'),()=>{pinned=pinned?null:cite;drawRight();},'rm-link'));
     if(pinned&&!sameWords(pinned,cite))tools.append(action(say('Сравнить','Compare'),()=>compareWith(cite),'rm-secondary'));
-    if(bench)tools.append(action(say('На Верстак','To workbench'),async()=>{
-      const ticket=request;
-      try{
-        const laid=await bench.layPassage({cite,language:'de'});
-        if(ticket!==request||!dialog.open)return;
-        if(!laid){note(say('Недоступно','Unavailable'));return;}
-        // Remember the way back only in this page. The saved fragment carries
-        // its source address, never the private route, search or interpretation.
-        remember();
-        dialog.close('workbench');
-        await bench.ctx.open({kind:'fragment',id:laid.id});
-      }catch{if(dialog.open)note(say('Недоступно','Unavailable'));}
-    },'rm-link'));
+    if(bench)tools.append(benchButton(cite));
     const unit=index.places.get(cite.u[0]),notes=unit?.notes??[],terms=unit?.terms??[];
     const parts=[['paths',sectionName('paths')+' '+rows.length]];
     if(terms.length)parts.push(['terms',say('Слова','Words')+' '+terms.length]);
@@ -1144,17 +1192,24 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
         :last&&sameSelection(last.selection,start);
       // Rebuild a card's own collection from the card, even when its exact
       // quotation brought us back from a different window on the workbench.
-      selection=returning?last.selection:start;
+      const {passage,...origin}=start;
+      selection=returning?last.selection:origin;
       lang=copyLocale(locale)==='ru'?'ru':'en';
       if(core)witnesses=await witnessManifest();
-      if(start.cite)await book(start.cite.c);
+      if(passage||start.cite)await book((passage??start.cite).c);
       if(!dialog.isConnected||host.classList.contains('experience-space-inactive'))return;
       base=makeBase();dialog.returnValue='';dialog.showModal();
       onVisibility?.(true);
       document.addEventListener('selectionchange',onSelection);
       resume=null;
-      if(returning)use(last.private?study:base,false,last);
-      else{parked=null;use(study??base,true);}
+      if(!returning)parked=null;
+      const next=returning&&!last.private?base:study??base;
+      const saved=returning?last:null;
+      if(passage&&next===study&&!study.places.has(passage.u[0])){
+        const other=parked;
+        parked=saved;
+        use(base,false,other,passage);
+      }else use(next,true,saved,passage);
     },
     dispose(){phone.removeEventListener('change',resize);medium.removeEventListener('change',resize);unlisten?.();close();dialog.remove();}
   };

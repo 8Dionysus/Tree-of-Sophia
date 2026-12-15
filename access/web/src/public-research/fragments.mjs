@@ -148,7 +148,7 @@ function showEmphasis(nodes,marks,fullText){
  * Fragments of one stand. `t` gives the stand's words, `openAddress` opens a
  * place in the corpus reader, `hint` marks an element with a hint.
  */
-export function createFragments({profile='zarathustra',locale,t,provider=null,openAddress=null,hint=null,onError=null,host=()=>document.body,decorate=null}={}){
+export function createFragments({profile='zarathustra',locale,t,provider=null,openAddress=null,hint=null,onError=null,host=()=>document.body,decorate=null,cardPassage=null}={}){
   const chapters=new Map();
   let manifest=null,places=null;
   const chapter=key=>{
@@ -421,7 +421,10 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
       if(omitted.length){const absent=el('span','ps-fragment-absent','∅');absent.setAttribute('aria-label',words('fragmentOmitted'));hint?.(absent,words('fragmentOmitted'));tools.append(absent);}
       const whole=button(`↗ ${words('fragmentWhole')}`,'text-button ps-fragment-whole');
       whole.addEventListener('click',()=>void showChapter(cite.c,cite).catch(error=>onError?.(error)));
-      tools.append(whole);benchTool(tools,cite,showing.find(language=>language!=='de')??'de');copyTool(figure,tools);figure.append(tools);painted(figure);
+      tools.append(whole);benchTool(tools,cite,showing.find(language=>language!=='de')??'de');copyTool(figure,tools);
+      const card=figure.closest('.ps-column .ps-core-card[data-core-id]');
+      if(card)cardPassage?.(card.dataset.coreId,cite,data,tools,whole);
+      figure.append(tools);painted(figure);
     };
     paint();
   }

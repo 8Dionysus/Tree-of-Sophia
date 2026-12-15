@@ -26,6 +26,12 @@
   #tree .cx-split button:first-child{min-width:0;overflow-wrap:anywhere;border-radius:6px 0 0 6px;justify-content:start}
   #tree .cx-split button.cx-more{display:flex;flex:none;border-radius:0 6px 6px 0;border-left:0;min-width:44px;padding:0 7px;font-size:18px}
 }
+@media(max-height:480px){
+  #tree .ps-context :is(.cx-caption,.cx-title,.cx-detail){
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  }
+  #tree .ps-context .cx-caption{-webkit-line-clamp:1}
+}
 @media(prefers-reduced-motion:no-preference){
   #tree .ps-context{animation:ps-context-arrive 115ms cubic-bezier(.2,.75,.3,1)}
   #tree .ps-context .cx-option{transition:color 80ms,background-color 80ms}
