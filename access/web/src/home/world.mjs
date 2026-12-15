@@ -323,7 +323,10 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
   function prepareSky(old){
     const scale=Math.min(1,ratio);
-    return skyField({width:Math.ceil(width*scale),height:Math.ceil(height*scale)},day,scale,Math.max(1,viewport().bottom-height*.092),art.lake,old?null:field=>{
+    // A restored pose already has a mature Tree. Draw its terrain now,
+    // under the old page snapshot, so the return need not wait for a
+    // worker to start and then replay the whole incoming fade.
+    return skyField({width:Math.ceil(width*scale),height:Math.ceil(height*scale)},day,scale,Math.max(1,viewport().bottom-height*.092),art.lake,old||touched?null:field=>{
       if(disposed||sky!==field)return;
       if(!touched&&!paused&&!reducedMotion)for(const layer of field.node.querySelectorAll('canvas:not(.world-ground)')){
         layer.animate?.([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
