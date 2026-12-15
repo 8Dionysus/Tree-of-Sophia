@@ -185,6 +185,69 @@ export function matchingReturns(rows,rank){
   return result;
 }
 
+// A public card may cite a passage that is in no chain. Index only the
+// stand's own materials. A study file cannot supply a star ID or a link.
+export function cardCitations(core,material){
+  const byChapter=new Map();
+  for(const [id,key] of Object.entries(core.materialIds??{})){
+    const seen=new Set();
+    for(const cite of material(key)?.coreCitations??[]){
+      if(cite.w!==WORK||!cite.u)continue;
+      const ref=citationId(cite);
+      if(seen.has(ref))continue;
+      seen.add(ref);
+      if(!byChapter.has(cite.c))byChapter.set(cite.c,[]);
+      byChapter.get(cite.c).push({id,cite});
+    }
+  }
+  return {byChapter};
+}
+
+// A replacement may reorder or split steps. Carry a visit through only
+// when its route and exact witness range still identify one occurrence.
+// Drop search results, filters and transient node positions of the old file.
+export function transferVisits(before,after,saved){
+  if(!saved)return null;
+  const valid=c=>c?.u.every(id=>after.places.get(id)?.c===c.c);
+  const history=[];
+  let cursor=-1;
+  for(const [n,at] of saved.history.entries()){
+    const old=at.detached?null:before.paths.get(at.id)?.steps[at.i];
+    const source=old?.cites[at.j],cite=at.inspect??source;
+    if(!valid(cite)){
+      if(n===saved.cursor)return null;
+      continue;
+    }
+    const next=source&&after.paths.get(at.id),matches=[],continuations=[];
+    next?.steps.forEach((step,i)=>{
+      if(old.id&&step.id!==old.id)return;
+      const continues=old.id||old.reading===step.reading||old.reading===step.previous;
+      // A single step can quote the very same words twice. Preserve the
+      // ordinal only inside a verified, unchanged sequence of citations.
+      if(continues&&step.cites.length===old.cites.length&&
+          step.cites.every((c,j)=>citationId(c)===citationId(old.cites[j]))){
+        continuations.push({i,j:at.j,inspect:at.inspect});
+        return;
+      }
+      step.cites.forEach((c,j)=>{
+        // Validated study citations are all single-unit German ranges.
+        if(c.c!==source.c||c.u[0]!==source.u[0]||c.s>source.s||c.e<source.e)return;
+        const exact=c.s===source.s&&c.e===source.e;
+        const point={i,j,inspect:at.inspect??(exact?null:source)};
+        if(exact)matches.push(point);
+        if(continues)continuations.push(point);
+      });
+    });
+    const visit={order:at.order,side:at.side,pane:at.pane,filter:-1};
+    const match=continuations.length===1?continuations[0]:matches.length===1?matches[0]:null;
+    if(match)Object.assign(visit,match,{id:at.id,panel:at.panel});
+    else Object.assign(visit,{detached:true,inspect:cite,pane:'text'});
+    if(n===saved.cursor)cursor=history.length;
+    history.push(visit);
+  }
+  return cursor<0?null:{history,cursor,pinned:valid(saved.pinned)?saved.pinned:null,lang:saved.lang};
+}
+
 // Both fragments use displayed offsets in the same German units. A repeated
 // word elsewhere in a line must not be mistaken for the selected occurrence.
 export function splitQuote(units,selection){

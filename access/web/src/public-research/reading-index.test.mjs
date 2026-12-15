@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import * as rules from '../../../deploy/cloudflare-worker/generated/tos_web_rules.js';
 import {configureResearchIndexSearch} from './research-index.mjs';
 import {readChapter} from '../../../../bonsai/lib/witnesses.mjs';
-import {readingIndex,returnsAt,bookSteps,locateQuotation,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns} from './reading-index.mjs';
+import {readingIndex,returnsAt,bookSteps,locateQuotation,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns,transferVisits,cardCitations} from './reading-index.mjs';
 
 beforeAll(()=>{
   const binary=readFileSync(new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm',import.meta.url));
@@ -16,6 +16,28 @@ const cite=(s,e)=>({w:'also-sprach-zarathustra',c:chapter.key,u:['u','u'],s,e});
 const step=(...cites)=>({cites});
 const first=cite(0,4),second=cite(5,9);
 const path={id:'a',title:'A',steps:[step(second,first),step(first)]};
+
+test('the public sky finds a card without adding a reading route or accepting a file-supplied star',()=>{
+  const cards=cardCitations({materialIds:{figure:'card'}},()=>({coreCitations:[second,first,{...first}]}));
+  const index=readingIndex({routes:[]});
+  expect(returnsAt(cards,chapter,first).rows).toMatchObject([{id:'figure',hits:[{rank:0},{rank:2}]}]);
+  expect(returnsAt(index,chapter,first).rows).toEqual([]);
+});
+
+test('an edition carries repeated and widened grounds by place and reading, never guessing between steps',()=>{
+  const edition=(...steps)=>readingIndex({routes:[{...path,steps}],units:[{id:'u',c:chapter.key,terms:[]}]});
+  const line=(reading,...cites)=>({reading,cites});
+  const repeated=line('again',first,second,first);
+  const old=edition(repeated,line('smaller',second),line('lost',first));
+  const next=edition({...line('wider',cite(0,14)),previous:'smaller'},repeated,line('other',first));
+  const history=[{i:0,j:2},{i:1,j:0},{i:2,j:0}].map(entry=>({id:'a',...entry,lookup:{},space:{}}));
+  const saved=transferVisits(old,next,{history,cursor:1,pinned:first,lang:'de'});
+  expect(saved).toMatchObject({cursor:1,pinned:first,lang:'de',history:[
+    {id:'a',i:1,j:2},{id:'a',i:0,j:0,inspect:second},{detached:true,inspect:first}
+  ]});
+  expect(saved.history[0]).not.toHaveProperty('space');
+  expect(saved.history[1]).not.toHaveProperty('lookup');
+});
 
 test('same paragraph keeps distinct quotes, encounter counts and the original step order',()=>{
   const index=readingIndex({routes:[path,{id:'b',title:'B',steps:[step(cite(2,7))]},{id:'c',title:'C',steps:[step(second)]}]});

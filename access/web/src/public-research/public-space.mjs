@@ -1610,7 +1610,13 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   function readingButton(parent,selection){
     const go=button(readingName()+' →','ps-reading-open');
     go.addEventListener('click',()=>void openReading(selection));
-    if(selection.object)parent.querySelector('.ps-kernel-header')?.after(go);
+    if(selection.object){
+      parent.querySelector('.ps-kernel-header')?.after(go);
+      if(readingView?.returnFromStar(selection.object)){
+        const back=button('↩ '+contextLabel('К месту на Древе','Back to the passage on the Tree'),'text-button ps-reading-resume');
+        back.addEventListener('click',()=>void readingView.resumeSpace());go.before(back);
+      }
+    }
     else parent.append(go);
   }
   function appendMedia(parent,material){
