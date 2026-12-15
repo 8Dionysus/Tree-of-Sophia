@@ -77,9 +77,114 @@ impl ResearchIndexSearch {
     }
 }
 
+/// The reading catalogue is a concordance. One contiguous phrase must occur
+/// in one field. A match across adjacent steps would give a false citation.
+/// Keep catalogue order and do not cut off long quotations or later routes.
+pub struct ReadingIndexSearch {
+    records: Vec<Vec<ReadingField>>,
+}
+
+struct ReadingField {
+    display: String,
+    folded: String,
+}
+
+fn reading_text(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+impl ReadingIndexSearch {
+    /// Input is an array of records, each an ordered array of independent texts.
+    pub fn new(documents: &[u8]) -> Result<Self, String> {
+        let records: Vec<Vec<String>> =
+            serde_json::from_slice(documents).map_err(|e| e.to_string())?;
+        let records = records
+            .into_iter()
+            .map(|fields| {
+                fields
+                    .into_iter()
+                    .map(|field| {
+                        let display = reading_text(&field);
+                        let folded = display.to_lowercase();
+                        ReadingField { display, folded }
+                    })
+                    .collect()
+            })
+            .collect();
+        Ok(Self { records })
+    }
+
+    /// Return the first matching field per record. The browser owns its
+    /// address (route, step and quotation), never a guessed string offset.
+    pub fn search(&self, query: &str) -> Vec<(usize, Option<usize>, String)> {
+        let phrase = reading_text(query).to_lowercase();
+        self.records
+            .iter()
+            .enumerate()
+            .filter_map(|(row, fields)| {
+                if phrase.is_empty() {
+                    return Some((row, None, String::new()));
+                }
+                fields.iter().enumerate().find_map(|(column, field)| {
+                    let offset = field.folded.find(&phrase)?;
+                    Some((row, Some(column), field.excerpt(offset, phrase.len())))
+                })
+            })
+            .collect()
+    }
+}
+
+impl ReadingField {
+    fn excerpt(&self, offset: usize, length: usize) -> String {
+        // Folded byte offsets must never index the original Unicode text.
+        let mut bytes = 0;
+        let mut chars = self.display.chars();
+        let mut before = 0usize;
+        let mut end = 0;
+        while bytes < offset + length {
+            let Some(c) = chars.next() else { break };
+            bytes += c.to_lowercase().map(char::len_utf8).sum::<usize>();
+            end += 1;
+            if bytes <= offset {
+                before = end;
+            }
+        }
+        let start = before.saturating_sub(43);
+        let mut visible = self.display.chars().skip(start);
+        let mut sample = String::new();
+        if start > 0 {
+            sample.push('…');
+        }
+        sample.extend(visible.by_ref().take(end - start + 60));
+        if visible.next().is_some() {
+            sample.push('…');
+        }
+        sample
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::ResearchIndexSearch;
+    use super::{ReadingIndexSearch, ResearchIndexSearch};
+
+    #[test]
+    fn reading_keeps_phrase_boundaries_and_late_occurrences() {
+        let mut rows = vec![vec!["euch".to_string(), "finden".to_string()]];
+        rows.extend(vec![
+            vec![
+                "euch und finden".to_string(),
+                "euch\nfinden".to_string()
+            ];
+            105
+        ]);
+        rows.push(vec![format!("{}ИСТИНА", "İ".repeat(5100))]);
+        let index = ReadingIndexSearch::new(&serde_json::to_vec(&rows).unwrap()).unwrap();
+        let matches = index.search("  EUCH  finden ");
+        assert_eq!(matches.len(), 105);
+        assert_eq!(matches[104], (105, Some(1), "euch finden".to_string()));
+        assert!(index.search("истина")[0].2.ends_with("ИСТИНА"));
+        assert_eq!(index.search("  ").len(), rows.len());
+    }
 
     fn index() -> ResearchIndexSearch {
         ResearchIndexSearch::new(
