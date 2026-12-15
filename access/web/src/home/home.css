@@ -50,7 +50,10 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-names{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .world-stand{position:absolute;left:0;top:0;width:0;height:0}
 .world-link{position:absolute;top:0;translate:0 -24px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:max-content;max-width:min(34ch,42vw);padding:6px 12px;border-radius:14px;color:inherit;text-align:start;text-decoration:none;pointer-events:auto;transition:background-color .35s,box-shadow .35s}
-.world-name{position:relative;color:var(--ink);font:400 clamp(19px,2.1vw,23px)/1.15 Sophia,Georgia,'Times New Roman',serif;text-shadow:0 0 18px var(--ground),0 0 4px var(--ground);transition:color .35s}
+.world-name{position:relative;display:inline-flex;align-items:center;gap:10px;color:var(--ink);font:400 clamp(19px,2.1vw,26px)/1.15 Sophia,Georgia,'Times New Roman',serif;text-shadow:0 0 18px var(--ground),0 0 4px var(--ground);transition:color .35s}
+.world-name::before{content:'';width:.62em;height:.62em;flex:none;border-radius:50%;background:conic-gradient(var(--accent) var(--held,0turn),color-mix(in srgb,var(--muted) 63%,transparent) 0);mask:radial-gradient(circle,transparent 42%,black 48%)}
+.world-stand[data-side=left] .world-name{flex-direction:row-reverse}
+.world-stand.is-open .world-name::before{box-shadow:0 0 9px var(--accent)}
 .world-quest{position:absolute;top:2px;right:-6px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--ground);font:700 11px/1 system-ui,-apple-system,'Segoe UI',sans-serif}
 .world-quest[hidden]{display:none}
 .world-stand[data-side=right] .world-link{left:-4px}
@@ -59,7 +62,15 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 /* The folded detail must not widen the hit target or the name can capture clicks on other branches. */
 .world-stand:not(.is-open) .world-detail{max-width:0;pointer-events:none}
 @media (min-width:921px) and (min-height:641px){
-  .world-stand.is-open .world-link{max-width:min(34ch,42vw,var(--name-room))}
+  .world-stand.is-open .world-link{max-width:min(36ch,42vw,var(--name-room));border-radius:3px;padding-bottom:13px}
+  .world-stand.is-open .world-fold{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding-top:5px}
+  .world-stand[data-side=left] .world-fold{grid-template-columns:1fr auto}
+  .world-stand.is-open .world-fold>.home-tree{grid-area:1/1/4/2;width:clamp(55px,5vw,86px);height:auto;aspect-ratio:1}
+  .world-stand[data-side=left] .world-fold>.home-tree{grid-column:2}
+  .world-stand[data-side=left] .world-fold>span:not(.home-tree){grid-column:1}
+  .world-stand[data-side=right] .world-fold>span:not(.home-tree){grid-column:2}
+  .world-fold>.world-summary,.world-fold>.world-reason{font-size:14px;line-height:1.35}
+  .world-name{letter-spacing:.012em}
 }
 .world-detail{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s .4s}
 .world-fold{display:flex;flex-direction:column;overflow:hidden;min-height:0}
@@ -69,7 +80,7 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-summary{color:var(--text);font:15px/1.5 Sophia,Georgia,'Times New Roman',serif;text-wrap:balance}
 .world-graft{margin-top:2px;color:var(--muted);font:12px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.02em}
 .world-reason[hidden],.world-summary[hidden],.world-graft[hidden]{display:none}
-.world-stand.is-open .world-link{background:color-mix(in srgb,var(--ground) 72%,transparent);box-shadow:0 0 0 1px var(--rule),0 18px 50px -18px color-mix(in srgb,var(--ground) 90%,transparent);backdrop-filter:blur(6px)}
+.world-stand.is-open .world-link{background:linear-gradient(115deg,color-mix(in srgb,var(--ground) 93%,transparent),color-mix(in srgb,var(--ground) 71%,transparent));box-shadow:0 1px 0 var(--rule),0 -1px 0 var(--rule);backdrop-filter:blur(10px)}
 .world-stand.is-open .world-name,.world-link:focus-visible .world-name{color:var(--accent)}
 .world-stand.is-open .world-detail{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s}
 .world-detail{display:grid}
@@ -80,16 +91,16 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 @media (prefers-reduced-motion:reduce){.world-detail,.world-stand.is-open .world-detail,.world-link,.world-name{transition:none}}
 /* Keep the controls clear of the crown and put the repository outside the pan area. */
 @media (max-width:860px){.home-bar .gh-link{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;min-height:44px}}
-@media (max-width:740px){.home-bar{padding:12px 14px 0;max-width:calc(100% - 62px);gap:6px}.home-select,.home-library{padding:0 10px}.world-name{font-size:18px}.world-link{max-width:62vw}.world-crown-line{display:none}.world:empty::before,.world-crown,.world-path{left:max(16px,env(safe-area-inset-left))}.world-crown-name{font-size:0;gap:0}}
+@media (max-width:740px){.home-bar{padding:12px 14px 0;max-width:calc(100% - 62px);gap:6px}.home-select,.home-library{padding:0 10px}.world-name{font-size:18px;gap:6px}.world-link{max-width:62vw}.world-crown-line{display:none}.world:empty::before,.world-crown,.world-path{left:max(16px,env(safe-area-inset-left))}.world-crown-name{font-size:0;gap:0}}
 html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .home-library{min-height:44px}
 .world-fold>.home-tree{width:72px;height:72px;margin:2px 0 4px;overflow:visible}
 .world-stand[data-side=left] .world-fold>.home-tree{margin-left:auto}
 
 /* Keep every branch available to touch. The detail still belongs to the same link. */
 @media (max-width:920px),(max-height:640px){
-  .world{--world-detail-space:144px}
+  .world{--world-detail-space:126px}
   .world-link{top:-24px;translate:none;gap:0}
-  .world-stand.is-open .world-link{backdrop-filter:none}
+  .world-stand.is-open .world-link{backdrop-filter:none;background:color-mix(in srgb,var(--ground) 64%,transparent)}
   .world-detail{position:fixed;left:16px;right:16px;bottom:max(76px,calc(64px + env(safe-area-inset-bottom)));max-width:420px;margin:auto;pointer-events:none;text-align:left}
   .world-stand.is-open .world-detail{pointer-events:auto}
   .world-fold{display:grid;grid-template-columns:auto 1fr;align-items:center;background:color-mix(in srgb,var(--ground) 88%,transparent);border-radius:14px}
@@ -106,3 +117,15 @@ html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .
 }
 
 @media (max-width:370px){.home-bar{padding-right:8px;gap:4px;max-width:calc(100% - 68px)}.home-select,.home-library{padding:0 6px}}
+
+.world-leaves{position:absolute;inset:0;display:block;pointer-events:none}
+.world-motion{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:color-mix(in srgb,var(--ground) 62%,transparent);color:var(--ink);cursor:pointer}
+.world-motion:before{content:'';display:block;margin:auto;width:5px;height:12px;border-inline:2px solid}
+.world-motion[data-paused=true]:before{width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+.world-motion:hover,.world-motion:focus-visible{color:var(--accent);border-color:currentColor}
+@media(max-width:860px){.world-motion{right:max(64px,calc(env(safe-area-inset-right) + 60px))}}
+
+@keyframes starlight{0%,100%{opacity:.44;scale:.76}36%{opacity:1;scale:1.15}}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) .is-open .home-tree .tree-star{animation:starlight 3.6s calc(var(--t,0)*-1s) ease-in-out infinite}
+}

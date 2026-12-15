@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {graftRings,readWorld,worldInputs} from '../../tools/world/stands.mjs';
-import {growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
+import {bezier,growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
 import {facingYaw,restYaw,settleLabels,worldFrame,worldLabels,LIMITS} from './world.mjs';
 import {nextStep,questsByGroups,questsByStand,rememberPlace,readWalk} from './world-memory.mjs';
 import {projectPoint} from '../../constructor/sky-camera.mjs';
@@ -56,6 +56,12 @@ describe('the Tree as geometry',()=>{
     expect(JSON.stringify(growTree(WORLD))).toBe(JSON.stringify(tree));
     expect(tree.branches.map(branch=>branch.id)).toEqual(WORLD.stands.map(stand=>stand.id));
     for(const [index,branch] of tree.branches.entries())expect(branch.twigs.map(twig=>twig.kind)).toEqual(WORLD.stands[index].rings.filter(ring=>ring.resolved+ring.toMint).map(ring=>ring.kind));
+  });
+  it('forks the light at the physical joint of each branch and twig',()=>{
+    for(const branch of tree.branches){
+      expect(bezier(tree.trunk,branch.at)).toEqual(branch.curve[0]);
+      for(const twig of branch.twigs)expect(bezier(branch.curve,twig.at)).toEqual(twig.curve[0]);
+    }
   });
   it('lights leaves in proportion to what the Tree already holds, every leaf of a small ring and a measure of a large one',()=>{
     expect([0,1,9,10,100,3272].map(leafCount)).toEqual([0,1,9,11,30,48]);
@@ -264,6 +270,9 @@ describe('the camera in a person\'s hands',()=>{
       const stop=mountWorldKeys({world,doc:document});
       const enter=()=>{const event=new window.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true});link.dispatchEvent(event);return event.defaultPrevented;};
       expect(enter()).toBe(true);expect(entered).toEqual(['zarathustra']);
+      const pause=document.createElement('button');main.append(pause);pause.focus();
+      expect(pause.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}))).toBe(true);
+      expect(entered).toEqual(['zarathustra']);link.focus();
       focused='antiquity';expect(enter()).toBe(false);expect(entered).toEqual(['zarathustra']);
       focused=null;expect(enter()).toBe(true);expect(entered).toEqual(['zarathustra']);
       stop();

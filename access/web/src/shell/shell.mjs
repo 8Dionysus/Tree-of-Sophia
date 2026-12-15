@@ -210,7 +210,7 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   const sounding = (action, how = {}) => heard(sound?.action(action, how), action);
   for (const type of ['pointerdown', 'keydown']) on(window, type, () => sound?.unlock(), {capture: true, passive: true});
   on(document, 'tos-action', event => { const {action, by = 'person', key} = event.detail ?? {}; if (action) sounding(action, {by, key}); });
-  on(document, 'tos-sound', event => { const {event: name, by = 'person', key} = event.detail ?? {}; if (name) hear(name, {by, key}); });
+  on(document, 'tos-sound', event => { const {event: name, by = 'person', key, pan} = event.detail ?? {}; if (name) hear(name, {by, key, pan}); });
   on(document, 'public-research-open', event => hear('reader.open', {key: event.detail?.id}));
   let chosen = null;
   on(document, 'public-research-selection', event => { const id = event.detail?.id ?? null; if (id && id !== chosen) hear('space.select', {key: id}); chosen = id; });

@@ -16,20 +16,28 @@ const LOCALE_KEY='tos.public-research.locale.v1';
 const LANGUAGE_NAMES={en:'English',ru:'Русский',es:'Español',de:'Deutsch','zh-Hans':'简体中文'};
 // Russian counts in three forms: one, a few, many.
 const ruCount=(n,[one,few,many])=>{const a=n%10,b=n%100;return `${n} ${a===1&&b!==11?one:a>=2&&a<=4&&(b<12||b>14)?few:many}`;};
+const RINGS={
+  en:['Works','People','Places','Artifacts','Representations','Expressions','Witness units','Organizations'],
+  ru:['Произведения','Персоны','Места','Артефакты','Представления','Выражения','Единицы свидетельств','Организации'],
+  es:['Obras','Personas','Lugares','Artefactos','Representaciones','Expresiones','Unidades del testimonio','Organizaciones'],
+  de:['Werke','Personen','Orte','Artefakte','Repräsentationen','Ausdrucksformen','Zeugniseinheiten','Organisationen'],
+  'zh-Hans':['作品','人物','地点','文物','表征','表达形式','见证单元','组织'],
+};
+const kinds=['works','agents','places','artifacts','representations','expressions','witness_units','organizations'];
 const COPY={
-  en:{site:'Tree of Sophia',tagline:'Thought grown from the sources',language:'Language',theme:'Theme',library:'Library',world:'The Tree and its bonsai',
+  en:{pause:'Pause the scene',resume:'Resume the scene',site:'Tree of Sophia',tagline:'Thought grown from the sources',language:'Language',theme:'Theme',library:'Library',world:'The Tree and its bonsai',
     graft:(r,t)=>`The Tree holds ${r} of its ${t} names`,waiting:n=>n===1?'1 proposal awaits your decision':`${n} proposals await your decision`,
     path:(d,t)=>`${d} of ${t} branches walked`,continue:'Continue where you stopped',unwalked:'You have not been here yet'},
-  ru:{site:'Древо Софии',tagline:'Мысль, выращенная из источников',language:'Язык',theme:'Тема',library:'Библиотека',world:'Древо и его бонсай',
+  ru:{pause:'Остановить движение',resume:'Возобновить движение',site:'Древо Софии',tagline:'Мысль, выращенная из источников',language:'Язык',theme:'Тема',library:'Библиотека',world:'Древо и его бонсай',
     graft:(r,t)=>`Древо держит ${r} из ${t} имён`,waiting:n=>`${ruCount(n,['предложение ждёт','предложения ждут','предложений ждут'])} вашего решения`,
     path:(d,t)=>`Пройдено ${d} из ${t} ветвей`,continue:'Продолжить с того места, где остановились',unwalked:'Здесь вы ещё не были'},
-  es:{site:'Árbol de Sofía',tagline:'Pensamiento que crece de las fuentes',language:'Idioma',theme:'Tema',library:'Biblioteca',world:'El Árbol y sus bonsáis',
+  es:{pause:'Pausar la escena',resume:'Reanudar la escena',site:'Árbol de Sofía',tagline:'Pensamiento que crece de las fuentes',language:'Idioma',theme:'Tema',library:'Biblioteca',world:'El Árbol y sus bonsáis',
     graft:(r,t)=>`El Árbol guarda ${r} de sus ${t} nombres`,waiting:n=>n===1?'1 propuesta espera su decisión':`${n} propuestas esperan su decisión`,
     path:(d,t)=>`${d} de ${t} ramas recorridas`,continue:'Seguir donde lo dejó',unwalked:'Aún no ha estado aquí'},
-  de:{site:'Tree of Sophia',tagline:'Denken, aus den Quellen gewachsen',language:'Sprache',theme:'Design',library:'Bibliothek',world:'Der Baum und seine Bonsais',
+  de:{pause:'Bewegung anhalten',resume:'Bewegung fortsetzen',site:'Tree of Sophia',tagline:'Denken, aus den Quellen gewachsen',language:'Sprache',theme:'Design',library:'Bibliothek',world:'Der Baum und seine Bonsais',
     graft:(r,t)=>`Der Baum hält ${r} von ${t} Namen`,waiting:n=>n===1?'1 Vorschlag wartet auf Ihre Entscheidung':`${n} Vorschläge warten auf Ihre Entscheidung`,
     path:(d,t)=>`${d} von ${t} Ästen begangen`,continue:'Dort weiter, wo Sie aufgehört haben',unwalked:'Hier waren Sie noch nicht'},
-  'zh-Hans':{site:'智慧之树',tagline:'从原典中生长出的思想',language:'语言',theme:'主题',library:'图书馆',world:'智慧之树与它的盆景',
+  'zh-Hans':{pause:'暂停动画',resume:'继续动画',site:'智慧之树',tagline:'从原典中生长出的思想',language:'语言',theme:'主题',library:'图书馆',world:'智慧之树与它的盆景',
     graft:(r,t)=>`树已收录其 ${t} 个名称中的 ${r} 个`,waiting:n=>`${n} 条提议等待您的决定`,
     path:(d,t)=>`已走过 ${t} 根枝中的 ${d} 根`,continue:'从上次停下的地方继续',unwalked:'您还没有来过这里'},
 };
@@ -67,7 +75,8 @@ const enter=async stand=>{
   location.assign(href);
 };
 const world=mountWorld({host,world:{stands},title:()=>copy().site,enter,reducedMotion,miniature:id=>bonsaiTree(id,0),
-  copy:()=>({...copy(),title:stand=>say(stand.title),summary:stand=>say(stand.summary)})});
+  copy:()=>({...copy(),title:stand=>say(stand.title),summary:stand=>say(stand.summary),
+    ring:(kind,n,total)=>`${RINGS[locale][kinds.indexOf(kind)]??kind} · ${n} / ${total}`})});
 
 let next=null,quests={};
 function chooseNext(){

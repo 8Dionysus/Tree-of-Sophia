@@ -26,6 +26,7 @@ export function mountWorldKeys({world,doc=document}){
     // Enter on the chosen stand's name is the link's own: it goes in through the same path. While a step is still
     // turning, the focus may lag on the name before; Enter then goes to the chosen branch, not to that name.
     if(binding.action==='tos.world.enter'){
+      if(event.composedPath().some(node=>node.localName==='button'))return;
       const link=doc.activeElement?.closest?.('.world-link'),chosen=world.look().focused;
       if(link&&link.dataset.stand===chosen)return;
       // In the overview nothing is chosen: Enter on a name left focused from before opens nothing.

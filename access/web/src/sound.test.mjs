@@ -100,6 +100,13 @@ describe('the sound language', () => {
     expect(once('interface', quiet, {by: 'agent'}).agent).toBe(true);
     expect(once('interface', quiet).agent).toBe(false);
   });
+  it('places a branch by ear without moving the agent’s own voice', () => {
+    for (const [by, expected] of [['person', -.68], ['agent', .35]]) {
+      const ctx = fakeContext();
+      schedule(ctx, ctx.createGain(), contract, voiceForEvent(contract, 'space.select'), 0, {pan: -.68, agent: by === 'agent'});
+      expect(ctx.made.find(node => node.kind === 'pan').pan.value).toBe(expected);
+    }
+  });
   it('schedules every voice with finite, audible, stopping parts', () => {
     for (const voice of contract.voices) for (const agent of [false, true]) {
       const ctx = fakeContext();
