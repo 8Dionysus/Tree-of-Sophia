@@ -4,7 +4,7 @@ import {projectPoint} from '../../constructor/sky-camera.mjs';
 
 const tau=2*Math.PI;
 const unit=t=>Math.min(1,Math.max(0,t));
-export function lakefront(plate,h,day,ratio,noise,skyline){
+export function lakefront(plate,h,day,ratio,noise,skyline,makeCanvas){
   const light=plate.width*(day?.78:.18);
   const w=plate.width,sea=plate.height,random=seeded(313);
   const g=plate.getContext('2d',{willReadFrequently:true});
@@ -57,7 +57,7 @@ export function lakefront(plate,h,day,ratio,noise,skyline){
   });
 
   // Keep the two halves separate. Moving the waterline never resamples the whole scene on the CPU.
-  const water=document.createElement('canvas');
+  const water=makeCanvas();
   water.width=w;water.height=h-sea;
   const ctx=water.getContext('2d',{willReadFrequently:true});
   ctx.fillStyle=day?'#80b2ba':'#091832';ctx.fillRect(0,0,w,h-sea);
@@ -71,7 +71,6 @@ export function lakefront(plate,h,day,ratio,noise,skyline){
     ctx.globalAlpha=random()*.22;
     ctx.fillRect(random()*w,random()*(h-sea),random()**3*30*ratio,ratio*.7);
   }
-  water.className='world-water';
   return water;
 }
 

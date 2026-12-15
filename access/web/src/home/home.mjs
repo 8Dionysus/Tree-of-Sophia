@@ -92,11 +92,6 @@ settings.onclick=async()=>{
     try{localStorage.setItem(LANDSCAPE_KEY,value);}catch{}
   });
 };
-bar.replaceChildren(...[language,cycle,settings,library,github].filter(Boolean));
-const updates=androidBuild?make('button','home-select'):null;
-const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
-if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
-
 const enter=(stand,{paused,origin})=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
   const path=new URL(stand.href,location.origin).pathname;
@@ -109,6 +104,11 @@ const enter=(stand,{paused,origin})=>{
 const world=mountWorld({host,landscape,world:{stands},title:()=>copy().site,enter,reducedMotion,miniature:bonsaiTree,
   copy:()=>({...copy(),locale,kind:kind=>RINGS[locale][kinds.indexOf(kind)]??kind,title:stand=>say(stand.title),summary:stand=>say(stand.summary),
     ring(kind,n,total){return `${this.kind(kind)} · ${n} / ${total}`;}})});
+
+bar.replaceChildren(...[language,cycle,settings,library,github].filter(Boolean));
+const updates=androidBuild?make('button','home-select'):null;
+const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
+if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
 
 let next=null,quests={};
 function chooseNext(){

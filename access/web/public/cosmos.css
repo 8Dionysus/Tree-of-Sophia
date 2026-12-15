@@ -26,11 +26,14 @@
   /* Both handoffs need a painted destination. If the photo failed, let
      the complete landscape cover the old map directly. */
   :root[data-return-field=waiting]::view-transition-old(root),
-  :root[data-return-field=missing]:not(:has(.world-ground))::view-transition-old(root){animation:cosmos-hold 2s both}
+  :root[data-return-field=missing]:not(:has(.world-sky:not(.is-forming) .world-ground))::view-transition-old(root){animation:cosmos-hold 2s both}
+  /* A restored Tree can finish its wood before its distant ridges. Keep
+     the field between the two views until the entire landscape is ready. */
+  :root[data-system-theme]:has(.world-sky.is-forming)::view-transition-new(root),
   :root[data-return-field=waiting]::view-transition-new(root),
   :root[data-system-theme]:not(:has(.world-ground))::view-transition-new(root){animation:cosmos-wait 2s both}
-  :root[data-return-field=missing]:has(.world-ground)::view-transition-old(root){animation:none;opacity:1}
-  :root[data-return-field=missing]:has(.world-ground)::view-transition-new(root){animation-delay:0s;z-index:1}
+  :root[data-return-field=missing]:has(.world-sky:not(.is-forming) .world-ground)::view-transition-old(root){animation:none;opacity:1}
+  :root[data-return-field=missing]:has(.world-sky:not(.is-forming) .world-ground)::view-transition-new(root){animation-delay:0s;z-index:1}
 }
 @keyframes cosmos-hold{from,to{opacity:1}}
 @keyframes cosmos-wait{from,to{opacity:0}}

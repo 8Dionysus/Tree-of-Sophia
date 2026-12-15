@@ -29,6 +29,7 @@ import {mountAcceptedLinks} from './accepted-links-view.mjs';
 import {createPublicResearchOwners, mountPublicWorkspaceView} from './workspace-view.mjs';
 import {initializePublicReaderRules} from './bootstrap.mjs';
 import {yieldToPage} from './prepare.mjs';
+import {warmFog} from './map-preparation.mjs';
 import {createPublicSpace} from './space-library.mjs';
 import {mountPublicResearchSpace} from './public-space.mjs';
 import './public-research.css';
@@ -530,6 +531,7 @@ async function restoreQuestion() {
 async function start() {
   if(appDisposed)return;
   const provider = createRetainedPublicCorpusProvider({baseUrl: `${import.meta.env.BASE_URL}public-corpus/`, profile: corpusProfile(profile), fetch: globalThis.fetch.bind(globalThis)});
+  if(document.documentElement.dataset.siteTheme!=='noon')warmFog();
   const manifestPromise=provider.describe().catch(() => null);
   const publicSpacePromise=Promise.all([manifestPromise,initializePublicReaderRules()])
     .then(([manifest])=>createPublicSpace({profile,provider,manifest}));

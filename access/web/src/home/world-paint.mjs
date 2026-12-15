@@ -34,7 +34,8 @@ export function worldPaint(day,tree,lake){
   }
 
   // An azimuth dial. Each bead turns with its actual branch, including the ones behind the trunk.
-  function dial(g,tree,frame,chosen,top,base,r){
+  function dial(g,frame,chosen){
+    const top=projectPoint(frame,tree.crown),base=projectPoint(frame,tree.trunk[0]),r=(base.y-top.y)*.57;
     const x=(top.x+base.x)/2,y=(top.y+base.y)/2;
     g.save();g.translate(x,y);
     g.strokeStyle=gold;g.lineWidth=.7;g.globalAlpha=.37;
@@ -159,8 +160,6 @@ export function worldPaint(day,tree,lake){
 
   function plate(g,frame,grow,chosen,order,quick){
     const project=p=>projectPoint(frame,p),base=project(tree.trunk[0]),top=project(tree.crown);
-    const scale=base.s;
-    dial(g,tree,frame,chosen,top,base,(base.y-top.y)*.57);
     for(const root of tree.roots)if(project(root[3]).z<=base.z)limb(g,project,root,10,.4,unit((grow-.08)*3),.91,quick);
     const branchLayer=({branch,z,amount,twigs})=>{
       const alpha=(chosen&&chosen!==branch.id?.8:1)*(.82+.18*unit(.5+z/500));
@@ -193,7 +192,7 @@ export function worldPaint(day,tree,lake){
     }
     g.globalAlpha=1;
   }
-  return {plate,ground,star,glow,blade,light,gold,silver,tints,perches,shadow:shade,day,lake};
+  return {dial,plate,ground,star,glow,blade,light,gold,silver,tints,perches,shadow:shade,day,lake};
 }
 
 // A branch and its twigs wait for their actual attachment points before unfolding.

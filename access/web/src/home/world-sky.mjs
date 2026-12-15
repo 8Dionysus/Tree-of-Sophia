@@ -1,6 +1,7 @@
 // Distant scenery, painted once per viewport and theme. No stand data is inferred from the stars or the terrain.
 import {seeded} from './world-grow.mjs';
 import {ranges} from './world-summit.mjs';
+import {workerTask} from '../worker-task.mjs';
 
 const tau=2*Math.PI;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -22,15 +23,14 @@ export function releaseSky(node,keepGround=false){
   for(const c of node.querySelectorAll('canvas'))if(!keepGround||!c.classList.contains('world-ground'))c.width=0;
 }
 
-export function skyField({width:w,height:h},day,ratio,horizon,lake){
-  const node=document.createElement('div'),plate=document.createElement('canvas');
-  node.className='world-sky';node.setAttribute('aria-hidden','true');
-  const sea=lake?Math.max(1,Math.min(h-1,Math.round(horizon*ratio))):h;
-  plate.width=w;plate.height=sea;
+// Identical seeded drawing in the worker, the settings postcards and the
+// synchronous fallback. Only the owner of the surface chooses its backing.
+export function paintSky(plate,h,day,ratio,lake,makeCanvas){
+  const {width:w,height:sea}=plate;
   const g=plate.getContext('2d',{willReadFrequently:true}),random=seeded(313),noise=field(random);
   const skyline=new Float32Array(w+1).fill(sea);
   // Turbulence in a long, oblique band. Sample the washes at their own resolution; line work stays device sharp.
-  const wash=document.createElement('canvas');
+  const wash=makeCanvas();
   const scale=Math.max(4*ratio,Math.max(w,h)/340),nx=wash.width=Math.ceil(w/scale),ny=wash.height=Math.ceil(sea/scale);
   const brush=wash.getContext('2d',{willReadFrequently:true}),image=brush.createImageData(nx,ny),pixels=image.data;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -66,6 +66,16 @@ export function skyField({width:w,height:h},day,ratio,horizon,lake){
     }
   }
   g.globalAlpha=1;
+  const water=lake?.lakefront(plate,h,day,ratio,noise,skyline,makeCanvas);
+  if(!lake)ranges(g,w,h,day,noise,skyline);
+  return {skyline,water};
+}
+
+export function skyField({width:w,height:h},day,ratio,horizon,lake,ready){
+  const node=document.createElement('div'),plate=document.createElement('canvas');
+  node.className='world-sky';node.setAttribute('aria-hidden','true');
+  const sea=lake?Math.max(1,Math.min(h-1,Math.round(horizon*ratio))):h;
+  plate.width=w;plate.height=sea;
   node.append(plate);
   let split;
   function fit(rootY){
@@ -75,9 +85,39 @@ export function skyField({width:w,height:h},day,ratio,horizon,lake){
     split=level;
     node.style.setProperty('--waterline',100*level/h+'%');
   }
-  if(lake){
-    node.append(lake.lakefront(plate,h,day,ratio,noise,skyline));
-    fit(h);
-  }else ranges(g,w,h,day,noise,skyline);
-  return {node,fit,day,lake,skyline,w,h,sea};
+  const sky={node,fit,day,lake,w,h,sea};
+  if(lake)fit(h);
+  function local(){
+    const {skyline,water}=paintSky(plate,h,day,ratio,lake,()=>document.createElement('canvas'));
+    sky.skyline=skyline;
+    if(water){water.className='world-water';plate.after(water);}
+  }
+  // Only the first landscape competes with initial layout and growth.
+  // Keep the visible canvases on the page for restoration after context loss.
+  if(ready&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'){
+    sky.cancel=workerTask(
+      ()=>new Worker(new URL('./world-sky-worker.mjs',import.meta.url),{type:'module'}),
+      {w,h,sea,day,ratio,lake:!!lake},result=>{
+        sky.cancel=null;
+        if(result){
+          const {land,water,skyline}=result;
+          try{
+            plate.getContext('2d',{willReadFrequently:true}).drawImage(land,0,0);
+            if(water){
+              const surface=document.createElement('canvas');
+              surface.width=water.width;surface.height=water.height;surface.className='world-water';
+              surface.getContext('2d',{willReadFrequently:true}).drawImage(water,0,0);
+              plate.after(surface);
+            }
+            sky.skyline=skyline;
+          }catch{local();}
+          finally{land.close();water?.close();}
+        }else local();
+        node.classList.remove('is-forming');
+        ready(sky);
+      },2200);
+  }
+  if(sky.cancel)node.classList.add('is-forming');
+  else local();
+  return sky;
 }

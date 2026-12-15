@@ -16,15 +16,20 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 
 /* ── the world: the Tree's canvas fills the window; everything else is a name in it */
 .world{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+/* The first light shows through until the landscape arrives, including offline. */
+.world{background:radial-gradient(ellipse at 57% 71%,#335383,transparent 64%),linear-gradient(155deg,#060d1c 8%,#152b51 47%,#0b1930 74%,#080f1b)}
+:root[data-site-theme="noon"] .world{background:linear-gradient(#79b6de,#f1efdf 65%,#6c8ea9)}
+.world-first{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#d5edff}
+:root[data-site-theme="noon"] .world-first{color:#fff}
 .world-canvas,.world-leaves{width:100%;height:100%}
 .world-canvas{position:absolute;inset:0;display:block;cursor:grab}
 .world-canvas.on-branch{cursor:pointer}
 .world-canvas:active{cursor:grabbing}
 /* The same mark occupies the corner before the module arrives and while the Tree grows. */
-.world:empty::before,.world-crown{position:fixed;left:24px;top:20px;z-index:3000;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.world:has(>.world-first:only-child)::before,.world-crown{position:fixed;left:24px;top:20px;z-index:3000;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .world-crown-name{display:flex;align-items:center;gap:10px}
-.world:empty::before,.world-crown-name::before{content:'';width:22px;height:22px;background:url(/tree-mark.svg) center/contain no-repeat}
-:root[data-site-theme="noon"] .world:empty::before,:root[data-site-theme="noon"] .world-crown-name::before{background-image:url(/tree-mark-noon.svg)}
+.world:has(>.world-first:only-child)::before,.world-crown-name::before{content:'';width:22px;height:22px;background:url(/tree-mark.svg) center/contain no-repeat}
+:root[data-site-theme="noon"] .world:has(>.world-first:only-child)::before,:root[data-site-theme="noon"] .world-crown-name::before{background-image:url(/tree-mark-noon.svg)}
 .world-crown-name{color:var(--ink);font:500 12px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.24em;text-transform:uppercase}
 .world-crown-line{padding-left:32px;color:var(--muted);font:italic 400 14px/1.4 Sophia,Georgia,'Times New Roman',serif}
 .world-names{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
@@ -44,6 +49,7 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-stand[data-side=left] .world-sign{right:-4px}
 .world-stand[data-side=left] .world-quest{right:auto;left:-6px}
 /* Details have a place of their own. Opening one must never push another name or change a hit target. */
+.world-stand:not(.is-open) .world-detail{content-visibility:hidden}
 .world-detail{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));width:min(34vw,384px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s}
 .world-stand[data-side=left] .world-detail{left:4vw}
 .world-stand[data-side=right] .world-detail{right:max(80px,5vw)}
@@ -65,7 +71,7 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 @media (prefers-reduced-motion:reduce){.world-detail,.world-stand.is-open .world-detail,.world-sign,.world-name{transition:none}}
 /* Keep the controls clear of the crown and put the repository outside the pan area. */
 @media (max-width:860px){.home-bar .gh-link{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;min-height:44px}}
-@media (max-width:740px){.home-bar{padding:12px 14px 0;max-width:calc(100% - 62px);gap:6px}.home-select,.home-library{padding:0 10px}.world-name{font-size:18px;gap:6px}.world-sign{max-width:62vw}.world-crown-line{display:none}.world:empty::before,.world-crown,.world-path{left:max(16px,env(safe-area-inset-left))}.world-crown-name{font-size:0;gap:0}}
+@media (max-width:740px){.home-bar{padding:12px 14px 0;max-width:calc(100% - 62px);gap:6px}.home-select,.home-library{padding:0 10px}.world-name{font-size:18px;gap:6px}.world-sign{max-width:62vw}.world-crown-line{display:none}.world:has(>.world-first:only-child)::before,.world-crown,.world-path{left:max(16px,env(safe-area-inset-left))}.world-crown-name{font-size:0;gap:0}}
 html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .home-library{min-height:44px}
 @media(max-width:1120px){
   .world-fold{column-gap:9px;padding:9px 12px}

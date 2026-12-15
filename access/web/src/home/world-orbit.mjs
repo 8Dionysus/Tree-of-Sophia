@@ -29,7 +29,10 @@ function luminary(solar){
   if(!solar){
     g.save();g.clip();
     // Mottled highlands and maria. The moving terminator is drawn separately.
-    g.fillStyle='#5277a1';
+    // Keep the same seeded albedo and antialiased rim, but composite the
+    // whole lunar relief in one operation instead of thousands of fills.
+    const tile=document.createElement('canvas');tile.width=tile.height=85;
+    const brush=tile.getContext('2d'),relief=brush.createImageData(85,85);
     const rock=Float32Array.from({length:1024},()=>random()-.5);
     const at=(x,y)=>rock[(x&31)+((y&31)<<5)];
     const noise=(x,y)=>{
@@ -38,9 +41,12 @@ function luminary(solar){
     };
     for(let y=-42;y<=42;y++)for(let x=-42;x<=42;x++){
       const v=noise(x/13,y/13)+.5*noise(x/5,y/5)+.3*noise(x/2,y/2);
-      g.globalAlpha=.08+Math.max(0,v)*.57;
-      g.fillRect(x,y,1,1);
+      const k=4*((y+42)*85+x+42);
+      relief.data[k]=82;relief.data[k+1]=119;relief.data[k+2]=161;
+      relief.data[k+3]=255*(.08+Math.max(0,v)*.57);
     }
+    brush.putImageData(relief,0,0);g.drawImage(tile,-42,-42);
+    g.fillStyle='#5277a1';
     for(let i=0;i<72;i++){
       const x=random()*84-42,y=random()*84-42,r=.4+random()**4*4;
       g.globalAlpha=.3;g.beginPath();g.arc(x,y,r,0,tau);g.fill();

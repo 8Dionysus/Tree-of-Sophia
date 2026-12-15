@@ -76,15 +76,24 @@ export function arrive(host,view,seeds){
   sheet.width=Math.round(width*ratio);sheet.height=Math.round(height*ratio);
   const g=sheet.getContext('2d');
   if(!g)return;
-  host.append(sheet);g.scale(ratio,ratio);
+  g.scale(ratio,ratio);
   const day=host.dataset.day==='true',color=getComputedStyle(host);
   const accent=day?color.getPropertyValue('--aura'):color.getPropertyValue('--tint');
   const ink=day?'#442819':'#fff3c8';
   const clamp=t=>Math.min(1,Math.max(t,0));
   const turn=parseFloat(color.getPropertyValue('--roll'))*Math.PI/180;
+  host.append(sheet);
   let raf,start;
+  // A viewport read during every frame can force the map to lay out all
+  // its labels. Invalidate the sampled projection only on a real resize.
+  function close(){
+    window.removeEventListener('resize',resized);
+    cancelAnimationFrame(raf);sheet.width=0;sheet.remove();
+  }
+  function resized(){if(innerWidth!==width||innerHeight!==height)close();}
+  window.addEventListener('resize',resized);
   function frame(now){
-    if(innerWidth!==width||innerHeight!==height||!sheet.isConnected){sheet.remove();return;}
+    if(!sheet.isConnected)return close();
     // Anchor motion to the first presentation, not time spent preparing
     // the projection or decoding assets on this device.
     start??=now;
@@ -138,5 +147,5 @@ export function arrive(host,view,seeds){
   // branches are converging. The field is the only moving layer here.
   view.coverMap?.(true);
   raf=requestAnimationFrame(frame);
-  return ()=>{cancelAnimationFrame(raf);sheet.width=0;sheet.remove();};
+  return close;
 }
