@@ -48,7 +48,7 @@ export function facingYaw(tree,id,current=REST.yaw){
   for(const side of [1,-1])for(let k=0;k<=20;k++){
     const out=.3+.8*k/20,yaw=angleTo(current,(side>0?out:Math.PI-out)-own);
     const spread=Math.min(Math.cos(out),...others.map(a=>Math.abs(Math.cos(a+yaw))));
-    const value=Math.min(spread,.5)-Math.abs(yaw-current)*.05;
+    const value=Math.min(spread,.5)-Math.abs(yaw-current)*.012;
     if(value>score){score=value;best=yaw;}
   }
   return best;
@@ -103,7 +103,7 @@ export function worldLabels(tree,frame){
  * The world on the page. `host` receives the canvas and the names; `world` is the build's world (virtual:tos-world);
  * `copy()` gives the interface words; `enter(stand)` goes into a stand. Returns the handle the page and agents use.
  */
-export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMotion=false,onFocus=()=>{}}){
+export function mountWorld({host,world,copy,title,enter,landscape='summit',miniature=null,reducedMotion=false,onFocus=()=>{}}){
   const tree=growTree(world),stands=new Map(world.stands.map(stand=>[stand.id,stand]));
   const canvas=make('canvas','world-canvas');canvas.setAttribute('aria-hidden','true');
   const names=make('ol','world-names');names.setAttribute('role','list');
@@ -113,7 +113,10 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   host.append(canvas,leaves,crown,names,stones,motion);
   const context=canvas.getContext('2d'),ink=leaves.getContext('2d');
   let width=1,height=1,ratio=1,detailSpace=0,detailSide=0,day=false,art=null,sky=null,scene=null;
-  let pointed=null,paused=false,elapsed=0,lastTime=null,signal=null,idleFrame=0;
+  // One foreground clock. If painting takes more than half a frame, leave the other half to the reader.
+  const interval=1000/30;
+  let frameGap=0,paintCost=0,movingCost=0;
+  let lens=null,pointed=null,paused=false,elapsed=0,lastTime=null,signal=null,idleFrame=0;
   const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const rest={...REST,yaw:restYaw(tree)};
   let pose={...rest,focus:null,lean:0},from=null,to=null,tweenStart=0,tweenMs=0;
@@ -125,21 +128,25 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   const items=new Map(tree.branches.map(branch=>{
     const stand=stands.get(branch.id),item=make('li','world-stand'),link=make('a','world-link');
     link.dataset.stand=stand.id;
-    const name=make('span','world-name'),quest=make('span','world-quest'),detail=make('span','world-detail'),fold=make('span','world-fold');
+    const sign=make('div','world-sign'),inspect=make('span','world-inspect');
+    const name=make('span','world-name'),quest=make('span','world-quest'),detail=make('span','world-detail'),fold=make('button','world-fold');
     const reason=make('span','world-reason'),summary=make('span','world-summary'),graft=make('span','world-graft');
     if(stand.total)name.style.setProperty('--held',`${stand.resolved/stand.total}turn`);
-    quest.hidden=true;reason.hidden=true;fold.append(reason,summary,graft);detail.append(fold);
+    fold.type='button';fold.setAttribute('aria-haspopup','dialog');
+    quest.hidden=true;reason.hidden=true;fold.append(reason,summary,graft,inspect);detail.append(fold);
     // The stand's own small tree comes when its branch is first chosen, so the world loads none of them up front.
     let small=null;link.addEventListener('tos-open',()=>{if(small||!miniature)return;small=miniature(stand.id);if(small)fold.prepend(small);},{once:true});
-    link.append(name,quest,detail);item.append(link);names.append(item);
+    link.append(name,quest);sign.append(link,detail);item.append(sign);names.append(item);
+    fold.addEventListener('click',()=>void examine(stand.id));
+    fold.addEventListener('focus',()=>{if(!lens)hover(stand.id);});
     link.addEventListener('click',event=>{
       if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       event.preventDefault();go(stand.id);
     });
-    link.addEventListener('pointerenter',()=>hover(stand.id));
-    link.addEventListener('pointerleave',()=>hover(null));
-    link.addEventListener('focus',()=>{touched=true;choose(stand.id,{turn:false});});
-    return [branch.id,{item,link,name,quest,detail,reason,summary,graft}];
+    sign.addEventListener('pointerenter',e=>{if(!lens&&e.pointerType!=='touch')hover(stand.id);});
+    sign.addEventListener('pointerleave',e=>{if(!lens&&e.pointerType!=='touch')hover(null);});
+    link.addEventListener('focus',()=>{touched=true;if(focused!==stand.id)choose(stand.id,{turn:false});});
+    return [branch.id,{item,sign,link,name,quest,detail,fold,inspect,reason,summary,graft}];
   }));
 
   function words(){
@@ -148,6 +155,8 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       const stand=stands.get(id);
       parts.link.href=stand.href;
       parts.name.textContent=c.title(stand);
+      parts.inspect.textContent=c.inspect;
+      parts.fold.setAttribute('aria-label',[c.inspect,c.title(stand)].join(' · '));
       parts.summary.textContent=c.summary(stand);parts.summary.hidden=!parts.summary.textContent;
       parts.graft.textContent=graftText(stand);parts.graft.hidden=!stand.total;
       const waiting=quests.get(id)??0;
@@ -158,7 +167,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     }
     measureNames();
     if(path&&path.total&&path.done<path.total){stones.hidden=false;stones.textContent=c.path(path.done,path.total);}else stones.hidden=true;
-    draw();
+    request();
   }
 
   function graftText(stand){
@@ -171,7 +180,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     const noon=document.documentElement.dataset.siteTheme==='noon';
     if(art&&noon===day)return;
     day=noon;
-    art=worldPaint(day,tree);sky=null;
+    art=worldPaint(day,tree,landscape==='summit');sky=null;
   }
 
   // Typography changes with the viewport and language. No layout reads during a camera turn.
@@ -189,20 +198,21 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     detailSide=parseFloat(style.getPropertyValue('--world-detail-side'))||0;
     measureNames();
     ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(6e6/(width*height)));
-    if(sky&&oldWidth===width&&oldHeight===height&&canvas.width===Math.round(width*ratio)){draw();return;}
+    if(sky&&oldWidth===width&&oldHeight===height&&canvas.width===Math.round(width*ratio))return;
     for(const layer of [canvas,leaves]){
       layer.width=Math.round(width*ratio);layer.height=Math.round(height*ratio);
       layer.style.width=`${width}px`;layer.style.height=`${height}px`;
     }
-    sky=null;draw();
+    sky=null;request();
   }
-  const viewport=()=>({left:detailSide,right:width,top:Math.min(96,height*(detailSide ? .25 : .13)),bottom:height-Math.min(144,height*(detailSide ? .20 : .16))-detailSpace});
+  const viewport=()=>({left:detailSide,right:width,top:detailSpace?clamp(height*.16,112,144):Math.min(96,height*(detailSide ? .25 : .13)),bottom:height-Math.min(144,height*(detailSide ? .20 : .16))-detailSpace});
   const frameOf=(p=pose)=>worldFrame(tree,p,viewport());
 
   // The landscape is cached. The base layer, dial and words only change on camera, selection or data changes.
   const currents=tree.branches.filter(branch=>branch.twigs.some(twig=>twig.resolved));
   function paintLeaves(){
     if(!scene)return;
+    const start=performance.now();
     const clock=reducedMotion?null:elapsed;
     let trace=null;
     if(currents.length&&clock!==null){
@@ -212,17 +222,23 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     }
     ink.clearRect(0,0,width,height);
     animate(ink,art,scene,clock,trace,pointed);
+    paintCost+=(performance.now()-start-paintCost)*.18;
   }
   function draw(){
     const frame=frameOf();
     if(!art){place(frame);return;}
-    if(!sky)sky=skyField(canvas,day,ratio,Math.max(1,viewport().bottom-height*.092));
-    context.setTransform(1,0,0,1,0,0);
-    sky(context,projectPoint(frame,tree.trunk[0]).y);
+    // The distant plate has no small type or targets. Keep high density pixels for the foreground.
+    const scale=Math.max(1,ratio);
+    if(!sky)sky=skyField({width:Math.ceil(canvas.width/scale),height:Math.ceil(canvas.height/scale)},day,ratio/scale,Math.max(1,viewport().bottom-height*.092),landscape==='summit');
+    context.setTransform(scale,0,0,scale,0,0);
+    sky(context,lens?height:projectPoint(frame,tree.trunk[0]).y);
+    if(lens)return;
     context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(ratio,0,0,ratio,0,0);
+    const start=performance.now(),moving=grown<1||!!to||!!dragging||!!pinch;
     const grow=ease(clamp(grown,0,1)),chosen=hovered??focused,order=canopy(tree,frame,grow);
-    scene={tree,frame,order,grow,chosen};
-    art.plate(context,frame,grow,chosen,order);
+    const quick=moving&&(frameGap>interval||movingCost>interval/2);
+    scene={tree,frame,order,grow,chosen,quick,width,height};
+    art.plate(context,frame,grow,chosen,order,quick);
     if(path?.total)pathStones(path.total).forEach((point,k)=>{
       const p=projectPoint(frame,point),r=Math.max(1.5,3.2*p.k);
       context.fillStyle=k<path.done?art.gold:art.silver;context.globalAlpha=(k<path.done?1:.6)*grow;
@@ -237,6 +253,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     }
     context.globalAlpha=1;
     place(frame);paintLeaves();
+    if(moving)movingCost+=(performance.now()-start-movingCost)*.28;
   }
 
   // ── the names follow their branch tips
@@ -249,14 +266,15 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     // A narrow screen has vertical space instead. The hit target never depends on hover or the breeze.
     for(const [i,label] of labels.entries()){
       const branch=tree.branches[i],right=label.x>=projectPoint(frame,branch.curve[0]).x;
-      const points=branch.twigs.flatMap(twig=>twig.leaves.map(leaf=>projectPoint(frame,leaf.p)));
+      const drawn=scene?.frame===frame?scene.order.find(entry=>entry.branch===branch):null;
+      const points=drawn?drawn.twigs.flatMap(t=>t.leaves.map(s=>s.p)):branch.twigs.flatMap(t=>t.leaves.map(leaf=>projectPoint(frame,leaf.p)));
       const size=sizes.get(label.id)??{w:128,h:32},w=Math.max(size.w,compact?0:244);
       label.side=right?'right':'left';
       const outer=right?Math.max(label.x,...points.map(p=>p.x))+27:Math.min(label.x,...points.map(p=>p.x))-27;
       label.x=right?clamp(outer,edge,width-edge-w):clamp(outer,edge+w,width-edge);
       if(detailSpace&&width<600)label.x=right?width-edge-w:edge+w;
       if(Math.abs(label.x-outer)>24||detailSpace&&width<600){
-        const above=branch.index>=tree.branches.length/2;
+        const above=branch.tier>=tree.branches.length/2;
         const west=right?label.x:label.x-size.w;
         const near=points.filter(p=>p.x>west-13&&p.x<west+size.w+13);
         label.y=above?Math.min(label.y,...near.map(p=>p.y))-18:Math.max(label.y,...near.map(p=>p.y))+35;
@@ -286,10 +304,11 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
         context.globalAlpha=1;
       }
       const open=chosen===label.id;
-      if(open)parts.link.style.setProperty('--name-room',`${(label.side==='left'?label.x:width-label.x)-28}px`);
+      if(open)parts.sign.style.setProperty('--name-room',`${(label.side==='left'?label.x:width-label.x)-52}px`);
       parts.item.style.opacity=String(shown*(open?1:clamp(1+(label.z-nearest)/1800,.82,1)));
       parts.item.style.zIndex=String(open?5000:Math.round(1000+label.z));
-      if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));parts.item.classList.toggle('is-open',open);
+      if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));
+      parts.item.classList.toggle('is-open',open);
     }
   }
 
@@ -303,15 +322,21 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   }
   function stopAmbient(){
     if(idleFrame)cancelAnimationFrame(idleFrame);
-    idleFrame=0;lastTime=null;
+    idleFrame=0;lastTime=lastFrame=null;
   }
   function startAmbient(){
-    if(!idleFrame&&art&&!paused&&!reducedMotion&&!document.hidden)idleFrame=requestAnimationFrame(breathe);
+    if(!idleFrame&&!lens&&art&&!paused&&!reducedMotion&&!document.hidden)idleFrame=requestAnimationFrame(breathe);
   }
+  let lastFrame=null;
   function breathe(now){
     idleFrame=0;
     if(lastTime===null)lastTime=now;
-    if(now-lastTime>=1000/30-1){
+    if(lastFrame!==null){
+      const dt=now-lastFrame;
+      frameGap+=(dt-frameGap)*(dt>frameGap?.24:.08);
+    }
+    lastFrame=now;
+    if(now-lastTime>=(frameRequest?interval:Math.max(interval,frameGap*1.3,2*paintCost))-1){
       elapsed+=(now-lastTime)/1000;lastTime=now;
       if(!frameRequest)paintLeaves();
     }
@@ -362,14 +387,14 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     if(old&&old!==id)items.get(old).graft.textContent=graftText(stands.get(old));
     if(id)items.get(id).graft.textContent=graftText(stands.get(id));
     if(id)sound(pointed&&old===id?'unfold':'space.hover',id);
-    if(old===id)paintLeaves();else draw();
+    if(old===id)paintLeaves();else request();
   }
   function choose(id,{turn=true,duration}={}){
     if(!stands.has(id))return Promise.resolve();
     const changed=focused!==id;focused=id;onFocus(id);if(changed)sound('space.select',id);
     const branch=tree.branches.find(item=>item.id===id),middle=bezier(branch.curve,.8);
     if(changed&&currents.includes(branch)&&!paused&&!reducedMotion)signal={index:currents.indexOf(branch),start:elapsed};
-    draw();
+    if(!turn)request();
     return turn?moveTo({yaw:facingYaw(tree,id,pose.yaw),pitch:clamp(pose.pitch,.08,.3),zoom:Math.max(pose.zoom,1.025),focus:middle,lean:.10},duration):Promise.resolve();
   }
   function frameAll(){cancelEntry();hover(null);focused=null;if(document.activeElement?.closest?.('.world-link'))document.activeElement.blur();onFocus(null);sound('space.settle');return moveTo({...rest,yaw:angleTo(pose.yaw,rest.yaw),focus:pose.focus,lean:0});}
@@ -398,10 +423,39 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     entered=true;
     try { await enter(stand); } finally { entered=false; }
   }
-  function sound(event,key){
+  // The drawing moves out of its small frame into the lens. Keep the original name a direct way in.
+  async function examine(id){
+    if(lens||entered)return;
+    touched=true;const ticket=++entry;
+    const fold=items.get(id).fold;
+    fold.setAttribute('aria-busy','true');
+    const module=await import('./world-lens.mjs').catch(()=>null);
+    fold.removeAttribute('aria-busy');
+    if(ticket!==entry||!host.isConnected)return;
+    if(!module||typeof HTMLDialogElement==='undefined')return void go(id);
+    interrupt();stopAmbient();
+    const pick=key=>{
+      const part=items.get(key);
+      part.link.dispatchEvent(new Event('tos-open'));
+      if(focused!==key){focused=key;onFocus(key);sound('space.select',key,0);}
+      return part.fold;
+    };
+    const close=(key,entering)=>{
+      lens=null;host.classList.remove('is-near');host.append(motion);
+      hover(null);draw();startAmbient();
+      if(entering){void go(key);return;}
+      sound('space.settle');
+      items.get(key).fold.focus({preventScroll:true});
+      if(id!==key)void choose(key);
+    };
+    sound('unfold',id);
+    lens=module.openLens({host,stands:[...stands.values()],id,copy:copy(),pick,close,sound,motion});
+    host.classList.add('is-near');draw();
+  }
+  function sound(event,key,position){
     if(window.navigator?.userActivation?.hasBeenActive===false)return;
     const branch=key&&tree.branches.find(b=>b.id===key);
-    const pan=branch?clamp(1.6*(projectPoint(frameOf(),branch.tip).x/width-.5),-.8,.8):0;
+    const pan=position??(branch?clamp(1.6*(projectPoint(frameOf(),branch.tip).x/width-.5),-.8,.8):0);
     document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event,by:'person',key,pan}}));
   }
 
@@ -430,7 +484,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   const lift=event=>{
     pointers.delete(event.pointerId);
     // A pinch ends when a finger lifts; the one left on the glass does not start a turn until it too is lifted.
-    if(pinch){if(pointers.size<2){pinch=null;emit('settle');}return true;}
+    if(pinch){if(pointers.size<2){pinch=null;request();emit('settle');}return true;}
     return false;
   };
   const release=event=>{
@@ -444,7 +498,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
       }else if(id)focused===id?go(id):choose(id);
       else if(focused)frameAll();
     }
-    else emit('settle');
+    else{request();emit('settle');}
   };
   canvas.addEventListener('pointerup',release);
   canvas.addEventListener('pointercancel',event=>{lift(event);if(dragging?.id===event.pointerId)dragging=null;});
@@ -469,14 +523,19 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
   }
 
   const observer=new ResizeObserver(resize);observer.observe(host);
-  const themeWatch=new MutationObserver(()=>{readColors();draw();});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme','class','style']});
+  const themeWatch=new MutationObserver(()=>{readColors();request();});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme','class','style']});
   readColors();resize();words();startAmbient();
   document.fonts?.ready?.then(()=>words());
-  if(!reducedMotion)request();else queueMicrotask(()=>emit('grown'));
+  if(reducedMotion)queueMicrotask(()=>emit('grown'));
 
   // ── the handle: the page sets what waits, the path and the next step; an agent reads and moves the same world
   const handle={
     tree,
+    setLandscape(value){
+      if(value===landscape)return;
+      landscape=value;art=null;readColors();request();
+      sound(value==='lake'?'space.settle':'unfold');
+    },
     /** Proposals waiting for the person, by stand id. */
     setQuests(byStand){quests=new Map(Object.entries(byStand??{}).filter(([id,count])=>stands.has(id)&&count>0));words();},
     /** The path walked: {done, total} or null. */
@@ -505,7 +564,7 @@ export function mountWorld({host,world,copy,title,enter,miniature=null,reducedMo
     /** Whether the reader has already turned or chosen: the world then makes no turn of its own. */
     touched:()=>touched,
     on,
-    destroy(){stopAmbient();motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
+    destroy(){entry++;lens?.close();lens?.remove();stopAmbient();motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
   };
   return handle;
 }

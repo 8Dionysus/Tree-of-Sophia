@@ -57,13 +57,15 @@ export function leafCount(count){
  */
 export function growTree(world){
   const stands=world?.stands??[],n=stands.length,base=trunkCurve();
+  // The highest limb belongs to Zarathustra. Exchange heights only: dates, azimuth, colour and walking order stay put.
+  const summit=stands.findIndex(stand=>stand.id==='zarathustra');
   const grow=trunk=>stands.map((stand,index)=>{
-    const t=n===1?.5:index/(n-1);
-    // The earliest graft is lowest; each next branch turns by the golden angle, so any number of them leave each other light.
+    const tier=index===summit?n-1:index===n-1&&summit>=0?summit:index;
+    const t=n===1?.5:tier/(n-1);
     const at=timeAtHeight(trunk,bezier(base,.18+.52*t)[1]),from=bezier(trunk,at);
     const turn=.55+index*GOLDEN,dir=[Math.cos(turn),0,Math.sin(turn)];
     const total=stand.total??0,length=Math.min(374,(206+58*Math.log10(1+total))*(1-.13*t));
-    const lift=.27-.07*t;
+    const lift=index===summit?.33:.25-.06*t;
     const curve=[from,add(from,add(scale(dir,length*.28),[0,-length*.34,0])),add(from,add(scale(dir,length*.67),[0,length*.06,0])),add(from,add(scale(dir,length),[0,-length*lift,0]))];
     const width=6+3.5*Math.log10(1+total);
     const random=seeded(seedOf(stand.id));
@@ -76,12 +78,19 @@ export function growTree(world){
       const direction=norm(add(add(scale(along,.8),scale(side,swing)),[0,-.55-.25*random(),0]));
       const reach=38+26*Math.log10(1+count),tip=add(base,scale(direction,reach));
       const leaves=[],shown=leafCount(count),lit=ring.resolved?Math.max(1,Math.round(shown*ring.resolved/count)):0;
-      const crown=14+8.4*Math.sqrt(shown);
-      for(let k=0;k<shown;k++){
-        // Leaves fill a soft crown about the twig's tip: denser near its heart, the lit ones toward the light above.
-        const r=crown*Math.cbrt(random()),theta=random()*Math.PI*2,phi=Math.acos(2*random()-1);
-        const p=add(tip,[r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi)*.76-(k<lit?crown*.18:0),r*Math.sin(phi)*Math.sin(theta)]);
-        leaves.push({p,resolved:k<lit,size:.8+.5*random()});
+      // A new shoot spirals out from the bud. Alternate leaves attach at successive nodes on that shoot.
+      const shoots=Math.ceil(shown/6),phase=random()*Math.PI*2;
+      for(let q=0;q<shoots;q++){
+        const angle=phase+q*GOLDEN,u=[Math.cos(angle),0,Math.sin(angle)],v=[-u[2],0,u[0]];
+        const amount=Math.ceil((shown-q)/shoots),tilt=random()*.73;
+        const stem=add(scale(u,(12+amount*7)*(1-tilt*.6)),[0,-(tilt-.12)*(24+amount*6),0]);
+        for(let k=0;k<amount;k++){
+          const t=(k+1)/amount;
+          const node=add(tip,add(scale(stem,t),[0,22*t*(1-t),0]));
+          const axis=norm(add(add(scale(u,k===amount-1?1.6:.42),scale(v,(k%2?-1:1)*(.56+random()))),[0,random()-.7,0]));
+          const p=add(node,scale(axis,9+6*random()));
+          leaves.push({node,p,first:k===0,resolved:k*shoots+q<lit,size:.88+.48*random()});
+        }
       }
       // The twig bows: it leaves along its branch and turns up toward its crown of leaves.
       const bow=[base,add(base,scale(add(scale(along,.8),scale(direction,.2)),reach*.4)),add(tip,[0,reach*.18,0]),tip];
@@ -89,7 +98,7 @@ export function growTree(world){
     });
     const tip=curve[3];
     // The name hangs a little beyond the tip, outward, where no leaf of its own grows.
-    return {id:stand.id,index,at,curve,width,tip,label:add(tip,add(scale(dir,26),[0,-10,0])),twigs};
+    return {id:stand.id,index,tier,at,curve,width,tip,label:add(tip,add(scale(dir,26),[0,-10,0])),twigs};
   });
   // The crown rises above every branch: the Tree is more than any of its bonsai.
   let branches=grow(base);

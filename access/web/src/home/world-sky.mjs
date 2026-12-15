@@ -1,5 +1,6 @@
 // Distant scenery, painted once per viewport and theme. No stand data is inferred from the stars or the terrain.
 import {seeded} from './world-grow.mjs';
+import {ranges} from './world-summit.mjs';
 
 const tau=2*Math.PI;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -13,14 +14,14 @@ function field(random){
   };
 }
 
-export function skyField(canvas,day,ratio,horizon){
+export function skyField(canvas,day,ratio,horizon,summit=true){
   const plate=document.createElement('canvas');
   const w=plate.width=canvas.width,h=plate.height=canvas.height;
   const g=plate.getContext('2d'),random=seeded(313),noise=field(random);
-  const sea=Math.max(1,Math.min(h-1,Math.round(horizon*ratio)));
+  const sea=summit?h:Math.max(1,Math.min(h-1,Math.round(horizon*ratio)));
   // Turbulence in a long, oblique band. Sample the washes at their own resolution; line work stays device sharp.
   const wash=document.createElement('canvas');
-  const scale=Math.max(2,Math.max(w,h)/840),nx=wash.width=Math.ceil(w/scale),ny=wash.height=Math.ceil(sea/scale);
+  const scale=Math.max(3*ratio,Math.max(w,h)/480),nx=wash.width=Math.ceil(w/scale),ny=wash.height=Math.ceil(sea/scale);
   const brush=wash.getContext('2d'),image=brush.createImageData(nx,ny);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const x=(i-nx/2)/ny,y=j/ny;
@@ -48,9 +49,11 @@ export function skyField(canvas,day,ratio,horizon){
     }
   }
   g.globalAlpha=1;
+  if(summit){ranges(g,w,h,day,noise);return ctx=>ctx.drawImage(plate,0,0);}
   // Successive ridges emerge from haze. The closest shore bears little wind-beaten firs.
   const shades=day?['#c6bfb0','#b1b6aa','#90a3a1','#697f80','#3e565e']:['#3a5b71','#29465e','#18334b','#0d2337','#061423'];
   const u=Math.min(w,h);
+  const ridgeY=new Float32Array(w+1);
   const flake=seeded(761);
   shades.forEach((shade,n)=>{
     const edge=x=>Math.abs(x/w-.5)*2;
@@ -62,13 +65,13 @@ export function skyField(canvas,day,ratio,horizon){
     const ink=g.createLinearGradient(0,sea-u*.13,0,sea);
     ink.addColorStop(0,shade);ink.addColorStop(1,shades[Math.max(0,n-1)]);
     g.fillStyle=ink;g.beginPath();g.moveTo(0,sea);
-    for(let x=0;x<=w;x++)g.lineTo(x,Math.min(sea,ridge(x)));
+    for(let x=0;x<=w;x++)g.lineTo(x,ridgeY[x]=Math.min(sea,ridge(x)));
     g.lineTo(w,sea);g.fill();
     if(n<3){
       // Snow follows the slope facing the light; a wash at the foot separates the next ridge.
       g.fillStyle=day?'#fffce7':'#afcde4';
       for(let x=0;x<w;x+=ratio){
-        const y=ridge(x),slope=(ridge(x+ratio*5)-y)/(ratio*5);
+        const y=ridgeY[x|0],slope=(ridgeY[Math.min(w,Math.round(x+ratio*5))]-y)/(ratio*5);
         if(y>=sea||slope*(x<w/2?1:-1)<.08)continue;
         const size=Math.min(sea-y,(.2+flake())*(sea-y)*.41);
         g.globalAlpha=(day?.14:.085)*flake();g.beginPath();g.moveTo(x,y);
@@ -79,7 +82,7 @@ export function skyField(canvas,day,ratio,horizon){
     }
     g.fillStyle=shade;
     for(let x=0;x<w;x+=ratio*(.35+random()*2)){
-      const y=ridge(x),size=(.003+random()**3*.033)*u*edge(x)**3*(n-2);
+      const y=ridgeY[x|0],size=(.003+random()**3*.033)*u*edge(x)**3*(n-2);
       if(y>sea||size<1)continue;
       g.beginPath();g.moveTo(x,y-size);
       for(const side of [-1,1]){

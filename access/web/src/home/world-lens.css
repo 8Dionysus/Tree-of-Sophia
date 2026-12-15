@@ -1,0 +1,117 @@
+/* Inside a bonsai, the sky and water stay where the eye left them. */
+.bonsai-lens{
+  position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;background:linear-gradient(90deg,transparent 20%,color-mix(in srgb,var(--ground) 78%,transparent) 68%,color-mix(in srgb,var(--ground) 88%,transparent));
+  color:var(--text);overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+  --metal:color-mix(in srgb,var(--accent) 53%,transparent);--dim:color-mix(in srgb,var(--text) 63%,transparent)
+}
+.bonsai-lens::backdrop{background:transparent}
+.bonsai-lens button,.lens-enter{
+  font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit;text-decoration:none;
+  -webkit-tap-highlight-color:transparent
+}
+.bonsai-lens :is(button,a):focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.lens-bar{display:flex;align-items:center;gap:6px;height:72px;box-sizing:border-box;padding:env(safe-area-inset-top) 3vw 0;font:500 14px system-ui,sans-serif;color:var(--ink)}
+.lens-bar button{min-height:42px;min-width:42px;text-align:center}
+.lens-bar .lens-back{margin-right:auto;font-weight:400}
+.lens-back::before{content:'←';margin-right:12px;color:var(--accent)}
+.lens-bar .lens-prev,.lens-bar .lens-next{font:28px/1 Georgia,serif;border:1px solid var(--rule);border-radius:50%;padding-bottom:5px}
+.lens-count{letter-spacing:.13em;margin:0 8px;font-size:12px;font-variant-numeric:tabular-nums}
+.lens-bar .world-motion{position:static;margin-left:14px}
+.lens-bar button:hover{color:var(--accent);border-color:currentColor}
+.lens-main{
+  display:grid;grid-template-columns:57% 36%;align-items:center;justify-content:space-between;box-sizing:border-box;
+  min-height:calc(100% - 72px);padding:8px 6vw max(50px,env(safe-area-inset-bottom));width:min(100%,1680px);margin:auto
+}
+.lens-stage{position:relative;width:min(100%,80vh);aspect-ratio:1;justify-self:center;isolation:isolate}
+.lens-stage::before{content:'';position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 65%),color-mix(in srgb,var(--ground) 55%,transparent);box-shadow:0 0 90px var(--ground)}
+.lens-face{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--metal);stroke-width:.8}
+.lens-face ellipse{opacity:.63}
+.lens-track{stroke-width:1.5;stroke:var(--metal)}
+.lens-sector,.lens-sector path{transition:opacity .24s,stroke .24s}
+.lens-empty{stroke:var(--dim)}
+.lens-full{stroke:var(--accent)}
+.lens-hit{stroke:transparent;stroke-width:52;pointer-events:stroke;cursor:pointer}
+.is-reading .lens-sector:not(.is-lit){opacity:.14}
+.lens-sector.is-lit .lens-empty{stroke:var(--ink)}
+.lens-sector.is-lit .lens-track{stroke:var(--accent);stroke-width:3}
+.lens-sector.is-lit .lens-full{filter:drop-shadow(0 0 3px var(--accent))}
+.lens-tree{position:absolute;width:65%;height:65%;left:17.5%;top:15.5%;pointer-events:none}
+.lens-tree .home-tree{display:block;width:100%;height:100%}
+.lens-readout{position:absolute;inset:80% 4% auto;color:var(--ink);text-align:center;font:500 clamp(12px,1vw,16px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px var(--ground)}
+.lens-notes{max-width:470px;min-width:0}
+.lens-title{font:400 clamp(30px,min(4.1vw,7vh),68px)/1.13 Sophia,Georgia,serif;color:var(--ink);margin:0;letter-spacing:-.035em;overflow-wrap:anywhere}
+.lens-summary{font:italic 400 clamp(15px,1.38vw,22px)/1.4 Sophia,Georgia,serif;margin:10px 0 0;text-wrap:balance}
+.lens-notes .lens-total{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--accent);min-height:40px;margin:clamp(6px,2.3vh,28px) 0 3px}
+.lens-total[aria-pressed=false]::after{content:' ↺'}
+.lens-groups{border-top:1px solid var(--metal)}
+.lens-groups .lens-row{display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;min-height:clamp(38px,5.2vh,56px);position:relative;border-bottom:1px solid var(--rule)}
+.lens-row::after{content:'';position:absolute;bottom:-1px;left:0;width:calc(100% * var(--portion));background:var(--accent);height:1px}
+.lens-row.is-lit,.lens-row[aria-pressed=true]{color:var(--accent)}
+.lens-row.is-lit .lens-kind::before,.lens-row[aria-pressed=true] .lens-kind::before{content:'✦';position:absolute;right:calc(100% + 7px);font-size:.75em}
+.lens-kind{font:400 clamp(15px,1.25vw,19px)/1.25 Sophia,Georgia,serif}
+.lens-n{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.lens-legend{display:flex;align-items:center;gap:20px;font:12px/1.4 system-ui,sans-serif;margin:15px 0;color:var(--text)}
+.lens-legend span::before{content:'';display:inline-block;width:3px;height:10px;margin-right:7px;background:var(--dim)}
+.lens-legend .lens-held::before{background:var(--accent)}
+.lens-notes .lens-enter{display:inline-flex;gap:30px;align-items:center;padding:0 23px;border-radius:999px;font:500 15px system-ui,sans-serif;min-height:48px;margin-top:12px;color:var(--ground);background:var(--accent)}
+.lens-enter::after{content:'→';font-size:21px}
+.lens-enter:hover{background:var(--ink)}
+@keyframes lens-appear{from{opacity:0;transform:rotate(-14deg) scale(.86)}}
+@keyframes lens-rise{from{opacity:0;transform:translateY(15px)}}
+@keyframes lens-bough{0%,100%{transform:translate(0,0)}53%{transform:translate(1.5px,-2px)}}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) .lens-face{animation:lens-appear .72s cubic-bezier(.24,.75,.32,1)}
+  .world:not(.is-still) .lens-notes{animation:lens-rise .45s .08s ease-out backwards}
+  .world:not(.is-still) .lens-tree .tree-star{animation:starlight 4s calc(var(--t,0)*-1s) ease-in-out infinite}
+  .world:not(.is-still) .lens-tree .tree-pad{animation:lens-bough 6s calc(var(--p,0)*-.56s) ease-in-out infinite}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:550px){
+  .bonsai-lens{background:linear-gradient(transparent 18%,color-mix(in srgb,var(--ground) 88%,transparent) 52%,var(--ground) 95%)}
+  .lens-bar{height:54px;padding-inline:14px;gap:0;font-size:13px}
+  .lens-count{margin-inline:6px;font-size:11px}
+  .lens-bar .world-motion{margin-left:6px}
+  .lens-main{display:flex;flex-direction:column;gap:2px;padding:0 7vw max(28px,env(safe-area-inset-bottom));justify-content:center;min-height:calc(100% - 54px)}
+  .lens-stage{width:min(90vw,38vh);flex:none}
+  .lens-main:has(.lens-row:nth-child(7)) .lens-stage{width:min(86vw,35vh)}
+  .lens-notes{width:100%}
+  .lens-title{font-size:clamp(26px,7vw,36px)}
+  .lens-summary{margin-top:5px;font-size:14px}
+  .lens-notes .lens-total{margin:6px 0 0;font-size:13px;min-height:32px}
+  .lens-groups .lens-row{min-height:39px}
+  .lens-legend{margin:10px 0 5px}
+  .lens-notes .lens-enter{width:100%;box-sizing:border-box;justify-content:space-between;min-height:44px;margin-top:6px}
+  .lens-readout{inset:94% -6% auto;font-size:11px}
+}
+@media(min-width:551px) and (orientation:landscape) and (max-height:640px){
+  .lens-bar{height:50px}
+  .lens-main{grid-template-columns:46% 49%;padding:8px 4vw 30px;align-items:start}
+  .lens-title{font-size:26px}
+  .lens-stage{position:sticky;top:6px;width:min(100%,85vh)}
+  .lens-notes .lens-total,.lens-summary{margin:4px 0}
+  .lens-notes .lens-total,.lens-groups .lens-row{min-height:34px}
+  .lens-legend{margin:8px 0 0}
+}
+
+body:has(.bonsai-lens[open]) #tos-app-shell{--tos-strip-visibility:hidden}
+.lens-face circle:first-of-type{opacity:.45}
+.lens-needle{fill:var(--accent);stroke:var(--accent);pointer-events:none}
+.lens-needle circle{fill:none}
+.lens-stage{touch-action:pan-y pinch-zoom}
+.lens-tree .tree-petals{transform-box:fill-box;transform-origin:center}
+@keyframes lens-drift{0%{opacity:0;transform:translate(-5%,-43%) rotate(3deg)}35%{opacity:.9}70%{opacity:.66}100%{opacity:0;transform:translate(3%,25%) rotate(-5deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) .lens-needle{transition:transform .52s cubic-bezier(.2,.72,.16,1)}
+  .world:not(.is-still) .lens-tree .tree-petals{animation:lens-drift 7s -2s linear infinite}
+}
+.world.is-still .bonsai-lens *{transition:none;animation:none}
+.bonsai-lens .lens-glass{position:absolute;inset:17.5%;cursor:zoom-in;border-radius:50%;touch-action:pan-y pinch-zoom}
+.lens-glass svg{position:absolute;right:5%;bottom:8%;width:21px;height:21px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;padding:9px;border:1px solid var(--rule);border-radius:50%;background:var(--raised);pointer-events:none}
+.bonsai-lens .lens-glass[aria-pressed=true]{cursor:zoom-out;touch-action:none}
+.lens-glass[aria-pressed=true] path:last-of-type{display:none}
+.lens-tree.is-zoomed{top:17.5%;clip-path:circle(50%);background:color-mix(in srgb,var(--ground) 74%,transparent)}
+.lens-tree.is-zoomed .home-tree{transform:scale(var(--magnification))}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) .lens-tree .home-tree{transition:transform .32s cubic-bezier(.22,.73,.28,1)}
+}
+@media(max-width:550px){.lens-glass svg{right:-1%;bottom:3%;padding:7px;width:18px;height:18px}}

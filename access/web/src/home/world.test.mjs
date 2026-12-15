@@ -9,6 +9,7 @@ import {graftRings,readWorld,worldInputs} from '../../tools/world/stands.mjs';
 import {bezier,growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
 import {facingYaw,restYaw,settleLabels,worldFrame,worldLabels,LIMITS} from './world.mjs';
 import {nextStep,questsByGroups,questsByStand,rememberPlace,readWalk} from './world-memory.mjs';
+import {graduation} from './world-lens.mjs';
 import {projectPoint} from '../../constructor/sky-camera.mjs';
 import {WORLD,STANDS} from '../public-research/stands.mjs';
 import keymap from '../../../contracts/keymap.v1.json' with {type:'json'};
@@ -45,6 +46,14 @@ describe('the stands of the world',()=>{
     expect(growTree(world).branches.map(branch=>branch.id)).toEqual(['antiquity','ethics']);
   });
 
+  it('engraves exactly the linked and unlinked counts, including incomplete columns on dense rings',()=>{
+    for(const {rings} of WORLD.stands){
+      const scale=graduation(rings);
+      expect(scale.map(({kind,marks})=>[kind,...marks.map(path=>path.split('M').length-1)]))
+        .toEqual(rings.map(({kind,toMint,resolved})=>[kind,toMint,resolved]));
+    }
+  });
+
   it('count a graft map ring by ring and skip what is not a ring',()=>{
     expect(graftRings({schema:'x',checked:{date:'d'},works:{a:{status:'resolved'},b:{status:'to-mint'}},places:{}})).toEqual([{kind:'works',resolved:1,toMint:1}]);
   });
@@ -71,9 +80,12 @@ describe('the Tree as geometry',()=>{
       expect(lit).toBe(twig.resolved?Math.max(1,Math.round(twig.leaves.length*twig.resolved/count)):0);
     }
   });
-  it('grows each next branch higher on the trunk and keeps the crown above every branch',()=>{
-    const roots=tree.branches.map(branch=>branch.curve[0][1]);
-    for(let i=1;i<roots.length;i++)expect(roots[i]).toBeLessThan(roots[i-1]);
+  it('places Zarathustra nearest the crown without changing the sequence of grafts',()=>{
+    const byHeight=[...tree.branches].sort((a,b)=>a.curve[0][1]-b.curve[0][1]);
+    expect(byHeight[0].id).toBe('zarathustra');
+    expect(byHeight.at(-1).id).toBe('antiquity');
+    expect(tree.branches.map(b=>b.id)).toEqual(WORLD.stands.map(s=>s.id));
+    for(const [i,b] of byHeight.entries())expect(b.tier).toBe(byHeight.length-1-i);
     expect(Math.min(...treePoints(tree).map(point=>point[1]))).toBe(tree.crown[1]);
     expect(pathStones(4)).toHaveLength(4);
   });
@@ -181,7 +193,7 @@ describe('the camera in a person\'s hands',()=>{
       // Opening a wide detail under the mouse must not switch sides between pointerenter and click.
       const targets=()=>world.look().stands.map(({id,x,y,side})=>({id,x,y,side}));
       const before=targets();
-      for(const link of host.querySelectorAll('.world-link')){
+      for(const link of host.querySelectorAll('.world-sign')){
         Object.defineProperty(link,'offsetWidth',{value:335});
         link.dispatchEvent(new window.Event('pointerenter'));
         expect(targets()).toEqual(before);
