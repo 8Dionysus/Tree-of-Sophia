@@ -46,19 +46,11 @@ const LOADERS=Object.freeze({
     import('../../../../bonsai/zarathustra/places.json'),
     import('../../../../bonsai/zarathustra/identities.json'),
     import('../../../../bonsai/shared/coastlines.json'),
-    Promise.all([
-      import('../../../../bonsai/zarathustra/core/core.json'),
-      import('../../../../bonsai/zarathustra/core/concepts.json'),
-      import('../../../../bonsai/zarathustra/core/figures.json'),
-      import('../../../../bonsai/zarathustra/core/links.json'),
-      import('../../../../bonsai/zarathustra/core/chains.json'),
-      import('../../../../bonsai/zarathustra/core/proposed.json'),
-      import('../../../../bonsai/zarathustra/core/voices.json'),
-      import('../../../../bonsai/zarathustra/core/place-relations.json'),
-      import('../../../../bonsai/zarathustra/core/semantic-uses.json'),
-    ]).then(([manifest,concepts,figures,links,chains,proposed,voices,placeRelations,semanticUses])=>({manifest:json(manifest),concepts:json(concepts),figures:json(figures),links:json(links),chains:json(chains),proposed:json(proposed),voices:json(voices),placeRelations:json(placeRelations),semanticUses:json(semanticUses)})),
+    import('./bonsai/zarathustra/core.mjs').then(json),
+    // These readings already live in the shared reader. Keep the data chunk independent of the app.
+    import('../../../../bonsai/zarathustra/core/semantic-uses.json',{with:{type:'json'}}).then(json),
     renderingsOf('zarathustra'),
-  ]).then(([chronology,places,identities,basemap,core,renderings])=>({chronology:json(chronology),places:json(places),identities:json(identities),basemap:json(basemap),core,renderings})),
+  ]).then(([chronology,places,identities,basemap,core,semanticUses,renderings])=>({chronology:json(chronology),places:json(places),identities:json(identities),basemap:json(basemap),core:{...core,semanticUses},renderings})),
   // The Population stand reads its members and their lives; the graft map stays with the export.
   population:()=>Promise.all([
     import('../../../../bonsai/population/population.json'),
@@ -76,10 +68,21 @@ const loading=new Map();
 const TERMS=import.meta.glob('../../../../bonsai/*/terms.json',{import:'default'});
 const termsOf=profile=>TERMS[`../../../../bonsai/${profile}/terms.json`]?.()??Promise.resolve(null);
 
+// The module loader reuses successful imports. Allow a single retry of a failed
+// data fetch before rejecting the shared promise, without restarting the reader.
+async function readStand(profile){
+  const read=()=>Promise.all([LOADERS[profile](),termsOf(profile)]);
+  try{return await read();}
+  catch(error){
+    if(!(error instanceof TypeError))throw error;
+    return read();
+  }
+}
+
 /** Load a stand's bonsai modules once; later calls share the same load. */
 export function loadBonsai(profile){
   if(!LOADERS[profile])return Promise.resolve(null);
-  if(!loading.has(profile))loading.set(profile,Promise.all([LOADERS[profile](),termsOf(profile)]).then(([modules,terms])=>(BONSAI[profile]=Object.freeze({...BONSAI[profile],...modules,terms}))).catch(error=>{loading.delete(profile);throw error;}));
+  if(!loading.has(profile))loading.set(profile,readStand(profile).then(([modules,terms])=>(BONSAI[profile]=Object.freeze({...BONSAI[profile],...modules,terms}))).catch(error=>{loading.delete(profile);throw error;}));
   return loading.get(profile);
 }
 

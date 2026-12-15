@@ -25,16 +25,24 @@ function routeOf(url,origin){
 async function cached(store,key,options){
   try{return await (await caches.open(store)).match(key,options);}catch{return undefined;}
 }
+// A gateway can return HTML with a successful status. Never pin that response
+// to a module's permanent URL, including when saving a stand for offline use.
+function usable(url,response){
+  if(!response?.ok||response.status===206)return false;
+  if(!new URL(url).pathname.endsWith('.js'))return true;
+  return response.status===200&&/^(?:application|text)\/(?:java|ecma)script(?:\s*;|$)/i.test(response.headers.get('content-type')??'');
+}
 async function fresh(event,store,key){
   const response=await fetch(event.request);
-  if(response.ok&&response.status!==206){
+  if(usable(event.request.url,response)){
     const copy=response.clone();
     event.waitUntil(caches.open(store).then(cache=>cache.put(key,copy)).catch(()=>{}));
   }
   return response;
 }
 async function immutable(event){
-  return await cached(IMMUTABLE,event.request) ?? fresh(event,IMMUTABLE,event.request);
+  const kept=await cached(IMMUTABLE,event.request);
+  return usable(event.request.url,kept)?kept:fresh(event,IMMUTABLE,event.request);
 }
 // A stand's private view state does not belong in the cache key. Its language does.
 function pageKey(url){
@@ -49,7 +57,8 @@ async function page(event){
 }
 async function root(event){
   const request=event.request;
-  const kept=await cached(ROOT,request,{ignoreSearch:true});
+  const saved=await cached(ROOT,request,{ignoreSearch:true});
+  const kept=usable(request.url,saved)?saved:null;
   const update=fresh(event,ROOT,request);
   if(!kept)return update;
   if(request.cache==='reload'||request.cache==='no-cache')return update.catch(()=>kept);
@@ -79,7 +88,11 @@ self.addEventListener('message',event=>{
       try{
         const name=route==='immutable'?IMMUTABLE:route==='page'?PAGES:route==='root'?ROOT:null;if(!name)throw new Error('not kept');
         const cache=await caches.open(name),key=route==='page'?pageKey(url):url.href;
-        if(!(await cache.match(key))){const response=await fetch(url.href,{credentials:'same-origin'});if(!response.ok)throw new Error(String(response.status));await cache.put(key,response);}
+        if(!usable(url.href,await cache.match(key))){
+          const response=await fetch(url.href,{credentials:'same-origin'});
+          if(!usable(url.href,response))throw new Error('unusable response');
+          await cache.put(key,response);
+        }
         report.done++;
       }catch{report.failed++;}
       if((report.done+report.failed)%25===0)port?.postMessage({...report,running:true});
