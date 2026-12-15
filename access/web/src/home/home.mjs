@@ -97,10 +97,10 @@ const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
 
-const enter=(stand,{paused})=>{
+const enter=(stand,{paused,origin})=>{
   const walk=readWalk(),place=walk.stands[stand.id]?.href,android=androidBuild&&lastPlace()?.stand===stand.id?lastPlace().href:null;
   const href=withLocale(next?.stand===stand.id&&next.why==='continue'?(place||stand.href):(android||stand.href));
-  window.tosCosmos?.carry?.(stand.id,paused);
+  window.tosCosmos?.carry?.(stand.id,paused,origin);
   location.assign(href);
 };
 // A fresh visit follows the system. Back returns to the light in which the branch was chosen.

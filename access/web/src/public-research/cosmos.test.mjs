@@ -18,6 +18,7 @@ test('the sky keeps to the site policy: no inline style, its mark by a relative 
   const script=read('../../public/cosmos.js'),style=read('../../public/cosmos.css');
   expect(script).not.toMatch(/createElement\(['"]style/);
   expect(style).toContain('url(tree-mark.svg)');
+  expect(existsSync(new URL('../../public/cosmos/weic2209a.jpg',import.meta.url))).toBe(true);
   expect(style).not.toMatch(/url\(\//);
   // Each near galaxy the sky names, and the atlas of the crowd, is drawn once and served beside the script.
   const plates=[...script.matchAll(/\{name:'([a-z]+)'/g)].map(match=>match[1]).concat('atlas');
@@ -25,7 +26,7 @@ test('the sky keeps to the site policy: no inline style, its mark by a relative 
   for(const name of plates)expect(existsSync(new URL(`../../public/cosmos/${name}.webp`,import.meta.url))).toBe(true);
 });
 
-test('a tap leaves home untouched and only the selected destination owns the brief cover',async()=>{
+test('one tap opens one deep field for the chosen stand, even when motion is paused',async()=>{
   const {Window}=await import('happy-dom');
   const page=(id,carry)=>{
     const w=new Window({url:'https://localhost/'+(id||'home')+'/?lang=ru'}),doc=w.document;
@@ -47,7 +48,10 @@ test('a tap leaves home untouched and only the selected destination owns the bri
     expect(reader.tosCosmos.handoff).toBe(true);
     expect(cover.dataset.tree).toBe('zarathustra');
     expect(cover.dataset.day).toBe('true');
-    expect(cover.querySelector('canvas,img')).toBeNull();
+    expect(cover.classList.contains('is-still')).toBe(true);
+    expect(cover.querySelector('.cosmos-deep').src).toContain('cosmos/weic2209a.jpg');
+    expect(cover.querySelectorAll('.cosmos-hero')).toHaveLength(5);
+    expect(cover.querySelectorAll('canvas').length).toBeLessThanOrEqual(1);
     expect(reader.sessionStorage.getItem('tos.cosmos.carry')).toBeNull();
     reader.tosCosmos.done();
     expect(cover.dataset.state).toBe('off');

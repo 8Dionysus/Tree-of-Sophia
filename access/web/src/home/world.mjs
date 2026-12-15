@@ -524,7 +524,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   // Back from the stand through the browser's history, the page is the one left: the door opens again.
   const reopen=event=>{if(event.persisted){entered=false;cancelEntry();visibility();}};
   window.addEventListener('pageshow',reopen);
-  async function go(id){
+  async function go(id,point){
     const stand=stands.get(id);if(!stand||entered)return;
     const ticket=++entry;
     touched=true;interrupt();
@@ -534,7 +534,11 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     entered=true;
     focused=id;onFocus(id);rememberPose(true);
     sound('door.open',id);
-    try{await enter(stand,{paused:paused||reducedMotion});}
+    // The light follows the touched branch, or the specimen under the magnifier.
+    // Keyboard and name activations start on the same crown.
+    const box=lens?.querySelector('.lens-tree')?.getBoundingClientRect();
+    const origin=point??(box?{x:box.x+box.width/2,y:box.y+box.height/2}:projectPoint(frameOf(),tree.branches.find(b=>b.id===id).tip));
+    try{await enter(stand,{paused:paused||reducedMotion,origin});}
     finally{entered=false;}
   }
   // The inspection button alone opens the lens. Names and branches always open their stand.
@@ -628,7 +632,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     }
     // Choose the branch the finger landed on. Wind, a moving pointer and a second
     // paint between press and release cannot turn this tap into a different choice.
-    if(branch)void go(branch.id);
+    if(branch)void go(branch.id,{x,y});
     else hover(null);
   };
   gesture('pointerup',release);

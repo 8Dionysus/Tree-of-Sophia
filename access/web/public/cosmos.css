@@ -6,48 +6,93 @@
 :is(.tos-cosmos,.bonsai-lens)[data-tree=population]{--tint:#b5e4ff;--aura:#3e80bf}
 .tos-cosmos[data-day=true],:root[data-site-theme=noon] .bonsai-lens{--brass:#84571e;--glint:#532e16}
 .sophia-dial{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;color:var(--brass);stroke:currentColor;stroke-width:1;pointer-events:none}
+/* A single cross-document dissolve, only when the old page has armed the
+   branch trip in pageswap. The live field already fills the incoming frame. */
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled){
+  @view-transition{navigation:auto}
+  :root:has(.tos-cosmos.is-handoff[data-state=on])::view-transition-old(root){mix-blend-mode:normal;animation:cosmos-depart .28s ease-in-out both;z-index:1}
+  :root:has(.tos-cosmos.is-handoff[data-state=on])::view-transition-new(root){mix-blend-mode:normal;animation:none}
+  /* On return, pass through the same photograph when the landscape has painted.
+     The map and landscape have separate opacity windows. */
+  :root[data-system-theme]::view-transition-group(root){
+    background:#071326 url(cosmos/weic2209a.jpg) 54% 66%/cover;
+    background-blend-mode:lighten
+  }
+  :root[data-system-theme][data-site-theme=noon]::view-transition-group(root){
+    background-color:#fcf5e4;background-blend-mode:difference
+  }
+  :root[data-system-theme]::view-transition-old(root){mix-blend-mode:normal;animation:cosmos-depart .2s ease-in both}
+  :root[data-system-theme]::view-transition-new(root){mix-blend-mode:normal;animation:cosmos-depart .3s .18s ease-in reverse both}
+  /* A history miss can rebuild the entire landscape. Hold the previous
+     snapshot until its replacement exists, with an escape if painting failed. */
+  :root[data-system-theme]:not(:has(.world-ground))::view-transition-old(root){animation:cosmos-hold 2s both}
+  :root[data-system-theme]:not(:has(.world-ground))::view-transition-new(root){opacity:0;animation:none}
+}
+@keyframes cosmos-hold{from,to{opacity:1}}
+@keyframes cosmos-depart{to{opacity:0}}
+
 .tos-cosmos{
-  --size:min(66vh,92vw,760px);--center:44%;
+  --size:min(54vh,75vw,700px);--focus:44;--center:calc(var(--focus) * 1%);
   position:fixed;inset:0;z-index:2147483000;contain:strict;overflow:hidden;text-align:center;
-  color:#fff4df;touch-action:none;user-select:none;-webkit-user-select:none;
-  --sky:#060d1c;--path:#3f71a65e;--mist:#514d995e;--vignette:#01050f91;--light:#ffde92
+  color:#fff4df;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--sky);
+  --sky:#040919;--light:#ffe2a3;--veil:#010514b0;--ink:#b1bfd7
 }
-.tos-cosmos[data-day=true]{
-  --sky:#fbf3df;--path:#62908e4d;--mist:#eecba966;--vignette:#c2a1753d;--light:#735324;color:#37291e
-}
+.tos-cosmos[data-day=true]{--sky:#fcf5e4;--veil:#f9eac2a6;--light:#93602b;--ink:#514537;color:#39200d}
 .tos-cosmos[data-state=off]{display:none}
 .tos-cosmos[data-state=leaving]{pointer-events:none}
 .tos-cosmos.is-handoff .cosmos-heading{display:none}
-.tos-cosmos.is-handoff .cosmos-title::after{display:none}
-.tos-cosmos.is-handoff .cosmos-sky{
-  background:radial-gradient(1px 1px at 19px 57px,var(--brass),transparent) 0 0/133px 157px,
-    radial-gradient(1px 1px at 60px 4px,var(--glint),transparent) 0 0/233px 187px;
-  opacity:.55
+.cosmos-field,.cosmos-deep,.cosmos-sky,.cosmos-near,.cosmos-field::after,.cosmos-heart::before,.cosmos-dial,.cosmos-dial::before,.cosmos-dial::after{
+  position:absolute;inset:0;pointer-events:none;transform-origin:50% var(--center)
 }
-.cosmos-field,.cosmos-sky,.cosmos-near,.cosmos-field::after,.cosmos-heart::before,.cosmos-dial,.cosmos-dial::before,.cosmos-dial::after{
-  position:absolute;inset:0;pointer-events:none
+.cosmos-field{background:
+  radial-gradient(ellipse at 80% 30%,#2565ad44,transparent 60%),
+  radial-gradient(ellipse at 12% 68%,#653e652b,transparent 50%),var(--sky)}
+.cosmos-field::after{content:'';background:
+  radial-gradient(ellipse 76% 85% at 50% var(--center),transparent 44%,var(--veil) 93%),
+  linear-gradient(transparent 65%,var(--veil))}
+.cosmos-deep{width:100%;height:100%;object-fit:cover;object-position:54% 66%;opacity:.79}
+.cosmos-plate{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% var(--center)}
+.cosmos-plane{position:absolute;width:0;height:0}
+.cosmos-hero{position:absolute;top:0;left:0;max-width:none;opacity:0;transition:opacity .34s ease-out}
+.cosmos-hero.is-ready{opacity:.94}
+.tos-cosmos[data-day=true] :is(.cosmos-deep,.cosmos-hero,.cosmos-plate){filter:invert(1) hue-rotate(178deg) sepia(.34)}
+.tos-cosmos[data-day=true] .cosmos-deep{opacity:.78}
+.tos-cosmos[data-day=true] .cosmos-hero.is-ready{opacity:.87}
+/* tree-crown positions, in each tree's 1000 × 1000 SVG viewBox.
+   The specimen occupies the middle 66% of the instrument. */
+.tos-cosmos[data-tree=zarathustra]{--crown-x:520;--crown-y:84}
+.tos-cosmos[data-tree=antiquity]{--crown-x:485;--crown-y:97}
+.tos-cosmos[data-tree=aesthetics]{--crown-x:646;--crown-y:89}
+.tos-cosmos[data-tree=population]{--crown-x:503;--crown-y:90}
+.cosmos-spark{
+  --unit:calc(var(--size) * .66 / 1000);
+  --tip-x:calc((var(--crown-x) - 500) * var(--unit));
+  --tip-y:calc((var(--crown-y) - 500) * var(--unit));
+  --dy:calc((var(--origin-y) - var(--focus)) * 1vh);
+  position:absolute;z-index:1;left:50%;top:var(--center);width:18vmin;height:18vmin;margin:-9vmin;
+  border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0 1%,var(--tint) 2%,color-mix(in srgb,var(--aura) 54%,transparent) 9%,transparent 56%)
 }
-.cosmos-field{
-  background:
-    radial-gradient(ellipse 50% 28% at 20% 56%,var(--mist),transparent 88%),
-    radial-gradient(ellipse 53% 45% at 85% 16%,var(--path),transparent 80%),
-    linear-gradient(157deg,transparent 28%,var(--path) 43%,transparent 49%,var(--mist) 56%,transparent 68%),var(--sky)
+.cosmos-spark::before,.cosmos-spark::after{
+  content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--tint),transparent) center/100% 1px no-repeat;
+  rotate:30deg
 }
-.cosmos-field::after{content:'';background:radial-gradient(ellipse at 50% 45%,transparent 48%,var(--vignette) 99%)}
-.cosmos-sky,.cosmos-near{transform-origin:50% var(--center)}
-.cosmos-plate{width:100%;height:100%}
-.cosmos-hero{display:block;position:absolute;translate:-50% -50%;opacity:0;transition:opacity .55s ease-out}
-.cosmos-hero.is-ready{opacity:.54}
-.tos-cosmos[data-day=true] .cosmos-hero{filter:invert(1) hue-rotate(180deg) sepia(.38);mix-blend-mode:multiply}
-.tos-cosmos[data-day=true] .cosmos-hero.is-ready{opacity:.48}
+.cosmos-spark::after{rotate:-30deg}
+.cosmos-credit{
+  position:absolute;bottom:max(3.1vh,env(safe-area-inset-bottom));left:0;width:100%;
+  font:400 clamp(10px,1.32vmin,14px)/1.7 system-ui,sans-serif;letter-spacing:.04em;color:var(--ink);
+  text-shadow:0 0 4px var(--sky),0 1px 5px var(--sky)
+}
+.cosmos-plate-name{display:block;font-size:.97em;letter-spacing:.19em;text-transform:uppercase;color:var(--brass)}
 .cosmos-heart{
   position:absolute;left:50%;top:var(--center);width:var(--size);height:var(--size);
   margin:calc(-.5 * var(--size)) 0 0 calc(-.5 * var(--size))
 }
-.cosmos-heart::before{content:'';border-radius:50%;mask:radial-gradient(circle,#000 44%,transparent 70.5%);background:
-  radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--aura) 62%,transparent),transparent 61%),
-  radial-gradient(circle,var(--sky) 8%,color-mix(in srgb,var(--sky) 76%,transparent) 48%,transparent 70%)}
-.cosmos-dial::before,.cosmos-dial::after{content:'';border-radius:50%}
+.cosmos-heart::before{content:'';inset:-12%;background:
+  radial-gradient(circle at 50% 43%,color-mix(in srgb,var(--aura) 50%,transparent),transparent 43%),
+  radial-gradient(circle,var(--sky) 13%,color-mix(in srgb,var(--sky) 89%,transparent) 42%,transparent 66%)}
+.cosmos-dial{opacity:.85}
+.cosmos-dial::before,.cosmos-dial::after{transform-origin:center;content:'';border-radius:50%}
 .cosmos-dial::before{
   inset:8.5%;border:1px solid color-mix(in srgb,var(--brass) 54%,transparent);
   box-shadow:inset 0 0 32px color-mix(in srgb,var(--aura) 28%,transparent);
@@ -86,19 +131,49 @@
 .cosmos-heading::after{rotate:180deg}
 .cosmos-title{
   top:calc(var(--center) + var(--size)*.5 + 1.45vh);
-  font:400 clamp(26px,min(8vw,6.4vh),74px)/1.18 Sophia,'Noto Serif','DejaVu Serif',Georgia,serif;
-  letter-spacing:-.027em;text-shadow:0 1px 25px var(--sky)
+  font:400 clamp(24px,min(7.8vw,5.65vh),66px)/1.18 Sophia,'Noto Serif','DejaVu Serif',Georgia,serif;
+  letter-spacing:-.027em;text-shadow:0 0 5px var(--sky),0 2px 18px var(--sky),0 0 28px var(--sky)}
+.cosmos-title::before,.cosmos-title::after{
+  content:'';display:inline-block;vertical-align:middle;margin:0 .55em .12em;width:min(10vw,100px);height:1px;
+  background:linear-gradient(90deg,transparent,var(--brass))
 }
-.cosmos-title::after{content:'✧';display:block;margin-top:1.55vh;font:400 clamp(16px,2.7vmin,32px)/1 Georgia,serif;color:var(--brass)}
-@media(max-height:490px){.tos-cosmos{--size:61vh}.cosmos-title::after{display:none}}
+.cosmos-title::after{rotate:180deg}
+@media(max-aspect-ratio:9/10){
+  .tos-cosmos{--size:min(48vh,78vw)}
+  .cosmos-deep{object-position:62% 50%}
+  .cosmos-title{top:calc(var(--center) + var(--size)*.5 + 2vh)}
+}
+@media(max-height:510px){
+  .tos-cosmos{--size:51vh;--focus:41}
+  .cosmos-credit{bottom:2vh;font-size:10px}
+  .cosmos-plate-name{display:inline;margin-right:1em;letter-spacing:.08em}
+  .cosmos-heading{top:4vh}
+}
 @keyframes cosmos-orbit{to{transform:rotate(1turn)}}
-@keyframes cosmos-approach{from{transform:scale(1)}to{transform:scale(1.16)}}
-@keyframes cosmos-breathe{to{opacity:.66;transform:scale(1.14)}}
-@media(prefers-reduced-motion:no-preference){
-  .tos-cosmos:not(.is-still,.is-handoff) .cosmos-dial::after,.tos-cosmos:not(.is-still,.is-handoff) .cosmos-orbit{animation:cosmos-orbit 9s linear infinite}
-  .tos-cosmos:not(.is-still,.is-handoff) .cosmos-heart::before{animation:cosmos-breathe 3.2s ease-in-out alternate infinite}
-  .tos-cosmos:not(.is-still,.is-handoff) .cosmos-hero{animation:cosmos-approach 20s ease-in-out alternate infinite}
+@keyframes cosmos-deep{from{transform:scale(1)}to{transform:scale(1.18)}}
+@keyframes cosmos-drift{from{transform:scale(.92)}to{transform:scale(1.68)}}
+@keyframes cosmos-approach{from{transform:scale(var(--start))}to{transform:scale(var(--end))}}
+@keyframes cosmos-seed{
+  0%{transform:translate(var(--dx),var(--dy)) scale(.42);opacity:.75}
+  68%{transform:translate(var(--tip-x),var(--tip-y)) scale(1.26);opacity:1}
+  100%{transform:translate(var(--tip-x),var(--tip-y)) scale(.48);opacity:0}
 }
+@keyframes cosmos-resolve{
+  0%,13%{opacity:0;transform:scale(.66)}
+  78%{opacity:1}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes cosmos-caption{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .tos-cosmos:not(.is-still) .cosmos-deep{animation:cosmos-deep 10s cubic-bezier(.19,.43,.5,1) both}
+  .tos-cosmos:not(.is-still) .cosmos-plate{animation:cosmos-drift 5.5s cubic-bezier(.22,.44,.46,.88) both}
+  .tos-cosmos:not(.is-still) .cosmos-plane{animation:cosmos-approach 3.6s cubic-bezier(.16,.42,.6,.88) both}
+  .tos-cosmos:not(.is-still) .cosmos-spark{animation:cosmos-seed .81s .1s cubic-bezier(.35,.15,.22,1) both}
+  .tos-cosmos:not(.is-still) .cosmos-heart{animation:cosmos-resolve .68s .21s cubic-bezier(.22,.65,.22,1) both}
+  .tos-cosmos:not(.is-still) .cosmos-dial::after,.tos-cosmos:not(.is-still) .cosmos-orbit{animation:cosmos-orbit 9s linear infinite}
+  .tos-cosmos:not(.is-still) :is(.cosmos-heading,.cosmos-title){animation:cosmos-caption .49s .38s ease-out both}
+}
+.tos-cosmos.is-still *{transition:none!important}
 @media(prefers-reduced-motion:reduce){.tos-cosmos *{transition:none!important}}
 
 /* The static entry is only parsed by browsers with scripting disabled. */

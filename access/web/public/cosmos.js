@@ -1,5 +1,5 @@
-// One navigation, one owner. Home hands the chosen branch to the next document.
-// Only the arriving page can paint a cover and it retires as soon as the reader is ready.
+// One flight, owned by the arriving stand. Its distant plane is Webb's first
+// deep field (public/cosmos/weic2209a.txt). The foreground is the Tree's art.
 (function(){
   'use strict';
   const script=document.currentScript,root=document.documentElement;
@@ -61,13 +61,48 @@
     return svg;
   }
 
-  function carry(id,paused=false){
+  const photograph=plates+'weic2209a.jpg';
+  const economical=navigator.connection?.saveData;
+  const galaxies=[
+    {name:'whirlpool',x:80,y:55,tall:[78,74],size:44,tilt:-17,flat:.83,depth:1},
+    {name:'barred',x:19,y:31,tall:[23,21],size:38,tilt:32,flat:.61,depth:.84},
+    {name:'sunflower',x:89,y:17,tall:[85,12],size:23,tilt:-42,flat:.72,depth:.5},
+    {name:'sombrero',x:27,y:83,tall:[23,80],size:37,tilt:-11,flat:1,depth:.78},
+    {name:'hoag',x:10,y:61,tall:[12,57],size:16,tilt:12,flat:.94,depth:.33}
+  ];
+
+  let from,departing=false;
+  function carry(id,paused=false,origin){
     if(!TREES.includes(id))return;
-    try{sessionStorage.setItem(carryKey,JSON.stringify({id,at:Date.now(),day:root.dataset.siteTheme==='noon',paused}));}catch{}
+    const unit=n=>Math.max(0,Math.min(1,n));
+    const x=origin?unit(origin.x/innerWidth):.5,y=origin?unit(origin.y/innerHeight):.44;
+    try{
+      sessionStorage.setItem(carryKey,JSON.stringify({id,at:Date.now(),day:root.dataset.siteTheme==='noon',paused,x,y}));
+      departing=!paused&&!reduced?.matches;
+    }catch{}
   }
   window.tosCosmos={carry,compass};
-  if(!opening)return;
-  let from;
+  // Only travel between a stand and the Tree. Never replay the instrument
+  // on the way back, including when the browser rebuilds the home document.
+  window.addEventListener('pageswap',e=>{
+    const url=e.activation?.entry?.url;
+    const path=url&&new URL(url).pathname;
+    const returning=opening&&!from?.paused&&(path==='/'||path?.endsWith('/home/'));
+    if(!departing&&!returning)e.viewTransition?.skipTransition();
+    departing=false;
+  });
+  if(!opening){
+    // Warm the photograph after the landscape, never on the click's critical path.
+    if(!economical)window.addEventListener('load',()=>{
+      const warm=()=>{
+        if(document.hidden||departing)return;
+        const image=new Image();
+        image.fetchPriority='low';image.decoding='async';image.src=photograph;
+      };
+      if(window.requestIdleCallback)window.requestIdleCallback(warm);else setTimeout(warm,0);
+    },{once:true});
+    return;
+  }
   try{
     const saved=JSON.parse(sessionStorage.getItem(carryKey));sessionStorage.removeItem(carryKey);
     const age=Date.now()-saved?.at;
@@ -85,112 +120,151 @@
   host.dataset.day=String(day);
   if(TREES.includes(stand))host.dataset.tree=stand;
   if(from)host.classList.add('is-handoff');
-  host.classList.toggle('is-still',!!(from?.paused||reduced?.matches));
-  const field=make('cosmos-field',host),heart=make('cosmos-heart',host);
+  const still=()=>from?.paused||reduced?.matches||!host.animate;
+  host.classList.toggle('is-still',!!still());
+  const field=make('cosmos-field',host);
+  const deep=make('cosmos-deep',field,'img');
+  deep.alt='';deep.fetchPriority='high';deep.decoding='async';
+  deep.src=photograph;
+  deep.onerror=()=>deep.remove();
   const sky=make('cosmos-sky',field),near=make('cosmos-near',field);
-  const dial=make('cosmos-dial',heart);
-  dial.append(compass());
+  const heart=make('cosmos-heart',host),dial=make('cosmos-dial',heart);
+  dial.append(compass());make('cosmos-orbit',dial);
   make('cosmos-mark',heart);
-  make('cosmos-heading',host).textContent=brand[localeNow()]||brand.en;
-  make('cosmos-title',host).textContent=titleFor(stand);
+  const heading=make('cosmos-heading',host),title=make('cosmos-title',host);
+  heading.textContent=brand[localeNow()]||brand.en;title.textContent=titleFor(stand);
+  const credit=make('cosmos-credit',host);
+  make('cosmos-plate-name',credit,'span').textContent='Webb / NIRCam  ·  SMACS 0723';
+  make('cosmos-attribution',credit,'span').textContent='NASA, ESA, CSA, and STScI  ·  CC BY 4.0';
+  if(from&&!still()){
+    const spark=make('cosmos-spark',host);
+    spark.style.setProperty('--dx',((from.x??.5)-.5)*100+'vw');
+    spark.style.setProperty('--origin-y',(from.y??.44)*100);
+  }
   (document.body||root).append(host);
+  const started=performance.now();
 
-  // One bounded, transparent plate. The wash underneath is CSS and survives a
-  // lost canvas. A faint angled band of dust, point stars and diffraction spikes at three depths.
-  function stars(day){
+  // The two near planes have perspective: screen displacement grows as the
+  // inverse of the remaining distance. Only their transforms move after paint.
+  const portrait=window.matchMedia?.('(max-aspect-ratio: 9/10)');
+  function compose(){
+    const tall=portrait?.matches;
+    for(const [i,el] of [...near.children].entries()){
+      const spec=galaxies[i],at=tall?spec.tall:[spec.x,spec.y];
+      el.style.left=at[0]+'%';el.style.top=at[1]+'%';
+      el.style.transformOrigin=(50-at[0])+'vw calc((var(--focus) - '+at[1]+') * 1vh)';
+    }
+  }
+  if(!economical){
+    for(const spec of galaxies){
+      const plane=make('cosmos-plane',near),image=make('cosmos-hero',plane,'img');
+      image.alt='';image.draggable=false;image.decoding='async';
+      image.style.width=spec.size+'vmin';
+      image.style.transform='translate(-50%,-50%) rotate('+spec.tilt+'deg) scaleY('+spec.flat+')';
+      plane.style.setProperty('--start',1/(1+spec.depth*.19));
+      plane.style.setProperty('--end',1/(1-spec.depth*.19));
+      image.onload=()=>image.classList.add('is-ready');
+      image.onerror=()=>image.remove();
+      image.src=plates+spec.name+'.webp';
+    }
+    compose();
+    portrait?.addEventListener?.('change',compose);
+  }
+
+  // One bounded transparent sheet replaces the old stack of full-screen
+  // bitmaps. No per-frame drawing, pixel reads or dependency on a GPU context.
+  function stars(){
     const w=innerWidth||1280,h=innerHeight||800;
-    const density=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1600000/(w*h)));
+    const density=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1.6e6/(w*h)));
     const c=make('cosmos-plate',sky,'canvas');
     c.width=Math.round(w*density);c.height=Math.round(h*density);
     const g=c.getContext('2d',{willReadFrequently:true});if(!g)return;
     g.scale(density,density);
     let seed=481;
     const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-    const colours=day?['#324d68','#876137','#536886']:['#e0eeff','#ffdc9c','#91bbff'];
-    for(let i=0;i<Math.min(8500,w*h/160+480);i++){
-      const x=rand()*w,n=rand()+rand()+rand()-1.5;
-      const y=i%3?rand()*h:h*(.75-x/w*.55+n*.24);
-      const r=.32+rand()**8*1.05;
-      g.fillStyle=colours[i%3];g.globalAlpha=(day?.43:.88)*(.13+rand()*.87)*(i%3?1:.76);
+    const colours=day?['#253d67','#856235','#407495']:['#d0e6ff','#ffda9e','#96c3ff'];
+    for(let i=0;i<Math.min(2000,w*h/900+190);i++){
+      const x=rand()*w,y=rand()*h,r=.48+rand()**6*1.17;
+      g.fillStyle=colours[i%3];g.globalAlpha=.12+rand()*.63;
       g.fillRect(x,y,r,r);
-      if(i%131===1){
-        const d=2+rand()*5;
-        g.globalAlpha=day?.51:.88;
-        g.beginPath();g.moveTo(x,y-d);g.quadraticCurveTo(x,y,x+d*.78,y);
-        g.quadraticCurveTo(x,y,x,y+d);g.quadraticCurveTo(x,y,x-d*.78,y);
-        g.quadraticCurveTo(x,y,x,y-d);g.fill();
+      if(i%107===2){
+        // Six long, two shorter diffraction spikes, aligned with the Webb field.
+        const d=6+rand()*13;
+        g.save();g.translate(x,y);
+        const glow=g.createRadialGradient(0,0,0,0,0,d*.58);
+        glow.addColorStop(0,g.fillStyle);glow.addColorStop(.24,g.fillStyle+'5e');glow.addColorStop(1,'transparent');
+        g.fillStyle=glow;g.fillRect(-d,-d,2*d,2*d);
+        g.fillStyle=day?'#784d28':'#fff9ea';g.globalAlpha=.86;
+        for(const angle of [0,Math.PI/6,Math.PI/2,-Math.PI/6]){
+          const a=angle?d:d*.47;
+          g.save();g.rotate(angle);g.beginPath();g.moveTo(-a,0);g.lineTo(0,-.58);g.lineTo(a,0);g.lineTo(0,.58);g.fill();g.restore();
+        }
+        g.restore();
       }
     }
-    return [g,w,h,rand];
-  }
-  // The same hand-drawn plates used in the atlas, with the Sombrero kept edge-on.
-  const galaxies=[
-    {name:'whirlpool',x:83,y:30,size:38,tilt:-20},
-    {name:'barred',x:14,y:64,size:34,tilt:30},
-    {name:'sunflower',x:92,y:74,size:20,tilt:-43},
-    {name:'sombrero',x:20,y:18,size:29,tilt:-13},
-    {name:'hoag',x:66,y:88,size:11,tilt:10}
-  ];
-  let epoch=0;
-  function cosmos(day){
-    const generation=++epoch;
-    const plate=stars(day);
-    if(navigator.connection?.saveData)return;
-    // Start image requests only once this sky is actually used.
-    const compact=innerWidth<700||window.TosAndroid;
-    for(const spec of galaxies.slice(0,compact?2:galaxies.length)){
-      const image=make('cosmos-hero',near,'img');
-      image.alt='';image.decoding='async';image.draggable=false;
-      Object.assign(image.style,{left:spec.x+'%',top:(innerHeight>innerWidth*1.2?(spec.y<50?14:83):spec.y)+'%',width:spec.size+'vmin',rotate:spec.tilt+'deg'});
-      image.onload=()=>image.classList.add('is-ready');
-      image.onerror=()=>image.remove();
-      image.src=plates+spec.name+'.webp';
-    }
-    if(!plate||compact)return;
+    if(economical)return;
     const atlas=new Image();atlas.decoding='async';
     atlas.onload=()=>{
-      if(generation!==epoch)return;
-      const [g,w,h,rand]=plate,cell=atlas.naturalWidth/5;
-      g.globalAlpha=day?.15:.56;
-      for(let n=0;n<40;n++){
-        const x=w*rand(),y=h*rand(),r=12+rand()**2*40;
+      if(host.dataset.state!=='on')return;
+      const cell=atlas.naturalWidth/5;
+      g.globalAlpha=day?.48:.72;
+      for(let n=0;n<Math.min(52,10+w*h/24000);n++){
+        const x=w*rand(),y=h*rand(),r=12+rand()**2*39;
         g.save();g.translate(x,y);g.rotate(rand()*tau);
         g.drawImage(atlas,n%5*cell,Math.floor(n%25/5)*cell,cell,cell,-r/2,-r/2,r,r);g.restore();
       }
     };
     atlas.src=plates+'atlas.webp';
   }
+  try{stars();}catch{} // The real field and the instrument survive unavailable canvas.
 
-  // On a branch tap the actual map takes priority over the deep-sky decorations.
-  // No extra canvases, secondary image requests, spinning dials or minimum display time.
-  if(!from){
-    make('cosmos-orbit',dial);
-    try{cosmos(day);}catch{} // The opaque CSS plate survives loss of the drawing context.
-  }
-  let deadline=setTimeout(done,45000);
+  let ready=false,skip=false,deadline=setTimeout(reset,45000);
   function reset(){
+    if(host.dataset.state==='off')return;
     clearTimeout(deadline);
-    epoch++;
     host.dataset.state='off';
-    host.replaceChildren();
+    portrait?.removeEventListener?.('change',compose);
+    host.removeEventListener('click',advance);
+    host.getAnimations?.().forEach(animation=>animation.cancel());
+    window.removeEventListener('keydown',key,true);
     window.removeEventListener('pageshow',resume);
+    reduced?.removeEventListener?.('change',preference);
+    host.querySelectorAll('canvas').forEach(c=>{c.width=0;});
+    host.replaceChildren();
   }
   function resume(e){if(e.persisted)reset();}
-  function done(){
+  function leave(){
     if(host.dataset.state!=='on')return;
-    clearTimeout(deadline);
-    if(host.classList.contains('is-still')||reduced?.matches||document.hidden||!host.animate)return reset();
     host.dataset.state='leaving';
-    // Remove the silhouette and lettering first so an unrelated map can never
-    // be read through them. Animate the two flat plates in the native compositor.
-    for(const el of [heart,host.querySelector('.cosmos-heading'),host.querySelector('.cosmos-title')]){
-      el.animate([{opacity:1},{opacity:0}],{duration:110,fill:'forwards',easing:'ease-in'});
-    }
-    const reveal=host.animate([{opacity:1},{opacity:0}],{duration:155,delay:105,fill:'forwards',easing:'ease-out'});
+    // Fly past the foreground. The map becomes legible only once the specimen
+    // and its inscription have passed, so the two trees never overlap.
+    const out=(el,scale,ms)=>el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale('+scale+')'}],
+      {duration:ms,easing:'cubic-bezier(.42,0,.78,.48)',fill:'forwards'});
+    out(heart,1.24,255);out(title,1.05,190);out(heading,1.02,190);
+    out(near,1.42,515);out(sky,1.85,490);
+    const reveal=host.animate([{opacity:1},{opacity:0}],{delay:245,duration:315,fill:'forwards',easing:'ease-in-out'});
     reveal.onfinish=reveal.oncancel=reset;
-    deadline=setTimeout(reset,450);
+    deadline=setTimeout(reset,810);
   }
+  function done(){
+    if(ready||host.dataset.state!=='on')return;
+    ready=true;clearTimeout(deadline);
+    if(still()||skip||document.hidden)return reset();
+    // Loading and flight run concurrently. A long load owes no extra hold.
+    const remaining=1160-(performance.now()-started);
+    if(remaining>0)deadline=setTimeout(leave,remaining);else leave();
+  }
+  function advance(){skip=true;if(ready)reset();}
+  function key(e){
+    if(['Enter',' ','Escape'].includes(e.key)){
+      e.preventDefault();e.stopImmediatePropagation();advance();
+    }
+  }
+  function preference(e){if(e.matches){host.classList.add('is-still');advance();}}
   window.tosCosmos.done=done;
   window.tosCosmos.reset=reset;
   window.addEventListener('pageshow',resume);
+  window.addEventListener('keydown',key,true);
+  host.addEventListener('click',advance);
+  reduced?.addEventListener?.('change',preference);
 })();
