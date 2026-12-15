@@ -5,11 +5,23 @@ import {canonicalJSON} from '../../../../bonsai/lib/history-format.mjs';
 
 // The index's search belongs to the native query owner (tos-query, through the rules WASM): the index
 // hands it each item's canonical texts once and asks it per query.
-let SearchKernel=null;
+let SearchKernel=null,ReadingKernel=null;
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 export function configureResearchIndexSearch(runtime){
   if(typeof runtime?.ResearchIndexSearchV1!=='function')throw new TypeError('Research index search WASM rule is unavailable');
   SearchKernel=runtime.ResearchIndexSearchV1;
+  ReadingKernel=runtime.ReadingIndexSearchV1;
+}
+
+// The reading concordance shares the installed query runtime, but returns the
+// precise field of each hit, including citations beyond the public result page.
+export function createReadingSearch(fields){
+  if(!ReadingKernel)throw new Error('Reading index search WASM rule is not configured');
+  const native=new ReadingKernel(encoder.encode(JSON.stringify(fields)));
+  return {
+    search:query=>JSON.parse(decoder.decode(native.search(query))),
+    free:()=>native.free(),
+  };
 }
 const ZARATHUSTRA='also-sprach-zarathustra';
 const hasUnits=cite=>Array.isArray(cite?.u)&&cite.u.length>0&&cite.u.every(id=>typeof id==='string'&&id.length>0);

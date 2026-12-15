@@ -354,11 +354,12 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     section(parent,'question',record.question??essence.question);
     return true;
   }
-  function node(parent,id,{reference=false,bench=false}={}){
+  function node(parent,id,{reference=false,bench=false,reading=null}={}){
     const record=core.records[id];if(!record)return false;
     const essence=record.conception??record.essence??{},root=el('article',reference?'ps-core-card ps-kernel-reference':'ps-core-card');root.dataset.coreId=id;parent.append(root);
     const header=el('header','ps-kernel-header');const kindLine=el('p','ps-core-kind',t(kind(record)));header.append(kindLine);if(reference)header.append(el('h2','ps-kernel-title',name(id)));root.append(header);
-    if(record.work_scope?.roles?.length){const scope=el('section','ps-core-section');scope.append(el('h3','minor-title',t('figureScope')),el('p','',record.work_scope.roles.map(role=>t(role)).join(' · ')));if(record.work_scope.status)scope.append(el('small','ps-core-status',record.work_scope.status==='stand-proposal'?t('familyStatus'):record.work_scope.status));root.append(scope);}
+    const context=reading?document.createDocumentFragment():root;
+    if(record.work_scope?.roles?.length){const scope=el('section','ps-core-section');scope.append(el('h3','minor-title',t('figureScope')),el('p','',record.work_scope.roles.map(role=>t(role)).join(' · ')));if(record.work_scope.status)scope.append(el('small','ps-core-status',record.work_scope.status==='stand-proposal'?t('familyStatus'):record.work_scope.status));context.append(scope);}
     const short=essence.thesis??essence.who??record.reading?.reading??record.reading,lead=essence.thesis?'thesis':essence.who?'who':null;
     if(tr(short)){const summary=el('section','ps-kernel-summary');summary.append(el('h3','minor-title',t(essence.thesis?'thesis':record.reading?'proposalReading':'who')),el('p','body',tr(short)));root.append(summary);}
     section(root,'question',record.question??essence.question);
@@ -366,8 +367,10 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     else if(!record.conception&&!record.essence&&!record.chainId)status(kindLine,'held');
     else status(kindLine,essence.thesis?.status??essence.formula?.status??record.status);
     const keys=['essence','development','dimensions','links','witnesses','translations'];let showLinks;
-    actions(root,record,'node',reference?null:()=>showLinks?.(),{bench});
+    const tools=()=>actions(root,record,'node',reference?null:()=>showLinks?.(),{bench});
+    if(!reading)tools();
     formula(root,essence.formula??essence.formulas?.[0],tr(short));
+    if(reading){reading(root,context);tools();}
     if(reference||bench){
       // On the workbench every part lies open at its step of interpretation: the book's places with the source,
       // the links with the comparison, the rest with the reading.
