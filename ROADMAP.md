@@ -27,8 +27,9 @@ canon and derived representations.
 
 ## Current release contour
 
-The released software line is `v0.7.0`; its scope and compatibility notes are
-in [the release history](CHANGELOG.md). The maintained native
+The proposed software line is `v0.8.0`, pending exact-SHA release
+qualification. The latest published release remains `v0.7.0`; its scope and
+compatibility notes are in [the release history](CHANGELOG.md). The maintained native
 Rust foundation, transactional source updates and independent projections are
 implemented surfaces. Their existence does not establish production deployment
 or acceptance of every research input.
