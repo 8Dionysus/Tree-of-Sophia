@@ -29,17 +29,18 @@
 .entry-load-error p {
   margin:1.1rem auto 0; color:var(--quiet); max-width:26em; text-wrap:balance; font:400 clamp(16px,1.4vw,18px)/1.55 system-ui,sans-serif;
 }
+/* Keep the recovery actions legible even when the reader’s daytime button reset has already loaded. */
 .problem-actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 22px; margin:clamp(22px,4.6vh,44px) 0 0 }
-.problem-actions :is(a,button) {
+:root .entry-load-error .problem-actions :is(a,button) {
   box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 4px;
   background:none; border:0; color:var(--stars); text-decoration:none; font:500 15px/1.4 system-ui,sans-serif;
   cursor:pointer; text-underline-offset:5px;
 }
-.problem-actions :is(button,.problem-retry) {
+:root .entry-load-error .problem-actions :is(button,.problem-retry) {
   background:var(--stars); color:var(--night); border-radius:28px; padding:10px 24px; font-weight:600;
 }
-.problem-actions a:not(.problem-retry):hover { text-decoration:underline }
-.problem-actions :is(button,.problem-retry):hover { background:var(--heading) }
+:root .entry-load-error .problem-actions a:not(.problem-retry):hover { text-decoration:underline }
+:root .entry-load-error .problem-actions :is(button,.problem-retry):hover { background:var(--heading) }
 .entry-load-error :is(a,button):focus-visible { outline:2px solid var(--stars); outline-offset:5px }
 @media (max-width:560px) {
   .problem-actions { max-width:19rem; margin-inline:auto; column-gap:24px }
