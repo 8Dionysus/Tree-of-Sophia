@@ -126,15 +126,33 @@ export function worldPaint(day,tree,lake){
   const veins=new Path2D('M-9 0Q0-1 9 0M-5 0L-1-5M-4 0L0 5M0 0L4-4M1 0L5 3');
   const fingers=new Path2D('M-9 0L9 0M-7 0L3-6M-7 0L3 6M-7 0L-4-5M-7 0L-4 5');
   const half=new Path2D('M-8 0Q-1-1 11 0Q7 1 5 4C-2 9-8 6-8 0Z');
-  function blade(g,x,y,a,size,open,tone,dawn=false,quick=false){
-    g.save();g.translate(x,y);g.rotate(a);g.scale(size/18,size/18*(.89+.16*Math.cos(a)));
+  function printBlade(g,open,tone,dawn){
     const shape=dawn?maple:broad;
     g.fillStyle=open&&!dawn?gold:tone;g.fill(shape);
     g.fillStyle=dawn?'#64182a':shade;g.globalAlpha*=.47;g.fill(half);
-    if(!quick){
-      g.globalAlpha=Math.min(1,g.globalAlpha*1.86);
-      g.lineWidth=open?1.4:.79;g.strokeStyle=open?light:dawn?'#ffbf69':day?'#e4c988':'#243f41';
-      g.stroke(dawn?fingers:veins);
+    g.globalAlpha*=1.86;
+    g.lineWidth=open?1.4:.79;g.strokeStyle=open?light:dawn?'#ffbf69':day?'#e4c988':'#243f41';
+    g.stroke(dawn?fingers:veins);
+  }
+  // Cache just the ink of each species in this palette. Every blade keeps
+  // its own position, foreshortening, rotation, light and response to wind.
+  const prints=new Map();
+  function blade(g,x,y,a,size,open,tone,dawn=false){
+    const w=size/18,h=w*(.89+.16*Math.cos(a));
+    g.save();g.translate(x,y);g.rotate(a);
+    if(w>2){
+      g.scale(w,h);printBlade(g,open,tone,dawn);
+    }else{
+      const key=tone+(open?'+':'-')+(dawn?'m':'b');
+      let image=prints.get(key);
+      if(!image){
+        image=document.createElement('canvas');image.width=96;image.height=80;
+        const stamp=image.getContext('2d');
+        if(!stamp){g.scale(w,h);printBlade(g,open,tone,dawn);g.restore();return;}
+        stamp.setTransform(4,0,0,4,48,40);printBlade(stamp,open,tone,dawn);
+        prints.set(key,image);
+      }
+      g.drawImage(image,-12*w,-10*h,24*w,20*h);
     }
     g.restore();
   }
@@ -278,7 +296,7 @@ export function animate(g,art,scene,t,trace,pointed,life){
         if(open)glow(g,x,y,(15+response*14)*s,opacity*(.56+.22*flutter+response*.33));
         g.globalAlpha=unit(opacity*(open?1:.95)+flutter*.065);
         const colour=dawn?(leaf.size>1.16?(!art.day?'#ff9747':'#cb431b'):leaf.size<.96?'#c53438':tint):inspect?silver:tint;
-        blade(g,x,y,a,(dawn?17:open?17:15)*s,open,colour,dawn,quick);
+        blade(g,x,y,a,(dawn?17:open?17:15)*s,open,colour,dawn);
         if(open){
           g.fillStyle=light;
           star(g,x,y,s*(2.7+3.3*response+.75*flutter));

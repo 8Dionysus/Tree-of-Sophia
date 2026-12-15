@@ -92,6 +92,18 @@
     departing=false;
   });
   if(!opening){
+    // The old map must remain visible until its photographic backdrop
+    // has decoded, including when history has evicted the home page.
+    window.addEventListener('pagereveal',event=>{
+      const transition=event.viewTransition;
+      if(!transition)return;
+      root.dataset.returnField='waiting';
+      const image=new Image();
+      image.fetchPriority='high';image.src=photograph;
+      const show=state=>{if(root.dataset.returnField==='waiting')root.dataset.returnField=state;};
+      image.decode().then(()=>show('ready'),()=>show('missing'));
+      transition.finished.finally(()=>{delete root.dataset.returnField;});
+    });
     // Warm the photograph after the landscape, never on the click's critical path.
     if(!economical)window.addEventListener('load',()=>{
       const warm=()=>{
@@ -120,13 +132,13 @@
     mount=fn;
     if(host.dataset.state==='on')connect();
   };
-  window.tosCosmos.explore=()=>{
+  window.tosCosmos.explore=view=>{
     if(!mount||host.dataset.state!=='off')return;
-    show(true);
+    show(true,view);
   };
   let connect;
   show(false);
-  function show(inspect){
+  function show(inspect,map=null){
     const day=root.dataset.siteTheme==='noon';
     host.className='tos-cosmos';
     host.setAttribute('aria-hidden','true');
@@ -231,9 +243,18 @@
       };
       atlas.src=plates+'atlas.webp';
     }
-    try{stars();}catch{} // The real field and the instrument survive unavailable canvas.
+    // Let the photographic field reach the screen before painting dust.
+    // A fast skip must not populate the next visit with the old plate.
+    const paintStars=()=>{
+      if(!sky.isConnected||host.dataset.state!=='on')return;
+      try{stars();}catch{} // The field and instrument survive unavailable canvas.
+    };
+    if(inspect||still())paintStars();
+    else requestAnimationFrame(()=>setTimeout(paintStars,0));
 
-    let ready=inspect,held=false,skip=false,map=null,downAt=0,deadline;
+    let ready=inspect,held=false,skip=false,downAt=0,deadline,complete;
+    const finished=new Promise(resolve=>{complete=resolve;});
+    window.tosCosmos.finished=finished;
     if(!inspect)deadline=setTimeout(reset,45000);
     function hold(value){
       if(value===held||host.dataset.state!=='on')return;
@@ -241,7 +262,7 @@
       if(held){
         skip=false;
         downAt=performance.now();
-        if(ready)clearTimeout(deadline);
+        if(ready){clearTimeout(deadline);map?.coverMap?.(true);}
       }else{
         started+=performance.now()-downAt;
         if(ready)finish();
@@ -252,6 +273,7 @@
       clearTimeout(deadline);
       host.dataset.state='off';
       flight?.dispose();
+      map?.coverMap?.(false);
       flight=null;map=null;connect=null;
       window.tosCosmos.done=window.tosCosmos.reset=()=>{};
       host.removeAttribute('role');
@@ -264,6 +286,7 @@
       reduced?.removeEventListener?.('change',preference);
       host.querySelectorAll('canvas').forEach(c=>{c.width=0;});
       host.replaceChildren();
+      complete();
     }
     function resume(e){if(e.persisted)reset();}
     function leave(){
@@ -288,7 +311,9 @@
     function done(sky){
       if(ready||host.dataset.state!=='on')return;
       map=sky;ready=true;clearTimeout(deadline);
-      if(!held||skip)finish();
+      if(held&&!skip)map?.coverMap?.(true);
+      else finish();
+      return finished;
     }
     function finish(){
       if(inspect||still()||skip||document.hidden)return reset();

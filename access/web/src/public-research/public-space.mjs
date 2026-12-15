@@ -2,6 +2,7 @@ import {downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,copyLocale,localeText,localeValue} from './locale.mjs';
 import {mountConstructorSky} from '../../constructor/sky.mjs';
 import {LENSES, RELATIONS, lensHasStars, makeLensView, shortestPath} from '../../constructor/atlas-view.mjs';
+import {yieldToPage} from './prepare.mjs';
 import {createConstructorModel} from '../../constructor/model.mjs';
 import {INQUIRY_FOUNDATION, LENS_INQUIRY} from '../../constructor/inquiry-foundation.mjs';
 import {mountCollectionView} from './collection-view.mjs';
@@ -123,7 +124,7 @@ export function toggleResearchFullscreen(host,doc=document){
 }
 
 /** A public adapter over the existing constructor scene and its Rust graph owner. */
-export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',library,bindings=new Map(),documentBindings=new Map(),groundTargets=()=>[],routeGroundTargets=()=>null,graphPredecessors=[],api,workspace,shelf,question,saveState,status,personalOwnerRoot,agentOwnerRoot,journeys=[],index=null,controlPrefs=null}={}){
+export async function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',library,bindings=new Map(),documentBindings=new Map(),groundTargets=()=>[],routeGroundTargets=()=>null,graphPredecessors=[],api,workspace,shelf,question,saveState,status,personalOwnerRoot,agentOwnerRoot,journeys=[],index=null,controlPrefs=null}={}){
   if(!host||!library||!api)throw new TypeError('The public space needs a host, library, and reader API.');
   // Antiquity calls its authored routes branches, as the earlier tree did.
   const profileWords={antiquity:{ru:{routes:'Ветви',stepName:'Ход',backToRoute:'назад к ветви',routeNext:'Следующий ход',routePrevious:'Предыдущий ход'},en:{routes:'Branches',stepName:'Move',backToRoute:'back to the branch',routeNext:'Next move',routePrevious:'Previous move'}}}[profile]??{};
@@ -150,7 +151,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // The shared library's entries from another stand come after this stand's first view; the library and the search
   // take them in when they arrive, and the library waits for them when it is opened first.
   const moreCollection=typeof library.space?.loadCollection==='function'?library.space.loadCollection:null;
-  let collectionReady=!moreCollection;
+  let collectionReady=!moreCollection,collectionLoad;
   function absorbCollection(){
     for(const [id,value]of bindings instanceof Map?bindings:Object.entries(bindings??{}))if(!sourceMap.has(id))sourceMap.set(id,value);
     for(const [id,value]of documentBindings instanceof Map?documentBindings:Object.entries(documentBindings??{}))if(!workMap.has(id))workMap.set(id,value);
@@ -161,7 +162,11 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
       if(!collectionByLegacyId.has(legacy))collectionByLegacyId.set(legacy,item);
     }
   }
-  const loadMoreCollection=()=>!moreCollection||collectionReady?Promise.resolve():moreCollection().then(()=>{if(destroyed)return;absorbCollection();collectionReady=true;if(searchValue)renderSearch();});
+  const loadMoreCollection=()=>collectionLoad??=moreCollection().then(()=>{
+    if(destroyed)return;
+    absorbCollection();collectionReady=true;
+    if(searchValue)renderSearch();
+  }).catch(error=>{collectionLoad=null;throw error;});
   // The stand's bonsai: its chronology, places, and how each of its lenses reads.
   const bonsai=bonsaiFor(profile);
   // A term that names a node of the stand is a link to it wherever a card, an article or the book says it.
@@ -238,6 +243,9 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   const countText=(value,kind)=>`${value} ${countUnit(value,kind)}`;
   const countMoves=value=>{const n=Math.abs(Number(value)||0),mod100=n%100,mod10=n%10;return `${n} ${(copyLocale(locale())==='en')?(n===1?t('moveOne'):t('moveMany')):mod100>=11&&mod100<=14?t('moveMany'):mod10===1?t('moveOne'):mod10>=2&&mod10<=4?t('moveFew'):t('moveMany')}`;};
   const countSteps=value=>{const n=Number(value)||0;if((copyLocale(locale())==='en'))return `${n} ${n===1?t('stepsOne'):t('steps')}`;const mod100=Math.abs(n)%100,mod10=Math.abs(n)%10;return `${n} ${mod100>=11&&mod100<=14?t('steps'):mod10===1?t('stepsOne'):mod10>=2&&mod10<=4?t('stepsFew'):t('steps')}`;};
+  // Keep the input queue moving between the projection, the native graph
+  // session and construction of the controls. No partial graph is published.
+  await yieldToPage();
   const spaceKey=`tos.public-research.graph.v1.${profile}.${library.fingerprint}`;
   let pristinePacket;
   const pristineGraphs={
@@ -251,6 +259,8 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   let upgradeError=null;
   try{upgradePublicGraph(localStorage,{profile,fingerprint:library.fingerprint,predecessors:graphPredecessors,get pristineGraph(){return pristineGraphs[spaceKey];},validate:packet=>{const verifier=createConstructorModel(library,{storage:null});try{verifier.importPacket(packet);return verifier.exportPacket();}finally{verifier.dispose();}}});}catch(error){upgradeError=error;}
   const model=createConstructorModel(library,{key:spaceKey});
+  try{if(!model.getState().nodes.length)model.seedAtlas();}catch{}
+  await yieldToPage();
   // A link may name its lens, so a view on the scale of time can be shared as it is.
   const linkedLens=new URLSearchParams(location.search).get('treeLens'),defaultLens=lenses.some(item=>item.id==='tree')?'tree':lenses[0]?.id??'tree';
   let state=model.getState(),lens=lenses.some(item=>item.id===linkedLens)?linkedLens:defaultLens,enabled=new Set(relationKinds),selected=null,selectedEdge=null,searchValue='',route=null,routeIndex=0,compareIds=[],connectIds=[],interaction=null,panelMode='detail',personalState=workspace?.getState?.()??null,destroyed=false,routeDockTouched=false;
@@ -479,7 +489,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   addTool('zoomOut','−',()=>sky?.zoomBy(1/1.25),'icon',mapTools);
   addTool('zoomIn','+',()=>sky?.zoomBy(1.25),'icon',mapTools);
   addTool('fit','⌖',()=>frameSky(),'icon',mapTools);
-  if(window.tosCosmos?.explore)addTool('cosmos','✧',()=>window.tosCosmos.explore(),'icon',mapTools);
+  if(window.tosCosmos?.explore)addTool('cosmos','✧',()=>window.tosCosmos.explore({coverMap}),'icon',mapTools);
   addTool('fullscreen','⛶',()=>void toggleFullscreen(),'icon',mapTools);
   // The controls window comes back from here, after it has closed for good.
   let controls=null,hints=null;
@@ -506,7 +516,11 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   titleButton.addEventListener('click',()=>goOverview());
   panelClose.addEventListener('click',()=>closeColumnLayer());personalClose.addEventListener('click',closePersonal);
   panelTitle.addEventListener('click',()=>toggleSheet());columnTab.addEventListener('click',()=>openColumn());
-  search.addEventListener('input',()=>{searchValue=search.value.trim();renderSearch({open:true});});
+  // Only a reader opening the library or using search needs the shared
+  // collection. An idle frame during the flight is still part of the flight.
+  const requestCollection=()=>{if(!collectionReady)void loadMoreCollection().catch(()=>{});};
+  search.addEventListener('focus',requestCollection);
+  search.addEventListener('input',()=>{searchValue=search.value.trim();requestCollection();renderSearch({open:true});});
   // Escape clears the search and leaves it, so the keys of the space answer again at once; when it cleared a query
   // or its list it is spent there, so Android Back does not also leave the page.
   search.addEventListener('keydown',event=>{if(event.key==='Escape'){const acted=Boolean(search.value)||!searchResults.hidden;search.value='';searchValue='';searchResults.hidden=true;search.blur();if(acted)event.preventDefault();}if(event.key==='Enter')searchResults.querySelector('button')?.click();});
@@ -1365,7 +1379,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     const kind=layoutKind();if(kind)shell.dataset.scale=kind;else delete shell.dataset.scale;
     turnButton.hidden=measuredLens(lens);controlsButton.hidden=measuredLens(lens);
     if(measuredLens(lens)&&controls?.open)controls.close({remember:false});
-    else if(!measuredLens(lens)&&controls&&!controlsDone&&!controlsTimer&&!controls.open)controlsTimer=setTimeout(()=>openControlsOnce(),900);
+    else if(!measuredLens(lens)&&controls&&!arriving&&!controlsDone&&!controlsTimer&&!controls.open)controlsTimer=setTimeout(()=>openControlsOnce(),900);
     refreshSky();
     // On a phone a chosen star takes the lower half: the card of the controls steps aside until the next visit.
     if(controls?.open){if(!desktop()&&(selected||selectedEdge||route))controls.close({remember:false});else placeControls();}
@@ -2838,10 +2852,9 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   workspaceRoot.addEventListener('public-research-workspace-history',researchHistory);
   if(question)question.classList.add('ps-question-input');
   searchResults.hidden=true;deck.hidden=true;personal.hidden=true;reading.hidden=true;
-  paintLenses();paintRelations();desktopMode.addEventListener('change',syncInitialRouteDock);syncInitialRouteDock();
-  try{if(!model.getState().nodes.length)model.seedAtlas();}catch{}
+  desktopMode.addEventListener('change',syncInitialRouteDock);syncInitialRouteDock();
   checkGraphPersistence();
-  state=model.getState();
+  await yieldToPage();
   // The free area is what the panel, route dock, heading and toolbars leave visible.
   // On a wide screen the panel column is always reserved, so opening it never moves the map.
   function freeArea({width,height}){
@@ -2875,7 +2888,10 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     onBackground:()=>{if(selected&&(treeView()||gatherView())&&!route)closePanel();}});
   inkTheme();
   // The reader's page is opaque, and on a narrow screen it covers the whole sky: then the sky rests until any of it shows.
+  let flightCover=false;
+  function coverMap(active){flightCover=active;coverage();}
   const coverage=()=>{
+    if(flightCover){sky?.setCovered?.(true);return;}
     const reader=document.querySelector('.corpus-reader'),canvas=shell.querySelector('canvas.tree-sky');let covered=false;
     if(reader&&reader!==watchedReader){watchedReader=reader;coverWatch?.observe(reader,{attributes:true,attributeFilter:['hidden','data-open']});}
     if(host.dataset.corpusReading&&reader&&!reader.hidden&&canvas){
@@ -2930,7 +2946,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   // The controls card opens by itself once, after the space's first turn, on a space that turns and over a map the
   // reader has not yet chosen anything on; "Got it" puts it away for good, and the map tools bring it back.
   // controlsDone: this visit has settled whether the card opens by itself (it opened, or it is not to).
-  let lastPointer=null,controlsDone=false,controlsTimer=0;
+  let lastPointer=null,controlsDone=false,controlsTimer=0,arriving=true;
   const notePointer=event=>{lastPointer=event.pointerType==='mouse'?'mouse':'touch';};
   shell.addEventListener('pointerdown',notePointer,{capture:true});
   const storageOf=()=>{try{return window.localStorage;}catch{return null;}};
@@ -2971,7 +2987,12 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     controls.show();placeControls();
   }
   const firstTurn=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?400:2700;
-  controlsTimer=setTimeout(openControlsOnce,firstTurn);
+  // Slow first paints and time spent inspecting the photograph do not
+  // count as time spent looking at the map.
+  Promise.resolve(window.tosCosmos?.finished).then(()=>{
+    arriving=false;
+    if(!destroyed)controlsTimer=setTimeout(openControlsOnce,firstTurn);
+  });
   // On the scale of time a row's name opens its branch.
   const openLane=event=>{
     const lane=event.target.closest?.('.tree-cluster[data-ref]');if(!lane)return;
@@ -2995,8 +3016,6 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
   else if(savedRoute)persistView();
   else if(viewParams.has('treeCard'))openResearch(viewParams.get('treeCard'));
   setLocaleState();frameSky();shell.dataset.ready='true';
-  // Once the stand has drawn, the rest of the shared library arrives in a quiet moment.
-  if(moreCollection){const idle=window.requestIdleCallback?callback=>window.requestIdleCallback(callback,{timeout:5000}):callback=>setTimeout(callback,1800);idle(()=>{if(!destroyed)void loadMoreCollection().catch(()=>{});});}
   if(upgradeError)notify(copyLocale(locale)==='en'?localeText('The saved graph could not be upgraded. Its original copy is preserved.',locale):'Не удалось перенести сохранённый граф. Исходная копия сохранена.');
   // A new theme repaints what is coloured from code: the relation chips and the links of a route.
   const themeEvent=()=>{if(destroyed)return;inkTheme();setLocaleState();};window.addEventListener('site-theme',themeEvent);
@@ -3018,7 +3037,7 @@ export function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',l
     connectFrom:id=>{beginConnect(graphIdForMaterial(index?.get(id)?.materialId??id));return true;},
     // A route starts at its beginning, or at a given step (1-based), as a workplace returns it (workplaces.mjs).
     startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools,menuActions:()=>menuFiles};
-  return {root:shell,index,branchLines:()=>treeView()?treeBackdrop():[],refreshAtlas:()=>{
+  return {root:shell,index,coverMap,branchLines:()=>treeView()?treeBackdrop():[],refreshAtlas:()=>{
     if(destroyed)return;
     // The atlas's links changed (accepted links, TOS-D-0089): what was derived from them is derived again.
     gatherLinksMemo=null;gatherings.clear();

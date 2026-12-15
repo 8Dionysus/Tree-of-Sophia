@@ -80,15 +80,18 @@ export function arrive(host,view,seeds){
   const day=host.dataset.day==='true',color=getComputedStyle(host);
   const accent=day?color.getPropertyValue('--aura'):color.getPropertyValue('--tint');
   const ink=day?'#442819':'#fff3c8';
-  const start=performance.now(),clamp=t=>Math.min(1,Math.max(t,0));
+  const clamp=t=>Math.min(1,Math.max(t,0));
   const turn=parseFloat(color.getPropertyValue('--roll'))*Math.PI/180;
-  let raf;
+  let raf,start;
   function frame(now){
     if(innerWidth!==width||innerHeight!==height||!sheet.isConnected){sheet.remove();return;}
+    // Anchor motion to the first presentation, not time spent preparing
+    // the projection or decoding assets on this device.
+    start??=now;
     const t=clamp((now-start)/800),fade=clamp(t*5)*clamp((1-t)*4);
+    const u=clamp((t-.03)*1.52),ease=u*u*(3-2*u);
     g.clearRect(0,0,width,height);
     for(const p of points){
-      const u=clamp((t-.03)*1.52),ease=u*u*(3-2*u);
       const f=ease/(ease+(1-ease)*p.depth);
       const arc=(1-f)*f*turn*4;
       const dx=p.tx-p.fromX,dy=p.ty-p.fromY;
@@ -131,6 +134,9 @@ export function arrive(host,view,seeds){
     }
     if(t<1)raf=requestAnimationFrame(frame);
   }
+  // Keep the exact projection we sampled still while the luminous
+  // branches are converging. The field is the only moving layer here.
+  view.coverMap?.(true);
   raf=requestAnimationFrame(frame);
   return ()=>{cancelAnimationFrame(raf);sheet.width=0;sheet.remove();};
 }

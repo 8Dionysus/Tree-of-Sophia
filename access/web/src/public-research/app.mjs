@@ -28,6 +28,7 @@ import {libraryLocale} from '../corpus-reader/public-links.mjs';
 import {mountAcceptedLinks} from './accepted-links-view.mjs';
 import {createPublicResearchOwners, mountPublicWorkspaceView} from './workspace-view.mjs';
 import {initializePublicReaderRules} from './bootstrap.mjs';
+import {yieldToPage} from './prepare.mjs';
 import {createPublicSpace} from './space-library.mjs';
 import {mountPublicResearchSpace} from './public-space.mjs';
 import './public-research.css';
@@ -541,7 +542,7 @@ async function start() {
   if(appDisposed)return;
   // Yield after hashing and indexing so that input can reach the flight
   // between preparation of the library and construction of the map.
-  if(window.scheduler?.yield)await window.scheduler.yield();
+  await yieldToPage();
   if(appDisposed)return;
   const profileInfo = manifest?.profiles?.[profile];
   const corpusInfo = manifest?.profiles?.[corpusProfile(profile)];
@@ -566,9 +567,15 @@ async function start() {
     // The application's own layer (access/app) reaches the desk and the palette through these, never their insides.
     get desk(){return actDesk??null;}, get actions(){return actionLayer??null;}});
   publicOwners = createPublicResearchOwners();
-  spaceView = mountPublicResearchSpace({host:readerRoot,header,profile,locale:()=>locale,library:publicSpace.library,
+  spaceView = await mountPublicResearchSpace({host:readerRoot,header,profile,locale:()=>locale,library:publicSpace.library,
     bindings:publicSpace.bindings,documentBindings:publicSpace.documentBindings,groundTargets:publicSpace.groundTargets,routeGroundTargets:publicSpace.routeGroundTargets,graphPredecessors:publicSpace.graphPredecessors,api:window.tosPublicResearch,
     workspace:publicOwners.workspace,shelf:publicOwners.shelf,question:questionLabel,saveState,status,journeys:profileInfo?.journeys??[],index:publicSpace.index,controlPrefs});
+  if(appDisposed){spaceView.destroy();return;}
+  // A frame before the toolbar, reading column and restored camera are
+  // in place would measure and paint every label twice.
+  spaceView.coverMap(true);
+  await yieldToPage();
+  if(appDisposed)return;
   saveState.after(resolveQuestionConflict, questionHistory);
   header.addEventListener('public-space-locale',onPublicSpaceLocale);
   agentBridge = mountPublicAgentBridge({root:spaceView.agentRoot, api:window.tosPublicResearch, notebook:entry.notebook,
@@ -618,13 +625,13 @@ async function start() {
   }
   // A first projection is enough to start the arrival. The optional tools
   // can load after that paint on both web and Android.
-  await new Promise(resolve=>requestAnimationFrame(()=>{
-    if(!appDisposed){
-      if(publicEntryEnabled)document.documentElement.dataset.ready='true';
-      window.tosCosmos?.done(spaceView);
-    }
-    window.setTimeout(resolve,0);
-  }));
+  spaceView.coverMap(false);
+  await new Promise(resolve=>requestAnimationFrame(()=>window.setTimeout(resolve,0)));
+  if(appDisposed)return;
+  if(publicEntryEnabled)document.documentElement.dataset.ready='true';
+  // Parsing and mounting optional tools during the convergence used to
+  // steal its first frames. A held flight can wait for the reader too.
+  await window.tosCosmos?.done(spaceView);
   if(appDisposed)return;
   // The Tree's shell (TOS-D-0098): the strip, its keys, the sound and F1, the same on every page of the Tree.
   if(!androidBuild)void import('../shell/shell.mjs').then(({mountTreeShell})=>appDisposed?null:mountTreeShell({acts:actJournal,desk:actDesk,locale:()=>locale})).catch(error=>console.error('Tree shell',error));
@@ -657,18 +664,31 @@ function rememberCamera(){
       }
     }
   }catch{} // Denied storage or a stale pose leaves the natural fit intact.
+  // Reading innerWidth on pagehide can force layout of the departing
+  // graph. The viewport of a settled pose is valid until the next resize.
+  let lastPose,viewport;
   function save(){
     if(appDisposed)return;
     try{
-      const mapCamera={frame:frame(),pose:sky.capturePose(),w:innerWidth,h:innerHeight};
-      sessionStorage.setItem(key,JSON.stringify(mapCamera));
+      if(!viewport){
+        viewport={w:innerWidth,h:innerHeight};
+        window.addEventListener('resize',()=>{viewport=null;},{once:true});
+      }
+      const mapCamera={frame:frame(),pose:sky.capturePose(),...viewport};
+      const serialized=JSON.stringify(mapCamera);
+      if(serialized===lastPose&&history.state?.mapCamera)return;
+      sessionStorage.setItem(key,serialized);
       history.replaceState({...history.state,mapCamera},'');
+      lastPose=serialized;
     }catch{}
   }
   // Save settled moves, then capture one final target before teardown if
   // the reader left while the camera was still approaching it.
-  sky.onRest?.(save);
-  return save;
+  // Replacing history can flush layout. Wait until the settled frame has
+  // been presented, with an immediate final save on pagehide.
+  let pending;
+  sky.onRest?.(()=>{clearTimeout(pending);pending=setTimeout(save,0);});
+  return ()=>{clearTimeout(pending);save();};
 }
 
 const onPublicSpaceLocale=event=>setLanguage(event.detail?.locale);
@@ -713,7 +733,12 @@ function disposeApp() {
 function onPageHide(event) {
   saveCamera?.();
   if (event.persisted) allowProfileLeave = false;
-  else disposeApp();
+  else {
+    // Detach once before disposing thousands of labels. A page retained
+    // by history must instead keep its complete live projection.
+    readerRoot.remove();
+    disposeApp();
+  }
 }
 function onBeforeUnload(event) {
   if (allowProfileLeave) { allowProfileLeave = false; return; }

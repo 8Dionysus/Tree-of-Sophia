@@ -189,7 +189,15 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     return [branch.id,{item,sign,link,name,quest,detail,fold,inspect,reason,summary,graft}];
   }));
 
+  let measurePending=true,wordsPending=false;
   function words(){
+    if(wordsPending)return;
+    wordsPending=true;
+    queueMicrotask(writeWords);
+  }
+  function writeWords(){
+    wordsPending=false;
+    if(disposed)return;
     const c=copy();motionLabel();overview.setAttribute('aria-label',overview.title=c.frame+' (O)');crown.replaceChildren(make('span','world-crown-name',title()),make('span','world-crown-line',c.tagline));
     for(const [id,parts] of items){
       const stand=stands.get(id);
@@ -205,7 +213,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       if(c.ring)parts.link.setAttribute('aria-description',stand.rings.map(r=>c.ring(r.kind,r.resolved,r.resolved+r.toMint)).join('. '));
       parts.reason.hidden=next?.stand!==id;parts.reason.textContent=next?.stand===id?next.text:'';
     }
-    measureNames();
+    measurePending=true;
     if(path&&path.total&&path.done<path.total){stones.hidden=false;stones.textContent=c.path(path.done,path.total);}else stones.hidden=true;
     request();
   }
@@ -262,7 +270,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     const style=getComputedStyle(host);
     detailSpace=parseFloat(style.getPropertyValue('--world-detail-space'))||0;
     detailSide=Math.min(width*.33,parseFloat(style.getPropertyValue('--world-detail-side'))||0);
-    measureNames();
+    measurePending=true;
     stale=true;scene=null;request();startAmbient();
   }
   function scheduleResize(){
@@ -287,7 +295,16 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
 
   // The landscape is cached. The base layer, dial and words only change on camera, selection or data changes.
   const currents=tree.branches.filter(branch=>branch.twigs.some(twig=>twig.resolved));
+  // A burst of hover events needs at most one foreground paint.
+  let hoverFrame=0;
+  function requestLeaves(){
+    if(!hoverFrame&&!frameRequest)hoverFrame=requestAnimationFrame(now=>{
+      hoverFrame=0;
+      if(!disposed&&!frameRequest&&!suspended&&!document.hidden){lastDraw=now;paintLeaves();}
+    });
+  }
   function paintLeaves(){
+    if(hoverFrame){cancelAnimationFrame(hoverFrame);hoverFrame=0;}
     if(!scene)return;
     const start=performance.now();
     const clock=reducedMotion?null:elapsed;
@@ -303,6 +320,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
   function draw(){
     if(disposed||suspended)return;
+    if(measurePending){measurePending=false;measureNames();}
     if(stale){sizeLayer(canvas,ratio);sizeLayer(leaves,leafRatio);}
     // Commit one palette per painted frame. Several changes can arrive before a single repaint.
     if(recover)art=null;
@@ -500,7 +518,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     if(old&&old!==id)items.get(old).graft.textContent=graftText(stands.get(old));
     if(id)items.get(id).graft.textContent=graftText(stands.get(id));
     if(id)sound(pointed&&old===id?'unfold':'space.hover',id);
-    if(old===id)paintLeaves();else request();
+    if(old===id)requestLeaves();else request();
   }
   function choose(id,{turn=true,duration}={}){
     if(!stands.has(id))return Promise.resolve();
@@ -693,9 +711,12 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     request();
   });
   themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme']});
-  readColors();resize();words();startAmbient();
+  readColors();resize();writeWords();startAmbient();
   if(focused&&resumeLens?.id===focused)void examine(focused,resumeLens);
-  document.fonts?.ready?.then(()=>words());
+  document.fonts?.ready?.then(()=>{
+    if(disposed)return;
+    measurePending=true;request();
+  });
   if(reducedMotion)queueMicrotask(()=>emit('grown'));
 
   // ── the handle: the page sets what waits, the path and the next step; an agent reads and moves the same world
@@ -741,6 +762,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();
       if(frameRequest)cancelAnimationFrame(frameRequest);
+      if(hoverFrame)cancelAnimationFrame(hoverFrame);
       sky?.finish?.();if(sky)releaseSky(sky.node);lens?.close();lens?.remove();host.replaceChildren();listeners.clear();
     },
   };

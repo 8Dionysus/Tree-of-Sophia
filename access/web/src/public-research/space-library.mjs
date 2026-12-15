@@ -3,7 +3,8 @@ import {createZarathustraGroundTargets,createZarathustraRouteGroundTargets} from
 import {extendPublicCollection} from './collection-data.mjs';
 import {loadBonsai,corpusProfile} from './bonsai.mjs';
 import {attachCore} from './core-projection.mjs';
-import {createResearchIndex} from './research-index.mjs';
+import {digest} from './prepare.mjs';
+import {prepareResearchIndex} from './research-index.mjs';
 import {buildIdentity,researchRevision} from 'virtual:tos-build-facts';
 
 const PUBLIC_PROFILE_IDS = Object.freeze({
@@ -25,7 +26,6 @@ const bi = (ru, en) => ({ru, en});
 const text = value => typeof value === 'string' ? value : '';
 const englishLocator = value => text(value).replace(/Глава/giu, 'Chapter').replace(/Книга/giu, 'Book');
 const sourceRef = (label, ref) => ({label, ...(ref ? {ref} : {})});
-const digest = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)))), byte => byte.toString(16).padStart(2, '0')).join('');
 
 async function selectedDocuments(provider, profile, knownManifest = null) {
   if (!provider || typeof provider.describe !== 'function' || typeof provider.catalog !== 'function' || typeof provider.document !== 'function' || typeof provider.structure !== 'function') {
@@ -307,21 +307,21 @@ export async function createPublicSpace({profile, provider, manifest: publicMani
     // graphs retain their stable material IDs and their original backup.
     prepared.graphPredecessors??=[];
     prepared.graphPredecessors.unshift({fingerprint:prepared.library.fingerprint,materialIds:prepared.library.nodes.map(node=>node.id)});
-    const rawCore=(await loadBonsai(profile)).core;
+    const rawCore=bonsai.core;
     // The core's revision is the digest of its canonical form, taken when the page is built (vite.config.ts).
     prepared.library.space.researchRevision=researchRevision;
     attachCore(prepared.library,rawCore);
     prepared.library.fingerprint=await rememberedFingerprint(prepared.library,profile,[sources.manifest.revision,prepared.graphPredecessors[0].fingerprint,researchRevision]);
   }
-  return {...prepared, index:createResearchIndex(prepared.library,{placeTitle:await placeTitles(profile)}), profile, provider, sourceRevision: sources.manifest?.revision??null};
+  return {...prepared, index:await prepareResearchIndex(prepared.library,{placeTitle:await placeTitles(profile)}), profile, provider, sourceRevision: sources.manifest?.revision??null};
 }
 
 // A cited place is named for readers by the chapter of the book or by the work and its locator.
 async function placeTitles(profile){
   if(profile==='zarathustra'){
     const [{chapterName},manifest]=await Promise.all([import('./fragments.mjs'),import('../../../../bonsai/zarathustra/witnesses.json').then(module=>module.default)]);
-    const chapters=new Map((manifest.chapters??[]).map(chapter=>[chapter.key,chapter]));
-    return cite=>{const chapter=chapters.get(cite?.c);return chapter?{ru:chapterName(chapter,'ru'),en:chapterName(chapter,'en')}:null;};
+    const titles=new Map((manifest.chapters??[]).map(chapter=>[chapter.key,{ru:chapterName(chapter,'ru'),en:chapterName(chapter,'en')}]));
+    return cite=>titles.get(cite?.c)??null;
   }
   const bonsai=await loadBonsai(profile);
   const works=profile==='aesthetics'?new Map(Object.entries(bonsai.library.works).map(([id,work])=>[id,work.title])):new Map((bonsai.collection?.entities??[]).filter(entity=>entity.kind==='work').map(entity=>[entity.id,entity.title]));

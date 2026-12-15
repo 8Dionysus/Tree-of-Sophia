@@ -1,10 +1,10 @@
 import {loadAntiquityCollection,loadBonsai} from './bonsai.mjs';
 import {loadRetainedMap} from '../corpus-reader/retained-library.mjs';
 import containedReadings from '../../../public-corpus/contained-reading-targets.v1.json' with {type:'json'};
+import {digest} from './prepare.mjs';
+import {publicIds,materialId} from './collection-address.mjs';
 
 const bi=(ru,en)=>({ru,en});
-const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),x=>x.toString(16).padStart(2,'0')).join('');
-import {publicIds,materialId} from './collection-address.mjs';
 // Reading availability is separate from saved material identity.
 // The retained library's map comes with the first binding (retained-library.mjs).
 let retainedIndex=null;
