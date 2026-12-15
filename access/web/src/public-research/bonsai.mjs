@@ -16,18 +16,31 @@ import {readMedia} from '../../../../bonsai/lib/media.mjs';
 // Vite transforms dynamic JSON imports into JavaScript modules in development.
 // A failed import can stay in the document's module map. Use a distinct request
 // for its one retry: a fragment alone can reuse the same bad HTTP response.
+function dataEvent(stage, source, error){
+  if(typeof document!=='undefined'&&document.body?.dataset.publicEntry==='enabled')
+    document.dispatchEvent(new CustomEvent('tos-entry-data',{detail:{stage,source,error}}));
+}
 function readData(load){
-  return load().catch(error=>{
+  return load().catch(async error=>{
     if(!(error instanceof TypeError))throw error;
     const source=/dynamically imported module:\s*(https?:\/\/\S+)$/i.exec(error.message)?.[1];
-    // Browsers that omit the URL can still rerun the original loader.
-    if(!source)return load();
-    const url=new URL(source);
-    const bundled=/^\/__research\/assets\/[\w-]+\.js$/.test(url.pathname)&&!url.search;
-    const local=import.meta.env.DEV&&url.pathname.startsWith('/__research/');
-    if(url.origin!==location.origin||url.username||url.password||(!bundled&&!local))throw error;
-    url.searchParams.set('tos-retry','1');
-    return import(/* @vite-ignore */ url.href);
+    const url=source?new URL(source):null;
+    if(url){
+      const bundled=/^\/__research\/assets\/[\w-]+\.js$/.test(url.pathname)&&!url.search;
+      const local=import.meta.env.DEV&&url.pathname.startsWith('/__research/');
+      if(url.origin!==location.origin||url.username||url.password||(!bundled&&!local))throw error;
+      url.searchParams.set('tos-retry','1');
+    }
+    dataEvent('data-retry',source,error);
+    try{
+      // Browsers that omit the URL can still rerun the original loader.
+      const result=await (url?import(/* @vite-ignore */ url.href):load());
+      dataEvent('data-recovered',url?.href);
+      return result;
+    }catch(failure){
+      dataEvent('data-failed',url?.href,failure);
+      throw failure;
+    }
   }).then(module=>module.default);
 }
 const optionalData=load=>load?readData(load):Promise.resolve(null);

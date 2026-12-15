@@ -12,6 +12,7 @@
   --night:#eee7d9; --horizon:#fffdf6; --stars:#845a20; --heading:#2c2923; --quiet:#5c574f;
 }
 .entry-load-error section { box-sizing:border-box; width:min(100%,48rem); margin:auto; padding:0; border:0; }
+.entry-load-error .problem-code { display:block; margin-top:12px; color:var(--quiet); font:12px/1.5 ui-monospace,monospace; user-select:all }
 .entry-load-error .problem-brand {
   display:inline-flex; align-items:center; gap:11px; font:500 12px/1.4 system-ui,sans-serif;
   color:var(--heading); text-decoration:none; text-transform:uppercase; letter-spacing:.22em;

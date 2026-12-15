@@ -688,7 +688,7 @@ if(import.meta.hot)import.meta.hot.dispose(disposeApp);
 
 void start().catch(error => {
   console.error('Public reader startup failed',error);
-  if (publicEntryEnabled && !document.dispatchEvent(new Event('tos-entry-failed', {cancelable: true}))) return;
+  if (publicEntryEnabled && !document.dispatchEvent(new CustomEvent('tos-entry-failed', {cancelable: true, detail: {error}}))) return;
   const message = h('p', 'pr-error', english ? localeText('The reader could not start. Reload the page to try again.',locale) : 'Не удалось запустить читатель. Перезагрузите страницу.');
   readerRoot.append(message);
   window.tosCosmos?.done();
