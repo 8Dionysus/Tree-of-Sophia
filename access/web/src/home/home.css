@@ -54,6 +54,7 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-summary{color:var(--text);font:15px/1.5 Sophia,Georgia,'Times New Roman',serif;text-wrap:balance}
 .world-graft{margin-top:2px;color:var(--muted);font:12px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.02em}
 .world-reason[hidden],.world-summary[hidden],.world-graft[hidden]{display:none}
+.world.is-close .world-sign{background:color-mix(in srgb,var(--ground) 76%,transparent)}
 .world-stand.is-open .world-sign{background:color-mix(in srgb,var(--ground) 81%,transparent);border-color:var(--rule)}
 .world-stand.is-open .world-name,.world-link:focus-visible .world-name{color:var(--accent)}
 .world-link:focus-visible,.world-fold:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

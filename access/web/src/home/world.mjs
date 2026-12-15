@@ -320,6 +320,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(leafRatio,0,0,leafRatio,0,0);
     context.clearRect(0,0,width,height);
     if(lens)return;
+    host.classList.toggle('is-close',pose.zoom>1.2);
     overview.hidden=Math.abs(pose.zoom-1)<.05&&Math.abs(pose.pitch-rest.pitch)<.02&&Math.abs(angleTo(pose.yaw,rest.yaw)-pose.yaw)<.1;
     art.ground(sky.node,base,width,height);
     const start=performance.now(),moving=grown<1||!!to||!!dragging||!!pinch;
@@ -577,6 +578,8 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   const spread=()=>{const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));};
   gesture('pointerdown',event=>{
     if(event.button!==0)return;touched=true;cancelEntry();interrupt();
+    // Focus must not move to a different branch at the start of a pan. A tap still activates its link.
+    if(event.currentTarget!==canvas)event.preventDefault();
     sky?.finish?.();pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});event.currentTarget.setPointerCapture?.(event.pointerId);
     // A second finger turns the drag into a pinch; the turn made so far stays, and no click is read from it.
     panning=pointers.size>=2;
