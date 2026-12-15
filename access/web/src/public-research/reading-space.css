@@ -127,7 +127,9 @@
 #tree .rs-pair{min-width:0;display:flex;align-items:center;flex:1;gap:5px}
 #tree .rs-pair .rs-name{display:block;flex:1;min-width:0;text-align:left;color:var(--rs-accent);font:1.15em/1.28 var(--ps-serif)}
 #tree .rs-pair .rs-name+button{color:var(--ps-gold)}
-#tree .rs-verdict .rs-edition{display:none}
+#tree .rs-top .rs-zoom{position:static;flex:none;padding:0}
+#tree .rs-top .rs-zoom button:not(:nth-child(2)){display:none}
+#tree .rs-verdict .rs-edition{display:none;white-space:nowrap}
 #tree .rs-head .rs-query{color:var(--ps-ink);background:var(--rs-paper);max-width:48em;cursor:text}
 #tree .rs-query::placeholder{color:var(--ps-text)}
 #tree .rs-comparing .rs-tools .rs-choose{flex:0 1 auto;width:auto}
@@ -153,6 +155,7 @@
   #tree .rs-comparing .rs-head{display:flex;gap:4px}
   #tree .rs-comparing .rs-head .rs-kicker{display:none}
   #tree .rs-verdict .rs-edition{display:inline}
+  #tree .rs-verdict .rs-reading{display:none}
   #tree .rs-comparing .rs-pair{gap:0}
   #tree .rs-pair .rs-name{padding:4px;font-size:1.04em}
   #tree .rs-comparing .rs-tools{flex-wrap:nowrap;gap:3px}
@@ -168,6 +171,7 @@
   #tree .rm-space .rs-tools .rs-return::before{content:"↩";font-size:18px}
   #tree .rs-comparing .rs-find{padding-inline:5px}
 }
-@media(max-width:360px),(max-height:520px){
-  #tree .rs-comparing .rs-zoom{top:50%;bottom:auto;transform:translateY(-50%);left:3px;right:auto}
+@media(max-width:360px){
+  #tree .rs-pair .rs-name{border-color:var(--ps-line);text-align:center}
+  #tree .rs-pair .rs-name span{display:none}
 }

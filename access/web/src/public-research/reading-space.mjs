@@ -352,7 +352,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     };
     const link=(id,from,to,color,label)=>edges.push({id,from,to,color,label,kind:'relates',highlight:true,labelOneLine:true});
     const tone=pair.kind==='contradiction'?'#ef8b7b':pair.kind==='divergence'?'#c2a7ed':'#8ac0e7';
-    add('meet',width<310?'A × B':kinds[pair.kind],'',0,0,tone,'right');
+    add('meet',width<360?'A × B':kinds[pair.kind],'',0,0,tone,'right');
     for(const key of ['a','b']){
       const sign=key==='a'?-1:1;
       for(const d of [-1,0,1]){
@@ -379,7 +379,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     cap.append(el('span','rs-edition',' · '+badge));
     detail.append(cap);
     if(pair.reading){
-      cap.append(' · '+say('Прочтение','Reading'));
+      cap.append(el('span','rs-reading',' · '+say('Прочтение','Reading')));
       detail.append(el('p','rs-sense',pair.reading));
     }else{
       detail.append(el('small','rs-hint',pair.kind==='near'
@@ -398,7 +398,9 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     for(const key of ['a','b']){
       const target=pair[key],other=pair[key==='a'?'b':'a'];
       const {id,i,j,cite}=target,path=index.paths.get(id),s=path.steps[i];
-      names.append(action(key.toUpperCase()+' · '+path.title,()=>focusStar(key+'0'),'rs-name'));
+      const letter=key.toUpperCase();
+      const name=action(letter,()=>focusStar(key+'0'),'rs-name',letter+' · '+path.title);
+      name.append(el('span','',' · '+path.title));names.append(name);
       const side=el('section','rs-strand');
       side.dataset.strand=key;
       const label=key.toUpperCase()+' · '+step+' '+(i+1)+(s.cites.length>1?' · '+quote+' '+(j+1):'')+' · '+address(cite);
@@ -472,6 +474,10 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   }
   function render(){
     if(!sky||!live()||loading)return;
+    // Short fields leave no clear corner between the two rows of labels.
+    if(cross&&(height<290||width<360)){
+      if(zoom.parentNode===skyBox)close.before(zoom);
+    }else if(zoom.parentNode!==skyBox)skyBox.append(zoom);
     if(cross){drawPair();return;}
     const compact=width<570||height<355;
     const count=compact?(route?3:4):width<880?5:7;
