@@ -59,7 +59,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   let width=skyBox.clientWidth,height=skyBox.clientHeight;
   const data=()=>view.cards?cards:rows;
   const total=()=>loading?0:route?ordered.length:items.length;
-  const point=k=>route?ordered[k]:items[k]?.hits[k===active?view.hit:0];
+  const point=k=>route?ordered[k]:items[k]?.hits[view.hits[k]??0];
   const title=k=>{
     const hit=point(k);
     return route?step+' '+(hit.i+1)+(view.order==='text'?' · '+(hit.j+1):'')
@@ -82,7 +82,15 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     modal.close();modal.remove();
   }
   function tab(name,on,fn){
-    const button=action(name,fn);button.setAttribute('aria-pressed',String(on));return button;
+    const button=action(name,()=>{
+      const picker=document.activeElement?.classList.contains('rs-filter');
+      const group=button.closest('.rs-quotes')?'.rs-quotes':button.closest('.rs-filters')?'.rs-filters':'.rs-tools';
+      fn();
+      const updated=modal.querySelector(picker?'.rs-filter':group+' [aria-pressed=true]');
+      updated?.focus({preventScroll:true});
+      updated?.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+    button.setAttribute('aria-pressed',String(on));return button;
   }
   function reset(){
     // The original citation is the hub. The current page of neighbours
@@ -104,7 +112,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     if(event.key==='-')sky?.zoomBy(.8);
   });
   function switchGroup(isCard,rank){
-    Object.assign(view,{cards:isCard,rank,at:0,hit:0});
+    Object.assign(view,{cards:isCard,rank,at:0,hits:[]});
     draw();
   }
   function navigation(){
@@ -191,9 +199,9 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     const list=route?s.cites:items[k].hits;
     if(list.length>1&&!(route&&view.order==='text')){
       const quotes=group('rs-tabs rs-quotes');
-      list.forEach((_,n)=>quotes.append(tab(quote+' '+(n+1),n===(route?j:view.hit),()=>{
+      list.forEach((_,n)=>quotes.append(tab(quote+' '+(n+1),n===(route?j:view.hits[k]??0),()=>{
         if(route){view.path.j=n;draw();}
-        else{view.hit=n;render();describe(active);}
+        else{view.hits[k]=n;choose(k);render();}
       })));
       detail.append(quotes);
     }
@@ -224,7 +232,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     clearTimeout(delay);preview=-1;view.edge=edge;
     if(route){
       const {i,j}=ordered[k];view.path={id:route.id,i,j};
-    }else if(view.at!==k){view.at=k;view.hit=0;}
+    }else view.at=k;
     active=k;
     previous.disabled=k===0;next.disabled=k===total()-1;
     position.textContent=(k+1)+' / '+total();
@@ -251,7 +259,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   function edgePreview(id){
     const k=id?Number(id.slice(1)):-1;
     clearTimeout(delay);
-    if(preview===k||loading||k>=total()||!live())return;
+    if(preview===k||loading||k>=total()||!live()||detail.contains(document.activeElement))return;
     // The edge label is placed over the line under the pointer. Give it
     // time to take over from the canvas without losing the comparison.
     if(k<0){delay=setTimeout(()=>{preview=-1;describe(active);},180);return;}

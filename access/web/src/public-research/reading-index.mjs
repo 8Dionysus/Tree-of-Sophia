@@ -206,9 +206,11 @@ export function cardCitations(core,material){
 // A replacement may reorder or split steps. Carry a visit through only
 // when its route and exact witness range still identify one occurrence.
 // Drop search results, filters and transient node positions of the old file.
-export function transferVisits(before,after,saved){
+export function transferVisits(before,after,saved,books){
   if(!saved)return null;
-  const valid=c=>c?.u.every(id=>after.places.get(id)?.c===c.c);
+  // The new file can cover less of the book. A previously validated
+  // passage is still readable in the stand's own German witness.
+  const valid=c=>c?.w===WORK&&c.u.every(id=>after.places.get(id)?.c===c.c||books?.get(c.c)?.index.de.has(id));
   const history=[];
   let cursor=-1;
   for(const [n,at] of saved.history.entries()){
@@ -226,7 +228,9 @@ export function transferVisits(before,after,saved){
       // ordinal only inside a verified, unchanged sequence of citations.
       if(continues&&step.cites.length===old.cites.length&&
           step.cites.every((c,j)=>citationId(c)===citationId(old.cites[j]))){
-        continuations.push({i,j:at.j,inspect:at.inspect});
+        const point={i,j:at.j,inspect:at.inspect};
+        continuations.push(point);
+        matches.push(point);
         return;
       }
       step.cites.forEach((c,j)=>{
@@ -239,7 +243,8 @@ export function transferVisits(before,after,saved){
       });
     });
     const visit={order:at.order,side:at.side,pane:at.pane,filter:-1};
-    const match=continuations.length===1?continuations[0]:matches.length===1?matches[0]:null;
+    const exact=continuations.length?matches.filter(m=>continuations.includes(m)):matches;
+    const match=continuations.length===1?continuations[0]:exact.length===1?exact[0]:null;
     if(match)Object.assign(visit,match,{id:at.id,panel:at.panel});
     else Object.assign(visit,{detached:true,inspect:cite,pane:'text'});
     if(n===saved.cursor)cursor=history.length;

@@ -37,6 +37,10 @@ test('an edition carries repeated and widened grounds by place and reading, neve
   ]});
   expect(saved.history[0]).not.toHaveProperty('space');
   expect(saved.history[1]).not.toHaveProperty('lookup');
+  const partial=transferVisits(next,readingIndex({routes:[]}),saved,new Map([[chapter.key,chapter]]));
+  expect(partial.cursor).toBe(1);
+  expect(partial.history[1]).toMatchObject({detached:true,inspect:second});
+  expect(partial.pinned).toEqual(first);
 });
 
 test('same paragraph keeps distinct quotes, encounter counts and the original step order',()=>{

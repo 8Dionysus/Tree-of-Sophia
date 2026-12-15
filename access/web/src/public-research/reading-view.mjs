@@ -348,7 +348,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
         switchEdition(study);
         note(say('Эта редакция уже открыта','This edition is already open'));return;
       }
-      const carried=study&&transferVisits(study,next,index===study?position():parked);
+      const carried=study&&transferVisits(study,next,index===study?position():parked,books);
       const passage=current.inspect??current.cardPassage;
       if(index===base)parked=position();
       study=next;use(study,false,carried,!carried&&passage&&study.places.has(passage.u[0])?passage:null);
@@ -460,7 +460,7 @@ export function createReadingView({host,core,locale,fragments,bench,controlPrefs
     // A browser selection disappears on focus change. Give that exact
     // range its own visit so Back highlights it again, including on touch.
     if(!sameWords(cite,here()))inspect(cite,{detached:true});
-    void spatialView({path,order:current.order,rank:-1,hit:0,at:0});
+    void spatialView({path,order:current.order,rank:-1,hits:[],at:0});
   }
   async function spatialView(view){
     const ticket=request;
