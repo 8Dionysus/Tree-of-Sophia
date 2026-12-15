@@ -56,6 +56,8 @@ data follow separate release paths.
   pages offer retry, the library or the Tree. Canceled navigation and stalled
   startup keep the Tree accessible. The retry button stays visible in the
   daytime theme.
+- Recover dropped stand data imports and keep gateway pages out of offline
+  script storage. A successful retry repairs an older invalid copy.
 
 ### Chronicle and local updates
 
