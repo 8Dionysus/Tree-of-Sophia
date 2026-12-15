@@ -131,14 +131,19 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion}){
 
   let current,source,selected=null,entering=false,rows=[],slices=[],active,scale;
   const still=()=>host.classList.contains('is-still');
-  function lift(node,rect){
+  function lift(node,rect,returning=false){
     if(still()||!node.animate)return;
     const end=node.getBoundingClientRect();
     if(!end.width||!rect.width)return;
     const dx=rect.x+rect.width*.5-end.x-end.width*.5,dy=rect.y+rect.height*.5-end.y-end.height*.5;
     node.getAnimations().forEach(a=>a.cancel());
-    node.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+rect.width/end.width+')',opacity:.5},
-      {transform:'none',opacity:1}],{duration:630,easing:'cubic-bezier(.22,.75,.23,1)'});
+    const flight=node.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+rect.width/end.width+')',opacity:.5},
+      {transform:'none',opacity:1}],{duration:returning?460:630,easing:'cubic-bezier(.22,.75,.23,1)'});
+    if(returning){
+      const fold=node.parentNode;
+      fold.style.overflow='visible';
+      flight.onfinish=flight.oncancel=()=>fold.style.removeProperty('overflow');
+    }
   }
   function highlight(index){
     if(index===active)return;
@@ -167,7 +172,7 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion}){
       source.prepend(mini);
     }
   }
-  function display(stand,first=false){
+  function display(stand,direction=0){
     // Do not strand the keyboard on the document when its focused row is about to disappear.
     if(groups.contains(document.activeElement))total.focus({preventScroll:true});
     restore();current=stand;selected=null;active=undefined;rows=[];slices=[];
@@ -202,14 +207,21 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion}){
     }
     highlight(null);
     if(!dialog.open)dialog.showModal();
-    if(first&&rect)lift(tree,rect);
-    if(!first&&!still()&&tree.animate){
-      tree.getAnimations().forEach(a=>a.cancel());
-      tree.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'});
+    if(!direction&&rect)lift(tree,rect);
+    if(direction&&!still()&&tree.animate){
+      // A left swipe brings the next tree from the right. The scale turns with it and the notes follow.
+      for(const [el,transform,duration] of [
+        [tree,'translateX('+direction*21+'%) scale(.91)',460],
+        [graduationLayer,'rotate('+direction*14+'deg)',560],
+        [notes,'translateX('+direction*24+'px)',360],
+      ]){
+        el.getAnimations().forEach(a=>a.cancel());
+        el.animate([{opacity:0,transform},{opacity:1,transform:'none'}],{duration,easing:'cubic-bezier(.22,.75,.23,1)'});
+      }
     }
     dialog.scrollTop=0;
   }
-  function step(n){display(stands[(stands.indexOf(current)+stands.length+n)%stands.length]);}
+  function step(n){display(stands[(stands.indexOf(current)+stands.length+n)%stands.length],n);}
   let hand=null;
   stage.addEventListener('pointerdown',e=>{
     hand=!zoomed&&e.isPrimary&&e.pointerType!=='mouse'?{x:e.clientX,y:e.clientY}:null;
@@ -220,7 +232,11 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion}){
     const dx=e.clientX-hand.x,dy=e.clientY-hand.y;hand=null;
     if(Math.abs(dx)>Math.max(stage.clientWidth*.12,Math.abs(dy)*1.5)){moved=true;step(dx<0?1:-1);}
   });
-  back.onclick=()=>dialog.close();prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+  let origin;
+  const remember=()=>{origin=tree.getBoundingClientRect();};
+  const retreat=()=>{remember();dialog.close();};
+  dialog.addEventListener('cancel',remember);
+  back.onclick=retreat;prev.onclick=()=>step(-1);next.onclick=()=>step(1);
   total.onclick=()=>select(null);
   open.onclick=event=>{
     if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -229,11 +245,11 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion}){
   dialog.addEventListener('keydown',event=>{
     const action=bindingFor(keymap,event,['world','anywhere'])?.action;
     if(action==='tos.world.previous'||action==='tos.world.next')step(action==='tos.world.next'?1:-1);
-    else if(action==='tos.world.frame'||action==='tos.app.world')dialog.close();
+    else if(action==='tos.world.frame'||action==='tos.app.world')retreat();
     else return;
     event.preventDefault();event.stopPropagation();
   });
-  const stopFlight=()=>{if(still())tree.getAnimations?.().forEach(a=>a.finish());};
+  const stopFlight=()=>{if(still())for(const el of [tree,notes,graduationLayer])el.getAnimations?.().forEach(a=>a.finish());};
   motion.addEventListener('click',stopFlight);
   const preference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   preference?.addEventListener('change',stopFlight);
@@ -242,7 +258,9 @@ export function openLens({host,stands,id,copy,pick,close,sound,motion}){
     preference?.removeEventListener('change',stopFlight);
     if(!dialog.isConnected)return;
     restore();dialog.remove();close(current.id,entering);
+    const mini=source.querySelector('.home-tree');
+    if(!entering&&origin&&mini)lift(mini,origin,true);
   },{once:true});
-  display(stands.find(s=>s.id===id),true);
+  display(stands.find(s=>s.id===id));
   return dialog;
 }

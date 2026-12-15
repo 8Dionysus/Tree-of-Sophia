@@ -1,23 +1,16 @@
 // Distant ranges are a single landscape plate. The ledge is a second drawing in the root's coordinates.
 import {seeded} from './world-grow.mjs';
 
-export function ranges(g,w,h,day,noise){
+export function ranges(g,w,h,day,noise,skyline){
+  const x=w*(day?.78:.18);
   const random=seeded(882);
-  const far=day?['#d7c4b7','#b0a9a2','#8593a0','#586574']:['#8b7382','#50516e','#2c3551','#121e36'];
-  const snow=day?['#fff4dc','#fff7e1','#e9dcd0','#d4c2b1']:['#f3bd96','#e3b696','#a9a5b5','#758294'];
-  const air=day?'#ede3ce':'#b38b91';
-  const grad=g.createLinearGradient(0,h*.26,0,h);
-  grad.addColorStop(0,day?'#fff8e700':'#72355100');
-  grad.addColorStop(.37,day?'#f9ddb8ba':'#df865275');
-  grad.addColorStop(.56,day?'#f8d298':'#e1a16d');
-  grad.addColorStop(1,far[2]);
+  const far=day?['#a0bad0','#779bb6','#527c9a','#304f6b']:['#445780','#273d63','#162a4b','#0a172e'];
+  const snow=day?['#fffdf5','#e6f5fc','#e4f1ff','#adc9dd']:['#c5e0ff','#a5c9ef','#7498bc','#46658b'];
+  const air=day?'#dfebef':'#51668b';
+  const grad=g.createLinearGradient(0,h*.29,0,h*.81);
+  grad.addColorStop(0,day?'#ecf7ff00':'#22386500');
+  grad.addColorStop(1,day?'#f6f1de':'#395e90');
   g.globalAlpha=1;g.fillStyle=grad;g.fillRect(0,0,w,h);
-  // The sun is low enough to light the snow while the valley is already in shadow.
-  const x=w*.895,y=h*(w<h?.365:.462),r=Math.min(w,h)*.037;
-  const halo=g.createRadialGradient(x,y,0,x,y,6*r);
-  halo.addColorStop(0,'#fff7d9');halo.addColorStop(.18,'#ffca70ae');halo.addColorStop(1,'#ff9e4200');
-  g.fillStyle=halo;g.fillRect(x-r*6,y-r*6,r*12,r*12);
-  g.fillStyle='#fff6d7';g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
   // Jagged strata share a light direction. Each projecting spine splits into alternating sunlit and shaded facets.
   for(let n=0;n<4;n++){
     const base=h*(.58+n*.124),amp=h*(.147+.024*n);
@@ -31,6 +24,7 @@ export function ranges(g,w,h,day,noise){
       const a=1-Math.abs(u-[.1,.34,.18,.04][n])*5.4,b=1-Math.abs(u-[.67,.89,.74,.96][n])*5.7;
       const peaks=Math.max(.13,a,b,n===3?Math.abs(u-.5)*3.1-1:0);
       const top=base-amp*(peaks+rock*.74+noise(t*545,17+n)*.03);
+      skyline[i]=Math.min(skyline[i],top);
       profile[i]=top;g.lineTo(i,top);
     }
     g.lineTo(w,h);g.closePath();g.fill();
@@ -62,11 +56,11 @@ export function ranges(g,w,h,day,noise){
     g.restore();
     // Thin banks of cloud obscure the foot of each ridge.
     const mist=g.createLinearGradient(0,base-amp*.37,0,base+h*.13);
-    mist.addColorStop(0,'#e7ced700');mist.addColorStop(1,n===3?far[2]:air);
+    mist.addColorStop(0,day?'#e5edf500':'#6178ac00');mist.addColorStop(1,n===3?far[2]:air);
     g.fillStyle=mist;g.globalAlpha=n===3?.48:.96;g.fillRect(0,base-amp*.37,w,h);
     for(let i=0;i<165;i++){
       const u=random()*w,v=base+(.05+noise(u/h*4,n+9)*.1)*h+random()**2*h*.06;
-      g.globalAlpha=.014+random()*.044;g.fillStyle=day?'#fffdf1':'#ded5e0';
+      g.globalAlpha=.014+random()*.044;g.fillStyle=day?'#fffdf1':'#91b2d4';
       g.beginPath();g.ellipse(u,v,w*(.012+random()*.092),h*(.002+random()**3*.017),-.046,0,2*Math.PI);g.fill();
     }
     g.globalAlpha=1;
@@ -74,7 +68,7 @@ export function ranges(g,w,h,day,noise){
 }
 
 export function ledge(g,day){
-  const edge=day?'#e5bb7f':'#ffd093',stone=day?'#454450':'#131928',face=day?'#70626a':'#353043',dark=day?'#252432':'#060d19';
+  const edge=day?'#ecc875':'#a8cdee',stone=day?'#454450':'#131928',face=day?'#68636a':'#263856',dark=day?'#252432':'#060d19';
   const random=seeded(9);
   const shape=(fill,...points)=>{
     g.fillStyle=fill;g.beginPath();
@@ -116,20 +110,4 @@ export function ledge(g,day){
     }
   }
   g.globalAlpha=1;
-}
-
-export function flight(g,w,h,t,day){
-  g.save();g.fillStyle=day?'#4f3d36':'#201724';
-  for(let i=0;i<3;i++){
-    const u=((t*.024+.07-i*.04)%1+1)%1;
-    const s=Math.min(w,h)/950*(1-i*.21);
-    g.save();g.translate(w*u,h*(.46+.04*Math.cos(u*11)+i*.013));
-    g.scale(s,s);g.rotate(.17*Math.sin(u*16));
-    g.globalAlpha=Math.min(1,u*8,(1-u)*7);
-    const wing=-5+4*Math.sin(t*4+i)*Math.sin(t*.79+i)**6;
-    g.beginPath();g.moveTo(-14,wing);g.quadraticCurveTo(-7,wing-2,0,-.7);
-    g.quadraticCurveTo(7,wing-2,14,wing);g.quadraticCurveTo(7,wing+1,0,3);g.quadraticCurveTo(-7,wing+1,-14,wing);g.fill();
-    g.restore();
-  }
-  g.restore();
 }

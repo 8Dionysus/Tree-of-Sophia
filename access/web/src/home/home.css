@@ -120,3 +120,28 @@ html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .
 @keyframes starlight{0%,100%{opacity:.44;scale:.76}36%{opacity:1;scale:1.15}}
 .world-fold[aria-busy=true]{cursor:progress;opacity:.7}
 .home-bar .home-settings{display:grid;place-items:center;min-width:42px;padding:0;color:var(--ink)}
+
+/* A sky stays put when the Tree turns. Its two shores meet at the projected waterline. */
+.world-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.world-sky canvas{position:absolute;display:block;width:100%}
+.world-sky>canvas:first-child{height:var(--waterline,100%)}
+.world-sky canvas.world-water{bottom:0;height:calc(100% - var(--waterline) + 1px)}
+.world-sky canvas.world-ground{width:auto;transform-origin:0 0}
+.world.is-near .world-ground{display:none}
+.home-bar .home-cycle{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--ink)}
+.home-cycle svg{color:var(--accent)}
+.home-cycle svg g,[data-site-theme=noon] .home-cycle svg>path{display:none}
+[data-site-theme=noon] .home-cycle svg g{display:inline}
+@media(max-width:920px){
+  .home-cycle span{display:none}
+  .home-bar :is(.home-cycle,.home-settings){min-width:38px;padding:0 6px}
+}
+@media(max-width:370px){
+  .home-bar{max-width:calc(100% - 54px);padding-left:0;gap:3px}
+  .home-bar :is(.home-cycle,.home-settings){min-width:34px;padding:0 4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not(:has(.world.is-still)) .home-cycle svg{transition:transform .75s ease}
+  [data-site-theme=noon] .home-cycle svg{transform:rotate(180deg)}
+}
+.world.is-still :is(.world-sign,.world-name,.world-detail){transition:none}

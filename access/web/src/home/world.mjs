@@ -175,12 +175,31 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     if(twig&&copy().ring)return copy().ring(twig.kind,twig.resolved,twig.resolved+twig.toMint);
     return stand.total?copy().graft(stand.resolved,stand.total):'';
   }
+  let water=null,loading=null,life=null,awakening=null;
+  let clock=null,disposed=false;
+  const clockReady=context&&ink?import('./world-orbit.mjs').then(({skyClock})=>{
+    if(disposed)return;
+    clock=skyClock();
+    if(sky)clock.attach(sky);
+    return clock;
+  },()=>null):null;
   function readColors(){
     if(!context||!ink)return;
     const noon=document.documentElement.dataset.siteTheme==='noon';
-    if(art&&noon===day)return;
+    if(landscape==='lake'&&!water){
+      // On a first visit there is no request for the lake. A saved lake opens directly, without a flash of rock.
+      loading??=import('./world-lake.mjs').then(module=>{
+        water=module;
+      },()=>{landscape='summit';}).then(()=>{
+        loading=null;if(disposed)return;
+        readColors();motionLabel();request();startAmbient();
+      });
+      return;
+    }
+    const lake=landscape==='lake'?water:null;
+    if(art&&noon===day&&art.lake===lake)return;
     day=noon;
-    art=worldPaint(day,tree,landscape==='summit');sky=null;
+    art=worldPaint(day,tree,lake);
   }
 
   // Typography changes with the viewport and language. No layout reads during a camera turn.
@@ -203,7 +222,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       layer.width=Math.round(width*ratio);layer.height=Math.round(height*ratio);
       layer.style.width=`${width}px`;layer.style.height=`${height}px`;
     }
-    sky=null;request();
+    sky?.finish?.();sky?.node.remove();sky=null;scene=null;request();
   }
   const viewport=()=>({left:detailSide,right:width,top:detailSpace?clamp(height*.16,112,144):Math.min(96,height*(detailSide ? .25 : .13)),bottom:height-Math.min(144,height*(detailSide ? .20 : .16))-detailSpace});
   const frameOf=(p=pose)=>worldFrame(tree,p,viewport());
@@ -221,23 +240,33 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       trace={branch,age:age%5};
     }
     ink.clearRect(0,0,width,height);
-    animate(ink,art,scene,clock,trace,pointed);
+    animate(ink,art,scene,clock,trace,pointed,reducedMotion?null:life);
     paintCost+=(performance.now()-start-paintCost)*.18;
   }
   function draw(){
-    const frame=frameOf();
+    const prior=scene?.pose===pose?scene:null;
+    const frame=prior?.frame??frameOf();
     if(!art){place(frame);return;}
-    // The distant plate has no small type or targets. Keep high density pixels for the foreground.
-    const scale=Math.max(1,ratio);
-    if(!sky)sky=skyField({width:Math.ceil(canvas.width/scale),height:Math.ceil(canvas.height/scale)},day,ratio/scale,Math.max(1,viewport().bottom-height*.092),landscape==='summit');
-    context.setTransform(scale,0,0,scale,0,0);
-    sky(context,lens?height:projectPoint(frame,tree.trunk[0]).y);
-    if(lens)return;
+    if(!sky||sky.day!==day||sky.lake!==art.lake){
+      sky?.finish?.();
+      const old=sky,scale=Math.min(1,ratio);
+      sky=skyField({width:Math.ceil(width*scale),height:Math.ceil(height*scale)},day,scale,Math.max(1,viewport().bottom-height*.092),art.lake);
+      host.insertBefore(sky.node,canvas);clock?.attach(sky);
+      if(old){
+        if(!reducedMotion&&!paused&&!document.hidden&&life&&sky.node.animate)life.crossSky(old,sky);
+        else old.node.remove();
+      }
+    }
+    const base=projectPoint(frame,tree.trunk[0]);
+    sky.fit(lens?height:base.y);
     context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(ratio,0,0,ratio,0,0);
+    context.clearRect(0,0,width,height);
+    if(lens)return;
+    art.ground(sky.node,base,width,height);
     const start=performance.now(),moving=grown<1||!!to||!!dragging||!!pinch;
-    const grow=ease(clamp(grown,0,1)),chosen=hovered??focused,order=canopy(tree,frame,grow);
+    const grow=ease(clamp(grown,0,1)),chosen=hovered??focused,order=canopy(tree,frame,grow,prior?.order);
     const quick=moving&&(frameGap>interval||movingCost>interval/2);
-    scene={tree,frame,order,grow,chosen,quick,width,height};
+    scene={tree,frame,pose,order,grow,chosen,quick,width,height};
     art.plate(context,frame,grow,chosen,order,quick);
     if(path?.total)pathStones(path.total).forEach((point,k)=>{
       const p=projectPoint(frame,point),r=Math.max(1.5,3.2*p.k);
@@ -325,7 +354,12 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     idleFrame=0;lastTime=lastFrame=null;
   }
   function startAmbient(){
-    if(!idleFrame&&!lens&&art&&!paused&&!reducedMotion&&!document.hidden)idleFrame=requestAnimationFrame(breathe);
+    if(disposed||idleFrame||lens||!art||paused||reducedMotion||document.hidden||!host.isConnected)return;
+    if(!life){
+      awakening??=import('./world-motion.mjs').then(module=>{life=module;startAmbient();},()=>{awakening=null;});
+      return;
+    }
+    idleFrame=requestAnimationFrame(breathe);
   }
   let lastFrame=null;
   function breathe(now){
@@ -342,10 +376,10 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     }
     startAmbient();
   }
-  function visibility(){if(document.hidden)stopAmbient();else startAmbient();}
+  function visibility(){if(document.hidden){stopAmbient();sky?.finish?.();}else startAmbient();}
   function updateMotion(){
     if(reducedMotion||paused){
-      stopAmbient();
+      sky?.finish?.();stopAmbient();
       if(grown<1){grown=1;queueMicrotask(()=>emit('grown'));}
       if(to){pose=to;interrupt();}
     }else startAmbient();
@@ -371,6 +405,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   /** The pose a turn to `target` ends in: the camera's limits hold for a move and for its prediction alike. */
   const limited=target=>{const goal={...pose,...target};goal.pitch=clamp(goal.pitch,...LIMITS.pitch);goal.zoom=clamp(goal.zoom,...LIMITS.zoom);return goal;};
   function moveTo(target,ms=720){
+    sky?.finish?.();
     const goal=limited(target);
     if(reducedMotion||paused||ms<=0){pose=goal;to=null;draw();emit('settle');return Promise.resolve();}
     from={...pose};to=goal;tweenStart=performance.now();tweenMs=ms;request();
@@ -464,7 +499,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   const spread=()=>{const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));};
   canvas.addEventListener('pointerdown',event=>{
     if(event.button!==0)return;touched=true;cancelEntry();
-    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});canvas.setPointerCapture?.(event.pointerId);
+    sky?.finish?.();pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});canvas.setPointerCapture?.(event.pointerId);
     // A second finger turns the drag into a pinch; the turn made so far stays, and no click is read from it.
     if(pointers.size===2){dragging=null;interrupt();pinch={spread:spread(),zoom:pose.zoom};return;}
     if(pointers.size===1&&!pinch)dragging={id:event.pointerId,x:event.clientX,y:event.clientY,moved:0,yaw:pose.yaw,pitch:pose.pitch};
@@ -503,7 +538,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   canvas.addEventListener('pointerup',release);
   canvas.addEventListener('pointercancel',event=>{lift(event);if(dragging?.id===event.pointerId)dragging=null;});
   canvas.addEventListener('pointerleave',event=>{if(!dragging&&event.pointerType!=='touch')hover(null);});
-  canvas.addEventListener('wheel',event=>{event.preventDefault();touched=true;cancelEntry();interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
+  canvas.addEventListener('wheel',event=>{sky?.finish?.();event.preventDefault();touched=true;cancelEntry();interrupt();pose={...pose,zoom:clamp(pose.zoom*Math.exp(-event.deltaY*.0014),...LIMITS.zoom)};request();},{passive:false});
   canvas.addEventListener('dblclick',()=>frameAll());
 
   /** The branch under a screen point: the nearest branch line or leaf within reach of a finger. */
@@ -523,17 +558,21 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
 
   const observer=new ResizeObserver(resize);observer.observe(host);
-  const themeWatch=new MutationObserver(()=>{readColors();request();});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme','class','style']});
+  const themeWatch=new MutationObserver(()=>{
+    if((document.documentElement.dataset.siteTheme==='noon')===day)return;
+    readColors();request();
+  });
+  themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme']});
   readColors();resize();words();startAmbient();
   document.fonts?.ready?.then(()=>words());
   if(reducedMotion)queueMicrotask(()=>emit('grown'));
 
   // ── the handle: the page sets what waits, the path and the next step; an agent reads and moves the same world
   const handle={
-    tree,
+    tree,clock:clockReady,
     setLandscape(value){
       if(value===landscape)return;
-      landscape=value;art=null;readColors();request();
+      landscape=value;readColors();request();
       sound(value==='lake'?'space.settle':'unfold');
     },
     /** Proposals waiting for the person, by stand id. */
@@ -564,7 +603,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     /** Whether the reader has already turned or chosen: the world then makes no turn of its own. */
     touched:()=>touched,
     on,
-    destroy(){entry++;lens?.close();lens?.remove();stopAmbient();motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
+    destroy(){disposed=true;clock?.destroy();entry++;sky?.finish?.();lens?.close();lens?.remove();stopAmbient();motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();if(frameRequest)cancelAnimationFrame(frameRequest);host.replaceChildren();listeners.clear();},
   };
   return handle;
 }

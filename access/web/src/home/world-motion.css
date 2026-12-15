@@ -1,0 +1,5 @@
+[data-site-theme] .world-dusk{position:absolute;inset:0 -30%;pointer-events:none;background:radial-gradient(ellipse 54% 31% at 67% 46%,#ffca82bb,#e9826540 52%,transparent),linear-gradient(transparent 9%,#b7769a71 35%,#ffc5738f 53%,transparent 78%)}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) .world-stand:not(.is-open) .world-name{transition:color .52s .24s,text-shadow .6s .22s}
+  body:not(:has(.world.is-still)) .home-select,.world:not(.is-still) :is(.world-crown-name,.world-crown-line){transition:color .56s .24s}
+}

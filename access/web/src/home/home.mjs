@@ -3,7 +3,7 @@
 // what it shows (the world the build read from the bonsai, the theme, its own drawing), so it opens at once; a stand
 // loads its catalogs and its sky when the reader enters it.
 import {BONSAI_LOCALES,initialLocale,resolveLocale} from '../../../../bonsai/lib/locale-choice.mjs';
-import {SYSTEM_NAME,SYSTEM_THEME,THEMES,applyTheme,currentTheme,themeChoice} from '../public-research/site-theme.mjs';
+import {SYSTEM_NAME,SYSTEM_THEME,THEMES,applyTheme,currentTheme} from '../public-research/site-theme.mjs';
 import {WORLD} from '../public-research/stands.mjs';
 import {androidBuild,lastPlace,mountAndroidSurface,sendToAndroid} from '../platform/android.mjs';
 import {mountWorld} from './world.mjs';
@@ -65,17 +65,34 @@ const library=publicEntry?make('a','home-library'):null;
 for(const value of BONSAI_LOCALES){const option=make('option','',LANGUAGE_NAMES[value]);option.value=value;option.lang=value;language.append(option);}
 for(const value of [{id:SYSTEM_THEME},...THEMES]){const option=make('option');option.value=value.id;theme.append(option);}
 const github=publicEntry?repositoryLink():null;
+const cycle=make('button','home-select home-cycle');
+cycle.type='button';
+cycle.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14ZM17 3v5m-2.5-2.5h5"/><g><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg><span></span>';
+const otherHour=()=>currentTheme()==='noon'?'midnight':'noon';
+function showHour(){
+  const title=id=>theme.querySelector('option[value="'+id+'"]').textContent;
+  const now=title(currentTheme());
+  cycle.lastChild.textContent=now;
+  cycle.setAttribute('aria-label',cycle.title=now+' → '+title(otherHour()));
+}
+function setTheme(id){
+  const old=currentTheme(),next=applyTheme(id,{save:false});
+  theme.value=id;
+  if(old!==next)document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event:next==='noon'?'unfold':'space.settle',by:'person'}}));
+}
+cycle.onclick=()=>setTheme(otherHour());
+window.addEventListener('site-theme',()=>{theme.value=SYSTEM_THEME;showHour();});
 const settings=make('button','home-select home-settings');
 settings.type='button';settings.setAttribute('aria-haspopup','dialog');
 settings.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>';
 settings.onclick=async()=>{
   const {showSettings}=await import('./world-settings.mjs');
-  showSettings(copy(),locale,theme,landscape,value=>{
+  showSettings(copy(),locale,theme,await world.clock,landscape,value=>{
     world.setLandscape(value);landscape=value;
     try{localStorage.setItem(LANDSCAPE_KEY,value);}catch{}
   });
 };
-bar.replaceChildren(...[language,settings,library,github].filter(Boolean));
+bar.replaceChildren(...[language,cycle,settings,library,github].filter(Boolean));
 const updates=androidBuild?make('button','home-select'):null;
 const updateCopy={en:'Updates',ru:'Обновления',es:'Actualizaciones',de:'Updates','zh-Hans':'更新'};
 if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAndroid('updates.open'));bar.append(updates);}
@@ -87,6 +104,8 @@ const enter=async stand=>{
   if(!publicEntry)await window.tosCosmos?.show({stand:stand.id,title:say(stand.title)});
   location.assign(href);
 };
+// Each visit follows the system, even after trying another palette here or saving a choice in a stand.
+applyTheme(SYSTEM_THEME,{save:false});
 const world=mountWorld({host,landscape,world:{stands},title:()=>copy().site,enter,reducedMotion,miniature:bonsaiTree,
   copy:()=>({...copy(),locale,kind:kind=>RINGS[locale][kinds.indexOf(kind)]??kind,title:stand=>say(stand.title),summary:stand=>say(stand.summary),
     ring(kind,n,total){return `${this.kind(kind)} · ${n} / ${total}`;}})});
@@ -109,17 +128,16 @@ function render(){
   settings.setAttribute('aria-label',settings.title=words.settings);
   theme.setAttribute('aria-label',words.theme);
   for(const option of theme.options){const named=THEMES.find(item=>item.id===option.value)??{id:SYSTEM_THEME,name:SYSTEM_NAME};option.textContent=THEME_NAMES[locale]?.[named.id]??named.name[locale==='ru'?'ru':'en'];}
-  theme.value=themeChoice();
+  showHour();
   if(updates)updates.textContent=say(updateCopy);
   chooseNext();walkPath();world.words();
 }
 language.addEventListener('change',()=>{locale=resolveLocale(language.value);try{localStorage.setItem(LOCALE_KEY,locale);}catch{}render();const url=new URL(location.href);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);history.replaceState(history.state,'',`${url.pathname}${url.search}${url.hash}`);});
-theme.addEventListener('change',()=>{applyTheme(theme.value);});
-applyTheme(currentTheme(),{save:false});
+theme.addEventListener('change',()=>setTheme(theme.value));
 mountAndroidSurface();
 render();
 // Back from a stand through the browser's history (bfcache), the page is not run again: the walk is read afresh.
-window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();walkPath();}});
+window.addEventListener('pageshow',event=>{if(event.persisted){applyTheme(SYSTEM_THEME,{save:false});chooseNext();walkPath();}});
 // Once the Tree has grown, it turns the next branch toward the eye; a reader who already turned it keeps their view.
 // A reader who came back from a stand (Alt+W, the Tree's mark) finds that stand's branch turned toward them instead.
 const from=stands.some(stand=>stand.id===query.get('from'))?query.get('from'):null;
