@@ -143,6 +143,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   let frontFit=0,fittedFor='',layoutVersion=0,neighbourhoodPending=null;
   // In a space laid out whole (the tree) a chosen star brings its neighbourhood near and to the middle of the view.
   let closeIn=false,edgeChosenAt=-Infinity;
+  let tracedStar=null,traceStart=-Infinity;
   // How far the view has gathered to a chosen star: 0 open, 1 gathered.
   let focusMix=0;
   // A turn keeps its last speed when let go and coasts to rest; a pose heard last is not told again.
@@ -217,7 +218,14 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   let viewport={left:0,right:1,top:0,bottom:1},targetViewport={...viewport},uiObstacles=[];
   let canvasRect=null; // the canvas's place on the page, read once per layout (see pointer())
   const colorOf=n=>hex(n.color,({work:'#a8cde5',part:'#88aaca',chapter:'#b2aedc',fragment:'#dac697',dossier:'#c7a5e6',concept:'#f4cf87',interpretation:'#ba9be5',question:'#83cec7',note:'#b9c7d5',excerpt:'#dfc18e',figure:'#b9c9e5',symbol:'#91ccc5',tradition:'#b5abd3'}[n.kind]||'#bdcfdf'));
+  let bonsai=false,overview=null;
+  function rememberOverview(id){
+    if(bonsai&&id&&!overview)overview={yaw:tyaw,pitch:tpitch,zoom:tzoom,pan:{...tpan},w,h};
+  }
   function refresh(state,labels={}){
+    bonsai=state.bonsai===true;
+    if(!bonsai)overview=null;
+    root.toggleAttribute('data-bonsai',bonsai);
     const old=new Map(nodes.map(n=>[n.id,n])),oldEdges=new Map(edges.map(e=>[e.id,e])),before=new Map(nodes.map(n=>[n.id,[...n.p]]));
     edges=state.edges.map(item=>{
       const previous=oldEdges.get(item.id);oldEdges.delete(item.id);
@@ -323,7 +331,11 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     });old.forEach(n=>{n.abandon?.();n.el.remove();});
     byId=new Map(nodes.map(n=>[n.id,n]));
     const oldClusters=new Map(clusters.map(c=>[c.id,c]));
-    clusters=(state.clusters??[]).map(item=>{let c=oldClusters.get(item.id);oldClusters.delete(item.id);if(!c){const el=document.createElement('div'),title=document.createElement('span'),subtitle=document.createElement('small');el.className='tree-cluster';title.className='cluster-title';subtitle.className='cluster-subtitle';el.append(title,subtitle);Object.assign(el.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});clusterLayer.append(el);c={el,title,subtitle,p:[...item.center]};}c.id=item.id;c.target=[...item.center];c.variant=typeof item.variant==='string'?item.variant:'';c.recede=!!item.recede;c.yields=!!item.yields;c.noOverlap=!!item.noOverlap;if(c.variant)c.el.dataset.variant=c.variant;else delete c.el.dataset.variant;c.strip=Number.isFinite(item.strip)?item.strip:null;c.span=Array.isArray(item.span)&&item.span.length===2&&item.span.every(Number.isFinite)?[...item.span]:null;c.align=item.align==='start'||item.align==='end'?item.align:'';if(c.align)c.el.dataset.align=c.align;else delete c.el.dataset.align;c.maxWidth=Number.isFinite(item.maxWidth)?item.maxWidth:null;c.radius=Number.isFinite(item.radius)?item.radius:null;const home=clipped.has(c.variant)?ringLayer:underStars.has(c.variant)?ruleLayer:clusterLayer;if(c.el.parentElement!==home)home.append(c.el);if(item.ref){c.el.dataset.ref=String(item.ref);c.el.style.pointerEvents='auto';c.el.setAttribute('role','button');c.el.tabIndex=0;}else{delete c.el.dataset.ref;c.el.style.pointerEvents='none';c.el.removeAttribute('role');c.el.removeAttribute('tabindex');}if(item.tone)c.el.dataset.tone=String(item.tone);else delete c.el.dataset.tone;if(item.hint&&nativeTitles)c.el.title=item.hint;else c.el.removeAttribute('title');if(item.hint&&!nativeTitles)c.el.dataset.hint=item.hint;else delete c.el.dataset.hint;c.title.textContent=item.title??'';c.subtitle.textContent=item.subtitle??'';c.el.style.setProperty('--cluster-color',hex(item.color,'#a5b7cf'));c.el.style.color=hex(item.color,'#a5b7cf');return c;});oldClusters.forEach(c=>c.el.remove());
+    clusters=(state.clusters??[]).map(item=>{let c=oldClusters.get(item.id);oldClusters.delete(item.id);if(!c){const el=document.createElement('div'),title=document.createElement('span'),subtitle=document.createElement('small');el.className='tree-cluster';title.className='cluster-title';subtitle.className='cluster-subtitle';el.append(title,subtitle);Object.assign(el.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});clusterLayer.append(el);c={el,title,subtitle,p:[...item.center]};}c.id=item.id;c.target=[...item.center];
+      // Canvas ink is transformed by the painter. The DOM title comes in its page colour.
+      c.guide=bonsai&&Array.isArray(item.guide?.point)?item.guide:null;
+      c.ink=hex(item.color,'#a5b7cf');
+      c.variant=typeof item.variant==='string'?item.variant:'';c.recede=!!item.recede;c.yields=!!item.yields;c.noOverlap=!!item.noOverlap;if(c.variant)c.el.dataset.variant=c.variant;else delete c.el.dataset.variant;c.strip=Number.isFinite(item.strip)?item.strip:null;c.span=Array.isArray(item.span)&&item.span.length===2&&item.span.every(Number.isFinite)?[...item.span]:null;c.align=item.align==='start'||item.align==='end'?item.align:'';if(c.align)c.el.dataset.align=c.align;else delete c.el.dataset.align;c.maxWidth=Number.isFinite(item.maxWidth)?item.maxWidth:null;c.radius=Number.isFinite(item.radius)?item.radius:null;const home=clipped.has(c.variant)?ringLayer:underStars.has(c.variant)?ruleLayer:clusterLayer;if(c.el.parentElement!==home)home.append(c.el);if(item.ref){c.el.dataset.ref=String(item.ref);c.el.style.pointerEvents='auto';c.el.setAttribute('role','button');c.el.tabIndex=0;}else{delete c.el.dataset.ref;c.el.style.pointerEvents='none';c.el.removeAttribute('role');c.el.removeAttribute('tabindex');}if(item.tone)c.el.dataset.tone=String(item.tone);else delete c.el.dataset.tone;if(item.hint&&nativeTitles)c.el.title=item.hint;else c.el.removeAttribute('title');if(item.hint&&!nativeTitles)c.el.dataset.hint=item.hint;else delete c.el.dataset.hint;c.title.textContent=item.title??'';c.subtitle.textContent=item.subtitle??'';c.el.style.setProperty('--cluster-color',c.ink);c.el.style.color=c.ink;return c;});oldClusters.forEach(c=>c.el.remove());
     // A measured plane may lie on a backdrop of lines in its own units, such as coastlines.
     // A backdrop line is its points, or its points with a colour, an alpha and a weight in the layout's units.
     shade=state.shade&&Array.isArray(state.shade.center)&&Number.isFinite(state.shade.radius)?state.shade:null;
@@ -389,6 +401,15 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       const x=(n.target[0]-targetCenter[0])*sx,y=n.target[1]-targetCenter[1],z=n.target[2]-targetCenter[2];
       const rx=x*c-z*s,rz=x*s+z*c,turned=[rx,y*cp-rz*sp,y*sp+rz*cp];points.push(turned);
       for(let i=0;i<3;i++){low[i]=Math.min(low[i],turned[i]);high[i]=Math.max(high[i],turned[i]);}
+    }
+    // In portrait the tree can grow beyond the design height. Bound both sides
+    // of each axis after perspective, keeping the same centre through a turn.
+    if(bonsai){
+      const v=targetViewport,b=baseScale(v);
+      const rx=Math.max(1,(v.right-v.left)*.45/b),ry=Math.max(1,(v.bottom-v.top)*.425/b);
+      let inverse=Math.max(1/1.6,high[2]/(.6*FOCAL));
+      for(const [x,y,z] of points)inverse=Math.max(inverse,Math.abs(x)/rx+z/FOCAL,Math.abs(y)/ry+z/FOCAL);
+      return 1/inverse;
     }
     const [dx,dy,dz]=[0,1,2].map(i=>high[i]-low[i]);
     let fit=Math.min(frontFit,810*sx/Math.max(510*sx,dx),455/Math.max(285,dy),900/Math.max(560,dz));
@@ -528,7 +549,9 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       const lineHeight=Math.max(16,parseFloat(style.lineHeight)||18);
       const subHeight=sub?Math.max(14,parseFloat(sub.lineHeight)||15)+2:0;
       const maxWidth=n.labelMaxWidth??(root.dataset.journey==='true'?230:180);
-      const key=JSON.stringify([fontRevision,text,n.subtitle,font,subFont,lineHeight,subHeight,n.labelLines,n.labelMaxWidth,maxWidth]);
+      // On a small screen leave room beside a star for a wrapped question.
+      const wholeLimit=n.labelMaxWidth??(bonsai?clamp(Math.min(w,h)/2-48,112,260):260);
+      const key=JSON.stringify([fontRevision,text,n.subtitle,font,subFont,lineHeight,subHeight,n.labelLines,n.labelMaxWidth,maxWidth,wholeLimit]);
       if(key===n.measurementKey)continue;
       n.measurementKey=key;
       let subWidth=0;if(sub){ng.font=subFont;subWidth=ng.measureText(n.subtitle).width;}
@@ -540,7 +563,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       const lines=multiline&&titleWidth>n.labelWidth-8?lineCount(text,n.labelWidth-8,n.labelLines,false):1;
       n.titleHeight=lineHeight*lines+(multiline?2:0);n.labelHeight=n.titleHeight+subHeight;
       // A name that must be read is shown whole: as wide as it needs up to 260 px, over as many as three lines.
-      n.fullWidth=Math.min(n.labelMaxWidth??260,Math.max(n.labelWidth,textWidth+8));
+      n.fullWidth=Math.min(wholeLimit,Math.max(n.labelWidth,textWidth+8));
       n.fullTitleHeight=lineHeight*(titleWidth>n.fullWidth-8?lineCount(text,n.fullWidth-8,3):1)+2;n.fullHeight=n.fullTitleHeight+subHeight;
     }
     // A scale's labels are measured in their own type, so a name never loses its end to a guess.
@@ -551,7 +574,8 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       if(c.variant)continue;
       const titleStyle=getComputedStyle(c.title),titleText=c.title.textContent,size=parseFloat(titleStyle.fontSize)||14;
       ng.font=titleStyle.font||`italic ${size}px serif`;
-      let width=Math.min(230,Math.max(c.el.dataset.tone==='group'?0:110,Math.ceil(ng.measureText(titleText).width+(parseFloat(titleStyle.letterSpacing)||0)*titleText.length)+12));
+      const limit=bonsai?Math.min(340,targetViewport.right-targetViewport.left):230;
+      let width=Math.min(limit,Math.max(c.el.dataset.tone==='group'?0:110,Math.ceil(ng.measureText(titleText).width+(parseFloat(titleStyle.letterSpacing)||0)*titleText.length)+12));
       let height=parseFloat(titleStyle.lineHeight)||size*1.25;
       if(c.subtitle.textContent){
         const subStyle=getComputedStyle(c.subtitle),spacing=parseFloat(subStyle.letterSpacing)||0,upper=subStyle.textTransform==='uppercase';
@@ -612,7 +636,29 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   }
   // How large a star is drawn, and so how much room a link leaves round it: a pointed or chosen star grows to its full
   // size as it warms.
-  function starRadius(n){const rest=n.major?4.3:2.8;return (rest+(5.2-rest)*(n.warm??0))*Math.max(.7,Math.min(1.5,n.screen?.s??1));}
+  // Only the drawing contracts in a crowded branch. The pointer still has
+  // the entire target, and a star regains its full size as it is approached.
+  const cells=new Map(),adjacent=[-65537,-65536,-65535,-1,0,1,65535,65536,65537];
+  function measureSpacing(){
+    const span=12;
+    cells.clear();
+    for(const {screen:p} of nodes){
+      if(!inViewport(viewport,p,span))continue;
+      const key=Math.floor(p.x/span)+65536*Math.floor(p.y/span);
+      p.room=1;
+      for(const offset of adjacent){
+        for(let q=cells.get(key+offset);q;q=q.next){
+          const dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
+          if(d2>=span*span)continue;
+          const room=Math.max(.4,Math.sqrt(d2)/span);
+          p.room=Math.min(p.room,room);q.room=Math.min(q.room,room);
+        }
+      }
+      p.next=cells.get(key);cells.set(key,p);
+    }
+  }
+  const spaceFor=n=>1-(1-(n.screen?.room??1))*(1-(n.warm??0));
+  function starRadius(n){const rest=n.major?4.3:2.8;return (rest+(5.2-rest)*(n.warm??0))*Math.max(.7,Math.min(1.5,n.screen?.s??1))*spaceFor(n);}
   const gapOf=n=>n?starRadius(n)+(n.form==='source'?2.6:3.5):0;
   // A route with its first point moved off its star by one gap and its last by the other; nothing where the stars touch.
   function trimRoute(route,gapA,gapB){
@@ -635,9 +681,24 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // A box moved the least way into the free area.
   const intoView=r=>{const width=r.right-r.left,height=r.bottom-r.top,v=targetViewport;return box(clamp(r.left,v.left,Math.max(v.left,v.right-width)),clamp(r.top,v.top,Math.max(v.top,v.bottom-height)),width,height);};
   // Of the given places, the first clear one; else the one that covers the least of what is already named, never a panel.
+  function crossesLink(rect){
+    for(const {path} of edgeHits)if(path)for(let i=1;i<path.length;i++){
+      if(clipSegment(path[i-1],path[i],rect))return true;
+    }
+    return false;
+  }
   function placeAlways(possibilities,occupied,stars,ownId=null,guarded=[]){
-    const within=possibilities.map(intoView),clear=within.find(rect=>!occupied.some(o=>overlaps(rect,o))&&!meetsStar(stars,rect,2,ownId));
-    if(clear)return {area:clear,clear:true};
+    const within=possibilities.map(intoView);
+    let crossing=null;
+    for(const rect of within){
+      if(occupied.some(o=>overlaps(rect,o))||meetsStar(stars,rect,2,bonsai?null:ownId))continue;
+      if(!bonsai||!ownId||!crossesLink(rect))return {area:rect,clear:true};
+      crossing??=rect;
+    }
+    // A secondary name can wait for a closer view. The chosen star, the
+    // pointer and a chosen link's two ends always keep their own names.
+    if(bonsai&&ownId&&ownId!==selectedId&&ownId!==hover&&!selectedEdgeId)return null;
+    if(crossing)return {area:crossing,clear:true};
     let best=null,cost=Infinity;
     // The chosen star's own name is guarded: covering it costs as much as covering a panel.
     for(const rect of within){const covered=occupied.reduce((sum,o)=>sum+overlapArea(rect,o),0)+uiObstacles.reduce((sum,o)=>sum+overlapArea(rect,o)*20,0)+guarded.reduce((sum,o)=>sum+overlapArea(rect,o)*20,0)+stars.reduce((sum,o)=>sum+(o.id===ownId?0:overlapArea(rect,o)*.3),0);if(covered<cost){best=rect;cost=covered;}}
@@ -656,8 +717,45 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   const GROUP_CROWD=3;
   // A group's name stands at one of five places above and below its stars.
   const GROUP_SLOTS=[-101,-76,106,-136,140];
-  const groupPlace=(c,slot,width,height)=>{const offset=GROUP_SLOTS[slot],p=project([c.p[0],c.p[1]+offset,c.p[2]]),top=offset===-101?Math.max(targetViewport.top+4,p.y-20):p.y-20;return Object.assign(box(p.x-width/2,top,width,height),{slot});};
+  // A callout can also stand to the side of a branch, clear of the next row.
+  // Its side is part of the slot, so a turn through the middle cannot flip it.
+  const treeSlots=[0,1,-1,2,3],calloutSlots=[...treeSlots,4,-4,5,-5,6,-6];
+  const groupPlace=(c,slot,width,height)=>{
+    if(bonsai){
+      // Separate rows in screen space: on a phone a world-space offset
+      // between two parts of a book can be smaller than one line of type.
+      const p=project(c.p),v=targetViewport,below=c.p[1]>center[1];
+      const side=Math.sign(slot),offset=Math.abs(slot);
+      const gap=offset===2?height+17:10,down=slot===3?!below:below;
+      const left=p.x-width/2+(offset===1?side*(width/2+10):0);
+      let x=clamp(left,v.left,v.right-width),y=down?p.y+gap:p.y-height-gap;
+      if(y>v.bottom-height&&y<v.bottom-height+10)y=v.bottom-height;
+      if(offset>=4){
+        x=p.x+side*(width/2+(offset===4?26:94))-width/2;
+        y=p.y-height/2+(offset===6?(below?-1:1)*(height+10):0);
+      }
+      return Object.assign(box(x,y,width,height),{slot});
+    }
+    const offset=GROUP_SLOTS[slot],p=project([c.p[0],c.p[1]+offset,c.p[2]]),top=offset===-101?Math.max(targetViewport.top+4,p.y-20):p.y-20;return Object.assign(box(p.x-width/2,top,width,height),{slot});
+  };
   const groupSize=c=>[c.labelWidth??110,c.labelHeight??(c.subtitle.textContent?40:25)];
+  // A fine rule ends at the named arc or branch tip. It carries no arrow,
+  // has no hit target and is never part of the graph's links.
+  function drawCallouts(){
+    if(selectedId||selectedEdgeId)return;
+    for(const c of clusters){
+      if(!c.guide||!c.at||!c.fade)continue;
+      const p=project(c.guide.point);
+      if(!inViewport(targetViewport,p))continue;
+      const {left,right,top,bottom}=c.at;
+      const x=clamp(p.x,left+5,right-5)+(c.slide?.x??0),y=clamp(p.y,top,bottom)+(c.slide?.y??0);
+      const length=Math.hypot(x-p.x,y-p.y);
+      if(length<10)continue;
+      ctx.strokeStyle=c.guide.color;ctx.globalAlpha=c.fade*(hover?.24:.62);ctx.lineWidth=.85;
+      strokeSegment(p,{x,y},false,c.yields?6:0,length-3);
+    }
+    ctx.globalAlpha=1;
+  }
   // A group that recedes is quieter further back in a space read in depth, as its stars are: its letters fade, and
   // the ground under them stays whole, so the lines behind never cut through a far name.
   const groupDepth=c=>{if(depthCue&&!measured&&c.recede)setVar(c.el,'--depth-alpha',(.38+.62*clamp((project(c.p).d-.86)/.3,0,1)).toFixed(2));else if(put(c.el,'--depth-alpha',null))c.el.style.removeProperty('--depth-alpha');};
@@ -770,21 +868,25 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     // The names of groups nearer the eye take their places first, as nearer stars do.
     const groups=clusters.filter(c=>!c.variant).map(c=>({c,d:project(c.p).d})).sort((a,b)=>b.d-a.d).map(item=>item.c);
     for(const c of groups){
-      const [width,height]=groupSize(c),places=GROUP_SLOTS.map((_,slot)=>groupPlace(c,slot,width,height));
-      const sticky=c.present?c.slot:null,candidates=places.filter(inView).sort((a,b)=>(b.slot===sticky)-(a.slot===sticky));
+      const [width,height]=groupSize(c);
+      const slots=c.guide?calloutSlots:treeSlots;
+      const places=bonsai?slots.map(slot=>groupPlace(c,slot,width,height)):GROUP_SLOTS.map((_,slot)=>groupPlace(c,slot,width,height));
+      const sticky=c.present?c.slot:null;
+      const hidden=bonsai&&(kept.size>0||!inViewport(targetViewport,project(c.guide?.point??c.p)));
+      const candidates=hidden?[]:places.filter(inView).sort((a,b)=>(b.slot===sticky)-(a.slot===sticky));
       // A group's name keeps the place it stands in while that stays clear; else it takes the first place clear of the
       // stars, and never one over another name. With no place clear of stars it takes the one over the fewest; a name
       // that yields, such as a route's among many, waits for a nearer view rather than lie over a crowd of stars.
       const clear=candidates.find(candidate=>!occupied.some(o=>overlaps(candidate,o))&&!meetsStar(nodeObstacles,candidate,2));
       const covered=candidate=>countStars(nodeObstacles,candidate,0);
-      const least=clear?null:candidates.filter(candidate=>!occupied.some(o=>overlaps(candidate,o))).map(candidate=>({candidate,under:covered(candidate)})).sort((a,b)=>a.under-b.under)[0]??null;
+      const least=clear||bonsai?null:candidates.filter(candidate=>!occupied.some(o=>overlaps(candidate,o))).map(candidate=>({candidate,under:covered(candidate)})).sort((a,b)=>a.under-b.under)[0]??null;
       const area=clear??(least&&(!c.yields||least.under<=(c.present?GROUP_CROWD+2:GROUP_CROWD))?least.candidate:null);
       setFlag(c.el,'crowded',!!(area&&!clear));c.chosen=!!area;
       groupDepth(c);
       const fade=presence(c,!!area,now,dt,instant);
       if(area&&c.at&&c.slot!==area.slot&&fade>0&&!instant)c.slide={x:c.at.left+(c.slide?.x??0)-area.left,y:c.at.top+(c.slide?.y??0)-area.top};
       if(area){c.slot=area.slot;occupied.push(area);}
-      const at=area??places[c.slot]??null;c.at=at;
+      const at=area??places.find(place=>place.slot===c.slot)??null;c.at=at;
       groupStand(c,at,fade,width,dt);
     }
     // The chosen star, the stars it links to and the links between them are always named. They take their places
@@ -814,7 +916,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     // Below, above, right and left of the star, and further out for a name that must be shown.
     // A star in an aspect's row names itself on its outer side first, the chosen star above itself.
     const around=(n,height,gap=19,width=n.labelWidth)=>{
-      const {x,y}=n.screen,narrow=Math.max(90,width-28);
+      const {x,y}=n.screen,narrow=bonsai?width:Math.max(90,width-28);
       const below=box(x-width/2,y+gap,width,height),above=box(x-width/2,y-height-gap,width,height),right=box(x+gap,y-height/2,width,height),left=box(x-width-gap,y-height/2,width,height);
       const narrowRight=narrow<width?[box(x+gap,y-height/2,narrow,height)]:[],narrowLeft=narrow<width?[box(x-narrow-gap,y-height/2,narrow,height)]:[];
       below.side='below';above.side='above';right.side='right';left.side='left';for(const r of narrowRight)r.side='right';for(const r of narrowLeft)r.side='left';
@@ -831,7 +933,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     const ordered=nodes.map(n=>({n,rank:priority(n)+(n.labelShown?4:0),d:n.screen?.d??1})).sort((a,b)=>b.rank-a.rank||b.d-a.d).map(item=>item.n);
     const chosenLink=edges.find(e=>e.id===selectedEdgeId),always=new Set([selectedId,chosenLink?.from,chosenLink?.to].filter(Boolean));
     for(const n of ordered){
-      if(!kept.has(n.id)||n.el.hidden)continue;
+      if(!(kept.has(n.id)||bonsai&&n.id===hover)||n.el.hidden)continue;
       // A kept name keeps its source line where there is free room for it, else its name alone where that is free;
       // with no free room at all it takes the place that covers least.
       const width=n.fullWidth??n.labelWidth,height=n.fullHeight??n.labelHeight,titleHeight=n.fullTitleHeight??n.titleHeight;
@@ -904,7 +1006,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       if(placeKept(e,false,!forced&&!hot)){keptNames.add(name);keptShown++;if(forced)keptForced++;}
     }
     for(const n of ordered){
-      if(kept.has(n.id)&&!n.el.hidden)continue;
+      if((kept.has(n.id)||bonsai&&n.id===hover)&&!n.el.hidden)continue;
       const hot=n.id===selectedId||n.id===hover;
       if(focusMix>.3&&!hot){showLabel(n,null,false);continue;}
       // A star the view has stepped back keeps its light and gives its name's room to the stars in front.
@@ -923,7 +1025,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
         const within=around(n,height).filter(inView).sort((a,b)=>was?(b.side===n.labelSideNow)-(a.side===n.labelSideNow):0);
         const own=was?within.find(rect=>rect.side===n.labelSideNow):null;
         if(own&&!occupied.some(o=>overlaps(own,o,-3)))return own;
-        const clear=within.find(rect=>!occupied.some(o=>overlaps(rect,o))&&!meetsStar(nodeObstacles,rect,2,n.id));
+        const clear=within.find(rect=>!occupied.some(o=>overlaps(rect,o))&&!meetsStar(nodeObstacles,rect,2,n.id)&&!(bonsai&&near.has(n.id)&&crossesLink(rect)));
         return clear||(hot?within[0]:n.prominent?within.find(rect=>!occupied.some(o=>overlaps(rect,o))):null);
       };
       // Without room for its source line, a star keeps its name rather than losing both.
@@ -1053,6 +1155,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     if(domFrame||!ctx.replay?.(layered)){
     const keptFrom=ctx.mark?.();turningStars=[];spark=null;
     nodes.forEach(n=>n.screen=project(n.p));
+    if(bonsai)measureSpacing();
     paintShade();
     if(revealId&&!drag)revealPending();
     if(neighbourhoodPending&&!drag)revealNeighbourhood();
@@ -1090,7 +1193,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     if(backdrop.length){
       // The lines under a chosen or pointed star step back with the stars it does not reach; in a space read in depth
       // a line also dims as it goes back, as the stars do.
-      const fade=(focused?.42:1)*(1-.72*focusMix);
+      const fade=(focused?.42:1)*(1-(bonsai?.42:.72)*focusMix);
       for(let index=0;index<backdrop.length;index++){
         const line=backdrop[index],points=Array.isArray(line)?line:line.points,style=Array.isArray(line)?{}:line;
         ctx.beginPath();
@@ -1111,6 +1214,11 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     for(const edge of edges)edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight?1:0,warmBy);
     // The light waits a moment for the view to come round to the link, then runs along it.
     const sweep=settle||measured?1:clamp((now-edgeChosenAt-220)/600,0,1),swept=sweep*sweep*(3-2*sweep);if(sweep<1)layoutMoving=true;
+    // One reading of the arrows when attention changes. Do not replay it on
+    // the turn that brings a selected star forward or on a change of zoom.
+    const trace=bonsai&&!measured&&!selectedEdge&&!hoveredEdge?focusId:null;
+    if(trace!==tracedStar){tracedStar=trace;traceStart=settle?-Infinity:now;}
+    const travel=trace&&!settle&&!drag?clamp((now-traceStart-80)/680,0,1):1;
     for(const edge of edges){
       const from=byId.get(edge.from)?.screen,to=byId.get(edge.to)?.screen;if(!from||!to)continue;
       const hot=edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight,neighbor=focusEdges.has(edge.id)||keptEdges.has(edge.id);
@@ -1122,7 +1230,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       if(edge.muted){ctx.strokeStyle=edge.color;ctx.globalAlpha=.05;ctx.lineWidth=.6;for(let i=1;i<route.length;i++){let a=route[i-1],b=route[i];if(measured){const cut=clipSegment(a,b);if(!cut)continue;[a,b]=cut;}strokeSegment(a,b,edge.dash);}continue;}
       const rest=Number.isFinite(edge.baseAlpha)?edge.baseAlpha:.24,weight=Number.isFinite(edge.weight)?edge.weight:1;
       // In the day's air a link pales as it goes back, by the depth of its two ends; a pointed or chosen one stays clear.
-      const air=depthCue&&!measured&&daylight()&&!hot?.22+.78*clamp(((from.d+to.d)/2-.84)/.34,0,1):1;
+      const air=depthCue&&!measured&&daylight()&&!hot&&!(bonsai&&neighbor)?.22+.78*clamp(((from.d+to.d)/2-.84)/.34,0,1):1;
       // A link's light and weight run from its calm measure to its hot one as it warms.
       const calm=neighbor?.57:focused?rest*.23:rest,calmWidth=neighbor?1.1:.65,heat=edge.id===selectedEdgeId?1:edge.warm??(hot?1:0);
       const level=on=>Math.min(1,(calm+(.85-calm)*on)*ink)*(1-awayEdge)*air,girth=on=>(calmWidth+(1.55-calmWidth)*on)*weight*(1+(ink-1)*.35),alpha=level(heat),width=girth(heat);
@@ -1152,7 +1260,17 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
         // While a link stays chosen, a spark runs along it now and then, from its source to its target.
         if(edge.id===selectedEdgeId&&playing&&!settle&&!measured)spark={path,total:routeLength(path),light:level(1),color:!daylight()&&/^#[0-9a-f]{6}$/i.test(edge.color)?mixHex(edge.color,'#ffffff',.78):edge.color};
       }
-      if(longest)edgeHits.push({id:edge.id,a:longest.a,b:longest.b});
+      if(travel<1&&neighbor&&(edge.from===trace||edge.to===trace)){
+        const length=routeLength(path);
+        if(length>24){
+          const end=travel*(length+22);
+          // Dot spacing depends on stroke width. Brighten those marks in place.
+          ctx.globalAlpha=1;ctx.lineWidth=dash==='dotted'?width:width+1.25;
+          strokePath(path,dash,Math.max(0,end-22),end);
+          layoutMoving=true;
+        }
+      }
+      if(longest)edgeHits.push({id:edge.id,a:longest.a,b:longest.b,path:bonsai&&neighbor?path:null});
     }
     // A route's way lights up while its card is pointed at: a golden line through its stars in the order it walks them.
     const litTarget=lit?1:0;litGlow+=(litTarget-litGlow)*(1-Math.exp(-dt*(lit?9:4)));if(Math.abs(litTarget-litGlow)<.01)litGlow=litTarget;
@@ -1203,19 +1321,21 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     const pointInView=p=>p.x-5>=vl&&p.x+5<=vr&&p.y-5>=vt&&p.y+5<=vb;
     nodes.forEach(n=>{
       const p=n.screen,hot=n.id===selectedId||n.id===hover||(holdToMove>0&&n.dragging),own=n.own,big=n.major,dim=(focused&&!journey&&!near.has(n.id)&&!kept.has(n.id)||n.dimmed||previewOut(n))&&!hot,radius=starRadius(n),warm=n.warm??(hot?1:0);
-      const near01=depthCue&&!measured?clamp((p.d-.86)/.3,0,1):1,fade=hot?1:day?.3+.7*near01:.5+.5*near01;
+      const related=bonsai&&(near.has(n.id)||kept.has(n.id));
+      const near01=depthCue&&!measured&&!related?clamp((p.d-.86)/.3,0,1):1,fade=hot?1:day?.3+.7*near01:.5+.5*near01;
       const color=day&&!hot&&near01<1?tint(n,own,AIR,(1-near01)*.6):own;
       // A measured layout draws only the stars inside its free area; every star still keeps its type, so its label is measured right.
       if(domFrame&&setData(n.el,'major',String(!!big)))measureLabels=true;
       if(measured&&!pointInView(p)){if(domFrame)setHidden(n.el,true);return;}
       // On a light page a star's glow turns to a shadow, so there it keeps only a trace of it and its ink stays clear.
-      const away=!kept.has(n.id)&&!hot?focusMix:0,starAlpha=(dim?.28:hot?1:.9)*fade*(1-.86*away),glow=((big?86:46)+(125-(big?86:46))*warm)*Math.max(.65,Math.min(1.4,p.s));
+      const room=spaceFor(n);
+      const away=!kept.has(n.id)&&!hot?focusMix:0,starAlpha=(dim?.28:hot?1:.9)*fade*(1-(bonsai?.64:.86)*away),glow=((big?86:46)+(125-(big?86:46))*warm)*Math.max(.65,Math.min(1.4,p.s))*room;
       // On a light page the glow turns to a shadow: the light falls from above, so a near star casts its shadow
       // below and aside and stands over the page; a far one lies flat in the air.
       const lift=hot?1:near01,shadow=glow*.5,shadowX=1.5+4.5*lift,shadowY=2.5+7*lift,shadowAlpha=starAlpha*(hot?.55:.06+.32*lift*lift);
       // Its four rays narrow and fade towards their tips, as a star's light does in the telescope; a faint star far
       // back keeps only its point.
-      const restRay=big?12:6.5,restLight=dim?.12:big?.52:.34,ray=restRay+(19-restRay)*warm,rayAlpha=(restLight+(.92-restLight)*warm)*(1-.9*away),rays=rayAlpha>.03&&!(dim&&!big);
+      const restRay=big?12:6.5,restLight=dim?.12:big?.52:.34,ray=room*(restRay+(19-restRay)*warm),rayAlpha=room*(restLight+(.92-restLight)*warm)*(1-.9*away),rays=rayAlpha>.03&&!(dim&&!big);
       // A source is a disc; an authored proposal a ring; a personal record a broken ring. The GPU painter lays a source's
       // glow, disc, core and rays from one record (gpu-canvas.js), as the strokes below lay them.
       if(ctx.star&&n.form==='source'){
@@ -1229,7 +1349,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
         else{ctx.globalAlpha=starAlpha;ctx.drawImage(sprite(color),p.x-glow/2,p.y-glow/2,glow,glow);}
         ctx.globalAlpha=starAlpha;
         if(n.form==='source'){ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff9ea';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.75,radius*.32),0,Math.PI*2);ctx.fill();}
-        else ring(p.x,p.y,radius+.9,color,n.form==='personal',warm);
+        else ring(p.x,p.y,Math.max(1.6,radius+.9*room),color,n.form==='personal',warm);
         if(rays){ctx.strokeStyle=color;const from=(radius+.6)/ray;
           for(let k=0;k<RAY_STEPS.length;k++){const step=RAY_STEPS[k],end=step[1],a=Math.max(step[0],from);if(a>=end)continue;ctx.globalAlpha=rayAlpha*step[2];ctx.lineWidth=step[3]*(1+.2*warm);ctx.beginPath();for(let d=0;d<4;d++){const ux=RAY_DIRS[d][0],uy=RAY_DIRS[d][1];ctx.moveTo(p.x+ux*ray*a,p.y+uy*ray*a);ctx.lineTo(p.x+ux*ray*end,p.y+uy*ray*end);}ctx.stroke();}}
       }
@@ -1269,6 +1389,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     if(domFrame){choose=settle||namesWanted||measureLabels||namesHeld||!(drag||nodeTurning||velocity||!resting||now<introUntil);namesHeld=!choose;if(choose)namesWanted=false;}
     const taken=domFrame?labelsForScene(near,focusEdges,kept,keptEdges,now,dt,settle,choose):null;if(domFrame&&labelsSettling)layoutMoving=true;
     if(domFrame)placeStars(now,false);
+    if(bonsai)drawCallouts();
     // A plane's name keeps to one of its corners or edges where no other name stands.
     if(domFrame)for(const plane of planes){
       if(reveal<.05||!plane.el.textContent||!plane.corners){plane.el.hidden=true;continue;}
@@ -1393,8 +1514,8 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   function viewKick(){domDirty=true;schedule();}
   function schedule(){if(disposed||document.hidden||covered)return;if(!raf)raf=requestAnimationFrame(draw)}
   // The part of a segment inside the free area, and whether its end is the segment's own.
-  function clipSegment(a,b){
-    const r=targetViewport,dx=b.x-a.x,dy=b.y-a.y;let t0=0,t1=1;
+  function clipSegment(a,b,r=targetViewport){
+    const dx=b.x-a.x,dy=b.y-a.y;let t0=0,t1=1;
     for(const [p,q] of [[-dx,a.x-r.left],[dx,r.right-a.x],[-dy,a.y-r.top],[dy,r.bottom-a.y]]){
       if(p===0){if(q<0)return null;continue;}
       const t=q/p;if(p<0){if(t>t1)return null;if(t>t0)t0=t;}else{if(t<t0)return null;if(t<t1)t1=t;}
@@ -1495,9 +1616,12 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       // never further than the whole view and never more than two and a half times nearer at once.
       // A chosen link comes near enough to read as a line between its two stars, about two hundred points long, and may
       // come up to six times nearer at once to get there.
-      const fill=Math.min(roomX*.75/Math.max(1,span.right-span.left),roomY*.75/Math.max(1,span.bottom-span.top)),reach=Math.hypot(span.right-span.left,span.bottom-span.top);
-      const factor=link?clamp(Math.min(fill,200/Math.max(1,reach)),1,6):clamp(fill,1,2.5);
-      if(factor>1.05){const before=tzoom;zoomTo(tzoom*factor);const ratio=tzoom/before;span=extent(points.map(p=>({x:cx+(p.x-cx-tpan.x)*ratio+tpan.x,y:cy+(p.y-cy-tpan.y)*ratio+tpan.y})));}
+      const capacity=Math.min(roomX/Math.max(1,span.right-span.left),roomY/Math.max(1,span.bottom-span.top)),reach=Math.hypot(span.right-span.left,span.bottom-span.top);
+      // After zooming in, a link from the roots to the crown can exceed the
+      // entire remaining height of the map beside the card. Keep both ends.
+      const fill=capacity*.75,min=bonsai?Math.min(1,capacity):1;
+      const factor=link?clamp(Math.min(fill,200/Math.max(1,reach)),min,6):clamp(fill,min,2.5);
+      if(factor<1||factor>1.05){const before=tzoom;zoomTo(tzoom*factor);const ratio=tzoom/before;span=extent(points.map(p=>({x:cx+(p.x-cx-tpan.x)*ratio+tpan.x,y:cy+(p.y-cy-tpan.y)*ratio+tpan.y})));}
       tpan={x:tpan.x+cx-(span.left+span.right)/2,y:tpan.y+cy-(span.top+span.bottom)/2};kick();return;
     }
     const back=Math.min(1,roomX/Math.max(1,span.right-span.left),roomY/Math.max(1,span.bottom-span.top));
@@ -1682,11 +1806,16 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       pan={x:pose.pan[0],y:pose.pan[1]};tpan={...pan};center=[...pose.center];targetCenter=[...pose.center];fitScale=targetFit=pose.fit;
       // A pose restored before any framing turns about its own fit.
       if(!frontFit)frontFit=pose.fit;fittedFor='';kick();},
-    select(id){const changed=id!==selectedId;selectedId=id;updateThreads();if(changed&&id)neighbourhoodPending=id;kick()},
-    selectEdge(id){const changed=id!==selectedEdgeId;selectedEdgeId=id;if(changed&&id){neighbourhoodPending={edge:id};edgeChosenAt=performance.now();}kick()},
+    select(id,{frame=id!==selectedId}={}){
+      rememberOverview(id);selectedId=id;updateThreads();
+      if(frame&&id)neighbourhoodPending=id;
+      if(!id&&typeof neighbourhoodPending==='string')neighbourhoodPending=null;
+      kick();
+    },
+    selectEdge(id){rememberOverview(id);const changed=id!==selectedEdgeId;selectedEdgeId=id;if(changed&&id){neighbourhoodPending={edge:id};edgeChosenAt=performance.now();}kick()},
     link(id){linkFrom=id;kick()},
     zoomBy(factor){if(Number.isFinite(factor)&&factor>0)zoomTo(tzoom*factor);},
-    frame({fill=false,x=null,y=null,plane=false}={}){
+    frame({fill=false,x=null,y=null,plane=false,resume=false}={}){
       if(fill)resize();tstretchY=1;measured=null;
       if(nodes.length){
         const points=(aspectIds&&nodes.some(n=>aspectIds.has(n.id))?nodes.filter(n=>aspectIds.has(n.id)):[...nodes,...dots]).map(n=>n.target),min=[0,1,2].map(i=>Math.min(...points.map(p=>p[i]))),max=[0,1,2].map(i=>Math.max(...points.map(p=>p[i])));
@@ -1707,6 +1836,13 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       }
       // A measured layout is seen straight on, so the view's tilt does not bend its measure; a space rests in its own pose.
       velocity=null;tyaw=nearestTurn(measured?0:restYaw,tyaw);tpitch=measured?0:restPitch;tzoom=1;tpan={x:0,y:0};
+      if(bonsai&&resume&&overview){
+        introDone=true;introPending=false;introUntil=0;
+        tyaw=nearestTurn(overview.yaw,yaw);tpitch=overview.pitch;
+        if(w===overview.w&&h===overview.h){tzoom=overview.zoom;tpan=overview.pan;}
+        revealId=null;neighbourhoodPending=null;
+      }
+      overview=null;
       const introNow=intro===true&&!measured&&!introDone&&!reduced.matches;
       // The first framing is where the view begins, unless the space is to turn into it; later framings ease there.
       if(!framedOnce){framedOnce=true;if(rest&&!introNow){yaw=tyaw;pitch=tpitch;}}
