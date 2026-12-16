@@ -33,6 +33,7 @@ export function aestheticsReviewIssues({layer,registers}){
   for(const work of works){
     require(work.agents.length>0&&subset(work.agents,agentIds),`work ${work.id}: agents`);
     require(work.id.split('.')[0]===work.agents[0],`work ${work.id}: first agent`);
+    if(work.source_author_order!==undefined)require(Array.isArray(work.source_author_order)&&work.source_author_order.length===work.agents.length&&new Set(work.source_author_order).size===work.agents.length&&work.source_author_order.every(id=>work.agents.includes(id)),`work ${work.id}: source author order`);
   }
   for(const reading of readings){
     const at=`reading ${reading.key}`;

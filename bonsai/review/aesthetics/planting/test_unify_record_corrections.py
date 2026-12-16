@@ -25,5 +25,25 @@ class RecordCorrectionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             unify.apply_record_corrections(layer,decisions)
 
+    def test_reading_claim_and_limits_keep_originals_and_detect_drift(self):
+        base = {'verified_at':['https://example.org/paper'],'source_sha256':'b'*64,'statement':'The source describes reported scores and a different comparator.','by':'reader'}
+        decisions = [{**base,'type':'reading-thesis-ru','target':'B:I1','was':'unqualified claim','now':'reported scores'},
+                     {**base,'type':'reading-distinction-ru','target':'B:I1','was':'old limit','now':'additional limit'}]
+        layer = {'agents':[],'works':[],'sources':[],'readings':[{'key':'B:I1','thesis':{'ru':'unqualified claim'},'distinction':{'ru':'old limit'}}],'corrections':[]}
+        unify.apply_record_corrections(layer,decisions);unify.apply_record_corrections(layer,decisions)
+        self.assertEqual(layer['readings'][0]['thesis']['ru'],'reported scores')
+        self.assertEqual([p['value'] for p in layer['readings'][0]['register_predecessors']],['unqualified claim','old limit'])
+        layer['readings'][0]['distinction']['ru']='changed'
+        with self.assertRaises(ValueError):unify.apply_record_corrections(layer,decisions)
+
+    def test_argument_correction_preserves_predecessor(self):
+        decision={'type':'reading-argument-ru','target':'C:I1','was':'old argument','now':'two different dangers','verified_at':['https://example.org/page'],'source_sha256':'c'*64,'statement':'The printed page distinguishes the two cases.','by':'reader'}
+        layer={'agents':[],'works':[],'sources':[],'readings':[{'key':'C:I1','argument':{'ru':'old argument'}}],'corrections':[]}
+        unify.apply_record_corrections(layer,[decision]);unify.apply_record_corrections(layer,[decision])
+        self.assertEqual(layer['readings'][0]['argument']['ru'],'two different dangers')
+        self.assertEqual(layer['readings'][0]['register_predecessors'][0]['value'],'old argument')
+        layer['readings'][0]['argument']['ru']='changed'
+        with self.assertRaises(ValueError):unify.apply_record_corrections(layer,[decision])
+
 if __name__ == '__main__':
     unittest.main()

@@ -177,6 +177,9 @@ RECORD_CORRECTION_FIELDS={
     'work-note':('works','work','Библиографическое примечание'),
     'source-read':('sources','source','Проверенные места'),
     'reading-locus':('readings','reading','Конкретное место'),
+    'reading-thesis-ru':('readings','reading','Тезис источника'),
+    'reading-argument-ru':('readings','reading','Основание / аргумент'),
+    'reading-distinction-ru':('readings','reading','Что важно различать'),
 }
 
 def apply_record_corrections(layer, decisions):
@@ -189,7 +192,7 @@ def apply_record_corrections(layer, decisions):
         collection,kind,field=RECORD_CORRECTION_FIELDS[d['type']]
         matches=[x for x in layer[collection] if d['target'] in x.get('keys',[]) or x.get('key')==d['target']]
         if len(matches)!=1:raise ValueError('record correction must identify one source-linked row')
-        item=matches[0];current=item.get('name',{}).get('ru') if d['type']=='agent-name-ru' else item.get('notes') if d['type']=='work-note' else item.get('read') if d['type']=='source-read' else item.get('locus')
+        item=matches[0];current=item.get('name',{}).get('ru') if d['type']=='agent-name-ru' else item.get('notes') if d['type']=='work-note' else item.get('read') if d['type']=='source-read' else item.get('argument',{}).get('ru') if d['type']=='reading-argument-ru' else item.get('thesis',{}).get('ru') if d['type']=='reading-thesis-ru' else item.get('distinction',{}).get('ru') if d['type']=='reading-distinction-ru' else item.get('locus')
         record={'target':d['target'],'kind':kind,'field':field,'was':d['was'],'now':d['now'],'verified_at':d['verified_at'],'source_sha256':d['source_sha256'],'statement':d['statement'],'by':d['by'],'record_correction_type':d['type'],'applied':True}
         prior=[x for x in corrections if x.get('target')==d['target'] and x.get('record_correction_type')==d['type']];old={'field':field,'value':d['was']}
         expected=[d['now']] if d['type']=='work-note' else d['now'];before=[d['was']] if d['type']=='work-note' else d['was']
@@ -200,8 +203,33 @@ def apply_record_corrections(layer, decisions):
         if d['type']=='agent-name-ru':item['name']['ru']=d['now']
         elif d['type']=='work-note':item['notes']=[d['now']]
         elif d['type']=='source-read':item['read']=d['now']
+        elif d['type']=='reading-argument-ru':item['argument']['ru']=d['now']
+        elif d['type']=='reading-thesis-ru':item['thesis']['ru']=d['now']
+        elif d['type']=='reading-distinction-ru':item['distinction']['ru']=d['now']
         else:item['locus']=d['now']
         item.setdefault('register_predecessors',[]).append(old);corrections.append(record)
+
+def apply_authorship_corrections(layer, decisions):
+    """Add a source-established contributor while retaining the register attribution."""
+    declared={d.get('target') for d in decisions};projected={c.get('target') for c in layer['corrections'] if c.get('authorship_correction')}
+    if projected-declared:raise ValueError('an authorship correction has no authored decision')
+    for d in decisions:
+        if any(not d.get(k) for k in ('target','work','readings','was','now','new_agent','verified_at','conflicting_source','observed','method','statement','by')) or not isinstance(d['readings'],list) or len(set(d['readings']))!=len(d['readings']) or not isinstance(d['verified_at'],list) or any(not isinstance(url,str) or not url.startswith('https://') for url in d['verified_at']+[d['conflicting_source']]):raise ValueError('incomplete authorship decision')
+        new=d['new_agent'];was=d['was'];now=d['now']
+        if not isinstance(new,dict) or not new.get('id') or new.get('keys')!=[] or not isinstance(was,list) or not isinstance(now,list) or not was or len(set(now))!=len(now) or new['id'] in was or set(now)!=set(was)|{new['id']} or now[0]!=was[0] or not isinstance(d.get('source_author_order'),list) or len(d['source_author_order'])!=len(now) or set(d['source_author_order'])!=set(now):raise ValueError('authorship decision must add one identified contributor without changing the work ID')
+        works=[x for x in layer['works'] if x.get('id')==d['work'] and d['target'] in x.get('keys',[])];readings=[x for x in layer['readings'] if x.get('key') in d['readings']]
+        affected=[x for x in layer['readings'] if x.get('work')==d['work']]
+        if len(works)!=1 or len(readings)!=len(d['readings']) or {x.get('key') for x in affected}!=set(d['readings']) or any(x.get('work')!=d['work'] for x in readings):raise ValueError('authorship decision must name one work and all its exact readings')
+        work=works[0];targets=[work,*readings];record={'target':d['target'],'kind':'work','field':'Авторы','was':was,'now':now,'verified_at':d['verified_at'],'conflicting_source':d['conflicting_source'],'source_author_order':d.get('source_author_order'),'observed':d['observed'],'method':d['method'],'statement':d['statement'],'by':d['by'],'authorship_correction':True,'applied':True}
+        new={**new,'source_correction':{'target':d['target'],'field':'Авторы'}}
+        prior=[x for x in layer['corrections'] if x.get('target')==d['target'] and x.get('authorship_correction')];people=[x for x in layer['agents'] if x.get('id')==new['id']]
+        if prior:
+            if prior!=[record] or people!=[new] or work.get('source_author_order')!=d['source_author_order'] or any(x.get('agents')!=now or x.get('register_authors')!=was for x in targets):raise ValueError('authorship correction disagrees with projection')
+            continue
+        if people or any(x.get('agents')!=was or x.get('register_authors') is not None for x in targets) or not all(any(agent.get('id')==old for agent in layer['agents']) for old in was):raise ValueError('authorship predecessor is missing or ambiguous')
+        layer['agents'].append(new);work['source_author_order']=list(d['source_author_order'])
+        for x in targets:x['register_authors']=list(was);x['agents']=list(now)
+        layer['corrections'].append(record)
 
 def apply_work_language_corrections(works, corrections, decisions):
     """Qualify unsupported language attributions while retaining register evidence."""
@@ -814,6 +842,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--batch', type=Path, help='folder holding the four register workbooks and media/')
     parser.add_argument('--refresh-record-corrections', action='store_true', help='apply sourced record metadata corrections to the existing layer')
+    parser.add_argument('--refresh-authorship-corrections', action='store_true', help='apply sourced authorship corrections to the existing layer')
     parser.add_argument('--refresh-work-dates', action='store_true', help='apply sourced work date corrections to the existing layer')
 
     parser.add_argument('--refresh-source-editions', action='store_true', help='apply sourced edition corrections to existing layer')
@@ -822,7 +851,25 @@ def main() -> None:
     parser.add_argument('--check', action='store_true', help='check the selected corrections without writing')
     parser.add_argument('--out', type=Path, default=HERE, help='where registry/, layer/ and provenance.json are written')
     args = parser.parse_args()
-    if sum((args.refresh_agent_dates,args.refresh_work_languages,args.refresh_work_dates,args.refresh_source_editions,args.refresh_record_corrections))>1:parser.error('choose one refresh operation')
+    if sum((args.refresh_agent_dates,args.refresh_work_languages,args.refresh_work_dates,args.refresh_source_editions,args.refresh_record_corrections,args.refresh_authorship_corrections))>1:parser.error('choose one refresh operation')
+    if args.refresh_authorship_corrections:
+        if args.batch:parser.error('--refresh-authorship-corrections does not take --batch')
+        decisions=json.loads((HERE/'inputs'/'works.json').read_text(encoding='utf-8')).get('authorship_corrections',[])
+        names=('agents','works','readings','corrections');data={name:json.loads((args.out/'layer'/f'{name}.json').read_text(encoding='utf-8')) for name in names};before=json.dumps(data,ensure_ascii=False,sort_keys=True)
+        for d in decisions:
+            register,identifier=d['target'].split(':',1);rows=[json.loads(line) for line in (args.out/'registry'/register/'works.jsonl').read_text(encoding='utf-8').splitlines()[1:]]
+            matches=[row for row in rows if pick(row,'Работа ID','ID')==identifier]
+            if len(matches)!=1 or not d.get('register_work_fields') or any(matches[0].get(k)!=v for k,v in d['register_work_fields'].items()):raise ValueError('authorship work register predecessor differs')
+            if set(d.get('register_reading_fields',{}))!=set(d['readings']):raise ValueError('authorship decision needs each original reading predecessor')
+            for key,fields in d['register_reading_fields'].items():
+                letter,row_id=key.split(':',1);rows=[json.loads(line) for line in (args.out/'registry'/letter/'readings.jsonl').read_text(encoding='utf-8').splitlines()[1:]];matches=[row for row in rows if pick(row,'Трактовка ID','ID')==row_id]
+                if len(matches)!=1 or not fields or any(matches[0].get(k)!=v for k,v in fields.items()):raise ValueError('authorship reading register predecessor differs')
+        apply_authorship_corrections(data,decisions)
+        if args.check:
+            if before!=json.dumps(data,ensure_ascii=False,sort_keys=True):raise ValueError('authorship corrections are not applied')
+            print('authorship corrections: as authored');return
+        for name in names:write_json(args.out/'layer'/f'{name}.json',data[name])
+        print('authorship corrections applied');return
     if args.refresh_record_corrections:
         if args.batch:parser.error('--refresh-record-corrections does not take --batch')
         decisions=json.loads((HERE/'inputs'/'works.json').read_text(encoding='utf-8')).get('record_corrections',[])
@@ -901,6 +948,7 @@ def main() -> None:
 
     apply_source_edition_corrections(layer['sources'],layer['readings'],layer['corrections'],json.loads((HERE/'inputs'/'sources.json').read_text(encoding='utf-8')).get('edition_corrections',[]))
     apply_record_corrections(layer,inputs['works'].get('record_corrections',[]))
+    apply_authorship_corrections(layer,inputs['works'].get('authorship_corrections',[]))
     unresolved = layer.pop('_unresolved')
     for name, value in layer.items():
         write_json(args.out / 'layer' / f'{name}.json', value)

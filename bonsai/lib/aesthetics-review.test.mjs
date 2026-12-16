@@ -12,6 +12,7 @@ const mutations={
   'work agent missing':x=>x.layer.works[0].agents=[],
   'work agent unknown':x=>x.layer.works[0].agents=['missing'],
   'work first agent':x=>x.layer.works[0].id='different.work',
+  'work source author order':x=>x.layer.works[0].source_author_order=['missing'],
   'reading area missing':x=>x.layer.readings[0].areas=[],
   'reading area unknown':x=>x.layer.readings[0].areas=['missing'],
   'reading concept missing':x=>x.layer.readings[0].concepts=[],
