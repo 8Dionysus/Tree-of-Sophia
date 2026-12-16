@@ -53,6 +53,17 @@ same reading actions. Extending the Antiquity graph copies its explicitly
 compatible predecessor through the current Rust validator and retains the
 original namespace; browsing a route does not fill the personal graph.
 
+A local `tos.reading.v1` study stays in the page and is checked against the
+German witness before use. A comparison may carry `directions` with authored
+`forward` (from endpoint `a` to `b`), `backward`, optional `title`, `relation`,
+`limit`, and `evidence` spans (`unit`, `s`, `e`, `q`). Additional spans pass
+the same exact-witness check as route quotations. Changing direction changes
+the selected reading and its two endpoints; it does not invert a condition.
+Edition 23's comparisons with its complete, delimited two-direction format
+remain readable: their reverse text retains its original appended limit.
+Unrecognised single readings remain intact. None of these study readings admits
+meaning to the Tree or canon.
+
 The left rail holds lenses and research actions. A path above the map shows
 space › branch or route › move or step › chosen star and lets the reader ascend.
 The right column shows the space overview, an open branch top to bottom, or the

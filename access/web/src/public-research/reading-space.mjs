@@ -2,7 +2,7 @@
 // this lens is merged into the saved sky, its labels, or the research model.
 import {mountConstructorSky} from '../../constructor/sky.mjs';
 import {btn,el} from './bench/views/dom.mjs';
-import {bookSteps,comparisonPoint,matchingReturns,routeCrossings,splitQuote} from './reading-index.mjs';
+import {bookSteps,comparisonPoint,matchingReturns,reverseCrossing,routeCrossings,splitQuote} from './reading-index.mjs';
 import {fragmentOf} from '../../../../bonsai/lib/witnesses.mjs';
 import {currentTheme,THEMES} from './site-theme.mjs';
 import './reading-space.css';
@@ -63,8 +63,8 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   const point=k=>route?ordered[k]:items[k]?.hits[view.hits[k]??0];
   const title=k=>{
     if(cross){
-      const {a,b,reading}=items[k];
-      return (reading?short(reading)+' · ':'')+(cross.global?short(index.paths.get(a.id).title)+' × ':'')+index.paths.get(b.id).title;
+      const {a,b,reading,directions}=items[k];
+      return (reading?short(directions?.title||reading)+' · ':'')+(cross.global?short(index.paths.get(a.id).title)+' × ':'')+index.paths.get(b.id).title;
     }
     const hit=point(k);
     return route?step+' '+(hit.i+1)+(view.order==='text'?' · '+(hit.j+1):'')
@@ -132,6 +132,8 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   const kinds={convergence:say('Схождение','Convergence'),divergence:say('Расхождение','Divergence'),
     contradiction:say('Противоречие','Contradiction'),comparison:say('Общий разбор','Joint reading'),
     shared:say('Общие слова','Shared words'),near:say('Один абзац','Same paragraph')};
+  const relations={'Условие':say('Условие','Condition'),'Возврат':say('Возврат','Return in a new form'),
+    'Пересечение':say('Пересечение','Intersection of ideas'),'Предел аналогии':say('Предел аналогии','Limit of analogy')};
   const query=el('input','rs-query rs-choose');
   query.type='search';query.autocomplete='off';query.spellcheck=false;
   query.placeholder=say('Название маршрута или разбор','Route title or reading');
@@ -154,7 +156,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   query.oninput=()=>{
     if(loading)return;
     cross.query=query.value;
-    cross.row=cross.pair=0;
+    cross.row=cross.pair=0;cross.flipped=false;
     filterPairs();fillChooser();selectPair();
   };
   const names=group('rs-pair');
@@ -168,8 +170,13 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   function filterPairs(){
     const q=cross.query?.trim().toLowerCase();
     items=(cross.global?index.crossings:comparisons).filter(x=>{
-      if(cross.kind&&x.kind!==cross.kind)return false;
-      return !q||[index.paths.get(x.a.id).title,index.paths.get(x.b.id).title,x.reading].some(s=>s?.toLowerCase().includes(q));
+      if(cross.kind?.startsWith('relation:')){
+        if(x.kind!=='comparison'||x.directions?.relation!==cross.kind.slice(9))return false;
+      }else if(cross.kind&&x.kind!==cross.kind)return false;
+      return !q||[index.paths.get(x.a.id).title,index.paths.get(x.b.id).title,x.reading,
+        x.directions?.title,x.directions?.relation,relations[x.directions?.relation],x.directions?.forward,
+        x.directions?.backward,x.directions?.limit,...(x.directions?.evidence??[]).map(c=>c.q)]
+        .some(s=>s?.toLowerCase().includes(q));
     });
     active=items.length?cross.row:-1;
   }
@@ -198,7 +205,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     scope.value=cross.global?'global':'local';
     scope.disabled=scope.length<2;
     const change=(global,kind,focus)=>{
-      Object.assign(cross,{global,kind,row:0,pair:0});
+      Object.assign(cross,{global,kind,row:0,pair:0,flipped:false});
       draw();
       tools.querySelector(focus)?.focus({preventScroll:true});
     };
@@ -207,6 +214,10 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     for(const [kind,label] of Object.entries({'':all,...kinds})){
       const n=kind?list.filter(x=>x.kind===kind).length:list.length;
       if(n||!kind)filter.append(new Option(label+' · '+n,kind));
+      if(kind==='comparison')for(const [relation,name] of Object.entries(relations)){
+        const count=list.filter(x=>x.kind===kind&&x.directions?.relation===relation).length;
+        if(count)filter.append(new Option('↳ '+name+' · '+count,'relation:'+relation));
+      }
     }
     filter.value=cross.kind;
     filter.onchange=()=>change(cross.global,filter.value,'.rs-kind');
@@ -378,7 +389,37 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     cap.dataset.kind=pair.kind;
     cap.append(el('span','rs-edition',' · '+badge));
     detail.append(cap);
-    if(pair.reading){
+    if(pair.directions){
+      const {title,relation,forward,backward,limit,evidence}=pair.directions;
+      if(title)detail.append(el('h3','rs-direction-title',title));
+      if(relation)detail.append(el('p','rs-direction-relation',relations[relation]||relation));
+      const flip=action(say('Поменять направление','Reverse direction')+' ↔',()=>{
+        cross.flipped=!cross.flipped;void showPair('.rs-direction');
+      },'rs-direction');
+      detail.append(flip,el('small','rs-direction-label',pair.reversed
+        ?say('Обратное прочтение · от A к B','Reverse reading · from A to B')
+        :say('Прямое прочтение · от A к B','Forward reading · from A to B')),
+        el('p','rs-sense',pair.reversed?backward:forward));
+      if(pair.reversed&&relation==='Условие')detail.append(el('small','rs-direction-label',
+        say('Обратный ход проверяет условие, не обращая его.','The reverse reading examines the condition without reversing it.')));
+      const other=el('details','rs-other-direction');
+      other.append(el('summary','',say('Обратный ход','Reverse reading')+' · B → A'),
+        el('p','',pair.reversed?forward:backward));
+      detail.append(other);
+      if(limit){
+        const scope=el('section','rs-limit');
+        scope.append(el('strong','',say('Предел','Scope')),el('p','',limit));detail.append(scope);
+      }
+      if(evidence?.length){
+        const extra=el('details','rs-evidence');
+        extra.append(el('summary','',say('Дополнительные основания','Additional grounds')));
+        for(const cite of evidence){
+          const link=action(address(cite)+' ↗',()=>read(cite),'rs-extra-cite');
+          const text=el('q','',words(cite));text.lang='de';link.append(text);extra.append(link);
+        }
+        detail.append(extra);
+      }
+    }else if(pair.reading){
       cap.append(el('span','rs-reading',' · '+say('Прочтение','Reading')));
       detail.append(el('p','rs-sense',pair.reading));
     }else{
@@ -428,7 +469,9 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     }
   }
   async function showPair(focus=false){
-    const row=items[active],next=row.points?.[cross.pair]??row;
+    const row=items[active];
+    let next=row.points?.[cross.pair]??row;
+    if(cross.flipped&&next.directions)next=reverseCrossing(next);
     const turns=new Map(),turn=++ticket;
     pair=null;
     for(const key of ['a','b']){
@@ -439,7 +482,8 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
         if(cite)turns.set(key+d,{id:p.id,i,j:0,cite});
       }
     }
-    const missing=new Set([...turns.values()].map(p=>p.cite.c).filter(c=>!books.has(c)));
+    const missing=new Set([...turns.values()].map(p=>p.cite.c)
+      .concat((next.directions?.evidence??[]).map(c=>c.c)).filter(c=>!books.has(c)));
     if(missing.size){
       sky?.update({nodes:[],edges:[]},{});
       names.replaceChildren();
@@ -451,13 +495,13 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
     for(const [id,p] of turns)turns.set(id,comparisonPoint(p,books));
     pair={...next,a:turns.get('a0'),b:turns.get('b0')};flanks=turns;
     pairText();drawPair();
-    if(focus)detail.querySelector('.rs-occurrences')?.focus({preventScroll:true});
+    if(focus)detail.querySelector(typeof focus==='string'?focus:'.rs-occurrences')?.focus({preventScroll:true});
   }
   function choose(k,edge=false){
     if(k<0||k>=total())return;
     clearTimeout(delay);preview=-1;
     if(cross){
-      if(cross.row!==k)cross.pair=0;
+      if(cross.row!==k){cross.pair=0;cross.flipped=false;}
       cross.row=k;
     }else if(route){
       const {i,j}=ordered[k];view.path={id:route.id,i,j};

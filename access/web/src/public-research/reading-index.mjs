@@ -7,6 +7,27 @@ import {citeIssues,fragmentOf} from '../../../../bonsai/lib/witnesses.mjs';
 
 const requireValue=ok=>{if(!ok)throw new Error('Invalid reading package');};
 const named=x=>typeof x==='string'&&x.trim().length>0;
+// Edition 23 encoded the two directions in a single comparison string.
+// Restrict that compatibility route to its known IDs and complete format.
+function directionsOf({id,revision,kind,reading,directions}){
+  if(directions!==undefined){
+    requireValue(kind==='comparison'&&directions&&typeof directions==='object'&&!Array.isArray(directions));
+    requireValue(named(directions.forward)&&named(directions.backward));
+    for(const key of ['title','relation','limit'])requireValue(directions[key]===undefined||named(directions[key]));
+    requireValue(directions.evidence===undefined||Array.isArray(directions.evidence)&&directions.evidence.every(c=>
+      c&&c.w===WORK&&named(c.c)&&Array.isArray(c.u)&&c.u.length===2&&c.u.every(named)&&Number.isInteger(c.s)&&Number.isInteger(c.e)&&named(c.q)));
+    return {forward:directions.forward,backward:directions.backward,title:directions.title,
+      relation:directions.relation,limit:directions.limit,evidence:directions.evidence};
+  }
+  if(kind!=='comparison'||revision!=='23'||!/^between-\d{2}-\d{2}$/.test(id))return;
+  const match=/^(Условие|Возврат|Пересечение|Предел аналогии) · ([^　]+?) · \d{2} → \d{2}　([^　]+)　↩ ([^　]+)$/s.exec(reading);
+  if(match)return {relation:match[1],title:match[2],forward:match[3],backward:match[4]};
+}
+
+// Preserve authored direction independently of the current order of sides.
+export function reverseCrossing(crossing){
+  return {...crossing,a:crossing.b,b:crossing.a,reversed:!crossing.reversed};
+}
 function byId(rows){
   const map=new Map();
   for(const row of rows){
@@ -62,9 +83,10 @@ export function readingIndex({routes,topics=[],questions=[],entries=[],units=[],
     requireValue(Number.isInteger(i)&&Number.isInteger(j)&&path?.steps[i]?.cites[j]);
     return {id:path.id,i,j,cite:path.steps[i].cites[j]};
   };
-  const readings=[...byId(crossings).values()].map(({id,a,b,kind,reading})=>{
+  const readings=[...byId(crossings).values()].map(({id,a,b,kind,reading,directions})=>{
     requireValue(a.id!==b.id&&named(reading)&&['convergence','divergence','contradiction','comparison'].includes(kind));
-    return {id,a:point(a),b:point(b),kind,reading};
+    const authored=directionsOf({id,revision,kind,reading,directions});
+    return {id,a:point(a),b:point(b),kind,reading,...authored&&{directions:authored}};
   });
   return {paths,subjects,places,starts,startsByRoute,families,questions:questionsById,byChapter,byTopic,revision,sourceHash,counts,crossings:readings};
 }
@@ -102,6 +124,14 @@ export async function readStudy(file,current){
     requireValue(!unit.alignment||Array.isArray(unit.alignment)&&unit.alignment.every(named));
   }
   requireValue(await digest(JSON.stringify(sources))===data.witnessHash);
+  const studyCite=({unit,s,e,q})=>{
+    const c=places.get(unit)?.c,book=chapters.get(c);
+    requireValue(book&&Number.isInteger(s)&&Number.isInteger(e)&&s>=0&&e>s&&named(q));
+    const cite={w:WORK,c,u:[unit,unit],s,e,q};
+    const text=book.units.de[book.index.de.get(unit)].raw;
+    requireValue(!citeIssues(cite,book).length&&e<=text.length&&text.slice(s,e)===q);
+    return cite;
+  };
   let slice=performance.now();
   for(const route of data.routes){
     if(performance.now()-slice>12){
@@ -112,14 +142,14 @@ export async function readStudy(file,current){
     requireValue(Array.isArray(route.steps)&&(!route.prior_routes||Array.isArray(route.prior_routes)));
     for(const step of route.steps){
       requireValue(named(step.reading)&&Array.isArray(step.cites)&&step.cites.length);
-      step.cites=step.cites.map(({unit,s,e,q})=>{
-        const c=places.get(unit)?.c,book=chapters.get(c);
-        requireValue(book&&Number.isInteger(s)&&Number.isInteger(e)&&s>=0&&e>s&&named(q));
-        const cite={w:WORK,c,u:[unit,unit],s,e,q};
-        const text=book.units.de[book.index.de.get(unit)].raw;
-        requireValue(!citeIssues(cite,book).length&&e<=text.length&&text.slice(s,e)===q);
-        return cite;
-      });
+      step.cites=step.cites.map(studyCite);
+    }
+  }
+  for(const crossing of data.crossings??[]){
+    const evidence=crossing.directions?.evidence;
+    if(evidence!==undefined){
+      requireValue(Array.isArray(evidence));
+      crossing.directions.evidence=evidence.map(studyCite);
     }
   }
   const index=readingIndex(data);
@@ -221,7 +251,7 @@ export function routeCrossings(index,at,books){
   const readings=[];
   for(const x of index.crossings){
     if(x.a.id===at.id)readings.push(x);
-    else if(x.b.id===at.id)readings.push({...x,a:x.b,b:x.a});
+    else if(x.b.id===at.id)readings.push(reverseCrossing(x));
   }
   readings.sort((x,y)=>priority(x.a)-priority(y.a));
   for(const [i,s] of route.steps.entries())for(const [j,cite] of s.cites.entries()){

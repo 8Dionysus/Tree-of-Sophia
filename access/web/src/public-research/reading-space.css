@@ -136,6 +136,16 @@
 #tree .rs-comparing .rs-tools .rs-scope{margin-left:auto}
 #tree .rs-comparing .rs-verdict{font-weight:650;letter-spacing:.025em}
 #tree .rs-comparing .rs-sense{padding:.1em 0 .25em;text-wrap:pretty}
+#tree .rs-direction-title{margin:10px 0 2px;font-size:1.2em}
+#tree .rs-direction-relation{margin:0 0 4px;color:var(--ps-text)}
+#tree .rs-direction{display:block;margin:4px 0;color:var(--rs-accent);border-color:var(--ps-line-strong)}
+#tree .rs-direction-label{display:block;color:var(--ps-text)}
+#tree .rs-other-direction{margin:8px 0}
+#tree .rs-limit{margin:12px 0}
+#tree .rs-limit p{margin:4px 0}
+#tree .rs-evidence{margin:8px 0}
+#tree .rs-evidence .rs-extra-cite{display:block;text-align:left;max-width:100%;color:var(--rs-accent)}
+#tree .rs-evidence q{display:block;color:var(--ps-ink);white-space:normal;overflow-wrap:anywhere}
 #tree .rs-comparing .rs-hint{display:block;color:var(--ps-text);margin:6px 0;font-size:1em}
 #tree .rs-comparing .rs-occurrences{width:100%;margin:6px 0}
 #tree .rs-strand{border-top:1px solid var(--ps-line-strong);margin:12px 0;scroll-margin:2px}
