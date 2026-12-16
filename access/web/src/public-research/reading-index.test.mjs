@@ -1,9 +1,11 @@
 import {beforeAll,expect,test} from 'vitest';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import * as rules from '../../../deploy/cloudflare-worker/generated/tos_web_rules.js';
 import {configureResearchIndexSearch} from './research-index.mjs';
 import {readChapter} from '../../../../bonsai/lib/witnesses.mjs';
-import {readingIndex,standReading,routeCrossings,returnsAt,bookSteps,locateQuotation,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns,transferVisits,cardCitations} from './reading-index.mjs';
+import {loadChapter} from './bench/witnesses.mjs';
+import {readStudy,readingIndex,standReading,reverseCrossing,routeCrossings,returnsAt,bookSteps,locateQuotation,searchReadings,prepareReadingSearch,releaseReadingSearch,splitQuote,matchingReturns,transferVisits,cardCitations} from './reading-index.mjs';
 
 beforeAll(()=>{
   const binary=readFileSync(new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm',import.meta.url));
@@ -32,6 +34,42 @@ test('a crossing keeps both grounds and repeated hits separate from an interpret
   expect(index.crossings[0].a.id).toBe('a');
   for(const a of [record.b,{...at,j:1},{...at,id:'missing'},{id:'a',step:'unknown'}])
     expect(()=>readingIndex({routes,crossings:[{...record,a}]})).toThrow();
+});
+
+test('directional comparisons retain both authored readings when entered from either route',()=>{
+  const routes=[path,{id:'b',title:'B',steps:[step(first)]}],books=new Map([[chapter.key,chapter]]);
+  const record={id:'between-01-02',kind:'comparison',a:{id:'a',i:0,j:0},b:{id:'b',i:0,j:0},
+    reading:'Условие · Название · 02 → 01　Вперёд. Место в тексте.　↩ Обратно. Предел.'};
+  const index=readingIndex({routes,crossings:[record],revision:'23'});
+  const [forward]=routeCrossings(index,record.a,books),[backward]=routeCrossings(index,record.b,books);
+  expect(forward.directions).toEqual({relation:'Условие',title:'Название',forward:'Вперёд. Место в тексте.',backward:'Обратно. Предел.'});
+  expect(backward).toMatchObject({a:{id:'b'},b:{id:'a'},reversed:true,directions:forward.directions});
+  expect(reverseCrossing(backward)).toMatchObject({a:{id:'a'},b:{id:'b'},reversed:false,directions:forward.directions});
+  expect(index.crossings[0].a.id).toBe('a');
+
+  const explicit={...record,reading:'Summary',directions:{forward:'A to B',backward:'B to A',limit:'Scope'}};
+  expect(readingIndex({routes,crossings:[explicit]}).crossings[0].directions).toMatchObject(explicit.directions);
+  expect(()=>readingIndex({routes,crossings:[{...explicit,directions:{forward:'only'}}]})).toThrow();
+  const ordinary={...record,reading:'An ordinary comparison ↩ still remains one reading.'};
+  expect(readingIndex({routes,crossings:[ordinary]}).crossings[0]).not.toHaveProperty('directions');
+  expect(readingIndex({routes,crossings:[record],revision:'other'}).crossings[0]).not.toHaveProperty('directions');
+});
+
+test('private import validates additional directional grounds against the German witness',async()=>{
+  const book=await loadChapter('I.01'),unit=book.units.de[0],raw=unit.raw;
+  const ref=(s,e)=>({unit:unit.id,s,e,q:raw.slice(s,e)});
+  const data={schema:'tos.reading.v1',work:first.w,revision:'test',sourceHash:'a'.repeat(64),
+    witnessHash:createHash('sha256').update(JSON.stringify([[unit.id,raw]])).digest('hex'),
+    units:[{id:unit.id,c:book.key,notes:[],terms:[]}],
+    routes:['a','b'].map(id=>({id,title:id,steps:[{reading:id,cites:[ref(0,5)]}]})),
+    crossings:[{id:'x',kind:'comparison',reading:'summary',a:{id:'a',i:0},b:{id:'b',i:0},
+      directions:{forward:'forward',backward:'backward',limit:'scope',evidence:[ref(6,12)]}}]};
+  const file=value=>new File([JSON.stringify(value)],'study.json');
+  const index=await readStudy(file(data));
+  expect(index.crossings[0].directions.evidence).toMatchObject([{c:book.key,u:[unit.id,unit.id],s:6,e:12,q:raw.slice(6,12)}]);
+  const invalid=structuredClone(data);invalid.crossings[0].directions.evidence[0].q='wrong';
+  await expect(readStudy(file(invalid),index)).rejects.toThrow();
+  expect(index.crossings[0].directions.forward).toBe('forward');
 });
 
 test('the stand resolves proposed comparisons by stable steps on admitted routes only',()=>{
