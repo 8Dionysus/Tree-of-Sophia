@@ -1,5 +1,6 @@
 // One addressable projection for cards, reference reading and agent operations.
 // Authored records retain their owners; this index records references, not new claims.
+import {prepare} from './prepare.mjs';
 export {canonicalJSON} from '../../../../bonsai/lib/history-format.mjs';
 import {canonicalJSON} from '../../../../bonsai/lib/history-format.mjs';
 
@@ -45,11 +46,11 @@ export function citationId(cite){
   if(id.length>256)throw new RangeError('Citation locator exceeds the research address limit.');
   return id;
 }
-export function citedPlaces(value){
+export function citedPlaces(value,key=canonicalJSON){
   const found=new Map();
   const visit=item=>{if(!item||typeof item!=='object')return;
     if((typeof item.w==='string'&&(hasUnits(item)||typeof item.loc==='string'))
-      ||(typeof item.c==='string'&&(hasUnits(item)||(Number.isInteger(item.s)&&Number.isInteger(item.e)))))found.set(canonicalJSON(item),item);
+      ||(typeof item.c==='string'&&(hasUnits(item)||(Number.isInteger(item.s)&&Number.isInteger(item.e)))))found.set(key(item),item);
     else for(const child of Object.values(item))if(Array.isArray(child))child.forEach(visit);else visit(child);
   };visit(value);return [...found.values()];
 }
@@ -60,7 +61,20 @@ const text=value=>typeof value==='string'?value:typeof value?.ru==='string'?valu
  * `placeTitle(cite)` names a cited place for readers ({ru, en}): the chapter or the work and its locator.
  * Without it a place is named by its work, chapter and locator; unit identifiers stay in the record.
  */
-export function createResearchIndex(library,{revision=library.space?.researchRevision??library.fingerprint,placeTitle=null}={}){
+export function createResearchIndex(library,options){
+  const steps=indexRecords(library,options);
+  let result;
+  do{result=steps.next();}while(!result.done);
+  return result.value;
+}
+
+// History needs a synchronous snapshot. First entry can yield between
+// records, but only a complete index is exposed to the map.
+export function prepareResearchIndex(library,options){
+  return prepare(indexRecords(library,options));
+}
+
+function* indexRecords(library,{revision=library.space?.researchRevision??library.fingerprint,placeTitle=null}={}){
   const core=library.space?.core,items=new Map(),aliases=new Map(),incoming=new Map(),oldCitationTargets=new Map();
   const add=item=>{if(!item?.id||items.has(item.id))return;items.set(item.id,{revision,...item});for(const alias of item.aliases??[])if(alias&&!aliases.has(alias))aliases.set(alias,item.id);};
   for(const material of library.nodes??[])add({id:material.id,kind:material.kind,title:material.title,record:material,materialId:material.id,owner:'library',dependencies:[],aliases:[`material:${material.id}`]});
@@ -77,7 +91,9 @@ export function createResearchIndex(library,{revision=library.space?.researchRev
   }
   for(const relation of core?.placeRelations?.relations??[])add({id:relation.id,kind:'passage-relation',title:relation.title??relation.verb??relation.relation,record:relation,owner:'bonsai/core',dependencies:[]});
   const owners=[...items.values()].filter(item=>item.owner==='bonsai/core');
+  let count=0;
   for(const owner of owners){
+    if(++count%32===0)yield;
     const statements=(object,parent)=>{
       if(!object||typeof object!=='object')return;
       for(const [path,id]of Object.entries(object.statement_ids??{})){
@@ -88,15 +104,23 @@ export function createResearchIndex(library,{revision=library.space?.researchRev
       }
     };statements(owner.record,owner.id);
   }
+  const keys=new WeakMap();
+  function key(cite){
+    if(!keys.has(cite))keys.set(cite,canonicalJSON(cite));
+    return keys.get(cite);
+  }
   for(const item of [...items.values()]){
-    for(const cite of citedPlaces(item.record)){
+    if(++count%32===0)yield;
+    for(const cite of citedPlaces(item.record,key)){
       const id=citationId(cite),old=oldCitationId(cite),units=hasUnits(cite),locator=units?cite.u.join(' – '):cite.loc??`${cite.s}–${cite.e}`;
       if(old){if(!oldCitationTargets.has(old))oldCitationTargets.set(old,new Set());oldCitationTargets.get(old).add(id);}
-      const place=[cite.w,cite.c,units?null:locator].filter(Boolean).join(' · ');
-      const title=placeTitle?.(cite)??{ru:place,en:place};
-      add({id,kind:units?'passage':'bibliographic-pointer',title,record:cite,citations:[],owner:units?'bonsai/witnesses':'bonsai/bibliography',resolution:units?'source-reference':'unresolved-bibliographic',dependencies:[]});
+      if(!items.has(id)){
+        const place=[cite.w,cite.c,units?null:locator].filter(Boolean).join(' · ');
+        const title=placeTitle?.(cite)??{ru:place,en:place};
+        add({id,kind:units?'passage':'bibliographic-pointer',title,record:cite,citations:[],owner:units?'bonsai/witnesses':'bonsai/bibliography',resolution:units?'source-reference':'unresolved-bibliographic',dependencies:[]});
+      }
       const stored=items.get(id);
-      if(stored?.citations&&!stored.citations.some(existing=>canonicalJSON(existing)===canonicalJSON(cite)))stored.citations.push(cite);
+      if(stored?.citations&&!stored.citations.some(existing=>key(existing)===key(cite)))stored.citations.push(cite);
       item.dependencies.push(id);
     }
     item.dependencies=[...new Set(item.dependencies.filter(Boolean))];

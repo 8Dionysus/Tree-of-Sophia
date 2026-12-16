@@ -30,7 +30,7 @@ it('mounts Aesthetics and opens its four lenses',async()=>{
   expect(provider.structure).not.toHaveBeenCalled();
   expect(prepared.sourceRevision).toBe('fixture');
   const host=document.createElement('main');document.body.append(host);
-  const view=mountPublicResearchSpace({host,profile:'aesthetics',locale:()=> 'ru',...prepared,api:{provider,reader:{setSelectionActions(){}}},saveState:()=>{}});
+  const view=await mountPublicResearchSpace({host,profile:'aesthetics',locale:()=> 'ru',...prepared,api:{provider,reader:{setSelectionActions(){}}},saveState:()=>{}});
   try{
     expect(view.root.dataset.ready).toBe('true');
     const rail=view.root.querySelector('.ps-lens-rail');
@@ -91,9 +91,9 @@ it('grows the four stands as branches in the order the Tree grew them, the Aesth
     await window.tosWorldReady;
     await vi.dynamicImportSettled();
     const links=[...document.querySelectorAll('.world-link')];expect(links.map(link=>new URL(link.href).pathname)).toEqual(['/antiquity/','/zarathustra/','/aesthetics/','/population/']);
-    expect(links[2].textContent).toContain('The philosophy of beauty, art and sensory experience');
+    expect(links[2].getAttribute('aria-label')).toContain('The philosophy of beauty, art and sensory experience');
     links[2].dispatchEvent(new window.Event('tos-open'));
-    expect(links[2].querySelector('.home-tree')).not.toBeNull();
+    expect(links[2].closest('.world-sign').querySelector('.world-fold .home-tree')).not.toBeNull();
     // The small tree's drawing arrives after the fetch settles.
     await new Promise(done=>setTimeout(done,20));
   }finally{vi.unstubAllGlobals();window.happyDOM.abort();}

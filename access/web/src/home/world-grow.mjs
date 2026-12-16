@@ -25,7 +25,9 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 /** A point of a cubic curve at t in [0,1]. */
 export function bezier([p0,p1,p2,p3],t){
   const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;
-  return [0,1,2].map(i=>a*p0[i]+b*p1[i]+c*p2[i]+d*p3[i]);
+  return [a*p0[0]+b*p1[0]+c*p2[0]+d*p3[0],
+          a*p0[1]+b*p1[1]+c*p2[1]+d*p3[1],
+          a*p0[2]+b*p1[2]+c*p2[2]+d*p3[2]];
 }
 /** The curve's direction at t. */
 export function tangent([p0,p1,p2,p3],t){
@@ -36,14 +38,14 @@ export function tangent([p0,p1,p2,p3],t){
 /** The trunk's line: from the ground up to the crown, with the gentle lean of a tree that grew toward light. */
 export function trunkCurve(top=CROWN[1]){
   const h=GROUND-top;
-  return [[0,GROUND,0],[-16,GROUND-h*.36,6],[20,top+h*.3,-8],[0,top,0]];
+  return [[0,GROUND,0],[-147,GROUND-h*.39,58],[121,top+h*.32,-55],[0,top,0]];
 }
 
-/** The point of a rising curve at height y (y falls along it), found by halving. */
-export function atHeight(curve,y){
+/** The parameter of a rising curve at height y, shared by the graft and its travelling light. */
+function timeAtHeight(curve,y){
   let low=0,high=1;
   for(let i=0;i<40;i++){const mid=(low+high)/2;if(bezier(curve,mid)[1]>y)low=mid;else high=mid;}
-  return bezier(curve,(low+high)/2);
+  return (low+high)/2;
 }
 
 /** How many leaves a ring of `count` identities shows: every identity of a small ring, a measure of a large one. */
@@ -57,50 +59,62 @@ export function leafCount(count){
  */
 export function growTree(world){
   const stands=world?.stands??[],n=stands.length,base=trunkCurve();
+  // The highest limb belongs to Zarathustra. Exchange heights only: dates, azimuth, colour and walking order stay put.
+  const summit=stands.findIndex(stand=>stand.id==='zarathustra');
   const grow=trunk=>stands.map((stand,index)=>{
-    const t=n===1?.5:index/(n-1);
-    // The earliest graft is lowest; each next branch turns by the golden angle, so any number of them leave each other light.
-    const at=bezier(base,.18+.6*t)[1],from=atHeight(trunk,at);
+    const tier=index===summit?n-1:index===n-1&&summit>=0?summit:index;
+    const t=n===1?.5:tier/(n-1);
+    const at=timeAtHeight(trunk,bezier(base,.15+.59*t)[1]),from=bezier(trunk,at);
     const turn=.55+index*GOLDEN,dir=[Math.cos(turn),0,Math.sin(turn)];
-    const total=stand.total??0,length=Math.min(330,(150+42*Math.log10(1+total))*(1-.22*t));
-    const lift=.36+.12*t;
-    const curve=[from,add(from,add(scale(dir,length*.26),[0,-length*.13,0])),add(from,add(scale(dir,length*.74),[0,-length*lift*.55,0])),add(from,add(scale(dir,length),[0,-length*lift,0]))];
-    const width=2.4+2.1*Math.log10(1+total);
+    const total=stand.total??0,length=Math.min(374,(206+58*Math.log10(1+total))*(1-.13*t));
+    // Slight lateral sweep leaves a visible bow even when looking along the branch.
+    const lift=.20+.13*t,curl=scale([-dir[2],0,dir[0]],length*(tier%2?.23:-.23));
+    const curve=[from,add(from,add(scale(dir,length*.28),[0,-length*.34,0])),add(from,add(scale(dir,length*.67),curl)),add(from,add(scale(dir,length),[0,-length*lift,0]))];
+    const width=6+3.5*Math.log10(1+total);
     const random=seeded(seedOf(stand.id));
     const rings=(stand.rings??[]).filter(ring=>ring.resolved+ring.toMint>0);
     const twigs=rings.map((ring,j)=>{
-      const count=ring.resolved+ring.toMint,at=.46+.5*(j+1)/(rings.length+1);
+      const count=ring.resolved+ring.toMint,at=.26+.68*(j+1)/(rings.length+.5);
       const base=bezier(curve,at),along=tangent(curve,at);
       // A twig leaves its branch to one side and upward, alternating, as twigs do.
-      const side=norm(cross(along,[0,-1,0])),swing=(j%2?1:-1)*(.7+.3*random());
-      const direction=norm(add(add(scale(along,.55),scale(side,swing)),[0,-.55-.25*random(),0]));
-      const reach=26+17*Math.log10(1+count),tip=add(base,scale(direction,reach));
+      const side=norm(cross(along,[0,-1,0])),swing=(j%2?1:-1)*(.37+.25*random());
+      const direction=norm(add(add(scale(along,.8),scale(side,swing)),[0,-.55-.25*random(),0]));
+      const reach=38+26*Math.log10(1+count),tip=add(base,scale(direction,reach));
       const leaves=[],shown=leafCount(count),lit=ring.resolved?Math.max(1,Math.round(shown*ring.resolved/count)):0;
-      const crown=9+5.2*Math.sqrt(shown);
-      for(let k=0;k<shown;k++){
-        // Leaves fill a soft crown about the twig's tip: denser near its heart, the lit ones toward the light above.
-        const r=crown*Math.cbrt(random()),theta=random()*Math.PI*2,phi=Math.acos(2*random()-1);
-        const p=add(tip,[r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi)*.7-(k<lit?crown*.18:0),r*Math.sin(phi)*Math.sin(theta)]);
-        leaves.push({p,resolved:k<lit,size:.8+.5*random()});
+      // A new shoot spirals out from the bud. Alternate leaves attach at successive nodes on that shoot.
+      const shoots=Math.ceil(shown/6),phase=random()*Math.PI*2;
+      for(let q=0;q<shoots;q++){
+        const angle=phase+q*GOLDEN,u=[Math.cos(angle),0,Math.sin(angle)],v=[-u[2],0,u[0]];
+        const amount=Math.ceil((shown-q)/shoots),tilt=random()*.73;
+        const stem=add(scale(u,(12+amount*7)*(1-tilt*.6)),[0,-(tilt-.12)*(24+amount*6),0]);
+        for(let k=0;k<amount;k++){
+          const t=(k+1)/amount;
+          const node=add(tip,add(scale(stem,t),[0,22*t*(1-t),0]));
+          const axis=norm(add(add(scale(u,k===amount-1?1.6:.42),scale(v,(k%2?-1:1)*(.56+random()))),[0,random()-.7,0]));
+          const p=add(node,scale(axis,9+6*random()));
+          leaves.push({node,p,first:k===0,resolved:k*shoots+q<lit,size:.88+.48*random()});
+        }
       }
       // The twig bows: it leaves along its branch and turns up toward its crown of leaves.
       const bow=[base,add(base,scale(add(scale(along,.8),scale(direction,.2)),reach*.4)),add(tip,[0,reach*.18,0]),tip];
-      return {kind:ring.kind,resolved:ring.resolved,toMint:ring.toMint,from:base,tip,curve:bow,leaves};
+      return {at,kind:ring.kind,resolved:ring.resolved,toMint:ring.toMint,from:base,tip,curve:bow,leaves};
     });
     const tip=curve[3];
     // The name hangs a little beyond the tip, outward, where no leaf of its own grows.
-    return {id:stand.id,index,curve,width,tip,label:add(tip,add(scale(dir,26),[0,-10,0])),twigs};
+    return {id:stand.id,index,tier,at,curve,width,tip,label:add(tip,add(scale(dir,26),[0,-10,0])),twigs};
   });
   // The crown rises above every branch: the Tree is more than any of its bonsai.
   let branches=grow(base);
-  const highest=Math.min(CROWN[1],...branches.flatMap(branch=>[branch.label[1],...branch.twigs.flatMap(twig=>twig.leaves.map(leaf=>leaf.p[1]))]))-46;
-  const crown=[0,highest,0],trunk=trunkCurve(highest);
+  // Extend only the free leader. Moving each graft up as well would push the upper leaves past it.
+  const highest=Math.min(CROWN[1],...branches.flatMap(branch=>branch.twigs.flatMap(twig=>twig.leaves.map(leaf=>leaf.p[1]))))-88;
+  const trunk=trunkCurve(highest),crown=trunk[3];
   branches=grow(trunk);
   // Roots spread under the ground the trunk stands on; the path of initiation lies along them.
   const random=seeded(7),roots=[];
-  for(let k=0;k<5;k++){
-    const turn=k*1.31+.4,dir=[Math.cos(turn),0,Math.sin(turn)],length=70+40*random(),from=[0,GROUND,0];
-    roots.push([from,add(from,add(scale(dir,length*.35),[0,6,0])),add(from,add(scale(dir,length*.7),[0,16,0])),add(from,add(scale(dir,length),[0,22+10*random(),0]))]);
+  for(let k=0;k<11;k++){
+    const turn=k*1.31+.4,dir=[Math.cos(turn),0,Math.sin(turn)],length=62+72*random(),from=bezier(trunk,.036+.071*random());
+    const base=[0,GROUND,0];
+    roots.push([from,add(base,add(scale(dir,length*.21),[0,19,0])),add(base,scale(dir,length*.64)),add(base,add(scale(dir,length),[0,17+10*random(),0]))]);
   }
   return {trunk,roots,crown,branches};
 }

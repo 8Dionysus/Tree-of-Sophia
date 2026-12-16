@@ -180,9 +180,13 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   // The strip keeps out of what the page itself shows at the bottom: it rises above it instead of lying on it.
   const KEEP_OUT = '.ps-controls, .ps-status-legend, .ps-highlight-legend, .ps-agents-legend, [data-app-keep-out]';
   function lift() {
+    const obstacles = document.querySelectorAll(KEEP_OUT);
+    // The Tree has no map legends. Reading offsetWidth here would force
+    // layout on every change to its names, lights or suggestion.
+    if (!obstacles.length) { host.style.removeProperty('--lift'); return; }
     const width = Math.max(strip.offsetWidth, 360), left = innerWidth / 2 - width / 2, right = innerWidth / 2 + width / 2;
     let rise = 0;
-    for (const node of document.querySelectorAll(KEEP_OUT)) {
+    for (const node of obstacles) {
       if (node.hidden || !node.isConnected) continue;
       const box = node.getBoundingClientRect();
       if (!box.width || !box.height || box.right < left || box.left > right || box.bottom < innerHeight - 160) continue;
@@ -208,9 +212,11 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   };
   const hear = (name, how = {}) => heard(sound?.event(name, how), name);
   const sounding = (action, how = {}) => heard(sound?.action(action, how), action);
-  for (const type of ['pointerdown', 'keydown']) on(window, type, () => sound?.unlock(), {capture: true, passive: true});
+  // The first tap often navigates without playing any voice. Resume an existing
+  // device here, but let the player's first audible decision open a new one.
+  for (const type of ['pointerdown', 'keydown']) on(window, type, () => sound?.resume(), {capture: true, passive: true});
   on(document, 'tos-action', event => { const {action, by = 'person', key} = event.detail ?? {}; if (action) sounding(action, {by, key}); });
-  on(document, 'tos-sound', event => { const {event: name, by = 'person', key} = event.detail ?? {}; if (name) hear(name, {by, key}); });
+  on(document, 'tos-sound', event => { const {event: name, by = 'person', key, pan} = event.detail ?? {}; if (name) hear(name, {by, key, pan}); });
   on(document, 'public-research-open', event => hear('reader.open', {key: event.detail?.id}));
   let chosen = null;
   on(document, 'public-research-selection', event => { const id = event.detail?.id ?? null; if (id && id !== chosen) hear('space.select', {key: id}); chosen = id; });

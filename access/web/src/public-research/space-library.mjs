@@ -3,7 +3,9 @@ import {createZarathustraGroundTargets,createZarathustraRouteGroundTargets} from
 import {extendPublicCollection} from './collection-data.mjs';
 import {loadBonsai,corpusProfile} from './bonsai.mjs';
 import {attachCore} from './core-projection.mjs';
-import {createResearchIndex} from './research-index.mjs';
+import {digest} from './prepare.mjs';
+import {coreDigest} from './map-preparation.mjs';
+import {prepareResearchIndex} from './research-index.mjs';
 import {buildIdentity,researchRevision} from 'virtual:tos-build-facts';
 
 const PUBLIC_PROFILE_IDS = Object.freeze({
@@ -25,7 +27,6 @@ const bi = (ru, en) => ({ru, en});
 const text = value => typeof value === 'string' ? value : '';
 const englishLocator = value => text(value).replace(/Глава/giu, 'Chapter').replace(/Книга/giu, 'Book');
 const sourceRef = (label, ref) => ({label, ...(ref ? {ref} : {})});
-const digest = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)))), byte => byte.toString(16).padStart(2, '0')).join('');
 
 async function selectedDocuments(provider, profile, knownManifest = null) {
   if (!provider || typeof provider.describe !== 'function' || typeof provider.catalog !== 'function' || typeof provider.document !== 'function' || typeof provider.structure !== 'function') {
@@ -93,7 +94,7 @@ function exactUnit(items, locator) {
   return matches.length === 1 ? matches[0] : null;
 }
 
-async function makeZarathustra(sources, structure) {
+async function makeZarathustra(sources, structure, createAtlasLibrary) {
   const id = PUBLIC_PROFILE_IDS.zarathustra;
   const item = sources.documents.get(id);
   if (!item) throw new Error('The Zarathustra public source is not selected.');
@@ -118,8 +119,6 @@ async function makeZarathustra(sources, structure) {
     if (matched) bindings.set(sourceId, {documentId: id, versionId: version.id, unitId: matched.unitId});
   }
   const sourceLibrary = {schema: 'tos_constructor_library_v1', rootId: 'work', fingerprint: '0'.repeat(64), nodes};
-  // Zarathustra's prepared atlas comes with its own stand only.
-  const {createAtlasLibrary} = await import('../../constructor/atlas-data.mjs');
   const library = await createAtlasLibrary(sourceLibrary);
   for (const node of library.nodes) {
     if (node.id === 'work' || ids.includes(node.id)) continue;
@@ -270,7 +269,8 @@ async function rememberedFingerprint(library,profile,inputs){
   if(identity&&storage){
     try{const held=JSON.parse(storage.getItem(FINGERPRINT_KEY+profile)??'null');if(held?.identity===identity&&/^[a-f0-9]{64}$/.test(held.fingerprint))return held.fingerprint;}catch{}
   }
-  const fingerprint=await digest({...library,fingerprint:undefined});
+  const input={...library,fingerprint:undefined};
+  const fingerprint=await (library.space?.core?coreDigest(input):digest(input));
   if(identity&&storage)try{storage.setItem(FINGERPRINT_KEY+profile,JSON.stringify({identity,fingerprint}));}catch{}
   return fingerprint;
 }
@@ -284,24 +284,29 @@ export async function createPublicSpace({profile, provider, manifest: publicMani
     ? selectedDocuments(provider, profile, publicManifest)
     : Promise.resolve(publicManifest === undefined ? provider?.describe?.() : publicManifest)
       .then(manifest=>({manifest, selected: null, documents: new Map()}));
-  const [sources,bonsai,makeLocalLibrary] = await Promise.all([
+  // Fetch the selected atlas alongside its catalogue. Loading it after the
+  // last page of the book structure added a network turn to the handoff.
+  const [sources,bonsai,makeLocalLibrary,atlas] = await Promise.all([
     sourcesPromise,
     bonsaiPromise??loadBonsai(profile),
     profile==='aesthetics'?import('./aesthetics-library.mjs').then(module=>module.makeAesthetics)
       :profile==='population'?import('./population-library.mjs').then(module=>module.makePopulation):null,
+    profile==='zarathustra'?import('../../constructor/atlas-data.mjs'):null,
   ]);
   const structures = new Map(await Promise.all([...sources.documents].map(async ([documentId, item]) => {
     const version = preferredVersion(item.document, profile === 'zarathustra' ? 'de' : 'en');
     return [documentId, await exactStructure(provider, item.document, version)];
   })));
   let prepared = profile === 'zarathustra'
-    ? await makeZarathustra(sources, structures.get(PUBLIC_PROFILE_IDS.zarathustra) ?? [])
+    ? await makeZarathustra(sources, structures.get(PUBLIC_PROFILE_IDS.zarathustra) ?? [], atlas.createAtlasLibrary)
     : profile === 'antiquity' ? await makeAntiquity(sources, structures) : null;
   if(makeLocalLibrary){
     const library=makeLocalLibrary(bonsai);
     library.fingerprint=await rememberedFingerprint(library,profile,[]);
     prepared={library,bindings:new Map(),documentBindings:new Map()};
   }else await extendPublicCollection(prepared,{profile,sources,provider,structures,loadStructure:(document,version)=>exactStructure(provider,document,version)});
+  const titles=placeTitles(profile);
+  let identity;
   if(profile==='zarathustra'){
     // Record the actual prior namespace before adding the core, so personal
     // graphs retain their stable material IDs and their original backup.
@@ -311,17 +316,23 @@ export async function createPublicSpace({profile, provider, manifest: publicMani
     // The core's revision is the digest of its canonical form, taken when the page is built (vite.config.ts).
     prepared.library.space.researchRevision=researchRevision;
     attachCore(prepared.library,rawCore);
-    prepared.library.fingerprint=await rememberedFingerprint(prepared.library,profile,[sources.manifest.revision,prepared.graphPredecessors[0].fingerprint,researchRevision]);
+    identity=rememberedFingerprint(prepared.library,profile,[sources.manifest.revision,prepared.graphPredecessors[0].fingerprint,researchRevision]);
   }
-  return {...prepared, index:createResearchIndex(prepared.library,{placeTitle:await placeTitles(profile)}), profile, provider, sourceRevision: sources.manifest?.revision??null};
+  // The core index follows researchRevision. It can prepare citations while
+  // the independent saved graph identity is computed, before either is exposed.
+  const [index,fingerprint]=await Promise.all([
+    titles.then(placeTitle=>prepareResearchIndex(prepared.library,{placeTitle})),identity,
+  ]);
+  if(identity)prepared.library.fingerprint=fingerprint;
+  return {...prepared,index,profile,provider,sourceRevision:sources.manifest?.revision??null};
 }
 
 // A cited place is named for readers by the chapter of the book or by the work and its locator.
 async function placeTitles(profile){
   if(profile==='zarathustra'){
     const [{chapterName},manifest]=await Promise.all([import('./fragments.mjs'),import('../../../../bonsai/zarathustra/witnesses.json').then(module=>module.default)]);
-    const chapters=new Map((manifest.chapters??[]).map(chapter=>[chapter.key,chapter]));
-    return cite=>{const chapter=chapters.get(cite?.c);return chapter?{ru:chapterName(chapter,'ru'),en:chapterName(chapter,'en')}:null;};
+    const titles=new Map((manifest.chapters??[]).map(chapter=>[chapter.key,{ru:chapterName(chapter,'ru'),en:chapterName(chapter,'en')}]));
+    return cite=>titles.get(cite?.c)??null;
   }
   const bonsai=await loadBonsai(profile);
   const works=profile==='aesthetics'?new Map(Object.entries(bonsai.library.works).map(([id,work])=>[id,work.title])):new Map((bonsai.collection?.entities??[]).filter(entity=>entity.kind==='work').map(entity=>[entity.id,entity.title]));

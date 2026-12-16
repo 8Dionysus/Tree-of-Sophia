@@ -261,6 +261,7 @@
 #tree.pr-public-space .ps-orientation{position:absolute;z-index:3;top:84px;left:var(--ps-map-left);right:var(--ps-map-right);pointer-events:none}
 #tree .ps-orientation .view-kicker{margin:0 0 6px;color:#6f88a6;font:11px/1.4 var(--ps-sans);letter-spacing:.16em;text-transform:uppercase}
 #tree .ps-crumb-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
+#tree[data-bonsai] .ps-crumbs{min-width:0;max-width:100%}
 #tree.pr-public-space .ps-orientation .ps-space-title{margin:0;color:var(--ps-ink);font:400 clamp(24px,2.1vw,31px)/1.2 var(--ps-serif);text-wrap:balance}
 #tree .ps-crumb-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;margin:0;padding:0;list-style:none}
 #tree .ps-crumb-item{display:flex;align-items:baseline;gap:10px;min-width:0}
@@ -553,6 +554,19 @@
 #tree .tree-cluster[data-tone=stratum] .cluster-title{font:600 10.5px/16px var(--ps-sans);letter-spacing:.16em;text-transform:uppercase;color:#8194ab}
 #tree .tree-cluster[data-tone=area] .cluster-title{font:italic 400 17px/20px var(--ps-serif);letter-spacing:.01em}
 #tree .tree-cluster[data-tone=path] .cluster-title{font:italic 400 13px/16px var(--ps-serif);letter-spacing:.01em}
+#tree[data-bonsai] .tree-cluster:not([data-variant]){opacity:1}
+#tree[data-bonsai] .tree-star span{font-size:12px;line-height:1.4}
+#tree[data-bonsai] .tree-star[data-major=true] span{font-size:14px}
+#tree[data-bonsai] .edge-label{
+  font:500 12px/1.4 var(--ps-sans);background:#08121ffa;border-radius:6px;
+  border-color:color-mix(in srgb,var(--edge-color) 44%,transparent);box-shadow:0 2px 6px #0003;
+}
+#tree[data-bonsai] .edge-label[data-active=true]{border-color:var(--edge-color)}
+#tree[data-bonsai] .edge-label[data-compact=true]{border-radius:999px;white-space:nowrap;text-align:center}
+#tree[data-bonsai] .tree-cluster:not([data-variant]) .cluster-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:max(.76,var(--depth-alpha,1))}
+@media(max-width:760px){
+  #tree[data-bonsai] .tree-cluster[data-tone=area] .cluster-title{font-size:15px}
+}
 
 /* ── mid widths: a narrower rail and column ── */
 @media(min-width:761px) and (max-width:1180px){
@@ -742,6 +756,7 @@
 #tree .ps-controls-close:hover{background:#d0b77b33}
 #tree .ps-map-tools .ps-controls-tool svg{width:20px;height:20px}
 #tree .ps-map-tools .ps-controls-tool[hidden]{display:none}
+#tree[data-bonsai] .ps-map-tools .ps-controls-tool[data-discover]{color:var(--ps-gold,#e6c788);background:#e6c78814;border-radius:50%}
 @keyframes ps-controls-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#tree .ps-controls{animation:none}}
 /* On a desktop the controls lie along the foot of the space, over the legend of links until they are put away, so that
@@ -1094,6 +1109,9 @@
 /* Reading up close (J1): a chosen star's text beside it in the sky as the reader zooms in. */
 #tree .ps-closeup{position:absolute;z-index:12;display:flex;flex-direction:column;gap:8px;max-height:min(62vh,560px);overflow:auto;padding:12px 14px;border:1px solid #dcc69055;border-radius:10px;background:#08111ff0;box-shadow:0 14px 36px #000b;animation:ps-closeup-in .22s ease-out}
 #tree .ps-closeup[hidden]{display:none}
+#tree .ps-node-places{margin:8px 0 14px}
+#tree .ps-node-places summary{cursor:pointer;color:var(--ps-gold);font:500 13px/1.55 var(--ps-sans)}
+#tree .ps-node-places .ps-closeup{position:static;padding:0;margin-top:10px;max-height:none;overflow:visible;background:none;border:none;box-shadow:none;animation:none}
 #tree .ps-closeup-title{margin:0;color:#d9c9a6;font:500 12px/1.4 var(--ps-sans);letter-spacing:.06em;text-transform:uppercase}
 @keyframes ps-closeup-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#tree .ps-closeup{animation:none}}
@@ -1269,6 +1287,15 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree.pr-public-space[data-sheet=open] .ps-column:has(.ps-reading-open){max-height:var(--ps-card-height)}
   #tree.pr-public-space[data-sheet=open]:has(.ps-reading-open) .ps-map-tools{bottom:calc(16px + var(--ps-card-height) + var(--ps-nav))}
   body:has(#tree.pr-public-space:is([data-sheet=full],[data-sheet=open]))>#tos-app-shell{--tos-strip-visibility:hidden}
+}
+/* On small phones place the links beside the floating action, one row
+   above the seven map commands. Keep touch targets whole at 320px. */
+@media(max-width:400px){
+  #tree.pr-public-space[data-sheet=peek] .ps-relations{translate:0 -60px}
+  #tree.pr-public-space .ps-map-tools{right:50%;translate:50% 0}
+}
+@media(max-width:345px){
+  #tree.pr-public-space .ps-map-tools{gap:0;padding-inline:0}
 }
 @media(max-width:410px){
   #research-bar .ps-search:not(:focus)::placeholder{color:transparent}

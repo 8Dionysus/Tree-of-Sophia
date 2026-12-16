@@ -50,13 +50,15 @@ export function mountKnowing({root,index,locale,notebook,profile,fragments,onOpe
   const taskOf=(link,from)=>{const place=placeOf(link);return place?.c?t('Предстоит связать «{0}» с тем, к чему ведёт место в главе «{1}».','To be joined: “{0}” and what the place in “{1}” leads to.',[title(from),chapterName(place.c)]):t('Предстоит связать «{0}» с соседней звездой словом книги.','To be joined: “{0}” and a neighbouring star, in the book’s word.',[title(from)]);};
 
   // ── Layout: one deterministic constellation of the whole core ──
-  const graph=new Graph({type:'undirected',multi:false});
-  [...nodes.keys()].sort().forEach((id,i)=>{const a=i*2.399963229728653,r=10*Math.sqrt(i+1);graph.addNode(id,{x:Math.cos(a)*r,y:Math.sin(a)*r,size:1});});
-  for(const link of links){const {from,to}=link.record;if(!graph.hasEdge(from,to))graph.addEdge(from,to);}
-  forceAtlas2.assign(graph,{iterations:500,settings:{gravity:1.2,scalingRatio:12,strongGravityMode:true,slowDown:2,barnesHutOptimize:false,linLogMode:false}});
   const W=1000,H=720,pad=60,pos=new Map();
-  {const xs=graph.mapNodes((n,a)=>a.x),ys=graph.mapNodes((n,a)=>a.y),[x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
-    const s=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));graph.forEachNode((n,a)=>pos.set(n,[pad+(a.x-x0)*s+((W-2*pad)-(x1-x0)*s)/2,pad+(a.y-y0)*s+((H-2*pad)-(y1-y0)*s)/2]));}
+  function layout(){
+    const graph=new Graph({type:'undirected',multi:false});
+    [...nodes.keys()].sort().forEach((id,i)=>{const a=i*2.399963229728653,r=10*Math.sqrt(i+1);graph.addNode(id,{x:Math.cos(a)*r,y:Math.sin(a)*r,size:1});});
+    for(const link of links){const {from,to}=link.record;if(!graph.hasEdge(from,to))graph.addEdge(from,to);}
+    forceAtlas2.assign(graph,{iterations:500,settings:{gravity:1.2,scalingRatio:12,strongGravityMode:true,slowDown:2,barnesHutOptimize:false,linLogMode:false}});
+    {const xs=graph.mapNodes((n,a)=>a.x),ys=graph.mapNodes((n,a)=>a.y),[x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+      const s=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));graph.forEachNode((n,a)=>pos.set(n,[pad+(a.x-x0)*s+((W-2*pad)-(x1-x0)*s)/2,pad+(a.y-y0)*s+((H-2*pad)-(y1-y0)*s)/2]));}
+  }
 
   // ── State: what this person has opened ──
   // `last` is the threshold the person last opened and left unresolved; the next visit offers it first (I4).
@@ -93,7 +95,6 @@ export function mountKnowing({root,index,locale,notebook,profile,fragments,onOpe
   const stage=el('div','k-stage'),sky=svg('svg',{class:'k-sky',role:'group'}),dust=svg('g',{class:'k-dust'}),edgeLayer=svg('g',{class:'k-edges'}),starLayer=svg('g',{class:'k-stars'});
   const defs=svg('defs');defs.innerHTML='<radialGradient id="k-glow"><stop offset="0" stop-color="#f3dca4" stop-opacity=".55"/><stop offset="1" stop-color="#f3dca4" stop-opacity="0"/></radialGradient><radialGradient id="k-rumor"><stop offset="0" stop-color="#8fb4dc" stop-opacity=".35"/><stop offset="1" stop-color="#8fb4dc" stop-opacity="0"/></radialGradient>';
   sky.append(defs,dust,edgeLayer,starLayer);
-  for(let i=0;i<260;i++){const h=hash(`dust${i}`);dust.append(svg('circle',{cx:(h%10007)/10007*W*1.6-W*.3,cy:((h>>>8)%9973)/9973*H*1.6-H*.3,r:(h%3)*.3+.25,opacity:((h>>>4)%40)/100+.08}));}
   const tools=el('div','k-tools'),trialBox=el('section','k-trial'),hint=el('p','k-hint');trialBox.hidden=true;trialBox.setAttribute('aria-live','polite');
   tools.append(btn('+',()=>zoom(.8),'k-tool'),btn('−',()=>zoom(1.25),'k-tool'),btn('⌖',()=>frame(),'k-tool'));
   stage.append(sky,tools,hint,trialBox);
@@ -102,22 +103,32 @@ export function mountKnowing({root,index,locale,notebook,profile,fragments,onOpe
 
   // ── Drawing ──
   const stars=new Map(),edges=new Map();
-  for(const [id,[x,y]] of pos){
-    const g=svg('g',{class:'k-star','data-id':id,transform:`translate(${x} ${y})`,tabindex:'0',role:'button'});
-    g.append(svg('circle',{class:'k-halo',r:'18'}),svg('circle',{class:'k-core',r:'3.4'}),svg('text',{class:'k-label','text-anchor':'middle'}));
-    g.addEventListener('click',event=>{event.stopPropagation();choose(id);});
-    g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(id);}});
-    starLayer.append(g);stars.set(id,g);
-  }
-  for(const link of links){
-    const [x1,y1]=pos.get(link.record.from),[x2,y2]=pos.get(link.record.to),line=svg('line',{class:'k-edge',x1,y1,x2,y2});
-    const label=svg('title');line.append(label);line.addEventListener('click',event=>{event.stopPropagation();if(foundLinks().has(link.id))show(link);});
-    edgeLayer.append(line);edges.set(link.id,{line,label,link});
+  // The notebook and its marks belong to every view. The 500 graph layout
+  // iterations and SVG belong only to the learning pane, when it first has a size.
+  let drawn=false;
+  function drawMap(){
+    if(drawn)return;
+    drawn=true;
+    layout();
+    for(let i=0;i<260;i++){const h=hash(`dust${i}`);dust.append(svg('circle',{cx:(h%10007)/10007*W*1.6-W*.3,cy:((h>>>8)%9973)/9973*H*1.6-H*.3,r:(h%3)*.3+.25,opacity:((h>>>4)%40)/100+.08}));}
+    for(const [id,[x,y]] of pos){
+      const g=svg('g',{class:'k-star','data-id':id,transform:`translate(${x} ${y})`,tabindex:'0',role:'button'});
+      g.append(svg('circle',{class:'k-halo',r:'18'}),svg('circle',{class:'k-core',r:'3.4'}),svg('text',{class:'k-label','text-anchor':'middle'}));
+      g.addEventListener('click',event=>{event.stopPropagation();choose(id);});
+      g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(id);}});
+      starLayer.append(g);stars.set(id,g);
+    }
+    for(const link of links){
+      const [x1,y1]=pos.get(link.record.from),[x2,y2]=pos.get(link.record.to),line=svg('line',{class:'k-edge',x1,y1,x2,y2});
+      const label=svg('title');line.append(label);line.addEventListener('click',event=>{event.stopPropagation();if(foundLinks().has(link.id))show(link);});
+      edgeLayer.append(line);edges.set(link.id,{line,label,link});
+    }
   }
   // A known star's name moves under it when a star to be chosen stands where its name would be; names keep their size
   // on screen, so this is weighed again whenever the view zooms.
   let marks={known:new Set(),marked:[]};
   function placeNames(){
+    if(!drawn||root.hidden)return;
     const cw=sky.clientWidth,ch=sky.clientHeight,kz=cw&&ch?Math.max(view.w/cw,view.h/ch):1;
     for(const [id,g] of stars){
       const at=pos.get(id),half=(title(id).length*3.8+12)*kz;
@@ -163,7 +174,16 @@ export function mountKnowing({root,index,locale,notebook,profile,fragments,onOpe
     const [x0,x1,y0,y1]=[Math.min(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[1]))];
     const w=Math.max(view.w*.85,320,(x1-x0)*1.6,(y1-y0)*3.8*W/H),h=w*H/W;glide({x:(x0+x1)/2-w/2,y:Math.min(y0-h*.1,y1-h*.4),w,h});
   }
-  applyView();new ResizeObserver(()=>applyView()).observe(stage);
+  if(!root.hidden){drawMap();applyView();}
+  const sizing=new ResizeObserver(([entry])=>{
+    if(disposed||root.hidden||!entry.contentRect.width)return;
+    if(!drawn){
+      drawMap();paint(false);
+      if(trial?.kind==='resume')frameAbove([anchor,focus]);else frame();
+    }
+    applyView();
+  });
+  sizing.observe(stage);
   sky.addEventListener('wheel',event=>{event.preventDefault();const r=sky.getBoundingClientRect();zoom(event.deltaY>0?1.12:.89,view.x+(event.clientX-r.left)/r.width*view.w,view.y+(event.clientY-r.top)/r.height*view.h);},{passive:false});
   let drag=null;
   sky.addEventListener('pointerdown',event=>{if(event.target.closest('.k-star'))return;drag={x:event.clientX,y:event.clientY,view:{...view},moved:false};sky.setPointerCapture(event.pointerId);});
@@ -357,5 +377,5 @@ export function mountKnowing({root,index,locale,notebook,profile,fragments,onOpe
     trialBox.append(row);focus=offer.target;anchor=origin;paint();frameAbove([origin,offer.target]);return true;
   }
   const ready=(async()=>{try{expected=await notebook.getPreference(key);state=clean(expected);}catch{}if(disposed)return;anchor=state.known.at(-1)??null;paint();frame();if(state.known.length)resumePanel();})();
-  return {agentRoot,ready,setHelpLevel(value){if(LEVELS.includes(value)&&state.level!==value){state.level=value;save();closeTrial();paint();}},focusItem(id){if(nodes.has(id)&&state.known.includes(id)){focus=id;anchor=id;show(id);paint();}},refreshLocale(){paint();if(trialBox.classList.contains('is-start'))startPanel();else if(trial?.kind==='revealed')revealed(trial.link);else if(trial?.kind==='resume'){trial=null;resumePanel();}else if(trial&&trial.kind!=='reading')renderTrial();},destroy(){disposed=true;clearTimeout(flashTimer);root.classList.remove('k-root');root.replaceChildren();}};
+  return {agentRoot,ready,setHelpLevel(value){if(LEVELS.includes(value)&&state.level!==value){state.level=value;save();closeTrial();paint();}},focusItem(id){if(nodes.has(id)&&state.known.includes(id)){focus=id;anchor=id;show(id);paint();}},refreshLocale(){paint();if(trialBox.classList.contains('is-start'))startPanel();else if(trial?.kind==='revealed')revealed(trial.link);else if(trial?.kind==='resume'){trial=null;resumePanel();}else if(trial&&trial.kind!=='reading')renderTrial();},destroy(){disposed=true;sizing.disconnect?.();clearTimeout(flashTimer);root.classList.remove('k-root');root.replaceChildren();}};
 }
