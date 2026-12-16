@@ -112,11 +112,12 @@ if(updates){updates.type='button';updates.addEventListener('click',()=>sendToAnd
 
 let next=null,quests={};
 function chooseNext(){
-  const step=nextStep(stands,{quests,walk:readWalk()});
+  const walk=readWalk(),step=nextStep(stands,{quests,walk});
   next=step?{...step,text:step.why==='waiting'?copy().waiting(step.count):copy()[step.why]}:null;
   world.setNext(next);
+  const done=stands.filter(stand=>walk.stands[stand.id]).length;
+  world.setPath(done?{done,total:stands.length}:null);
 }
-function walkPath(){const walk=readWalk(),done=stands.filter(stand=>walk.stands[stand.id]).length;world.setPath(done?{done,total:stands.length}:null);}
 
 function render(){
   const words=copy();
@@ -130,14 +131,14 @@ function render(){
   for(const option of theme.options){const named=THEMES.find(item=>item.id===option.value)??{id:SYSTEM_THEME,name:SYSTEM_NAME};option.textContent=THEME_NAMES[locale]?.[named.id]??named.name[locale==='ru'?'ru':'en'];}
   showHour();
   if(updates)updates.textContent=say(updateCopy);
-  chooseNext();walkPath();world.words();
+  chooseNext();world.words();
 }
 language.addEventListener('change',()=>{locale=resolveLocale(language.value);try{localStorage.setItem(LOCALE_KEY,locale);}catch{}render();const url=new URL(location.href);if(locale==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',locale);history.replaceState(history.state,'',`${url.pathname}${url.search}${url.hash}`);});
 theme.addEventListener('change',()=>setTheme(theme.value));
 mountAndroidSurface();
 render();
 // Back from a stand through the browser's history (bfcache), the page is not run again: the walk is read afresh.
-window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();walkPath();}});
+window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();}});
 // A suggestion highlights a branch. The reader alone turns the camera.
 const from=stands.some(stand=>stand.id===query.get('from'))?query.get('from'):null;
 world.on(kind=>{if(kind==='grown'&&(from||next)&&!world.touched())void world.choose(from??next.stand,{turn:false});});
@@ -152,7 +153,8 @@ document.documentElement.dataset.ready='true';
 // What waits for the person: at their bridge, the proposals in review, by the stand they concern; heard as they come.
 // Only a page on the person's own machine asks; the published site never loads the journal for it.
 const loopback=['127.0.0.1','localhost','[::1]','::1'].includes(location.hostname);
-if(loopback)import('../act-journal/bridge.mjs').then(async({detectBridge,createBridgeJournal})=>{
+async function reviewQueue(){
+  const {detectBridge,createBridgeJournal}=await import('../act-journal/bridge.mjs');
   if(!await detectBridge())return;
   const journal=createBridgeJournal();
   // The whole queue, page by page: each group's own count, its sampled records only to learn which stand it concerns.
@@ -173,6 +175,14 @@ if(loopback)import('../act-journal/bridge.mjs').then(async({detectBridge,createB
   };
   void read();
   let timer=0;journal.subscribe(()=>{clearTimeout(timer);timer=setTimeout(read,300);});
-});
+}
+if(loopback){
+  if(window.requestIdleCallback)window.requestIdleCallback(reviewQueue,{timeout:1500});
+  else setTimeout(reviewQueue,0);
+}
 // The Tree's shell (TOS-D-0098): its keys, sound and F1, loaded once the home is on screen.
-if(!androidBuild&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(()=>void import('../shell/shell.mjs').then(({mountTreeShell})=>mountTreeShell({locale:()=>locale})).catch(error=>console.error('Tree shell',error)),0));
+if(!androidBuild&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{
+  const shell=()=>import('../shell/shell.mjs').then(({mountTreeShell})=>mountTreeShell({locale:()=>locale})).catch(error=>console.error('Tree shell',error));
+  if(window.requestIdleCallback)window.requestIdleCallback(shell,{timeout:550});
+  else setTimeout(shell,0);
+});

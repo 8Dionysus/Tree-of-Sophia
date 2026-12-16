@@ -85,7 +85,7 @@ it('sets the saved theme before the first paint, from the same names',()=>{
 });
 
 it('gives each bonsai its own tree with one crown star, the tree its card and the sky both show',()=>{
-  const sky=readFileSync(new URL('../../public/cosmos.css',import.meta.url),'utf8');
+  const sky=readFileSync(new URL('../../public/cosmos-flight.css',import.meta.url),'utf8');
   const named=/var TREES=\[([^\]]*)\]/.exec(readFileSync(new URL('../../public/cosmos.js',import.meta.url),'utf8'))[1];
   expect(named.split(',').map(id=>id.trim().slice(1,-1)).sort()).toEqual(STANDS.map(stand=>stand.id).sort());
   for(const stand of STANDS){

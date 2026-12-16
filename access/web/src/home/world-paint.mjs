@@ -160,7 +160,7 @@ export function worldPaint(day,tree,lake){
 
   function plate(g,frame,grow,chosen,order,quick){
     const project=p=>projectPoint(frame,p),base=project(tree.trunk[0]),top=project(tree.crown);
-    for(const root of tree.roots)if(project(root[3]).z<=base.z)limb(g,project,root,10,.4,unit((grow-.08)*3),.91,quick);
+    if(grow>.08)for(const root of tree.roots)if(project(root[3]).z<=base.z)limb(g,project,root,10,.4,unit((grow-.08)*3),.91,quick);
     const branchLayer=({branch,z,amount,twigs})=>{
       const alpha=(chosen&&chosen!==branch.id?.8:1)*(.82+.18*unit(.5+z/500));
       limb(g,project,branch.curve,branch.width,1.4,amount,alpha,quick);
@@ -168,7 +168,7 @@ export function worldPaint(day,tree,lake){
     };
     for(const entry of order)if(entry.z<0)branchLayer(entry);
     limb(g,project,tree.trunk,38,2,unit(grow*1.36),1,quick,true);
-    for(const root of tree.roots)if(project(root[3]).z>base.z)limb(g,project,root,11,.45,unit((grow-.08)*3),1,quick);
+    if(grow>.08)for(const root of tree.roots)if(project(root[3]).z>base.z)limb(g,project,root,11,.45,unit((grow-.08)*3),1,quick);
     for(const entry of order)if(entry.z>=0)branchLayer(entry);
     // A small collar marks each graft, exactly where the two curves meet.
     for(const {branch,amount} of order){

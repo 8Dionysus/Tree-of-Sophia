@@ -108,10 +108,13 @@
     if(!economical)window.addEventListener('load',()=>{
       const warm=()=>{
         if(document.hidden||departing)return;
+        const style=document.createElement('link');
+        style.rel='prefetch';style.as='style';style.href=new URL('cosmos-flight.css',script.src||location.href).href;
+        document.head.append(style);
         const image=new Image();
         image.fetchPriority='low';image.decoding='async';image.src=photograph;
       };
-      if(window.requestIdleCallback)window.requestIdleCallback(warm);else setTimeout(warm,0);
+      if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:900});else setTimeout(warm,0);
     },{once:true});
     return;
   }

@@ -25,6 +25,22 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-canvas{position:absolute;inset:0;display:block;cursor:grab}
 .world-canvas.on-branch{cursor:pointer}
 .world-canvas:active{cursor:grabbing}
+.world-contact{
+  position:absolute;z-index:5100;width:76px;height:76px;margin:-38px;pointer-events:none;
+  border-radius:50%;background:radial-gradient(circle,#fffde5 2%,#ffe3a0 5%,#ffb44c87 12%,#f8ab4d30 34%,transparent 70%)
+}
+.world-contact::before,.world-contact::after{content:'';position:absolute}
+.world-contact::before{inset:19%;background:#fff8d1;clip-path:polygon(50% 0,54% 45%,90% 50%,54% 55%,50% 100%,46% 55%,10% 50%,46% 45%)}
+.world-contact::after{inset:22%;border:1px solid #ffdd92b8;border-radius:50%}
+.has-contact .world-link.is-pressed .world-name{color:var(--accent);text-shadow:0 0 12px var(--accent);transition:none}
+.has-contact .world-stand.is-open .world-sign:not(:has(.is-pressed)){opacity:.48}
+.has-contact .world-link:not(.is-pressed)+.world-detail{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) .world-contact{animation:world-light .38s ease-out both}
+  .world:not(.is-still) .world-contact::after{animation:world-wave .54s ease-out both}
+}
+@keyframes world-light{from{transform:scale(.63)}to{transform:scale(1.2)}}
+@keyframes world-wave{from{transform:scale(.5)}to{transform:scale(1.8);opacity:0}}
 /* The same mark occupies the corner before the module arrives and while the Tree grows. */
 .world:has(>.world-first:only-child)::before,.world-crown{position:fixed;left:24px;top:20px;z-index:3000;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .world-crown-name{display:flex;align-items:center;gap:10px}
@@ -33,8 +49,8 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .world-crown-name{color:var(--ink);font:500 12px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.24em;text-transform:uppercase}
 .world-crown-line{padding-left:32px;color:var(--muted);font:italic 400 14px/1.4 Sophia,Georgia,'Times New Roman',serif}
 .world-names{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
-.world-stand{position:absolute;left:0;top:0;width:0;height:0}
-.world-link{color:inherit;text-decoration:none;display:inline-flex;align-items:center;border-radius:4px;min-height:32px}
+.world-stand{visibility:hidden;position:absolute;left:0;top:0;width:0;height:0}
+.world-link{-webkit-tap-highlight-color:transparent;color:inherit;text-decoration:none;display:inline-flex;align-items:center;border-radius:4px;min-height:32px}
 .world-inspect{color:var(--accent);font:500 12px/1.5 system-ui,sans-serif;letter-spacing:.03em;margin-top:5px}
 .world-inspect:before{content:'⊕';margin-right:6px;font-size:15px}
 .world-fold:hover .world-inspect,.world-fold:focus-visible .world-inspect{text-decoration:underline;text-underline-offset:4px}

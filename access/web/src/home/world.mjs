@@ -183,7 +183,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       event.preventDefault();if(!event.detail||!panning)go(stand.id);
     });
-    sign.addEventListener('pointerenter',e=>{if(!lens&&e.pointerType!=='touch')hover(stand.id);});
+    sign.addEventListener('pointerenter',e=>{if(!lens&&!contact&&e.pointerType!=='touch')hover(stand.id);});
     link.addEventListener('focus',()=>{touched=true;if(focused!==stand.id)choose(stand.id,{turn:false});});
     return [branch.id,{item,sign,link,name,quest,detail,fold,inspect,reason,summary,graft}];
   }));
@@ -299,7 +299,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   function requestLeaves(){
     if(!hoverFrame&&!frameRequest)hoverFrame=requestAnimationFrame(now=>{
       hoverFrame=0;
-      if(!disposed&&!frameRequest&&!suspended&&!document.hidden&&grown===1){lastDraw=now;paintLeaves();}
+      if(!disposed&&!contact&&!frameRequest&&!suspended&&!document.hidden&&grown===1){lastDraw=now;paintLeaves();}
     });
   }
   function paintLeaves(clear=true){
@@ -336,7 +336,8 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
   function draw(){
     if(disposed||suspended)return;
-    if(measurePending){measurePending=false;measureNames();if(scene)scene.arrangement=null;}
+    // Let the browser lay out the names before the first branch opens.
+    if(measurePending&&grown>0){measurePending=false;measureNames();if(scene)scene.arrangement=null;}
     if(stale)sizeLayer(canvas,ratio);
     if(stale||!scene||scene.growing!==(grown<1))sizeLayer(leaves,grown<1?ratio:leafRatio);
     // Commit one palette per painted frame. Several changes can arrive before a single repaint.
@@ -366,7 +367,11 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     overview.hidden=Math.abs(pose.zoom-1)<.05&&Math.abs(pose.pitch-rest.pitch)<.02&&Math.abs(angleTo(pose.yaw,rest.yaw)-pose.yaw)<.1;
     art.ground(sky.node,base,width,height);
     const start=performance.now(),moving=growing||!!to||!!dragging||!!pinch;
-    const grow=ease(clamp(grown,0,1)),chosen=hovered??focused,order=canopy(tree,frame,grow,prior?.order);
+    const grow=ease(clamp(grown,0,1)),chosen=hovered??focused;
+    // No petioles, labels or branch strokes exist below the first graft.
+    // Project them once they can enter the image.
+    const budding=tree.branches.some(branch=>grow>branch.at/1.36);
+    const order=budding?canopy(tree,frame,grow,prior?.order?.length?prior.order:null):[];
     const quick=!!dragging||!!pinch||!!wheelIdle||moving&&(frameGap>interval||movingCost>interval/2);
     // Use the same two surfaces throughout. During germination the dial stays
     // fixed behind the growing wood. At maturity the wood joins the dial
@@ -375,6 +380,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       context.clearRect(0,0,width,height);art.dial(context,frame,chosen);
     }
     scene={tree,frame,pose,order,grow,chosen,quick,width,height,growing,art,arrangement:prior?.arrangement};
+    if(!grow)return;
     const wood=growing?ink:context;
     if(growing)wood.clearRect(0,0,width,height);
     art.plate(wood,frame,grow,chosen,order,quick);
@@ -391,7 +397,8 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       wood.strokeStyle=art.gold;wood.lineWidth=1.4;wood.beginPath();wood.arc(p.x,p.y,r,0,TAU);wood.stroke();
     }
     wood.globalAlpha=1;
-    place(frame,wood);paintLeaves(!growing);
+    if(budding)place(frame,wood);
+    paintLeaves(!growing);
     if(moving)movingCost+=(performance.now()-start-movingCost)*.28;
   }
 
@@ -400,7 +407,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   // escape through a toolbar or run beneath the detail card, even when its branch is outside a close-up.
   function layout(frame){
     const labels=worldLabels(tree,frame),chosen=hovered??focused;
-    const order=scene?.frame===frame?scene.order:canopy(tree,frame,1);
+    const order=scene?.frame===frame&&scene.order?.length?scene.order:canopy(tree,frame,1);
     const foliage=[];
     const edge=width<600?8:18,left=detailSide+edge,right=width-edge,mid=(right+left)/2;
     const top=width>740&&!detailSide?99:76;
@@ -435,8 +442,10 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       const parts=items.get(label.id),branch=tree.branches.find(item=>item.id===label.id);
       const shown=clamp((ease(grown)-branch.at/1.36-.21)/.13,0,1);
       // A transform would pin the fixed detail to its branch instead of the viewport on a phone.
-      parts.item.style.left=`${label.x.toFixed(1)}px`;
-      parts.item.style.top=`${label.y.toFixed(1)}px`;
+      if(cached!==arrangement){
+        parts.item.style.left=`${label.x.toFixed(1)}px`;
+        parts.item.style.top=`${label.y.toFixed(1)}px`;
+      }
       // A name stands on the side its branch reaches to, so it never covers the branch's own leaves.
       if(parts.item.dataset.side!==label.side)parts.item.dataset.side=label.side;
       if(art&&shown>0&&label.anchor.y>0&&label.anchor.y<height&&label.anchor.x>0&&label.anchor.x<width){
@@ -455,6 +464,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       }
       const open=chosen===label.id;
       parts.item.style.opacity=String(shown*(open?1:clamp(1+(label.z-nearest)/1800,.82,1)));
+      parts.item.style.visibility=shown?'visible':'hidden';
       parts.item.style.zIndex=String(open?5000:Math.round(1000+label.z));
       if(open&&!parts.item.classList.contains('is-open'))parts.link.dispatchEvent(new Event('tos-open'));
       parts.item.classList.toggle('is-open',open);
@@ -492,12 +502,12 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     lastFrame=now;
     if(now-lastTime>=(frameRequest?interval:Math.max(interval,frameGap*1.3,2*paintCost))-1){
       elapsed+=(now-lastTime)/1000;lastTime=now;
-      if(!frameRequest&&lastDraw!==now&&grown===1)paintLeaves();
+      if(!contactTimer&&!frameRequest&&lastDraw!==now&&grown===1)paintLeaves();
     }
     startAmbient();
   }
   function visibility(){
-    if(document.hidden){stopAmbient();sky?.finish?.();return;}
+    if(document.hidden){clearContact();stopAmbient();sky?.finish?.();return;}
     // Some embedded views discard backing stores without dispatching context events.
     const plate=sky?.node.firstChild?.getContext('2d');
     if(sky?.skyline&&plate&&(plate.isContextLost?.()||!plate.getImageData(0,0,1,1).data[3]))restore();
@@ -577,7 +587,34 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
   // Only the latest way in leads anywhere: a newer entry, a step, a turn by hand or a step back cancels the flight before it.
   let entry=0,entered=false;
-  const cancelEntry=()=>{entry++;};
+  // A press belongs to the current image of the branch. Keep its glint on
+  // a small independent layer, even while another document is starting.
+  let contact=null,contactTimer;
+  function clearContact(){
+    clearTimeout(contactTimer);contactTimer=null;
+    if(contact){
+      contact.node.remove();
+      contact.link.classList.remove('is-pressed');
+      names.classList.remove('has-contact');
+      contact=null;
+    }
+  }
+  function fadeContact(){
+    if(contact&&!contactTimer)contactTimer=setTimeout(clearContact,720);
+  }
+  const tip=id=>projectPoint(scene?.frame??frameOf(),tree.branches.find(b=>b.id===id).tip);
+  function light(id,point){
+    clearContact();
+    const node=make('span','world-contact');
+    node.setAttribute('aria-hidden','true');
+    node.style.left=point.x+'px';node.style.top=point.y+'px';
+    const {link}=items.get(id);
+    link.classList.add('is-pressed');
+    names.classList.add('has-contact');
+    host.append(node);
+    contact={id,node,point,link};
+  }
+  const cancelEntry=()=>{entry++;clearContact();};
   // Back from the stand through the browser's history, the page is the one left: the door opens again.
   const reopen=event=>{if(event.persisted){entered=false;cancelEntry();visibility();}};
   window.addEventListener('pageshow',reopen);
@@ -594,7 +631,10 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     // The light follows the touched branch, or the specimen under the magnifier.
     // Keyboard and name activations start on the same crown.
     const box=lens?.querySelector('.lens-tree')?.getBoundingClientRect();
-    const origin=point??(box?{x:box.x+box.width/2,y:box.y+box.height/2}:projectPoint(frameOf(),tree.branches.find(b=>b.id===id).tip));
+    const origin=point??(box?{x:box.x+box.width/2,y:box.y+box.height/2}:contact?.id===id?contact.point:tip(id));
+    if(!lens&&contact?.id!==id)light(id,origin);
+    // Navigation can be cancelled. Nothing here gates the next tap or the URL.
+    fadeContact();
     try{await enter(stand,{paused:paused||reducedMotion,origin});}
     finally{entered=false;}
   }
@@ -626,7 +666,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   function sound(event,key,position){
     if(window.navigator?.userActivation?.hasBeenActive===false)return;
     const branch=key&&tree.branches.find(b=>b.id===key);
-    const pan=position??(branch?clamp(1.6*(projectPoint(frameOf(),branch.tip).x/width-.5),-.8,.8):0);
+    const pan=position??(branch?clamp(1.6*(projectPoint(scene?.pose===pose?scene.frame:frameOf(),branch.tip).x/width-.5),-.8,.8):0);
     document.dispatchEvent(new CustomEvent('tos-sound',{detail:{event,by:'person',key,pan}}));
   }
 
@@ -647,9 +687,13 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     // A second finger turns the drag into a pinch; the turn made so far stays, and no click is read from it.
     panning=pointers.size>=2;
     if(pointers.size===2){dragging=null;pinch={spread:spread(),zoom:pose.zoom};return;}
-    if(pointers.size===1&&!pinch)dragging={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:pose.yaw,pitch:pose.pitch,
-      branch:event.currentTarget===canvas?branchAt(event.clientX,event.clientY)?.branch:null,
-      threshold:event.pointerType==='touch'?9:4};
+    if(pointers.size===1&&!pinch){
+      const x=event.clientX,y=event.clientY,link=event.currentTarget===canvas?null:event.currentTarget;
+      const branch=link?null:branchAt(x,y)?.branch;
+      dragging={id:event.pointerId,x,y,yaw:pose.yaw,pitch:pose.pitch,branch,threshold:event.pointerType==='touch'?9:4};
+      if(branch)light(branch.id,{x,y});
+      else if(link&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)light(link.dataset.stand,tip(link.dataset.stand));
+    }
   });
   gesture('pointermove',event=>{
     if(pointers.has(event.pointerId))pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
@@ -658,11 +702,11 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       const dx=event.clientX-dragging.x,dy=event.clientY-dragging.y;
       if(!panning&&Math.hypot(dx,dy)<dragging.threshold)return;
       interrupt();pose={...pose,yaw:dragging.yaw+dx*.0065,pitch:clamp(dragging.pitch-dy*.0035,...LIMITS.pitch)};
-      if(!panning){panning=true;hover(null);sound('space.turn');}
+      if(!panning){panning=true;clearContact();hover(null);sound('space.turn');}
       request();return;
     }
     // A preview stays reachable while crossing the gap between its name and its card.
-    if(!pointers.size&&!to&&event.currentTarget===canvas&&event.pointerType!=='touch'){
+    if(!pointers.size&&!to&&!contact&&event.currentTarget===canvas&&event.pointerType!=='touch'){
       const hit=branchAt(event.clientX,event.clientY);
       canvas.classList.toggle('on-branch',!!hit);
       hover(hit?.branch.id??hovered,hit);
@@ -679,8 +723,10 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     const {x,y,threshold,branch}=dragging;
     panning||=Math.hypot(event.clientX-x,event.clientY-y)>=threshold;
     dragging=null;
-    if(panning){request();emit('settle');return;}
+    if(panning){clearContact();request();emit('settle');return;}
     if(event.currentTarget!==canvas){
+      // A mouse click follows pointerup, unless the browser consumed it.
+      fadeContact();
       if(event.pointerType==='touch'){
         // A swipe can suppress the next synthetic click. Consume it if it does arrive.
         panning=true;void go(event.currentTarget.dataset.stand);
@@ -695,11 +741,11 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   gesture('pointerup',release);
   const cancelDrag=event=>{
     if(!pointers.has(event.pointerId))return;
-    lift(event);if(dragging?.id===event.pointerId)dragging=null;request();
+    clearContact();lift(event);if(dragging?.id===event.pointerId)dragging=null;request();
   };
   gesture('pointercancel',cancelDrag);
   gesture('lostpointercapture',cancelDrag);
-  const leave=event=>{if(!dragging&&event.pointerType!=='touch')hover(null);};
+  const leave=event=>{if(!dragging&&!contact&&event.pointerType!=='touch')hover(null);};
   host.addEventListener('pointerleave',leave);
   gesture('wheel',event=>{
     sky?.finish?.();event.preventDefault();touched=true;cancelEntry();interrupt();
@@ -785,7 +831,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     camera:()=>({yaw:pose.yaw,pitch:pose.pitch,zoom:pose.zoom,lean:pose.lean,focus:pose.focus,viewport:viewport()}),
     /** What the world shows now: each stand with its screen place, its graft, what waits there; the path and the next step. */
     look(){
-      const frame=frameOf();
+      const frame=scene?.pose===pose?scene.frame:frameOf();
       return {
         focused,hovered,next,path,camera:handle.camera(),settled:!to&&grown>=1,
         stands:layout(frame).labels.map(label=>{
@@ -802,7 +848,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     touched:()=>touched,
     on,
     destroy(){
-      disposed=true;entry++;clearTimeout(resizeTimer);clearTimeout(wheelIdle);clock?.destroy();stopAmbient();
+      disposed=true;cancelEntry();clearTimeout(resizeTimer);clearTimeout(wheelIdle);clock?.destroy();stopAmbient();
       host.removeEventListener('pointerleave',leave);
       host.removeEventListener('contextlost',restore,true);host.removeEventListener('contextrestored',restore,true);
       motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);

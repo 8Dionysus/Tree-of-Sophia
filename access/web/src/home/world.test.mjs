@@ -241,7 +241,16 @@ describe('the camera in a person\'s hands',()=>{
       const view=world.camera(),frame=worldFrame(world.tree,view,view.viewport);
       const branch=world.tree.branches.find(item=>item.id==='zarathustra');
       const {x,y}=projectPoint(frame,bezier(branch.curve,.62));
-      touch('pointerdown',3,x,y);touch('pointerup',3,x,y);
+      const contact=()=>host.querySelector('.world-contact');
+      touch('pointerdown',3,x,y);
+      expect(contact()).toBeTruthy();expect(visits).toEqual([]);
+      touch('pointercancel',3,x,y);
+      expect(contact()).toBeNull();
+      touch('pointerdown',4,x,y);touch('pointermove',4,x+40,y);
+      expect(contact()).toBeNull();
+      touch('pointermove',4,x,y);touch('pointerup',4,x,y);
+      await Promise.resolve();expect(visits).toEqual([]);
+      touch('pointerdown',5,x,y);touch('pointerup',5,x,y);
       await Promise.resolve();
       expect(visits).toEqual(['zarathustra']);
       expect(world.camera()).toEqual(view);

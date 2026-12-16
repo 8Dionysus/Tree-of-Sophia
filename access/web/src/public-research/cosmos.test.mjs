@@ -7,7 +7,7 @@ test('every stand page has the sky between pages in its first frame, and the hom
   for(const page of ['zarathustra','antiquity','aesthetics','population']){
     const html=read(`../../${page}/index.html`);
     // In the head, after the theme and the sky's style: the page that arrives is never painted without its sky.
-    expect(html).toMatch(new RegExp(`<script src="/theme.js"></script>[\\s\\S]*<link rel="stylesheet" href="/cosmos.css" />\\s*<script src="/cosmos.js" data-stand="${page}"></script>\\s*</head>`));
+    expect(html).toMatch(new RegExp(`<script src="/theme.js"></script>[\\s\\S]*<link rel="stylesheet" href="/cosmos.css" />\\s*<link rel="stylesheet" href="/cosmos-flight.css" />\\s*<script src="/cosmos.js" data-stand="${page}"></script>\\s*</head>`));
   }
   const home=read('../../home/index.html');
   expect(home).toContain('<link rel="stylesheet" href="/cosmos.css" />');
@@ -15,7 +15,7 @@ test('every stand page has the sky between pages in its first frame, and the hom
 });
 
 test('the sky keeps to the site policy: no inline style, its mark by a relative address, its galaxies beside it',()=>{
-  const script=read('../../public/cosmos.js'),style=read('../../public/cosmos.css');
+  const script=read('../../public/cosmos.js'),style=read('../../public/cosmos-flight.css');
   expect(script).not.toMatch(/createElement\(['"]style/);
   expect(style).toContain('url(tree-mark.svg)');
   expect(existsSync(new URL('../../public/cosmos/weic2209a.jpg',import.meta.url))).toBe(true);

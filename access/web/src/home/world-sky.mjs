@@ -9,10 +9,14 @@ const fade=t=>t*t*(3-2*t);
 function field(random){
   const grid=new Float32Array(65536);
   for(let i=0;i<grid.length;i++)grid[i]=random()-.5;
-  const at=(x,y)=>grid[(x&255)+((y&255)<<8)];
   return (x,y)=>{
-    const i=Math.floor(x),j=Math.floor(y),u=fade(x-i),v=fade(y-j);
-    return mix(mix(at(i,j),at(i+1,j),u),mix(at(i,j+1),at(i+1,j+1),u),v);
+    const i=Math.floor(x),j=Math.floor(y),u=fade(x-i);
+    const a=i&255,b=(i+1)&255,row=(j&255)<<8;
+    const top=mix(grid[row+a],grid[row+b],u);
+    // All six terrain octaves sample integral rows.
+    if(y===j)return top;
+    const next=((j+1)&255)<<8;
+    return mix(top,mix(grid[next+a],grid[next+b],u),fade(y-j));
   };
 }
 
