@@ -1,8 +1,8 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 // The research core's revision is the same digest the history capture records for it.
 import { readCore } from "../../bonsai/lib/history.mjs";
 // Every light theme of the public site is the night's stylesheets in its own colours, added at build time.
@@ -24,6 +24,25 @@ const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const BUILD_FACTS = "virtual:tos-build-facts";
 const IDENTITY_MARK = "tos-build-identity:";
 const UNSET_IDENTITY = IDENTITY_MARK + "0".repeat(64);
+
+// These first-paint files are copied from public/ and otherwise bypass Vite's minifier.
+// Keep their authored sources readable while delivering the same behavior in fewer bytes.
+function minifyPublicEntrance(): Plugin {
+  let outDir = "";
+  return {
+    name: "tos-minify-public-entrance",
+    apply: "build",
+    configResolved(config) { outDir = resolve(config.root, config.build.outDir); },
+    async writeBundle() {
+      for (const name of ["cosmos.js", "cosmos.css", "theme.js"]) {
+        const path = join(outDir, name);
+        const source = readFileSync(path, "utf8");
+        const {code} = await transformWithEsbuild(source, path, {minify: true, target: "es2022", loader: name.endsWith(".css") ? "css" : "js"});
+        writeFileSync(path, code);
+      }
+    },
+  };
+}
 
 // Aesthetics names its source stars from the fragment labels. Open the full witness data only when reading a passage.
 function aestheticsPlaceLabels(): Plugin {
@@ -125,7 +144,7 @@ export default defineConfig(({ mode }) => {
   const bridge = live ? process.env.TOS_BRIDGE : undefined;
   return {
   base: "/__research/",
-  plugins: [buildFacts(), worldPlugin({root: REPO}), aestheticsPlaceLabels(), acceptedLinks(), devJsonImports(), ...(publicResearch || android ? [siteLayers()] : []),
+  plugins: [buildFacts(), minifyPublicEntrance(), worldPlugin({root: REPO}), aestheticsPlaceLabels(), acceptedLinks(), devJsonImports(), ...(publicResearch || android ? [siteLayers()] : []),
     ...(live ? [interfaceEdits({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge}),
       // The path of initiation of the desktop application (access/app): its lessons and the scroll of what was learned.
       learnPath({repo: fileURLToPath(new URL("../..", import.meta.url)), bridge})] : [])],
