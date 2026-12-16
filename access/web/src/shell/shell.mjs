@@ -180,9 +180,13 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   // The strip keeps out of what the page itself shows at the bottom: it rises above it instead of lying on it.
   const KEEP_OUT = '.ps-controls, .ps-status-legend, .ps-highlight-legend, .ps-agents-legend, [data-app-keep-out]';
   function lift() {
+    const obstacles = document.querySelectorAll(KEEP_OUT);
+    // The Tree has no map legends. Reading offsetWidth here would force
+    // layout on every change to its names, lights or suggestion.
+    if (!obstacles.length) { host.style.removeProperty('--lift'); return; }
     const width = Math.max(strip.offsetWidth, 360), left = innerWidth / 2 - width / 2, right = innerWidth / 2 + width / 2;
     let rise = 0;
-    for (const node of document.querySelectorAll(KEEP_OUT)) {
+    for (const node of obstacles) {
       if (node.hidden || !node.isConnected) continue;
       const box = node.getBoundingClientRect();
       if (!box.width || !box.height || box.right < left || box.left > right || box.bottom < innerHeight - 160) continue;

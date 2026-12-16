@@ -25,7 +25,9 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 /** A point of a cubic curve at t in [0,1]. */
 export function bezier([p0,p1,p2,p3],t){
   const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;
-  return [0,1,2].map(i=>a*p0[i]+b*p1[i]+c*p2[i]+d*p3[i]);
+  return [a*p0[0]+b*p1[0]+c*p2[0]+d*p3[0],
+          a*p0[1]+b*p1[1]+c*p2[1]+d*p3[1],
+          a*p0[2]+b*p1[2]+c*p2[2]+d*p3[2]];
 }
 /** The curve's direction at t. */
 export function tangent([p0,p1,p2,p3],t){

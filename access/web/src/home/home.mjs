@@ -99,6 +99,10 @@ const enter=(stand,{paused,origin})=>{
   window.tosCosmos?.carry?.(stand.id,paused,origin);
   location.assign(href);
 };
+// Fetch controls while mountWorld paints the restored landscape. Neither
+// the key registry nor WebMCP blocks the first frame or pointer handling.
+const keys=import('./world-keys.mjs');
+const agent=import('./world-agent.mjs');
 // A fresh visit follows the system. Back returns to the light in which the branch was chosen.
 // public/theme.js applies the matching palette before the first paint.
 const world=mountWorld({host,landscape,world:{stands},title:()=>copy().site,enter,reducedMotion,miniature:bonsaiTree,
@@ -142,10 +146,9 @@ window.addEventListener('pageshow',event=>{if(event.persisted){chooseNext();}});
 // A suggestion highlights a branch. The reader alone turns the camera.
 const from=stands.some(stand=>stand.id===query.get('from'))?query.get('from'):null;
 world.on(kind=>{if(kind==='grown'&&(from||next)&&!world.touched())void world.choose(from??next.stand,{turn:false});});
-// The keys (from the one registry) and the agents' verbs come right after the first view, not before it.
 const page=document;
-const keysReady=import('./world-keys.mjs').then(module=>module.mountWorldKeys({world,doc:page}));
-const agentReady=import('./world-agent.mjs').then(module=>module.mountWorldAgent({world,doc:page}));
+const keysReady=keys.then(module=>module.mountWorldKeys({world,doc:page}));
+const agentReady=agent.then(module=>module.mountWorldAgent({world,doc:page}));
 const view=window;
 view.tosWorldReady=Promise.all([keysReady,agentReady]).then(()=>view.tosWorld);
 document.documentElement.dataset.ready='true';

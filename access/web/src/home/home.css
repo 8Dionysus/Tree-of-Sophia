@@ -10,6 +10,8 @@ body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Se
 .home-bar .gh-link,.home-select:hover,.home-library:hover{color:var(--ink)}
 .home-select:focus-visible,.home-library:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .home-select option{background:var(--ground);color:var(--ink)}
+/* Measure the current language without shaping every script in the closed menu. */
+.home-bar select{field-sizing:content}
 :root[data-site-theme="noon"] .home-tree.is-mark img{filter:invert(1) hue-rotate(180deg) brightness(.6)}
 .home-tree{display:block;width:100%;height:100%}
 .home-tree img{display:block;width:100%;height:100%}

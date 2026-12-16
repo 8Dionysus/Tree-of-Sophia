@@ -1303,6 +1303,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     return {...view,nodes:view.nodes.map(node=>mine(node)?{...node,prominent:true,dim:false}:{...node,dim:true,prominent:false})};
   }
   function setTrialLens(spec){
+    if(!spec&&!trialLens)return false;
     trialLens=spec?{title:spec.title,members:new Set((spec.members??[]).flatMap(id=>[id,coreMaterial(id)].filter(Boolean)))}:null;
     if(!trialChip.isConnected)shell.append(trialChip);
     trialChip.hidden=!trialLens;trialChip.replaceChildren();
@@ -1351,12 +1352,15 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     return Boolean(agentPresence);
   }
   function setHighlight(value){
+    if(!value&&!highlight)return false;
     highlight=value?{edges:new Set(value.edges??[]),nodes:new Set([...(value.nodes??[])].flatMap(id=>[id,coreMaterial(id)].filter(Boolean)))}:null;
     refreshSky();return Boolean(highlight);
   }
   function setOwnSky(on){ownSkyOn=Boolean(on);try{localStorage.setItem(OWN_SKY_KEY,ownSkyOn?'on':'off');}catch{}shell.dataset.ownSky=String(ownSkyOn);notify(t(ownSkyOn?'ownSkyOn':'ownSkyOff'));refreshSky();}
   function refreshSky(){
-    if(!sky)return;
+    // The reader detaches the stand before closing its tools. Clearing a
+    // highlight or a trial lens then must not rebuild the departing map.
+    if(!sky||destroyed||!host.isConnected)return;
     sky.setCloseIn?.(treeView()||gatherView());sky.setZoomCeiling?.(treeView()||gatherView()?14:4);
     const current=graphState();
     let view=visibleState(current);

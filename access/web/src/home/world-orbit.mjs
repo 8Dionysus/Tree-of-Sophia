@@ -182,7 +182,8 @@ export function skyClock(){
     if(preview===null)timer=setTimeout(update,60000-now%60000);
   }
   document.addEventListener('visibilitychange',update);
-  window.addEventListener('pageshow',update);
+  const resume=event=>{if(event.persisted)update();};
+  window.addEventListener('pageshow',resume);
   update();
   return {
     attach(sky){paint=skyMap(sky);if(state)paint(state.sky);},
@@ -198,7 +199,7 @@ export function skyClock(){
     },
     destroy(){
       clearTimeout(timer);paint=report=null;
-      document.removeEventListener('visibilitychange',update);window.removeEventListener('pageshow',update);
+      document.removeEventListener('visibilitychange',update);window.removeEventListener('pageshow',resume);
     },
   };
 }

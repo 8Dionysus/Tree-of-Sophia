@@ -251,10 +251,12 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
 
   // Typography changes with the viewport and language. No layout reads during a camera turn.
   function measureNames(){
+    let changed=false;
     for(const [id,parts] of items){
       const box=parts.sign.getBoundingClientRect();
-      if(box.width)sizes.set(id,box.width);
+      if(box.width&&box.width!==sizes.get(id)){sizes.set(id,box.width);changed=true;}
     }
+    return changed;
   }
   // Stretch the last complete frame while the host is being resized. Never allocate a 1×1 scene for a hidden tab.
   let resizeTimer,wheelIdle,suspended=false,stale=false,recover=false;
@@ -336,10 +338,16 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
   }
   function draw(){
     if(disposed||suspended)return;
-    // Let the browser lay out the names before the first branch opens.
-    if(measurePending&&grown>0){measurePending=false;measureNames();if(scene)scene.arrangement=null;}
+    // Shape the names during germination, after the first frame. A restored
+    // Tree already needs its labels in the very first frame.
+    const grow=ease(clamp(grown,0,1));
+    const budding=tree.branches.some(branch=>grow>branch.at/1.36);
+    if(names.hidden&&grown>0)names.hidden=false;
+    if(measurePending&&budding){
+      measurePending=false;measureNames();if(scene)scene.arrangement=null;
+    }
     if(stale)sizeLayer(canvas,ratio);
-    if(stale||!scene||scene.growing!==(grown<1))sizeLayer(leaves,grown<1?ratio:leafRatio);
+    if(grow&&(stale||!scene?.grow||scene.growing!==(grown<1)))sizeLayer(leaves,grown<1?ratio:leafRatio);
     // Commit one palette per painted frame. Several changes can arrive before a single repaint.
     if(recover)art=null;
     readColors();
@@ -362,15 +370,14 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     sky.fit(base.y);
     if(lens)return;
     const growing=grown<1,density=growing?ratio:leafRatio;
-    context.setTransform(ratio,0,0,ratio,0,0);ink.setTransform(density,0,0,density,0,0);
+    context.setTransform(ratio,0,0,ratio,0,0);
     host.classList.toggle('is-close',pose.zoom>1.2);
     overview.hidden=Math.abs(pose.zoom-1)<.05&&Math.abs(pose.pitch-rest.pitch)<.02&&Math.abs(angleTo(pose.yaw,rest.yaw)-pose.yaw)<.1;
     art.ground(sky.node,base,width,height);
     const start=performance.now(),moving=growing||!!to||!!dragging||!!pinch;
-    const grow=ease(clamp(grown,0,1)),chosen=hovered??focused;
+    const chosen=hovered??focused;
     // No petioles, labels or branch strokes exist below the first graft.
     // Project them once they can enter the image.
-    const budding=tree.branches.some(branch=>grow>branch.at/1.36);
     const order=budding?canopy(tree,frame,grow,prior?.order?.length?prior.order:null):[];
     const quick=!!dragging||!!pinch||!!wheelIdle||moving&&(frameGap>interval||movingCost>interval/2);
     // Use the same two surfaces throughout. During germination the dial stays
@@ -381,6 +388,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     }
     scene={tree,frame,pose,order,grow,chosen,quick,width,height,growing,art,arrangement:prior?.arrangement};
     if(!grow)return;
+    ink.setTransform(density,0,0,density,0,0);
     const wood=growing?ink:context;
     if(growing)wood.clearRect(0,0,width,height);
     art.plate(wood,frame,grow,chosen,order,quick);
@@ -801,14 +809,20 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
     sky=prepareSky(null);sky.art=art;
     host.append(sky.node);
   }
+  names.hidden=grown===0&&!!art;
   host.append(canvas,leaves,crown,names,stones,motion,overview);
   // Fold the initial suggestion, path and language into one text layout.
   words();
   if(focused&&resumeLens?.id===focused)void examine(focused,resumeLens);
-  document.fonts?.ready?.then(()=>{
-    if(disposed)return;
-    measurePending=true;request();
-  });
+  // Reading fonts.ready here forces synchronous layout of the empty signs.
+  const fontsChanged=()=>{
+    if(disposed||measurePending)return;
+    if(suspended||names.hidden||lens){measurePending=true;return;}
+    if(!measureNames())return;
+    if(scene)scene.arrangement=null;
+    request();
+  };
+  document.fonts?.addEventListener?.('loadingdone',fontsChanged);
   if(reducedMotion)queueMicrotask(()=>emit('grown'));
 
   // ── the handle: the page sets what waits, the path and the next step; an agent reads and moves the same world
@@ -852,6 +866,7 @@ export function mountWorld({host,world,copy,title,enter,landscape='summit',minia
       host.removeEventListener('pointerleave',leave);
       host.removeEventListener('contextlost',restore,true);host.removeEventListener('contextrestored',restore,true);
       motionQuery?.removeEventListener('change',preference);document.removeEventListener('visibilitychange',visibility);
+      document.fonts?.removeEventListener?.('loadingdone',fontsChanged);
       window.removeEventListener('pageshow',reopen);observer.disconnect();themeWatch.disconnect();
       if(frameRequest)cancelAnimationFrame(frameRequest);
       if(hoverFrame)cancelAnimationFrame(hoverFrame);
