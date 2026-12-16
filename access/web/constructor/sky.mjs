@@ -60,6 +60,22 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   });
   const starColors=['#bdd5ed','#95bde0','#e3eaf5','#dfcfb5','#aeb8e7','#f0e3c9'];
   const sprites=new Map();
+  // A small, shared texture per sign and fill. No SVG parsing or measuring
+  // labels during a turn. The day theme reverses this ink with the sky.
+  const signs=new Map();
+  function signImage(glyph,solid){
+    const key=glyph.family+solid;
+    if(signs.has(key))return signs.get(key);
+    if(typeof Path2D==='undefined')return null;
+    const image=document.createElement('canvas');image.width=image.height=48;
+    const brush=image.getContext('2d');if(!brush)return null;
+    brush.scale(3,3);brush.lineWidth=1.45;brush.lineCap=brush.lineJoin='round';
+    brush.fillStyle=brush.strokeStyle=solid?'#081220':'#fff3d7';
+    brush.stroke(new Path2D(glyph.path));
+    for(const [x,y,r] of glyph.stars){brush.beginPath();brush.arc(x,y,r,0,Math.PI*2);brush.fill();}
+    signs.set(key,image);
+    return image;
+  }
   function sprite(color){if(sprites.has(color))return sprites.get(color);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,color+'c0');r.addColorStop(.05,color+'80');r.addColorStop(.16,color+'30');r.addColorStop(.45,color+'0c');r.addColorStop(1,color+'00');g.fillStyle=r;g.fillRect(0,0,128,128);sprites.set(color,c);return c;}
   const nebula=document.createElement('canvas');nebula.width=1100;nebula.height=780;
   const ng=nebula.getContext('2d');
@@ -236,6 +252,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       el.setAttribute('aria-label',`${labels[item.from]??item.from} → ${tag?tag+': ':''}${title} → ${labels[item.to]??item.to}`);el.hidden=true;el.dataset.oneLine=String(Boolean(item.labelOneLine&&!tag));
       return {...item,el,color:hex(item.color,relationColors[item.kind]??relationColors.relates)};
     });oldEdges.forEach(e=>e.el.remove());
+    if(bonsai)separateLinks(edges);
     if('selectedEdgeId' in state)selectedEdgeId=state.selectedEdgeId;
     // An aspect's stars are what a framing fits; the stars stepped back stay out of its measure.
     aspectIds=Array.isArray(state.aspect?.ids)&&state.aspect.ids.length?new Set(state.aspect.ids):null;
@@ -311,6 +328,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
         el.addEventListener('pointerenter',()=>{if(n.stale)return;hover=item.id;kick()});el.addEventListener('pointerleave',()=>{if(hover===item.id){hover=null;kick();}});
         el.addEventListener('focus',()=>{hover=item.id;kick()});el.addEventListener('blur',()=>{hover=null;kick()});
       }
+      n.glyph=item.glyph;
       n.target=[...item.position];n.kind=item.kind;n.color=item.color;n.own=colorOf(n);n.prominent=!!item.prominent;n.dimmed=!!item.dim;n.labelSide=['left','right','above','below'].includes(item.labelSide)?item.labelSide:null;n.quiet=!!item.quiet;n.form=item.form==='proposal'||item.form==='personal'?item.form:'source';n.el.dataset.form=n.form;n.major=item.major??['work','concept','dossier','figure'].includes(item.kind);n.labelFrom=Number.isFinite(item.labelFrom)?item.labelFrom:0;
       n.agents=item.agents?.count>0?{count:item.agents.count,roles:[...(item.agents.roles??[])]}:null;if(n.agents)n.el.dataset.agents=String(n.agents.count);else delete n.el.dataset.agents;
       n.titleText=labels[item.id]??item.title??item.id;n.subtitle=typeof item.subtitle==='string'?item.subtitle:'';
@@ -598,6 +616,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       e.labelWidth=Math.min(230,Math.max(70,Math.max(text,word)+22));e.labelHeight=lineHeight*(1+(text+22>230?2:1))+12;
       // Without room for the full label, the kind alone still names the line.
       ng.font=`600 10px ${style.fontFamily||'sans-serif'}`;e.compactWidth=Math.ceil(ng.measureText(e.tag.toLocaleUpperCase()).width*1.12)+18;e.compactHeight=21;
+      if(bonsai){e.compactWidth+=6;e.labelWidth=Math.max(e.labelWidth,e.compactWidth+4);}
     }
   }
   function strokeSegment(a,b,pattern='solid',from=0,to=Infinity){
@@ -630,7 +649,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   }
   // A link's head, smaller on a short link so that the line still shows behind it.
   function arrow(a,b,offset=13){
-    const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);if(length<offset+12)return;
+    const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);if(length<offset+(bonsai?7:12))return;
     const ux=dx/length,uy=dy/length,x=b.x-ux*offset,y=b.y-uy*offset,size=Math.min(7,(length-offset)*.36),wing=size*.52;
     ctx.beginPath();ctx.moveTo(x-ux*size-uy*wing,y-uy*size+ux*wing);ctx.lineTo(x,y);ctx.lineTo(x-ux*size+uy*wing,y-uy*size-ux*wing);ctx.stroke();
   }
@@ -639,18 +658,19 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // Only the drawing contracts in a crowded branch. The pointer still has
   // the entire target, and a star regains its full size as it is approached.
   const cells=new Map(),adjacent=[-65537,-65536,-65535,-1,0,1,65535,65536,65537];
-  function measureSpacing(){
-    const span=12;
+  function measureSpacing(focus){
+    const span=28;
     cells.clear();
-    for(const {screen:p} of nodes){
-      if(!inViewport(viewport,p,span))continue;
+    for(const {id,screen:p} of nodes){
+      p.room=1;p.clearance=span;
+      if(!inViewport(viewport,p,span)||focus&&!focus.has(id))continue;
       const key=Math.floor(p.x/span)+65536*Math.floor(p.y/span);
-      p.room=1;
       for(const offset of adjacent){
         for(let q=cells.get(key+offset);q;q=q.next){
           const dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
           if(d2>=span*span)continue;
-          const room=Math.max(.4,Math.sqrt(d2)/span);
+          const distance=Math.sqrt(d2),room=clamp(distance/12,.4,1);
+          p.clearance=Math.min(p.clearance,distance);q.clearance=Math.min(q.clearance,distance);
           p.room=Math.min(p.room,room);q.room=Math.min(q.room,room);
         }
       }
@@ -658,31 +678,75 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     }
   }
   const spaceFor=n=>1-(1-(n.screen?.room??1))*(1-(n.warm??0));
-  function starRadius(n){const rest=n.major?4.3:2.8;return (rest+(5.2-rest)*(n.warm??0))*Math.max(.7,Math.min(1.5,n.screen?.s??1))*spaceFor(n);}
+  function starRadius(n){
+    const rest=n.major?4.3:2.8,warm=n.warm??0;
+    const small=(rest+(5.2-rest)*warm)*clamp(n.screen?.s??1,.7,1.5)*spaceFor(n);
+    return small+(11+2*warm-small)*(n.detail??0);
+  }
   const gapOf=n=>n?starRadius(n)+(n.form==='source'?2.6:3.5):0;
+  // More than one statement can join the same stars, in either direction.
+  // Assign lanes once per projection. Authored routes keep their own bends.
+  function separateLinks(links){
+    const pairs=new Map();
+    for(const e of links){
+      if(e.muted||e.via?.length)continue;
+      const key=JSON.stringify(e.from<e.to?[e.from,e.to]:[e.to,e.from]);
+      if(!pairs.has(key))pairs.set(key,[]);
+      pairs.get(key).push(e);
+    }
+    for(const group of pairs.values())if(group.length>1)group.forEach((e,i)=>{
+      e.lane=(i-(group.length-1)/2)*(e.from<e.to?1:-1);
+    });
+  }
+  function bendLink([a,b],lane,gapA,gapB){
+    const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+    const bend=lane*Math.min(.19,24/length);
+    const at=(t,k)=>({x:a.x+t*dx-k*bend*dy,y:a.y+t*dy+k*bend*dx});
+    // Split the tips too, so opposite statements never share an arrowhead.
+    const tip=gap=>Math.min(.44,4*gap/length);
+    return [at(0,tip(gapA)),at(.17,.7),at(.27,.94),at(.34,1),at(.66,1),at(.73,.94),at(.83,.7),at(1,tip(gapB))];
+  }
   // A route with its first point moved off its star by one gap and its last by the other; nothing where the stars touch.
   function trimRoute(route,gapA,gapB){
-    const first=route[0],second=route[1],last=route[route.length-1],before=route[route.length-2];
+    const first=route[0],last=route[route.length-1];
+    let i=1,j=route.length-2;
+    // A magnified sign can cover several samples of a curved branch.
+    // Skip just those samples, not the entire relation.
+    if(bonsai){
+      while(i<=j&&Math.hypot(route[i].x-first.x,route[i].y-first.y)<=gapA)i++;
+      while(j>=i&&Math.hypot(route[j].x-last.x,route[j].y-last.y)<=gapB)j--;
+    }
+    const second=i<=j?route[i]:last,before=i<=j?route[j]:first;
     const lengthA=Math.hypot(second.x-first.x,second.y-first.y),lengthB=Math.hypot(last.x-before.x,last.y-before.y);
-    if(route.length===2&&lengthA<=gapA+gapB+2)return null;if(lengthA<=gapA||lengthB<=gapB)return null;
+    if(i>j&&lengthA<=gapA+gapB+2)return null;if(lengthA<=gapA||lengthB<=gapB)return null;
     const start={...first,x:first.x+(second.x-first.x)*gapA/lengthA,y:first.y+(second.y-first.y)*gapA/lengthA};
     const end={...last,x:last.x+(before.x-last.x)*gapB/lengthB,y:last.y+(before.y-last.y)*gapB/lengthB};
-    return [start,...route.slice(1,-1),end];
+    return [start,...route.slice(i,j+1),end];
   }
   // The dot whose centre lies nearest the pointer, within its reach; -1 where none does.
   function nearestDot(x,y,reach){let best=-1;for(let i=0;i<dots.length;i++){if(!dotShown[i])continue;const d=Math.hypot(dotX[i]-x,dotY[i]-y);if(d<reach){reach=d;best=i;}}return best;}
   function hitEdge(x,y){
     if(!inView(box(x,y,0,0)))return null;
     let closest=null,best=8;
-    for(const edge of edgeHits){const {a,b}=edge,dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy;if(d<1)continue;const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/d,0,1);if(t<.07||t>.93)continue;const distance=Math.hypot(x-a.x-dx*t,y-a.y-dy*t);if(distance<best){closest=edge.id;best=distance;}}
+    for(const edge of edgeHits){
+      const route=edge.path??[edge.a,edge.b];
+      for(let i=1;i<route.length;i++){
+        const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy;
+        if(d<1)continue;
+        const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/d,0,1);
+        if((i===1&&t<.07)||(i===route.length-1&&t>.93))continue;
+        const distance=Math.hypot(x-a.x-dx*t,y-a.y-dy*t);
+        if(distance<best){closest=edge.id;best=distance;}
+      }
+    }
     return closest;
   }
   const overlapArea=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
   // A box moved the least way into the free area.
   const intoView=r=>{const width=r.right-r.left,height=r.bottom-r.top,v=targetViewport;return box(clamp(r.left,v.left,Math.max(v.left,v.right-width)),clamp(r.top,v.top,Math.max(v.top,v.bottom-height)),width,height);};
   // Of the given places, the first clear one; else the one that covers the least of what is already named, never a panel.
-  function crossesLink(rect){
-    for(const {path} of edgeHits)if(path)for(let i=1;i<path.length;i++){
+  function crossesLink(rect,except=null){
+    for(const {path,id} of edgeHits)if(path&&id!==except)for(let i=1;i<path.length;i++){
       if(clipSegment(path[i-1],path[i],rect))return true;
     }
     return false;
@@ -742,6 +806,15 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // A fine rule ends at the named arc or branch tip. It carries no arrow,
   // has no hit target and is never part of the graph's links.
   function drawCallouts(){
+    for(const {edge:e,a,b} of edgeHits){
+      if(e.el.hidden||!e.anchor?.guide)continue;
+      const cut=clipSegment(a,b);if(!cut)continue;
+      const [start,end]=cut,{t,side}=e.anchor.guide;
+      const x=start.x+(end.x-start.x)*t,y=start.y+(end.y-start.y)*t;
+      ctx.strokeStyle=e.color;ctx.globalAlpha=.75;ctx.lineWidth=1;
+      strokeSegment({x,y},{x:x+side*13,y});
+    }
+    ctx.globalAlpha=1;
     if(selectedId||selectedEdgeId)return;
     for(const c of clusters){
       if(!c.guide||!c.at||!c.fade)continue;
@@ -864,7 +937,10 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     if(!choose)return followNames(occupied,now,dt,instant);
     // A star the view has stepped back lies under the names in front of it, and so does one a chosen star or link has
     // sent back.
-    const nodeObstacles=starCells(nodes.filter(n=>!n.el.hidden&&!n.dimmed&&!n.outside).map(n=>{const left=n.screen.x-9,top=n.screen.y-9;return {id:n.id,left,top,right:left+18,bottom:top+18};}));
+    const nodeObstacles=starCells(nodes.filter(n=>!n.el.hidden&&!n.dimmed&&!n.outside).map(n=>{
+      const r=bonsai?Math.max(9,gapOf(n)):9,{x,y}=n.screen;
+      return {id:n.id,...box(x-r,y-r,2*r,2*r)};
+    }));
     // The names of groups nearer the eye take their places first, as nearer stars do.
     const groups=clusters.filter(c=>!c.variant).map(c=>({c,d:project(c.p).d})).sort((a,b)=>b.d-a.d).map(item=>item.c);
     for(const c of groups){
@@ -916,6 +992,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     // Below, above, right and left of the star, and further out for a name that must be shown.
     // A star in an aspect's row names itself on its outer side first, the chosen star above itself.
     const around=(n,height,gap=19,width=n.labelWidth)=>{
+      if(bonsai&&n.id===selectedId)gap=Math.max(gap,25);
       const {x,y}=n.screen,narrow=bonsai?width:Math.max(90,width-28);
       const below=box(x-width/2,y+gap,width,height),above=box(x-width/2,y-height-gap,width,height),right=box(x+gap,y-height/2,width,height),left=box(x-width-gap,y-height/2,width,height);
       const narrowRight=narrow<width?[box(x+gap,y-height/2,narrow,height)]:[],narrowLeft=narrow<width?[box(x-narrow-gap,y-height/2,narrow,height)]:[];
@@ -926,6 +1003,17 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       return [below,above,right,left,...narrowRight,...narrowLeft];
     };
     const visibleEdges=new Set();
+    // A caption under the pointer keeps its place so that lighting the
+    // stroke never moves the button out from under a click.
+    if(bonsai&&hoverEdge&&!selectedEdgeId){
+      const e=edgeHits.find(h=>h.id===hoverEdge)?.edge;
+      if(e?.anchor&&!e.el.hidden&&e.el.matches(':hover,:focus-visible')){
+        const {area}=e.anchor;
+        if(area&&inView(area)){
+          visibleEdges.add(e.id);setData(e.el,'active','true');occupied.push(area);
+        }
+      }
+    }
     const showEdge=(e,chosen,compact,hot,on,clip)=>{visibleEdges.add(e.id);e.anchor=edgeAnchor(chosen,on,clip);setData(e.el,'active',String(hot));setData(e.el,'kind',e.kind);setData(e.el,'compact',String(compact));setVar(e.el,'--edge-color',e.color);setStyle(e.el,'color',e.color);setStyle(e.el,'width',(compact?e.compactWidth:e.labelWidth)+'px');setStyle(e.el,'transform',`translate3d(${chosen.left.toFixed(2)}px,${chosen.top.toFixed(2)}px,0)`);if(nativeTitles){const title=e.el.getAttribute('aria-label');if(e.el.title!==title)e.el.title=title;}occupied.push(chosen);};
     // Within its rank a name already standing goes first, so that it keeps its room.
     // Among equals the nearer star names itself first.
@@ -997,7 +1085,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     // link; a pointed link always names itself.
     const keptNames=new Set();let keptShown=0,keptForced=0;
     for(const e of edges){
-      if(!keptEdges.has(e.id)||e.muted||(e.labelAt&&!deferred.has(e.id)))continue;
+      if(!keptEdges.has(e.id)||visibleEdges.has(e.id)||e.muted||(e.labelAt&&!deferred.has(e.id)))continue;
       // In a space read in depth a chosen star's links keep to their colours and lines; a link names itself when pointed at.
       if(depthCue&&!measured&&e.id!==selectedEdgeId&&e.id!==hoverEdge)continue;
       const hot=e.id===selectedEdgeId||e.id===hoverEdge,name=`${e.from===selectedId?e.from:e.to===selectedId?e.to:''}|${e.el.textContent}`,again=keptNames.has(name);
@@ -1038,7 +1126,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       else if(!was&&!hot&&!n.prominent&&!near.has(n.id)&&n.labelSeen&&!instant){if(n.wantSince==null)n.wantSince=now;if(now-n.wantSince<APPEAR_MS){occupied.push(chosen);labelsSettling=true;showLabel(n,null,false);continue;}}
       showLabel(n,chosen,short);
     }
-    // In a space read in depth only a pointed or chosen link names itself; the star's other links keep to their colours.
+    // A pointed or chosen link gets first choice of the remaining space.
     const candidates=edges.filter(e=>!e.muted&&!visibleEdges.has(e.id)&&(e.id===selectedEdgeId||e.id===hoverEdge||(!(depthCue&&!measured)&&(hover||selectedId)&&focusEdges.has(e.id)))).sort((a,b)=>(b.id===hoverEdge?100:b.id===selectedEdgeId?90:b.highlight?70:0)-(a.id===hoverEdge?100:a.id===selectedEdgeId?90:a.highlight?70:0));
     let shown=0;
     for(const e of candidates){
@@ -1055,6 +1143,44 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       // A hovered link's name may cover another name, never a kept one.
       if(hot)for(const n of nodes)if(n.labelBox&&!kept.has(n.id)&&overlaps(chosen,n.labelBox)){n.labelBox=null;if(n.labelShown)n.labelGone=now;n.labelShown=false;setData(n.el,'quiet','true');setStyle(n.label,'opacity','0');setStyle(n.label,'pointerEvents','none');}
       showEdge(e,chosen,compact,hot,[a,b],false);shown++;
+    }
+    // Read the predicate on the actual stroke. At a distance a typed link
+    // only needs its kind. Untyped authored verbs have no invented short form.
+    if(bonsai&&!selectedEdgeId){
+      const close=zoom>=2;
+      for(const {edge:e,a,b,readable} of edgeHits){
+        if(!readable||visibleEdges.has(e.id)||(!close&&!e.tag))continue;
+        const cut=clipSegment(a,b);if(!cut)continue;
+        const [start,end]=cut,dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
+        if(length<28)continue;
+        const clear=area=>inView(area)&&!occupied.some(o=>overlaps(area,o))&&
+          !meetsStar(nodeObstacles,area,4)&&!crossesLink(area,e.id);
+        const place=(width,height)=>{
+          // Leave visible line on both sides and never cover another link.
+          const extent=Math.min(Math.abs(length/dx)*width,Math.abs(length/dy)*height);
+          for(const t of [.5,.35,.65,.23,.77]){
+            if(Math.min(t,1-t)*length<extent/2+13)continue;
+            const area=box(start.x+t*dx-width/2,start.y+t*dy-height/2,width,height);
+            if(clear(area))return area;
+          }
+          // An outer stroke in a fan can carry its label just to the
+          // side. The short rule must reach that stroke and no other.
+          if(Math.abs(dy)>Math.abs(dx)*.8)for(const t of [.5,.72,.28])for(const side of [1,-1]){
+            const x=start.x+t*dx,y=start.y+t*dy,left=side>0?x+12:x-12-width;
+            const area=box(left,y-height/2,width,height);
+            const guide=box(side>0?x:x-12,y-2,12,4);
+            if(clear(area)&&!crossesLink(guide,e.id)&&!meetsStar(nodeObstacles,guide,1)&&!occupied.some(o=>overlaps(guide,o,1))){
+              area.guide={t,side};return area;
+            }
+          }
+        };
+        const whole=close&&place(e.labelWidth,e.labelHeight);
+        const chosen=whole||e.tag&&e.compactWidth&&place(e.compactWidth,e.compactHeight);
+        if(chosen){
+          showEdge(e,chosen,!whole,false,cut,true);
+          e.anchor.area=chosen;e.anchor.guide=chosen.guide;
+        }
+      }
     }
     for(const e of edges)setHidden(e.el,!visibleEdges.has(e.id));
     chosenSettling=labelsSettling;
@@ -1155,14 +1281,19 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     if(domFrame||!ctx.replay?.(layered)){
     const keptFrom=ctx.mark?.();turningStars=[];spark=null;
     nodes.forEach(n=>n.screen=project(n.p));
-    if(bonsai)measureSpacing();
     paintShade();
     if(revealId&&!drag)revealPending();
     if(neighbourhoodPending&&!drag)revealNeighbourhood();
-    const selectedEdge=edges.find(e=>e.id===selectedEdgeId),hoveredEdge=edges.find(e=>e.id===hoverEdge),focusId=hover??selectedId,near=new Set(focusId&&byId.has(focusId)?[focusId]:[]),focusEdges=new Set();
+    const selectedEdge=edges.find(e=>e.id===selectedEdgeId),hoveredEdge=edges.find(e=>e.id===hoverEdge);
+    const focusId=bonsai&&selectedEdge?null:bonsai&&byId.has(selectedId)?selectedId:hover??selectedId;
+    const near=new Set(focusId&&byId.has(focusId)?[focusId]:[]),focusEdges=new Set();
     // A chosen star that this view does not show dims nothing: the space stays as it is until a star of it is chosen.
     for(const edge of [selectedEdge,hoveredEdge])if(edge){near.add(edge.from);near.add(edge.to);focusEdges.add(edge.id);}
-    for(const edge of edges)if(!edge.muted&&(edge.from===focusId||edge.to===focusId)){near.add(edge.from);near.add(edge.to);focusEdges.add(edge.id);}
+    let incoming=false,outgoing=false;
+    for(const edge of edges)if(!edge.muted&&(edge.from===focusId||edge.to===focusId)){
+      near.add(edge.from);near.add(edge.to);focusEdges.add(edge.id);
+      incoming||=edge.to===focusId;outgoing||=edge.from===focusId;
+    }
     // The chosen star and the chosen link keep their neighbourhood lit and named while the pointer is elsewhere.
     const kept=new Set(),keptEdges=new Set();
     if(selectedId&&byId.has(selectedId)){kept.add(selectedId);for(const edge of edges)if(!edge.muted&&(edge.from===selectedId||edge.to===selectedId)&&byId.has(edge.from)&&byId.has(edge.to)){kept.add(edge.from);kept.add(edge.to);keptEdges.add(edge.id);}}
@@ -1171,6 +1302,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     // back, nameless and out of reach, with the links and lines that do not touch it, until the star is let go. A chosen
     // link does the same for its own two stars.
     const chosenFocus=depthCue&&!measured&&(!!selectedId||!!selectedEdge)&&kept.size>0,focusTo=chosenFocus?1:0;
+    if(bonsai)measureSpacing(chosenFocus?kept:null);
     focusMix=still||reduced.matches?focusTo:focusMix+(focusTo-focusMix)*(1-Math.exp(-dt*9));if(Math.abs(focusMix-focusTo)<.01)focusMix=focusTo;else layoutMoving=true;
     if(root.dataset.focus!==(chosenFocus?'chosen':''))root.dataset.focus=chosenFocus?'chosen':'';
     // An aspect names every link it stands in rows, and every star at their ends.
@@ -1210,20 +1342,42 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     // a pointed link warms the same way, and a chosen one lights from its source to its target. Each takes a few frames.
     const warmBy=settle?1:1-Math.exp(-dt*16),haloBy=settle?1:1-Math.exp(-dt*10),orbitBy=settle?1:1-Math.exp(-dt*5.5);
     const toward=(value,target,by)=>{if(value==null)return target;const next=value+(target-value)*by;if(Math.abs(next-target)<.01)return target;layoutMoving=true;return next;};
-    for(const n of nodes){const warmNow=n.id===selectedId||n.id===hover||(holdToMove>0&&n.dragging),ringed=n.id===selectedId||n.id===linkFrom;n.warm=toward(n.warm,warmNow?1:0,warmBy);n.halo=toward(n.halo,ringed?1:0,haloBy);n.orbit=toward(n.orbit,ringed?1:0,orbitBy);}
-    for(const edge of edges)edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight?1:0,warmBy);
+    for(const n of nodes){
+      const warmNow=n.id===selectedId||n.id===hover||(holdToMove>0&&n.dragging),ringed=n.id===selectedId||n.id===linkFrom;
+      n.warm=toward(n.warm,warmNow?1:0,warmBy);n.halo=toward(n.halo,ringed?1:0,haloBy);n.orbit=toward(n.orbit,ringed?1:0,orbitBy);
+      if(!bonsai||!n.glyph||!inViewport(viewport,n.screen,28)){n.detail=0;continue;}
+      const room=clamp((n.screen.clearance-17)/8,0,1);
+      const landmark=n.major||n.glyph.family==='question'||n.glyph.family==='book';
+      const detail=clamp((zoom*n.screen.d-1.18)/1.2,0,1);
+      const close=near.has(n.id)?1:focused?0:Math.max(landmark ? .81 : 0,detail);
+      n.detail=toward(n.detail,warmNow?1:room*close,warmBy);
+    }
+    const follow=bonsai&&selectedId&&hover&&hover!==selectedId&&kept.has(hover)?hover:null;
+    for(const edge of edges){
+      const pointed=follow&&keptEdges.has(edge.id)&&(edge.from===follow||edge.to===follow);
+      edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight||pointed?1:0,warmBy);
+    }
     // The light waits a moment for the view to come round to the link, then runs along it.
     const sweep=settle||measured?1:clamp((now-edgeChosenAt-220)/600,0,1),swept=sweep*sweep*(3-2*sweep);if(sweep<1)layoutMoving=true;
     // One reading of the arrows when attention changes. Do not replay it on
     // the turn that brings a selected star forward or on a change of zoom.
-    const trace=bonsai&&!measured&&!selectedEdge&&!hoveredEdge?focusId:null;
+    const trace=bonsai&&!measured&&!selectedEdge?focusId:null;
     if(trace!==tracedStar){tracedStar=trace;traceStart=settle?-Infinity:now;}
-    const travel=trace&&!settle&&!drag?clamp((now-traceStart-80)/680,0,1):1;
+    // Read incoming statements into the focus before following its outgoing
+    // arrows. A one-sided neighbourhood has no empty half of the gesture.
+    const both=incoming&&outgoing;
+    const travel=trace&&!settle&&!drag&&!hoveredEdge?clamp((now-traceStart-65)/(both?1020:650),0,1):1;
+    const local=bonsai&&!focused&&!measured?clamp((zoom-1.35)/.9,0,1):0;
+    const neighbourLight=!bonsai ? .57 : follow||hoveredEdge ? .28 : .72;
     for(const edge of edges){
       const from=byId.get(edge.from)?.screen,to=byId.get(edge.to)?.screen;if(!from||!to)continue;
       const hot=edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight,neighbor=focusEdges.has(edge.id)||keptEdges.has(edge.id);
-      // A latent link is drawn only while one of its stars is pointed at or chosen.
-      if(edge.latent&&!hot&&!neighbor)continue;
+      // At reading scale reveal actual local links even before picking a
+      // star. Long chords and connections outside the view wait for focus.
+      const nearby=local&&!edge.muted&&from.clearance>18&&to.clearance>18&&
+        inViewport(targetViewport,from)&&inViewport(targetViewport,to)&&
+        Math.hypot(to.x-from.x,to.y-from.y)<Math.min(w,h)*.56;
+      if(edge.latent&&!hot&&!neighbor&&!nearby)continue;
       const awayEdge=Math.max(!hot&&!keptEdges.has(edge.id)&&!focusEdges.has(edge.id)?focusMix:0,previewIds&&!hot&&!(previewIds.has(edge.from)&&previewIds.has(edge.to))?.88:0);if(awayEdge>.98)continue;
       // A link may run through points of its own, so the links between distant parts of a layout gather on their way.
       const route=Array.isArray(edge.via)&&edge.via.length?[from,...edge.via.map(project),to]:[from,to];
@@ -1232,11 +1386,14 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       // In the day's air a link pales as it goes back, by the depth of its two ends; a pointed or chosen one stays clear.
       const air=depthCue&&!measured&&daylight()&&!hot&&!(bonsai&&neighbor)?.22+.78*clamp(((from.d+to.d)/2-.84)/.34,0,1):1;
       // A link's light and weight run from its calm measure to its hot one as it warms.
-      const calm=neighbor?.57:focused?rest*.23:rest,calmWidth=neighbor?1.1:.65,heat=edge.id===selectedEdgeId?1:edge.warm??(hot?1:0);
+      const calm=neighbor?neighbourLight:focused?rest*.23:nearby?Math.max(edge.latent?0:rest,.5*local):rest;
+      const calmWidth=neighbor?(bonsai?1.35:1.1):nearby?1:.65,heat=edge.id===selectedEdgeId?1:edge.warm??(hot?1:0);
       const level=on=>Math.min(1,(calm+(.85-calm)*on)*ink)*(1-awayEdge)*air,girth=on=>(calmWidth+(1.55-calmWidth)*on)*weight*(1+(ink-1)*.35),alpha=level(heat),width=girth(heat);
       ctx.strokeStyle=air<1?tint(edge,edge.color,AIR,(1-air)*.8):edge.color;
       // A link leaves a little room round each of its stars, so that the stars stand clear of the lines they join.
-      const path=trimRoute(route,gapOf(byId.get(edge.from)),gapOf(byId.get(edge.to)));if(!path)continue;
+      const gapA=gapOf(byId.get(edge.from)),gapB=gapOf(byId.get(edge.to));
+      const trimmed=trimRoute(route,gapA,gapB);if(!trimmed)continue;
+      const path=edge.lane?bendLink(trimmed,edge.lane,gapA,gapB):trimmed;
       const dash=edge.dash??(edge.kind==='questions'||edge.kind==='contrasts'?'dashed':'solid');let longest=null;
       // A chosen or pointed unbroken link glows: two faint strokes under its line, the broader the fainter. A broken
       // link keeps its gaps and is lit by its own marks.
@@ -1254,7 +1411,11 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
         ctx.globalAlpha=alpha;ctx.lineWidth=width;
         for(let i=1;i<path.length;i++){
           let a=path[i-1],b=path[i],whole=true;if(measured){const cut=clipSegment(a,b);if(!cut)continue;[a,b,whole]=cut;}
-          strokeSegment(a,b,dash);if((hot||neighbor)&&whole&&i===path.length-1)arrow(a,b,1.5);
+          strokeSegment(a,b,dash);
+          if((hot||neighbor||nearby)&&whole&&i===path.length-1){
+            const tail=bonsai&&i>1&&Math.hypot(b.x-a.x,b.y-a.y)<16?pointAlong(path,routeLength(path)-16):a;
+            arrow(tail,b,1.5);
+          }
           const length=Math.hypot(b.x-a.x,b.y-a.y);if(!longest||length>longest.length)longest={a,b,length};
         }
         // While a link stays chosen, a spark runs along it now and then, from its source to its target.
@@ -1263,14 +1424,17 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       if(travel<1&&neighbor&&(edge.from===trace||edge.to===trace)){
         const length=routeLength(path);
         if(length>24){
-          const end=travel*(length+22);
+          const progress=both?clamp(travel*2-(edge.from===trace?1:0),0,1):travel;
+          const end=progress*(length+22);
           // Dot spacing depends on stroke width. Brighten those marks in place.
           ctx.globalAlpha=1;ctx.lineWidth=dash==='dotted'?width:width+1.25;
+          if(!daylight())ctx.strokeStyle=mixHex(edge.color,'#ffffff',.62);
           strokePath(path,dash,Math.max(0,end-22),end);
+          if(end>16&&end<length-8)arrow(pointAlong(path,end-16),pointAlong(path,end),0);
           layoutMoving=true;
         }
       }
-      if(longest)edgeHits.push({id:edge.id,a:longest.a,b:longest.b,path:bonsai&&neighbor?path:null});
+      if(longest)edgeHits.push({id:edge.id,a:longest.a,b:longest.b,path:bonsai?path:null,readable:bonsai&&(neighbor||nearby),edge});
     }
     // A route's way lights up while its card is pointed at: a golden line through its stars in the order it walks them.
     const litTarget=lit?1:0;litGlow+=(litTarget-litGlow)*(1-Math.exp(-dt*(lit?9:4)));if(Math.abs(litTarget-litGlow)<.01)litGlow=litTarget;
@@ -1338,7 +1502,8 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       const restRay=big?12:6.5,restLight=dim?.12:big?.52:.34,ray=room*(restRay+(19-restRay)*warm),rayAlpha=room*(restLight+(.92-restLight)*warm)*(1-.9*away),rays=rayAlpha>.03&&!(dim&&!big);
       // A source is a disc; an authored proposal a ring; a personal record a broken ring. The GPU painter lays a source's
       // glow, disc, core and rays from one record (gpu-canvas.js), as the strokes below lay them.
-      if(ctx.star&&n.form==='source'){
+      const sign=n.detail>.5&&radius>=8?signImage(n.glyph,n.form==='source'):null;
+      if(ctx.star&&n.form==='source'&&!sign){
         const s=STAR;s.x=p.x;s.y=p.y;s.color=color;s.alpha=starAlpha;s.radius=radius;s.core=Math.max(.75,radius*.32);
         if(day){s.image=dayShadow;s.glowX=shadowX-shadow/2;s.glowY=shadowY-shadow/2;s.glowSize=shadow;s.glowAlpha=shadowAlpha;}
         else{s.image=sprite(color);s.glowX=s.glowY=-glow/2;s.glowSize=glow;s.glowAlpha=starAlpha;}
@@ -1348,9 +1513,16 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
         if(day){ctx.globalAlpha=shadowAlpha;ctx.drawImage(dayShadow,p.x+shadowX-shadow/2,p.y+shadowY-shadow/2,shadow,shadow);}
         else{ctx.globalAlpha=starAlpha;ctx.drawImage(sprite(color),p.x-glow/2,p.y-glow/2,glow,glow);}
         ctx.globalAlpha=starAlpha;
-        if(n.form==='source'){ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff9ea';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.75,radius*.32),0,Math.PI*2);ctx.fill();}
+        if(n.form==='source'){
+          ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fill();
+          if(!sign){ctx.fillStyle='#fff9ea';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.75,radius*.32),0,Math.PI*2);ctx.fill();}
+        }
         else ring(p.x,p.y,Math.max(1.6,radius+.9*room),color,n.form==='personal',warm);
-        if(rays){ctx.strokeStyle=color;const from=(radius+.6)/ray;
+        if(sign){
+          const size=radius*1.55;
+          ctx.globalAlpha=starAlpha*clamp((radius-7)/3,0,1);
+          ctx.drawImage(sign,p.x-size/2,p.y-size/2,size,size);
+        }else if(rays){ctx.strokeStyle=color;const from=(radius+.6)/ray;
           for(let k=0;k<RAY_STEPS.length;k++){const step=RAY_STEPS[k],end=step[1],a=Math.max(step[0],from);if(a>=end)continue;ctx.globalAlpha=rayAlpha*step[2];ctx.lineWidth=step[3]*(1+.2*warm);ctx.beginPath();for(let d=0;d<4;d++){const ux=RAY_DIRS[d][0],uy=RAY_DIRS[d][1];ctx.moveTo(p.x+ux*ray*a,p.y+uy*ray*a);ctx.lineTo(p.x+ux*ray*end,p.y+uy*ray*end);}ctx.stroke();}}
       }
       // Agents at work on this star (C7): one agent is a small mark beside it, several a ring whose size grows with
@@ -1665,10 +1837,18 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // How near the reader may come; a space laid out whole (the tree) lets the reader come much nearer than a map.
   let zoomCeiling=4;
   const zoomTo=(value,max=zoomCeiling)=>{tzoom=measured?clamp(value,1,measured.axes==='xy'?8:4):clamp(value,.5,Math.max(max,Math.min(tzoom,16)));viewKick();};
+  function zoomAround(factor,point){
+    const before=tzoom;
+    zoomTo(before*factor);
+    if(!point||before===tzoom)return;
+    const x=point.x-(targetViewport.left+targetViewport.right)/2,y=point.y-(targetViewport.top+targetViewport.bottom)/2;
+    const ratio=tzoom/before;
+    tpan={x:x-(x-tpan.x)*ratio,y:measured?.axes==='x'?0:y-(y-tpan.y)*ratio};
+  }
   const wheel=e=>{
-    e.preventDefault();const c=steer(),before=tzoom;zoomTo(tzoom*Math.exp(-e.deltaY*.0012*(c.zoomSpeed??1)*(c.invertZoom?-1:1)));
-    // On a measured scale the moment under the pointer stays under it.
-    if(measured&&before>0){const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left-(targetViewport.left+targetViewport.right)/2,y=e.clientY-rect.top-(targetViewport.top+targetViewport.bottom)/2;tpan={x:x-(x-tpan.x)*tzoom/before,y:measured.axes==='xy'?y-(y-tpan.y)*tzoom/before:0};kick();}
+    e.preventDefault();const c=steer();
+    // Keep the star (or the moment on a measured scale) under the pointer.
+    zoomAround(Math.exp(-e.deltaY*.0012*(c.zoomSpeed??1)*(c.invertZoom?-1:1)),measured||bonsai?pointer(e):null);
   };
   // The wheel zooms over the sky and over what lies on it: stars, link labels and a scale's names.
   for(const target of [canvas,layer,edgeLayer,clusterLayer])target.addEventListener('wheel',wheel,{passive:false});
@@ -1751,6 +1931,9 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     let best=null,reach=14;
     for(const n of nodes){if(n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}
     aim(best?.id??null);
+    // Clear buttons are parked until the scene settles. A real pointer
+    // can already reach the painted star during that time.
+    if(bonsai&&best?.stale&&hover!==best.id){hover=best.id;kick();}
   },{passive:true,capture:true});
   root.addEventListener('pointerleave',()=>aim(null));
   // A tap on a star's own disc among close stars reaches the star whose centre lies nearest the finger; a tap on a name
@@ -1814,7 +1997,14 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     },
     selectEdge(id){rememberOverview(id);const changed=id!==selectedEdgeId;selectedEdgeId=id;if(changed&&id){neighbourhoodPending={edge:id};edgeChosenAt=performance.now();}kick()},
     link(id){linkFrom=id;kick()},
-    zoomBy(factor){if(Number.isFinite(factor)&&factor>0)zoomTo(tzoom*factor);},
+    zoomBy(factor){
+      if(!Number.isFinite(factor)||factor<=0)return;
+      // Buttons and keys have no pointer on the map. Keep a selected star
+      // in place across repeated presses, including during the camera ease.
+      const star=bonsai&&selectedId&&nodes.find(n=>n.id===selectedId);
+      const at=star&&projectSettled(star.target);
+      zoomAround(factor,at&&inViewport(targetViewport,at)?at:null);
+    },
     frame({fill=false,x=null,y=null,plane=false,resume=false}={}){
       if(fill)resize();tstretchY=1;measured=null;
       if(nodes.length){
