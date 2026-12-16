@@ -29,10 +29,12 @@ it('switches the authored direction together with its endpoints and keeps the sc
     await vi.waitFor(()=>expect(node('.rs-sense')?.textContent).toBe('forward'));
     expect(node('[data-strand=a] h3').textContent).toBe('First');
     expect(node('.rs-limit p').textContent).toBe('scope');
+    expect(node('.rs-other-direction summary').textContent).toBe('Reverse reading · B → A');
     node('.rs-direction').click();
     await vi.waitFor(()=>expect(node('.rs-sense')?.textContent).toBe('backward'));
     expect(node('[data-strand=a] h3').textContent).toBe('Second');
     expect(node('.rs-other-direction p').textContent).toBe('forward');
+    expect(node('.rs-other-direction summary').textContent).toBe('Forward reading · B → A');
     expect(host.textContent).toContain('without reversing it');
     node('.rs-extra-cite').click();
     expect(read).toHaveBeenCalledWith(extra);

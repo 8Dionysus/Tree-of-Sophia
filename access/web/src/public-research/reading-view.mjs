@@ -490,7 +490,9 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
         read:(cite,path,follow=false)=>{
           if(!path){inspect(cite,{detached:true,space:null});return;}
           const {id,i,j}=path;
-          const target={...state(id,i,j),order:view.order,toSource:!view.path&&!view.cross};
+          // A comparison's address opens its German words; following the
+          // route is a separate action and keeps the argument in focus.
+          const target={...state(id,i,j),order:view.order,toSource:!!view.cross&&!follow||!view.path&&!view.cross};
           if(cite!==index.paths.get(id)?.steps[i].cites[j])target.inspect=cite;
           if(follow)target.space={path:{id,i,j},order:view.order,rank:-1,hits:[],at:0,compareQuotes:true};
           visit(target);

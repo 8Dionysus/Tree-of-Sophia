@@ -403,7 +403,7 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
       if(pair.reversed&&relation==='Условие')detail.append(el('small','rs-direction-label',
         say('Обратный ход проверяет условие, не обращая его.','The reverse reading examines the condition without reversing it.')));
       const other=el('details','rs-other-direction');
-      other.append(el('summary','',say('Обратный ход','Reverse reading')+' · B → A'),
+      other.append(el('summary','',(pair.reversed?say('Прямой ход','Forward reading'):say('Обратный ход','Reverse reading'))+' · B → A'),
         el('p','',pair.reversed?forward:backward));
       detail.append(other);
       if(limit){
