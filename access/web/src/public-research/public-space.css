@@ -553,6 +553,13 @@
 #tree .tree-cluster[data-tone=stratum] .cluster-title{font:600 10.5px/16px var(--ps-sans);letter-spacing:.16em;text-transform:uppercase;color:#8194ab}
 #tree .tree-cluster[data-tone=area] .cluster-title{font:italic 400 17px/20px var(--ps-serif);letter-spacing:.01em}
 #tree .tree-cluster[data-tone=path] .cluster-title{font:italic 400 13px/16px var(--ps-serif);letter-spacing:.01em}
+#tree[data-bonsai] .tree-cluster:not([data-variant]){opacity:1}
+#tree[data-bonsai] .tree-star span{font-size:12px;line-height:1.4}
+#tree[data-bonsai] .tree-star[data-major=true] span{font-size:14px}
+#tree[data-bonsai] .tree-cluster:not([data-variant]) .cluster-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:max(.76,var(--depth-alpha,1))}
+@media(max-width:760px){
+  #tree[data-bonsai] .tree-cluster[data-tone=area] .cluster-title{font-size:15px}
+}
 
 /* ── mid widths: a narrower rail and column ── */
 @media(min-width:761px) and (max-width:1180px){
@@ -742,6 +749,7 @@
 #tree .ps-controls-close:hover{background:#d0b77b33}
 #tree .ps-map-tools .ps-controls-tool svg{width:20px;height:20px}
 #tree .ps-map-tools .ps-controls-tool[hidden]{display:none}
+#tree[data-bonsai] .ps-map-tools .ps-controls-tool[data-discover]{color:var(--ps-gold,#e6c788);background:#e6c78814;border-radius:50%}
 @keyframes ps-controls-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#tree .ps-controls{animation:none}}
 /* On a desktop the controls lie along the foot of the space, over the legend of links until they are put away, so that

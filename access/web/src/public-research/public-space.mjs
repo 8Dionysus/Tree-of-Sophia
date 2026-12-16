@@ -1147,12 +1147,13 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     }
   }
   // The tree is a view as well: every star of the bonsai stands where the tree grows it.
-  const TREE_LINES={root:{color:'#8ea2ba',alpha:.5,weight:1.7},ground:{color:'#8ea2ba',alpha:.55,weight:1.6},era:{alpha:.8,weight:3},trunk:{color:'#9fb3cc',alpha:.55,weight:2.4},limb:{alpha:.55,weight:7},bough:{alpha:.5,weight:3.4}};
+  const TREE_LINES={root:{color:'#8ea2ba',alpha:.5,weight:1.7},ground:{color:'#8ea2ba',alpha:.55,weight:1.6},era:{alpha:.8,weight:3},trunk:{color:'#9fb3cc',alpha:.67,weight:3.2},limb:{alpha:.7,weight:7},bough:{alpha:.62,weight:3.8}};
   let treeLines=null;
   const treeBackdrop=()=>treeLines??=treeLayout.lines.map(line=>({...TREE_LINES[line.tone],...(line.color?{color:line.color}:{}),points:line.points}));
   // Noon is the night turned over; its links and lines are inked stronger, so that they stand as clearly on the day's paper.
   const inkTheme=()=>sky?.setInk?.(THEMES.find(theme=>theme.id===currentTheme())?.dark?1:1.7);
   function applyTree(projected){
+    projected.bonsai=true;
     const placed=new Map();
     for(const node of projected.nodes){const at=node.materialId?treeLayout.positions.get(node.materialId):null;if(at)placed.set(node.id,at);}
     // A record of the reader's own stands beside the star it is about, else on the ground at the right of the roots.
@@ -1178,7 +1179,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       projected.edges.push({id:edge.id,from,to,kind:edge.kind,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:1,via:edge.via,...(rest===null?{latent:true}:{baseAlpha:rest})});
     }
     scaleChoice=selected;
-    projected.clusters=treeLayout.names.map(name=>({id:name.id,title:tr(name.title,locale()),subtitle:'',center:name.center,...(name.color?{color:paint(name.color)}:{}),tone:name.kind,...(name.kind==='stratum'?{variant:'edge'}:name.kind==='group'?{}:{recede:true}),...(name.kind==='path'?{yields:true}:{})}));
+    projected.clusters=treeLayout.names.map(name=>({id:name.id,title:tr(name.title,locale()),subtitle:'',center:name.center,...(name.anchor?{guide:{point:name.anchor,color:name.color}}:{}),...(name.color?{color:paint(name.color)}:{}),tone:name.kind,...(name.kind==='stratum'?{variant:'edge'}:name.kind==='group'?{}:{recede:true}),...(name.kind==='path'?{yields:true}:{})}));
     projected.backdrop=treeBackdrop();
     projected.shade=treeShade();
   }
@@ -2094,23 +2095,25 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function selectActual(id,{reveal=false,paintFirst=false}={}){
     const turn=++selectTurn;
-    if(paintFirst&&id!==selected&&typeof requestAnimationFrame==='function'){sky?.select(id);sky?.selectEdge(null);afterPaint(()=>{if(turn===selectTurn&&!destroyed)selectActual(id,{reveal});});return;}
+    // Light the star immediately. Frame its neighbourhood only once the
+    // reading column and the turn toward that star have their final targets.
+    if(paintFirst&&id!==selected&&typeof requestAnimationFrame==='function'){sky?.select(id,{frame:!treeView()});sky?.selectEdge(null);afterPaint(()=>{if(turn===selectTurn&&!destroyed)selectActual(id,{reveal});});return;}
     const changed=id!==selected;measureOpen=false;selected=id;selectedEdge=null;browsingRoutes=false;personal.hidden=true;columnOpen=true;
     // In a lens that groups, the map is drawn again so that the chosen star's whole neighbourhood is on it; on the
     // Population's tree a chosen member is drawn again as a star, out of the dots.
     if(changed&&(profile==='population'||(!measuredLens(lens)&&(core||lens!=='tree'))))refreshSky();
-    sky?.setCloseIn?.(treeView()||gatherView());sky?.select(id);sky?.selectEdge(null);renderColumn();
+    sky?.setCloseIn?.(treeView()||gatherView());sky?.select(id,treeView()?{frame:changed}:undefined);sky?.selectEdge(null);renderColumn();
     // On the tree a chosen star turns to face the reader, with what grew from it and what it grew from.
     if(changed&&(treeView()||gatherView())){const at=shownView?.nodes?.find(node=>node.id===id)?.position;if(at&&Math.hypot(at[0],at[2])>1)sky?.turnTo?.(Math.atan2(at[0],at[2]));}
     // A newly chosen star's card opens at its beginning, not where the previous card was scrolled to.
     if(changed){reading.scrollTop=0;panelContent.scrollTop=0;}
-    renderOrientation();sky?.refresh();if(reveal||!desktop())sky?.reveal(id);}
+    renderOrientation();sky?.refresh();if(reveal||!desktop()||treeView()&&changed)sky?.reveal(id);}
   // A chosen link brings its stars into the view and turns the space toward them.
   function selectEdge(id){selectTurn++;measureOpen=false;selectedEdge=id;selected=null;browsingRoutes=false;personal.hidden=true;columnOpen=true;sky?.select(null);sky?.selectEdge(id);renderColumn();renderOrientation();refreshSky();}
   function openPanel(){columnOpen=true;renderColumn();sky?.refresh();}
-  function closePanel(){selectTurn++;const leaving=!!selected&&!route;selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);
-    // Leaving a chosen star on the tree, the view steps back to the whole tree, turned as the reader left it.
-    if(leaving&&(treeView()||gatherView()))sky?.frame?.();if(!route)columnOpen=false;
+  function closePanel(){selectTurn++;const leaving=!!selected&&!route,returnToTree=treeView()&&!route&&!!(selected||selectedEdge);selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);
+    if(returnToTree)sky?.frame?.({resume:true});else if(leaving&&gatherView())sky?.frame?.();
+    if(!route)columnOpen=false;
     // A member let go on the Population's tree goes back among the dots.
     if(leaving&&profile==='population')refreshSky();
     reflect();sky?.refresh();}
@@ -2387,6 +2390,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   function closeColumnLayer({collapse=true}={}){
     const mode=columnMode(),wasOpen=columnOpen;
     if(mode==='measure'){measureOpen=false;reflect();return true;}
+    if(treeView()&&!route&&(mode==='node'||mode==='edge')){closePanel();return true;}
     if(mode==='node'||mode==='edge'){selected=route?routeStepNode:null;selectedEdge=null;sky?.select(selected);sky?.selectEdge(null);if(!route)columnOpen=false;}
     else if(mode==='overview'&&browsingRoutes)browsingRoutes=false;
     else if(mode==='route'){closeRoute();return true;}
@@ -2922,6 +2926,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     return own;
   }
   function starHint(id,via='pointer'){
+    if(treeView()&&via==='pointer'&&id===selected&&columnOpen&&!reading.hidden)return null;
     const node=graphState().nodes.find(item=>item.id===id);if(!node)return null;
     if(node.ownerType==='personal-hypothesis')return {eyebrow:t('rungPersonal'),glyph:signElement(document,'personal'),title:label(node),lines:[]};
     const material=matForNode(node),part=partName(profile,material,locale(),{moveIds}),rung=ladderRung({material,node});
@@ -2989,6 +2994,12 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     controlsDone=true;
     // Where the browser keeps nothing, the window does not insist.
     if(!controlsShouldOpen({storage}))return;
+    // Keep the tree available on first entry, including the roots behind the guide.
+    if(treeView()){
+      controlsButton.dataset.discover='true';
+      controlsButton.addEventListener('click',()=>{delete controlsButton.dataset.discover;},{once:true});
+      return;
+    }
     controls.show();placeControls();
   }
   const firstTurn=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?400:2700;
