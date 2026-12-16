@@ -49,6 +49,13 @@ const LIST_LIMIT=60;
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!=null)node.textContent=text;return node;};
 const kindOfMaterial=material=>String(material?.id??'').split(':')[1];
 
+// The grove borrows the layout of eras, schools and passages, not their meanings.
+export function populationSignKind(material){
+  const kind=kindOfMaterial(material);
+  if(kind==='member')return material.memberKind==='collective'?'collective':'author';
+  return kind==='node'?'research':kind==='region'?'region':null;
+}
+
 /** What kind of entry a Population star is, in the reader's language: an author of a kind, a research node, a region. */
 export function populationKindWord(material,tr){
   const kind=kindOfMaterial(material);

@@ -166,7 +166,7 @@ test('an era filter uses the same key in every display language',()=>{
 
 
 test('every statically authored public UI message has a translation entry',()=>{
-  const forms=new Set(),seen=new Set(),pending=[new URL('./app.mjs',import.meta.url)];
+  const forms=new Set(),seen=new Set(),pending=['./app.mjs','./reader.mjs'].map(path=>new URL(path,import.meta.url));
   const literal=node=>node&&(ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node));
   const presentationPair=(first,second)=>literal(first)&&literal(second)&&/[А-Яа-яЁё]/u.test(first.text);
   const strings=node=>{

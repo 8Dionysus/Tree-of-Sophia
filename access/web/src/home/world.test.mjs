@@ -6,9 +6,10 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {graftRings,readWorld,worldInputs} from '../../tools/world/stands.mjs';
-import {growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
+import {bezier,growTree,leafCount,pathStones,treePoints} from './world-grow.mjs';
 import {facingYaw,restYaw,settleLabels,worldFrame,worldLabels,LIMITS} from './world.mjs';
 import {nextStep,questsByGroups,questsByStand,rememberPlace,readWalk} from './world-memory.mjs';
+import {graduation} from './world-lens.mjs';
 import {projectPoint} from '../../constructor/sky-camera.mjs';
 import {WORLD,STANDS} from '../public-research/stands.mjs';
 import keymap from '../../../contracts/keymap.v1.json' with {type:'json'};
@@ -45,6 +46,14 @@ describe('the stands of the world',()=>{
     expect(growTree(world).branches.map(branch=>branch.id)).toEqual(['antiquity','ethics']);
   });
 
+  it('engraves exactly the linked and unlinked counts, including incomplete columns on dense rings',()=>{
+    for(const {rings} of WORLD.stands){
+      const scale=graduation(rings);
+      expect(scale.map(({kind,marks})=>[kind,...marks.map(path=>path.split('M').length-1)]))
+        .toEqual(rings.map(({kind,toMint,resolved})=>[kind,toMint,resolved]));
+    }
+  });
+
   it('count a graft map ring by ring and skip what is not a ring',()=>{
     expect(graftRings({schema:'x',checked:{date:'d'},works:{a:{status:'resolved'},b:{status:'to-mint'}},places:{}})).toEqual([{kind:'works',resolved:1,toMint:1}]);
   });
@@ -57,6 +66,12 @@ describe('the Tree as geometry',()=>{
     expect(tree.branches.map(branch=>branch.id)).toEqual(WORLD.stands.map(stand=>stand.id));
     for(const [index,branch] of tree.branches.entries())expect(branch.twigs.map(twig=>twig.kind)).toEqual(WORLD.stands[index].rings.filter(ring=>ring.resolved+ring.toMint).map(ring=>ring.kind));
   });
+  it('forks the light at the physical joint of each branch and twig',()=>{
+    for(const branch of tree.branches){
+      expect(bezier(tree.trunk,branch.at)).toEqual(branch.curve[0]);
+      for(const twig of branch.twigs)expect(bezier(branch.curve,twig.at)).toEqual(twig.curve[0]);
+    }
+  });
   it('lights leaves in proportion to what the Tree already holds, every leaf of a small ring and a measure of a large one',()=>{
     expect([0,1,9,10,100,3272].map(leafCount)).toEqual([0,1,9,11,30,48]);
     for(const branch of tree.branches)for(const twig of branch.twigs){
@@ -65,9 +80,12 @@ describe('the Tree as geometry',()=>{
       expect(lit).toBe(twig.resolved?Math.max(1,Math.round(twig.leaves.length*twig.resolved/count)):0);
     }
   });
-  it('grows each next branch higher on the trunk and keeps the crown above every branch',()=>{
-    const roots=tree.branches.map(branch=>branch.curve[0][1]);
-    for(let i=1;i<roots.length;i++)expect(roots[i]).toBeLessThan(roots[i-1]);
+  it('places Zarathustra nearest the crown without changing the sequence of grafts',()=>{
+    const byHeight=[...tree.branches].sort((a,b)=>a.curve[0][1]-b.curve[0][1]);
+    expect(byHeight[0].id).toBe('zarathustra');
+    expect(byHeight.at(-1).id).toBe('antiquity');
+    expect(tree.branches.map(b=>b.id)).toEqual(WORLD.stands.map(s=>s.id));
+    for(const [i,b] of byHeight.entries())expect(b.tier).toBe(byHeight.length-1-i);
     expect(Math.min(...treePoints(tree).map(point=>point[1]))).toBe(tree.crown[1]);
     expect(pathStones(4)).toHaveLength(4);
   });
@@ -94,10 +112,24 @@ describe('the world on screen',()=>{
     }
     expect(LIMITS.zoom[0]).toBeLessThan(1);
   });
-  it('moves a farther name clear of a nearer one it would cover, and leaves names apart where they stand',()=>{
-    const shift=settleLabels([{id:'near',x:100,y:100,w:120,h:30,side:'right',z:50},{id:'far',x:110,y:110,w:120,h:30,side:'right',z:-50},{id:'away',x:600,y:100,w:120,h:30,side:'left',z:0}]);
-    expect(shift.near).toBe(0);expect(shift.away).toBe(0);
-    expect(Math.abs(shift.far)).toBeGreaterThanOrEqual(26);
+  it('can pan from the leader to the roots at maximum zoom after choosing any branch',()=>{
+    const phone={left:0,right:390,top:118,bottom:580};
+    for(const branch of tree.branches)for(const [i,pitch] of LIMITS.pitch.entries()){
+      const focus=bezier(branch.curve,.8);
+      const frame=worldFrame(tree,{yaw:facingYaw(tree,branch.id),pitch,zoom:LIMITS.zoom[1],focus,lean:.1},phone);
+      const {x,y}=projectPoint(frame,tree.trunk[i===0?3:0]);
+      expect(x).toBeGreaterThan(phone.left);expect(x).toBeLessThan(phone.right);
+      expect(y).toBeGreaterThan(phone.top);expect(y).toBeLessThan(phone.bottom);
+    }
+  });
+  it('keeps a column ordered between the toolbar and the card, leaving the other side independent',()=>{
+    const labels=[{side:'left',x:140,w:130,y:350,tier:1},{side:'left',x:130,w:120,y:310,tier:3},
+      {side:'left',x:140,w:130,y:260,tier:2},{side:'right',x:210,w:115,y:100,tier:0}];
+    settleLabels(labels,[{l:40,r:150,t:78,b:120}],76,220);
+    expect(labels.map(l=>l.y)).toEqual([220,124,172,100]);
+    labels[1].y=105;
+    settleLabels(labels,[{l:40,r:150,t:78,b:120}],76,220);
+    expect(labels[1].y).toBe(120);
   });
 });
 
@@ -175,7 +207,7 @@ describe('the camera in a person\'s hands',()=>{
       // Opening a wide detail under the mouse must not switch sides between pointerenter and click.
       const targets=()=>world.look().stands.map(({id,x,y,side})=>({id,x,y,side}));
       const before=targets();
-      for(const link of host.querySelectorAll('.world-link')){
+      for(const link of host.querySelectorAll('.world-sign')){
         Object.defineProperty(link,'offsetWidth',{value:335});
         link.dispatchEvent(new window.Event('pointerenter'));
         expect(targets()).toEqual(before);
@@ -184,7 +216,7 @@ describe('the camera in a person\'s hands',()=>{
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
-  it('zooms with a two-finger pinch and does not turn while it lasts',async()=>{
+  it('keeps a pinch separate from a single tap that opens the actual branch without turning',async()=>{
     const {Window}=await import('happy-dom');
     const window=new Window({url:'http://localhost/home/'});const document=window.document;
     const frames=[];const raf=fn=>{frames.push(fn);return frames.length;};
@@ -193,7 +225,9 @@ describe('the camera in a person\'s hands',()=>{
     try{
       const {mountWorld}=await import('./world.mjs');
       const host=document.createElement('main');document.body.append(host);
-      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:()=>{},copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:true});
+      host.getBoundingClientRect=()=>({left:0,top:0,width:1280,height:800,right:1280,bottom:800});
+      const visits=[];
+      const world=mountWorld({host,world:{stands:WORLD.stands.map(stand=>({...stand,href:stand.path}))},title:()=> 'T',enter:stand=>visits.push(stand.id),copy:()=>({tagline:'',title:s=>s.id,summary:()=> '',graft:()=> '',waiting:()=> '',path:()=> ''}),reducedMotion:true});
       const canvas=host.querySelector('canvas'),before=world.camera();
       const touch=(type,pointerId,clientX,clientY)=>canvas.dispatchEvent(new window.PointerEvent(type,{pointerId,clientX,clientY,button:0,bubbles:true}));
       touch('pointerdown',1,300,400);touch('pointerdown',2,400,400);
@@ -203,6 +237,23 @@ describe('the camera in a person\'s hands',()=>{
       touch('pointerup',2,500,400);touch('pointermove',1,200,500);
       expect(world.camera().yaw).toBe(before.yaw);
       touch('pointerup',1,200,500);
+      await Promise.resolve();expect(visits).toEqual([]);
+      const view=world.camera(),frame=worldFrame(world.tree,view,view.viewport);
+      const branch=world.tree.branches.find(item=>item.id==='zarathustra');
+      const {x,y}=projectPoint(frame,bezier(branch.curve,.62));
+      const contact=()=>host.querySelector('.world-contact');
+      touch('pointerdown',3,x,y);
+      expect(contact()).toBeTruthy();expect(visits).toEqual([]);
+      touch('pointercancel',3,x,y);
+      expect(contact()).toBeNull();
+      touch('pointerdown',4,x,y);touch('pointermove',4,x+40,y);
+      expect(contact()).toBeNull();
+      touch('pointermove',4,x,y);touch('pointerup',4,x,y);
+      await Promise.resolve();expect(visits).toEqual([]);
+      touch('pointerdown',5,x,y);touch('pointerup',5,x,y);
+      await Promise.resolve();
+      expect(visits).toEqual(['zarathustra']);
+      expect(world.camera()).toEqual(view);
       world.destroy();
     }finally{for(const [key,value] of Object.entries(saved))globalThis[key]=value;window.happyDOM.abort();}
   });
@@ -264,6 +315,9 @@ describe('the camera in a person\'s hands',()=>{
       const stop=mountWorldKeys({world,doc:document});
       const enter=()=>{const event=new window.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true});link.dispatchEvent(event);return event.defaultPrevented;};
       expect(enter()).toBe(true);expect(entered).toEqual(['zarathustra']);
+      const pause=document.createElement('button');main.append(pause);pause.focus();
+      expect(pause.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}))).toBe(true);
+      expect(entered).toEqual(['zarathustra']);link.focus();
       focused='antiquity';expect(enter()).toBe(false);expect(entered).toEqual(['zarathustra']);
       focused=null;expect(enter()).toBe(true);expect(entered).toEqual(['zarathustra']);
       stop();

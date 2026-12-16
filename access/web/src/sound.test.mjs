@@ -100,6 +100,13 @@ describe('the sound language', () => {
     expect(once('interface', quiet, {by: 'agent'}).agent).toBe(true);
     expect(once('interface', quiet).agent).toBe(false);
   });
+  it('places a branch by ear without moving the agent’s own voice', () => {
+    for (const [by, expected] of [['person', -.68], ['agent', .35]]) {
+      const ctx = fakeContext();
+      schedule(ctx, ctx.createGain(), contract, voiceForEvent(contract, 'space.select'), 0, {pan: -.68, agent: by === 'agent'});
+      expect(ctx.made.find(node => node.kind === 'pan').pan.value).toBe(expected);
+    }
+  });
   it('schedules every voice with finite, audible, stopping parts', () => {
     for (const voice of contract.voices) for (const agent of [false, true]) {
       const ctx = fakeContext();
@@ -113,6 +120,17 @@ describe('the sound language', () => {
       }
       expect(oscillators.length + ctx.made.filter(n => n.kind === 'source').length).toBeGreaterThan(0);
     }
+  });
+  it('never opens an audio device for a silent branch tap', () => {
+    let opens = 0;
+    class Device { constructor() { opens++; return Object.assign(fakeContext(), {state: 'running', currentTime: 0}); } }
+    const player = createPlayer(contract, {settings: quiet, AudioContextClass: Device});
+    player.resume();
+    expect(player.event('door.open').play).toBe(false);
+    expect(opens).toBe(0);
+    player.set({mode: 'full'});
+    expect(player.event('door.open').play).toBe(true);
+    expect(opens).toBe(1);
   });
   it('stays silent without audio and says why', () => {
     const player = createPlayer(contract, {AudioContextClass: null});

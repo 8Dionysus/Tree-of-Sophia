@@ -71,8 +71,9 @@ export function zarathustraTree({library,chapters=witnesses.chapters}){
   for(const work of having('work'))set(work.id,'work',[0,rootBottom-20,0],'below');
   lines.push({tone:'root',points:[[0,0,0],[0,rootBottom-36,0]]});
   const partSpan=new Map();for(const slot of slots){const part=partOf(slot.i),span=partSpan.get(part)??[Infinity,-Infinity];span[0]=Math.min(span[0],slot.from);span[1]=Math.max(span[1],slot.to);partSpan.set(part,span);}
-  for(const [part,[from,to]] of partSpan){const a=angle(from),b=angle(to);lines.push({tone:'era',color:PART_COLORS[part],points:ring(RA+50,rootBottom,a,b<a?b+TURN:b,24)});
-    names.push({id:`tree:part:${part}`,kind:'area',title:PART_TITLES[part]??bi(part,part),center:point(around(RA+90,angle((from+to)/2),rootBottom+14)),color:PART_COLORS[part]});}
+  for(const [part,[from,to]] of partSpan){const a=angle(from),b=angle(to),arc=ring(RA+50,rootBottom,a,b<a?b+TURN:b,24);
+    lines.push({tone:'era',color:PART_COLORS[part],points:arc});
+    names.push({id:`tree:part:${part}`,kind:'area',anchor:arc[Math.floor(arc.length/2)],title:PART_TITLES[part]??bi(part,part),center:point(around(RA+90,angle((from+to)/2),rootBottom+14)),color:PART_COLORS[part]});}
 
   // ── Trunk. Images low and concepts high; each turns toward the chapters it cites, one height apart from the next.
   const facing=node=>{const list=cited(node);return list.length?meanAngle(list.map(i=>chapterAngle[i])):0;};
@@ -104,7 +105,7 @@ export function zarathustraTree({library,chapters=witnesses.chapters}){
       const placed=g.steps.map((id,d)=>{const p=crown(R0+d*RS,mid+(d%2?.2:-.2)*width,deg(6+d*7));set(id,'step',p,'right');return point(p);});
       const base=crown(235,mid,deg(5));
       lines.push({tone:'bough',color,points:[...smooth([joint,[(joint[0]+base[0])/2,(joint[1]+base[1])/2-16,(joint[2]+base[2])/2],base,placed[0]],6),...placed.slice(1)]});
-      const L=g.steps.length;names.push({id:`tree:path:${g.route.id}`,kind:'path',title:g.route.title,center:point(crown(R0+(L-1)*RS+90,mid,deg(6+(L-1)*7+6))),color});
+      const L=g.steps.length;names.push({id:`tree:path:${g.route.id}`,kind:'path',anchor:placed.at(-1),title:g.route.title,center:point(crown(R0+(L-1)*RS+90,mid,deg(6+(L-1)*7+6))),color});
     }
   }
   // ── The dome. A question stands above the chapters it cites and the stars it is asked of.
