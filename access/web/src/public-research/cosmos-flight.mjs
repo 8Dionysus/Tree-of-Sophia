@@ -148,7 +148,12 @@ export function mountFlight({host,deep,stand,locale,inspect,still,seeds,advance,
         if(e.target?.closest?.('.tos-cosmos button'))e.target.closest('button').click();else advance();
         return true;
       }
-      if(e.key===' '){if(!e.repeat){if(inspect||still())advance();else toggle(!held);}return true;}
+      if(e.key===' '){
+        const focused=e.target?.closest?.('.tos-cosmos button');
+        if(focused){if(!e.repeat)focused.click();return true;}
+        if(e.target?.closest?.('.cosmos-credit a'))return true;
+        if(!e.repeat){if(inspect||still())advance();else toggle(!held);}return true;
+      }
       if(['-','+','='].includes(e.key)){zoom(e.key==='-'?1/1.32:1.32);return true;}
       if(held&&e.key==='0'){fit();return true;}
       if(held&&e.key.startsWith('Arrow')){

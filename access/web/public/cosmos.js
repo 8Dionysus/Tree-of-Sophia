@@ -92,18 +92,6 @@
     departing=false;
   });
   if(!opening){
-    // The old map must remain visible until its photographic backdrop
-    // has decoded, including when history has evicted the home page.
-    window.addEventListener('pagereveal',event=>{
-      const transition=event.viewTransition;
-      if(!transition)return;
-      root.dataset.returnField='waiting';
-      const image=new Image();
-      image.fetchPriority='high';image.src=photograph;
-      const show=state=>{if(root.dataset.returnField==='waiting')root.dataset.returnField=state;};
-      image.decode().then(()=>show('ready'),()=>show('missing'));
-      transition.finished.finally(()=>{delete root.dataset.returnField;});
-    });
     // Warm the photograph after the landscape, never on the click's critical path.
     if(!economical)window.addEventListener('load',()=>{
       const warm=()=>{
@@ -170,6 +158,10 @@
     attribution.append('NASA, ESA, CSA, and STScI  ·  ');
     const licence=make('cosmos-licence',attribution,'a');
     licence.href='https://creativecommons.org/licenses/by/4.0/';licence.target='_blank';licence.rel='noopener noreferrer';licence.textContent='CC BY 4.0';
+    attribution.append('  ·  ');
+    const notice=make('cosmos-notice',attribution,'a');
+    notice.href=plates+'weic2209a.txt';notice.target='_blank';notice.rel='noopener noreferrer';
+    notice.textContent=({ru:'изменён',en:'adapted',es:'adaptada',de:'bearbeitet','zh-Hans':'已调整'})[localeNow()];
     if(from&&!inspect&&!still()){
       const spark=make('cosmos-spark',host);
       spark.style.setProperty('--dx',((from.x??.5)-.5)*100+'vw');
@@ -311,8 +303,9 @@
         {duration:ms,easing:'cubic-bezier(.42,0,.78,.48)',fill:'forwards'});
       out(heart,1.24,255);out(title,1.05,190);out(heading,1.02,190);
       out(near,1.47,duration);out(sky,1.85,duration);
-      out(credit,1,210);
-      const reveal=field.animate([{opacity:1},{opacity:0}],{delay:landing?420:245,duration:landing?380:315,fill:'forwards',easing:'ease-in-out'});
+      const fade={delay:landing?420:245,duration:landing?380:315,fill:'forwards',easing:'ease-in-out'};
+      credit.animate([{opacity:1},{opacity:0}],fade);
+      const reveal=field.animate([{opacity:1},{opacity:0}],fade);
       reveal.onfinish=reveal.oncancel=reset;
       deadline=setTimeout(reset,duration+250);
     }

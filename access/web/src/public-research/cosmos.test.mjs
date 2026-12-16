@@ -53,6 +53,7 @@ test('one tap opens one deep field for the chosen stand, even when motion is pau
     expect(cover.querySelector('.cosmos-plate-name').href).toBe('https://esawebb.org/images/weic2209a/');
     expect(cover.querySelector('.cosmos-attribution').textContent).toContain('NASA, ESA, CSA, and STScI');
     expect(cover.querySelector('.cosmos-licence').href).toBe('https://creativecommons.org/licenses/by/4.0/');
+    expect(cover.querySelector('.cosmos-notice').href).toContain('/cosmos/weic2209a.txt');
     expect(cover.querySelectorAll('.cosmos-hero')).toHaveLength(5);
     expect(cover.querySelectorAll('canvas').length).toBeLessThanOrEqual(1);
     expect(reader.sessionStorage.getItem('tos.cosmos.carry')).toBeNull();

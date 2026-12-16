@@ -12,10 +12,10 @@
   @view-transition{navigation:auto}
   :root:has(.tos-cosmos.is-handoff[data-state=on])::view-transition-old(root){mix-blend-mode:normal;animation:cosmos-depart .28s ease-in-out both;z-index:1}
   :root:has(.tos-cosmos.is-handoff[data-state=on])::view-transition-new(root){mix-blend-mode:normal;animation:none}
-  /* On return, pass through the same photograph when the landscape has painted.
+  /* On return, keep a night-sky backdrop while the landscape paints.
      The map and landscape have separate opacity windows. */
   :root[data-system-theme]::view-transition-group(root){
-    background:#071326 url(cosmos/weic2209a.jpg) 54% 66%/cover;
+    background:radial-gradient(ellipse at 65% 35%,#29496d,#071326 68%);
     background-blend-mode:lighten
   }
   :root[data-system-theme][data-site-theme=noon]::view-transition-group(root){
@@ -23,19 +23,11 @@
   }
   :root[data-system-theme]::view-transition-old(root){mix-blend-mode:normal;animation:cosmos-depart .2s ease-in both}
   :root[data-system-theme]::view-transition-new(root){mix-blend-mode:normal;animation:cosmos-depart .3s .18s ease-in reverse both}
-  /* Both handoffs need a painted destination. If the photo failed, let
-     the complete landscape cover the old map directly. */
-  :root[data-return-field=waiting]::view-transition-old(root),
-  :root[data-return-field=missing]:not(:has(.world-sky:not(.is-forming) .world-ground))::view-transition-old(root){animation:cosmos-hold 2s both}
   /* A restored Tree can finish its wood before its distant ridges. Keep
      the field between the two views until the entire landscape is ready. */
   :root[data-system-theme]:has(.world-sky.is-forming)::view-transition-new(root),
-  :root[data-return-field=waiting]::view-transition-new(root),
   :root[data-system-theme]:not(:has(.world-ground))::view-transition-new(root){animation:cosmos-wait 2s both}
-  :root[data-return-field=missing]:has(.world-sky:not(.is-forming) .world-ground)::view-transition-old(root){animation:none;opacity:1}
-  :root[data-return-field=missing]:has(.world-sky:not(.is-forming) .world-ground)::view-transition-new(root){animation-delay:0s;z-index:1}
 }
-@keyframes cosmos-hold{from,to{opacity:1}}
 @keyframes cosmos-wait{from,to{opacity:0}}
 @keyframes cosmos-depart{to{opacity:0}}
 
