@@ -43,6 +43,34 @@ async function downloadJson(page,button){const [download]=await Promise.all([pag
 // Each case owns its browser context and Vite host.
 describe('static reader browser behavior',()=>{
 
+test('lake reflections begin at the waterline on desktop and phone', {timeout:120000}, async()=>withVite(async base=>{
+  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader'],...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});
+  try{
+    for(const viewport of [{width:1366,height:856},{width:390,height:844}]){
+      const context=await browser.newContext({viewport,timezoneId:'America/Mexico_City',reducedMotion:'reduce',serviceWorkers:'block'});
+      await context.addInitScript(()=>{
+        localStorage.setItem('tos.world.landscape.v1','lake');
+        const NativeDate=Date,fixed=NativeDate.parse('2026-06-21T18:00:00Z');
+        globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[fixed]));}static now(){return fixed;}};
+      });
+      const page=await context.newPage();
+      await page.goto(base+'/__research/home/',{waitUntil:'domcontentloaded'});
+      await waitFor(page,()=>Boolean(document.querySelector('.world-sky:not(.is-forming) .world-glitter:not([hidden])')),60000);
+      const scene=await page.evaluate(()=>{
+        const sky=document.querySelector('.world-sky:not(.is-forming)'),box=sky.getBoundingClientRect();
+        const line=box.top+box.height*parseFloat(getComputedStyle(sky).getPropertyValue('--waterline'))/100;
+        return {line,bottom:box.bottom,reflections:[...sky.querySelectorAll('.world-glitter:not([hidden])')].map(item=>{const r=item.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height};})};
+      });
+      assert.ok(scene.reflections.length>0);
+      for(const glint of scene.reflections){
+        assert.ok(Math.abs(glint.top-scene.line)<2,JSON.stringify({viewport,scene}));
+        assert.ok(glint.height>0&&glint.bottom<=scene.bottom+2,JSON.stringify({viewport,scene}));
+      }
+      await context.close();
+    }
+  }finally{await browser.close();}
+}));
+
 // 15. Pagehide and interrupted IndexedDB writes recover exactly one draft.
 test('test_corpus_note_exit_recovers_exact_draft',async()=>withVite(async base=>{
   const url=base+'/__research/fixtures/corpus-reader.html';const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});
