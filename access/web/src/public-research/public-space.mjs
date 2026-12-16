@@ -28,7 +28,7 @@ import {clipLinesRight,planeOfPlaces} from './space-geography.mjs';
 import {AREA_TITLES,SCHOOL_ERA,TREE_LABEL_FROM,antiquityTree,treeVia} from './space-tree.mjs';
 import {aestheticsTree,aestheticsSourceGroups} from './aesthetics-tree.mjs';
 import {populationTree} from './population-tree.mjs';
-import {populationEyebrow,populationKindWord,renderPopulationCard} from './population-card.mjs';
+import {populationEyebrow,populationKindWord,populationSignKind,renderPopulationCard} from './population-card.mjs';
 import {populationTimeline} from './population-time.mjs';
 import {PART_TITLES,zarathustraTree} from './space-tree-zarathustra.mjs';
 import {aestheticsBook,antiquityBook,populationBook,zarathustraBook} from './reference-outline.mjs';
@@ -45,7 +45,7 @@ import {mountHints,setHint} from './space-hints.mjs';
 import {mountContextActions} from './context-actions.mjs';
 import {layBench} from './space-bench.mjs';
 import {createBench} from './bench/index.mjs';
-import {signElement,starKind} from './space-glyphs.mjs';
+import {signElement,starKind,starGlyph} from './space-glyphs.mjs';
 import {controlsDismissed,controlsShouldOpen,mountControls} from './space-controls.mjs';
 import {besidePosition,disputes,ownTitle,readingsAround,restsOn,routeStars,routeWithRecords,threadsIntoDark,pathThrough} from './space-play.mjs';
 import {chapterName,citesOf,createFragments} from './fragments.mjs';
@@ -423,20 +423,38 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // sky: first the sentence it rests on, then its places, each with the original and the translation. Moving away
   // lets them go; the card and the reader stay where they were.
   const nearReading=el('aside','ps-closeup');nearReading.hidden=true;nearReading.setAttribute('aria-label',t('nearReading'));
+  const nearFolder=el('details','ps-node-places'),nearCaption=el('summary','');
+  nearFolder.append(nearCaption);
   let nearKey='';
   function nearCites(id){
     const material=previewMaterials.get(String(id).replace(/^material:/,''))??null,record=material?.coreId?index?.get(material.coreId)?.record:material;
     return citedPlaces(record).filter(cite=>cite?.w&&(cite.u?.length||cite.loc||Number.isInteger(cite.s)));
   }
   function paintNear(pose=lastPose){
-    if(!nearReading.isConnected)shell.append(nearReading);
     const level=nearLevel({zoom:pose?.zoom??1,selected,route:Boolean(route),measured:measuredLens(lens),bench});
+    if(!level&&nearReading.hidden)return;
+    // When the card is open, keep the passages and original/translation
+    // controls by its title, clear of the links the reader just magnified.
+    const title=treeView()&&columnOpen&&!reading.hidden&&panelContent.querySelector('h1');
+    const key=`${selected}|${level}|${locale()}|${!!title}`;
+    if(title&&key===nearKey&&nearFolder.isConnected)return;
     const star=level?shell.querySelector(`.tree-star[data-node="${CSS.escape(selected)}"]`):null;
     const cites=star?nearCites(selected).slice(0,nearCount(level)):[];
-    if(!cites.length){nearReading.hidden=true;nearKey='';return;}
-    const key=`${selected}|${level}|${locale()}`;
-    if(key!==nearKey){nearKey=key;nearReading.replaceChildren(el('p','ps-closeup-title',`${label(matForNode(graphState().nodes.find(node=>node.id===selected)))} · ${t(level===1?'nearSentence':'nearPlaces')}`),...cites.map(cite=>fragments.fragment(cite)));}
+    if(!cites.length){nearReading.hidden=true;nearFolder.remove();nearKey='';return;}
+    if(key!==nearKey){
+      const caption=t(level===1?'nearSentence':'nearPlaces');
+      nearCaption.textContent=caption;
+      nearReading.replaceChildren(...cites.map(cite=>fragments.fragment(cite)));
+      if(!title)nearReading.prepend(el('p','ps-closeup-title',`${label(matForNode(graphState().nodes.find(node=>node.id===selected)))} · ${caption}`));
+      nearKey=key;
+    }
     nearReading.hidden=false;nearReading.dataset.level=String(level);
+    if(title){
+      if(nearFolder.dataset.subject!==selected){nearFolder.dataset.subject=selected;nearFolder.open=false;}
+      nearReading.removeAttribute('style');nearFolder.append(nearReading);title.after(nearFolder);return;
+    }
+    nearFolder.remove();
+    if(nearReading.parentNode!==shell)shell.append(nearReading);
     // Beside the star, inside the free part of the map, on the side with more room.
     const box=star.getBoundingClientRect(),own=shell.getBoundingClientRect(),area=freeArea({width:shell.clientWidth,height:shell.clientHeight})??{left:8,right:shell.clientWidth-8,top:8,bottom:shell.clientHeight-8};
     const x=box.left+box.width/2-own.left,y=box.top+box.height/2-own.top,width=Math.min(420,Math.max(240,(area.right-area.left)*.42));
@@ -1166,7 +1184,8 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     }
     projected.nodes=projected.nodes.filter(node=>placed.has(node.id)).map(node=>{
       const role=treeLayout.roles.get(node.materialId),side=treeLayout.sides.get(node.materialId);
-      return {...node,position:[...placed.get(node.id)],...(side?{labelSide:side}:{}),...(role?{labelFrom:profile==='aesthetics'&&role==='step'?Number.MAX_SAFE_INTEGER:TREE_LABEL_FROM[role]??0,major:['author','figure','concept','branch','era'].includes(role)}:{})};
+      const glyph=starGlyph(kindOfStar(matForNode(node),node));
+      return {...node,glyph,position:[...placed.get(node.id)],...(side?{labelSide:side}:{}),...(role?{labelFrom:profile==='aesthetics'&&role==='step'?Number.MAX_SAFE_INTEGER:TREE_LABEL_FROM[role]??0,major:['author','figure','concept','branch','era'].includes(role)}:{})};
     });
     // Only a branch's own transitions stand at rest; every other link waits until one of its stars is reached.
     const shown=new Set(projected.nodes.map(node=>node.id)),pairs=new Set();
@@ -1176,7 +1195,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       const from=graphIdForMaterial(edge.from),to=graphIdForMaterial(edge.to);
       if(!shown.has(from)||!shown.has(to)||pairs.has(`${from}|${to}`)||(!all&&!enabled.has(edge.kind)))continue;
       const style=styleOf(edge.kind),rest=Number.isFinite(edge.rest)?edge.rest:null;
-      projected.edges.push({id:edge.id,from,to,kind:edge.kind,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:1,via:edge.via,...(rest===null?{latent:true}:{baseAlpha:rest})});
+      projected.edges.push({id:edge.id,from,to,kind:edge.kind,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:style.weight??1,via:edge.via,...(rest===null?{latent:true}:{baseAlpha:rest})});
     }
     scaleChoice=selected;
     projected.clusters=treeLayout.names.map(name=>({id:name.id,title:tr(name.title,locale()),subtitle:'',center:name.center,...(name.anchor?{guide:{point:name.anchor,color:name.color}}:{}),...(name.color?{color:paint(name.color)}:{}),tone:name.kind,...(name.kind==='stratum'?{variant:'edge'}:name.kind==='group'?{}:{recede:true}),...(name.kind==='path'?{yields:true}:{})}));
@@ -1690,7 +1709,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // ------------------------------------------------------------ the kinds of stars
   // Every bonsai's stars fall into the kinds the tree grows by (space-glyphs.mjs). Each kind has one sign and one name
   // wherever a star is named, and the sign takes the star's own colour on the sky.
-  function kindOfStar(material,node=null){return starKind({role:material?.id?treeLayout?.roles?.get(material.id):null,kind:material?.kind??node?.kind,personal:node?.ownerType==='personal-hypothesis'});}
+  function kindOfStar(material,node=null){
+    const personal=node?.ownerType==='personal-hypothesis';
+    if(!personal&&profile==='population'&&material)return populationSignKind(material);
+    return starKind({role:material?.id?treeLayout?.roles?.get(material.id):null,kind:material?.kind??node?.kind,personal});
+  }
   function kindWord(material,node=null){if(profile==='population'&&material)return populationKindWord(material,value=>tr(value,locale()));const kind=kindOfStar(material,node);return kind?t(`kind_${kind}`):(partName(profile,material,locale(),{moveIds})||kindName(material?.kind??node?.kind));}
   function signOf(material,node=null,kind=kindOfStar(material,node)){const mark=signElement(document,kind),color=node?.color??material?.color;if(mark&&color)mark.style.color=paint(color);return mark;}
   // What a star holds in a line: its thesis or question, else the start of its own words.
@@ -2006,7 +2029,14 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     for(const [name,entry] of [...named].slice(0,40)){const target=button(name,'connection-target');target.addEventListener('click',()=>shell.dispatchEvent(new CustomEvent('public-research-open',{bubbles:true,detail:{id:entry.id}})));fold.append(target);}
     parent.append(fold);
   }
-  function findEdge(id){const drawn=graphState().edges.find(edge=>edge.id===id);if(drawn)return drawn;const item=index?.get(id);return item?.kind==='relation'?{id,from:graphIdForMaterial(core?.materialIds?.[item.record.from]??item.record.from),to:graphIdForMaterial(core?.materialIds?.[item.record.to]??item.record.to),kind:'relates',label:item.record.verb,coreRecord:item.record}:null;}
+  function findEdge(id){
+    const drawn=graphState().edges.find(edge=>edge.id===id);if(drawn)return drawn;
+    // The tree can show a route step or a book's own containment link
+    // without a saved graph record. Open exactly that projected link.
+    if(treeView()&&String(id).startsWith('tree:'))return shownView?.edges.find(edge=>edge.id===id)??null;
+    const item=index?.get(id);
+    return item?.kind==='relation'?{id,from:graphIdForMaterial(core?.materialIds?.[item.record.from]??item.record.from),to:graphIdForMaterial(core?.materialIds?.[item.record.to]??item.record.to),kind:'relates',label:item.record.verb,coreRecord:item.record}:null;
+  }
   // A chosen line the view no longer draws (a trace turned off, a lens changed) is let go, and the column is drawn anew without it.
   function dropEdge(){selectedEdge=null;sky?.selectEdge(null);renderColumn();renderOrientation();refreshSky();}
   function renderEdge(id,{into=panelContent,pane=null}={}){
@@ -2384,6 +2414,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     // The scale of time shows the chosen move's author's life, so a new choice redraws its strip.
     if(measuredLens(lens)&&scaleChoice!==selected)refreshSky();
     terms.mark(panelContent);renderTrail();
+    if(treeView()&&lastPose)paintNear();
     shell.dispatchEvent(new CustomEvent('public-research-selection',{bubbles:true,detail:researchSelection()}));
   }
   // The close button climbs one level: a chosen star or link, then the open branch, then the column itself.
@@ -2940,10 +2971,16 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function edgeHint(id){
     const edge=shownView?.edges?.find(item=>item.id===id);if(!edge||edge.proposalId)return null;
-    const meaning=styleOf(edge.kind)?.hint?tr(styleOf(edge.kind).hint,locale()):'';if(!meaning)return null;
+    const meaning=styleOf(edge.kind)?.hint?tr(styleOf(edge.kind).hint,locale()):'';
+    const button=shell.querySelector(`.edge-label[data-edge="${CSS.escape(id)}"]`);
+    // Even if one end is out of view, read both names and the actual verb
+    // in the same direction as the arrow and its accessible button.
+    const statement=treeView()&&button?.getAttribute('aria-label');
+    if(statement)return {text:statement,keys:[],note:edge.coreRecord?'':meaning};
+    if(!meaning)return null;
     const word=isBasedOn(edge)?relationName(edge):relationWord(edge.kind);
     // A link drawn by its kind alone names itself in its hint; the kind's meaning follows.
-    const compact=shell.querySelector(`.edge-label[data-edge="${CSS.escape(id)}"]`)?.dataset.compact==='true';
+    const compact=button?.dataset.compact==='true';
     if(compact&&edge.label&&edge.label!==word)return {text:word?`${word}: ${edge.label}`:edge.label,keys:[],note:meaning};
     return {text:word?`${word}: ${meaning}`:meaning,keys:[],note:''};
   }
