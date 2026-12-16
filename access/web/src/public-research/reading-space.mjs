@@ -132,8 +132,8 @@ export function openReadingSpace({host,view,anchor,index,cards,rows,books,book,w
   const kinds={convergence:say('Схождение','Convergence'),divergence:say('Расхождение','Divergence'),
     contradiction:say('Противоречие','Contradiction'),comparison:say('Общий разбор','Joint reading'),
     shared:say('Общие слова','Shared words'),near:say('Один абзац','Same paragraph')};
-  const relations={'Условие':say('Условие','Condition'),'Возврат':say('Возврат','Return in a new form'),
-    'Пересечение':say('Пересечение','Intersection of ideas'),'Предел аналогии':say('Предел аналогии','Limit of analogy')};
+  const relations=Object.assign(Object.create(null),{'Условие':say('Условие','Condition'),'Возврат':say('Возврат','Return in a new form'),
+    'Пересечение':say('Пересечение','Intersection of ideas'),'Предел аналогии':say('Предел аналогии','Limit of analogy')});
   const query=el('input','rs-query rs-choose');
   query.type='search';query.autocomplete='off';query.spellcheck=false;
   query.placeholder=say('Название маршрута или разбор','Route title or reading');

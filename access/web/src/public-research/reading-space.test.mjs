@@ -36,5 +36,11 @@ it('switches the authored direction together with its endpoints and keeps the sc
     expect(host.textContent).toContain('without reversing it');
     node('.rs-extra-cite').click();
     expect(read).toHaveBeenCalledWith(extra);
+    // An imported relation is data, even when its name matches an object property.
+    index.crossings[0].directions.relation='constructor';
+    node('.rs-find').click();
+    node('.rs-query').value='backward';
+    node('.rs-query').dispatchEvent(new Event('input',{bubbles:true}));
+    await vi.waitFor(()=>expect(node('.rs-sense')?.textContent).toBe('forward'));
   }finally{close();host.remove();vi.unstubAllGlobals();}
 });
