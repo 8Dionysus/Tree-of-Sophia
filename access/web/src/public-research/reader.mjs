@@ -92,7 +92,9 @@ const readerRoot = h('main', 'pr-page pr-space-page');
 readerRoot.id = 'public-reader-host';
 const header = h('header', 'header pr-header');
 const wordmark = h('a', 'pr-wordmark');
-touchControls(wordmark,'a.pr-wordmark');
+// Android can start dragging the home link while a delayed tap is in flight.
+wordmark.draggable=false;
+touchControls(wordmark,'a.pr-wordmark',{preventDrag:true});
 header.append(wordmark, toolbar);
 const libraryLabel=()=>locale==='ru'?'Книги и скачивание':localeText('Books and downloads',locale);
 const libraryLink=publicEntryEnabled?link(libraryLabel(),`/read/${readerLanguage()}/${profile}/`,'experience-button pr-library-menu-link'):null;

@@ -45,7 +45,9 @@ it('holds the landing during a touch, ignores a cancelled tap and prevents a cli
     expect(hold).toHaveBeenLastCalledWith(false);
     send(map,'touchstart');send(map,'touchmove',30);send(map,'touchend');
     expect(advance).not.toHaveBeenCalled();
-    send(pause,'touchstart');send(pause,'touchend');
+    send(pause,'touchstart');
+    expect(send(pause,'contextmenu').defaultPrevented).toBe(true);
+    send(pause,'touchend');
     expect(host.classList.contains('is-held')).toBe(true);
     expect(send(map,'touchstart').defaultPrevented).toBe(false);
     expect(send(map,'touchend').defaultPrevented).toBe(true);
