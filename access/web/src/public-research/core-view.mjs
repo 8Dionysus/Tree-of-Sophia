@@ -162,15 +162,17 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     const box=el('section','ps-core-formula');voice(box,item.voice??{speaker:item.speaker});
     if(item.cite)box.append(fragments.fragment(item.cite));
     // After review replaced a formula, its why is the reviewer's note on that choice and lives in the history.
-    if(item.why&&item.assessment?.reason!==item.why.ru&&!alike(tr(item.why),lead))form(box,item.why);
+    // The explanation can cite the very passage just shown. Keep its other grounds.
+    if(item.why&&item.assessment?.reason!==item.why.ru&&!alike(tr(item.why),lead))form(box,item.why,item.cite?.u?.length?new Set([placeKey(item.cite)]):null);
     parent.append(box);
   }
-  function link(parent,record,{bench=false,media=null}={}){
+  function link(parent,record,{bench=false,media=null,sentence=null}={}){
     // The link reads as a sentence of the book: subject, the book's verb, object. Its registry family and type are provenance.
-    const box=el('section','ps-core-link'),ends=el('div','edge-endpoints ps-link-sentence');
-    ends.append(button(name(record.from),()=>onNode?.(core.materialIds[record.from]),'ps-link-end'),el('span','ps-link-verb',tr(record.verb)),button(name(record.to),()=>onNode?.(core.materialIds[record.to]),'ps-link-end'));
-    // Each end of the sentence bears the sign of its kind.
-    for(const [index,id] of [[0,record.from],[2,record.to]]){const mark=signOf?.(core.materialIds[id]);if(mark)ends.children[index].prepend(mark);}
+    const box=el('section','ps-core-link'),ends=sentence?sentence(tr(record.verb)):el('div','edge-endpoints ps-link-sentence');
+    if(!sentence){
+      ends.append(button(name(record.from),()=>onNode?.(core.materialIds[record.from]),'ps-link-end'),el('span','ps-link-verb',tr(record.verb)),button(name(record.to),()=>onNode?.(core.materialIds[record.to]),'ps-link-end'));
+      for(const [index,id] of [[0,record.from],[2,record.to]]){const mark=signOf?.(core.materialIds[id]);if(mark)ends.children[index].prepend(mark);}
+    }
     const kindLine=el('p','ps-core-kind',t('relation'));status(kindLine,record.admission==='rejected'?'rejected':record.status);box.append(kindLine,ends);
     // The link's own card shows its images right under its sentence; a link folded into another card shows none.
     media?.(box);
@@ -354,10 +356,13 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     section(parent,'question',record.question??essence.question);
     return true;
   }
-  function node(parent,id,{reference=false,bench=false,reading=null}={}){
+  function node(parent,id,{reference=false,bench=false,reading=null,heading=null}={}){
     const record=core.records[id];if(!record)return false;
     const essence=record.conception??record.essence??{},root=el('article',reference?'ps-core-card ps-kernel-reference':'ps-core-card');root.dataset.coreId=id;parent.append(root);
-    const header=el('header','ps-kernel-header');const kindLine=el('p','ps-core-kind',t(kind(record)));header.append(kindLine);if(reference)header.append(el('h2','ps-kernel-title',name(id)));root.append(header);
+    const header=el('header','ps-kernel-header'),kindName=t(kind(record));
+    const kindLine=heading?.textContent===kindName?heading:el('p','ps-core-kind',kindName);
+    if(kindLine!==heading)header.append(kindLine);
+    if(reference)header.append(el('h2','ps-kernel-title',name(id)));root.append(header);
     const context=reading?document.createDocumentFragment():root;
     if(record.work_scope?.roles?.length){const scope=el('section','ps-core-section');scope.append(el('h3','minor-title',t('figureScope')),el('p','',record.work_scope.roles.map(role=>t(role)).join(' · ')));if(record.work_scope.status)scope.append(el('small','ps-core-status',record.work_scope.status==='stand-proposal'?t('familyStatus'):record.work_scope.status));context.append(scope);}
     const short=essence.thesis??essence.who??record.reading?.reading??record.reading,lead=essence.thesis?'thesis':essence.who?'who':null;

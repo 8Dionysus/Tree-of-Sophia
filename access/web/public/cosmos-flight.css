@@ -8,7 +8,7 @@
 .tos-cosmos[data-state=off]{display:none}
 .tos-cosmos[data-state=leaving]{background:transparent}
 .tos-cosmos.is-handoff .cosmos-heading{display:none}
-.cosmos-field,.cosmos-deep,.cosmos-sky,.cosmos-near,.cosmos-field::after,.cosmos-heart::before,.cosmos-dial,.cosmos-dial::before,.cosmos-dial::after{
+.cosmos-field,.cosmos-deep,.cosmos-sky,.cosmos-near,.cosmos-field::after,.cosmos-heart::before{
   position:absolute;inset:0;pointer-events:none;transform-origin:50% var(--center)
 }
 .cosmos-field{background:
@@ -58,26 +58,8 @@
 .cosmos-heart::before{content:'';inset:-12%;background:
   radial-gradient(circle at 50% 43%,color-mix(in srgb,var(--aura) 50%,transparent),transparent 43%),
   radial-gradient(circle,var(--sky) 13%,color-mix(in srgb,var(--sky) 89%,transparent) 42%,transparent 66%)}
-.cosmos-dial{opacity:.85}
-.cosmos-dial::before,.cosmos-dial::after{transform-origin:center;content:'';border-radius:50%}
-.cosmos-dial::before{
-  inset:8.5%;border:1px solid color-mix(in srgb,var(--brass) 54%,transparent);
-  box-shadow:inset 0 0 32px color-mix(in srgb,var(--aura) 28%,transparent);
-  background:repeating-conic-gradient(from -.2deg,var(--brass) 0 .28deg,transparent .32deg 6deg);
-  mask:radial-gradient(circle at center,transparent 68%,#000 68.5%)
-}
-.cosmos-dial::after{
-  inset:5.6%;border:1px solid transparent;
-  background:conic-gradient(from 5deg,transparent 43%,color-mix(in srgb,var(--brass) 14%,transparent) 84%,var(--light),transparent 100%);
-  mask:radial-gradient(circle,transparent 69.9%,#000 70.4%)
-}
-.cosmos-orbit{position:absolute;inset:5.6%;border-radius:50%}
-.cosmos-orbit::after{
-  content:'';position:absolute;top:0;left:50%;width:7px;height:7px;translate:-50% -50%;
-  border-radius:50%;background:var(--glint);box-shadow:0 0 5px 2px var(--light),0 0 19px 5px var(--tint)
-}
 .cosmos-mark{
-  position:absolute;width:66%;height:66%;left:17%;top:17%;
+  position:absolute;inset:10%;
   background:url(tree-mark.svg) center/contain no-repeat
 }
 .tos-cosmos[data-tree=zarathustra] .cosmos-mark{background-image:url(trees/zarathustra.svg)}
@@ -87,24 +69,17 @@
 :root[data-site-theme=noon] .tos-cosmos:not([data-tree]) .cosmos-mark{filter:none;background-image:url(tree-mark-noon.svg)}
 .cosmos-mark::before{content:'';position:absolute;inset:91% 9% 2%;border-radius:50%;
   background:radial-gradient(ellipse,color-mix(in srgb,var(--aura) 41%,transparent),transparent 61%);
-  border-bottom:1px solid var(--brass);opacity:.75}
+  opacity:.75}
 .cosmos-heading,.cosmos-title{position:absolute;left:0;width:100%;margin:0}
 .cosmos-heading{
   top:calc(var(--center) - var(--size)*.5 - 6.2vh);
   display:flex;align-items:center;justify-content:center;gap:1.3em;
   color:var(--brass);font:500 clamp(10px,1.3vmin,14px)/1.4 system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase
 }
-.cosmos-heading::before,.cosmos-heading::after{content:'';width:min(10vw,100px);height:1px;background:linear-gradient(90deg,transparent,currentColor)}
-.cosmos-heading::after{rotate:180deg}
 .cosmos-title{
   top:calc(var(--center) + var(--size)*.5 + 1.45vh);
   font:400 clamp(24px,min(7.8vw,5.65vh),66px)/1.18 Sophia,'Noto Serif','DejaVu Serif',Georgia,serif;
   letter-spacing:-.027em;text-shadow:0 0 5px var(--sky),0 2px 18px var(--sky),0 0 28px var(--sky)}
-.cosmos-title::before,.cosmos-title::after{
-  content:'';display:inline-block;vertical-align:middle;margin:0 .55em .12em;width:min(10vw,100px);height:1px;
-  background:linear-gradient(90deg,transparent,var(--brass))
-}
-.cosmos-title::after{rotate:180deg}
 @media(max-aspect-ratio:9/10){
   .tos-cosmos{--size:min(48vh,78vw)}
   .cosmos-deep{object-position:62% 50%}
@@ -116,7 +91,6 @@
   .cosmos-plate-name{display:inline;margin-right:1em;letter-spacing:.08em}
   .cosmos-heading{top:4vh}
 }
-@keyframes cosmos-orbit{to{transform:rotate(1turn)}}
 @keyframes cosmos-deep{from{transform:scale(1)}to{transform:scale(1.18)}}
 @keyframes cosmos-drift{from{transform:scale(.92)}to{transform:scale(1.68)}}
 /* The camera moves through a stack of planes. Translation, camera travel
@@ -148,7 +122,6 @@
   .tos-cosmos:not(.is-still) .cosmos-plane{animation:cosmos-approach 2.45s cubic-bezier(.21,.46,.61,.86) both}
   .tos-cosmos:not(.is-still) .cosmos-spark{animation:cosmos-seed .81s .1s cubic-bezier(.35,.15,.22,1) both}
   .tos-cosmos:not(.is-still) .cosmos-heart{animation:cosmos-resolve .68s .21s cubic-bezier(.22,.65,.22,1) both}
-  .tos-cosmos:not(.is-still) .cosmos-dial::after,.tos-cosmos:not(.is-still) .cosmos-orbit{animation:cosmos-orbit 9s linear infinite}
   .tos-cosmos:not(.is-still) :is(.cosmos-heading,.cosmos-title){animation:cosmos-caption .49s .38s ease-out both}
 }
 .tos-cosmos.is-still *{transition:none!important}

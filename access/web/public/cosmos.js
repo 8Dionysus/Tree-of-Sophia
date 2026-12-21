@@ -145,8 +145,7 @@
     deep.onerror=()=>{host.classList.add('no-plate');deep.remove();};
     deep.src=photograph;
     const sky=make('cosmos-sky',field),near=make('cosmos-near',field);
-    const heart=make('cosmos-heart',host),dial=make('cosmos-dial',heart);
-    dial.append(compass());make('cosmos-orbit',dial);
+    const heart=make('cosmos-heart',host);
     make('cosmos-mark',heart);
     const heading=make('cosmos-heading',host),title=make('cosmos-title',host);
     heading.textContent=brand[localeNow()]||brand.en;title.textContent=titleFor(stand);
