@@ -224,7 +224,9 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   let previewIds=null;
   const previewOut=n=>!!previewIds&&!previewIds.has(n.id);
   let nodes=[],edges=[],clusters=[],backdrop=[],backdropTints=[],planes=[],threads=[],lit=null,litGlow=0,selectedId=null,selectedEdgeId=null,hoverEdge=null,linkFrom=null,center=[0,0,0],targetCenter=[0,0,0],fitScale=1,targetFit=1,edgeHits=[],measureLabels=true,aspectIds=null;
-  let byId=new Map(),starOrder=0;
+  // Use the same threshold to start a drag and to cancel a tap.
+  const dragThreshold=5;
+  let byId=new Map(),starOrder=0,tap=null;
   const stacking=[];
   // Dots: material a view draws on the sky alone, without a star of its own, where a star each would be too many for the
   // page (the thousands of members of a population). The pointer reaches a dot at its centre and names it; choosing a dot
@@ -246,7 +248,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     edges=state.edges.map(item=>{
       const previous=oldEdges.get(item.id);oldEdges.delete(item.id);
       const el=previous?.el??document.createElement('button');
-      if(!previous){el.type='button';el.className='edge-label';el.dataset.edge=item.id;Object.assign(el.style,{position:'absolute',left:'0',top:'0',pointerEvents:'auto'});edgeLayer.append(el);el.addEventListener('click',e=>{e.stopPropagation();onEdgeSelect(item.id);});el.addEventListener('pointerenter',()=>{hoverEdge=item.id;kick();});el.addEventListener('pointerleave',()=>{hoverEdge=null;kick();});el.addEventListener('focus',()=>{hoverEdge=item.id;kick();});el.addEventListener('blur',()=>{hoverEdge=null;kick();});}
+      if(!previous){el.type='button';el.className='edge-label';el.dataset.edge=item.id;Object.assign(el.style,{position:'absolute',left:'0',top:'0',pointerEvents:'auto'});edgeLayer.append(el);el.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)onEdgeSelect(item.id);});el.addEventListener('pointerenter',()=>{hoverEdge=item.id;kick();});el.addEventListener('pointerleave',()=>{hoverEdge=null;kick();});el.addEventListener('focus',()=>{hoverEdge=item.id;kick();});el.addEventListener('blur',()=>{hoverEdge=null;kick();});}
       const title=typeof item.label==='string'?item.label:item.kind,tag=typeof item.tag==='string'&&item.tag?item.tag:'';
       if(tag){const word=document.createElement('b'),text=document.createElement('span');word.className='edge-tag';word.textContent=tag;text.textContent=title;el.replaceChildren(word,text);}else el.textContent=title;
       el.setAttribute('aria-label',`${labels[item.from]??item.from} → ${tag?tag+': ':''}${title} → ${labels[item.to]??item.to}`);el.hidden=true;el.dataset.oneLine=String(Boolean(item.labelOneLine&&!tag));
@@ -266,12 +268,12 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
         // A new star may rise out of another one (a thought out of what it is about) and move to its own place.
         const origin=typeof item.from==='string'?before.get(item.from):Array.isArray(item.from)&&item.from.length===3&&item.from.every(Number.isFinite)?item.from:null;
         n={id:item.id,el,label,order:starOrder++,screen:{x:0,y:0,s:1},p:[...(origin??item.position)],target:[...item.position],dragging:false};
-        let nodeDrag=null,press=null,swallowed=false;
+        let nodeDrag=null,press=null;
         const movable=()=>typeof dragNodes==='function'?dragNodes(item.id):dragNodes;
         const pickUp=(pointerId,x,y)=>{n.dragging=true;nodeDrag={id:pointerId,x,y,p:[...n.p],moved:false};};
-        // The click that ends a drag or a pinch belongs to it; a new press starts clean, and the keyboard (detail 0) always chooses.
-        const swallow=()=>{swallowed=true;};
-        el.addEventListener('click',e=>{if(e.detail!==0&&swallowed){swallowed=false;return;}if(e.detail!==0&&n.stale)return;onSelect(item.id)});
+        // Pointer activation belongs to the press below. Native keyboard
+        // activation and explicit button.click() have no pointer sequence.
+        el.addEventListener('click',e=>{if(e.detail===0)onSelect(item.id);});
         // A star held still is picked up and moves; a quick drag from it turns the view, as the sky around it does.
         el.addEventListener('contextmenu',e=>{if(holdToMove||secondaryPan)e.preventDefault();});
         // What a press began ends without a trace: on a pinch the view goes back and a picked-up star returns;
@@ -283,26 +285,27 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
           if(nodeDrag){if(restore){n.p=[...nodeDrag.p];n.target=[...n.p];}nodeDrag=null;n.dragging=false;delete el.dataset.held;}
           press=null;presses.delete(cancel);kick();
         };
-        const cancel=()=>{settle(true);swallow();};
+        const cancel=()=>settle(true);
         n.abandon=()=>settle(false);
         el.addEventListener('pointerdown',e=>{
           if(pinching(e))return;
-          swallowed=false;
           const panButton=secondaryPan&&(e.button===1||e.button===2);
           if(e.button!==0&&!panButton)return;
           // A press stops a turn that is still coasting.
           velocity=null;lastTurn=null;
           // The right or middle button moves the view from a star as from the sky.
-          if(panButton){e.preventDefault();revealId=null;press={id:e.pointerId,x:e.clientX,y:e.clientY,view:{yaw:tyaw,pitch:tpitch,pan:{...tpan},shift:false,forcePan:true},timer:null,moved:false};presses.add(cancel);el.setPointerCapture(e.pointerId);e.stopPropagation();canvas.classList.add('dragging');return;}
-          if(!holdToMove){if(!movable())return;pickUp(e.pointerId,e.clientX,e.clientY);el.setPointerCapture(e.pointerId);e.stopPropagation();return;}
-          const can=movable();if(!can&&!turnFromStars)return;
-          press={id:e.pointerId,x:e.clientX,y:e.clientY,view:null,moved:false,timer:can?setTimeout(()=>{if(press&&!press.view){pickUp(press.id,press.x,press.y);el.dataset.held='true';kick();}},holdToMove):null};
+          if(panButton){e.preventDefault();revealId=null;press={id:e.pointerId,x:e.clientX,y:e.clientY,view:{yaw:tyaw,pitch:tpitch,pan:{...tpan},shift:false,forcePan:true},timer:null};presses.add(cancel);el.setPointerCapture(e.pointerId);e.stopPropagation();canvas.classList.add('dragging');return;}
+          // A parked button must never pick up an unrelated star on a long press.
+          const can=tap?.target.kind==='star'&&tap.target.id===n.id&&movable();
+          if(!holdToMove){if(!can)return;pickUp(e.pointerId,e.clientX,e.clientY);el.setPointerCapture(e.pointerId);e.stopPropagation();return;}
+          if(!can&&!turnFromStars)return;
+          press={id:e.pointerId,x:e.clientX,y:e.clientY,view:null,timer:can?setTimeout(()=>{if(press&&!press.view){pickUp(press.id,press.x,press.y);el.dataset.held='true';kick();}},holdToMove):null};
           presses.add(cancel);el.setPointerCapture(e.pointerId);e.stopPropagation();
         });
         el.addEventListener('pointermove',e=>{
           if(pinching(e))return;
           if(nodeDrag&&e.pointerId===nodeDrag.id){
-            const dx=e.clientX-nodeDrag.x,dy=e.clientY-nodeDrag.y;if(Math.hypot(dx,dy)<5&&!nodeDrag.moved)return;nodeDrag.moved=true;
+            const dx=e.clientX-nodeDrag.x,dy=e.clientY-nodeDrag.y;if(Math.hypot(dx,dy)<dragThreshold&&!nodeDrag.moved)return;nodeDrag.moved=true;
             // The pointer's move in the turned view, in the space's own units before it was widened.
             const u=dx/Math.max(.01,(n.screen.k??base*zoom)*fitScale),v=dy/Math.max(.01,(n.screen.kY??base*zoom)*fitScale),sx=n.screen.stretchX??1,sy=stretchY||1;
             const c=Math.cos(yaw),ss=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),edge=value=>Math.sign(value||1)*Math.max(.2,Math.abs(value));
@@ -313,15 +316,14 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
           }
           if(!press||e.pointerId!==press.id)return;
           const dx=e.clientX-press.x,dy=e.clientY-press.y;
-          if(!press.view){if(Math.hypot(dx,dy)<5)return;clearTimeout(press.timer);if(!turnFromStars){press=null;presses.delete(cancel);return;}revealId=null;velocity=null;lastTurn=null;press.view={yaw:tyaw,pitch:tpitch,pan:{...tpan},shift:e.shiftKey,forcePan:false};n.turningView=!(rotate?e.shiftKey:!e.shiftKey);canvas.classList.add('dragging');}
-          if(Math.hypot(dx,dy)>=5)press.moved=true;
+          if(!press.view){if(Math.hypot(dx,dy)<dragThreshold)return;clearTimeout(press.timer);if(!turnFromStars){press=null;presses.delete(cancel);return;}revealId=null;velocity=null;lastTurn=null;press.view={yaw:tyaw,pitch:tpitch,pan:{...tpan},shift:e.shiftKey,forcePan:false};n.turningView=!(rotate?e.shiftKey:!e.shiftKey);canvas.classList.add('dragging');}
           hoverEdge=null;dragBy(press.view,dx,dy);
         });
         const end=e=>{
-          if(nodeDrag&&e.pointerId===nodeDrag.id){const moved=nodeDrag.moved;nodeDrag=null;n.dragging=false;delete el.dataset.held;press=null;presses.delete(cancel);if(moved){swallow();onMove?.(item.id,[...n.p]);}kick();return;}
+          if(nodeDrag&&e.pointerId===nodeDrag.id){const moved=nodeDrag.moved;nodeDrag=null;n.dragging=false;delete el.dataset.held;press=null;presses.delete(cancel);if(moved)onMove?.(item.id,[...n.p]);kick();return;}
           if(!press||e.pointerId!==press.id)return;
           clearTimeout(press.timer);presses.delete(cancel);
-          if(press.view){if(press.moved||press.view.forcePan)swallow();n.turningView=false;canvas.classList.remove('dragging');letGo();}
+          if(press.view){n.turningView=false;canvas.classList.remove('dragging');letGo();}
           press=null;kick();
         };
         el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
@@ -1231,7 +1233,11 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     // The arrival cover already introduced the stand. Fit the map and its labels
     // together before that cover lifts, then animate subsequent input normally.
     const settle=still||reduced.matches||(intro==='settled'&&frameCount===0);
-    const started=performance.now(),elapsed=last?(now-last)/1000:1/60,dt=Math.min(elapsed,.05),ease=settle?1:1-Math.exp(-dt*5);last=now;
+    // Start the introductory turn at the tree's actual scale and centre.
+    // Easing from an unframed scene sends the first targets across the screen.
+    const entering=introPending&&nodes.length>0&&!still;
+    const started=performance.now(),elapsed=last?(now-last)/1000:1/60,dt=Math.min(elapsed,.05);
+    const ease=settle||(entering&&bonsai)?1:1-Math.exp(-dt*5);last=now;
     if(playing&&!still)skyTime+=dt*.60;
     const nodeTurning=nodes.some(n=>n.turningView),coasting=velocity&&!drag&&!still&&!nodeTurning;
     if(coasting){
@@ -1241,7 +1247,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       tyaw=nextYaw;tpitch=nextPitch;if(Math.abs(velocity.yaw)+Math.abs(velocity.pitch)<.015)velocity=null;
     }
     // The first view of a space turns slowly into its rest, so that its depth is seen moving once.
-    if(introPending&&nodes.length&&!still){introPending=false;yaw=restYaw+(Math.sign(restYaw)||1)*.6;pitch=clamp(restPitch-(Math.sign(restPitch)||1)*.2,...PITCH);introUntil=now+2200;}
+    if(entering){introPending=false;yaw=restYaw+(Math.sign(restYaw)||1)*.6;pitch=clamp(restPitch-(Math.sign(restPitch)||1)*.2,...PITCH);introUntil=now+2200;}
     // As the space turns, its fit follows, so that what comes round from the depth stays inside the free area.
     turnFit();
     // A hand turns the displayed pose directly. The coast already eases by losing velocity.
@@ -1637,9 +1643,19 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     for(const el of document.body.children)if(!el.contains(root)&&el.nodeType===1){const position=getComputedStyle(el).position;if(position==='fixed'||position==='absolute'||position==='sticky')add(el);}
     return boxes;
   }
-  // The stars a pointer can aim at, in cells as wide as the aim, so that the nearest is found among a few.
+  const mouseReach=14,touchReach=22,discReach=26;
+  function nearestStar(x,y,radius){
+    let best=null,limit=radius*radius;
+    for(const n of nodes){
+      if(n.el.hidden||!n.screen||n.outside)continue;
+      const dx=n.screen.x-x,dy=n.screen.y-y,d=dx*dx+dy*dy;
+      if(d<limit){limit=d;best=n.id;}
+    }
+    return best;
+  }
+  // A scene asks about every star at once. Index those queries by cell.
   function aimGrid(){
-    const size=finePointer.matches?14:22,cells=new Map();
+    const size=finePointer.matches?mouseReach:touchReach,cells=new Map();
     for(const n of nodes){if(n.el.hidden||!n.screen||n.outside)continue;const key=`${Math.floor(n.screen.x/size)},${Math.floor(n.screen.y/size)}`;let cell=cells.get(key);if(!cell)cells.set(key,cell=[]);cell.push(n);}
     return {size,cells};
   }
@@ -1666,17 +1682,18 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     const edge=hit.closest?.('[data-edge]');if(edge&&root.contains(edge))return {kind:'link',id:edge.dataset.edge};
     const onSky=hit===canvas||hit===root||!!hit.closest?.('.tree-star,.tree-cluster,.tree-plane');
     if(!onSky){const named=hit.closest?.('[aria-label],[data-zone],button,a')??hit;return {kind:'control',label:(named.getAttribute?.('aria-label')||named.textContent||'').trim().slice(0,60),tag:named.tagName?.toLowerCase()};}
-    // A finger has no aim: a tap on a star's name opens that name's star, a tap on a star's disc the star whose centre
-    // lies nearest within 26 px, as the page's touch click does.
-    if(touch){const starEl=hit.closest?.('.tree-star'),owner=starEl?nodes.find(n=>n.el===starEl):null;
-      if(owner&&hit!==starEl)return owner.id===own?{kind:'self'}:{kind:'star',id:owner.id};
-      if(owner){let best=owner,reach=26;for(const n of nodes){if(n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}return best.id===own?{kind:'self'}:{kind:'star',id:best.id};}}
-    const best=nearestAimed(x,y,aims??aimGrid());
+    return targetAt(x,y,hit,touch,aims,dotAims,own);
+  }
+  // The visible frame is authoritative, including when a transparent
+  // button still stands at a previous position. A name owns its own text.
+  function targetAt(x,y,hit,touch,aims=null,dotAims=null,own=null){
+    const button=hit.closest?.('.tree-star'),owner=button&&byId.get(button.dataset.node);
+    const radius=touch?(owner?discReach:touchReach):mouseReach;
+    const name=owner&&hit!==button&&!owner.stale;
+    const best=name?owner.id:aims?nearestAimed(x,y,aims):nearestStar(x,y,radius);
     if(best)return best===own?{kind:'self'}:{kind:'star',id:best};
-    // Past the stars the canvas's own click takes a drawn link first, then the nearest dot: the same order here.
-    if(hit===canvas||hit===root){const link=hitEdge(x,y);if(link)return {kind:'link',id:link};}
-    // Past the stars a click chooses the nearest dot within a pointer's reach, as the canvas's own click does.
-    const dot=dotAims?nearestDotIn(x,y,dotAims):nearestDot(x,y,finePointer.matches?8:16);
+    const link=hitEdge(x,y);if(link)return {kind:'link',id:link};
+    const dot=dotAims?nearestDotIn(x,y,dotAims):nearestDot(x,y,touch?16:8);
     if(dot>=0)return dots[dot].id===own?{kind:'self'}:{kind:'dot',id:dots[dot].id};
     return {kind:'sky'};
   }
@@ -1697,7 +1714,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // While the scene moves, a star's button follows it when the star shows: its name stands or is fading, it is pointed
   // at, chosen, held, in the keyboard's focus or the one the pointer aims at. The other buttons are clear and their names
   // hidden, so they wait where they stood and come to their stars once the scene rests (`all`). A waiting button is
-  // `stale`: it takes no hover and no pointer's click until it stands at its star again. A name takes its star's colour
+  // `stale`: its old position cannot identify a star under the pointer. A name takes its star's colour
   // with its button, so a hidden name's colour waits with it (in the day the colour moves with the depth).
   // A button that follows its star has a layer of its own, so its name glides with the star; a clear button lies in the
   // page's own layer, where it draws nothing and asks nothing of the compositor.
@@ -1924,29 +1941,44 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // With a fine pointer the star whose centre lies nearest the pointer is the one it reaches: among close stars, and
   // under another star's name, the pointer takes the star it is over.
   const finePointer=matchMedia('(pointer: fine)');let aimed=null;
-  const aim=id=>{if(id===aimed)return;const before=nodes.find(n=>n.id===aimed);if(before)delete before.el.dataset.aim;aimed=id;const next=id?nodes.find(n=>n.id===id):null;if(next)next.el.dataset.aim='true';root.dataset.aiming=String(!!next);};
+  const aim=id=>{if(id===aimed)return;const before=byId.get(aimed);if(before)delete before.el.dataset.aim;aimed=id;const next=byId.get(id);if(next)next.el.dataset.aim='true';root.dataset.aiming=String(!!next);};
   root.addEventListener('pointermove',e=>{
     if(!finePointer.matches||e.pointerType==='touch'||drag)return;
-    const bounds=root.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;
-    let best=null,reach=14;
-    for(const n of nodes){if(n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}
-    aim(best?.id??null);
-    // Clear buttons are parked until the scene settles. A real pointer
-    // can already reach the painted star during that time.
-    if(bonsai&&best?.stale&&hover!==best.id){hover=best.id;kick();}
+    const p=pointer(e),best=nearestStar(p.x,p.y,mouseReach);
+    aim(best);
+    if(bonsai&&byId.get(best)?.stale&&hover!==best){hover=best;kick();}
   },{passive:true,capture:true});
   root.addEventListener('pointerleave',()=>aim(null));
-  // A tap on a star's own disc among close stars reaches the star whose centre lies nearest the finger; a tap on a name
-  // reaches that name's star, and a finger that moved has turned the space and chooses nothing.
-  let lastTouch=null;
-  root.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const b=root.getBoundingClientRect();lastTouch={x:e.clientX-b.left,y:e.clientY-b.top,cx:e.clientX,cy:e.clientY,at:performance.now()};},{capture:true,passive:true});
-  root.addEventListener('click',e=>{
-    const touch=lastTouch;lastTouch=null;const star=e.target?.closest?.('.tree-star');
-    if(!touch||!star||e.target!==star||performance.now()-touch.at>900||Math.hypot(e.clientX-touch.cx,e.clientY-touch.cy)>10)return;
-    let best=null,reach=26;for(const n of nodes){if(n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-touch.x,n.screen.y-touch.y);if(d<reach){reach=d;best=n;}}
-    if(best&&best.el!==star){e.stopPropagation();e.preventDefault();best.el.click();}
-    else if(!best&&nodes.some(n=>n.el===star&&n.stale)){e.stopPropagation();e.preventDefault();}
+  // One press has one destination. Resolve it before a hover frame moves
+  // the buttons, then commit only after the pointer lifts without a drag.
+  // This also covers a press that began on the canvas and ended over a star.
+  const movedPastTap=e=>Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=dragThreshold;
+  root.addEventListener('pointerdown',e=>{
+    tap=null;
+    if(e.button!==0||pinching(e))return;
+    const label=e.target.closest?.('.edge-label');
+    if(e.target!==canvas&&!layer.contains(e.target)&&!edgeLayer.contains(label))return;
+    const p=pointer(e);
+    const target=label?{kind:'link',id:label.dataset.edge}:targetAt(p.x,p.y,e.target,e.pointerType==='touch');
+    tap={pointer:e.pointerId,x:e.clientX,y:e.clientY,target};
+    if(label&&e.isTrusted)label.setPointerCapture(e.pointerId);
   },{capture:true});
+  root.addEventListener('pointermove',e=>{
+    if(tap&&tap.pointer===e.pointerId&&movedPastTap(e))tap=null;
+  },{capture:true,passive:true});
+  const cancelTap=e=>{if(tap?.pointer===e.pointerId)tap=null;};
+  root.addEventListener('pointercancel',cancelTap,{capture:true});
+  root.addEventListener('lostpointercapture',cancelTap,{capture:true});
+  root.addEventListener('pointerup',e=>{
+    if(!tap||e.pointerId!==tap.pointer)return;
+    const {kind,id}=tap.target,activate=!movedPastTap(e)&&e.button===0;
+    tap=null;
+    if(!activate||disposed)return;
+    if(kind==='star'){if(byId.has(id))onSelect(id);}
+    else if(kind==='link'){if(edges.some(edge=>edge.id===id))onEdgeSelect(id);}
+    else if(kind==='dot'){if(dots.some(dot=>dot.id===id))onSelect(id);}
+    else onBackground?.();
+  });
   canvas.addEventListener('pointermove',e=>{
     if(pinching(e))return;
     if(!drag){
@@ -1955,19 +1987,12 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       if(hoverDot!==at){hoverDot=at;kick();}
       canvas.style.cursor=id||at>=0?'pointer':'';return;
     }
-    if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<5&&!drag.moved)return;drag.moved=true;hoverEdge=null;hoverDot=-1;dragBy(drag,dx,dy);
+    if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<dragThreshold&&!drag.moved)return;drag.moved=true;hoverEdge=null;hoverDot=-1;dragBy(drag,dx,dy);
   });
   const release=e=>{
-    if(!drag||e.pointerId!==drag.id)return;const click=e.type==='pointerup'&&!drag.moved&&!drag.forcePan;drag=null;canvas.classList.remove('dragging');letGo();
-    if(click){
-      const p=pointer(e),star=staleStarAt(p.x,p.y),id=star?null:hitEdge(p.x,p.y);
-      if(star)onSelect(star.id);
-      else if(id)onEdgeSelect(id);
-      else{const at=nearestDot(p.x,p.y,e.pointerType==='touch'?16:8);if(at>=0)onSelect(dots[at].id);else onBackground?.();}
-    }kick();
+    if(!drag||e.pointerId!==drag.id)return;
+    drag=null;canvas.classList.remove('dragging');letGo();kick();
   };canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
-  // A star within reach of the point whose button has not come to it yet.
-  function staleStarAt(x,y){let best=null,reach=14;for(const n of nodes){if(!n.stale||n.el.hidden||!n.screen||n.el.dataset.outside==='true')continue;const d=Math.hypot(n.screen.x-x,n.screen.y-y);if(d<reach){reach=d;best=n;}}return best;}
   canvas.addEventListener('pointerleave',()=>{if(!drag){if(hoverEdge)onEdgeHover?.(null);hoverEdge=null;hoverDot=-1;canvas.style.cursor='';kick();}});
   const visibility=()=>{last=0;if(document.hidden){cancelAnimationFrame(raf);raf=0}else kick()};document.addEventListener('visibilitychange',visibility);
   const touched=()=>{const resting=performance.now()-touchedAt>=AMBIENT_REST;touchedAt=performance.now();if(resting&&playing)schedule();};
