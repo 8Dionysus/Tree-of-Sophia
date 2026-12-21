@@ -1372,8 +1372,9 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   color:var(--ps-ink);font:18px/1.35 var(--ps-serif);overflow-wrap:anywhere;text-decoration:none;border-radius:5px
 }
 #tree .ps-column[data-bench=false] .ps-link-sentence .ps-link-verb{
-  display:flex;align-items:center;min-height:29px;position:relative;
-  padding:3px 0 3px 42px;color:var(--ps-gold);font:italic 16px/1.4 var(--ps-serif);overflow-wrap:anywhere
+  /* Terms in the verb remain inline with the words around them. */
+  display:block;position:relative;
+  padding:6px 0 6px 42px;color:var(--ps-gold);font:italic 16px/1.4 var(--ps-serif);overflow-wrap:anywhere
 }
 #tree .ps-column[data-bench=false] .ps-link-verb::before{
   content:'';position:absolute;left:16px;top:-3px;bottom:0;border-left:var(--relation-width) var(--relation-dash) var(--relation-color)
