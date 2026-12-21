@@ -162,7 +162,7 @@ export function createAgentHand({doc=document,label='агент',seed=Date.now()
       await wait(random.between(70,150));
       const node=target();buttons=1;const down=send(node,'pointerdown',{button:0});if(input!=='touch'?send(node,'mousedown',{button:0}):down)focusAt(node);
       await wait(input==='touch'?random.between(50,95):random.between(65,120));
-      buttons=0;send(node,'pointerup',{button:0});if(input!=='touch')send(node,'mouseup',{button:0});send(node,'click',{button:0});
+      buttons=0;send(node,'pointerup',{button:0});if(input!=='touch')send(node,'mouseup',{button:0});send(node,'click',{button:0,detail:1});
       return hand.where();
     });},
     /** Hold the button down, reach to a point and let go: a drag, as a person turns the space. */

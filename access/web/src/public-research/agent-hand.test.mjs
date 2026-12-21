@@ -58,7 +58,9 @@ describe('the agent hand’s button and keyboard focus',()=>{
     const hand=createAgentHand({doc:document,seed:7,visible:false});
     search.focus();expect(document.activeElement).toBe(search);
     await hand.click();expect(document.activeElement).not.toBe(search);
+    const clicks=[];go.addEventListener('click',e=>clicks.push(e.detail));
     under=go;await hand.click();expect(document.activeElement).toBe(go);
+    expect(clicks).toEqual([1]);
     search.focus();under=held;await hand.click();expect(document.activeElement).toBe(search);
     hand.dispose?.();await window.happyDOM.close();
   });
