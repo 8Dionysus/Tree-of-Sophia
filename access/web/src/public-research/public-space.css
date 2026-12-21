@@ -1285,8 +1285,9 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
 }
 @media(max-width:760px){
   #tree.pr-public-space[data-sheet=open]:has(.ps-reading-open){--ps-card-height:min(55dvh,430px,max(202px,100dvh - var(--ps-nav) - 304px))}
-  #tree.pr-public-space[data-sheet=open] .ps-column:has(.ps-reading-open){max-height:var(--ps-card-height)}
-  #tree.pr-public-space[data-sheet=open]:has(.ps-reading-open) .ps-map-tools{bottom:calc(16px + var(--ps-card-height) + var(--ps-nav))}
+  #tree.pr-public-space[data-sheet=open][data-column=edge]:has(.ps-link-reading){--ps-card-height:min(56dvh,490px,max(240px,100dvh - var(--ps-nav) - 260px))}
+  #tree.pr-public-space[data-sheet=open] .ps-column:is(:has(.ps-reading-open),[data-mode=edge]:has(.ps-link-reading)){max-height:var(--ps-card-height)}
+  #tree.pr-public-space[data-sheet=open]:is(:has(.ps-reading-open),[data-column=edge]:has(.ps-link-reading)) .ps-map-tools{bottom:calc(16px + var(--ps-card-height) + var(--ps-nav))}
   body:has(#tree.pr-public-space:is([data-sheet=full],[data-sheet=open]))>#tos-app-shell{--tos-strip-visibility:hidden}
 }
 /* On small phones place the links beside the floating action, one row
@@ -1398,11 +1399,51 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree .ps-card-navigation :is(summary,.ps-reading-open){font-size:13px;padding-inline:2px;gap:5px}
   #tree .ps-column[data-bench=false] .ps-link-sentence .ps-link-end{font-size:16px}
 }
-@media(max-height:520px){
+@media(max-width:760px),(max-height:520px){
   #tree.pr-public-space .ps-column[data-bench=false][data-mode=edge] h1{font-size:19px;margin:4px 0}
   #tree .ps-column[data-bench=false][data-mode=edge] .ps-panel-content{padding-top:3px}
   #tree .ps-column[data-bench=false][data-mode=edge] .ps-link-sentence{margin:4px 0;padding:0}
   #tree .ps-column[data-bench=false] .ps-link-sentence .ps-link-verb{min-height:19px;padding-block:0;font-size:14px}
   #tree .ps-column[data-bench=false][data-mode=edge]>.reading-top{padding-block:1px}
   #tree .ps-column[data-bench=false][data-mode=edge]>.ps-trail{padding-block:2px}
+}
+
+/* The claim and its witnesses stay together, including on the workbench. */
+#tree .ps-core-kind .ps-core-route{margin-inline-start:.6rem;font:12px/1.4 var(--ps-sans);text-transform:none;color:var(--ps-muted)}
+#tree .ps-link-reading{margin:12px 0 18px;min-width:0;overflow-wrap:anywhere}
+#tree .ps-reading-label,#tree .ps-link-reading .ps-reading-options button{
+  font:550 13px/1.4 var(--ps-sans);letter-spacing:.01em;text-transform:none;color:var(--ps-muted);text-align:left
+}
+#tree .ps-reading-label{margin:14px 0 6px}
+#tree .ps-link-reading>.ps-reading-label{color:var(--ps-gold)}
+#tree .ps-reading-options{display:flex;align-items:stretch;gap:16px;border-bottom:1px solid var(--ps-line)}
+#tree .ps-link-reading .ps-reading-options button{
+  cursor:pointer;background:transparent;border:0;border-bottom:2px solid transparent;margin:0 0 -1px;min-width:0;
+  padding:6px 1px;min-height:var(--tos-tap,40px);overflow-wrap:anywhere
+}
+#tree .ps-link-reading .ps-reading-options button[aria-pressed=true]{color:var(--ps-gold);border-color:currentColor}
+#tree .ps-link-reading :is(button,summary):focus-visible{outline:2px solid var(--ps-gold);outline-offset:1px}
+#tree .ps-reading-case[hidden]{display:none}
+#tree :is(.ps-link-reading,.ps-link-context) .ps-reading-claim{margin:10px 0 8px;font:16px/1.55 var(--ps-serif);color:var(--ps-ink)}
+#tree .ps-link-path .ps-core-fold{border:0;padding:0;margin:.4rem 0}
+#tree .ps-link-path summary,#tree .ps-link-more summary,#tree .ps-link-review summary{
+  color:var(--ps-gold);font:14px/1.5 var(--ps-sans);cursor:pointer;padding:7px 0
+}
+#tree .ps-link-review summary{color:var(--ps-text)}
+#tree .ps-link-path .ps-core-path-step{margin:.1rem 0 .7rem}
+#tree .ps-link-places .ps-fragment{margin:9px 0 14px}
+#tree .ps-column .ps-link-reading .ps-fragment .ps-fragment-tools .ps-fragment-swap{opacity:1;order:-2}
+#tree .ps-card-navigation .ps-link-row{row-gap:0}
+#tree .ps-card-navigation .ps-link-note{
+  grid-column:1/-1;padding:0 4px;margin:0 0 9px;cursor:pointer;color:var(--ps-text);font:13px/1.45 var(--ps-sans);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere
+}
+#tree .ps-card-navigation .ps-link-note:hover{color:var(--ps-ink)}
+
+@media(max-width:760px),(max-height:520px){
+  #tree .ps-column[data-bench=false] .ps-link-reading{margin:4px 0 12px}
+  #tree .ps-link-reading .ps-reading-options{gap:10px}
+  #tree .ps-link-reading .ps-reading-options button{font-size:12.5px;min-height:40px;padding:5px 0}
+  #tree :is(.ps-link-reading,.ps-link-context) .ps-reading-claim{font-size:15px;line-height:1.45;margin-top:6px}
+  #tree .ps-column .ps-link-reading .ps-reading-label{margin:9px 0 5px}
 }

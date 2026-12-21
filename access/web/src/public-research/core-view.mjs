@@ -1,3 +1,4 @@
+import {appendReading,distinctPlaces,placeKey,readingWord} from './link-reading.mjs';
 import {keepQuotesOnce} from './quote-once.mjs';
 import {localeValue,resolveLocale,shownLanguages} from './locale.mjs';
 import {chapterName as nameOfChapter} from './fragments.mjs';
@@ -36,8 +37,6 @@ const button=(text,run,cls='text-button')=>{const node=el('button',cls,text);nod
 // Generated filler stands where no reading was written yet; a card shows the reading or nothing.
 const FILLERS=[/^Как встречаются «.+» и «.+» в этом месте\?$/,/^Контекстное значение ещё не разобрано\.$/,/возникает в словесном окружении и маршрутах понятия/];
 const filler=value=>{const ru=typeof value==='string'?value:value?.ru;return typeof ru==='string'&&FILLERS.some(pattern=>pattern.test(ru));};
-// A place is the same place whatever words of it a citation quotes.
-const placeKey=cite=>cite&&typeof cite==='object'?`${cite.w??''}|${cite.c??''}|${(cite.u??[]).join(',')}`:JSON.stringify(cite);
 // Two lines that say the same thing in nearly the same words: most of their longer words are shared.
 const alike=(a,b)=>{const words=text=>new Set(String(text??'').toLocaleLowerCase().match(/[\p{L}]{4,}/gu)??[]);const x=words(a),y=words(b);if(!x.size||!y.size)return false;let common=0;for(const word of x)if(y.has(word))common++;return common/Math.min(x.size,y.size)>=.7;};
 const occurrenceFiles=import.meta.glob('../../../../bonsai/zarathustra/core/occurrences/*.json',{import:'default'});
@@ -166,35 +165,66 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     if(item.why&&item.assessment?.reason!==item.why.ru&&!alike(tr(item.why),lead))form(box,item.why,item.cite?.u?.length?new Set([placeKey(item.cite)]):null);
     parent.append(box);
   }
-  function link(parent,record,{bench=false,media=null,sentence=null}={}){
+  function linkPreview(record){
+    const reason=(!filler(record.sense)&&tr(record.sense))||(!filler(record.answer)&&tr(record.answer));
+    // Some steps have only a verb, a passage and a reviewer's explanation.
+    // Its provenance must remain visible even on the short card.
+    const note=resolveLocale(locale())==='ru'?tr(record.assessment?.reason):'';
+    const review=!reason&&!!note;
+    const kind=record.admission==='rejected'?'rejected':record.status;
+    return {reason:reason||note,kind:review?readingWord('review',locale()):kind?t(kind):'',review,note:reason&&note!==reason?note:''};
+  }
+  // A path's intermediate terms and its actual places travel together. The
+  // subject and object alone are already named by the sentence above it.
+  function linkPath(record){
+    const steps=record.path??[];
+    if(!steps.length)return null;
+    const direct=steps.length===2&&steps[0].id===record.from&&steps[1].id===record.to;
+    const grounds=new Set((record.grounds??[]).map(placeKey));
+    if(direct&&steps.every(step=>citesOf(step.cite).every(cite=>grounds.has(placeKey(cite)))))return null;
+    const holder=el('div','ps-link-path');
+    const title=!direct&&steps.every(step=>step.id)?steps.map(step=>name(step.id)).join(' → '):t('path');
+    const path=fold(holder,title,body=>{
+      const endpoint=id=>core.materialIds[id]&&onNode?button(name(id),()=>onNode(core.materialIds[id])):el('span','',name(id));
+      for(const step of steps){
+        const row=el('div','ps-core-path-step');
+        if(step.id)row.append(endpoint(step.id));
+        else if(step.from&&step.to)row.append(endpoint(step.from),el('span','',tr(step.verb)),endpoint(step.to));
+        status(row,step.status);
+        for(const cite of distinctPlaces(step.cite))row.append(fragments.fragment(cite));
+        body.append(row);
+      }
+    });
+    if(title!==t('path'))path.children[0].setAttribute('aria-label',t('path')+' · '+title);
+    return holder;
+  }
+  function link(parent,record,{bench=false,media=null,sentence=null,routeTitle=null}={}){
     // The link reads as a sentence of the book: subject, the book's verb, object. Its registry family and type are provenance.
     const box=el('section','ps-core-link'),ends=sentence?sentence(tr(record.verb)):el('div','edge-endpoints ps-link-sentence');
     if(!sentence){
       ends.append(button(name(record.from),()=>onNode?.(core.materialIds[record.from]),'ps-link-end'),el('span','ps-link-verb',tr(record.verb)),button(name(record.to),()=>onNode?.(core.materialIds[record.to]),'ps-link-end'));
       for(const [index,id] of [[0,record.from],[2,record.to]]){const mark=signOf?.(core.materialIds[id]);if(mark)ends.children[index].prepend(mark);}
     }
-    const kindLine=el('p','ps-core-kind',t('relation'));status(kindLine,record.admission==='rejected'?'rejected':record.status);box.append(kindLine,ends);
-    // The link's own card shows its images right under its sentence; a link folded into another card shows none.
-    media?.(box);
+    const kindLine=el('p','ps-core-kind',t('relation'));
+    status(kindLine,record.admission==='rejected'?'rejected':record.status);
+    if(routeTitle)kindLine.append(el('span','ps-core-route',tr(routeTitle)));
+    box.append(kindLine,ends);
     voice(box,record.voice);
-    const seen=new Set(),sense=tr(record.sense);
-    form(box,{...record.sense,cite:[...new Map([...(record.cite?[record.cite]:[]),...(record.grounds??[])].map(cite=>[JSON.stringify(cite),cite])).values()]},seen);
-    actions(box,record,'relation',null,{bench});
+    const answer=tr(record.answer),other=record.assessment?.counter_reading;
+    const {reason,kind,review,note}=linkPreview(record);
+    const places=distinctPlaces(record.cite,record.grounds,record.sense?.cite,answer===reason?record.answer?.cite:null);
+    const counter=other&&tr(other)&&tr(other)!==reason?{
+      text:tr(other),places:distinctPlaces(other.cite,other.grounds),
+      lang:!other.en&&other.ru?'ru':null,
+    }:null;
+    let activePlaces=places;
+    appendReading(box,{reason,places,counter,title:review?kind:null,review:note,path:linkPath(record),
+      onChoose:shown=>{activePlaces=shown;}},fragments,locale());
+    media?.(box);
+    actions(box,record,'relation',null,{bench,readFrom:()=>activePlaces[0]});
     section(box,'question',record.question);
-    if(record.answer&&tr(record.answer)!==sense)section(box,'answer',record.answer,seen);
+    if(record.answer&&answer!==reason)section(box,'answer',record.answer,new Set(places.map(placeKey)));
     for(const field of ['scope','conditions'])if(record[field])section(box,field,record[field]);
-    if(record.path?.length){
-      const path=el('section','ps-core-path');path.append(el('h3','minor-title',t('path')));
-      const endpoint=id=>core.materialIds[id]?button(name(id),()=>onNode?.(core.materialIds[id])):el('span','',name(id));
-      for(const step of record.path){
-        const row=el('div','ps-core-path-step');
-        if(step.id)row.append(endpoint(step.id));
-        else if(step.from&&step.to)row.append(endpoint(step.from),el('span','',tr(step.verb)),endpoint(step.to));
-        for(const cite of step.cite?(Array.isArray(step.cite)?step.cite:[step.cite]):[])row.append(fragments.fragment(cite));
-        status(row,step.status);path.append(row);
-      }
-      box.append(path);
-    }
     methodTransfer(box,record);
     if(record.relation_family)fold(box,t('family'),body=>relationFamily(body,record));
     history(box,record);personal(box,record,'relation');parent.append(box);
@@ -250,7 +280,7 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     for(const chain of core.chains){const index=chain.steps?.indexOf(record)??-1;if(index>=0)return `core-chain:${chain.id}:${index}`;}
     return null;
   }
-  function actions(parent,record,recordKind,selectLinks,{bench=false}={}){
+  function actions(parent,record,recordKind,selectLinks,{bench=false,readFrom}={}){
     if(!onAction&&!selectLinks)return;
     const bar=el('nav','ps-kernel-actions');bar.setAttribute('aria-label',t('researchState'));
     for(const action of ['read','compare','links','continue']){
@@ -259,7 +289,7 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
       if(bench&&action==='continue')continue;
       bar.append(button(t(action),()=>{
         if(action==='links'&&selectLinks&&!onAction){selectLinks();return;}
-        onAction?.({action,recordId:recordKind==='relation'?relationId(record):record.id,kind:recordKind,record,cite:firstCite(record,recordKind)});
+        onAction?.({action,recordId:recordKind==='relation'?relationId(record):record.id,kind:recordKind,record,cite:action==='read'&&readFrom?readFrom():firstCite(record,recordKind)});
       },'ps-kernel-action'));
     }
     parent.append(bar);
@@ -448,7 +478,6 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
   // A link between two places of the book: one place answers, varies, repeats or echoes the other.
   const placeLinkOf=id=>core.placeRelations?.relations?.find(item=>item.id===id)??null;
   const citesOf=value=>value?(Array.isArray(value)?value:[value]):[];
-  const uniqueCites=list=>[...new Map(list.filter(Boolean).map(cite=>[placeKey(cite),cite])).values()];
 
   // ── The book's article of a subject. The book draws its head, its links and the way on; these give what the
   // subject says: its lead and the book's own formula for it, the parts of its card in the order of reading, and the
@@ -469,7 +498,7 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     if(!record){
       // A link leads with its sense on the places it rests on; a link of two places with its sense alone, the places follow.
       // A step of a route without words of its own leads with its place.
-      const relation=relationOf(id),place=!relation&&placeLinkOf(id),value=relation?.sense??place?.sense,cites=relation?uniqueCites([...citesOf(relation.cite),...(relation.grounds??[])]):[];
+      const relation=relationOf(id),place=!relation&&placeLinkOf(id),value=relation?.sense??place?.sense,cites=relation?distinctPlaces(relation.cite,relation.grounds):[];
       if(!tr(value)&&!cites.length)return false;
       form(parent,relation?{...(tr(value)?value:{}),cite:cites}:value);return true;
     }
@@ -544,5 +573,5 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     const key=witnessed?'witnesses':'history',part=el('section','rb-section rb-apparatus-part');part.dataset.part=key;part.append(el('h2','rb-section-title',t(key)),content);parent.append(part);return true;
   }
 
-  return {node,link,brief,glimpse,renderReference,lead,epigraph,question,kindWord,statusWord,title,ends,bookBody,bookApparatus};
+  return {node,link,linkPreview,brief,glimpse,renderReference,lead,epigraph,question,kindWord,statusWord,title,ends,bookBody,bookApparatus};
 }

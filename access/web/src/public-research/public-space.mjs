@@ -52,6 +52,8 @@ import {chapterName,citesOf,createFragments} from './fragments.mjs';
 import {passageAddress,wordsOf} from './bench/place.mjs';
 import {createStandOrigin} from './word-origin-menu.mjs';
 import {coreContext} from './core-projection.mjs';
+import {appendReading,distinctPlaces,readingWord} from './link-reading.mjs';
+import {batchOfRow} from './population-library.mjs';
 import {createCoreView} from './core-view.mjs';
 import '../../constructor/style.css';
 import './public-space.css';
@@ -377,6 +379,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       top:row.getBoundingClientRect().top-reading.getBoundingClientRect().top,
       width:shell.clientWidth,height:shell.clientHeight,sheetFull,
       pose:treeView()?sky.capturePose():null,open:!!row.closest('details[open]'),
+      counter:!!panelContent.querySelector('.ps-reading-options button:last-child[aria-pressed=true]'),
       keyboard:event.detail===0,verb:!!event.target.closest('.ps-link-row-verb')});
   },true);
   reading.append(panelTop,trailBar,lensControls,deck,panelContent);
@@ -703,8 +706,10 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // A section entry opens the edition section that contains the passage; say so instead of 'open the work'.
   const sectionEntry=source=>!source?.exact&&!!source?.binding?.unitId;
   function sourceActionLabel(source){return source.containerTitle?`${t('readWithin')} ${tr(source.containerTitle,locale())} · ${tr(source.containerLocator,locale())}`:t(source.exact?'openExact':sectionEntry(source)?'openSection':'openWork');}
-  function isBasedOn(edge){return String(edge.id).startsWith('atlas:antiquity:reading-source:')&&edge.kind==='supports'&&String(edge.from).includes('antiquity:reading:')&&String(edge.to).includes('antiquity:source:');}
-  function relationName(edge,inverse=false){if(edge.proposalId||edge.coreRecord)return tr(edge.label,locale());return isBasedOn(edge)?t(inverse?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation');}
+  function isBasedOn(edge){
+    return edge.kind==='supports'&&/^(antiquity|aesthetics):reading-source:/.test(bareEdgeId(edge.id));
+  }
+  function relationName(edge,inverse=false){if(edge.proposalId||edge.coreRecord||edge.routeStep)return tr(edge.label,locale());return isBasedOn(edge)?t(inverse?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation');}
   function personalProposals(ownerId){
     if(!ownerId)return [];
     return (workspace?.getState?.()?.proposals??personalState?.proposals??[]).filter(item=>item.parentHypothesisId===ownerId||item.targetId===ownerId||item.fromId===ownerId||item.toId===ownerId);
@@ -1134,7 +1139,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       if(!shown.has(from)||!shown.has(to)||pairs.has(`${from}|${to}`)||(!all&&!enabled.has(edge.kind)))continue;
       pairs.add(`${from}|${to}`);pairs.add(`${to}|${from}`);
       const style=styleOf(edge.kind),rest=about(edge.from,edge.to);
-      projected.edges.push({id:edge.id,from,to,kind:edge.kind,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:1,...(rest?{baseAlpha:.16}:{latent:true})});
+      projected.edges.push({id:edge.id,from,to,kind:edge.kind,routeStep:edge.routeStep,voice:edge.voice,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:1,...(rest?{baseAlpha:.16}:{latent:true})});
     }
     scaleChoice=selected;
     projected.clusters=gathering.names.map(name=>({...name}));projected.backdrop=gathering.lines;projected.shade=gathering.shade??null;
@@ -1220,7 +1225,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       const from=graphIdForMaterial(edge.from),to=graphIdForMaterial(edge.to);
       if(!shown.has(from)||!shown.has(to)||pairs.has(`${from}|${to}`)||(!all&&!enabled.has(edge.kind)))continue;
       const style=styleOf(edge.kind),rest=Number.isFinite(edge.rest)?edge.rest:null;
-      projected.edges.push({id:edge.id,from,to,kind:edge.kind,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:style.weight??1,via:edge.via,...(rest===null?{latent:true}:{baseAlpha:rest})});
+      projected.edges.push({id:edge.id,from,to,kind:edge.kind,routeStep:edge.routeStep,voice:edge.voice,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:style.weight??1,via:edge.via,...(rest===null?{latent:true}:{baseAlpha:rest})});
     }
     scaleChoice=selected;
     projected.clusters=treeLayout.names.map(name=>({id:name.id,title:tr(name.title,locale()),subtitle:'',center:name.center,...(name.anchor?{guide:{point:name.anchor,color:name.color}}:{}),...(name.color?{color:paint(name.color)}:{}),tone:name.kind,...(name.kind==='stratum'?{variant:'edge'}:name.kind==='group'?{}:{recede:true}),...(name.kind==='path'?{yields:true}:{})}));
@@ -1799,6 +1804,57 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     element.style.setProperty('--relation-width',Math.max(1,Math.round(edge.weight??style.weight??1))+'px');
   }
   function nodeName(node){return label(node?.ownerType==='personal-hypothesis'?node:matForNode(node)??node);}
+  const readingLabel=key=>readingWord(key,locale());
+  // Preview and open the very same directed record. A source link can
+  // identify one passage of a longer reading, never all its siblings.
+  function cardSource(edge){
+    const move=edge.routeStep?.move;
+    return atlasEdgeFor(move?.edgeId??edge.id)??move??edge;
+  }
+  function linkBasis(edge){
+    if(edge.ownerType||edge.proposalId)return null;
+    const source=cardSource(edge),record=edge.coreRecord??source.coreRecord;
+    const from=materialOfGraph(edge.from),to=materialOfGraph(edge.to);
+    if(record)return coreView?.linkPreview(record);
+    if(profile==='population'){
+      if(to?.batch&&from?.region===to.region)return {kind:readingLabel('register'),reason:readingLabel('region')+' · '+to.batch};
+      const member=bonsai?.population?.members?.[(from?.batch?to:from)?.legacyId],batch=from?.batch??to?.batch;
+      const rows=member?.grew_from?.filter(row=>batchOfRow(row)===batch);
+      if(rows?.length)return {kind:readingLabel('register'),reason:readingLabel('rows')+' · '+rows.join(', ')};
+    }
+    if(isBasedOn(edge)&&to&&(from?.sourceNodeId===to.id||from?.sourceNodeIds?.includes(to.id))){
+      const cites=profile==='aesthetics'?citesOf(to.body):citesOf(from.body);
+      return {kind:readingLabel('reading'),reason:tr(from.body,locale()),places:distinctPlaces(cites)};
+    }
+    const body=source.body??edge.body,inquiry=source.inquiry??edge.inquiry;
+    const warrant=tr(inquiry?.warrant,locale()),statement=tr(body,locale());
+    const grounds=inquiry?.grounds??[];
+    const places=distinctPlaces(citesOf(inquiry?.warrant),citesOf(body),grounds.flatMap(citesOf));
+    // If the comparison itself is only a pair of citations, the route
+    // supplies a question and the two readings. Keep their attribution.
+    if(!warrant&&!statement&&isAuthoredTransition(edge)){
+      const branch=routes.find(item=>item.transitions?.some(turn=>turn.id===bareEdgeId(edge.id)));
+      const steps=[from,to].map(node=>branch?.steps?.find(item=>item.nodeId===node?.id));
+      const question=tr(steps[0]?.question,locale())||tr(branch?.question,locale());
+      if(question)return {reason:question,kind:readingLabel('comparison')+' · '+t('questionLabel'),places,steps};
+    }
+    const reason=warrant||statement||tr(edge.voice,locale());
+    if(!reason&&!places.length&&!inquiry&&edge.routeStep?.title)
+      return {kind:readingLabel('route'),reason:readingLabel('routeNote')+' «'+tr(edge.routeStep.title,locale())+'».'};
+    return {reason,places,inquiry,also:warrant&&statement!==warrant?statement:'',
+      kind:source.posture==='proposed editorial comparison'||isAuthoredTransition(edge)?readingLabel('comparison'):''};
+  }
+  let basisSerial=0;
+  function addBasisPreview(row,verb,edge){
+    const basis=linkBasis(edge);
+    if(!basis)return;
+    const line=[basis.kind,basis.reason].filter(part=>part&&part!==verb.textContent).join(' · ');
+    if(!line)return;
+    const note=el('label','ps-link-note',line);
+    note.htmlFor=verb.id='ps-link-why-'+(++basisSerial);
+    verb.setAttribute('aria-description',line);
+    row.append(note);
+  }
   // Reuse the map's directed edges, including projected branch steps. Don't build a
   // button and a context menu for every neighbour until the reader asks for them.
   function cardConnections(id,graph,material,into,pane,anchor){
@@ -1812,7 +1868,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     function fill(){
       const nodes=new Map(view.nodes.map(node=>[node.id,node])),groups=new Map();
       for(const edge of edges){
-        const incoming=edge.to===id,kind=isBasedOn(edge)?t(incoming?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation');
+        const incoming=edge.to===id,kind=edge.routeStep?readingLabel('route'):isBasedOn(edge)?t(incoming?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation');
         const key=(incoming?'← ':'→ ')+kind;
         if(!groups.has(key))groups.set(key,[]);
         groups.get(key).push(edge);
@@ -1841,7 +1897,9 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
             ],
           }));
           if(incoming)row.classList.add('is-incoming');
-          row.append(...(incoming?[end,verb]:[verb,end]));group.append(row);
+          row.append(...(incoming?[end,verb]:[verb,end]));
+          if(folded)addBasisPreview(row,verb,edge);
+          group.append(row);
         }
         list.append(group);
       }
@@ -2161,10 +2219,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       into.append(el('p','eyebrow',t('traceTitle')),el('h1','',quote(traceName(trace.concept))),sentence(t('traceLink')));
       return true;
     }
-    if(edge.coreRecord&&coreView){
-      const record=edge.coreRecord,end=coreId=>previewMaterials.get(core?.materialIds?.[coreId]??coreId);
-      (pane?paneCore(pane):coreView).link(into,record,{bench:pane?false:bench,sentence:drawn&&!bench&&!pane?sentence:null,media:box=>appendLinkMedia(box,{own:record.id??null,ends:[end(record.from),end(record.to)]})});
-      appendResearchReferences(into,record.id??id);return true;
+    const record=edge.coreRecord??cardSource(edge).coreRecord;
+    if(record&&coreView){
+      const end=coreId=>previewMaterials.get(core?.materialIds?.[coreId]??coreId);
+      (pane?paneCore(pane):coreView).link(into,record,{routeTitle:edge.routeStep?.title,bench:pane?false:bench,sentence:drawn&&!bench&&!pane?sentence:null,media:box=>appendLinkMedia(box,{own:record.id??null,ends:[end(record.from),end(record.to)]})});
+      appendResearchReferences(into,record.id??edge.routeStep?.move?.edgeId??id);return true;
     }
     const atlasEdge=atlasEdgeFor(id);
     // The graph copy of an atlas edge may carry only an id; the authored label lives on the atlas edge.
@@ -2172,28 +2231,65 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     // A transition is a link a branch or route actually walks; elsewhere it is a relation.
     const openRoute=route?.source==='atlas'?routes.find(item=>item.id===route.id):null,plainId=bareEdgeId(edge.id);
     const authored=profile==='antiquity'?isAuthoredTransition(edge):(openRoute?.transitions??[]).some(item=>bareEdgeId(item.edgeId??item.id)===plainId);
-    const title=edgeLabel&&edgeLabel!==relationLabel&&edgeLabel!==nodeName(from)&&edgeLabel!==nodeName(to);
+    const title=!isBasedOn(edge)&&edgeLabel&&edgeLabel!==relationLabel&&edgeLabel!==nodeName(from)&&edgeLabel!==nodeName(to);
     const kinds=[from,to].map(node=>node&&kindWord(matForNode(node),node));
     into.append(el('p','eyebrow',authored?t('transition'):kinds.every(Boolean)?kinds.join(' → '):t('relation')));
     if(title&&edgeLabel.length<=120)into.append(el('h1','',edgeLabel));
     into.append(sentence(relationLabel));
     if(title&&edgeLabel.length>120)into.append(el('p','body',edgeLabel));
-    if(!from?.ownerType&&!to?.ownerType)appendLinkMedia(into,{ends:[matForNode(from),matForNode(to)].filter(Boolean)});
-    if(!edge.ownerType&&edge.kind!=='contains'&&!isBasedOn(edge))into.append(ladderLine('comparison'));
-    if(edge.body||atlasEdge?.body)fragments.render(into,edge.body??atlasEdge.body,{className:'body'});
-    if(profile==='aesthetics')for(const id of atlasEdge?.grounds??[]){const item=previewMaterials.get(id);if(!item)continue;const open=button(tr(item.title,locale()),'connection-target');open.addEventListener('click',()=>previewMaterial(id));into.append(open);}
-    const inquiry=atlasEdge?.inquiry??edge.inquiry;if(inquiry){inquiryDetail(into,t('relationWarrant'),inquiry.warrant,true);appendGrounds(into,inquiry.grounds);inquiryDetail(into,t('relationLimit'),inquiry.limit);inquiryQuestion(into,inquiry.question);}
-    // A bare map link has no argument of its own. Attribute any context to
-    // the endpoint that actually supplies it, without inferring a warrant.
-    if(!inquiry&&!edge.body&&!atlasEdge?.body&&!edge.ownerType&&!bench&&!pane){
-      for(const node of [from,to]){
-        const material=matForNode(node);if(!material||node.ownerType)continue;
-        const line=bookSourceLine(material.id)||glimpse(material);
-        if(!line||[nodeName(node),edgeLabel,relationLabel].includes(line))continue;
-        const note=el('p','ps-card-evidence',line);
-        note.prepend(el('strong','',nodeName(node)));into.append(note);
+    const basis=linkBasis(edge),inquiry=basis?.inquiry;
+    if(basis){
+      const {reason,places,also,kind}=basis;
+      if(basis.steps){
+        const context=el('section','ps-link-context');
+        context.append(el('h3','ps-reading-label',kind),el('p','ps-reading-claim',reason));
+        for(const step of basis.steps){
+          const line=tr(step?.body,locale());if(!line)continue;
+          const note=el('p','ps-card-evidence',line);
+          note.prepend(el('strong','',tr(step.title,locale())));context.append(note);
+        }
+        into.append(context);
       }
-    }
+      appendReading(into,{reason:basis.steps?'':reason,places,title:kind||undefined},fragments,locale());
+      if(also)into.append(el('p','ps-card-evidence',also));
+      // Retain bibliographic pointers and notes, without printing a
+      // quotation a second time merely because its reference recurs.
+      if(inquiry){
+        appendGrounds(into,inquiry.grounds?.filter(item=>!citesOf(item).length||item.focus));
+        inquiryDetail(into,t('relationLimit'),inquiry.limit);
+        inquiryQuestion(into,inquiry.question);
+        // Some questions have a separately recorded answer in another
+        // chapter. It belongs to the question, not to the edge's warrant.
+        const target=matForNode(to);
+        if(target?.kind==='question'&&target.inquiry?.answer)appendAnswer(into,target.inquiry.answer);
+      }
+      const readings=profile==='aesthetics'?(atlasEdge?.grounds??[]).map(key=>previewMaterials.get(key)).filter(Boolean):[];
+      if(readings.length){
+        into.append(el('h3','ps-reading-label',readingLabel('check')));
+        for(const item of readings){
+          const open=button(label(item),'connection-target');
+          open.addEventListener('click',()=>previewMaterial(item.id));into.append(open);
+          fragments.render(into,item.body,{className:'body'});
+        }
+      }
+      // Endpoint context stays explicitly separate from a warrant for the line.
+      if(!reason&&!places?.length&&!readings.length&&!bench&&!pane){
+        if(!inquiry?.grounds?.length&&!['contains','translates'].includes(edge.kind)&&!String(id).startsWith('tree:'))
+          into.append(el('p','muted',readingLabel('gap')));
+        const context=el('section','ps-link-context');
+        for(const node of [from,to]){
+          const material=matForNode(node);if(!material||node.ownerType)continue;
+          const line=bookSourceLine(material.id)||glimpse(material);
+          if(!line||[nodeName(node),edgeLabel,relationLabel].includes(line))continue;
+          if(!context.childElementCount)context.append(el('h3','ps-reading-label',readingLabel('context')));
+          const note=el('p','ps-card-evidence',line);
+          note.prepend(el('strong','',nodeName(node)));context.append(note);
+        }
+        if(context.childElementCount)into.append(context);
+      }
+    }else if(edge.body)fragments.render(into,edge.body,{className:'body'});
+    if(!from?.ownerType&&!to?.ownerType)appendLinkMedia(into,{ends:[matForNode(from),matForNode(to)].filter(Boolean)});
+    if(!edge.ownerType&&edge.kind!=='contains'&&!isBasedOn(edge)&&!edge.routeStep)into.append(ladderLine('comparison'));
     const proposal=(workspace?.getState?.()?.proposals??[]).find(item=>item.id===edge.proposalId);
     if(proposal){into.append(el('p','posture',proposalStatus(proposal)));appendPersonalGrounds(into,[proposal],'proposalGrounds');}
     for(const endpoint of [from,to]){
@@ -2499,6 +2595,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     if(!visit||visit.subject!==columnSubject||visit.lens!==lens||bench)return;
     const sameSize=shell.clientWidth===visit.width&&shell.clientHeight===visit.height;
     if(sameSize&&visit.sheetFull&&!desktop())raiseSheet();
+    if(visit.counter)panelContent.querySelector('.ps-reading-options button:last-child')?.click();
     if(sameSize&&visit.pose)sky.restorePose(visit.pose,{ease:true});
     const restore=()=>requestAnimationFrame(()=>{
       if(destroyed||trail?.entry!==next.entry||columnSubject!==visit.subject)return;
