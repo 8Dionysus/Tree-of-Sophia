@@ -1,7 +1,7 @@
 import {fogLayers} from './sky-fog.mjs';
 import { SophiaGpuCanvas } from '../src/observatory/gpu-canvas.js';
 import {AGENT_NEAR_ZOOM,agentTextImages,drawAgentMarks} from './sky-agent-marks.mjs';
-import {validateSkyPose} from './sky-pose.mjs';
+import {MAX_FRAME_ZOOM,validateSkyPose} from './sky-pose.mjs';
 import {FOCAL,baseScale,cameraFrame,projectPoint,unprojectPoint,inViewport} from './sky-camera.mjs';
 import {readPaper} from './sky-paper.mjs';
 import {countStars,meetsStar,starCells} from './star-cells.mjs';
@@ -1352,7 +1352,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       const close=near.has(n.id)?1:focused?0:Math.max(landmark ? .81 : 0,detail);
       n.detail=toward(n.detail,warmNow?1:room*close,warmBy);
     }
-    const follow=bonsai&&selectedId&&hover&&hover!==selectedId&&kept.has(hover)?hover:null;
+    const follow=bonsai&&selectedId&&hover&&!hoveredEdge&&hover!==selectedId&&kept.has(hover)?hover:null;
     for(const edge of edges){
       const pointed=follow&&keptEdges.has(edge.id)&&(edge.from===follow||edge.to===follow);
       edge.warm=toward(edge.warm,edge.id===hoverEdge||edge.id===selectedEdgeId||edge.highlight||pointed?1:0,warmBy);
@@ -1827,7 +1827,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     const roomX=Math.max(40,area.right-area.left-2*pad-overLeft-overRight),roomY=Math.max(40,area.bottom-area.top-2*my);
     // An aspect is laid out in units meant to be read as pixels: the view comes no nearer than that natural size.
     const probe=points[0].n.target,near0=projectSettled(probe),near1=projectSettled([probe[0]+100,probe[1],probe[2]]),natural=100/Math.max(1,Math.hypot(near1.x-near0.x,near1.y-near0.y));
-    const before=tzoom;zoomTo(tzoom*Math.min(roomX/Math.max(1,right-left),roomY/Math.max(1,bottom-top),natural),16);const ratio=tzoom/before;
+    const before=tzoom;zoomTo(tzoom*Math.min(roomX/Math.max(1,right-left),roomY/Math.max(1,bottom-top),natural),MAX_FRAME_ZOOM);const ratio=tzoom/before;
     const cx=(area.left+area.right)/2,cy=(area.top+area.bottom)/2,at=(v,c,shift)=>c+(v-c-shift)*ratio+shift;
     const l=at(left,cx,tpan.x)-overLeft,r=at(right,cx,tpan.x)+overRight,t=at(top,cy,tpan.y),b=at(bottom,cy,tpan.y);
     tpan={x:tpan.x+(cx-(l+r)/2),y:tpan.y+(cy-(t+b)/2)};kick();
@@ -1836,7 +1836,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // A framing may come nearer than the reader's own zoom goes (`max`); from there the reader's zoom only moves back.
   // How near the reader may come; a space laid out whole (the tree) lets the reader come much nearer than a map.
   let zoomCeiling=4;
-  const zoomTo=(value,max=zoomCeiling)=>{tzoom=measured?clamp(value,1,measured.axes==='xy'?8:4):clamp(value,.5,Math.max(max,Math.min(tzoom,16)));viewKick();};
+  const zoomTo=(value,max=zoomCeiling)=>{tzoom=measured?clamp(value,1,measured.axes==='xy'?8:4):clamp(value,.5,Math.max(max,Math.min(tzoom,MAX_FRAME_ZOOM)));viewKick();};
   function zoomAround(factor,point){
     const before=tzoom;
     zoomTo(before*factor);
@@ -1985,7 +1985,14 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     setZoomCeiling(value){if(Number.isFinite(value)&&value>=1)zoomCeiling=value;},
     setInk(value){const next=clamp(Number(value)||1,1,2.5);if(next!==ink){ink=next;choosePaper();kick();}},
     capturePose(){return validateSkyPose({v:1,yaw:tyaw,pitch:tpitch,zoom:tzoom,pan:[tpan.x,tpan.y],center:[...targetCenter],fit:targetFit});},
-    restorePose(value){const pose=validateSkyPose(value);yaw=tyaw=pose.yaw;pitch=tpitch=pose.pitch;zoom=tzoom=pose.zoom;
+    restorePose(value,{ease=false}={}){const pose=validateSkyPose(value);
+      if(ease){
+        revealId=neighbourhoodPending=velocity=null;introUntil=0;
+        tyaw=nearestTurn(pose.yaw,yaw);tpitch=pose.pitch;tzoom=pose.zoom;
+        tpan={x:pose.pan[0],y:pose.pan[1]};targetCenter=[...pose.center];targetFit=pose.fit;
+        fittedFor='';kick();return;
+      }
+      yaw=tyaw=pose.yaw;pitch=tpitch=pose.pitch;zoom=tzoom=pose.zoom;
       pan={x:pose.pan[0],y:pose.pan[1]};tpan={...pan};center=[...pose.center];targetCenter=[...pose.center];fitScale=targetFit=pose.fit;
       // A pose restored before any framing turns about its own fit.
       if(!frontFit)frontFit=pose.fit;fittedFor='';kick();},
@@ -1996,6 +2003,12 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       kick();
     },
     selectEdge(id){rememberOverview(id);const changed=id!==selectedEdgeId;selectedEdgeId=id;if(changed&&id){neighbourhoodPending={edge:id};edgeChosenAt=performance.now();}kick()},
+    // Point from a reading card without moving the camera or choosing a new subject.
+    // An exact edge takes precedence over other links between the same two stars.
+    previewCard(edge,star){
+      if(hoverEdge===edge&&hover===star)return;
+      hoverEdge=edge;hover=star;kick();
+    },
     link(id){linkFrom=id;kick()},
     zoomBy(factor){
       if(!Number.isFinite(factor)||factor<=0)return;
