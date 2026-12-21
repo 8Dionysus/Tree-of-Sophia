@@ -36,8 +36,8 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   const validMode=value=>standModes.includes(value)?value:'original';
   const url=new URL(location.href),urlId=url.searchParams.get('item'),urlRevision=url.searchParams.get('revision');
   let state={mode:validMode(url.searchParams.get('experience')),id:urlId||null,revision:urlRevision||index.revision,stack:[],cursor:-1,pins:[],question:api?.getQuestion?.()??''};
-  let edits=0;
-  let expected,opsVisible=false,touched=!!(urlId||url.searchParams.has('experience')||urlRevision),disposed=false,saveQueue=Promise.resolve(),renderToken=0,suppressSelection=false,ops=null,opsRevision=null,opsToken=0,searchText='';
+  let edited=false;
+  let expected,opsVisible=false,disposed=false,saveQueue=Promise.resolve(),renderToken=0,suppressSelection=false,ops=null,opsRevision=null,opsToken=0,searchText='';
   // One bar in every mode: the modes stand beside the tree's name in the space's own header, the history and the
   // rest of the tools at its end. "More" opens what is used seldom; on a phone it opens the whole end of the bar.
   const toolbar=make('nav','experience-toolbar'),modeCurrent=action('',()=>toggleModes(),'rb-mode-current'),modeGroup=make('div','experience-modes'),tools=make('div','experience-tools'),menu=make('div','rb-menu'),more=action('⋯',()=>toggleMenu(),'rb-more');
@@ -82,14 +82,41 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   const cleanSaved=value=>({mode:validMode(value?.mode),id:typeof value?.id==='string'?value.id:null,revision:typeof value?.revision==='string'?value.revision:index.revision,stack:Array.isArray(value?.stack)?value.stack.map(cleanEntry).filter(Boolean).slice(-80):[],cursor:Number.isInteger(value?.cursor)?value.cursor:-1,pins:Array.isArray(value?.pins)?value.pins.map(cleanEntry).filter(Boolean).slice(0,2):[],question:typeof value?.question==='string'?value.question:''});
   function snapshot(){return {...state,question:api?.getQuestion?.()??state.question};}
   function save(){
-    touched=true;edits+=1;const value=clone(snapshot());
+    edited=true;const value=clone(snapshot());
     saveQueue=saveQueue.then(async()=>{await initial;await notebook.setPreference(key,value,{expectedValue:expected});expected=value;if(!disposed){message.textContent='';recover.hidden=true;}}).catch(error=>{if(!disposed){message.textContent=t(error?.code==='conflict'?'conflict':'saveError');recover.hidden=error?.code!=='conflict';}});
   }
   async function recoverState(){
-    try{await saveQueue;const draft=clone(snapshot());await notebook.setPreference(`${key}.recovery.${crypto.randomUUID()}`,draft);const saved=await notebook.getPreference(key);expected=saved;state=cleanSaved(saved);state.cursor=Math.min(state.cursor,state.stack.length-1);touched=false;recover.hidden=true;message.textContent='';writeUrl(false);render();}
+    try{await saveQueue;const draft=clone(snapshot());await notebook.setPreference(`${key}.recovery.${crypto.randomUUID()}`,draft);const saved=await notebook.getPreference(key);expected=saved;state=cleanSaved(saved);state.cursor=Math.min(state.cursor,state.stack.length-1);recover.hidden=true;message.textContent='';writeUrl(false);render();}
     catch{message.textContent=t('saveError');}
   }
-  const initial=(async()=>{try{if(!notebook?.getPreference||!notebook?.setPreference)throw new Error('Notebook unavailable');const saved=await notebook.getPreference(key);expected=saved;if(!edits&&saved){const requested=state;state=cleanSaved(saved);state.cursor=Math.min(state.cursor,state.stack.length-1);if(url.searchParams.has('experience'))state.mode=requested.mode;if(urlId){state.id=urlId;state.revision=urlRevision||index.revision;const at=state.stack.findIndex(entry=>entry.id===state.id&&entry.revision===state.revision);if(at>=0)state.cursor=at;else{state.stack.push({id:state.id,revision:state.revision,scroll:0});state.cursor=state.stack.length-1;}}writeUrl(false);}if(state.id&&!state.stack.length){state.stack=[{id:state.id,revision:state.revision,scroll:0}];state.cursor=0;}if(state.id&&state.mode==='original'&&state.revision===index.revision){suppressSelection=true;try{space.openResearch?.(state.id);}finally{suppressSelection=false;}}render();if(state.mode==='reference'&&state.cursor>=0)requestAnimationFrame(()=>window.scrollTo(0,state.stack[state.cursor]?.scroll??0));}catch{if(!disposed)message.textContent=t('saveError');}})();
+  const initial=(async()=>{
+    try{
+      if(!notebook?.getPreference||!notebook?.setPreference)throw new Error('Notebook unavailable');
+      const saved=await notebook.getPreference(key);
+      // Queued saves need the original value even if the reader has already acted.
+      // Reopening their live card would close its links and reset the map.
+      expected=saved;
+      if(disposed||edited)return;
+      if(saved){
+        const requested=state;state=cleanSaved(saved);
+        state.cursor=Math.min(state.cursor,state.stack.length-1);
+        if(url.searchParams.has('experience'))state.mode=requested.mode;
+        if(urlId){
+          state.id=urlId;state.revision=urlRevision||index.revision;
+          const at=state.stack.findIndex(entry=>entry.id===state.id&&entry.revision===state.revision);
+          if(at>=0)state.cursor=at;
+          else{state.stack.push({id:state.id,revision:state.revision,scroll:0});state.cursor=state.stack.length-1;}
+        }
+        writeUrl(false);
+      }
+      if(state.id&&!state.stack.length){state.stack=[{id:state.id,revision:state.revision,scroll:0}];state.cursor=0;}
+      if(state.id&&state.mode==='original'&&state.revision===index.revision){
+        suppressSelection=true;try{space.openResearch?.(state.id);}finally{suppressSelection=false;}
+      }
+      render();
+      if(state.mode==='reference'&&state.cursor>=0)requestAnimationFrame(()=>window.scrollTo(0,state.stack[state.cursor]?.scroll??0));
+    }catch{if(!disposed)message.textContent=t('saveError');}
+  })();
   function writeUrl(push){const next=new URL(location.href);next.searchParams.set('experience',state.mode);if(state.id){next.searchParams.set('item',state.id);next.searchParams.set('revision',state.revision??index.revision);}else{next.searchParams.delete('item');next.searchParams.delete('revision');}window.history[push?'pushState':'replaceState'](window.history.state,'',next);}
   function rememberScroll(){if(state.cursor>=0&&state.stack[state.cursor])state.stack[state.cursor].scroll=state.mode==='reference'?window.scrollY:(space.selection?.()?.scroll??0);}
   function setMode(mode,{push=true,persist=true}={}){

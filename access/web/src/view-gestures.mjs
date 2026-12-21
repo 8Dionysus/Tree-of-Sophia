@@ -36,3 +36,36 @@ export function viewGestures(node,{signal,accept=()=>true,pan,zoom}){
   },{passive:false});
   return ()=>{pointers.clear();moved=false;};
 }
+
+// A busy WebView can omit click after a valid tap, or deliver it to the
+// page behind a disappearing control. Only take over the final, unmoved
+// touch. Native scrolling, pinch, mouse and keyboard keep their own paths.
+export function touchControls(root,selector,{signal,hold}={}){
+  let press=null;
+  const cancel=()=>{if(press){press=null;hold?.(false);}};
+  const within=touch=>touch&&touch.identifier===press.id&&Math.hypot(touch.clientX-press.x,touch.clientY-press.y)<8;
+  root.addEventListener('touchstart',event=>{
+    cancel();
+    if(event.touches.length!==1||event.defaultPrevented)return;
+    const control=event.target.closest(selector);
+    if(!control||control.matches(':disabled'))return;
+    const touch=event.touches[0];
+    press={control,id:touch.identifier,x:touch.clientX,y:touch.clientY};
+    hold?.(true);
+  },{passive:true,signal});
+  root.addEventListener('touchmove',event=>{
+    if(press&&(event.touches.length!==1||!within(event.touches[0])))cancel();
+  },{passive:true,signal});
+  for(const type of ['touchcancel','pointercancel','contextmenu'])root.addEventListener(type,cancel,{passive:true,signal});
+  root.addEventListener('touchend',event=>{
+    if(!press)return;
+    const {control}=press,touch=event.changedTouches[0];
+    try{
+      if(event.touches.length||!within(touch)||event.defaultPrevented||!event.cancelable)return;
+      event.preventDefault();
+      if(!root.contains(control)||control.matches(':disabled'))return;
+      // A positive detail keeps the card's return position out of keyboard focus mode.
+      control.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:touch.clientX,clientY:touch.clientY}));
+    }finally{cancel();}
+  },{passive:false,signal});
+}

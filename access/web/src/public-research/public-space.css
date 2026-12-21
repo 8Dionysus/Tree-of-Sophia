@@ -1284,10 +1284,16 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree .ps-map-tools{max-height:calc(100dvh - var(--rb-h) - 78px);overflow:auto;top:calc(var(--rb-h) + 10px)}
 }
 @media(max-width:760px){
-  #tree.pr-public-space[data-sheet=open]:has(.ps-reading-open){--ps-card-height:min(55dvh,430px,max(202px,100dvh - var(--ps-nav) - 304px))}
-  #tree.pr-public-space[data-sheet=open][data-column=edge]:has(.ps-link-reading){--ps-card-height:min(56dvh,490px,max(240px,100dvh - var(--ps-nav) - 260px))}
-  #tree.pr-public-space[data-sheet=open] .ps-column:is(:has(.ps-reading-open),[data-mode=edge]:has(.ps-link-reading)){max-height:var(--ps-card-height)}
-  #tree.pr-public-space[data-sheet=open]:is(:has(.ps-reading-open),[data-column=edge]:has(.ps-link-reading)) .ps-map-tools{bottom:calc(16px + var(--ps-card-height) + var(--ps-nav))}
+  /* A touch can arrive on the first frame of a card. Keep its buttons in
+     place while the camera turns, including the trip from node to link. */
+  #tree.pr-public-space[data-sheet=open]:is([data-column=node],[data-column=edge]){
+    /* Leave the camera its minimum field between the heading and toolbar. */
+    --ps-card-height:min(56dvh,490px,max(214px,100dvh - var(--ps-nav) - 318px));
+  }
+  #tree.pr-public-space[data-sheet=open] .ps-column[data-bench=false]:where([data-mode=node],[data-mode=edge]){
+    max-height:var(--ps-card-height);transition-property:translate
+  }
+  #tree.pr-public-space[data-sheet=open]:is([data-column=node],[data-column=edge]) .ps-map-tools{bottom:calc(16px + var(--ps-card-height) + var(--ps-nav))}
   body:has(#tree.pr-public-space:is([data-sheet=full],[data-sheet=open]))>#tos-app-shell{--tos-strip-visibility:hidden}
 }
 /* On small phones place the links beside the floating action, one row

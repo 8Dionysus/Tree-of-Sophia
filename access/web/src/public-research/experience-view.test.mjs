@@ -141,6 +141,26 @@ test('the space is given the reader’s trail of cards and walks it back and for
   view.destroy();
 });
 
+test('a late notebook read never reopens the card already in use, but supplies the expected value for its save',async()=>{
+  const window={history:{replaceState:vi.fn(),pushState:vi.fn(),state:null},addEventListener(){},removeEventListener(){},scrollY:0};
+  vi.stubGlobal('document',{createElement:tag=>new Element(tag)});vi.stubGlobal('window',window);
+  vi.stubGlobal('location',{href:'http://localhost/'});vi.stubGlobal('requestAnimationFrame',fn=>fn());
+  const root=new Element('root'),space={root:new Element('space'),openResearch:vi.fn(),selection:()=>null};
+  root.append(space.root);
+  const index={revision:'current',get:id=>({id,kind:'conception',title:{en:id}}),search:()=>[]};
+  let finish;
+  const notebook={getPreference:()=>new Promise(resolve=>{finish=resolve;}),setPreference:vi.fn()};
+  const view=mountResearchExperience({root,header:new Element('header'),profile:'test',locale:()=> 'en',index,space,notebook,api:{getQuestion:()=>''}});
+  try{
+    root.listeners['public-research-selection']({detail:{id:'live',kind:'node'}});
+    const saved={id:'previous',mode:'original',revision:'current'};
+    finish(saved);
+    await vi.waitFor(()=>expect(notebook.setPreference).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({id:'live'}),{expectedValue:saved}));
+    expect(space.openResearch).not.toHaveBeenCalled();
+    expect(view.getState().id).toBe('live');
+  }finally{view.destroy();}
+});
+
 test('a star closed on the map leaves the address and the saved state, and the next visit opens on the tree',async()=>{
   const window={history:{replaceState:vi.fn(),pushState:vi.fn(),state:null},addEventListener(){},removeEventListener(){},scrollTo:vi.fn(),scrollY:0};
   vi.stubGlobal('document',{createElement:tag=>new Element(tag)});vi.stubGlobal('window',window);vi.stubGlobal('location',{href:'http://localhost/?experience=original'});vi.stubGlobal('requestAnimationFrame',fn=>fn());

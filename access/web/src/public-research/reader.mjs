@@ -1,5 +1,6 @@
 import {resolveLocale,copyLocale,initialLocale,localeText,localeLabels,localeValue,loadLocale} from './locale.mjs';
 import {STANDS} from './stands.mjs';
+import {touchControls} from '../view-gestures.mjs';
 import {setUiLanguage} from '../observatory/ui-i18n.mjs';
 import {mountCorpusEntry} from '../corpus-reader/host.mjs';
 import {createCorpusNotebook} from '../corpus-reader/notebook.mjs';
@@ -91,6 +92,7 @@ const readerRoot = h('main', 'pr-page pr-space-page');
 readerRoot.id = 'public-reader-host';
 const header = h('header', 'header pr-header');
 const wordmark = h('a', 'pr-wordmark');
+touchControls(wordmark,'a.pr-wordmark');
 header.append(wordmark, toolbar);
 const libraryLabel=()=>locale==='ru'?'Книги и скачивание':localeText('Books and downloads',locale);
 const libraryLink=publicEntryEnabled?link(libraryLabel(),`/read/${readerLanguage()}/${profile}/`,'experience-button pr-library-menu-link'):null;

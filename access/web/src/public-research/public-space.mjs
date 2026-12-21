@@ -1,3 +1,4 @@
+import {touchControls} from '../view-gestures.mjs';
 import {preparedFog} from './map-preparation.mjs';
 import {downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,copyLocale,localeText,localeValue} from './locale.mjs';
@@ -327,6 +328,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   const crumbNav=el('nav','ps-crumbs');crumbNav.setAttribute('aria-label',t('orientation'));const crumbList=el('ol','ps-crumb-list');crumbNav.append(crumbList);
   crumbRow.append(titleHeading,crumbNav);heading.append(kicker,crumbRow);
   const mapTools=el('div','ps-map-tools');mapTools.setAttribute('role','toolbar');mapTools.setAttribute('aria-label',t('mapTools'));
+  touchControls(mapTools,'[data-tool=zoomIn],[data-tool=zoomOut],[data-tool=fit]');
   const deck=el('section','ps-route-dock');deck.hidden=true;
   const relationBar=el('section','relation-bar ps-relations');
   const relationToggle=button(t('filter'),'relation-toggle');
@@ -342,6 +344,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // The reading column holds the space's overview, an open branch or route, or the chosen star.
   // On a narrow screen it becomes a sheet whose top bar always stays in reach.
   const reading=el('aside','reading ps-panel ps-column');reading.hidden=true;
+  touchControls(reading,'.ps-column-title,button[data-layer-close],.ps-trail-step,.ps-card-navigation summary,.ps-link-row-verb,.ps-link-row-end,.ps-link-end');
   const panelTop=el('div','reading-top'),panelTitle=button('','eyebrow ps-column-title'),panelClose=button('×','icon');panelClose.setAttribute('aria-label',t('close'));panelClose.dataset.layerClose='';
   // The card of a star or a link expands over the whole screen and folds back beside the sky.
   const panelBench=button('','icon ps-bench-toggle'),panelTools=el('div','ps-column-tools');panelBench.hidden=true;panelBench.addEventListener('click',()=>toggleBench());
