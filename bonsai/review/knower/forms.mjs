@@ -18,8 +18,9 @@
 //              Mensch), alone or compounded (Rein-Erkennenden), and the agent noun Erkenner
 //   knowledge  Erkenntniss in every spelling and inflection, and its compounds (Selbsterkenntniss,
 //              Erkenntniss-Trieb)
-//   act        the verb erkennen in its own forms, opening its word (erkenne, erkannt, Erkennen), and the
-//              bare participle used as an adverb (erkennend)
+//   act        the verb erkennen in its own forms, opening its word (erkenne, erkannt, Erkennen, des
+//              Erkennens) or a hyphenated compound (Erkennen-Wollen), and the bare participle used as an
+//              adverb (erkennend)
 //
 // Not gathered: other verbs that only contain the stem (verkennen, anerkennen, aberkennen, zuerkennen,
 // wiedererkennen); erkannt negated (unerkannt), which names what stays unknown and not the one who knows;
@@ -40,12 +41,12 @@ const OTHER_VERB=/(?:v|an|ab|zu|wieder)$/;
 export function knowerForm(word){
   const match=STEM.exec(word.replace(/ſ/g,'s'));
   if(!match)return null;
-  const prefix=match[1].split('-').at(-1).toLowerCase(),stem=match[2].toLowerCase(),rest=match[3].toLowerCase();
+  const prefix=match[1].split('-').at(-1).toLowerCase(),stem=match[2].toLowerCase(),rest=match[3].toLowerCase().split('-')[0];
   if(OTHER_VERB.test(prefix))return null;
   if(stem==='erkenn'){
     if(rest.startsWith('tni'))return 'knowledge';
     if(/^ende[mnrs]?$/.test(rest)||/^er[ns]?$/.test(rest))return 'figure';
-    if(!prefix&&/^(?:|e|en|end|est|et|st|t)$/.test(rest))return 'act';
+    if(!prefix&&/^(?:|e|en|end|ens|est|et|st|t)$/.test(rest))return 'act';
     return null;
   }
   return !prefix&&/^t(?:|e|em|en|er|es|est|et)$/.test(rest)?'act':null;

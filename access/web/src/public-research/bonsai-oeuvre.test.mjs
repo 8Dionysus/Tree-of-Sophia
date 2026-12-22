@@ -3,7 +3,7 @@ import {loadBonsai} from '../../../../bonsai/lib/graft.mjs';
 import {ADDRESSES_SCHEMA,addressesIssues,fragmentNumber,groupOf,loadAddresses,locate,OEUVRE_SCHEMA,oeuvreIssues,witnessIssues} from '../../../../bonsai/lib/oeuvre.mjs';
 import {FORM_CLASSES,knowerForm} from '../../../../bonsai/review/knower/forms.mjs';
 import {readContents} from '../../../../bonsai/review/knower/observe.mjs';
-import {seedPlaces,wordsOf} from '../../../../bonsai/review/knower/seed.mjs';
+import {mappedStarts,readingCounts,readingIssues,seedPlaces,seedReading,wordsOf} from '../../../../bonsai/review/knower/seed.mjs';
 import manifest from '../../../../bonsai/knower/bonsai.json' with {type:'json'};
 import {mapUnits,numberingRuns,plantedDifferences,witnessOf} from '../../../../bonsai/review/knower/plant.mjs';
 
@@ -144,8 +144,8 @@ describe('the lexical criterion of the Knower\'s seed',()=>{
       {Erkennende:'figure',erkennenden:'figure',Erkennender:'figure','Rein-Erkennenden':'figure',Reinerkennenden:'figure',Erkenner:'figure'});
     expect(classes(['Erkenntniss','Erkenntnis','Erkenntniß','Erkenntniſs','Selbsterkenntniss','Erkenntniss-Trieb'])).toEqual(
       {Erkenntniss:'knowledge',Erkenntnis:'knowledge',Erkenntniß:'knowledge',Erkenntniſs:'knowledge',Selbsterkenntniss:'knowledge','Erkenntniss-Trieb':'knowledge'});
-    expect(classes(['erkenne','Erkennen','erkennt','erkennend','erkannt','Erkannt','erkanntest','erkannten'])).toEqual(
-      {erkenne:'act',Erkennen:'act',erkennt:'act',erkennend:'act',erkannt:'act',Erkannt:'act',erkanntest:'act',erkannten:'act'});
+    expect(classes(['erkenne','Erkennen','Erkennens','Erkennen-Wollen','erkennt','erkennend','erkannt','Erkannt','erkanntest','erkannten'])).toEqual(
+      {erkenne:'act',Erkennen:'act',Erkennens:'act','Erkennen-Wollen':'act',erkennt:'act',erkennend:'act',erkannt:'act',Erkannt:'act',erkanntest:'act',erkannten:'act'});
   });
   it('leaves other verbs, the unknown and the stem\'s other words ungathered',()=>{
     for(const word of ['verkennen','verkannten','anerkennen','Anerkenntniss','aberkennen','zuerkennen','wiedererkennen','unerkannt','Unerkanntesten','erkenntlich','erkennbar','Erkennung','kennen','Kenner'])expect(knowerForm(word),word).toBeNull();
@@ -159,6 +159,35 @@ describe('the lexical criterion of the Knower\'s seed',()=>{
       for(const kind of Object.values(place.forms))expect(Object.keys(FORM_CLASSES)).toContain(kind);
     }
     expect(places.filter(place=>Object.values(place.forms).includes('figure'))).toHaveLength(16);
+  });
+});
+
+describe('the reading of the seed in the first editions the Tree maps',()=>{
+  const reading=seedReading(),change=(index,patch)=>({...reading,places:reading.places.map((place,at)=>at===index?{...place,...patch}:place)});
+  const first=unit=>reading.places.findIndex(place=>place.unit===unit);
+  it('keeps to the criterion, the addresses and the structure maps',()=>{
+    expect(readingIssues(reading)).toEqual([]);
+    expect(Object.keys(reading.witnesses)).toEqual(['JGB','WA','GD','EH']);
+  });
+  it('finds the knower as a figure in Jenseits and Götzen-Dämmerung and nowhere in Der Fall Wagner and Ecce homo',()=>{
+    const counts=readingCounts(reading);
+    expect(Object.fromEntries(Object.entries(counts).map(([siglum,senses])=>[siglum,senses.knowing?.figure??0]))).toEqual({JGB:6,WA:0,GD:2,EH:0});
+    expect(counts.JGB.recognising).toEqual({act:5});
+  });
+  it('refuses a unit that cannot stand on the page, an unknown unit, an ungathered word and another scan',()=>{
+    const at=first('JGB-71');
+    expect(mappedStarts('JGB').starts.find(([unit])=>unit==='JGB-71')).toEqual(['JGB-71',93]);
+    expect(readingIssues(change(at,{page:92})).join()).toMatch(/JGB-71.*does not stand on this page/);
+    expect(readingIssues(change(at,{page:120})).join()).toMatch(/JGB-71.*does not stand on this page/);
+    expect(readingIssues(change(at,{unit:'JGB-999'})).join()).toMatch(/JGB-999.*is not addressed/);
+    expect(readingIssues(change(at,{words:['anerkennen']})).join()).toMatch(/anerkennen is not gathered/);
+    expect(readingIssues(change(at,{page:271})).join()).toMatch(/outside the pages read/);
+    expect(readingIssues({...reading,witnesses:{...reading.witnesses,JGB:{...reading.witnesses.JGB,scan_sha256:'0'}}}).join()).toMatch(/JGB: read from another scan/);
+  });
+  it('names an unnumbered piece by its heading, and never a place with neither unit nor piece',()=>{
+    expect(reading.places.filter(place=>place.piece).map(place=>[place.siglum,place.piece])).toEqual([['WA','Nachschrift'],['WA','Epilog']]);
+    expect(readingIssues(change(first('JGB-71'),{unit:undefined})).join()).toMatch(/needs either a unit or the heading/);
+    expect(readingIssues({...reading,places:[...reading.places,reading.places[0]]}).join()).toMatch(/listed twice/);
   });
 });
 

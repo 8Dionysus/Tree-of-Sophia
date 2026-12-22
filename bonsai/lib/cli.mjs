@@ -42,6 +42,7 @@ import {loadCore} from './core.mjs';
 import {aestheticsReviewIssues,readAestheticsReview} from './aesthetics-review.mjs';
 import {populationReviewIssues} from './population.mjs';
 import {plantedDifferences} from '../review/knower/plant.mjs';
+import {readingIssues,seedReading} from '../review/knower/seed.mjs';
 import {exportPhilosophy} from './export.mjs';
 import {dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -70,9 +71,10 @@ if(command==='check'){
       try{result.problems.push(...populationReviewIssues(root,{population:loadBonsai(root,id).modules.population??null}).map(issue=>`review: ${issue}`));}
       catch(error){result.problems.push(`review: ${error.message}`);}
     }
-    // The Knower's foundation is planted from its review folder (bonsai/review/knower/plant.mjs) and stays equal to it.
+    // The Knower's foundation is planted from its review folder (bonsai/review/knower/plant.mjs) and stays equal to it;
+    // the seed's reading of the first editions keeps to the criterion, the addresses and the structure maps.
     if(id==='knower'){
-      try{result.problems.push(...plantedDifferences().map(name=>`review: ${name} differs from what the review folder gives`));}
+      try{result.problems.push(...plantedDifferences().map(name=>`review: ${name} differs from what the review folder gives`),...readingIssues(seedReading()).map(issue=>`review: seed reading: ${issue}`));}
       catch(error){result.problems.push(`review: ${error.message}`);}
     }
     const counts=result.packet?`${result.packet.claims.length} claims, ${result.packet.records.length} records, ${result.packet.identities.length} identities`:'no export';

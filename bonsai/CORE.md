@@ -221,8 +221,11 @@ is drawn from it: the author's whole oeuvre as a reference edition divides it.
 Knower, the first editions the Tree holds and the Tree's claims of first
 publication, which also date the works), then the addresses of units from those
 witnesses' structure maps, then the seed of the thought: its places gathered by a lexical criterion the
-operator sets or asks the stand to set, read one by one. Only a place read in the original enters as a
-conception, with the voice that says it and its dating.
+operator sets or asks the stand to set, read one by one. The reading says whether
+the word names the thought or only shares its form, whose voice speaks, and which
+earlier work of the author the place quotes: a quotation returns an older place
+and is not a new one. Only a place read in the original enters as a conception,
+with the voice that says it and its dating.
 
 ## Subject, claim and representation
 

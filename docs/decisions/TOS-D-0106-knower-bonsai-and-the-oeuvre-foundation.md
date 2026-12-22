@@ -178,6 +178,21 @@ Zarathustra first editions it gathers 60 places in 36 chapters; the 16 places of
 the figure were read in context, and each names the knower. The seed stays a
 reading list: no place enters the core unread.
 
+On 2026-12-22 the seed was extended to the four first editions the Tree maps,
+and the criterion gained two forms their text showed it had missed: the genitive
+*des Erkennens* and a compound the verb opens (*Erkennen-Wollen*). The
+Zarathustra places did not change. The scans' bytes stay outside Git, so the
+reading is kept as a record, `bonsai/review/knower/seed-reading.json`: the unit,
+the scan page and the word as printed, never the edition's text. Two passes of
+recognition read every page. They agree on *Der Fall Wagner*,
+*Götzen-Dämmerung* and *Ecce homo*; in *Jenseits* the second added two places.
+A model read all the places in context and checked those of the figure on the
+scan; no person has reviewed them. The knower stands as a figure in six places
+of *Jenseits* (26, 71, 101, 205, 229, 230) and twice in one section of
+*Götzen-Dämmerung* (“Streifzüge” 46), and not in *Der Fall Wagner* or *Ecce
+homo*, where only knowledge and the act are named. Two of the places stand in
+the postscript and the epilogue of *Der Fall Wagner*, which have no address yet.
+
 ## Source Surfaces
 
 - `bonsai/lib/oeuvre.mjs`, `bonsai/lib/graft.mjs`, `bonsai/lib/cli.mjs`

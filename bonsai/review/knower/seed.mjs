@@ -3,10 +3,13 @@
 //
 //   node bonsai/review/knower/seed.mjs [--json]
 //
-// Reads the German witnesses the bonsai stands already keep (for now the Zarathustra stand's first
-// editions, bonsai/zarathustra/witnesses/) and lists every unit where a word belongs to a class of form
-// that forms.mjs names, as a citation the stands already resolve ({w, c, u}). The seed is a reading list,
-// not the core: each place is opened and read before anything is drawn from it. It writes nothing.
+// Two kinds of witness give places. The Zarathustra stand keeps the text of its first editions
+// (bonsai/zarathustra/witnesses/), so every unit where a word belongs to a class of form that forms.mjs
+// names is listed anew, as a citation the stands already resolve ({w, c, u}). The first editions the
+// Tree maps are scans whose bytes stay outside Git, so their places were gathered once and read on the
+// page; seed-reading.json keeps that reading, and `readingIssues` holds it to the criterion, to the
+// addresses and to the structure maps. The seed is a reading list, not the core: each place is opened
+// and read before anything is drawn from it. It writes nothing.
 //
 // A word is read as the witness writes it, old spelling kept ("Erkenntniss"); a word broken across a
 // line ("Er¬\nkennenden") is joined first, and a hyphenated compound ("Rein-Erkennenden") stays one word.
@@ -17,7 +20,9 @@ import {fileURLToPath} from 'node:url';
 import {FORM_CLASSES,knowerForm} from './forms.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url));
-const ZARATHUSTRA=join(HERE,'..','..','zarathustra');
+const ROOT=join(HERE,'..','..','..');
+const KNOWER=join(ROOT,'bonsai','knower');
+const ZARATHUSTRA=join(ROOT,'bonsai','zarathustra');
 const read=path=>JSON.parse(readFileSync(path,'utf8'));
 
 /** The words of a unit's text, line breaks inside a word joined, hyphenated compounds kept whole. */
@@ -37,9 +42,62 @@ export function seedPlaces(classify=knowerForm){
   return places;
 }
 
+export const READING_SCHEMA='tos.bonsai.review.seed-reading.v1';
+export const seedReading=()=>read(join(HERE,'seed-reading.json'));
+
+/** The Tree's structure map behind a work's addresses: the scan it reads and the page each unit starts on, in order. */
+export function mappedStarts(siglum){
+  const {source}=read(join(KNOWER,'addresses',`${siglum}.json`)),map=read(join(ROOT,source.tree.path));
+  const starts=map.unit_starts?map.unit_starts.map(unit=>[`${siglum}-${unit.unit_key}`,unit.pdf_page])
+    :map.series.flatMap(series=>series.unit_starts.map(unit=>[[siglum,...(series.series_key==='main'?[]:[series.series_key]),unit.unit_key].join('-'),unit.source_page]));
+  return {scan:(map.scan_file??map.address_witness).file_sha256,starts};
+}
+
+/**
+ * Problems of the reading. A place names a word the criterion gathers, inside the pages that were read, and
+ * a unit that is addressed and can stand on that page: it starts there or before, and the next one does not
+ * start earlier. A piece the edition leaves unnumbered has no unit and is named by its heading. `starts` gives
+ * a siglum's map, `sigla` the works a quotation may come from.
+ */
+export function readingIssues(reading,{starts=mappedStarts,sigla=Object.keys(read(join(KNOWER,'oeuvre.json')).works)}={}){
+  const problems=[],maps={},seen=new Set();
+  if(reading?.schema!==READING_SCHEMA)problems.push(`schema is not ${READING_SCHEMA}`);
+  for(const [siglum,witness] of Object.entries(reading?.witnesses??{})){
+    maps[siglum]=starts(siglum);
+    if(maps[siglum].scan!==witness.scan_sha256)problems.push(`${siglum}: read from another scan than the structure map's`);
+  }
+  for(const [index,place] of (reading?.places??[]).entries()){
+    const at=`place ${index+1} (${place.unit??`${place.siglum} ${place.piece}`}, page ${place.page})`,witness=reading.witnesses?.[place.siglum];
+    if(!witness){problems.push(`${at}: ${place.siglum} has no witness`);continue;}
+    if(!(place.page>=witness.pages[0]&&place.page<=witness.pages[1]))problems.push(`${at}: outside the pages read`);
+    if(!place.words?.length)problems.push(`${at}: names no word`);
+    for(const word of place.words??[])if(!knowerForm(word))problems.push(`${at}: ${word} is not gathered by the criterion`);
+    if(!reading.senses?.[place.sense])problems.push(`${at}: sense ${place.sense}`);
+    if(place.quotes&&!sigla.includes(place.quotes))problems.push(`${at}: quotes the unknown work ${place.quotes}`);
+    if(place.voice&&!(place.voice.ru&&place.voice.en))problems.push(`${at}: the voice is not named in both languages`);
+    const key=[place.unit??place.piece,place.page,place.sense,...place.words??[]].join('|');
+    if(seen.has(key))problems.push(`${at}: listed twice`);
+    seen.add(key);
+    if(!place.unit===!place.piece){problems.push(`${at}: needs either a unit or the heading of an unnumbered piece`);continue;}
+    if(place.piece)continue;
+    const order=maps[place.siglum].starts,k=order.findIndex(([unit])=>unit===place.unit);
+    if(k<0)problems.push(`${at}: the unit is not addressed`);
+    else if(order[k][1]>place.page||order[k+1]?.[1]<place.page)problems.push(`${at}: the unit does not stand on this page`);
+  }
+  return problems;
+}
+
+/** How often each class of form stands in the places read of every work, by sense: `{siglum: {sense: {class: count}}}`. */
+export function readingCounts(reading){
+  const counts=Object.fromEntries(Object.keys(reading.witnesses).map(siglum=>[siglum,{}]));
+  for(const {siglum,sense,words} of reading.places)for(const word of words){const row=(counts[siglum][sense]??={}),kind=knowerForm(word);row[kind]=(row[kind]??0)+1;}
+  return counts;
+}
+
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const places=seedPlaces();
-  if(process.argv.includes('--json')){process.stdout.write(`${JSON.stringify(places,null,1)}\n`);process.exit(0);}
+  const places=seedPlaces(),reading=seedReading();
+  if(process.argv.includes('--json')){process.stdout.write(`${JSON.stringify({stands:places,read:reading.places},null,1)}\n`);process.exit(0);}
+  console.log('Also sprach Zarathustra, from the text the stand keeps');
   const counts={};
   for(const place of places)for(const [form,kind] of Object.entries(place.forms))((counts[kind]??={})[form]??=0,counts[kind][form]++);
   for(const [kind,label] of Object.entries(FORM_CLASSES)){
@@ -48,4 +106,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   }
   const chapters=[...new Set(places.map(place=>place.cite.c))];
   console.log(`${places.length} places in ${chapters.length} chapters${chapters.length?`: ${chapters.join(' ')}`:''}`);
+  console.log('First editions the Tree maps, as read (seed-reading.json)');
+  for(const [siglum,senses] of Object.entries(readingCounts(reading)))console.log(`${siglum}: ${Object.entries(senses).map(([sense,row])=>`${sense} ${Object.entries(row).map(([kind,count])=>`${kind} ${count}`).join(', ')}`).join('; ')}`);
+  const problems=readingIssues(reading);
+  for(const problem of problems)console.log(`problem: ${problem}`);
+  process.exit(problems.length?1:0);
 }

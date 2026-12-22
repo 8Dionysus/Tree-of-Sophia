@@ -13,7 +13,8 @@ this folder; the core of the thought will grow on it.
 | `observe.mjs` | reads a saved copy of the contents page and writes `edition-contents.json` |
 | `plant.mjs` | writes `bonsai/knower/oeuvre.json`, `chronology.json`, `identities.json` and `addresses/<siglum>.json` from the two files above and the Tree records the route names; `--check` reports a file that differs |
 | `forms.mjs` | the lexical criterion of the seed: which words count as the thought's words, in which class |
-| `seed.mjs` | lists the places of the witnesses the stands keep where those words stand, as citations; a reading list, not the core |
+| `seed-reading.json` | the places of those words in the first editions the Tree maps (JGB, WA, GD, EH), read by a model on 2026-12-22: the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
+| `seed.mjs` | lists the places of the thought's words: anew over the witnesses the stands keep, and from `seed-reading.json` for the mapped first editions, checked against the criterion, the addresses and the structure maps; a reading list, not the core |
 
 ```sh
 curl -sSL -o <dir>/index.html https://www.nietzschesource.org/eKGWB/index
