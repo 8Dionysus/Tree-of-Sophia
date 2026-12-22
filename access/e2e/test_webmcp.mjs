@@ -43,6 +43,34 @@ async function downloadJson(page,button){const [download]=await Promise.all([pag
 // Each case owns its browser context and Vite host.
 describe('static reader browser behavior',()=>{
 
+test('lake reflections begin at the waterline on desktop and phone', {timeout:120000}, async()=>withVite(async base=>{
+  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader'],...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});
+  try{
+    for(const viewport of [{width:1366,height:856},{width:390,height:844}]){
+      const context=await browser.newContext({viewport,timezoneId:'America/Mexico_City',reducedMotion:'reduce',serviceWorkers:'block'});
+      await context.addInitScript(()=>{
+        localStorage.setItem('tos.world.landscape.v1','lake');
+        const NativeDate=Date,fixed=NativeDate.parse('2026-06-21T18:00:00Z');
+        globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[fixed]));}static now(){return fixed;}};
+      });
+      const page=await context.newPage();
+      await page.goto(base+'/__research/home/',{waitUntil:'domcontentloaded'});
+      await waitFor(page,()=>Boolean(document.querySelector('.world-sky:not(.is-forming) .world-glitter:not([hidden])')),60000);
+      const scene=await page.evaluate(()=>{
+        const sky=document.querySelector('.world-sky:not(.is-forming)'),box=sky.getBoundingClientRect();
+        const line=box.top+box.height*parseFloat(getComputedStyle(sky).getPropertyValue('--waterline'))/100;
+        return {line,bottom:box.bottom,reflections:[...sky.querySelectorAll('.world-glitter:not([hidden])')].map(item=>{const r=item.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height};})};
+      });
+      assert.ok(scene.reflections.length>0);
+      for(const glint of scene.reflections){
+        assert.ok(Math.abs(glint.top-scene.line)<2,JSON.stringify({viewport,scene}));
+        assert.ok(glint.height>0&&glint.bottom<=scene.bottom+2,JSON.stringify({viewport,scene}));
+      }
+      await context.close();
+    }
+  }finally{await browser.close();}
+}));
+
 // 15. Pagehide and interrupted IndexedDB writes recover exactly one draft.
 test('test_corpus_note_exit_recovers_exact_draft',async()=>withVite(async base=>{
   const url=base+'/__research/fixtures/corpus-reader.html';const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});
@@ -73,6 +101,30 @@ test('test_reader_positions_survive_pagehide_before_debounce',async()=>withVite(
   const corpusUrl=base+'/__research/fixtures/corpus-reader.html',nativeUrl=base+'/__research/fixtures/native-reader.html';const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});try{const context=await browser.newContext({locale:'ru-RU'});const corpus=await context.newPage();await corpus.goto(corpusUrl,{waitUntil:'domcontentloaded'});await corpus.waitForSelector('#tree[data-fixture-ready="true"]');await corpus.locator('[data-corpus-open]').click();await corpus.locator('.cr-pane').waitFor();const pos=await corpus.evaluate(()=>{const pane=document.querySelector('.cr-pane'),maximum=pane.scrollHeight-pane.clientHeight,requested=Math.min(maximum,Math.max(640,Math.floor(maximum*.45)));pane.scrollTop=requested;pane.dispatchEvent(new Event('scroll'));const rect=pane.getBoundingClientRect(),boundary=Math.max(rect.top,pane.querySelector('.cr-current-location')?.getBoundingClientRect().bottom??rect.top)+2,row=[...pane.querySelectorAll('.cr-unit')].find(item=>item.getBoundingClientRect().bottom>boundary);window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));history.replaceState(history.state,'',location.pathname+location.search);return {top:pane.scrollTop,unitId:row?.dataset.unitId,versionId:pane.dataset.versionId};});assert.ok(pos.top>0);assert.ok(pos.unitId);const readings=await waitForReading(corpus,'tos-corpus-reader-fixture-v1',item=>item.reference?.unitId===pos.unitId);const saved=readings.find(item=>item.reference?.unitId===pos.unitId);assert.equal(saved.versionId,pos.versionId);assert.ok(saved.reference.target.workId);
   await corpus.reload({waitUntil:'domcontentloaded'});await corpus.waitForSelector('#tree[data-fixture-ready="true"]');await corpus.locator('[data-corpus-open]').click();await corpus.locator('.cr-pane').waitFor();await waitFor(corpus,unitId=>{const pane=document.querySelector('.cr-pane'),row=pane?.querySelector(`.cr-unit[data-unit-id="${CSS.escape(unitId)}"]`);if(!row||!pane)return false;const pr=pane.getBoundingClientRect(),rr=row.getBoundingClientRect(),boundary=Math.max(pr.top,pane.querySelector('.cr-current-location')?.getBoundingClientRect().bottom??pr.top)+2;return rr.bottom>boundary&&rr.top>=boundary-1&&rr.top<=boundary+2;},30000,pos.unitId);
   const native=await context.newPage();await native.goto(nativeUrl,{waitUntil:'domcontentloaded'});await native.getByRole('button',{name:'Открыть текст',exact:true}).click();await native.locator('.native-reader:not([hidden])').waitFor();await native.locator('.native-reader[data-native-state="available"]').waitFor();await native.locator('.nr-article').waitFor();const nativePos=await native.evaluate(()=>{const article=document.querySelector('.nr-article');article.scrollTop=Math.min(420,article.scrollHeight-article.clientHeight);article.dispatchEvent(new Event('scroll'));window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));return {top:article.scrollTop};});assert.ok(nativePos.top>0);const nativeReads=await waitForReading(native,'tos-native-reader-validation-v1',item=>item.offset===nativePos.top);const nativeSaved=nativeReads.find(item=>item.offset===nativePos.top);assert.equal(nativeSaved.reference.schemaVersion,'tos.corpus.reader.native-reference.v1');await native.evaluate("history.replaceState(history.state,'',location.pathname+location.search)");await native.reload({waitUntil:'domcontentloaded'});await native.getByRole('button',{name:'Открыть текст',exact:true}).click();await native.locator('.native-reader[data-native-state="available"]').waitFor();await waitFor(native,expected=>Math.abs(document.querySelector('.nr-article').scrollTop-expected)<1,30000,nativePos.top);await context.close();
+  }finally{await browser.close();}
+}));
+
+test('a dropped data module retries once for all callers without publishing a partial graph',async()=>withVite(async base=>{
+  const browser=await chromium.launch({headless:true,...(process.env.TOS_E2E_CHROMIUM?{executablePath:process.env.TOS_E2E_CHROMIUM}:{})});
+  try{
+    for(const persistent of [false,true]){
+      const page=await browser.newPage();
+      let attempts=0;
+      await page.route('**/module-check',route=>route.fulfill({contentType:'text/html',body:'<!doctype html>'}));
+      await page.route(/\/bonsai\/zarathustra\/core\.mjs(?:\?|$)/,route=>{
+        attempts++;
+        return attempts===1||persistent?route.abort('failed'):route.continue();
+      });
+      await page.goto(base+'/module-check');
+      const result=await page.evaluate(async()=>{
+        const {loadBonsai,bonsaiFor}=await import('/__research/src/public-research/bonsai.mjs');
+        const calls=await Promise.allSettled([loadBonsai('zarathustra'),loadBonsai('zarathustra')]);
+        return {statuses:calls.map(call=>call.status),loaded:!!bonsaiFor('zarathustra').core?.proposed?.length};
+      });
+      assert.equal(attempts,2);
+      assert.deepEqual(result,{statuses:Array(2).fill(persistent?'rejected':'fulfilled'),loaded:!persistent});
+      await page.close();
+    }
   }finally{await browser.close();}
 }));
 

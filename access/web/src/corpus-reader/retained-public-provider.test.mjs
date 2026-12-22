@@ -8,7 +8,7 @@ import {createCorpusReaderModel} from './view-model.mjs';
 import {createRetainedPublicCorpusProvider} from './retained-public-provider.mjs';
 installReaderOccurrenceRules(rules);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-function fixture(){
+function fixture(profile){
  const files=new Map(),calls=[];
  const member=(path,value)=>{const bytes=Buffer.from(JSON.stringify(value));files.set('/static/public-corpus/'+path,bytes);return {path,sha256:hash(bytes),bytes:bytes.length};};
  function version(id,revision,text,unitId){
@@ -28,14 +28,16 @@ function fixture(){
  const oldDoc=doc('old',[old,removed,oldStable]),newDoc=doc('new',[newer,currentStable]);
  const manifest=(revision,document)=>({schema_version:'tos_public_corpus_snapshot_v1',revision,profiles:{zarathustra:{documentIds:['work'],initialDocumentId:'work'},antiquity:{documentIds:['work'],initialDocumentId:'work'}},documents:[entry(document)]});
  const oldManifest=member(`revisions/${oldRev}.json`,manifest(oldRev,oldDoc));
- member('manifest.json',manifest(newRev,newDoc));
+ const current=manifest(newRev,newDoc);
+ current.profiles.aesthetics={documentIds:['work'],initialDocumentId:'work'};
+ member('manifest.json',current);
  member('retained.json',{manifests:[{schema:'tos_public_corpus_retained_manifest_v1',revision:oldRev,...oldManifest}]});
  const fetch=async path=>{calls.push(path);const body=files.get(path);return new Response(body??'{}',{status:body?200:404,headers:{'Content-Type':'application/json'}});};
- return {provider:createRetainedPublicCorpusProvider({fetch}),old,newer,removed,oldStable,oldRev,newRev,files,calls};
+ return {provider:createRetainedPublicCorpusProvider({fetch,profile}),old,newer,removed,oldStable,oldRev,newRev,files,calls};
 }
 
-test('current, retained and absent exact text addresses choose the correct verified snapshot',async()=>{
- const {provider,old,newer,removed,oldRev,newRev}=fixture();
+test.each(['zarathustra','aesthetics'])('%s chooses the verified snapshot for current, retained and absent exact text addresses',async profile=>{
+ const {provider,old,newer,removed,oldRev,newRev}=fixture(profile);
  const model=createCorpusReaderModel({provider});
  await model.open({documentId:'work',versionId:'edition',unitId:'new-unit',revision:newer.revision});
  expect(model.snapshot().document.versions.find(v=>v.id==='edition')).toMatchObject({revision:newer.revision,snapshotRevision:newRev,retainedSnapshot:false});

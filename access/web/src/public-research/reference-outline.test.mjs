@@ -1,5 +1,7 @@
 import {expect,test} from 'vitest';
-import {antiquityBook,createBook,zarathustraBook} from './reference-outline.mjs';
+import {makePopulation} from './population-library.mjs';
+import population from '../../../../bonsai/population/population.json';
+import {antiquityBook,createBook,populationBook,zarathustraBook} from './reference-outline.mjs';
 
 const bi=(ru,en)=>({ru,en});
 
@@ -52,4 +54,12 @@ test('a subject of the core is at home among its kind, and a path only lists it 
 test('every address of an entry is gathered for the figure of the tree',()=>{
   const book=createBook({parts:[{key:'p',children:[{key:'a',id:'a',children:[{key:'b',id:'b',n:1}],questions:[{key:'c',id:'c'}]}]}]});
   expect(book.addresses(book.parts[0].children[0])).toEqual(['a','b','c']);
+});
+
+test('the reference places each Population address once and keeps a member at the founding node',()=>{
+  const {nodes}=makePopulation({population}),book=populationBook(nodes);
+  const addresses=book.library.flatMap(region=>book.addresses(region));
+  expect(addresses.sort()).toEqual(nodes.map(node=>node.id).sort());
+  const member=nodes.find(node=>node.batches?.length>1);
+  expect(book.trail(member.id).at(-1).id).toBe(nodes.find(node=>node.batch===member.home).id);
 });

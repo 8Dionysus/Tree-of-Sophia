@@ -214,7 +214,7 @@
       "ru": "Переход", "en": "To a place",
       "means": "a place of the application opens (review, look, path, keys, palette, a layer, a workplace): a short breath upward",
       "tier": "full", "motion": true,
-      "actions": ["tos.app.review", "tos.app.interface", "tos.app.path", "tos.app.keys", "tos.app.hub", "action-layer.palette",
+      "actions": ["tos.app.review", "tos.app.interface", "tos.app.path", "tos.app.chronicle", "tos.app.keys", "tos.app.hub", "action-layer.palette",
         "tos.page.research-workspace", "workplaces.recall", "workplaces.list", "tos.app.open-practice", "tos.app.open-work", "tos.app.open-last"],
       "events": ["sheet.open", "door.open"],
       "notes": [
@@ -375,6 +375,105 @@
       "notes": [
         {"i": "glass", "d": 0, "o": 2, "at": 0, "g": 0.08, "dur": 0.45},
         {"i": "glass", "d": 4, "o": 2, "at": 0.035, "g": 0.07, "dur": 0.55}
+      ]
+    },
+    {
+      "id": "noted",
+      "ru": "Замечание записано", "en": "A remark is written",
+      "means_ru": "замечание человека записано: стук дерева и одна нота лиры вверх — услышано",
+      "means": "the person's remark is written: a knock of wood and one lyre note above \u2014 heard",
+      "tier": "quiet",
+      "events": ["contribution.remark"],
+      "turns": [0, 2, 4],
+      "notes": [
+        {"i": "wood", "d": 0, "o": 1, "at": 0, "g": 0.28, "dur": 0.25},
+        {"i": "lyre", "d": 2, "o": 1, "at": 0.07, "g": 0.3, "dur": 0.8}
+      ]
+    },
+    {
+      "id": "fruit",
+      "ru": "Замечание принесло плод", "en": "A remark bore fruit",
+      "means_ru": "из замечания человека выросло: агент ответил или предложил — две ноты раскрываются и звезда",
+      "means": "something grew from the person's remark: an agent answered or proposed \u2014 two notes open and a star",
+      "tier": "quiet",
+      "events": ["contribution.fruit"],
+      "notes": [
+        {"i": "lyre", "d": 0, "o": 1, "at": 0, "g": 0.34, "dur": 0.8},
+        {"i": "lyre", "d": 4, "o": 1, "at": 0.1, "g": 0.32, "dur": 0.9},
+        {"i": "glass", "d": 2, "o": 2, "at": 0.22, "g": 0.14, "dur": 1.2}
+      ]
+    },
+    {
+      "id": "milestone-first-remark",
+      "ru": "Веха: первое замечание", "en": "Milestone: the first remark",
+      "means_ru": "веха «Первое замечание»: дерево, затем лира поднимается по ступеням лада — вопрос, на который Древо ответило",
+      "means": "the milestone \u00abThe first remark\u00bb: wood, then the lyre climbing the mode's steps \u2014 a question the Tree answered",
+      "tier": "quiet",
+      "events": ["milestone.first-remark"],
+      "notes": [
+        {"i": "wood", "d": 0, "o": 1, "at": 0, "g": 0.26, "dur": 0.3},
+        {"i": "lyre", "d": 1, "o": 1, "at": 0.1, "g": 0.34, "dur": 0.8},
+        {"i": "lyre", "d": 3, "o": 1, "at": 0.2, "g": 0.34, "dur": 0.9},
+        {"i": "glass", "d": 0, "o": 2, "at": 0.36, "g": 0.14, "dur": 1.4}
+      ]
+    },
+    {
+      "id": "milestone-first-thread",
+      "ru": "Веха: первая нить", "en": "Milestone: the first thread",
+      "means_ru": "веха «Первая нить в Древе»: печать канона раскрывается через секунду в квинту октавой выше — нить уходит вверх",
+      "means": "the milestone \u00abThe first thread in the Tree\u00bb: the seal of the canon opens through the second into the fifth an octave higher \u2014 the thread rises",
+      "tier": "quiet",
+      "events": ["milestone.first-thread"],
+      "notes": [
+        {"i": "bronze", "d": 0, "o": 0, "at": 0, "g": 0.38, "dur": 2.2},
+        {"i": "lyre", "d": 4, "o": 0, "at": 0.1, "g": 0.36, "dur": 1.2},
+        {"i": "lyre", "d": 1, "o": 1, "at": 0.2, "g": 0.34, "dur": 1.2},
+        {"i": "lyre", "d": 4, "o": 1, "at": 0.32, "g": 0.36, "dur": 1.6},
+        {"i": "glass", "d": 4, "o": 2, "at": 0.5, "g": 0.14, "dur": 1.6}
+      ]
+    },
+    {
+      "id": "milestone-reasoned-refusal",
+      "ru": "Веха: отказ с причиной", "en": "Milestone: a refusal with a reason",
+      "means_ru": "веха «Отказ с причиной»: лира спокойно спускается и садится на бронзу — довод держит",
+      "means": "the milestone \u00abA refusal with a reason\u00bb: the lyre walks down calmly and settles on bronze \u2014 the reason holds",
+      "tier": "quiet",
+      "events": ["milestone.reasoned-refusal"],
+      "notes": [
+        {"i": "lyre", "d": 4, "o": 1, "at": 0, "g": 0.34, "dur": 0.8, "dark": true},
+        {"i": "lyre", "d": 3, "o": 1, "at": 0.12, "g": 0.32, "dur": 0.8, "dark": true},
+        {"i": "lyre", "d": 0, "o": 1, "at": 0.26, "g": 0.34, "dur": 1.2},
+        {"i": "bronze", "d": 0, "o": 0, "at": 0.3, "g": 0.32, "dur": 2.0}
+      ]
+    },
+    {
+      "id": "milestone-remark-bore-fruit",
+      "ru": "Веха: плод замечания", "en": "Milestone: a remark bore fruit",
+      "means_ru": "веха «Замечание принесло плод»: дерево, лира идёт через терцию и квинту к октаве, звезда сверху",
+      "means": "the milestone \u00abA remark bore fruit\u00bb: wood, the lyre through the third and the fifth to the octave, a star above",
+      "tier": "quiet",
+      "events": ["milestone.remark-bore-fruit"],
+      "notes": [
+        {"i": "wood", "d": 0, "o": 1, "at": 0, "g": 0.26, "dur": 0.3},
+        {"i": "lyre", "d": 2, "o": 1, "at": 0.08, "g": 0.34, "dur": 0.9},
+        {"i": "lyre", "d": 4, "o": 1, "at": 0.18, "g": 0.34, "dur": 0.9},
+        {"i": "lyre", "d": 0, "o": 2, "at": 0.3, "g": 0.34, "dur": 1.3},
+        {"i": "glass", "d": 2, "o": 3, "at": 0.44, "g": 0.12, "dur": 1.4}
+      ]
+    },
+    {
+      "id": "milestone-own-look",
+      "ru": "Веха: свой облик", "en": "Milestone: a look of your own",
+      "means_ru": "веха «Свой облик»: блики стекла облика ложатся на лиру — облик стал вашим",
+      "means": "the milestone \u00abA look of your own\u00bb: the glints of the look settle on the lyre \u2014 the look is yours",
+      "tier": "quiet",
+      "events": ["milestone.own-look"],
+      "notes": [
+        {"i": "glass", "d": 2, "o": 2, "at": 0, "g": 0.18, "dur": 0.6},
+        {"i": "glass", "d": 4, "o": 2, "at": 0.07, "g": 0.18, "dur": 0.7},
+        {"i": "lyre", "d": 0, "o": 1, "at": 0.18, "g": 0.34, "dur": 1.0},
+        {"i": "lyre", "d": 4, "o": 1, "at": 0.3, "g": 0.34, "dur": 1.2},
+        {"i": "glass", "d": 0, "o": 3, "at": 0.46, "g": 0.12, "dur": 1.4}
       ]
     }
   ],

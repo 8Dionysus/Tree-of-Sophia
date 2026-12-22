@@ -1,0 +1,142 @@
+{
+  "schema_version": "tos.milestones.v1",
+  "owner": "access/web/src/shell/chronicle.mjs",
+  "decision": "TOS-D-0102",
+  "purpose": "The Tree answers what a person does for it: a remark, a decision on a link, work on the Tree, a look of their own. Each first time of a new kind of contribution is a milestone (веха) written into the person's chronicle (Летопись), once, with a gift that is of use, a page set like a book with an epigraph from the material itself, and a short motif of the sound language.",
+  "rules": {
+    "once": "A milestone is earned once and kept as first earned (progress.mjs markValue); it is never taken back.",
+    "never_count": "No milestone counts volume: no «100 links», no streak. Counting acceptances would turn the canon into a score (Goodhart's law); a refusal with a good reason weighs as much as an acceptance.",
+    "from_the_journal": "Contributions are read from the page's act journal, never kept in a second store: the chronicle is a view of the journal.",
+    "quiet_outside_play": "In the original and the reference modes the Tree answers with the voice and a quiet glow of the chronicle on the strip; the page of a milestone opens by itself only in the learning mode.",
+    "person_only": "Only acts whose author is a human count; an agent's acts are what a person's contribution may bear (fruit)."
+  },
+  "contributions": {
+    "remark": {
+      "kinds": [
+        "ticket",
+        "note"
+      ],
+      "voice_event": "contribution.remark",
+      "ru": "Замечание записано — агенты его увидят.",
+      "en": "The remark is written; agents will see it."
+    },
+    "accept": {
+      "kinds": [
+        "review"
+      ],
+      "decisions": [
+        "accept",
+        "accept-with-edit"
+      ],
+      "ru": "Принято: нить вошла в Древо.",
+      "en": "Accepted: the thread is in the Tree."
+    },
+    "reject": {
+      "kinds": [
+        "review"
+      ],
+      "decisions": [
+        "reject"
+      ],
+      "ru": "Отклонено с вашей причиной — агент её прочтёт.",
+      "en": "Declined with your reason; the agent will read it."
+    },
+    "proposal": {
+      "kinds": [
+        "proposal"
+      ],
+      "voice_event": "contribution.remark",
+      "ru": "Ваше предложение легло в журнал.",
+      "en": "Your proposal is in the journal."
+    },
+    "fruit": {
+      "voice_event": "contribution.fruit",
+      "from_kinds": ["note", "ticket", "proposal", "reply", "review", "change-packet"],
+      "from_kinds_means": "Only an answer or a piece of work grows from a remark; a lease, a release or an assignment that names it is coordination, not fruit.",
+      "ru": "Из вашего замечания выросло: {0}",
+      "en": "Your remark bore fruit: {0}"
+    }
+  },
+  "milestones": [
+    {
+      "id": "first-remark",
+      "ru": "Первое замечание",
+      "en": "The first remark",
+      "when": {
+        "contribution": "remark"
+      },
+      "epigraph": "the remark itself",
+      "gift": {
+        "section": "remarks",
+        "ru": "Раздел «Замечания»: каждое ваше замечание и что из него вышло.",
+        "en": "The «Remarks» section: every remark of yours and what came of it."
+      },
+      "voice_event": "milestone.first-remark"
+    },
+    {
+      "id": "first-thread",
+      "ru": "Первая нить в Древе",
+      "en": "The first thread in the Tree",
+      "when": {
+        "contribution": "accept"
+      },
+      "epigraph": "the link's statement",
+      "gift": {
+        "section": "threads",
+        "ru": "Раздел «Нити»: ваши принятые связи — что связано, между какими местами и почему.",
+        "en": "The «Threads» section: your accepted links — what is joined, between which places, and why."
+      },
+      "voice_event": "milestone.first-thread"
+    },
+    {
+      "id": "reasoned-refusal",
+      "ru": "Отказ с причиной",
+      "en": "A refusal with a reason",
+      "when": {
+        "contribution": "reject"
+      },
+      "epigraph": "the person's reason",
+      "gift": {
+        "section": "reasons",
+        "ru": "Раздел «Доводы»: ваши причины решений, чтобы перечитать свою мысль.",
+        "en": "The «Reasons» section: the reasons of your decisions, to reread your own thought."
+      },
+      "voice_event": "milestone.reasoned-refusal"
+    },
+    {
+      "id": "remark-bore-fruit",
+      "ru": "Замечание принесло плод",
+      "en": "A remark bore fruit",
+      "when": {
+        "fruit": true
+      },
+      "epigraph": "the remark and what grew from it",
+      "gift": {
+        "section": "remarks",
+        "ru": "У каждого замечания видна его цепочка: кто ответил и что предложил.",
+        "en": "Every remark shows its chain: who answered and what they proposed."
+      },
+      "voice_event": "milestone.remark-bore-fruit"
+    },
+    {
+      "id": "own-look",
+      "ru": "Свой облик",
+      "en": "A look of your own",
+      "when": {
+        "look": "kept"
+      },
+      "kept_after_ms": 600000,
+      "epigraph": "the edit that made the look",
+      "gift": {
+        "action": "restore-look",
+        "ru": "Облик сохранён как ваш: «Вернуть мой облик» в Летописи возвращает его одним нажатием, что бы ни менялось потом.",
+        "en": "The look is kept as yours: «Restore my look» in the chronicle brings it back in one press, whatever changes later."
+      },
+      "voice_event": "milestone.own-look",
+      "app_only": true,
+      "door": "app:work",
+      "door_means": "A look of one's own is the working Tree's: the practice ground is a separate clone that is reset, so its commits cannot be restored elsewhere. The mark keeps the door it was earned at, and its way back is offered only there."
+    }
+  ],
+  "authority_limit": "The chronicle reads the journal and the interface history and writes only the person's progress. It never appends an act, never decides, and never changes the canon."
+}

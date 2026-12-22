@@ -81,7 +81,7 @@ test('locale aliases preserve script choice and authored forms keep source and p
 test('translated reading paths keep all edition and passage addresses',()=>{
   const published=read(new URL('../../public/public-corpus/manifest.json',import.meta.url));
   const addresses=({title,question,readingHypothesis,strongAlternative,steps,...rest})=>({...rest,steps:steps?.map(({title,voice,prompt,...address})=>address)});
-  for(const profile of Object.values(published.profiles))for(const source of profile.journeys){
+  for(const profile of Object.values(published.profiles))for(const source of profile.journeys??[]){
     const original=JSON.stringify(source);
     for(const language of added){
       const translated=localizePublicJourney(source,language);
@@ -166,7 +166,7 @@ test('an era filter uses the same key in every display language',()=>{
 
 
 test('every statically authored public UI message has a translation entry',()=>{
-  const forms=new Set(),seen=new Set(),pending=[new URL('./app.mjs',import.meta.url)];
+  const forms=new Set(),seen=new Set(),pending=['./app.mjs','./reader.mjs'].map(path=>new URL(path,import.meta.url));
   const literal=node=>node&&(ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node));
   const presentationPair=(first,second)=>literal(first)&&literal(second)&&/[А-Яа-яЁё]/u.test(first.text);
   const strings=node=>{

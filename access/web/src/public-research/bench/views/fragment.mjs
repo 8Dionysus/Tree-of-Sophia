@@ -3,6 +3,7 @@
 // relation and sense whose place meets this one, nearest first. The reader's own work: observations, questions and
 // readings, links to stars and to other places by verbs, and the fragment kept in "My research".
 
+import {listenButton} from '../../passage-voice.mjs';
 import {fragmentOf} from '../../../../../../bonsai/lib/witnesses.mjs';
 import {PLACE_VERBS,makeId,subjectKey,updateFragment} from '../model.mjs';
 import {PIVOT,fingerprintOf,whatTreeKnows,witnessWords,wordsOf} from '../place.mjs';
@@ -32,14 +33,15 @@ export function fragmentView({root,windowId,ctx}){
     const tools=el('div','bn-row-actions');
     const read=btn(`↗ ${t('openInText')}`,'bn-action');read.addEventListener('click',()=>ctx.open({kind:'chapter',chapter:chapter.key,language,unit:fragment.cite.u[0]}));
     const keep=btn(t('menuTray'),'bn-action');keep.addEventListener('click',()=>ctx.tray({kind:'fragment',id:fragment.id},fragment.label));
-    tools.append(read,keep);box.append(tools);
+    tools.append(read,keep,listenButton(words,language,lang(),'bn-action'));
+    if(ctx.openReading){const open=btn(t('readingMap'),'bn-action');open.addEventListener('click',()=>ctx.openReading({cite:fragment.cite}));tools.append(open);}box.append(tools);
     const others=LANGUAGES.filter(item=>item!==language);
     const list=el('div','bn-witness-list');
     for(const other of others){
       const part=fragmentOf(fragment.cite,chapter,other),row=el('div','bn-witness-row');
       row.append(el('span','bn-label',witnessLabel(other)));
       if(!part||part.omitted){row.append(el('p','bn-muted',t('omitted')));}
-      else{const q=el('p','bn-quote',other===PIVOT?wordsOf(fragment.cite,chapter,PIVOT):part.units.map(unit=>unit.text.slice(unit.from,unit.to)).join(' '));q.lang=other;row.append(q);}
+      else{const q=el('p','bn-quote',other===PIVOT?wordsOf(fragment.cite,chapter,PIVOT):part.units.map(unit=>unit.text.slice(unit.from,unit.to)).join(' '));q.lang=other;row.append(q,listenButton(q.textContent,other,lang(),'bn-action'));}
       list.append(row);
     }
     box.append(el('span','bn-label',t('otherWitnesses')),list);

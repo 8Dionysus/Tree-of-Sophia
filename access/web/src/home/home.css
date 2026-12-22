@@ -1,75 +1,166 @@
 /* The world of the Tree (TOS-D-0100): the night of the stands (and each light theme by the build's twins), the Tree
-   drawn on a canvas under it, the stands' names at their branch tips, unfolding only when chosen. The colours of a
-   stand's own small tree, shown beside its name when its branch is chosen, are named here so each theme paints them. */
+   drawn on a canvas under it, the stands' names at their branch tips. Each miniature uses its stand's illustration. */
 @font-face{font-family:Sophia;src:local('Noto Serif'),local('DejaVu Serif');font-display:swap}
-@view-transition{navigation:auto}
 :root{color-scheme:dark;--ground:#070f1b;--raised:#0b1626;--ink:#e4e6ea;--text:#b9c6d5;--muted:#93a5b9;--accent:#dcc690;--rule:#8296b22b;--branch:#8ea2ba}
 html,body{margin:0;min-height:100%;background:var(--ground);color:var(--text)}
 body{min-height:100dvh;overflow:hidden;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
 .home-bar{position:fixed;inset:0 0 auto auto;z-index:3000;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-height:36px;padding:16px 20px 0}
-.home-select{appearance:none;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--muted);font:500 12px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
-.home-select:hover{color:var(--ink)}
-.home-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.home-select,.home-library{appearance:none;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--muted);font:500 12px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.home-library{display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ground) 78%,transparent);text-decoration:none}
+.home-bar .gh-link,.home-select:hover,.home-library:hover{color:var(--ink)}
+.home-select:focus-visible,.home-library:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .home-select option{background:var(--ground);color:var(--ink)}
-.home-tree svg,.home-tree img{display:block;width:100%;height:100%;overflow:visible}
-.home-tree .tree-wood-lit{stop-color:color-mix(in srgb,var(--branch) 55%,var(--ink));transition:stop-color .45s}
-.home-tree .tree-wood-shade{stop-color:color-mix(in srgb,var(--branch) 72%,var(--ground));transition:stop-color .45s}
-.home-tree .tree-rock,.home-tree .tree-pot{fill:color-mix(in srgb,var(--muted) 24%,var(--ground))}
-.home-tree .tree-rock-lit,.home-tree .tree-pot-lip{fill:color-mix(in srgb,var(--muted) 38%,var(--ground))}
-.home-tree .tree-rock-shade,.home-tree .tree-pot-foot{fill:color-mix(in srgb,var(--muted) 13%,var(--ground))}
-.home-tree{--tree-glow-0:#4a5e88;--tree-glow-1:#42547b;--tree-glow-2:#3b4b6e;--tree-glow-3:#344261;--tree-glow-4:#2c3854;--tree-night-0:#1b2436;--tree-night-1:#192132;--tree-night-2:#161e2f;--tree-night-3:#141b2c;--tree-night-4:#121828;--tree-under:#121828}
-.home-tree .tree-glow-0{stop-color:var(--tree-glow-0)}.home-tree .tree-glow-1{stop-color:var(--tree-glow-1)}.home-tree .tree-glow-2{stop-color:var(--tree-glow-2)}.home-tree .tree-glow-3{stop-color:var(--tree-glow-3)}.home-tree .tree-glow-4{stop-color:var(--tree-glow-4)}
-.home-tree .tree-night-0{stop-color:var(--tree-night-0)}.home-tree .tree-night-1{stop-color:var(--tree-night-1)}.home-tree .tree-night-2{stop-color:var(--tree-night-2)}.home-tree .tree-night-3{stop-color:var(--tree-night-3)}.home-tree .tree-night-4{stop-color:var(--tree-night-4)}
-.home-tree .tree-under,.home-tree .tree-under-top{stop-color:var(--tree-under)}
-/* In daylight a pad set further back fades toward the page, as far trees do in air, and its star warms it. */
-:root[data-site-theme="noon"] .home-tree{--tree-night-0:color-mix(in srgb,var(--branch) 56%,var(--ground));--tree-night-1:color-mix(in srgb,var(--branch) 49%,var(--ground));--tree-night-2:color-mix(in srgb,var(--branch) 42%,var(--ground));--tree-night-3:color-mix(in srgb,var(--branch) 35%,var(--ground));--tree-night-4:color-mix(in srgb,var(--branch) 28%,var(--ground));--tree-glow-0:color-mix(in srgb,var(--accent) 34%,var(--tree-night-0));--tree-glow-1:color-mix(in srgb,var(--accent) 30%,var(--tree-night-1));--tree-glow-2:color-mix(in srgb,var(--accent) 26%,var(--tree-night-2));--tree-glow-3:color-mix(in srgb,var(--accent) 22%,var(--tree-night-3));--tree-glow-4:color-mix(in srgb,var(--accent) 18%,var(--tree-night-4));--tree-under:color-mix(in srgb,var(--branch) 82%,var(--ground))}
-.home-tree .tree-dust{fill:var(--accent)}
-/* The Aesthetics' cherry keeps its own blossom; in daylight its clouds pale toward the page, and its fallen petals deepen to show on it. */
-:root[data-site-theme="noon"] .home-tree .tree-bloom-0{stop-color:#f4c3d5}:root[data-site-theme="noon"] .home-tree .tree-mid-0{stop-color:#e7aac2}:root[data-site-theme="noon"] .home-tree .tree-dusk-0{stop-color:#dc96b3}:root[data-site-theme="noon"] .home-tree .tree-bloom-1{stop-color:#f3c7d8}:root[data-site-theme="noon"] .home-tree .tree-mid-1{stop-color:#e7b2c7}:root[data-site-theme="noon"] .home-tree .tree-dusk-1{stop-color:#dea0b9}:root[data-site-theme="noon"] .home-tree .tree-bloom-2{stop-color:#f2cbda}:root[data-site-theme="noon"] .home-tree .tree-mid-2{stop-color:#e8b8cc}:root[data-site-theme="noon"] .home-tree .tree-dusk-2{stop-color:#e0a9c0}:root[data-site-theme="noon"] .home-tree .tree-bloom-3{stop-color:#f1cfdc}:root[data-site-theme="noon"] .home-tree .tree-mid-3{stop-color:#e9bfd0}:root[data-site-theme="noon"] .home-tree .tree-dusk-3{stop-color:#e3b2c6}:root[data-site-theme="noon"] .home-tree .tree-bloom-4{stop-color:#f0d3df}:root[data-site-theme="noon"] .home-tree .tree-mid-4{stop-color:#eac6d5}:root[data-site-theme="noon"] .home-tree .tree-dusk-4{stop-color:#e5bccc}
-:root[data-site-theme="noon"] .home-tree .tree-petals{fill:#e9a2bf}
-.home-tree .tree-star{fill:var(--accent);transform-box:fill-box;transform-origin:center}
-.home-tree .tree-crown{filter:drop-shadow(0 0 5px var(--accent))}
+/* Measure the current language without shaping every script in the closed menu. */
+.home-bar select{field-sizing:content}
 :root[data-site-theme="noon"] .home-tree.is-mark img{filter:invert(1) hue-rotate(180deg) brightness(.6)}
 .home-tree{display:block;width:100%;height:100%}
-.home-tree svg,.home-tree img{display:block;width:100%;height:100%;overflow:visible}
+.home-tree img{display:block;width:100%;height:100%}
 
 /* ── the world: the Tree's canvas fills the window; everything else is a name in it */
 .world{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+/* The first light shows through until the landscape arrives, including offline. */
+.world{background:radial-gradient(ellipse at 57% 71%,#335383,transparent 64%),linear-gradient(155deg,#060d1c 8%,#152b51 47%,#0b1930 74%,#080f1b)}
+:root[data-site-theme="noon"] .world{background:linear-gradient(#79b6de,#f1efdf 65%,#6c8ea9)}
+.world-first{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#d5edff}
+:root[data-site-theme="noon"] .world-first{color:#fff}
+.world-canvas,.world-leaves{width:100%;height:100%}
 .world-canvas{position:absolute;inset:0;display:block;cursor:grab}
+.world-canvas.on-branch{cursor:pointer}
 .world-canvas:active{cursor:grabbing}
-.world-crown{position:fixed;left:24px;top:20px;z-index:3000;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;transition:opacity .6s}
+.world-contact{
+  position:absolute;z-index:5100;width:76px;height:76px;margin:-38px;pointer-events:none;
+  border-radius:50%;background:radial-gradient(circle,#fffde5 2%,#ffe3a0 5%,#ffb44c87 12%,#f8ab4d30 34%,transparent 70%)
+}
+.world-contact::before,.world-contact::after{content:'';position:absolute}
+.world-contact::before{inset:19%;background:#fff8d1;clip-path:polygon(50% 0,54% 45%,90% 50%,54% 55%,50% 100%,46% 55%,10% 50%,46% 45%)}
+.world-contact::after{inset:22%;border:1px solid #ffdd92b8;border-radius:50%}
+.has-contact .world-link.is-pressed .world-name{color:var(--accent);text-shadow:0 0 12px var(--accent);transition:none}
+.has-contact .world-stand.is-open .world-sign:not(:has(.is-pressed)){opacity:.48}
+.has-contact .world-link:not(.is-pressed)+.world-detail{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) .world-contact{animation:world-light .38s ease-out both}
+  .world:not(.is-still) .world-contact::after{animation:world-wave .54s ease-out both}
+}
+@keyframes world-light{from{transform:scale(.63)}to{transform:scale(1.2)}}
+@keyframes world-wave{from{transform:scale(.5)}to{transform:scale(1.8);opacity:0}}
+/* The same mark occupies the corner before the module arrives and while the Tree grows. */
+.world:has(>.world-first:only-child)::before,.world-crown{position:fixed;left:24px;top:20px;z-index:3000;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .world-crown-name{display:flex;align-items:center;gap:10px}
-.world-crown-name::before{content:'';width:22px;height:22px;background:url(/tree-mark.svg) center/contain no-repeat}
-:root[data-site-theme="noon"] .world-crown-name::before{background-image:url(/tree-mark-noon.svg)}
+.world:has(>.world-first:only-child)::before,.world-crown-name::before{content:'';width:22px;height:22px;background:url(/tree-mark.svg) center/contain no-repeat}
+:root[data-site-theme="noon"] .world:has(>.world-first:only-child)::before,:root[data-site-theme="noon"] .world-crown-name::before{background-image:url(/tree-mark-noon.svg)}
 .world-crown-name{color:var(--ink);font:500 12px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.24em;text-transform:uppercase}
 .world-crown-line{padding-left:32px;color:var(--muted);font:italic 400 14px/1.4 Sophia,Georgia,'Times New Roman',serif}
 .world-names{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
-.world-stand{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
-.world-link{position:absolute;top:0;translate:0 -24px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:max-content;max-width:min(34ch,42vw);padding:6px 12px;border-radius:14px;color:inherit;text-align:start;text-decoration:none;pointer-events:auto;transition:background-color .35s,box-shadow .35s}
-.world-name{position:relative;color:var(--ink);font:400 clamp(19px,2.1vw,23px)/1.15 Sophia,Georgia,'Times New Roman',serif;text-shadow:0 0 18px var(--ground),0 0 4px var(--ground);transition:color .35s}
+.world-stand{visibility:hidden;position:absolute;left:0;top:0;width:0;height:0}
+.world-link{-webkit-tap-highlight-color:transparent;color:inherit;text-decoration:none;display:inline-flex;align-items:center;border-radius:4px;min-height:32px}
+.world-inspect{color:var(--accent);font:500 12px/1.5 system-ui,sans-serif;letter-spacing:.03em;margin-top:5px}
+.world-inspect:before{content:'⊕';margin-right:6px;font-size:15px}
+.world-fold:hover .world-inspect,.world-fold:focus-visible .world-inspect{text-decoration:underline;text-underline-offset:4px}
+.world-sign{position:absolute;top:-21px;display:flex;align-items:center;width:max-content;padding:4px 10px;border:1px solid transparent;border-radius:16px;pointer-events:auto;transition:background-color .24s}
+.world-name{position:relative;display:inline-flex;align-items:center;gap:10px;color:var(--ink);font:400 clamp(19px,2.1vw,26px)/1.15 Sophia,Georgia,'Times New Roman',serif;text-shadow:0 0 18px var(--ground),0 0 4px var(--ground);transition:color .35s}
+.world-name::before{content:'';width:.62em;height:.62em;flex:none;border-radius:50%;background:conic-gradient(var(--accent) var(--held,0turn),color-mix(in srgb,var(--muted) 63%,transparent) 0);mask:radial-gradient(circle,transparent 42%,black 48%)}
+.world-stand[data-side=left] .world-name{flex-direction:row-reverse}
+.world-stand.is-open .world-name::before{box-shadow:0 0 9px var(--accent)}
 .world-quest{position:absolute;top:2px;right:-6px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--ground);font:700 11px/1 system-ui,-apple-system,'Segoe UI',sans-serif}
 .world-quest[hidden]{display:none}
-.world-stand[data-side=right] .world-link{left:-4px}
-.world-stand[data-side=left] .world-link{right:-4px;align-items:flex-end;text-align:end}
+.world-stand[data-side=right] .world-sign{left:-4px}
+.world-stand[data-side=left] .world-sign{right:-4px}
 .world-stand[data-side=left] .world-quest{right:auto;left:-6px}
-/* The detail folds as one row: closed, it takes no room and no pointer, so a drag beneath a name reaches the Tree. */
-.world-detail{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s .4s}
-.world-fold{display:flex;flex-direction:column;overflow:hidden;min-height:0}
-.world-detail{grid-template-columns:1fr}
-.world-fold>span{display:block}
+/* Details have a place of their own. Opening one must never push another name or change a hit target. */
+.world-stand:not(.is-open) .world-detail{content-visibility:hidden}
+.world-detail{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));width:min(34vw,384px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s}
+.world-stand[data-side=left] .world-detail{left:4vw}
+.world-stand[data-side=right] .world-detail{right:max(80px,5vw)}
+.world-stand.is-open .world-detail{visibility:visible;opacity:1;pointer-events:auto}
+.world-fold{display:grid;width:100%;align-items:center;grid-template-columns:auto 1fr;gap:0 12px;color:inherit;text-align:inherit;cursor:pointer;font:inherit;padding:12px 16px;background:color-mix(in srgb,var(--ground) 87%,transparent);border:1px solid var(--rule);border-radius:16px}
+.world-fold>.home-tree{grid-area:1/1/5/2;width:clamp(52px,5vw,82px);height:auto;aspect-ratio:1}
+.world-fold>span:not(.home-tree){grid-column:2}
 .world-reason{color:var(--accent);font:italic 15px/1.45 Sophia,Georgia,'Times New Roman',serif}
 .world-summary{color:var(--text);font:15px/1.5 Sophia,Georgia,'Times New Roman',serif;text-wrap:balance}
 .world-graft{margin-top:2px;color:var(--muted);font:12px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.02em}
 .world-reason[hidden],.world-summary[hidden],.world-graft[hidden]{display:none}
-.world-stand.is-open .world-link{background:color-mix(in srgb,var(--ground) 72%,transparent);box-shadow:0 0 0 1px var(--rule),0 18px 50px -18px color-mix(in srgb,var(--ground) 90%,transparent);backdrop-filter:blur(6px)}
+.world.is-close .world-sign{background:color-mix(in srgb,var(--ground) 76%,transparent)}
+.world-stand.is-open .world-sign{background:color-mix(in srgb,var(--ground) 81%,transparent);border-color:var(--rule)}
 .world-stand.is-open .world-name,.world-link:focus-visible .world-name{color:var(--accent)}
-.world-stand.is-open .world-detail{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s}
-.world-detail{display:grid}
-.world-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.world-path{position:absolute;left:0;top:0;translate:-50% 0;padding:4px 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:12px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;pointer-events:none}
+.world-link:focus-visible,.world-fold:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Leave the moving stones in the drawing and keep their count clear of the centre strip. */
+.world-path{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));max-width:calc(50% - 80px);color:var(--muted);font:12px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;pointer-events:none}
 .world-path[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.world-detail,.world-link,.world-name,.world-crown{transition:none}}
-@media (max-width:620px){.home-bar{padding:12px 14px 0}.world-name{font-size:18px}.world-link{max-width:62vw}.world-crown-line{display:none}.world-crown{left:16px;top:14px}.world-crown-name{font-size:0;gap:0}}
-html[data-tos-android] .home-bar .home-select{min-height:44px}
-.world-fold>.home-tree{width:72px;height:72px;margin:2px 0 4px;overflow:visible}
-.world-stand[data-side=left] .world-fold>.home-tree{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.world-detail,.world-stand.is-open .world-detail,.world-sign,.world-name{transition:none}}
+/* Keep the controls clear of the crown and put the repository outside the pan area. */
+@media (max-width:860px){.home-bar .gh-link{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;min-height:44px}}
+@media (max-width:740px){.home-bar{padding:12px 14px 0;max-width:calc(100% - 62px);gap:6px}.home-select,.home-library{padding:0 10px}.world-name{font-size:18px;gap:6px}.world-sign{max-width:62vw}.world-crown-line{display:none}.world:has(>.world-first:only-child)::before,.world-crown,.world-path{left:max(16px,env(safe-area-inset-left))}.world-crown-name{font-size:0;gap:0}}
+html[data-tos-android] .home-bar .home-select,html[data-tos-android] .home-bar .home-library{min-height:44px}
+@media(max-width:1120px){
+  .world-fold{column-gap:9px;padding:9px 12px}
+  .world-summary,.world-reason{font-size:14px;line-height:1.35}
+}
+@media(max-width:920px),(max-height:640px){
+  .world{--world-detail-space:129px}
+  .world-name{font-size:clamp(15px,4.5vw,19px);gap:6px;text-shadow:0 1px 3px var(--ground),0 0 7px var(--ground)}
+  .world-stand[data-side] .world-detail{left:12px;right:12px;bottom:max(76px,calc(64px + env(safe-area-inset-bottom)));width:auto;max-width:408px;margin:auto}
+}
+@media(orientation:landscape) and (max-height:640px){
+  .world{--world-detail-space:0px;--world-detail-side:224px}
+  .world-stand[data-side] .world-detail{top:50%;bottom:auto;right:auto;translate:0 -50%;width:min(30vw,202px)}
+  .world-fold{display:flex;align-items:flex-start;flex-direction:column}
+  .world-fold>.home-tree{width:44px}
+  .world-crown-line{display:none}
+}
+@media(max-width:370px),(max-height:410px){
+  .world-fold{padding:8px 10px}
+  .world-fold>.home-tree{width:40px}
+  .world-summary,.world-reason,.world-graft{font-size:12px}
+  .world-sign{padding-inline:6px}
+  .world-name{font-size:15px}
+}
+.world.is-near :is(.world-names,.world-crown,.world-path,.world-canvas,.world-leaves,.world-ground,.world-heavens),body:has(.world.is-near) .home-bar{opacity:0;pointer-events:none}
+.world.is-near .world-names *{pointer-events:none}
+@media (max-width:370px){.home-bar{padding-right:8px;gap:4px;max-width:calc(100% - 68px)}.home-select,.home-library{padding:0 6px}}
+
+.world-leaves{position:absolute;inset:0;display:block;pointer-events:none}
+.world-motion,.world-reset{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:color-mix(in srgb,var(--ground) 62%,transparent);color:var(--ink);cursor:pointer}
+.world-motion:before{content:'';display:block;margin:auto;width:5px;height:12px;border-inline:2px solid}
+.world-motion[data-paused=true]:before{width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+:is(.world-motion,.world-reset):is(:hover,:focus-visible){color:var(--accent);border-color:currentColor}
+@media(max-width:860px){.world-motion{right:max(64px,calc(env(safe-area-inset-right) + 60px))}}
+
+.world-fold[aria-busy=true]{cursor:progress;opacity:.7}
+.home-bar .home-settings{display:grid;place-items:center;min-width:42px;padding:0;color:var(--ink)}
+
+.world-reset{bottom:max(64px,calc(env(safe-area-inset-bottom) + 48px));font:24px/1 system-ui,sans-serif}
+.world.is-near .world-reset{display:none}
+@media(max-width:920px),(max-height:640px){
+  .world-reset{left:14px;bottom:max(16px,env(safe-area-inset-bottom))}
+  .world-path{left:60px}
+}
+
+/* A sky stays put when the Tree turns. Its two shores meet at the projected waterline. */
+.world{background:radial-gradient(ellipse at 52% 70%,#274560,var(--ground) 86%)}
+.world-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.world-sky canvas{position:absolute;display:block;width:100%}
+.world-sky>canvas:first-child{height:var(--waterline,100%)}
+.world-sky canvas.world-water{bottom:0;height:calc(100% - var(--waterline) + 1px)}
+.world-sky canvas.world-ground{width:auto;transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){
+  .world:not(.is-still) :is(.world-canvas,.world-leaves,.world-names,.world-crown,.world-ground,.world-path,.world-heavens),body:has(.world:not(.is-still)) .home-bar{transition:opacity .17s ease}
+  .world:not(.is-still) .world-sky{transition:transform .48s cubic-bezier(.23,.68,.14,1)}
+  .world.is-near:not(.is-still) .world-sky{transform:scale(1.035)}
+}
+.home-bar .home-cycle{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--ink)}
+.home-cycle svg{color:var(--accent)}
+.home-cycle svg g,[data-site-theme=noon] .home-cycle svg>path{display:none}
+[data-site-theme=noon] .home-cycle svg g{display:inline}
+@media(max-width:920px){
+  .home-cycle span{display:none}
+  .home-bar :is(.home-cycle,.home-settings){min-width:38px;padding:0 6px}
+}
+@media(max-width:370px){
+  .home-bar{max-width:calc(100% - 54px);padding-left:0;gap:3px}
+  .home-bar :is(.home-cycle,.home-settings){min-width:34px;padding:0 4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not(:has(.world.is-still)) .home-cycle svg{transition:transform .75s ease}
+  [data-site-theme=noon] .home-cycle svg{transform:rotate(180deg)}
+}
+.world.is-still :is(.world-sign,.world-name,.world-detail){transition:none}

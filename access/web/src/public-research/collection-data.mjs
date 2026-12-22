@@ -1,10 +1,10 @@
 import {loadAntiquityCollection,loadBonsai} from './bonsai.mjs';
 import {loadRetainedMap} from '../corpus-reader/retained-library.mjs';
 import containedReadings from '../../../public-corpus/contained-reading-targets.v1.json' with {type:'json'};
+import {digest} from './prepare.mjs';
+import {publicIds,materialId} from './collection-address.mjs';
 
 const bi=(ru,en)=>({ru,en});
-const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),x=>x.toString(16).padStart(2,'0')).join('');
-const publicIds={apology:'tos.work.plato.apology',meno:'tos.work.plato.meno',ethics:'tos.work.aristotle.nicomachean-ethics'};
 // Reading availability is separate from saved material identity.
 // The retained library's map comes with the first binding (retained-library.mjs).
 let retainedIndex=null;
@@ -30,7 +30,6 @@ function retainedEntry(book,version,locator){
   const unitIds=[...new Set(matches.map(section=>section.unitId))];
   return unitIds.length===1?{documentId:book.documentId,versionId:version.versionId,revision:version.revision,unitId:unitIds[0],precision:'section-entry'}:null;
 }
-const materialId=entry=>entry.kind==='passage'?`antiquity:reading:${entry.id}`:entry.kind==='work'&&publicIds[entry.id]?`antiquity:work:${publicIds[entry.id]}`:`antiquity:catalog:${entry.id}`;
 const entries=collection=>[...collection.entities,...collection.eras,...collection.passages,...collection.questions,
   ...collection.terms.map(term=>({...term,id:`lexical:${term.id}`,lexical:true,meta:term.lemma,relatedIds:term.related.map(id=>`lexical:${id}`),sourceRefs:[{label:bi(term.source.title,term.source.title.replace('греческий словарь','Greek dictionary').replace('латинский словарь','Latin dictionary')),url:term.source.url}],readingSteps:term.uses.map(use=>({...use,parts:[use.part],title:bi(`${use.form} · ${use.citation}`,`${use.form} · ${use.citation}`)}))}))
 ].map(entry=>({...entry,legacyId:entry.id,materialId:materialId(entry),period:periods[entry.period]??entry.period,

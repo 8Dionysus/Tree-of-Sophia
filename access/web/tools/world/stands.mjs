@@ -86,10 +86,12 @@ export function worldInputs(root) {
 /** `virtual:tos-world`: the world as the browser reads it, rebuilt when a manifest or graft map changes. */
 export function worldPlugin({root}) {
   const id = 'virtual:tos-world';
+  let build = false;
   return {
     name: 'tos-world',
+    configResolved(config) { build = config.command === 'build'; },
     resolveId: candidate => candidate === id ? '\0' + id : null,
-    load(candidate) {
+    async load(candidate) {
       if (candidate !== '\0' + id) return null;
       const world = readWorld(root);
       for (const language of LANGUAGES.slice(2)) this.addWatchFile(join(root, 'bonsai', 'locales', `${language}.json`));
@@ -99,7 +101,26 @@ export function worldPlugin({root}) {
         const graft = manifest.modules?.find(module => module.format === 'tos.bonsai.identities.v1');
         if (graft) this.addWatchFile(join(root, 'bonsai', stand.id, graft.path));
       }
-      return `export default ${JSON.stringify(world)};`;
+      // A small card should not expand thousands of SVG instances on the last
+      // frame of growth. Keep the full illustration for the lens and flight.
+      const cards = [];
+      if (build) {
+        const {default: sharp} = await import('sharp');
+        for (const {id} of world.stands) {
+          const tree = join(root, 'access/web/public/trees', `${id}.svg`);
+          if (!existsSync(tree)) continue;
+          this.addWatchFile(tree);
+          const sizes = [];
+          for (const density of [2, 3]) {
+            // The largest card is 82 CSS pixels across (home.css).
+            const source = await sharp(tree).resize(82 * density).webp({lossless: true}).toBuffer();
+            const ref = this.emitFile({type: 'asset', name: `${id}-card-${density}x.webp`, source});
+            sizes.push(`import.meta.ROLLUP_FILE_URL_${ref}`);
+          }
+          cards.push(`${JSON.stringify(id)}:[${sizes.join(',')}]`);
+        }
+      }
+      return `export const cards={${cards.join(',')}};export default ${JSON.stringify(world)};`;
     },
     // The published site routes stand addresses by the same list (access/deploy/cloudflare-worker), so a new bonsai
     // with its page is reachable at its address with no route to add by hand.

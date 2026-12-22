@@ -24,7 +24,7 @@ export function rememberPlace(stand,href,{storage:given,now=()=>new Date().toISO
 export function keepPlace(stand,getAddress=()=>location.href,view=globalThis){
   const remember=()=>{try{const url=new URL(getAddress()??view.location.href,view.location.href);rememberPlace(stand,url.pathname+url.search+url.hash);}catch{}};
   remember();
-  view.addEventListener?.('pagehide',remember);view.addEventListener?.('hashchange',remember);
+  view.addEventListener?.('pagehide',remember,{capture:true});view.addEventListener?.('hashchange',remember);
   view.document?.addEventListener?.('visibilitychange',()=>{if(view.document.hidden)remember();});
   return remember;
 }

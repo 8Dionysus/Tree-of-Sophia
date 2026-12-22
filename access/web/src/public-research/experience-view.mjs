@@ -26,7 +26,7 @@ export function claimLine(text,limit=220){
 }
 
 /** Shared selection and history; the spatial view remains mounted in every mode. */
-export function mountResearchExperience({root,header,profile,locale=()=> 'ru',index,space,api,notebook,learning=true,onCognitive=()=>{}}={}){
+export function mountResearchExperience({root,header,profile,locale=()=> 'ru',index,space,api,notebook,learning=true,onCognitive=()=>{},onTitleChange=()=>{}}={}){
   if(!root||!header||!index||!space)throw new TypeError('Research experience requires root, header, index and space');
   const key=`tos.public-research.experience.v1.${profile}`;
   const t=key=>{const pair=labels[key];if(!pair)return key;return resolveLocale(locale())==='ru'?pair[0]:localeText(pair[1],locale());};
@@ -214,7 +214,7 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   let contentsFocus=null;
   function toContents(focus=null){rememberScroll();state.id=null;contentsFocus=focus;writeUrl(true);render();save();if(!focus)window.scrollTo(0,0);}
   function render(){
-    if(disposed)return;const token=++renderToken;
+    if(disposed)return;const token=++renderToken;const selected=state.id?index.get?.(state.id):null;onTitleChange(selected?title(selected):null);
     for(const [mode,btn] of modeButtons){btn.replaceChildren(make('span','rb-mode-name',t(mode)),make('span','rb-mode-note',t(`${mode}Note`)));btn.title=t(`${mode}Note`);btn.setAttribute('aria-pressed',String(mode===state.mode));}
     modeCurrent.textContent=t(state.mode);modeCurrent.setAttribute('aria-label',`${t('mode')}: ${t(state.mode)}`);more.setAttribute('aria-label',t('more'));more.title=t('more');header.dataset.mode=state.mode;
     back.replaceChildren(make('span','rb-glyph','←'),make('span','rb-label',t('back')));forward.replaceChildren(make('span','rb-label',t('forward')),make('span','rb-glyph','→'));back.title=t('back');forward.title=t('forward');back.disabled=state.cursor<=0;forward.disabled=state.cursor>=state.stack.length-1;

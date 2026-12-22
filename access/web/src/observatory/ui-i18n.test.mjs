@@ -1,10 +1,10 @@
-import {test,expect,afterEach} from 'vitest';
+import {test,expect,afterEach,vi} from 'vitest';
 import fs from 'node:fs';
 import ts from 'typescript';
 import {UI_CATALOG} from './ui-catalog.mjs';
 import {t,ui,uiComputed,setUiLanguage,uiLanguage} from './ui-i18n.mjs';
 
-afterEach(()=>setUiLanguage('ru'));
+afterEach(()=>{setUiLanguage('ru');vi.unstubAllGlobals();});
 test('switching UI language updates marked messages while preserving raw source and user wording',()=>{
   const source='Настройки',userNote='Поиск',message=ui('Для: {0}',[source]),action=ui('Настройки');
   expect(String(action)).toBe('Настройки');
@@ -13,6 +13,16 @@ test('switching UI language updates marked messages while preserving raw source 
   expect(source).toBe('Настройки');expect(userNote).toBe('Поиск');
   expect(t('Для: {0}',['<img src=x onerror=alert(1)>'])).toBe('Para: <img src=x onerror=alert(1)>');
   expect(()=>setUiLanguage('xx')).toThrow();expect(uiLanguage()).toBe('es');
+});
+test('rebinding interface language preserves the owning page title',async()=>{
+  const title='Лев · Заратустра · Древо Софии';
+  const document={documentElement:{lang:'ru'},title,dispatchEvent:vi.fn()};
+  vi.stubGlobal('document',document);
+  vi.stubGlobal('CustomEvent',class{constructor(type,init){this.type=type;this.detail=init.detail;}});
+  setUiLanguage('en');
+  await vi.waitFor(()=>expect(document.dispatchEvent).toHaveBeenCalled());
+  expect(document.documentElement.lang).toBe('en');
+  expect(document.title).toBe(title);
 });
 test('derived labels and plural forms use the current interface language',()=>{
   const label=ui('Источники').toLowerCase(),count=uiComputed(()=>new Intl.PluralRules(uiLanguage()).select(21));

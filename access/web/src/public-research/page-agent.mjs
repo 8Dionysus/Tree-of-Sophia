@@ -1,3 +1,4 @@
+import {articleHref,editionHref,publicRange} from '../corpus-reader/public-links.mjs';
 import {createPageCommandRegistry} from '../page-commands.ts';
 import {actJournalTools} from '../act-journal/agent-tools.mjs';
 import {createWebMCPAdapter} from '../webmcp.ts';
@@ -15,7 +16,7 @@ import {createReference,validateReference,referenceDocumentId,referenceVersionId
 const SOURCE_CURSOR='tos-bonsai-source-1.';
 
 /** Read the cited selection without substituting another work or losing its end. */
-export async function readResearchSource({index,provider,fragments},input,{signal}={}){
+export async function readResearchSource({index,provider,fragments,published=false},input,{signal}={}){
   const limit=input.limit??8;
   if(!Number.isSafeInteger(limit)||limit<1||limit>20)throw new TypeError('Choose a source window limit from 1 to 20.');
   if(Boolean(input.reference)===Boolean(input.item_id))throw new TypeError('Choose one exact passage ID or native reference.');
@@ -51,7 +52,12 @@ export async function readResearchSource({index,provider,fragments},input,{signa
       exactReference:createReference({source:range.source,versionId:range.versionId,unitId:unit.id,start:selected.start,end:selected.end})});
   }
   const next=offset+units.length,complete=next===range.selections.length;
-  return {...binding,units,total:range.selections.length,rangeComplete:complete,
+  const address=published&&await publicRange(range);
+  if(address)for(const unit of units){
+    const path=editionHref(address.version,unit);
+    if(path)unit.public_path=path;
+  }
+  return {...binding,units,...(address?.quote?{public_path:address.quote}:{}),total:range.selections.length,rangeComplete:complete,
     nextCursor:complete?null:SOURCE_CURSOR+encodeURIComponent(JSON.stringify({binding,offset:next}))};
 }
 
@@ -74,14 +80,24 @@ export function connectResearchPage({index,space,experience,session,api,workspac
   const context=()=>({mode:'philosophy',view_id:`bonsai:${api.profile}`,graph_mode:'nodes',index_revision:selectedState().revision,selected:selection(),path_start_node_id:null,active_layers:[experience.getState().mode,...viewLayers()],active_predicates:[],deep_link:location.href,research_workspace:summary()});
   // The presence layer and lens join the experience mode among the active layers; the full view state has its own tool.
   function viewLayers(){const state=viewState();return state?[`presence:${state.presence_layer}`,...(state.lens?[`lens:${state.lens}`]:[])]:[];}
-  const readSource=async(input,options)=>{const resolved=await versionContext(input);return readResearchSource({index:resolved.index,provider:api.provider,fragments:space.fragments},input,options);};
+  const isPublished=resolved=>targetDocument.body?.dataset?.publicEntry==='enabled'&&resolved.index.revision===index.revision;
+  const readSource=async(input,options)=>{
+    const resolved=await versionContext(input);
+    return readResearchSource({index:resolved.index,provider:api.provider,fragments:space.fragments,
+      published:isPublished(resolved)},input,options);
+  };
   let registry;
   const handlers={
     'tos.page.select':async input=>{const resolved=await versionContext(input),id=input.item_id??input.id;if(!resolved.index.get(id))throw new TypeError('Unknown item ID');experience.open(id,{revision:resolved.index.revision});return selection();},
     'tos.page.open-view':async input=>{const resolved=await versionContext(input),id=input.focus_id??input.focus;if(id&&!resolved.index.get(id))throw new TypeError('Unknown item ID');experience.setMode(input.view_id??input.view??'reference');if(id)experience.open(id,{revision:resolved.index.revision});return context();},
     'tos.page.search':async input=>{const resolved=await versionContext(input),found=resolved.index.search(input.query??'',{limit:input.limit??30});return {query:input.query,index_revision:resolved.index.revision,result_count:found.length,results:found.map(item=>({id:item.id,revision:item.revision,kind:item.kind,label:localeValue(item.title,locale()),summary:item.owner,review_posture:item.record?.assessment?.verdict??'proposal'}))};},
     'tos.page.inspect-selection':async input=>{const state=selectedState(),resolved=await versionContext({...input,revision:input.revision??state.revision});return resolved.index.inspect(state.id);},
-    'tos.page.research-item':async input=>{const resolved=await versionContext(input),result=resolved.index.inspect(input.id);if(!result)throw new TypeError('Unknown research item');return result;},
+    'tos.page.research-item':async input=>{
+      const resolved=await versionContext(input),result=resolved.index.inspect(input.id);
+      if(!result)throw new TypeError('Unknown research item');
+      const path=isPublished(resolved)&&await articleHref(api.profile,result.id,locale());
+      return path?{...result,public_path:path}:result;
+    },
     'tos.page.research-operation':input=>runResearchOperation(input.request),
     'tos.page.read-source':readSource,
     'tos.page.cognitive-next':(input,{signal})=>session.dispatch('next-event',input,signal),
@@ -106,7 +122,7 @@ export function connectResearchPage({index,space,experience,session,api,workspac
   const extra=[
     tool('tos.bonsai.research-item','tos.page.research-item','Read an exact subject, statement, relation or passage with its version, dependencies and backlinks. Defaults to the selected revision; pass revision from a session event to bind its exact index. Unavailable versions fail explicitly.',idSchema,undefined,true),
     tool('tos.bonsai.research-operation','tos.page.research-operation','Run the same explicit, versioned research operation as the calculations panel. Read the input records first; the result retains its request and explanation.',schema({request:{type:'object'}},['request']),undefined,true),
-    tool('tos.bonsai.read-source','tos.page.read-source','Read exact public witness words. Provide one passage item_id from research-item dependencies or its native reference. Defaults to the selected revision; pass revision from the event when reading its grounds. Passage results preserve selected ranges in Unicode code points. Repeat with the same item_id, revision and nextCursor as cursor until rangeComplete is true.',schema({item_id:str,revision:str,reference:{type:'object'},cursor:{type:'string',maxLength:8192},limit:{type:'integer',minimum:1,maximum:20}}),undefined,true),
+    tool('tos.bonsai.read-source','tos.page.read-source','Read exact public witness words. When available, public_path links to the full quotation and each returned unit links to its own context. Provide one passage item_id from research-item dependencies or its native reference. Defaults to the selected revision; pass revision from the event when reading its grounds. Passage results preserve selected ranges in Unicode code points. Repeat with the same item_id, revision and nextCursor as cursor until rangeComplete is true.',schema({item_id:str,revision:str,reference:{type:'object'},cursor:{type:'string',maxLength:8192},limit:{type:'integer',minimum:1,maximum:20}}),undefined,true),
     tool('tos.bonsai.session-context','tos.page.cognitive-next','Read the question, assistance level and selected subject without changing connection state. Defaults to the selected revision; optional revision reads that exact retained index.',schema({revision:str}),input=>({...input,peek:true,timeout_ms:0}),true),
     tool('tos.bonsai.session-join','tos.page.cognitive-action','Join or resume this notebook session in one active host task. Continue reading session-next and respond to the human actions until paused.',schema({session_id:str},['session_id']),input=>({...input,action:'join'})),
     tool('tos.bonsai.session-next','tos.page.cognitive-next','Wait for the next human action (up to 20 seconds). Empty waiting result means repeat in the same active host task. After responding continue waiting. Every event binds exact question and index revisions.',schema({session_id:str,after_event_id:str,timeout_ms:{type:'integer',minimum:0,maximum:SPACE_LIMITS.agent_settle_max_ms}}),undefined,true),

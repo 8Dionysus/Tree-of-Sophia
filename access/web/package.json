@@ -9,6 +9,16 @@
     "build:android": "vite build --mode android",
     "prebuild:android": "node ../../bonsai/lib/history.mjs capture ../..",
     "build:public-research": "vite build --mode public-research",
+    "postbuild:public-research": "node tools/discovery/build.mjs && npm run discovery:verify",
+    "discovery:verify": "node --experimental-strip-types tools/discovery/verify.mjs",
+    "discovery:live": "node tools/discovery/verify-live.mjs",
+    "discovery:gsc": "node tools/discovery/demand-gsc.mjs",
+    "discovery:inspect": "node tools/discovery/demand-inspect.mjs",
+    "discovery:compare": "node tools/discovery/demand-compare.mjs",
+    "discovery:copies": "node tools/discovery/copy-review.mjs",
+    "discovery:wikisource": "node tools/discovery/wiki-review.mjs",
+    "discovery:demand": "node tools/discovery/demand-cli.mjs",
+    "discovery:receive": "node tools/discovery/demand-report.mjs",
     "budget": "node tools/first-view-budget.mjs dist",
     "budget:public-research": "node tools/first-view-budget.mjs ../deploy/cloudflare-worker/dist-public-research",
     "test": "vitest run",
@@ -26,7 +36,9 @@
     "sigma": "3.0.3"
   },
   "devDependencies": {
+    "fflate": "0.8.2",
     "happy-dom": "^21.0.4",
+    "sharp": "0.34.5",
     "typescript": "5.9.3",
     "vite": "7.3.6",
     "vitest": "4.1.11"

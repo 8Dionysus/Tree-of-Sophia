@@ -100,6 +100,42 @@ export function zarathustraBook({core={},routes=[],questions=[],chapters=[],part
   return createBook({parts,library,through});
 }
 
+const entry=({id,title})=>({key:id,id,title});
+
+/** A question opens the readings that follow it. The same work and its source places
+ * stand under their author, in the order used by the sources lens. */
+export function aestheticsBook(nodes,authors){
+  const items=byId(nodes),named=id=>entry(items.get(id));
+  const areas=nodes.filter(node=>node.route).map(node=>({...entry(node),line:node.question,
+    children:node.route.steps.map((step,index)=>({...named(step.nodeId),n:index+1}))}));
+  const concepts=nodes.filter(node=>node.kind==='concept').map(entry);
+  const library=[{key:'authors',title:bi('Авторы','Authors'),children:authors.map(({id,works})=>({
+    ...(id?named(id):{key:'texts',title:BOOK_PARTS.texts}),
+    children:works.map(work=>({...named(work.id),children:work.up.map(named)})),
+  }))}];
+  return createBook({parts:[
+    {key:'questions',title:BOOK_PARTS.questions,stratum:'crown',children:areas},
+    {key:'concepts',title:BOOK_PARTS.concepts,stratum:'concepts',children:concepts,flat:true},
+    {key:'texts',title:BOOK_PARTS.texts,stratum:'texts',children:library,library:true},
+  ],library});
+}
+
+/** The founding row places a member once in the index. The card keeps the other rows. */
+export function populationBook(nodes){
+  const regions=nodes.filter(node=>node.region&&!node.batch);
+  const byRegion=new Map(),byBatch=new Map();
+  for(const node of nodes){
+    if(!node.batch&&!node.home)continue;
+    const map=node.batch?byRegion:byBatch,key=node.batch?node.region:node.home;
+    if(!map.has(key))map.set(key,[]);
+    map.get(key).push(node);
+  }
+  const library=regions.map(region=>({...entry(region),
+    children:(byRegion.get(region.region)??[]).map(node=>({...entry(node),children:(byBatch.get(node.batch)??[]).map(entry)})),
+  }));
+  return createBook({parts:[{key:'regions',title:bi('Регионы','Regions'),children:regions.map(entry),flat:true}],library});
+}
+
 /** The ways through a book: where an address stands in it, and the entries before and after it. `through` names the
  * subjects that run through the whole library. */
 export function createBook({parts=[],library=[],through=[]}={}){

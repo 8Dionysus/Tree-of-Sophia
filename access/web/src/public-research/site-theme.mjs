@@ -6,7 +6,10 @@ import './site-theme.css';
 export {THEMES,SYSTEM_NAME,SYSTEM_THEME};
 const darkQuery=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):null;
 /** The reader's choice: a theme of the site, or the system's. */
-export const themeChoice=()=>{try{const id=localStorage.getItem(THEME_KEY);return themeById(id)?id:SYSTEM_THEME;}catch{return SYSTEM_THEME;}};
+export const themeChoice=()=>{
+  if(globalThis.document?.documentElement.hasAttribute('data-system-theme'))return SYSTEM_THEME;
+  try{const id=localStorage.getItem(THEME_KEY);return themeById(id)?id:SYSTEM_THEME;}catch{return SYSTEM_THEME;}
+};
 export const currentTheme=()=>themeById(document.documentElement.getAttribute(THEME_ATTRIBUTE))?.id??DEFAULT_THEME;
 
 /** Show the page in the theme `id`, or in the system's with `system`; the reader's choice is kept for every page of the site. */

@@ -28,15 +28,24 @@ function firstView(page){
     if(!address||/^(?:[a-z]+:)?\/\//i.test(address))continue;
     const file=fileOf(address);if(file)files.add(file);else missing.push(address);
   }
-  return {files:[...files],bytes:[...files].reduce((sum,file)=>sum+statSync(file).size,0),missing};
+  return {files:[...files],bytes:[...files].reduce((sum,file)=>sum+statSync(file).size,0),missing,hasPublicEntry:/\bdata-entry-status\b/i.test(html)};
 }
 
+// The public entry generator adds these two helpers after Vite's ordinary build.
+// Check their projected cost there too, before publication has the full corpus.
+const publicEntryBytes=['entry-status.js','entry-status.css']
+  .reduce((sum,name)=>sum+statSync(join(here,'..','public',name)).size,0);
 let failed=false;
 for(const [page,limit] of Object.entries(budget.pages)){
   if(!existsSync(join(dist,page))){console.error(`${page}: absent from ${dist}`);failed=true;continue;}
   const view=firstView(page),over=view.bytes>limit.max_bytes;
   const largest=view.files.map(file=>[statSync(file).size,relative(dist,file)]).sort((a,b)=>b[0]-a[0])[0];
   console.log(`${over?'over':'within'} ${page}: ${view.bytes} of ${limit.max_bytes} bytes in ${view.files.length} files${largest?`; largest ${largest[1]} ${largest[0]}`:''}`);
+  if(!view.hasPublicEntry){
+    const projected=view.bytes+publicEntryBytes,publicOver=projected>limit.max_bytes;
+    console.log(`${publicOver?'over':'within'} ${page} with public entry: ${projected} of ${limit.max_bytes} bytes`);
+    if(publicOver)failed=true;
+  }
   if(view.missing.length){console.error(`${page}: names files the build lacks: ${view.missing.join(', ')}`);failed=true;}
   if(over)failed=true;
 }

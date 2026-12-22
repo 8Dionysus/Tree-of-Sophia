@@ -7,6 +7,7 @@
 // has authored; an empty part is left out.
 
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
+import {articleHref} from '../corpus-reader/public-links.mjs';
 import {drawTree} from './reference-tree.mjs';
 import {keepQuotesOnce} from './quote-once.mjs';
 import './reference-book.css';
@@ -29,7 +30,7 @@ const W={
   openEnd:{ru:'Здесь ветвь остаётся открытой',en:'The branch stays open here'},
   branchQuestions:{ru:'Вопросы ветви',en:'Questions of the branch'},voices:{ru:'Ответы голосов',en:'Answers of the voices'},
   readingsOfPlace:{ru:'Прочтения этого места',en:'Readings of this passage'},passage:{ru:'Место',en:'The passage'},
-  reading:{ru:'Прочтение',en:'Reading'},links:{ru:'Связи',en:'Links'},
+  reading:{ru:'Прочтение',en:'Reading'},readings:{ru:'Прочтения',en:'Readings'},links:{ru:'Связи',en:'Links'},
   apparatus:{ru:'Источники и упоминания',en:'Sources and mentions'},sources:{ru:'Источники',en:'Sources'},mentions:{ru:'Где упоминается',en:'Where it is mentioned'},
   previous:{ru:'Предыдущая статья',en:'Previous article'},next:{ru:'Следующая статья',en:'Next article'},
   ofTotal:{ru:'{0} из {1}',en:'{0} of {1}'},
@@ -112,10 +113,10 @@ export function createReferenceBook(source){
     const cover=make('header','rb-cover'),name=make('h1','rb-book-title',tr(source.intro?.title)),tabs=make('nav','rb-tabs');
     tabs.setAttribute('aria-label',w('parts'));
     for(const key of ['contents','index','library']){const button=action(w(key),()=>setTab(key,target),'rb-tab');button.setAttribute('aria-current',String(key===tab));tabs.append(button);}
-    const note=tab==='index'?w('indexNote'):tab==='library'?w(profile==='antiquity'?'libraryNoteAntiquity':'libraryNoteZarathustra'):w(profile==='antiquity'?'contentsNoteAntiquity':'contentsNoteZarathustra');
+    const note=tab==='index'?w('indexNote'):!['antiquity','zarathustra'].includes(profile)?'':tab==='library'?w(profile==='antiquity'?'libraryNoteAntiquity':'libraryNoteZarathustra'):w(profile==='antiquity'?'contentsNoteAntiquity':'contentsNoteZarathustra');
     // The tabs and the search share one row: the ways into the book and the way straight to a subject.
     const row=make('div','rb-tabs-row');row.append(tabs,make('div','rb-tools'));
-    cover.append(name,make('p','rb-book-note',note),row);root.append(cover);
+    cover.append(name);if(note)cover.append(make('p','rb-book-note',note));cover.append(row);root.append(cover);
     const grid=make('div','rb-contents-grid'),main=make('div','rb-contents-main');grid.append(main);root.append(grid);
     // The tree stands beside the contents; an entry pointed at lights its stars in it.
     figure=null;
@@ -265,7 +266,17 @@ export function createReferenceBook(source){
     endsOf(text,id);
     const line=source.sourceLine(id);if(line)text.append(plainNames(make('p','rb-source',line)));
     const facts=make('div','rb-facts');source.facts(facts,id);if(facts.childElementCount)text.append(facts);
-    text.append(actionsOf(id));
+    const actions=actionsOf(id);
+    text.append(actions);
+    if(document.body.dataset.publicEntry==='enabled'){
+      const lang=resolveLocale(locale());
+      articleHref(profile,id,lang).then(href=>{
+        if(!href)return;
+        const address=make('a','rb-source-link',lang==='ru'?'Постоянная страница':localeText('Permanent page',lang));
+        address.href=href;
+        actions.append(address);
+      });
+    }
     // The opening — the question, the lead with its grounds, the book's own formula — runs the width of the text
     // and its margin under the head; the body follows it.
     const opening=make('div','rb-opening'),body=make('div','rb-body');

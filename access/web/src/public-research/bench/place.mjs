@@ -40,6 +40,11 @@ export function rangeOf(cite,chapter,language=PIVOT){
   const a=index.get(cite.u[0]),b=index.get(cite.u.at(-1));if(a===undefined||b===undefined)return null;
   return {a:Math.min(a,b),b:Math.max(a,b),s:Number.isInteger(cite.s)?cite.s:0,e:Number.isInteger(cite.e)?cite.e:list[Math.max(a,b)].raw.length};
 }
+/** Chapter and inclusive paragraph numbers in the original. */
+export function passageAddress(cite,chapter){
+  const {a,b}=rangeOf(cite,chapter);
+  return cite.c+':'+(a+1)+(a===b?'':'–'+(b+1));
+}
 /** How near two places of one chapter lie: the same words, the same paragraph, or only the same chapter. */
 export function nearness(x,y){
   if(!x||!y)return null;
