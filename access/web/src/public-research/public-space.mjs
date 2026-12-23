@@ -1,3 +1,4 @@
+import {touchControls} from '../view-gestures.mjs';
 import {preparedFog} from './map-preparation.mjs';
 import {downloadText} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,copyLocale,localeText,localeValue} from './locale.mjs';
@@ -52,6 +53,8 @@ import {chapterName,citesOf,createFragments} from './fragments.mjs';
 import {passageAddress,wordsOf} from './bench/place.mjs';
 import {createStandOrigin} from './word-origin-menu.mjs';
 import {coreContext} from './core-projection.mjs';
+import {appendReading,distinctPlaces,readingWord} from './link-reading.mjs';
+import {batchOfRow} from './population-library.mjs';
 import {createCoreView} from './core-view.mjs';
 import '../../constructor/style.css';
 import './public-space.css';
@@ -325,6 +328,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   const crumbNav=el('nav','ps-crumbs');crumbNav.setAttribute('aria-label',t('orientation'));const crumbList=el('ol','ps-crumb-list');crumbNav.append(crumbList);
   crumbRow.append(titleHeading,crumbNav);heading.append(kicker,crumbRow);
   const mapTools=el('div','ps-map-tools');mapTools.setAttribute('role','toolbar');mapTools.setAttribute('aria-label',t('mapTools'));
+  touchControls(mapTools,'[data-tool=zoomIn],[data-tool=zoomOut],[data-tool=fit]');
   const deck=el('section','ps-route-dock');deck.hidden=true;
   const relationBar=el('section','relation-bar ps-relations');
   const relationToggle=button(t('filter'),'relation-toggle');
@@ -340,6 +344,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // The reading column holds the space's overview, an open branch or route, or the chosen star.
   // On a narrow screen it becomes a sheet whose top bar always stays in reach.
   const reading=el('aside','reading ps-panel ps-column');reading.hidden=true;
+  touchControls(reading,'.ps-column-title,button[data-layer-close],.ps-trail-step,.ps-card-navigation summary,.ps-link-row-verb,.ps-link-row-end,.ps-link-end');
   const panelTop=el('div','reading-top'),panelTitle=button('','eyebrow ps-column-title'),panelClose=button('×','icon');panelClose.setAttribute('aria-label',t('close'));panelClose.dataset.layerClose='';
   // The card of a star or a link expands over the whole screen and folds back beside the sky.
   const panelBench=button('','icon ps-bench-toggle'),panelTools=el('div','ps-column-tools');panelBench.hidden=true;panelBench.addEventListener('click',()=>toggleBench());
@@ -350,11 +355,36 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   const panelCompare=subjectTool('compare',first=>beginCompare(first)),panelConnect=subjectTool('connect',first=>beginConnect(first));
   panelTools.append(panelCompare,panelConnect,panelAdd,panelBench,panelClose);panelTop.append(panelTitle,panelTools);
   const panelContent=el('div','ps-panel-content');
+  // A card points at the live map. Only a click follows the link or changes the camera.
+  let cardPoint=null;
+  function pointFromCard(target){
+    const next=target?.closest?.('[data-card-edge]')??null;
+    if(next===cardPoint)return;
+    cardPoint=next;
+    sky?.previewCard(next?.dataset.cardEdge??null,next?.dataset.cardStar??null);
+  }
+  panelContent.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')pointFromCard(e.target);});
+  panelContent.addEventListener('pointerout',e=>{if(e.pointerType!=='touch')pointFromCard(e.relatedTarget);});
+  panelContent.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))pointFromCard(e.target);});
+  panelContent.addEventListener('focusout',()=>pointFromCard(null));
   // A measuring lens keeps its own controls at the top of the column: the concept traced through time, the criterion of proximity.
   const lensControls=el('div','ps-lens-controls');lensControls.hidden=true;
   // The reader's own path through the cards, as the research history keeps it: the cards laid before this one, and the
   // way back and forward along them.
   const trailBar=el('nav','ps-trail');trailBar.hidden=true;trailBar.setAttribute('aria-label',t('trail'));let trail=null;
+  // The same subject can be visited twice from different links. Keep the
+  // return point with that visit, out of the notebook and shared addresses.
+  const cardVisits=new WeakMap();
+  panelContent.addEventListener('click',event=>{
+    const row=event.target.closest('[data-card-edge]');
+    if(!row||!trail?.entry||interaction)return;
+    cardVisits.set(trail.entry,{subject:columnSubject,lens,edge:row.dataset.cardEdge,star:row.dataset.cardStar,
+      top:row.getBoundingClientRect().top-reading.getBoundingClientRect().top,
+      width:shell.clientWidth,height:shell.clientHeight,sheetFull,
+      pose:treeView()?sky.capturePose():null,open:!!row.closest('details[open]'),
+      counter:!!panelContent.querySelector('.ps-reading-options button:last-child[aria-pressed=true]'),
+      keyboard:event.detail===0,verb:!!event.target.closest('.ps-link-row-verb')});
+  },true);
   reading.append(panelTop,trailBar,lensControls,deck,panelContent);
   const columnTab=button('','ps-column-tab');columnTab.hidden=true;columnTab.append(el('span',''));
   const personal=el('aside','reading ps-panel ps-personal');personal.hidden=true;
@@ -679,8 +709,10 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // A section entry opens the edition section that contains the passage; say so instead of 'open the work'.
   const sectionEntry=source=>!source?.exact&&!!source?.binding?.unitId;
   function sourceActionLabel(source){return source.containerTitle?`${t('readWithin')} ${tr(source.containerTitle,locale())} · ${tr(source.containerLocator,locale())}`:t(source.exact?'openExact':sectionEntry(source)?'openSection':'openWork');}
-  function isBasedOn(edge){return String(edge.id).startsWith('atlas:antiquity:reading-source:')&&edge.kind==='supports'&&String(edge.from).includes('antiquity:reading:')&&String(edge.to).includes('antiquity:source:');}
-  function relationName(edge,inverse=false){if(edge.proposalId||edge.coreRecord)return tr(edge.label,locale());return isBasedOn(edge)?t(inverse?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation');}
+  function isBasedOn(edge){
+    return edge.kind==='supports'&&/^(antiquity|aesthetics):reading-source:/.test(bareEdgeId(edge.id));
+  }
+  function relationName(edge,inverse=false){if(edge.proposalId||edge.coreRecord||edge.routeStep)return tr(edge.label,locale());return isBasedOn(edge)?t(inverse?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation');}
   function personalProposals(ownerId){
     if(!ownerId)return [];
     return (workspace?.getState?.()?.proposals??personalState?.proposals??[]).filter(item=>item.parentHypothesisId===ownerId||item.targetId===ownerId||item.fromId===ownerId||item.toId===ownerId);
@@ -1110,7 +1142,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       if(!shown.has(from)||!shown.has(to)||pairs.has(`${from}|${to}`)||(!all&&!enabled.has(edge.kind)))continue;
       pairs.add(`${from}|${to}`);pairs.add(`${to}|${from}`);
       const style=styleOf(edge.kind),rest=about(edge.from,edge.to);
-      projected.edges.push({id:edge.id,from,to,kind:edge.kind,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:1,...(rest?{baseAlpha:.16}:{latent:true})});
+      projected.edges.push({id:edge.id,from,to,kind:edge.kind,routeStep:edge.routeStep,voice:edge.voice,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:1,...(rest?{baseAlpha:.16}:{latent:true})});
     }
     scaleChoice=selected;
     projected.clusters=gathering.names.map(name=>({...name}));projected.backdrop=gathering.lines;projected.shade=gathering.shade??null;
@@ -1196,7 +1228,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       const from=graphIdForMaterial(edge.from),to=graphIdForMaterial(edge.to);
       if(!shown.has(from)||!shown.has(to)||pairs.has(`${from}|${to}`)||(!all&&!enabled.has(edge.kind)))continue;
       const style=styleOf(edge.kind),rest=Number.isFinite(edge.rest)?edge.rest:null;
-      projected.edges.push({id:edge.id,from,to,kind:edge.kind,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:style.weight??1,via:edge.via,...(rest===null?{latent:true}:{baseAlpha:rest})});
+      projected.edges.push({id:edge.id,from,to,kind:edge.kind,routeStep:edge.routeStep,voice:edge.voice,label:tr(edge.label,locale()),color:style.color??RELATIONS[edge.kind]?.color,dash:style.dash,weight:style.weight??1,via:edge.via,...(rest===null?{latent:true}:{baseAlpha:rest})});
     }
     scaleChoice=selected;
     projected.clusters=treeLayout.names.map(name=>({id:name.id,title:tr(name.title,locale()),subtitle:'',center:name.center,...(name.anchor?{guide:{point:name.anchor,color:name.color}}:{}),...(name.color?{color:paint(name.color)}:{}),tone:name.kind,...(name.kind==='stratum'?{variant:'edge'}:name.kind==='group'?{}:{recede:true}),...(name.kind==='path'?{yields:true}:{})}));
@@ -1768,17 +1800,138 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     parent.append(box);
   }
   // The card is drawn into the column, or into a window of the workbench (`into`), where what it names opens on the bench (`pane`).
+  function lineStyle(element,edge){
+    const style=styleOf(edge.kind);
+    element.style.setProperty('--relation-color',paint(edge.color??style.color??'#a5b7cf'));
+    element.style.setProperty('--relation-dash',edge.dash??style.dash??'solid');
+    element.style.setProperty('--relation-width',Math.max(1,Math.round(edge.weight??style.weight??1))+'px');
+  }
+  function nodeName(node){return label(node?.ownerType==='personal-hypothesis'?node:matForNode(node)??node);}
+  const readingLabel=key=>readingWord(key,locale());
+  // Preview and open the very same directed record. A source link can
+  // identify one passage of a longer reading, never all its siblings.
+  function cardSource(edge){
+    const move=edge.routeStep?.move;
+    return atlasEdgeFor(move?.edgeId??edge.id)??move??edge;
+  }
+  function linkBasis(edge){
+    if(edge.ownerType||edge.proposalId)return null;
+    const source=cardSource(edge),record=edge.coreRecord??source.coreRecord;
+    const from=materialOfGraph(edge.from),to=materialOfGraph(edge.to);
+    if(record)return coreView?.linkPreview(record);
+    if(profile==='population'){
+      if(to?.batch&&from?.region===to.region)return {kind:readingLabel('register'),reason:readingLabel('region')+' · '+to.batch};
+      const member=bonsai?.population?.members?.[(from?.batch?to:from)?.legacyId],batch=from?.batch??to?.batch;
+      const rows=member?.grew_from?.filter(row=>batchOfRow(row)===batch);
+      if(rows?.length)return {kind:readingLabel('register'),reason:readingLabel('rows')+' · '+rows.join(', ')};
+    }
+    if(isBasedOn(edge)&&to&&(from?.sourceNodeId===to.id||from?.sourceNodeIds?.includes(to.id))){
+      const cites=profile==='aesthetics'?citesOf(to.body):citesOf(from.body);
+      return {kind:readingLabel('reading'),reason:tr(from.body,locale()),places:distinctPlaces(cites)};
+    }
+    const body=source.body??edge.body,inquiry=source.inquiry??edge.inquiry;
+    const warrant=tr(inquiry?.warrant,locale()),statement=tr(body,locale());
+    const grounds=inquiry?.grounds??[];
+    const places=distinctPlaces(citesOf(inquiry?.warrant),citesOf(body),grounds.flatMap(citesOf));
+    // If the comparison itself is only a pair of citations, the route
+    // supplies a question and the two readings. Keep their attribution.
+    if(!warrant&&!statement&&isAuthoredTransition(edge)){
+      const branch=routes.find(item=>item.transitions?.some(turn=>turn.id===bareEdgeId(edge.id)));
+      const steps=[from,to].map(node=>branch?.steps?.find(item=>item.nodeId===node?.id));
+      const question=tr(steps[0]?.question,locale())||tr(branch?.question,locale());
+      if(question)return {reason:question,kind:readingLabel('comparison')+' · '+t('questionLabel'),places,steps};
+    }
+    const reason=warrant||statement||tr(edge.voice,locale());
+    if(!reason&&!places.length&&!inquiry&&edge.routeStep?.title)
+      return {kind:readingLabel('route'),reason:readingLabel('routeNote')+' «'+tr(edge.routeStep.title,locale())+'».'};
+    return {reason,places,inquiry,also:warrant&&statement!==warrant?statement:'',
+      kind:source.posture==='proposed editorial comparison'||isAuthoredTransition(edge)?readingLabel('comparison'):''};
+  }
+  let basisSerial=0;
+  function addBasisPreview(row,verb,edge){
+    const basis=linkBasis(edge);
+    if(!basis)return;
+    const line=[basis.kind,basis.reason].filter(part=>part&&part!==verb.textContent).join(' · ');
+    if(!line)return;
+    const note=el('label','ps-link-note',line);
+    note.htmlFor=verb.id='ps-link-why-'+(++basisSerial);
+    verb.setAttribute('aria-description',line);
+    row.append(note);
+  }
+  // Reuse the map's directed edges, including projected branch steps. Don't build a
+  // button and a context menu for every neighbour until the reader asks for them.
+  function cardConnections(id,graph,material,into,pane,anchor){
+    const onMap=!bench&&!pane&&shownView?.nodes.some(node=>node.id===id);
+    const view=onMap?shownView:graph;
+    const linked=(bench||pane)&&material?.coreId&&core?new Set((core.links??[]).filter(link=>link.from===material.coreId||link.to===material.coreId).map(link=>graphIdForMaterial(core.materialIds?.[link.from===material.coreId?link.to:link.from]))):null;
+    const edges=view.edges.filter(edge=>(edge.from===id||edge.to===id)&&!edge.muted&&!linked?.has(edge.from===id?edge.to:edge.from));
+    if(!edges.length)return;
+    const folded=!pane&&!bench,list=el(folded?'details':'section','ps-card-relations');
+    list.dataset.zone='comparison';
+    function fill(){
+      const nodes=new Map(view.nodes.map(node=>[node.id,node])),groups=new Map();
+      for(const edge of edges){
+        const incoming=edge.to===id,kind=edge.routeStep?readingLabel('route'):isBasedOn(edge)?t(incoming?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation');
+        const key=(incoming?'← ':'→ ')+kind;
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(edge);
+      }
+      for(const [key,items] of groups){
+        const group=el('div','ps-relation-group');
+        lineStyle(group,items[0]);
+        group.append(el('h3','ps-relation-kind',key+' · '+items.length));
+        for(const edge of items){
+          const incoming=edge.to===id,otherId=incoming?edge.from:edge.to,other=nodes.get(otherId);
+          const name=nodeName(other),caption=humanEdgeLabel(edge)||humanEdgeLabel(atlasEdgeFor(edge.id));
+          const said=caption&&caption!==name?caption:relationName(edge);
+          const row=el('div','ps-link-row'),verb=button(said,'ps-link-row-verb'),end=button(name,'ps-link-row-end');
+          const mark=signOf(other?.ownerType==='personal-hypothesis'?null:matForNode(other),other);
+          if(mark)end.prepend(mark);
+          const openOther=()=>pane?pane.subject({kind:'node',id:otherId}):selectNode(otherId);
+          const inspect=()=>pane?pane.subject({kind:'edge',id:edge.id}):selectEdge(edge.id);
+          verb.addEventListener('click',inspect);end.addEventListener('click',openOther);
+          verb.setAttribute('aria-label',[nodeName(nodes.get(edge.from)),said,nodeName(nodes.get(edge.to))].join(' → '));
+          if(onMap){row.dataset.cardEdge=edge.id;row.dataset.cardStar=otherId;}
+          contextActions.attach(end,()=>({
+            caption:said||key,title:end.textContent,detail:glimpse(matForNode(other)),
+            actions:[
+              {label:contextLabel('Открыть карточку','Open card'),run:openOther},
+              {label:contextLabel('Разобрать связь','Inspect relation'),run:inspect},
+            ],
+          }));
+          if(incoming)row.classList.add('is-incoming');
+          row.append(...(incoming?[end,verb]:[verb,end]));
+          if(folded)addBasisPreview(row,verb,edge);
+          group.append(row);
+        }
+        list.append(group);
+      }
+    }
+    if(!folded){list.append(el('h2','minor-title',t('connections')));fill();into.append(list);return;}
+    const summary=el('summary','',t('connections'));
+    summary.append(el('span','',String(edges.length)));summary.setAttribute('aria-label',t('connections')+' · '+edges.length);list.append(summary);
+    list.addEventListener('toggle',()=>{
+      if(list.open&&list.childElementCount===1)fill();
+      if(!list.open)pointFromCard(null);
+    });
+    const tools=el('div','ps-card-navigation'),read=into.querySelector('.ps-reading-open');
+    tools.append(list);if(read)tools.append(read);
+    anchor.after(tools);
+  }
   function renderNode(id,{into=panelContent,pane=null}={}){
     const materialId=id.startsWith('material:')?id.slice(9):null;
     const preview=materialId&&previewMaterials.get(materialId);
-    const node=graphState().nodes.find(item=>item.id===id)??(preview?{id,materialId,kind:preview.kind,sourceIds:[]}:null);if(!node){if(pane)return false;selected=null;return renderWelcome();}
+    const graph=graphState(),node=graph.nodes.find(item=>item.id===id)??(preview?{id,materialId,kind:preview.kind,sourceIds:[]}:null);if(!node){if(pane)return false;selected=null;return renderWelcome();}
     const inSavedGraph=state.nodes.some(item=>item.id===id);
     const material=matForNode(node),ownerHyp=(personalState?.hypotheses??[]).find(item=>item.id===node.workspaceHypothesisId||item.id===node.id||materializedHypotheses.get(item.id)===node.id);
     into.replaceChildren();into.dataset.termNode=material?.id??'';
     if(profile==='antiquity')into.dataset.termWorks=termWorks(material);
     // A Population star says what kind of entry it is (an author, a research node, a region), not a step of reading.
     const peopled=profile==='population'&&!!material;
-    const nodeTitle=label(node.ownerType==='personal-hypothesis'?node:material??node),part=partName(profile,material,locale(),{moveIds});into.append(peopled?populationEyebrow(material,value=>tr(value,locale())):kindLine(material,node),el('h1','',keepDots(node.ownerType==='personal-hypothesis'&&nodeTitle.length>120?kindName(node.kind):nodeTitle)));
+    const nodeTitle=nodeName(node),part=partName(profile,material,locale(),{moveIds});
+    const heading=peopled?populationEyebrow(material,value=>tr(value,locale())):kindLine(material,node);
+    const title=el('h1','',keepDots(node.ownerType==='personal-hypothesis'&&nodeTitle.length>120?kindName(node.kind):nodeTitle));
+    into.append(heading,title);
     // A move names its author, work and place right under its title.
     const witness=part&&!material?.route&&!peopled?sourceLine(material,{materials:previewMaterials,entryByLegacyId:collectionByLegacyId,locale:locale()}):'';if(witness)into.append(el('p','ps-source-line',witness));
     const compact=material?.coreId&&coreView&&!bench&&!pane&&node.ownerType!=='personal-hypothesis';
@@ -1802,7 +1955,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     }else if(material?.coreId&&coreView){
       const reading=compact?(box,context)=>{
         const record=core.records[material.coreId],title=tr(record.title,locale());
-        if(title&&title!==nodeTitle)box.prepend(el('p','ps-reading-alias',title));
+        if(title&&title.replace(/\s+/g,' ')!==nodeTitle.replace(/\s+/g,' '))box.prepend(el('p','ps-reading-alias',title));
         readingButton(box,{object:material.coreId});
         appendMedia(box,material);
         const info=el('details','ps-reading-context');
@@ -1812,7 +1965,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         box.append(ladderLine(ladderRung({material,node})));
         appendPaths(box,material);
       }:null;
-      (pane?paneCore(pane):coreView).node(into,material.coreId,{bench:pane?false:bench,reading});appendResearchReferences(into,material.coreId);
+      (pane?paneCore(pane):coreView).node(into,material.coreId,{bench:pane?false:bench,reading,heading:compact?heading:null});appendResearchReferences(into,material.coreId);
     }else if(peopled&&renderPopulationCard(into,{material,bonsai,tr:value=>tr(value,locale()),open:materialId=>previewMaterial(materialId)})){
       // The Population's own card: names, years with their sources and footing, the verdict, the register rows.
     }else if(material){
@@ -1850,38 +2003,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     }else if(node.body)into.append(el('p','body',node.body));
     const authorId=material?.legacyId??material?.id,works=material?.kind==='figure'?[...previewMaterials.values()].filter(item=>item.kind==='work'&&((material.works??[]).includes(item.legacyId??item.id)||(authorId&&item.author===authorId))):[];
     if(works.length){const shelf=el('section','ps-author-works');shelf.dataset.zone='source';shelf.append(el('h2','minor-title',t('authorWorks')));for(const work of works){const open=button(label(work),'connection-target'),mark=signOf(work);if(mark)open.prepend(mark);open.addEventListener('click',()=>pane?pane.subject({kind:'node',id:graphIdForMaterial(work.id)}):previewMaterial(work.id));shelf.append(open);}into.append(shelf);}
-    // On the workbench a core subject's own links already stand in its comparison; the map's other lines join them there.
-    const linked=(bench||pane)&&material?.coreId&&core?new Set((core.links??[]).filter(link=>link.from===material.coreId||link.to===material.coreId).map(link=>graphIdForMaterial(core.materialIds?.[link.from===material.coreId?link.to:link.from]))):null;
-    const connections=graphState().edges.filter(edge=>(edge.from===id||edge.to===id)&&!linked?.has(edge.from===id?edge.to:edge.from));
-    if(connections.length){
-      // Links of one kind stand together under their name and the colour of their line on the sky: what the star rests on,
-      // what grows from it, what questions it.
-      const list=el('section','ps-card-relations'),groups=new Map();list.dataset.zone='comparison';list.append(el('h2','minor-title',t('connections')));
-      for(const edge of connections){const key=`${isBasedOn(edge)||edge.from===id?'→':'←'} ${isBasedOn(edge)?t(edge.to===id?'groundsFor':'basedOn'):relationWord(edge.kind)||t('relation')}`;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(edge);}
-      for(const [key,edges] of groups){
-        const group=el('div','ps-relation-group');group.style.setProperty('--relation-color',paint(styleOf(edges[0].kind).color??'#a5b7cf'));group.append(el('h3','ps-relation-kind',`${key} · ${edges.length}`));
-        for(const edge of edges){
-          const otherId=edge.from===id?edge.to:edge.from,other=graphState().nodes.find(item=>item.id===otherId),atlasEdge=(atlas.edges??[]).find(item=>`atlas:${item.id}`===edge.id||item.id===edge.id);
-          const said=humanEdgeLabel(edge)||humanEdgeLabel(atlasEdge)||relationName(edge,edge.to===id),row=el('div','ps-link-row');
-          // The words of a link open the link itself; the name lays the star at its other end.
-          let verb=null;if(said&&!key.endsWith(` ${said}`)){verb=button(said,'ps-link-row-verb');verb.addEventListener('click',()=>pane?pane.subject({kind:'edge',id:edge.id}):selectEdge(edge.id));}
-          const end=button(label(other?.ownerType==='personal-hypothesis'?other:matForNode(other)??other),'ps-link-row-end'),mark=signOf(other?.ownerType==='personal-hypothesis'?null:matForNode(other),other);if(mark)end.prepend(mark);
-          const openOther=()=>pane?pane.subject({kind:'node',id:otherId}):selectNode(otherId);
-          end.addEventListener('click',openOther);
-          contextActions.attach(end,()=>({
-            caption:said||key,title:end.textContent,detail:glimpse(matForNode(other)),
-            actions:[
-              {label:contextLabel('Открыть карточку','Open card'),run:openOther},
-              {label:contextLabel('Разобрать связь','Inspect relation'),run:()=>pane?pane.subject({kind:'edge',id:edge.id}):selectEdge(edge.id)},
-            ],
-          }));
-          // A row reads as the link's sentence: the star's own link first, a link from the other star with that star first.
-          const incoming=!(isBasedOn(edge)||edge.from===id);if(incoming)row.classList.add('is-incoming');row.append(...(incoming?[end,verb]:[verb,end]).filter(Boolean));group.append(row);
-        }
-        list.append(group);
-      }
-      into.append(list);
-    }
+    cardConnections(id,graph,material,into,pane,witness?title.nextElementSibling:title);
     // The reader's own work on the star closes the card: a note, a thesis or an objection, and the star kept in their own space.
     const work=material&&!(material.coreId&&coreView)?el('section','ps-kernel-personal ps-card-work'):null;
     if(work){work.append(el('h3','minor-title',t('myWork')),el('p','muted',t('workHelp')));const go=button(t('continueResearch'),'ps-kernel-action');go.addEventListener('click',()=>shell.dispatchEvent(new CustomEvent('public-research-action',{bubbles:true,detail:{action:'continue',recordId:material.id,kind:'node',record:material}})));work.append(go);}
@@ -1896,7 +2018,13 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // A core relation is drawn on the map as a context link; its address, a record id or an edge id, names that link.
   function drawnRelation(id){const drawn=core?.edges?.find(edge=>edge.id===id||edge.coreRecord?.id===id||`atlas:${edge.id}`===id);return drawn?`atlas:${drawn.id}`:id;}
   function openResearch(id){
-    const item=index?.get(id);if(!item)return false;
+    const item=index?.get(id);
+    // Atlas links and projected branch steps can have a map address only.
+    if(!item){
+      if(traceLinks.has(id)||findEdge(id)){selectEdge(id);return true;}
+      if(shownView?.nodes.some(node=>node.id===id)){selectActual(id,{reveal:true});return true;}
+      return false;
+    }
     // A relation opened by its address is chosen as the link the map draws for it, so that the map turns to both its stars.
     if(item.kind==='relation'){selectEdge(drawnRelation(item.record?.id??item.id));return true;}
     if(item.kind==='chain'){const chain=routeItems().find(route=>route.coreChainId===item.id);if(chain){startRoute(chain);return true;}}
@@ -2056,8 +2184,8 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     for(const [name,entry] of [...named].slice(0,40)){const target=button(name,'connection-target');target.addEventListener('click',()=>shell.dispatchEvent(new CustomEvent('public-research-open',{bubbles:true,detail:{id:entry.id}})));fold.append(target);}
     parent.append(fold);
   }
-  function findEdge(id){
-    const drawn=graphState().edges.find(edge=>edge.id===id);if(drawn)return drawn;
+  function findEdge(id,graph=graphState()){
+    const drawn=graph.edges.find(edge=>edge.id===id);if(drawn)return drawn;
     // The tree can show a route step or a book's own containment link
     // without a saved graph record. Open exactly that projected link.
     if(treeView()&&String(id).startsWith('tree:'))return shownView?.edges.find(edge=>edge.id===id)??null;
@@ -2067,34 +2195,104 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // A chosen line the view no longer draws (a trace turned off, a lens changed) is let go, and the column is drawn anew without it.
   function dropEdge(){selectedEdge=null;sky?.selectEdge(null);renderColumn();renderOrientation();refreshSky();}
   function renderEdge(id,{into=panelContent,pane=null}={}){
-    // A traced concept's line is no relation of the graph: it says only where the concept recurs.
-    if(String(id).startsWith('trace:')){
-      const link=traceLinks.get(id);if(!link)return pane?false:dropEdge();
-      const {concept,from,to}=link,name=traceName(concept),ends=[from,to].map(value=>label(previewMaterials.get(String(value).replace(/^material:/,''))));
-      into.replaceChildren(el('p','eyebrow',t('traceTitle')),el('h1','',quote(name)));
-      const endpoints=el('div','edge-endpoints');[from,to].forEach((id,index)=>{const b=button(ends[index],'text-button');b.addEventListener('click',()=>pane?pane.subject({kind:'node',id}):selectNode(id));endpoints.append(b);if(!index)endpoints.append(el('span','','→'));});into.append(endpoints);
+    const graph=graphState(),trace=traceLinks.get(id),drawn=shownView?.edges.find(item=>item.id===id);
+    // A traced concept marks two occurrences. It never asserts a relation between them.
+    const edge=String(id).startsWith('trace:')?trace:findEdge(id,graph);
+    if(!edge)return pane?false:dropEdge();
+    into.replaceChildren();
+    const endpoint=key=>graph.nodes.find(node=>node.id===key)??shownView?.nodes.find(node=>node.id===key);
+    const from=endpoint(edge.from),to=endpoint(edge.to);
+    function sentence(verb){
+      const ends=el('div','edge-endpoints ps-link-sentence');
+      lineStyle(ends,drawn??edge);
+      for(const key of [edge.from,edge.to]){
+        const node=key===edge.from?from:to;
+        const material=matForNode(node)??materialOfGraph(key);
+        const name=nodeName(node)||label(material);
+        const end=button(name,'ps-link-end'),mark=signOf(material,node);
+        if(mark)end.prepend(mark);
+        if(drawn&&!pane&&!bench){end.dataset.cardEdge=id;end.dataset.cardStar=key;}
+        end.addEventListener('click',()=>pane?pane.subject({kind:'node',id:key}):selectNode(key));
+        if(ends.childElementCount)ends.append(el('span','ps-link-verb',verb));
+        ends.append(end);
+      }
+      return ends;
+    }
+    if(trace){
+      into.append(el('p','eyebrow',t('traceTitle')),el('h1','',quote(traceName(trace.concept))),sentence(t('traceLink')));
       return true;
     }
-    const edge=findEdge(id);if(!edge)return pane?false:dropEdge();
-    into.replaceChildren();
-    if(edge.coreRecord&&coreView){
-      const record=edge.coreRecord,end=coreId=>previewMaterials.get(core?.materialIds?.[coreId]??coreId);
-      (pane?paneCore(pane):coreView).link(into,record,{bench:pane?false:bench,media:box=>appendLinkMedia(box,{own:record.id??null,ends:[end(record.from),end(record.to)]})});
-      appendResearchReferences(into,record.id??id);return true;
+    const record=edge.coreRecord??cardSource(edge).coreRecord;
+    if(record&&coreView){
+      const end=coreId=>previewMaterials.get(core?.materialIds?.[coreId]??coreId);
+      (pane?paneCore(pane):coreView).link(into,record,{routeTitle:edge.routeStep?.title,bench:pane?false:bench,sentence:drawn&&!bench&&!pane?sentence:null,media:box=>appendLinkMedia(box,{own:record.id??null,ends:[end(record.from),end(record.to)]})});
+      appendResearchReferences(into,record.id??edge.routeStep?.move?.edgeId??id);return true;
     }
-    const from=graphState().nodes.find(node=>node.id===edge.from),to=graphState().nodes.find(node=>node.id===edge.to),atlasEdge=(atlas.edges??[]).find(item=>`atlas:${item.id}`===id||item.id===id);
+    const atlasEdge=atlasEdgeFor(id);
     // The graph copy of an atlas edge may carry only an id; the authored label lives on the atlas edge.
     const relationLabel=relationName(edge),edgeLabel=humanEdgeLabel(edge)||humanEdgeLabel(atlasEdge);
     // A transition is a link a branch or route actually walks; elsewhere it is a relation.
     const openRoute=route?.source==='atlas'?routes.find(item=>item.id===route.id):null,plainId=bareEdgeId(edge.id);
     const authored=profile==='antiquity'?isAuthoredTransition(edge):(openRoute?.transitions??[]).some(item=>bareEdgeId(item.edgeId??item.id)===plainId);
-    into.append(el('p','eyebrow',(authored?t('transition'):t('relation'))+' · '+relationLabel),el('h1','',edgeLabel&&edgeLabel.length<=120?edgeLabel:relationLabel));if(edgeLabel.length>120)into.append(el('p','body',edgeLabel));
+    const title=!isBasedOn(edge)&&edgeLabel&&edgeLabel!==relationLabel&&edgeLabel!==nodeName(from)&&edgeLabel!==nodeName(to);
+    const kinds=[from,to].map(node=>node&&kindWord(matForNode(node),node));
+    into.append(el('p','eyebrow',authored?t('transition'):kinds.every(Boolean)?kinds.join(' → '):t('relation')));
+    if(title&&edgeLabel.length<=120)into.append(el('h1','',edgeLabel));
+    into.append(sentence(relationLabel));
+    if(title&&edgeLabel.length>120)into.append(el('p','body',edgeLabel));
+    const basis=linkBasis(edge),inquiry=basis?.inquiry;
+    if(basis){
+      const {reason,places,also,kind}=basis;
+      if(basis.steps){
+        const context=el('section','ps-link-context');
+        context.append(el('h3','ps-reading-label',kind),el('p','ps-reading-claim',reason));
+        for(const step of basis.steps){
+          const line=tr(step?.body,locale());if(!line)continue;
+          const note=el('p','ps-card-evidence',line);
+          note.prepend(el('strong','',tr(step.title,locale())));context.append(note);
+        }
+        into.append(context);
+      }
+      appendReading(into,{reason:basis.steps?'':reason,places,title:kind||undefined},fragments,locale());
+      if(also)into.append(el('p','ps-card-evidence',also));
+      // Retain bibliographic pointers and notes, without printing a
+      // quotation a second time merely because its reference recurs.
+      if(inquiry){
+        appendGrounds(into,inquiry.grounds?.filter(item=>!citesOf(item).length||item.focus));
+        inquiryDetail(into,t('relationLimit'),inquiry.limit);
+        inquiryQuestion(into,inquiry.question);
+        // Some questions have a separately recorded answer in another
+        // chapter. It belongs to the question, not to the edge's warrant.
+        const target=matForNode(to);
+        if(target?.kind==='question'&&target.inquiry?.answer)appendAnswer(into,target.inquiry.answer);
+      }
+      const readings=profile==='aesthetics'?(atlasEdge?.grounds??[]).map(key=>previewMaterials.get(key)).filter(Boolean):[];
+      if(readings.length){
+        into.append(el('h3','ps-reading-label',readingLabel('check')));
+        for(const item of readings){
+          const open=button(label(item),'connection-target');
+          open.addEventListener('click',()=>previewMaterial(item.id));into.append(open);
+          fragments.render(into,item.body,{className:'body'});
+        }
+      }
+      // Endpoint context stays explicitly separate from a warrant for the line.
+      if(!reason&&!places?.length&&!readings.length&&!bench&&!pane){
+        if(!inquiry?.grounds?.length&&!['contains','translates'].includes(edge.kind)&&!String(id).startsWith('tree:'))
+          into.append(el('p','muted',readingLabel('gap')));
+        const context=el('section','ps-link-context');
+        for(const node of [from,to]){
+          const material=matForNode(node);if(!material||node.ownerType)continue;
+          const line=bookSourceLine(material.id)||glimpse(material);
+          if(!line||[nodeName(node),edgeLabel,relationLabel].includes(line))continue;
+          if(!context.childElementCount)context.append(el('h3','ps-reading-label',readingLabel('context')));
+          const note=el('p','ps-card-evidence',line);
+          note.prepend(el('strong','',nodeName(node)));context.append(note);
+        }
+        if(context.childElementCount)into.append(context);
+      }
+    }else if(edge.body)fragments.render(into,edge.body,{className:'body'});
     if(!from?.ownerType&&!to?.ownerType)appendLinkMedia(into,{ends:[matForNode(from),matForNode(to)].filter(Boolean)});
-    if(!edge.ownerType&&edge.kind!=='contains'&&!isBasedOn(edge))into.append(ladderLine('comparison'));
-    if(edge.body||atlasEdge?.body)fragments.render(into,edge.body??atlasEdge.body,{className:'body'});
-    if(profile==='aesthetics')for(const id of atlasEdge?.grounds??[]){const item=previewMaterials.get(id);if(!item)continue;const open=button(tr(item.title,locale()),'connection-target');open.addEventListener('click',()=>previewMaterial(id));into.append(open);}
-    const inquiry=atlasEdge?.inquiry??edge.inquiry;if(inquiry){inquiryDetail(into,t('relationWarrant'),inquiry.warrant,true);appendGrounds(into,inquiry.grounds);inquiryDetail(into,t('relationLimit'),inquiry.limit);inquiryQuestion(into,inquiry.question);}
-    const endpoints=el('div','edge-endpoints');const a=button(label(from?.ownerType==='personal-hypothesis'?from:matForNode(from)??from),'text-button'),b=button(label(to?.ownerType==='personal-hypothesis'?to:matForNode(to)??to),'text-button');a.addEventListener('click',()=>pane?pane.subject({kind:'node',id:from.id}):selectNode(from.id));b.addEventListener('click',()=>pane?pane.subject({kind:'node',id:to.id}):selectNode(to.id));endpoints.append(a,el('span','',relationLabel),b);into.append(endpoints);
+    if(!edge.ownerType&&edge.kind!=='contains'&&!isBasedOn(edge)&&!edge.routeStep)into.append(ladderLine('comparison'));
     const proposal=(workspace?.getState?.()?.proposals??[]).find(item=>item.id===edge.proposalId);
     if(proposal){into.append(el('p','posture',proposalStatus(proposal)));appendPersonalGrounds(into,[proposal],'proposalGrounds');}
     for(const endpoint of [from,to]){
@@ -2394,14 +2592,38 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     if(action==='read'&&cite?.c&&cite.w==='also-sprach-zarathustra'){void fragments.showChapter(cite.c,cite).catch(()=>notify(t('unavailable')));return;}
     shell.dispatchEvent(new CustomEvent('public-research-action',{bubbles:true,detail}));
   }
-  function setTrail(next){trail=next;renderTrail();}
+  function setTrail(next){
+    const visit=next.entry!==trail?.entry&&cardVisits.get(next.entry);
+    trail=next;renderTrail();
+    if(!visit||visit.subject!==columnSubject||visit.lens!==lens||bench)return;
+    const sameSize=shell.clientWidth===visit.width&&shell.clientHeight===visit.height;
+    if(sameSize&&visit.sheetFull&&!desktop())raiseSheet();
+    if(visit.counter)panelContent.querySelector('.ps-reading-options button:last-child')?.click();
+    if(sameSize&&visit.pose)sky.restorePose(visit.pose,{ease:true});
+    const restore=()=>requestAnimationFrame(()=>{
+      if(destroyed||trail?.entry!==next.entry||columnSubject!==visit.subject)return;
+      const row=panelContent.querySelector('[data-card-edge="'+CSS.escape(visit.edge)+'"][data-card-star="'+CSS.escape(visit.star)+'"]');
+      if(!row)return;
+      const box=row.getBoundingClientRect(),top=reading.getBoundingClientRect().top;
+      const offset=Math.max(panelTop.offsetHeight,Math.min(visit.top,reading.clientHeight-box.height));
+      reading.scrollTop+=box.top-top-offset;
+      if(visit.keyboard)(row.matches('button')?row:row.querySelector(visit.verb?'.ps-link-row-verb':'.ps-link-row-end'))?.focus({preventScroll:true});
+    });
+    // Measure after the deferred rows exist. Browser scroll anchoring may
+    // otherwise treat the text below a newly opened list as the return point.
+    const list=panelContent.querySelector('.ps-card-relations');
+    if(visit.open&&list){list.addEventListener('toggle',restore,{once:true});list.open=true;}
+    else restore();
+  }
   function renderTrail(){
     const mode=columnMode(),items=trail?.items??[],cursor=trail?.cursor??-1;trailBar.replaceChildren();
     trailBar.hidden=!(mode==='node'||mode==='edge')||!reading.isConnected||items.length<2||cursor<0;if(trailBar.hidden)return;
     const step=(glyph,label,word,delta)=>{const go=button('','ps-trail-step'),mark=el('span','ps-trail-glyph',glyph),name=el('span','ps-trail-word',label);go.append(...(delta<0?[mark,name]:[name,mark]));go.dataset.way=delta<0?'back':'forward';go.setAttribute('aria-label',word);setHint(go,word);go.disabled=!items[cursor+delta];go.addEventListener('click',()=>trail?.go?.(delta));return go;};
     const crumbs=el('ol','ps-trail-crumbs');
     for(let index=Math.max(0,cursor-4);index<=cursor;index++){
-      const item=el('li','ps-trail-crumb'),name=items[index].title||items[index].id;item.dataset.near=index===cursor?'current':index===cursor-1?'previous':'far';
+      const item=el('li','ps-trail-crumb'),{title,id}=items[index];
+      const name=title&&title!==id?title:humanEdgeLabel(shownView?.edges.find(edge=>edge.id===id))||humanEdgeLabel(atlasEdgeFor(id))||nameOfNode(id);
+      item.dataset.near=index===cursor?'current':index===cursor-1?'previous':'far';
       if(index===cursor){const here=el('span','',name);here.setAttribute('aria-current','true');item.append(here);}
       else{const go=button(name,'ps-trail-go');go.addEventListener('click',()=>trail?.go?.(index-cursor));item.append(go);}
       crumbs.append(item);
@@ -2410,6 +2632,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function renderColumn(){
     if(destroyed)return;
+    pointFromCard(null);
     const mode=columnMode(),wide=desktop();shell.dataset.column=mode;reading.dataset.mode=mode;
     // A card for another star or link opens at its top, however it was chosen: from the map, a search, a route or a card.
     const subject=mode==='node'?`node:${selected}`:mode==='edge'?`edge:${selectedEdge}`:mode;

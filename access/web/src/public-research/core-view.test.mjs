@@ -114,3 +114,22 @@ it('reads a link in the book: its kind and status, the question without filler, 
   expect([view.kindWord('place:x'),view.title('place:x')]).toEqual(['Связь мест','Ответ']);
   const places=new Element('div');view.bookBody(places,'place:x');expect(text(places)).toContain('место I.18');expect(text(places)).toContain('Только в этой сцене.');
 });
+
+it('switches the claim, its exact excerpts and the read action together',()=>{
+  const first={w:'work',c:'III.02',u:['u1','u1'],s:0,e:4},second={...first,s:8,e:14},other={...first,c:'III.13'};
+  const record={id:'r',from:'a',to:'b',verb:{ru:'повторяет'},sense:{ru:'Повторяется жест.'},
+    grounds:[first,{...first,q:'same place'},second],assessment:{counter_reading:{ru:'Различается исход.',grounds:[other]}}};
+  const core={records:{a:{title:{ru:'А'}},b:{title:{ru:'Б'}}},materialIds:{},links:[record],chains:[]};
+  const fragments={fragment:cite=>Object.assign(new Element('cite'),{cite})};
+  const root=new Element('div'),actions=[];
+  createCoreView({core,locale:()=> 'ru',fragments,onAction:event=>actions.push(event.cite)}).link(root,record);
+  const click=label=>all(root).find(item=>item.textContent===label).listeners.click();
+  const active=()=>all(root).find(item=>item.className==='ps-reading-case'&&!item.hidden);
+  const citations=()=>all(active()).filter(item=>item.cite).map(item=>item.cite);
+  expect(citations()).toEqual([first,second]);
+  click('Другое прочтение');click('Читать');
+  expect(text(active())).toContain('Различается исход.');expect(citations()).toEqual([other]);
+  click('Почему связаны');click('Читать');
+  expect(text(active())).toContain('Повторяется жест.');expect(citations()).toEqual([first,second]);
+  expect(actions).toEqual([other,first]);
+});

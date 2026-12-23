@@ -38,18 +38,8 @@ export function worldPaint(day,tree,lake){
     const top=projectPoint(frame,tree.crown),base=projectPoint(frame,tree.trunk[0]),r=(base.y-top.y)*.57;
     const x=(top.x+base.x)/2,y=(top.y+base.y)/2;
     g.save();g.translate(x,y);
-    g.strokeStyle=gold;g.lineWidth=.7;g.globalAlpha=.37;
-    arc(g,0,0,r);arc(g,0,0,r*1.038,-2.96,-.18);
-    g.globalAlpha=.19;arc(g,0,0,r*.76);arc(g,0,0,r*1.5,Math.PI+.45,tau-.45);
-    g.beginPath();
-    for(let i=0;i<360;i++){
-      const a=i*tau/360,c=Math.cos(a),s=Math.sin(a),d=i%30===0?13:i%5===0?6:2.5;
-      g.moveTo(c*r,s*r);g.lineTo(c*(r-d),s*(r-d));
-    }
-    g.globalAlpha=.52;g.stroke();
-    g.strokeStyle=silver;g.globalAlpha=.25;
-    g.beginPath();g.ellipse(0,0,r*1.52,r*.54,-.46,0,tau);g.stroke();
-    g.beginPath();g.ellipse(0,0,r*.55,r,0,0,tau);g.stroke();
+    g.strokeStyle=gold;g.lineWidth=.85;g.globalAlpha=.32;
+    arc(g,0,0,r);
     for(const branch of tree.branches){
       const [p,,,q]=branch.curve;
       const a=Math.atan2(q[2]-p[2],q[0]-p[0])+frame.yaw;

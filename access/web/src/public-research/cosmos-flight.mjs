@@ -1,4 +1,4 @@
-import {viewGestures} from '../view-gestures.mjs';
+import {viewGestures,touchControls} from '../view-gestures.mjs';
 import {arrive} from './flight-landing.mjs';
 import {score} from './flight-music.mjs';
 import './cosmos-flight.css';
@@ -51,6 +51,11 @@ export function mountFlight({host,deep,stand,locale,inspect,still,seeds,advance,
   button(tools,'out',5,()=>zoom(1/1.32));
   button(tools,'fit',6,()=>fit());
   button(tools,'in',7,()=>zoom(1.32));
+
+  // Do not let the map land under a finger already touching a control.
+  touchControls(host,'button[data-flight]',{signal:events.signal,hold:down=>{
+    if(!held&&host.dataset.state==='on')hold(down);
+  }});
 
   const storageKey='tos.cosmos.view.v1.'+stand;
   function save(){

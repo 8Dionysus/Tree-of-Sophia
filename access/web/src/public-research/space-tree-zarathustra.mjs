@@ -120,12 +120,24 @@ export function zarathustraTree({library,chapters=witnesses.chapters}){
 
   // ── Links: every route's own moves, and the book's chapters and places with the book. Between strata through the trunk.
   const seen=new Set();
-  const link=(from,to,kind,label)=>{
+  const link=(from,to,kind,label,routeStep)=>{
     if(!from||!to||from===to||!positions.has(from)||!positions.has(to))return;
     const id=`tree:${kind}:${from}>${to}`;if(seen.has(id))return;seen.add(id);
-    edges.push({id,from,to,kind,label,via:treeVia(at(from),at(to))});
+    edges.push({id,from,to,kind,label,routeStep,via:treeVia(at(from),at(to))});
   };
-  for(const route of routes){const steps=stepsOf(route);steps.forEach((id,k)=>{if(!k)return;const move=(route.transitions??[]).find(item=>(item.fromNodeId??item.from)===steps[k-1]&&(item.toNodeId??item.to)===id);link(steps[k-1],id,'develops',move?.label??bi('Следующий шаг пути','The next move of the path'));});}
+  for(const route of routes){
+    const steps=stepsOf(route);
+    const addMove=(from,to,move)=>link(from,to,'develops',move?.label??bi('Следующий шаг пути','The next move of the path'),{title:route.title,move});
+    // Sibling states of a branching comparison need not follow one another.
+    if(route.structure==='comparison-branching'){
+      for(const move of route.transitions??[])addMove(move.fromNodeId,move.toNodeId,move);
+      continue;
+    }
+    for(let k=1;k<steps.length;k++){
+      const move=route.transitions?.find(item=>(item.fromNodeId??item.from)===steps[k-1]&&(item.toNodeId??item.to)===steps[k]);
+      addMove(steps[k-1],steps[k],move);
+    }
+  }
   for(const work of having('work'))for(const node of nodes)if(roleOf(node)==='chapter'||roleOf(node)==='passage')link(work.id,node.id,'contains',node.kind==='chapter'?bi('Глава книги','A chapter of the book'):bi('Место в книге','A place in the book'));
 
   // ── Names of the strata, and the tree's extent.

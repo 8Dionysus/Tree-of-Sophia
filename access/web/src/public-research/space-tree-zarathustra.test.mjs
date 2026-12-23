@@ -68,6 +68,7 @@ describe('the whole Zarathustra bonsai as one tree',()=>{
   });
   it('draws each route’s own moves and the book’s places, through the trunk between strata, the same every time',()=>{
     const move=tree.edges.find(edge=>edge.from==='core:jester-leap#0'&&edge.to==='core:jester-leap#1');
+    expect(move.routeStep.move).toBe(library.space.routes[0].transitions[0]);
     expect(move.kind).toBe('develops');expect(move.label.ru).toBe('объявляет');
     expect(tree.edges.some(edge=>edge.from==='demo:gateway'&&edge.to==='demo:recurrence')).toBe(true);
     const book=tree.edges.find(edge=>edge.from==='work'&&edge.to==='moment');expect(book.kind).toBe('contains');
