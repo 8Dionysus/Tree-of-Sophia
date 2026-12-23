@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-system-theme>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -15,13 +15,20 @@
     <link rel="icon" href="/favicon.svg?v=sophia" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico?v=sophia" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=sophia" />
+    <link rel="preload" as="image" href="/tree-mark.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" as="image" href="/tree-mark-noon.svg" media="(prefers-color-scheme: light)" />
     <link rel="stylesheet" href="/cosmos.css" />
     <script src="/theme.js"></script>
+    <script src="/cosmos.js" data-cosmos="off"></script>
   </head>
   <body>
-    <script src="/cosmos.js" data-cosmos="off"></script>
     <div class="home-bar"></div>
-    <main class="world" aria-label="The Tree and its bonsai"></main>
+    <main class="world" aria-label="The Tree and its bonsai">
+      <svg class="world-first" aria-hidden="true" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor">
+        <path opacity=".5" stroke-linecap="round" d="M34 215h1M52 176h.3M79 250h.6M102 156h.2M136 227h1M177 55h.4M183 155h.4M197 203h.4M205 326h.8M217 114h.1M227 309h.2M234 169h1M250 240h.6M269 83h.5M286 167h.9M306 31h.6M317 257h.3M342 128h.7M379 205h.6M401 148h.3M426 191h1M463 265h.4"/>
+        <path opacity=".65" stroke-width=".6" d="M157 280h5m-2.5-2.5v5M280 134h7m-3.5-3.5v7M370 157h4m-2-2v4"/>
+      </svg>
+    </main>
     <script type="module" src="/src/home/home.mjs"></script>
   </body>
 </html>

@@ -9,7 +9,7 @@ const messages = {
   'zh-Hans': ['智慧之树', '暂时遇到技术问题', '页面暂时无法打开，请稍后再试。', '重试', '返回智慧之树', '图书馆', '加载时间较长'],
 };
 
-export function entryProblem(language, branchLibrary) {
+export function entryProblem(language, branchLibrary, incident) {
   const lang=resolveLocale(language);
   const [site,title,text,retry,home,library,slow]=messages[lang];
   const root=lang==='en'?'/':'/?lang='+lang;
@@ -33,6 +33,7 @@ export function entryProblem(language, branchLibrary) {
         <a href="${destination}">${library}</a>
         <a href="${root}">${home}</a>
       </div>
+      ${/^[0-9a-f]{12}$/.test(incident) ? '<small class="problem-code">#'+incident+'</small>' : ''}
     </section>
   </main>`;
   const waiting=`<aside class="entry-wait" hidden lang="${lang}">

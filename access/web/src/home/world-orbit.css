@@ -1,0 +1,5 @@
+.world-heavens{position:absolute;inset:0 0 auto;height:var(--waterline,100%)}
+.world-sky canvas[hidden]{display:none}
+.world-heavens .world-orb{transform:translate(-50%,-50%)}
+.world-sky .world-glitter{width:26%;top:var(--waterline);height:calc(100% - var(--waterline));transform:translateX(-50%)}
+[data-site-theme] .world-twilight{position:absolute;transform:translate(-50%,-50%);width:115%;height:85%;background:radial-gradient(ellipse closest-side,#ffb366,#f5925148 44%,#ed82761a 68%,transparent)}

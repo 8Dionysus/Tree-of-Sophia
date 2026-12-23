@@ -68,6 +68,7 @@ describe('the whole Zarathustra bonsai as one tree',()=>{
   });
   it('draws each route’s own moves and the book’s places, through the trunk between strata, the same every time',()=>{
     const move=tree.edges.find(edge=>edge.from==='core:jester-leap#0'&&edge.to==='core:jester-leap#1');
+    expect(move.routeStep.move).toBe(library.space.routes[0].transitions[0]);
     expect(move.kind).toBe('develops');expect(move.label.ru).toBe('объявляет');
     expect(tree.edges.some(edge=>edge.from==='demo:gateway'&&edge.to==='demo:recurrence')).toBe(true);
     const book=tree.edges.find(edge=>edge.from==='work'&&edge.to==='moment');expect(book.kind).toBe('contains');
@@ -76,5 +77,10 @@ describe('the whole Zarathustra bonsai as one tree',()=>{
     const parts=tree.names.filter(name=>name.id.startsWith('tree:part:')).map(name=>name.id);
     expect(parts).toEqual(expect.arrayContaining(['tree:part:I','tree:part:II','tree:part:III','tree:part:IV']));
     expect(tree.names.filter(name=>name.kind==='path')).toHaveLength(2);
+    expect(tree.names.find(name=>name.id==='tree:path:core:jester-leap').anchor).toEqual(at('core:jester-leap#3'));
+    for(const part of tree.names.filter(name=>name.kind==='area')){
+      const arc=tree.lines.find(line=>line.tone==='era'&&line.color===part.color).points;
+      expect(part.anchor).toEqual(arc[Math.floor(arc.length/2)]);
+    }
   });
 });

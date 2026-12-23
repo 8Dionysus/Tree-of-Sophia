@@ -1,0 +1,50 @@
+name: Site health
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_run:
+    workflows: [Publish Bonsai]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout: access/e2e/site-health.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install the pinned browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/probe" --no-save --no-package-lock --no-fund --no-audit playwright@1.63.0
+          "$RUNNER_TEMP/probe/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Open the live graphs, return home and check the library
+        run: |
+          set -o pipefail
+          export TOS_E2E_NODE_MODULES="$RUNNER_TEMP/probe/node_modules"
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(--probe-log); fi
+          node access/e2e/site-health.mjs "${args[@]}" | tee "$RUNNER_TEMP/health.jsonl"
+      - name: Keep the results with the run
+        if: always()
+        run: |
+          if test -s "$RUNNER_TEMP/health.jsonl"; then
+            { echo '~~~json'; cat "$RUNNER_TEMP/health.jsonl"; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"
+          fi

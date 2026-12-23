@@ -15,7 +15,7 @@ export function worldTools(world){
       inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},
       execute:async()=>text(world.look())},
     {name:'tos.world.focus',title:'Choose a branch',
-      description:'Choose a stand\'s branch and turn it toward the eye, as a person\'s click or arrow key does; resolves when the camera has settled. Give `id`, or `step` +1/-1 to walk the branches in the order the Tree grew them.',
+      description:'Choose a stand\'s branch and turn it toward the eye, as an arrow key does; resolves when the camera has settled. Give `id`, or `step` +1/-1 to walk the branches in the order the Tree grew them.',
       inputSchema:{type:'object',properties:{id:{type:'string'},step:{type:'integer',enum:[-1,1]}},additionalProperties:false},
       execute:async({id,step})=>{if(id)await world.choose(known(String(id)));else await world.step(step===-1?-1:1);return text(world.look());}},
     {name:'tos.world.turn',title:'Turn the world',

@@ -19,7 +19,7 @@
 import {androidBuild} from '../platform/android.mjs';
 import previewSizes from '../../../shared/iiif-preview-sizes.json' with {type:'json'};
 import {workWords} from '../../../../bonsai/lib/media.mjs';
-import {localeValue} from './locale.mjs';
+import {localeValue,copyLocale,localeText} from './locale.mjs';
 import {formatDating} from '../../../../bonsai/lib/time.mjs';
 
 const CARD_BOX=480;
@@ -222,7 +222,36 @@ export function createMediaView({t,locale,hint=()=>{}}){
     render(parent,items){
       if(!items?.length)return;
       const section=el('div','ps-media-list');
-      for(const item of items)section.append(figure(item));
+      if(items.length===1)section.append(figure(items[0]));
+      else{
+        const say=(ru,en)=>copyLocale(locale)==='ru'?ru:localeText(en,locale);
+        let cursor=0;
+        const tools=el('div','ps-gallery-tools'),slide=el('div','ps-gallery-item');
+        const label=say('Материалы','Materials'),count=el('span');
+        section.setAttribute('role','group');
+        section.setAttribute('aria-label',label);
+        count.setAttribute('aria-live','polite');
+        const step=delta=>{
+          cursor=(cursor+items.length+delta)%items.length;
+          slide.replaceChildren(figure(items[cursor]));
+          count.textContent=label+' · '+(cursor+1)+' / '+items.length;
+        };
+        const move=(delta,title)=>{
+          const key=el('button','',delta<0?'‹':'›');
+          key.type='button';
+          key.setAttribute('aria-label',title);
+          key.addEventListener('click',()=>step(delta));
+          return key;
+        };
+        tools.append(move(-1,say('Предыдущий материал','Previous item')),count,move(1,say('Следующий материал','Next item')));
+        tools.addEventListener('keydown',event=>{
+          if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+          event.preventDefault();event.stopPropagation();
+          step(event.key==='ArrowRight'?1:-1);
+        });
+        section.append(tools,slide);
+        step(0);
+      }
       parent.append(section);
     },
     /** Put a link's media `groups` (from `linkGroups`) into `parent` as a strip of small copies. */

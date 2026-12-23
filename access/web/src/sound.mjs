@@ -253,6 +253,10 @@ export function schedule(ctx, out, contract, voice, at, how = {gain: 1, turn: 0,
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     bus.connect(dark);
     if (pan) { pan.pan.value = 0.35; dark.connect(pan); pan.connect(target); } else dark.connect(target);
+  } else if (how.pan && ctx.createStereoPanner) {
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = Math.max(-1, Math.min(1, how.pan));
+    bus.connect(pan); pan.connect(target);
   } else bus.connect(target);
   const random = seeded(how.jitter || 1);
   let end = 0;
@@ -276,7 +280,7 @@ const worldBars = (voice, world) => world.hidden && !voice.calls ? 'hidden' : wo
 
 /**
  * The page's player. `settings` = {mode, volume, hand}; `world()` gives {hidden, reducedMotion}. Nothing sounds until
- * `unlock()` (a key or a touch of the page); without Web Audio the player is silent and says so. `resumeMs` is how long a
+ * a voice is allowed to play. Without Web Audio the player is silent and says so. `resumeMs` is how long a
  * voice waits for the audio to start: the deployment profile's web.sound_resume_ms (measured per machine); without it a
  * voice waits as long as the audio takes.
  */
@@ -288,10 +292,12 @@ export function createPlayer(contract, {settings = {...contract.defaults}, world
   const player = {
     get settings() { return {...state}; },
     get ready() { return !!ctx && ctx.state === 'running'; },
+    resume() {
+      if (ctx?.state === 'suspended') void ctx.resume();
+    },
     unlock() {
       if (!AudioContextClass) return false;
       if (!ctx) { ctx = new AudioContextClass({latencyHint: 'interactive'}); output = createOutput(ctx, {volume: state.volume}); }
-      if (ctx.state === 'suspended') void ctx.resume();
       return true;
     },
     set(next) {
@@ -301,12 +307,13 @@ export function createPlayer(contract, {settings = {...contract.defaults}, world
       if (output && next.volume !== undefined) output.setVolume(state.volume);
       return {...state};
     },
-    /** Play a voice by id; `how` = {by, key, force}. Returns the plan (why it did not play, if it did not). */
+    /** Play a voice by id; `how` = {by, key, force, pan}. Returns the plan (why it did not play, if it did not). */
     play(id, how = {}) {
       const voice = voiceById(contract, id);
       const decision = plan(contract, memory, voice, how.force ? {...state, mode: 'full', hand: true} : state,
         {...world(), now: now(), by: how.by ?? 'person', key: how.key}, random);
       if (!decision.play) return decision;
+      if (Number.isFinite(how.pan)) decision.pan = how.pan;
       if (!ctx) player.unlock();
       if (!ctx) return {play: false, why: 'no audio'};
       if (ctx.state === 'running') { schedule(ctx, output.input, contract, voice, ctx.currentTime + 0.01, decision); return decision; }

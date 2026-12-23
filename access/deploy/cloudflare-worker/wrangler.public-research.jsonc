@@ -4,6 +4,10 @@
   "main": "src/public-research-entry.ts",
   "compatibility_date": "2026-09-03",
   "compatibility_flags": ["enable_request_signal", "request_signal_passthrough"],
+  "observability": {
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
   "assets": {
     "directory": "./dist-public-research",
     "binding": "ASSETS",

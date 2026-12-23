@@ -41,7 +41,11 @@ test('the stand\'s own copies of its images are kept by their address in the lay
 
 // The service worker runs in a context of its own; it is loaded here with stand-ins for caches and the network.
 function worker({online=true}={}){
-  const stores=new Map(),listeners={},network=vi.fn(async request=>{if(!online)throw new TypeError('offline');return new Response(`net:${new URL(typeof request==='string'?request:request.url).pathname}`,{status:200});});
+  const stores=new Map(),listeners={},network=vi.fn(async request=>{
+    if(!online)throw new TypeError('offline');
+    const path=new URL(typeof request==='string'?request:request.url).pathname;
+    return new Response(`net:${path}`,{headers:{'content-type':path.endsWith('.js')?'text/javascript; charset=utf-8':'text/html'}});
+  });
   const caches={open:async name=>{if(!stores.has(name))stores.set(name,new Map());const store=stores.get(name);const key=value=>typeof value==='string'?new URL(value,'https://treeofsophia.com').pathname+(value.includes('?')?'':''):new URL(value.url).pathname;
     return {match:async(request,options={})=>{const k=typeof request==='string'?request.startsWith('http')?new URL(request).pathname:request:new URL(request.url).pathname;const hit=store.get(k)??(options.ignoreSearch?store.get(k.split('?')[0]):undefined);return hit?.clone();},
       put:async(request,response)=>{store.set(typeof request==='string'?(request.startsWith('http')?new URL(request).pathname:request):new URL(request.url).pathname,response);},key};},
@@ -87,6 +91,22 @@ test('the service worker serves hashed files from its cache first and a stand\'s
   await expect(sw.fetchEvent('https://treeofsophia.com/antiquity/','navigate')).rejects.toThrow('offline');
 });
 
+test('a successful HTML response cannot displace a script or get stuck under a module URL',async()=>{
+  const sw=worker(),url='https://treeofsophia.com/__research/assets/core-1.js';
+  const gateway=()=>new Response('<html>unavailable</html>',{headers:{'content-type':'text/html'}});
+  sw.network.mockResolvedValueOnce(gateway());
+  await sw.fetchEvent(url);
+  const cache=await sw.caches.open('tos-offline-v1-immutable');
+  expect(await cache.match(url)).toBeUndefined();
+  await cache.put(url,gateway()); // An earlier worker saved this response.
+  sw.network.mockResolvedValueOnce(gateway());
+  await sw.fetchEvent(url);
+  expect(sw.network).toHaveBeenCalledTimes(2);
+  expect(await (await sw.fetchEvent(url+'?tos-retry=1')).text()).toBe('net:/__research/assets/core-1.js');
+  sw.online=false;
+  expect(await (await sw.fetchEvent(url)).text()).toBe('net:/__research/assets/core-1.js');
+});
+
 test('an unavailable or unwritable offline cache cannot block the live site', async()=>{
   const sw=worker();
   for(const put of [()=>Promise.reject(new Error('full')),()=>new Promise(()=>{})]){
@@ -103,7 +123,7 @@ test('an unavailable or unwritable offline cache cannot block the live site', as
 test('refreshing a page also refreshes its startup helpers, with the saved copy available offline',async()=>{
   const sw=worker(),url='https://treeofsophia.com/__research/cosmos.js';
   await sw.fetchEvent(url);
-  sw.network.mockResolvedValueOnce(new Response('updated'));
+  sw.network.mockResolvedValueOnce(new Response('updated',{headers:{'content-type':'application/javascript'}}));
   expect(await (await sw.fetchEvent(url,'no-cors','reload')).text()).toBe('updated');
   sw.online=false;
   expect(await (await sw.fetchEvent(url,'no-cors','reload')).text()).toBe('updated');
