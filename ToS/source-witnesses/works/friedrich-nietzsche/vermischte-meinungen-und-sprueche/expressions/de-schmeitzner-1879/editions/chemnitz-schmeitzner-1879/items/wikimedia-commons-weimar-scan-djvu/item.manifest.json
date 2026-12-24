@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.vermischte-meinungen-und-sprueche.de-schmeitzner-1879.wikimedia-commons-weimar-scan-djvu",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.vermischte-meinungen-und-sprueche.chemnitz-schmeitzner-1879",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.6e88d2a3cca3162cc4db310a48aeb255d32ad5683a3d4bdf42b71645f4357c9b",
+      "relative_path": "payload/source.djvu",
+      "original_basename": "Menschliches, Allzumenschliches-Anhang-Nietzsche-1879.djvu",
+      "media_type": "image/vnd.djvu",
+      "byte_size": 38649061,
+      "sha256": "6e88d2a3cca3162cc4db310a48aeb255d32ad5683a3d4bdf42b71645f4357c9b",
+      "fixity_verified_at": "2026-12-24T06:23:48Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.vermischte-meinungen-und-sprueche.chemnitz-schmeitzner-1879.wikimedia-commons-weimar-scan-djvu.2026-12-23",
+  "rights_ref": "ToS/source-witnesses/works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/rights.json",
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/edition.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/source-metadata-snapshot.json",
+    "https://commons.wikimedia.org/w/index.php?curid=9649547"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

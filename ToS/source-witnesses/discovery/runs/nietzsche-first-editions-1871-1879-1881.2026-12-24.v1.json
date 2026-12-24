@@ -1,0 +1,1276 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.nietzsche-first-editions-1871-1879-1881.2026-12-24",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche",
+      "tos.work.friedrich-nietzsche.sokrates-und-die-griechische-tragoedie",
+      "tos.work.friedrich-nietzsche.vermischte-meinungen-und-sprueche",
+      "tos.work.friedrich-nietzsche.morgenroethe"
+    ],
+    "description": "The first editions of Sokrates und die griechische Tragoedie (1871), Vermischte Meinungen und Sprüche (1879) and Morgenröthe (1881). The scans were found and downloaded on 2026-12-23. The queries of that day were not kept word for word and are not restored here; the queries below were asked on 2026-12-24 to settle what the scans are and under what terms they stand.",
+    "required_properties": [
+      "first edition of the whole work",
+      "title page visible in the scan",
+      "exact file identity",
+      "declared rights of the file"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same edition with a visible title page"
+    ],
+    "languages": [
+      "de"
+    ],
+    "formats": [
+      "metadata",
+      "DjVu",
+      "IIIF"
+    ],
+    "purpose_ref": "ToS/source-witnesses/chronology/README.md"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "tit=Morgenröte and per=Nietzsche; then WOE=\"Vermischte Meinungen und Sprüche\"; then WOE=\"Sokrates griechische Tragödie\"",
+      "queried_at": "2026-12-24T00:09:43-06:00",
+      "elapsed_seconds": 1.426521,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-4674457-5",
+          "rank": 1,
+          "title_as_displayed": "Morgenröthe",
+          "result_url": "https://d-nb.info/gnd/4674457-5",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4674457-5"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record with Friedrich Nietzsche as author; published 1881, produced 1880–1881.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-1347451935",
+          "rank": 2,
+          "title_as_displayed": "Steinbruch : vermischte Meinungen und Sprüche",
+          "result_url": "https://d-nb.info/gnd/1347451935",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "1347451935"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A work of another author (GND 118535560) with a similar subtitle.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-lobid-gnd",
+      "sequence": 2,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "lobid-gnd",
+      "endpoint_url": "https://lobid.org/gnd/search",
+      "interface_type": "api",
+      "interface_version": null,
+      "exact_query": "q=preferredName:Morgenröthe AND Nietzsche; q=\"Vermischte Meinungen und Sprüche\"; q=\"Sokrates und die griechische Tragödie\"; q=firstAuthor.id:\"https://d-nb.info/gnd/118587943\"",
+      "queried_at": "2026-12-24T00:08:37-06:00",
+      "elapsed_seconds": 25.002951,
+      "result_order_preserved": true,
+      "results": []
+    },
+    {
+      "channel_id": "channel-dnb-catalogue",
+      "sequence": 3,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, catalogue",
+      "endpoint_url": "https://services.dnb.de/sru/dnb",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, oai_dc",
+      "exact_query": "tit=\"Sokrates und die griechische Tragödie\"; then tit=\"Vermischte Meinungen und Sprüche\" and per=Nietzsche",
+      "queried_at": "2026-12-24T00:09:43-06:00",
+      "elapsed_seconds": 1.374883,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.dnb-1297027167",
+          "rank": 1,
+          "title_as_displayed": "Sokrates und die griechische Tragödie / Friedrich Nietzsche (2023)",
+          "result_url": "https://d-nb.info/1297027167",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DNB record",
+              "value": "1297027167"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A later record; it is no print of 1871 or 1879.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.dnb-1264357249",
+          "rank": 2,
+          "title_as_displayed": "Sokrates und die griechische Tragödie / Friedrich Nietzsche ; Volltextlesung von Axel Grube (2022)",
+          "result_url": "https://d-nb.info/1264357249",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DNB record",
+              "value": "1264357249"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A later record; it is no print of 1871 or 1879.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.dnb-1217860657",
+          "rank": 3,
+          "title_as_displayed": "Sokrates und die griechische Tragödie / Friedrich Nietzsche ; Volltextlesung von Axel Grube (2020)",
+          "result_url": "https://d-nb.info/1217860657",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DNB record",
+              "value": "1217860657"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A later record; it is no print of 1871 or 1879.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.dnb-1375389831",
+          "rank": 4,
+          "title_as_displayed": "SOKRATES UND DIE GRIECHISCHE TRAGÖDIE - Nietzsche und die Brüder Schlegel über den Ursprung der Moderne (2010)",
+          "result_url": "https://d-nb.info/1375389831",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DNB record",
+              "value": "1375389831"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A later record; it is no print of 1871 or 1879.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.dnb-361956452",
+          "rank": 5,
+          "title_as_displayed": "Sokrates und die griechische Tragödie : Ursprüngl. Fassg d. Geburt d. Tragödie aus d. Geiste d. Musik / Friedrich Nietzsche. Hrsg. von Hans Joachim Mette (1933)",
+          "result_url": "https://d-nb.info/361956452",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DNB record",
+              "value": "361956452"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A later print, Munich 1933. Its title calls the text the original version of Die Geburt der Tragödie. Kept as a report, not as a first edition.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.dnb-999603108",
+          "rank": 6,
+          "title_as_displayed": "Bd. 3. Menschliches Allzumenschliches: I; Vermischte Meinungen und Sprüche (1919)",
+          "result_url": "https://d-nb.info/999603108",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DNB record",
+              "value": "999603108"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A later record; it is no print of 1871 or 1879.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-k10plus-weimar",
+      "sequence": 4,
+      "channel_type": "university-catalog",
+      "role": "originating-record",
+      "source_name": "K10plus, holdings of the Weimar library",
+      "endpoint_url": "https://sru.k10plus.de/opac-de-627",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, dc",
+      "exact_query": "pica.per=nietzsche and pica.tit=sokrates and pica.jah=1871; pica.tit=vermischte and pica.jah=1879; pica.tit=morgenröthe and pica.jah=1881",
+      "queried_at": "2026-12-24T00:09:02-06:00",
+      "elapsed_seconds": 25.00263,
+      "result_order_preserved": true,
+      "results": []
+    },
+    {
+      "channel_id": "channel-weimar-digital",
+      "sequence": 5,
+      "channel_type": "university-catalog",
+      "role": "digital-object-record",
+      "source_name": "Herzogin Anna Amalia Bibliothek, digital collections",
+      "endpoint_url": "https://haab-digital.klassik-stiftung.de/viewer/api/v1/records/",
+      "interface_type": "iiif",
+      "interface_version": "IIIF Presentation 2 manifests as served 2026-12-24",
+      "exact_query": "GET records/125212693X/manifest/; then GET records/1192545656/manifest/",
+      "queried_at": "2026-12-24T00:10:21-06:00",
+      "elapsed_seconds": 1.749887,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.haab-125212693x",
+          "rank": 1,
+          "title_as_displayed": "Morgenröthe : Gedanken über die moralischen Vorurtheile / von Friedrich Nietzsche",
+          "result_url": "https://haab-digital.klassik-stiftung.de/viewer/image/125212693X/1/",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Weimar digitization",
+              "value": "125212693X"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "C 4606"
+            }
+          ],
+          "available_formats": [
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "iiif",
+          "decision": "defer",
+          "rationale": "The shelfmark C 4606 is the one stamped in the selected scan, so this is a newer digitization of the same copy. It may supply printed page 245, which the selected scan lacks. Its terms were not read and nothing was downloaded.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.haab-1192545656",
+          "rank": 2,
+          "title_as_displayed": "Vermischte Meinungen und Sprüche",
+          "result_url": "https://haab-digital.klassik-stiftung.de/viewer/image/1192545656/1/",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Weimar digitization",
+              "value": "1192545656"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "C 4402"
+            }
+          ],
+          "available_formats": [
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "iiif",
+          "decision": "defer",
+          "rationale": "The shelfmark C 4402 marks another copy than the selected scan, which carries C 4404. Kept as a second copy to compare.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-nietzsche-source",
+      "sequence": 6,
+      "channel_type": "specialized-scholarly-project",
+      "role": "scholarly-index",
+      "source_name": "Nietzsche Source",
+      "endpoint_url": "https://www.nietzschesource.org/",
+      "interface_type": "web",
+      "interface_version": null,
+      "exact_query": "GET eKGWB/index; then GET doc.nietzschesource.org/en/rights",
+      "queried_at": "2026-12-24T00:10:21-06:00",
+      "elapsed_seconds": 2.077287,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.nietzsche-source-ekgwb-index",
+          "rank": 1,
+          "title_as_displayed": "Digitale Kritische Gesamtausgabe Werke und Briefe: index",
+          "result_url": "https://www.nietzschesource.org/eKGWB/index",
+          "originating_record_url": null,
+          "identifiers": [],
+          "available_formats": [
+            "HTML"
+          ],
+          "declared_rights": {
+            "statement": "CC BY-NC-ND 4.0; no commercial use. The facsimiles rest on an agreement for non-commercial publication.",
+            "scope": "content",
+            "evidence_url": "https://doc.nietzschesource.org/en/rights",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "html",
+          "decision": "select",
+          "rationale": "Lists Sokrates und die griechische Tragödie among the Private Publications, and Morgenröthe and Menschliches Allzumenschliches II among the Published Works. Selected as a report on publication, not as a text.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.nietzsche-source-rights",
+          "rank": 2,
+          "title_as_displayed": "Rights – Nietzsche Source documentation",
+          "result_url": "https://doc.nietzschesource.org/en/rights",
+          "originating_record_url": null,
+          "identifiers": [],
+          "available_formats": [
+            "HTML"
+          ],
+          "declared_rights": {
+            "statement": "CC BY-NC-ND 4.0; no commercial use. The facsimiles rest on an agreement for non-commercial publication.",
+            "scope": "content",
+            "evidence_url": "https://doc.nietzschesource.org/en/rights",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "html",
+          "decision": "select",
+          "rationale": "States the terms of the site and of the facsimile edition the Commons files come from.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-wikidata",
+      "sequence": 7,
+      "channel_type": "identifier-registry",
+      "role": "lead-only",
+      "source_name": "Wikidata",
+      "endpoint_url": "https://www.wikidata.org/w/api.php",
+      "interface_type": "api",
+      "interface_version": "MediaWiki Action API as served 2026-12-24",
+      "exact_query": "wbsearchentities, language=de, limit=10: Morgenröthe; then Vermischte Meinungen und Sprüche; then Sokrates und die griechische",
+      "queried_at": "2026-12-24T00:09:43-06:00",
+      "elapsed_seconds": 0.49749,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.wikidata-q1588150",
+          "rank": 1,
+          "title_as_displayed": "HaShakhar — Hebrew-language monthly magazine",
+          "result_url": "https://www.wikidata.org/wiki/Q1588150",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q1588150"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q99740176",
+          "rank": 2,
+          "title_as_displayed": "Morgenröthe — street in Freital, Germany",
+          "result_url": "https://www.wikidata.org/wiki/Q99740176",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q99740176"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q102011064",
+          "rank": 3,
+          "title_as_displayed": "Morgenröthe — street in Sangerhausen, Saxony-Anhalt, Germany",
+          "result_url": "https://www.wikidata.org/wiki/Q102011064",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q102011064"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q262237",
+          "rank": 4,
+          "title_as_displayed": "Morgenröthe-Rautenkranz — human settlement",
+          "result_url": "https://www.wikidata.org/wiki/Q262237",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q262237"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q16564024",
+          "rank": 5,
+          "title_as_displayed": "Jutroszów — village in Gmina Nowa Ruda, Poland",
+          "result_url": "https://www.wikidata.org/wiki/Q16564024",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q16564024"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q33056193",
+          "rank": 6,
+          "title_as_displayed": "Morgenröthe — poem",
+          "result_url": "https://www.wikidata.org/wiki/Q33056193",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q33056193"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q120730099",
+          "rank": 7,
+          "title_as_displayed": "Morgenröthe",
+          "result_url": "https://www.wikidata.org/wiki/Q120730099",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q120730099"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q1947770",
+          "rank": 8,
+          "title_as_displayed": "The Dawn of Day — book by Friedrich Nietzsche",
+          "result_url": "https://www.wikidata.org/wiki/Q1947770",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q1947770"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "The GND record links to this entry; it adds nothing to the edition.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q105535905",
+          "rank": 9,
+          "title_as_displayed": "Morgenröther — family name",
+          "result_url": "https://www.wikidata.org/wiki/Q105535905",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q105535905"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.wikidata-q104150225",
+          "rank": 10,
+          "title_as_displayed": "Morgenröther Straße — street in Eibenstock, Saxony, Germany",
+          "result_url": "https://www.wikidata.org/wiki/Q104150225",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q104150225"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "Another subject.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-commons-files",
+      "sequence": 8,
+      "channel_type": "open-library",
+      "role": "digital-object-record",
+      "source_name": "Wikimedia Commons MediaWiki API",
+      "endpoint_url": "https://commons.wikimedia.org/w/api.php",
+      "interface_type": "api",
+      "interface_version": "MediaWiki Action API as served 2026-12-24",
+      "exact_query": "action=query&prop=imageinfo|info&iiprop=url|size|sha1|mime|mediatype|timestamp|user|extmetadata, then prop=categories|revisions, for the three file titles",
+      "queried_at": "2026-12-24T00:09:02-06:00",
+      "elapsed_seconds": 0.397161,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.commons-sgt-1871-djvu",
+          "rank": 1,
+          "title_as_displayed": "File:Sokrates und die griechische Tragoedie-Nietzsche-1871.djvu",
+          "result_url": "https://commons.wikimedia.org/w/index.php?curid=9636394",
+          "originating_record_url": "https://commons.wikimedia.org/w/index.php?oldid=1097330017",
+          "identifiers": [
+            {
+              "scheme": "Wikimedia Commons page ID",
+              "value": "9636394"
+            },
+            {
+              "scheme": "Wikimedia Commons file SHA-1",
+              "value": "6b300cb8238aef0bce577311ed507e1d35c59f73"
+            }
+          ],
+          "available_formats": [
+            "DjVu",
+            "HTML metadata",
+            "MediaWiki API JSON"
+          ],
+          "declared_rights": {
+            "statement": "PD-old-100 on Commons. The page names the Nietzsche Source facsimile as the source of the file; Nietzsche Source releases its content under CC BY-NC-ND 4.0.",
+            "scope": "digital-object",
+            "evidence_url": "https://commons.wikimedia.org/w/index.php?oldid=1097330017",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The title page reads Basel 1871. Nietzsche Source lists the title among the Private Publications. The German National Library answered with four later records of the title and one article; the earliest edition among them, of 1933, calls the text the original version of Die Geburt der Tragödie. No earlier print was found. The 1871 print is therefore taken as the first. That it was private rests on the report of Nietzsche Source; the scan shows only that no publisher is named.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-23T23:26:36Z",
+            "byte_size": 5740369,
+            "sha256": "581cc180b6e3231284a4f82b8f8d0efe4e0a88511607270970dcb4703a8f091b",
+            "event_ref": "tos.event.acquisition.sokrates-und-die-griechische-tragoedie.basel-1871.wikimedia-commons-weimar-scan-djvu.2026-12-23"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "84ffd61ad78c67c5c982663798262d928f0eba860c651176193608d8a61fb004",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.commons-vm-1879-djvu",
+          "rank": 2,
+          "title_as_displayed": "File:Menschliches, Allzumenschliches-Anhang-Nietzsche-1879.djvu",
+          "result_url": "https://commons.wikimedia.org/w/index.php?curid=9649547",
+          "originating_record_url": "https://commons.wikimedia.org/w/index.php?oldid=1097494145",
+          "identifiers": [
+            {
+              "scheme": "Wikimedia Commons page ID",
+              "value": "9649547"
+            },
+            {
+              "scheme": "Wikimedia Commons file SHA-1",
+              "value": "5138373afacf7ec8bd6cacfa5beb40b7dc7b5929"
+            }
+          ],
+          "available_formats": [
+            "DjVu",
+            "HTML metadata",
+            "MediaWiki API JSON"
+          ],
+          "declared_rights": {
+            "statement": "PD-old-100 on Commons. The page names the Nietzsche Source facsimile as the source of the file; Nietzsche Source releases its content under CC BY-NC-ND 4.0.",
+            "scope": "digital-object",
+            "evidence_url": "https://commons.wikimedia.org/w/index.php?oldid=1097494145",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The title page reads Chemnitz 1879, Verlag von Ernst Schmeitzner. The publisher's list bound at the end is dated March 1879 and offers this same book, with its 408 aphorisms, among the author's writings. The German National Library answered only with a collected volume of 1919. No earlier print was found, so the 1879 book is taken as the first.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-23T23:26:52Z",
+            "byte_size": 38649061,
+            "sha256": "6e88d2a3cca3162cc4db310a48aeb255d32ad5683a3d4bdf42b71645f4357c9b",
+            "event_ref": "tos.event.acquisition.vermischte-meinungen-und-sprueche.chemnitz-schmeitzner-1879.wikimedia-commons-weimar-scan-djvu.2026-12-23"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "f81c4502ee74538c78b57760cf7c84728b5e5658f4df9a7a0f2f5591aaf44d83",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.commons-m-1881-djvu",
+          "rank": 3,
+          "title_as_displayed": "File:Morgenröthe-Nietzsche-1881.djvu",
+          "result_url": "https://commons.wikimedia.org/w/index.php?curid=9665642",
+          "originating_record_url": "https://commons.wikimedia.org/w/index.php?oldid=1097537094",
+          "identifiers": [
+            {
+              "scheme": "Wikimedia Commons page ID",
+              "value": "9665642"
+            },
+            {
+              "scheme": "Wikimedia Commons file SHA-1",
+              "value": "60ca53bd4c22edd3da87d3421a93161a80637e28"
+            }
+          ],
+          "available_formats": [
+            "DjVu",
+            "HTML metadata",
+            "MediaWiki API JSON"
+          ],
+          "declared_rights": {
+            "statement": "PD-old-100 on Commons. The page names the Nietzsche Source facsimile as the source of the file; Nietzsche Source releases its content under CC BY-NC-ND 4.0.",
+            "scope": "digital-object",
+            "evidence_url": "https://commons.wikimedia.org/w/index.php?oldid=1097537094",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The title page reads Chemnitz 1881, Verlag von Ernst Schmeitzner. The GND record of the work gives 1881 as its year of publication and 1880–1881 as its years of production. No earlier print was found, so the 1881 book is taken as the first.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-23T23:27:30Z",
+            "byte_size": 48374568,
+            "sha256": "6701abc6edfef31842765b6cb7b6deff94453446b525e5fcddb17f30c7a4bec3",
+            "event_ref": "tos.event.acquisition.morgenroethe.chemnitz-schmeitzner-1881.wikimedia-commons-weimar-scan-djvu.2026-12-23"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "6e58f900f616525664704eaa130b8ae6e14595c2b03edef9f4c2c18a0ee49aef",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "limited",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.426521,
+      "notes": "One record for Morgenröthe. The second query found only another author's work, the third found nothing."
+    },
+    {
+      "channel_id": "channel-lobid-gnd",
+      "completeness": "unknown",
+      "metadata_precision": "unknown",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "poor",
+      "human_minutes": 0,
+      "machine_seconds": 25.002951,
+      "notes": "The service did not answer within 25 seconds. This is no answer, not a zero result."
+    },
+    {
+      "channel_id": "channel-dnb-catalogue",
+      "completeness": "limited",
+      "metadata_precision": "adequate",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.374883,
+      "notes": "Later records only. The library collects from 1913, so its silence about 1871 and 1879 proves little."
+    },
+    {
+      "channel_id": "channel-k10plus-weimar",
+      "completeness": "unknown",
+      "metadata_precision": "unknown",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "poor",
+      "human_minutes": 0,
+      "machine_seconds": 25.00263,
+      "notes": "The service did not answer within 25 seconds. This is no answer, not a zero result."
+    },
+    {
+      "channel_id": "channel-weimar-digital",
+      "completeness": "limited",
+      "metadata_precision": "adequate",
+      "rights_clarity": "poor",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.749887,
+      "notes": "Two known digitizations were opened by number; no title search was made. No digitization of the 1871 print was looked for here."
+    },
+    {
+      "channel_id": "channel-nietzsche-source",
+      "completeness": "adequate",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "limited",
+      "human_minutes": 0,
+      "machine_seconds": 2.077287,
+      "notes": "The index was read for its headings and titles only; no text page was opened."
+    },
+    {
+      "channel_id": "channel-wikidata",
+      "completeness": "poor",
+      "metadata_precision": "limited",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.49749,
+      "notes": "Ten hits for the first query, none for the other two."
+    },
+    {
+      "channel_id": "channel-commons-files",
+      "completeness": "strong",
+      "metadata_precision": "strong",
+      "rights_clarity": "limited",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.397161,
+      "notes": "Exact files with checksums and page counts. The public-domain label and the terms of the named source disagree and are kept side by side."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4674457-5",
+    "tos-discovery-result.nietzsche-source-ekgwb-index",
+    "tos-discovery-result.nietzsche-source-rights",
+    "tos-discovery-result.commons-sgt-1871-djvu",
+    "tos-discovery-result.commons-vm-1879-djvu",
+    "tos-discovery-result.commons-m-1881-djvu"
+  ],
+  "rejected_result_ids": [
+    "tos-discovery-result.gnd-1347451935",
+    "tos-discovery-result.dnb-1297027167",
+    "tos-discovery-result.dnb-1264357249",
+    "tos-discovery-result.dnb-1217860657",
+    "tos-discovery-result.dnb-1375389831",
+    "tos-discovery-result.dnb-361956452",
+    "tos-discovery-result.dnb-999603108",
+    "tos-discovery-result.wikidata-q1588150",
+    "tos-discovery-result.wikidata-q99740176",
+    "tos-discovery-result.wikidata-q102011064",
+    "tos-discovery-result.wikidata-q262237",
+    "tos-discovery-result.wikidata-q16564024",
+    "tos-discovery-result.wikidata-q33056193",
+    "tos-discovery-result.wikidata-q120730099",
+    "tos-discovery-result.wikidata-q105535905",
+    "tos-discovery-result.wikidata-q104150225"
+  ],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-23T23:26:36Z",
+  "ended_at": "2026-12-24T06:14:40Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.nietzsche-first-editions-1871-1879-1881.2026-12-24"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}
