@@ -1,0 +1,173 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/page-image-numbered-unit-page-map.schema.json",
+  "schema_version": "tos_page_image_numbered_unit_page_map_v1",
+  "map_id": "tos.page-image-numbered-unit-page-map.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874",
+  "work_ref": "tos.work.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+  "expression_ref": "tos.expression.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874",
+  "edition_ref": "tos.edition.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.leipzig-e-w-fritzsch-1874",
+  "address_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.mdz-bsb-page-images",
+    "inventory_profile": "jpeg_page_v1",
+    "page_file_count": 112,
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/expressions/de-fritzsch-1874/editions/leipzig-e-w-fritzsch-1874/items/mdz-bsb-page-images/resource-inventory.json",
+      "sha256": "b40a5199a4ecd7b127087790237c0176b495290b4daacd15ad8ea8106f5c61a1"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/expressions/de-fritzsch-1874/editions/leipzig-e-w-fritzsch-1874/items/mdz-bsb-page-images/rights.json",
+      "sha256": "0356e8f5409b5b5427a91088835f6c90fb5265185e5d75269bdd1bf9541520d8"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 7,
+    "end_page": 111,
+    "basis": "The numbered text runs from image 7 to 111, printed pages 7 to 111. The image number is the printed page."
+  },
+  "map_authority": "model_read_page_images_without_human_repeat",
+  "source_text_included": false,
+  "method": {
+    "name": "printed-section-numbers-read-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "local_payloads_read": true,
+    "human_repeat_performed": false,
+    "no_source_text_emitted": true
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "series_kind": "numbered-main-sequence",
+      "start_page": 7,
+      "end_page": 111,
+      "expected_unit_count": 10,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 7,
+          "file_ref": "tos.file.sha256.cce49d38286e75410f81ca149d9dd393cc4c8ede43529de78bda067bef6f6dc0",
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 19,
+          "file_ref": "tos.file.sha256.2ecc24f6bf04ad71f6c3a2052283a041fca55004b8676c68125bfc93f9d2d92c",
+          "printed_page": "19",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 27,
+          "file_ref": "tos.file.sha256.a35663c2b19ea9730c51263c146b6091a6b0bb4912fb93ff0c32f728f8652da3",
+          "printed_page": "27",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 34,
+          "file_ref": "tos.file.sha256.58fb2eebb88a969ac6c60eac641b2d561a59cb65a26c2813d303db54ec638cdc",
+          "printed_page": "34",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 44,
+          "file_ref": "tos.file.sha256.fa985f1e1a93d70c26901baa904a3ff860f7c84f3987639e57ad0a057b673c70",
+          "printed_page": "44",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 52,
+          "file_ref": "tos.file.sha256.0d45c2721c060cda6144e2c1c775ae99e44a1cdb4c53ad5663b219a1237f68fe",
+          "printed_page": "52",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 64,
+          "file_ref": "tos.file.sha256.767272546bb523aaa807e60537163a95ae41befc86791800db0fc2510d32a229",
+          "printed_page": "64",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 73,
+          "file_ref": "tos.file.sha256.d6714d4faad16c0d9db4b86429f77e6fcd14f9b65ae61abd56b5c08b79b7a41f",
+          "printed_page": "73",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 84,
+          "file_ref": "tos.file.sha256.d1f703fec461bf0309b8a45ff0edb453cf51569ac40eb3baf2e442c931d43b4a",
+          "printed_page": "84",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-9.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 99,
+          "file_ref": "tos.file.sha256.9a467f0e2d060d1dc822758af2847650d2ec1d2634e1be0a44056a8d7d8d9edd",
+          "printed_page": "99",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.main.unit-10.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "numbered_unit_count": 10,
+    "start_pages_monotonic_within_series": true,
+    "all_anchor_statuses": [
+      "proposed"
+    ],
+    "human_review_performed": false
+  },
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/expressions/de-fritzsch-1874/editions/leipzig-e-w-fritzsch-1874/items/mdz-bsb-page-images/structure/provenance.numbered-unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.page-image-numbered-unit-page-map.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.2026-12-24",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed section numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

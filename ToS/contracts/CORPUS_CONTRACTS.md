@@ -43,6 +43,7 @@ and admission requirements live in the referenced schema and its owner route.
 | `target-numbered-unit-page-map.schema.json` | text-free target numbered-label start-page candidates bound to one exact translation scan, its work boundary and source-map asymmetries |
 | `hierarchical-target-numbered-unit-page-map.schema.json` | target numbering with independently resetting series, series-qualified identity, proposed page starts and machine/model review basis |
 | `hierarchical-source-numbered-unit-page-map.schema.json` | source numbering with independently resetting series, exact address/navigation witnesses, proposed page starts and bounded page-relation evidence |
+| `page-image-numbered-unit-page-map.schema.json` | source numbering of an edition kept as one image file a page: each number bound to the page inventory, its own image file and the printed page |
 | `hierarchical-numbered-unit-label-correspondence.schema.json` | intersection of independently materialized source and target series:unit labels, binding both maps and their layered rights |
 | `parallel-numbered-unit-label-map.schema.json` | intersection of independently materialized number-label keys, retaining both maps, anchors, rights and source-only asymmetries |
 | `transfer-candidate-structural-crosswalk.schema.json` | text-free narrowing of frozen whole-page candidates through a target unit-start map and shared-label correspondence, preserving spill ambiguity and exact next-start context |
