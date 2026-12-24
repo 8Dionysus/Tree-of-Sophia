@@ -133,4 +133,17 @@ export function mountAndroidSurface({stand, getAddress} = {}) {
     if (focused instanceof Element && focused !== document.body && focused.isConnected && escape(focused)) return true;
     return escape(document.body);
   };
+  // The predictive back gesture (Android 14 and later): the app passes its progress, and the layer Back would close
+  // shrinks a little toward the edge the finger comes from, as Material's predictive back does. A cancelled gesture
+  // (a negative progress) returns it; a finished one closes it through tosAndroidBack.
+  window.tosAndroidBackProgress = (progress, fromRight) => {
+    const root = document.documentElement;
+    if (!(progress >= 0)) {
+      delete root.dataset.backGesture;
+      root.style.removeProperty('--tos-back');
+      return;
+    }
+    root.dataset.backGesture = fromRight ? 'right' : 'left';
+    root.style.setProperty('--tos-back', String(Math.min(1, progress)));
+  };
 }

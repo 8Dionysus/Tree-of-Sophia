@@ -1453,3 +1453,21 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree :is(.ps-link-reading,.ps-link-context) .ps-reading-claim{font-size:15px;line-height:1.45;margin-top:6px}
   #tree .ps-column .ps-link-reading .ps-reading-label{margin:9px 0 5px}
 }
+
+/* Android's predictive back: while the finger draws Back, the layer it would close (an open dialog, else the open card
+   sheet) shrinks toward the finger's edge, up to a tenth, and returns if the gesture is let go (android.mjs). */
+@media (prefers-reduced-motion:no-preference){
+  html[data-back-gesture] dialog[open],
+  html[data-back-gesture]:not(:has(dialog[open])) #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-column{scale:calc(1 - var(--tos-back,0) * .1);translate:calc(var(--tos-back,0) * 8px) 0;transition:none}
+  html[data-back-gesture=right] dialog[open],
+  html[data-back-gesture=right]:not(:has(dialog[open])) #tree.pr-public-space:is([data-sheet=open],[data-sheet=full]) .ps-column{translate:calc(var(--tos-back,0) * -8px) 0}
+}
+
+/* A touch screen at a medium width (an unfolded phone, a tablet upright, a split window): a tap has no hover, so the
+   icon rail would leave the lenses nameless. As Material 3's navigation rail does, each lens keeps a short name under
+   its icon, and the rail grows to hold it; the research actions stay icons with their spoken names. */
+@media(min-width:761px) and (max-width:980px) and (pointer:coarse){
+  #tree.pr-public-space{--ps-rail-w:76px}
+  #tree.pr-public-space .ps-lens-rail .lens{flex-direction:column;justify-content:center;gap:4px;min-height:52px;padding:6px 2px}
+  #tree.pr-public-space .ps-lens-rail .lens>span.lens-name{position:static;width:auto;height:auto;max-width:100%;overflow:hidden;clip-path:none;font-size:10.5px;line-height:1.15;letter-spacing:.01em;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+}

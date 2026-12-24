@@ -26,6 +26,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
+import android.window.BackEvent
+import android.window.OnBackAnimationCallback
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
@@ -71,7 +73,18 @@ class ReaderActivity : Activity() {
         narration = ChapterNarration(assets)
         updates = AppUpdates(this)
         installReader(state)
-        if (Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            // Predictive back: the gesture's progress reaches the page, whose topmost layer follows the finger.
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(0, object : OnBackAnimationCallback {
+                override fun onBackStarted(event: BackEvent) = backProgress(event.progress, event.swipeEdge)
+                override fun onBackProgressed(event: BackEvent) = backProgress(event.progress, event.swipeEdge)
+                override fun onBackCancelled() = backProgress(-1f, BackEvent.EDGE_LEFT)
+                override fun onBackInvoked() {
+                    backProgress(-1f, BackEvent.EDGE_LEFT)
+                    back()
+                }
+            })
+        } else if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(0, ::back)
         }
     }
@@ -261,6 +274,14 @@ class ReaderActivity : Activity() {
                 }
             }
         }
+    }
+
+    // The page lets the layer Back would close shrink toward the edge the finger comes from; a negative progress ends it.
+    private fun backProgress(progress: Float, edge: Int) {
+        if (!readerAvailable || fullscreen != null) return
+        val value = String.format(java.util.Locale.ROOT, "%.3f", progress)
+        val fromRight = if (edge == BackEvent.EDGE_RIGHT) 1 else 0
+        reader.evaluateJavascript("window.tosAndroidBackProgress?.($value,$fromRight)", null)
     }
 
     @Deprecated("Used by Android 10–12")
