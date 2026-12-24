@@ -32,6 +32,16 @@ states the exact form.
 The closure stays: every current Nietzsche Work has exactly one claim across all
 batches. The standalone Work route still refuses this home.
 
+The new Works brought two further rules on 2026-12-24.
+
+A Work's `topology/<batch>/` reconciliation names its own maker, the same in its
+event and in every claim. Before, the check accepted only `model:codex` there,
+so another maker's links could enter only under a false name.
+
+A first edition that never went on sale has the posture `author_lifetime_private`.
+The contract knew private printing only as one stage of a mixed sequence. Its
+earlier bytes stay in `ToS/contracts/history/`, because the July event cites them.
+
 ## Options Considered
 
 Appending to the July file would change bytes that its event binds, and would

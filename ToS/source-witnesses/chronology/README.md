@@ -28,6 +28,9 @@ beside the `provenance.jsonl` of its own event.
   `tos.event.annotation.friedrich-nietzsche.first-publication-chronology.<directory>`,
   its method is `title-page-first-publication-chronology`, version `1`, and it
   ends on that date.
+- The batch of [2026-12-24](friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl)
+  holds three Works: *Sokrates und die griechische Tragoedie*, *Vermischte
+  Meinungen und Sprüche* and *Morgenröthe*.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:
@@ -42,6 +45,10 @@ as a book sold in December under the next year's title page, needs its own
 `official_publication_on` or `public_sale_released_on` claim in the same file.
 The check confirms that these claims exist and agree. Whether the edition is
 the first, and whether the page was read correctly, stays a matter of review.
+
+A print that never went on sale has the posture `author_lifetime_private` and a
+stage with the availability `private`. That it was private rests on a report,
+which the claim's warning names.
 
 A Work whose first edition the Tree does not hold waits for that edition.
 
