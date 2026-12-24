@@ -77,7 +77,8 @@ source-witnesses/
 │   └── <responsibility-or-tradition>/
 │       └── first-publication/
 │           ├── work-chronology-claims.jsonl
-│           └── provenance.jsonl
+│           ├── provenance.jsonl
+│           └── <date>/                     # a later batch: the same two files
 ├── catalog/
 │   ├── agents.jsonl
 │   ├── places.jsonl

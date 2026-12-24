@@ -10,6 +10,9 @@
 //! retain their own conditional owner routes.
 
 use crate::biblio_rules::BiblioClaim;
+use crate::first_publication_chronology::{
+    ChronologyBatch, discovery_receipt, publication_claims_beside, undated_stage,
+};
 use crate::item_rules::{ItemLimits, ItemRefusal};
 use crate::layer_family_rules::LayerFamilySource;
 use crate::record_biblio_cut::{
@@ -53,8 +56,6 @@ const DERIVATION_EVENT: &str =
 const CHRONOLOGY_CLAIMS: &str = "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl";
 const CHRONOLOGY_PROVENANCE: &str =
     "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/provenance.jsonl";
-const CHRONOLOGY_EVENT: &str =
-    "tos.event.annotation.friedrich-nietzsche.first-publication-chronology.2026-07-31";
 const WORK_CHRONOLOGY_SCHEMA: &str = "ToS/contracts/first-publication-chronology.schema.json";
 const PROVISION_EVENT_BASENAME: &str = "provision-activity-provenance.jsonl";
 
@@ -4981,6 +4982,7 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
         let matches_event_path = |path: &str| {
             path.ends_with(PROVISION_EVENT_BASENAME)
                 || crate::biblio_rules::topology_reconciliation_receipt(path)
+                || ChronologyBatch::of_journal(path).is_some()
                 || scoped
                     && (selection.as_ref().is_some_and(|selection| {
                         selection
@@ -8482,17 +8484,45 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
             |path| path.ends_with("/work-chronology-claims.jsonl"),
             "source-foundation closure chronology path index",
         )?;
-        if paths.len() != 1 || paths.first().map(String::as_str) != Some(CHRONOLOGY_CLAIMS) {
-            self.issue(
-                CHRONOLOGY_CLAIMS,
-                "work chronology claim basename must exist only at its owned route",
-            )?;
+        // The first batch is required even when its stream is absent.
+        let mut batches = BTreeSet::from([ChronologyBatch::FIRST]);
+        for path in &paths {
+            if let Some(batch) = ChronologyBatch::of_claims(path) {
+                batches.insert(batch);
+            } else {
+                self.issue(
+                    path.as_str(),
+                    "work chronology claim basename must exist only in an owned batch home",
+                )?;
+            }
         }
-        let Some(claims) = self.json_rows(CHRONOLOGY_CLAIMS, CLAIM_SCHEMA, true)? else {
-            return Ok(());
+        self.reserve(
+            std::mem::size_of::<BTreeMap<String, String>>()
+                + batches.len() * std::mem::size_of::<ChronologyBatch<'_>>(),
+        )?;
+        let mut subjects = BTreeMap::<String, String>::new();
+        for batch in batches {
+            if !self.check_chronology_batch(batch, &mut subjects)? {
+                return Ok(());
+            }
+        }
+        self.check_chronology_closure(&subjects)
+    }
+
+    /// One batch against its own event. Returns whether its stream could be read.
+    fn check_chronology_batch(
+        &mut self,
+        batch: ChronologyBatch<'_>,
+        subjects: &mut BTreeMap<String, String>,
+    ) -> Result<bool, ItemRefusal> {
+        let (claims_path, journal_path) = (batch.claims_path(), batch.journal_path());
+        let event_id = batch.event_id();
+        self.reserve(claims_path.len() + journal_path.len() + event_id.len())?;
+        let Some(claims) = self.json_rows(&claims_path, CLAIM_SCHEMA, true)? else {
+            return Ok(false);
         };
         let claims_state_bytes = claims.temporary_state_bytes;
-        let event_rows = self.json_rows(CHRONOLOGY_PROVENANCE, PROVENANCE_SCHEMA, true)?;
+        let event_rows = self.json_rows(&journal_path, PROVENANCE_SCHEMA, true)?;
         let event_state_bytes = event_rows
             .as_ref()
             .map_or(0, |rows| rows.temporary_state_bytes);
@@ -8502,45 +8532,38 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
             .map(|(_, event)| event);
         if event_rows.as_ref().is_some_and(|rows| rows.rows.len() != 1) {
             self.issue(
-                CHRONOLOGY_PROVENANCE,
+                &journal_path,
                 "work chronology must have exactly one batch provenance event",
             )?;
         }
         if let Some(event) = &event {
-            if text(event, "event_id") != Some(CHRONOLOGY_EVENT)
+            if text(event, "event_id") != Some(event_id.as_str())
                 || text(event, "event_type") != Some("annotation")
-                || value_strings(event, "agent_refs") != vec!["model:codex".to_owned()]
+                || !batch.event_is_dated_and_made(event)
                 || text(event, "status") != Some("completed_with_warnings")
             {
-                self.issue(
-                    CHRONOLOGY_PROVENANCE,
-                    "work chronology provenance posture drifted",
-                )?;
+                self.issue(&journal_path, "work chronology provenance posture drifted")?;
             }
             let method = event.get("method").unwrap_or(&Value::Null);
-            if text(method, "maker_type") != Some("model")
-                || text(method, "name")
-                    != Some("faceted-first-publication-chronology-materialization")
-                || text(method, "version") != Some("1")
+            if text(method, "name") != Some(batch.method()) || text(method, "version") != Some("1")
             {
                 self.issue(
-                    CHRONOLOGY_PROVENANCE,
+                    &journal_path,
                     "work chronology provenance method identity drifted",
                 )?;
             }
         }
-        let Some(claim_digest) = self.digest_for(CHRONOLOGY_CLAIMS)? else {
+        let Some(claim_digest) = self.digest_for(&claims_path)? else {
             self.release_loaded_rows(event_state_bytes)?;
             self.release_loaded_rows(claims_state_bytes)?;
-            return Ok(());
+            return Ok(false);
         };
         let mut evidence_paths = BTreeSet::new();
-        let mut subjects = BTreeMap::<String, String>::new();
-        self.reserve(std::mem::size_of::<BTreeMap<String, String>>())?;
+        let mut works = BTreeSet::new();
         let mut staged_count = 0u64;
         let mut single_count = 0u64;
         for (line, claim) in &claims.rows {
-            let location = format!("{CHRONOLOGY_CLAIMS}:{line}");
+            let location = format!("{claims_path}:{line}");
             let claim_id = text(claim, "claim_id").unwrap_or_default().to_owned();
             let subject = text(claim, "subject_ref").unwrap_or_default().to_owned();
             self.reserve(
@@ -8550,6 +8573,8 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                     + std::mem::size_of::<String>()
                     + 4 * std::mem::size_of::<usize>(),
             )?;
+            self.reserve(subject.len() + std::mem::size_of::<String>())?;
+            works.insert(subject.clone());
             subjects.insert(claim_id, subject.clone());
             if text(claim, "claim_type") != Some("bibliographic")
                 || text(claim, "assertion_layer") != Some("scholarly_report")
@@ -8558,13 +8583,13 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                 self.issue(&location, "work chronology claim profile drifted")?;
             }
             self.expect_ref(&location, Some(&subject), "work")?;
-            if !self.python_equal(
-                claim.get("maker").unwrap_or(&Value::Null),
-                &serde_json::json!({"maker_type":"model","agent_ref":"model:codex"}),
-            )? {
-                self.issue(&location, "work chronology maker must be model:codex")?;
+            if event.is_none_or(|event| !batch.made_by(&claim["maker"], event)) {
+                self.issue(
+                    &location,
+                    "work chronology maker must be the maker of its batch event",
+                )?;
             }
-            if text(claim, "provenance_event_ref") != Some(CHRONOLOGY_EVENT)
+            if text(claim, "provenance_event_ref") != Some(event_id.as_str())
                 || text(claim, "epistemic_status") != Some("reported")
                 || text(claim, "review_status") != Some("unreviewed")
                 || !claim
@@ -8597,18 +8622,22 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                     evidence_paths.insert(reference.clone());
                 }
             }
-            if !refs
-                .iter()
-                .any(|reference| reference.contains("authorial-witness-route"))
-            {
+            if !refs.iter().any(|reference| {
+                if batch.is_first() {
+                    reference.contains("authorial-witness-route")
+                } else {
+                    discovery_receipt(reference)
+                }
+            }) {
                 self.issue(
                     &location,
                     "work chronology lacks its ordered discovery receipt",
                 )?;
             }
-            if !refs
-                .iter()
-                .any(|reference| reference.contains("AUTHORIAL_WITNESS_ROUTE.md"))
+            if batch.is_first()
+                && !refs
+                    .iter()
+                    .any(|reference| reference.contains("AUTHORIAL_WITNESS_ROUTE.md"))
             {
                 self.issue(&location, "work chronology lacks its documentary synthesis")?;
             }
@@ -8670,6 +8699,12 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
             }
             for stage in &stages {
                 let Some(edition_ref) = text(stage, "edition_ref") else {
+                    if !batch.is_first() {
+                        self.issue(
+                            &location,
+                            "chronology stage must name an edition the Tree holds",
+                        )?;
+                    }
                     continue;
                 };
                 self.expect_ref(&location, Some(edition_ref), "edition")?;
@@ -8683,8 +8718,119 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                         format!("chronology stage edition belongs to another Work: {edition_ref}"),
                     )?;
                 }
+                if !batch.is_first() {
+                    self.check_chronology_title_page(
+                        &location,
+                        &refs,
+                        edition_ref,
+                        text(stage, "date").unwrap_or_default(),
+                    )?;
+                }
             }
         }
+        if let Some(event) = &event {
+            if !output_binds(
+                event,
+                &claims_path,
+                "unreviewed-evidence-bearing-work-chronology-claims",
+                &claim_digest,
+            ) || event
+                .get("outputs")
+                .and_then(Value::as_array)
+                .is_none_or(|outputs| outputs.len() != 1)
+            {
+                self.issue(
+                    &journal_path,
+                    "work chronology provenance does not digest-bind the exact claim file",
+                )?;
+            }
+            let mut expected_inputs = evidence_paths;
+            expected_inputs.insert(CLAIM_SCHEMA.to_owned());
+            expected_inputs.insert(WORK_CHRONOLOGY_SCHEMA.to_owned());
+            let inputs = event
+                .get("inputs")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let actual_inputs: BTreeSet<String> = inputs
+                .iter()
+                .filter_map(|row| text(row, "ref").map(str::to_owned))
+                .collect();
+            if actual_inputs != expected_inputs || inputs.len() != expected_inputs.len() {
+                self.issue(
+                    &journal_path,
+                    "work chronology provenance inputs differ from the exact claim evidence set",
+                )?;
+            }
+            self.check_event_input_bindings(
+                &journal_path,
+                event,
+                "work chronology provenance input",
+            )?;
+            let expected_configuration = serde_json::json!({
+                "works_materialized": works.len(),
+                "chronology_claims_materialized": claims.rows.len(),
+                "staged_sequence_claims": staged_count,
+                "single_event_claims": single_count,
+                "chronology_claims_reviewed": 0,
+                "composition_claims_created": 0,
+                "source_text_admitted": false,
+                "human_review_performed": false,
+                "semantic_claims_created": 0,
+                "canon_promotion_performed": false
+            });
+            if !self.python_equal(
+                event
+                    .get("method")
+                    .and_then(|method| method.get("configuration"))
+                    .unwrap_or(&Value::Null),
+                &expected_configuration,
+            )? || batch.is_first() && (works.len(), staged_count, single_count) != (7, 1, 6)
+            {
+                self.issue(
+                    &journal_path,
+                    "work chronology provenance configuration differs from the bounded profile",
+                )?;
+            }
+        }
+        self.release_loaded_rows(event_state_bytes)?;
+        self.release_loaded_rows(claims_state_bytes)?;
+        Ok(true)
+    }
+
+    /// A later batch dates each stage by the title page of the Edition it names.
+    fn check_chronology_title_page(
+        &mut self,
+        location: &str,
+        evidence: &[String],
+        edition_ref: &str,
+        date: &str,
+    ) -> Result<(), ItemRefusal> {
+        let (edition_path, workspace) = self.current_record_path_with_state_budget(edition_ref)?;
+        let publication = edition_path.as_deref().and_then(publication_claims_beside);
+        self.release_temporary_state(workspace)?;
+        let Some(publication) = publication.filter(|path| evidence.contains(path)) else {
+            return self.issue(
+                location,
+                format!("chronology evidence lacks the publication claims of {edition_ref}"),
+            );
+        };
+        let Some(rows) = self.json_rows(&publication, CLAIM_SCHEMA, true)? else {
+            return Ok(());
+        };
+        let missing = undated_stage(rows.rows.iter().map(|(_, row)| row), edition_ref, date);
+        self.release_loaded_rows(rows.temporary_state_bytes)?;
+        match missing {
+            Some(message) => self.issue(location, format!("{message}: {edition_ref}")),
+            None => Ok(()),
+        }
+    }
+
+    /// Every current Nietzsche Work is the subject of the batches taken together.
+    fn check_chronology_closure(
+        &mut self,
+        subjects: &BTreeMap<String, String>,
+    ) -> Result<(), ItemRefusal> {
         let mut current_works = BTreeSet::new();
         let deadline = self.limits.deadline;
         let cancelled = self.source.cancellation();
@@ -8744,75 +8890,6 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                 "work chronology subjects do not close over the current Nietzsche Works",
             )?;
         }
-        if let Some(event) = &event {
-            if !output_binds(
-                event,
-                CHRONOLOGY_CLAIMS,
-                "unreviewed-evidence-bearing-work-chronology-claims",
-                &claim_digest,
-            ) || event
-                .get("outputs")
-                .and_then(Value::as_array)
-                .is_none_or(|outputs| outputs.len() != 1)
-            {
-                self.issue(
-                    CHRONOLOGY_PROVENANCE,
-                    "work chronology provenance does not digest-bind the exact claim file",
-                )?;
-            }
-            let mut expected_inputs = evidence_paths;
-            expected_inputs.insert(CLAIM_SCHEMA.to_owned());
-            expected_inputs.insert(WORK_CHRONOLOGY_SCHEMA.to_owned());
-            let inputs = event
-                .get("inputs")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            let actual_inputs: BTreeSet<String> = inputs
-                .iter()
-                .filter_map(|row| text(row, "ref").map(str::to_owned))
-                .collect();
-            if actual_inputs != expected_inputs || inputs.len() != expected_inputs.len() {
-                self.issue(
-                    CHRONOLOGY_PROVENANCE,
-                    "work chronology provenance inputs differ from the exact claim evidence set",
-                )?;
-            }
-            self.check_event_input_bindings(
-                CHRONOLOGY_PROVENANCE,
-                event,
-                "work chronology provenance input",
-            )?;
-            let expected_configuration = serde_json::json!({
-                "works_materialized": 7,
-                "chronology_claims_materialized": 7,
-                "staged_sequence_claims": 1,
-                "single_event_claims": 6,
-                "chronology_claims_reviewed": 0,
-                "composition_claims_created": 0,
-                "source_text_admitted": false,
-                "human_review_performed": false,
-                "semantic_claims_created": 0,
-                "canon_promotion_performed": false
-            });
-            if !self.python_equal(
-                event
-                    .get("method")
-                    .and_then(|method| method.get("configuration"))
-                    .unwrap_or(&Value::Null),
-                &expected_configuration,
-            )? || subjects.len() != 7
-                || staged_count != 1
-                || single_count != 6
-            {
-                self.issue(
-                    CHRONOLOGY_PROVENANCE,
-                    "work chronology provenance configuration differs from the bounded profile",
-                )?;
-            }
-        }
-        self.release_loaded_rows(event_state_bytes)?;
-        self.release_loaded_rows(claims_state_bytes)?;
         Ok(())
     }
 
@@ -10108,7 +10185,7 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                     self.provision.insert(id.clone(), reference.clone());
                 }
             }
-            if path == CHRONOLOGY_CLAIMS
+            if ChronologyBatch::of_claims(path).is_some()
                 || self.scope.is_scoped() && predicate == "first_publication_chronology"
             {
                 self.expect_ref(&location, Some(&subject), "work")?;
