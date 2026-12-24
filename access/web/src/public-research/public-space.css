@@ -1495,7 +1495,7 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
    A shorter screen keeps them in their row, where all seven fit. */
 @media(max-width:760px) and (min-height:680px){
   #tree.pr-public-space .ps-map-tools,
-  #tree.pr-public-space[data-sheet=peek][data-column=overview] .ps-map-tools{grid-auto-flow:row;right:calc(10px + var(--ps-safe-r));bottom:calc(182px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
+  #tree.pr-public-space[data-sheet=peek][data-column=overview] .ps-map-tools{grid-auto-flow:row;right:calc(10px + var(--ps-safe-r));translate:none;bottom:calc(182px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
   #tree.pr-public-space[data-sheet=peek]:not([data-column=overview]) .ps-map-tools{bottom:calc(238px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
   #tree.pr-public-space:is([data-sheet=peek]:not([data-column=overview]),[data-sheet=open]) .ps-map-tools :is([data-tool=cosmos],[data-tool=fullscreen],.ps-controls-tool){display:none}
 }
