@@ -2454,7 +2454,7 @@ fn file_image(url: &str, preview: Option<&str>) -> Value {
 }
 
 /// The media type and pixel size a JPEG or PNG file states in its own header.
-fn image_header(bytes: &[u8]) -> Option<(&'static str, u64, u64)> {
+pub(crate) fn image_header(bytes: &[u8]) -> Option<(&'static str, u64, u64)> {
     if bytes.len() >= 24 && bytes.starts_with(b"\x89PNG\r\n\x1a\n") && &bytes[12..16] == b"IHDR" {
         let read = |at: usize| {
             u64::from(u32::from_be_bytes([

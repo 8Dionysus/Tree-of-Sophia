@@ -1,0 +1,47 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "work",
+  "record_id": "tos.work.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+  "preferred_label": "Vom Nutzen und Nachtheil der Historie für das Leben",
+  "variant_labels": [
+    {
+      "value": "Vom Nutzen und Nachteil der Historie für das Leben",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/4433195-2",
+      "status": "verified"
+    },
+    {
+      "value": "Unzeitgemäße Betrachtungen, 2",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/4433195-2",
+      "status": "verified"
+    }
+  ],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/discovery/runs/nietzsche-munich-first-editions-1872-1887.2026-12-24.v1.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/expressions/de-fritzsch-1874/editions/leipzig-e-w-fritzsch-1874/items/mdz-bsb-page-images/source-metadata-snapshot.json",
+    "https://d-nb.info/gnd/4433195-2"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "GND",
+      "value": "4433195-2",
+      "source_ref": "https://d-nb.info/gnd/4433195-2",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "responsibility_claim_refs": [
+    "tos.claim.work.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.authored-by-friedrich-nietzsche"
+  ],
+  "chronology_claim_refs": [
+    "tos.claim.work.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.first-publication-chronology"
+  ],
+  "expression_claim_refs": [
+    "tos.claim.topology.work-expression.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.has-expression.de-fritzsch-1874"
+  ],
+  "notes": "The German National Library lists the text as a Work of its own and as part 2 of the Unzeitgemäße Betrachtungen (GND 4433202-6). The Tree keeps the Work; its place in the series awaits a claim of its own.",
+  "record_version": 1,
+  "supersedes_ref": null
+}
