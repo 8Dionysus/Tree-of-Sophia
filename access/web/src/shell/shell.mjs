@@ -179,7 +179,26 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
 
   // The strip keeps out of what the page itself shows at the bottom: it rises above it instead of lying on it.
   const KEEP_OUT = '.ps-controls, .ps-status-legend, .ps-highlight-legend, .ps-agents-legend, [data-app-keep-out]';
+  // A page may offer the strip a place in its own bar (`data-app-dock`, sized by the strip through --tos-strip-w): there
+  // the strip lies in that row instead of floating over it, one bar at the bottom rather than two. Only while the
+  // place is shown and no modal holds the strip; otherwise it floats as before.
+  let docked = null;
+  const dockWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => liftSoon()) : null;
+  if (dockWatch) observers.push(dockWatch);
+  function dock() {
+    const place = topModal() ? null : document.querySelector('[data-app-dock]');
+    if (place !== docked) { if (docked) dockWatch?.unobserve(docked); docked = place; if (place) dockWatch?.observe(place); }
+    if (!place?.getClientRects().length) { delete host.dataset.docked; return false; }
+    place.style.setProperty('--tos-strip-w', `${strip.offsetWidth}px`);
+    const box = place.getBoundingClientRect();
+    host.dataset.docked = '';
+    host.style.setProperty('--dock-x', `${Math.round(box.left)}px`);
+    host.style.setProperty('--dock-b', `${Math.round(innerHeight - box.bottom + (box.height - strip.offsetHeight) / 2)}px`);
+    host.style.removeProperty('--lift');
+    return true;
+  }
   function lift() {
+    if (dock()) return;
     const obstacles = document.querySelectorAll(KEEP_OUT);
     // The Tree has no map legends. Reading offsetWidth here would force
     // layout on every change to its names, lights or suggestion.

@@ -175,3 +175,20 @@ describe('the person\'s progress',()=>{
     expect((await store.write({uses:{help:1}})).uses.help).toBe(1);
   });
 });
+
+describe('the strip in a page\'s own bar',()=>{
+  it('lies in the place a page offers while it is shown, and floats again when it is not',async()=>{
+    const place=document.createElement('span');place.dataset.appDock='';document.body.append(place);
+    let shown=true;
+    place.getClientRects=()=>shown?[{}]:[];
+    place.getBoundingClientRect=()=>({left:120,top:700,right:180,bottom:744,width:60,height:44});
+    await mount({locale:()=> 'en'});
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await settle();
+    const host=document.getElementById('tos-app-shell');
+    expect(host.hasAttribute('data-docked')).toBe(true);
+    expect(host.style.getPropertyValue('--dock-x')).toBe('120px');
+    expect(place.style.getPropertyValue('--tos-strip-w')).toMatch(/px$/);
+    shown=false;window.dispatchEvent(new Event('resize'));
+    expect(host.hasAttribute('data-docked')).toBe(false);
+  });
+});
