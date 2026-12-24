@@ -3,7 +3,7 @@
 //! existing bounded worker. Reconstructed historical compounds remain mechanical
 //! observations and never confer current publication or source admission.
 use crate::first_publication_chronology::{
-    ChronologyBatch, discovery_receipt, publication_claims_beside,
+    ChronologyBatch, discovery_receipt, made_by, publication_claims_beside,
 };
 use crate::item_rules::{ItemLimits, ItemRefusal};
 use crate::record_biblio_cut::{
@@ -3366,8 +3366,9 @@ fn inspect_claim_inner(
             } else {
                 TOPOLOGY_EVENT
             };
+            // A batch inside a Work compares each maker with its own event below.
             if s(row, "assertion_layer") != Some("bibliographic_assertion")
-                || !model_maker(&row["maker"])
+                || !reconciled_topology && !model_maker(&row["maker"])
                 || s(row, "provenance_event_ref") != Some(topology_event)
                 || s(row, "epistemic_status") != Some("observed")
                 || s(row, "review_status") != Some("unreviewed")
@@ -3562,12 +3563,7 @@ fn inspect_claim_inner(
                     rules.issue("topology-reconciliation-receipt", &location)?;
                 }
                 if let Some(event) = events.event(&declaration.event_id)? {
-                    event_posture(
-                        &event,
-                        "declared-bibliographic-topology-reconciliation",
-                        rules,
-                        &location,
-                    )?;
+                    reconciliation_posture(&event, &row["maker"], rules, &location)?;
                     for output in event["outputs"].as_array().into_iter().flatten() {
                         let (Some(path), Some(digest)) = (s(output, "ref"), s(output, "sha256"))
                         else {
@@ -4980,6 +4976,38 @@ mod tests {
         }
     }
     #[test]
+    fn a_reconciliation_batch_names_its_own_maker() {
+        let event = json!({
+            "event_type": "annotation",
+            "status": "completed_with_warnings",
+            "agent_refs": ["model:reader"],
+            "method": {
+                "maker_type": "model", "version": "1",
+                "name": "declared-bibliographic-topology-reconciliation"
+            }
+        });
+        let codes = |event: &Value, maker: Value| -> Vec<String> {
+            let cancelled = AtomicBool::new(false);
+            let mut found = rules(&cancelled);
+            reconciliation_posture(event, &maker, &mut found, "batch").unwrap();
+            let issues = found.shadow.issues.iter();
+            issues.map(|issue| issue.code.to_string()).collect()
+        };
+        let reader = json!({"maker_type":"model","agent_ref":"model:reader"});
+        assert!(codes(&event, reader.clone()).is_empty());
+        let other = json!({"maker_type":"model","agent_ref":"model:codex"});
+        assert_eq!(codes(&event, other), ["topology-reconciliation-maker"]);
+        let mut shared = event.clone();
+        shared["agent_refs"] = json!(["model:reader", "software:tool"]);
+        assert_eq!(
+            codes(&shared, reader.clone()),
+            ["topology-reconciliation-maker"]
+        );
+        let mut discovery = event;
+        discovery["event_type"] = json!("discovery");
+        assert_eq!(codes(&discovery, reader), ["bibliography-batch-posture"]);
+    }
+    #[test]
     fn selected_topology_uses_digest_bound_original_batch_counts() {
         struct Source(BTreeMap<String, Vec<u8>>);
         impl BiblioSourceAccess for Source {
@@ -5085,6 +5113,22 @@ fn event_posture(
         || s(&event["method"], "maker_type") != Some("model")
     {
         rules.issue("bibliography-batch-posture", location)?;
+    }
+    Ok(())
+}
+/// A reconciliation batch answers for itself: its event is of this kind and names
+/// one maker, whom each of its claims names too.
+fn reconciliation_posture(
+    event: &Value,
+    maker: &Value,
+    rules: &mut Rules<'_>,
+    location: &str,
+) -> Result<(), ItemRefusal> {
+    if !batch_event(event, "declared-bibliographic-topology-reconciliation") {
+        rules.issue("bibliography-batch-posture", location)?;
+    }
+    if !made_by(maker, event) {
+        rules.issue("topology-reconciliation-maker", location)?;
     }
     Ok(())
 }
@@ -5307,7 +5351,7 @@ fn inspect_chronology_batch<'c>(
         if !batch.is_first() {
             if !event
                 .as_deref()
-                .is_some_and(|event| batch.made_by(&row["maker"], event))
+                .is_some_and(|event| made_by(&row["maker"], event))
             {
                 rules.issue("chronology-batch-maker", path)?;
             }

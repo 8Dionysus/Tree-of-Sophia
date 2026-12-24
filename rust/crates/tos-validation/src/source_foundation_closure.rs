@@ -11,7 +11,7 @@
 
 use crate::biblio_rules::BiblioClaim;
 use crate::first_publication_chronology::{
-    ChronologyBatch, discovery_receipt, publication_claims_beside, undated_stage,
+    ChronologyBatch, discovery_receipt, made_by, publication_claims_beside, undated_stage,
 };
 use crate::item_rules::{ItemLimits, ItemRefusal};
 use crate::layer_family_rules::LayerFamilySource;
@@ -8583,7 +8583,7 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                 self.issue(&location, "work chronology claim profile drifted")?;
             }
             self.expect_ref(&location, Some(&subject), "work")?;
-            if event.is_none_or(|event| !batch.made_by(&claim["maker"], event)) {
+            if event.is_none_or(|event| !made_by(&claim["maker"], event)) {
                 self.issue(
                     &location,
                     "work chronology maker must be the maker of its batch event",

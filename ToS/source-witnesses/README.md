@@ -419,11 +419,11 @@ Competing translator reports are not collapsed by endpoint equality. External
 URLs remain attribution citations, with local citing-Claim source return and
 no implied remote reading; endpoint metadata bindings are not extra witnesses.
 
-In the current bounded corpus, all seven Nietzsche Work records close over one
+In the current bounded corpus, every Nietzsche Work record closes over one
 `authored_by` claim to the GND-backed Friedrich Nietzsche Agent. Each claim
-returns to its recorded authorial-witness discovery and research route and is
-digest-bound by an annotation event. All seven remain model-made,
-`public_metadata_only`, and `unreviewed`; their authorship assessments remain bound to the cited evidence.
+returns to its recorded discovery route and is digest-bound by an annotation
+event. All of them remain model-made, `public_metadata_only`, and `unreviewed`;
+their authorship assessments remain bound to the cited evidence.
 
 The exact 1911 fourth-edition Antonovsky Expression closes over its own
 `translated_by` claim and a separate RSL/RuNEB Item. Proposed whole-page
@@ -548,13 +548,14 @@ only as a legacy stable locator. The later 2007 claim reuses that verified
 Agent without rehabilitating the rejected name expansion. The path migration
 and claim reuse create no new Agent, text, or equivalence.
 
-Those seven Work records also each close over one
+Each Nietzsche Work record also closes over one
 `first_publication_chronology` claim under `chronology/`. This ordering facet records first publication; composition, manuscript, printing,
 title-page dating, private issue, public sale, reception, and digitization
 remain distinct chronologies. The staged *Zarathustra* profile preserves the
 1883–1884 public parts and the private 1885 fourth part; *Götzen-Dämmerung*
 keeps 1888 production separate from its 1889 public release; *Der Antichrist*
-and *Ecce Homo* remain posthumous editorial publications. All seven claims are
+and *Ecce Homo* remain posthumous editorial publications; *Sokrates und die
+griechische Tragoedie* was printed privately in 1871. All of these claims are
 model-made, `public_metadata_only`, and `unreviewed`.
 
 An Edition may route its `publication_claim_refs` to a sibling
@@ -840,6 +841,12 @@ Work: [tos.work.friedrich-nietzsche.also-sprach-zarathustra](works/friedrich-nie
 - **Naumann 1893 scan family:** the image-container PDF [Item manifest](works/friedrich-nietzsche/also-sprach-zarathustra/expressions/de-naumann-1893/editions/leipzig-c-g-naumann-1893/items/internet-archive-image-container-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.also-sprach-zarathustra.de-naumann-1893.internet-archive-image-container-pdf) and automatic EPUB [Item manifest](works/friedrich-nietzsche/also-sprach-zarathustra/expressions/de-naumann-1893/editions/leipzig-c-g-naumann-1893/items/internet-archive-cornell-auto-epub/item.manifest.json) (tos.item.friedrich-nietzsche.also-sprach-zarathustra.de-naumann-1893.internet-archive-cornell-auto-epub) are distinct acquired Items. See the [rights assessment](../research-packets/foundation-laboratory-2026-07/NAUMANN_1893_IA_PDF_EPUB_LAYERED_RIGHTS_ASSESSMENT.md) and [Edition identity research](../research-packets/foundation-laboratory-2026-07/NAUMANN_1893_PROVISION_IDENTITY_RESEARCH.md).
 
 ### Other standalone Works
+
+- *Sokrates und die griechische Tragoedie*: [Work](works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/work.json); private Basel print of 1871 [Item manifest](works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.sokrates-und-die-griechische-tragoedie.de-basel-1871.wikimedia-commons-weimar-scan-djvu). The title page names no publisher. *Die Geburt der Tragödie* is a different Work. See the [rights record](works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/rights.json).
+
+- *Vermischte Meinungen und Sprüche*: [Work](works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/work.json); first Schmeitzner edition of 1879 [Item manifest](works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.vermischte-meinungen-und-sprueche.de-schmeitzner-1879.wikimedia-commons-weimar-scan-djvu). The later two-volume *Menschliches, Allzumenschliches* reprints it; that edition is not in the Tree. See the [rights record](works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/rights.json).
+
+- *Morgenröthe*: [Work](works/friedrich-nietzsche/morgenroethe/work.json); first Schmeitzner edition of 1881 [Item manifest](works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.morgenroethe.de-schmeitzner-1881.wikimedia-commons-weimar-scan-djvu). The scan lacks printed page 245, which holds §§ 306–308. See the [rights record](works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/rights.json).
 
 - *Jenseits von Gut und Böse*: [Work](works/friedrich-nietzsche/jenseits-von-gut-und-boese/work.json); exact 1886 Google/Harvard package [Item manifest](works/friedrich-nietzsche/jenseits-von-gut-und-boese/expressions/de-naumann-1886/editions/leipzig-c-g-naumann-1886/items/internet-archive-google-harvard-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.jenseits-von-gut-und-boese.de-naumann-1886.internet-archive-google-harvard-scan-pdf). See the [rights assessment](../research-packets/foundation-laboratory-2026-07/JENSEITS_1886_IA_GOOGLE_HARVARD_LAYERED_RIGHTS_ASSESSMENT.md), [Edition provision research](../research-packets/foundation-laboratory-2026-07/JENSEITS_1886_PROVISION_IDENTITY_RESEARCH.md), and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/JENSEITS_AUTHORIAL_WITNESS_ROUTE.md).
 

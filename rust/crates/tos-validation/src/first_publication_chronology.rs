@@ -88,14 +88,14 @@ impl<'a> ChronologyBatch<'a> {
             text(event, "ended_at").is_some_and(|ended| ended.starts_with(&self.0[..10]))
         }
     }
+}
 
-    /// Whether a claim names the maker of its batch event.
-    pub(crate) fn made_by(self, maker: &Value, event: &Value) -> bool {
-        maker.as_object().is_some_and(|fields| fields.len() == 2)
-            && text(maker, "agent_ref").is_some_and(|agent| sole_agent(event) == Some(agent))
-            && text(maker, "maker_type")
-                .is_some_and(|kind| text(&event["method"], "maker_type") == Some(kind))
-    }
+/// Whether a claim names the one maker of its batch event.
+pub(crate) fn made_by(maker: &Value, event: &Value) -> bool {
+    maker.as_object().is_some_and(|fields| fields.len() == 2)
+        && text(maker, "agent_ref").is_some_and(|agent| sole_agent(event) == Some(agent))
+        && text(maker, "maker_type")
+            .is_some_and(|kind| text(&event["method"], "maker_type") == Some(kind))
 }
 
 fn later_name(name: &str) -> bool {
