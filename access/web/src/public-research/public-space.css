@@ -1481,9 +1481,9 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   /* Opened, the bottom row keeps the order it has folded: the ways in, the agents, then the strip and the fold. */
   #tree .ps-footer[data-open=true] .footer-tools>.ps-strip-dock.ps-strip-dock{order:4}
   #tree .ps-footer[data-open=true] .footer-tools>.ps-tools-more.ps-tools-more{order:5}
-  /* With the strip beside them, a narrow bar keeps one named way in (the routes); one's own research keeps its name for
-     the screen reader and its sign for the eye, rather than a name cut to a letter. */
 }
+/* With the strip beside them, a narrow bar keeps one named way in (the routes); one's own research keeps its name for
+   the screen reader and its sign for the eye, rather than a name cut to a letter. */
 @media(max-width:440px){
   #tree .ps-footer:not([data-open=true]) .footer-tools>[data-tool=research] .ps-tool-label{display:none}
   #tree .ps-footer:not([data-open=true]) .footer-tools>[data-tool=research]{width:var(--tos-tap);padding:0;justify-content:center}
