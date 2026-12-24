@@ -31,6 +31,10 @@ beside the `provenance.jsonl` of its own event.
 - The batch of [2026-12-24](friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl)
   holds three Works: *Sokrates und die griechische Tragoedie*, *Vermischte
   Meinungen und Sprüche* and *Morgenröthe*.
+- The batch of [2026-12-24-munich](friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl)
+  holds six Works read from page images of the Bavarian State Library: *Die
+  Geburt der Tragödie*, the first three *Unzeitgemässe Betrachtungen*, *Der
+  Wanderer und sein Schatten* and *Ein Neujahrswort*.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:
@@ -40,11 +44,13 @@ claim cites:
 - for every stage, an Edition the Tree holds, and the `publication-claims.jsonl`
   beside it, which holds an observed `title_page_year`.
 
-The stage's date is the year on the title page. A release at another date, such
-as a book sold in December under the next year's title page, needs its own
-`official_publication_on` or `public_sale_released_on` claim in the same file.
-The check confirms that these claims exist and agree. Whether the edition is
-the first, and whether the page was read correctly, stays a matter of review.
+The stage's date is the year on the title page. For a piece first printed in a
+journal, the head of the issue stands for the title page. A release at another
+date, such as a book sold in December under the next year's title page, needs
+its own `official_publication_on` or `public_sale_released_on` claim in the
+same file. The check confirms that these claims exist and agree. Whether the
+edition is the first, and whether the page was read correctly, stays a matter
+of review.
 
 A print that never went on sale has the posture `author_lifetime_private` and a
 stage with the availability `private`. That it was private rests on a report,

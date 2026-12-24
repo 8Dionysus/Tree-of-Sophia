@@ -1,0 +1,64 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-24T07:02:28Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; libtesseract 5.5"
+  },
+  "target": "Musikalisches Wochenblatt, IV. Jahrgang, No. 3, Leipzig, E. W. Fritzsch, 17 January 1873",
+  "work_authority": null,
+  "library_record": {
+    "holding_institution": "München, Bayerische Staatsbibliothek",
+    "shelfmark": "4 Mus.th. 1774-4",
+    "digital_object": "bsb11034608",
+    "urn": "urn:nbn:de:bvb:12-bsb11034608-2",
+    "title_as_displayed": "Musikalisches Wochenblatt. 4. 1873",
+    "published": [
+      "Leipzig : Siegel"
+    ],
+    "date": "1873",
+    "extent": null,
+    "union_catalogue_number": "BV002560067",
+    "viewer_url": "https://www.digitale-sammlungen.de/en/details/bsb11034608",
+    "manifest_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11034608/manifest",
+    "manifest_sha256": "d926e9680e8d656f12d960d3bff342c10f1dc15aa53d02599f57a8a7fbf0a133",
+    "image_url": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb11034608_{image:05d}/full/full/0/default.jpg",
+    "images_in_volume": 826
+  },
+  "declared_rights": {
+    "statement": "No Copyright – Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11034608/manifest"
+  },
+  "files_held": {
+    "images": 2,
+    "first_image": 45,
+    "last_image": 50,
+    "byte_size": 857057,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "702f2d7c0ebe75775d416fd0741defd7f235dd61a22d1eb10afd97d4f3f8b527",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 45,
+    "lines": [
+      "Leipzig, am 17. Januar 1873.",
+      "Musikalisches Wochenblatt.",
+      "Organ",
+      "für Musiker und Musikfreunde.",
+      "Verantwortlicher Herausgeber und Verleger:",
+      "E. W. Fritzsch.",
+      "IV. Jahrg.]",
+      "[No. 3."
+    ]
+  },
+  "layout": {
+    "text": "image 50, printed page 38",
+    "image_minus_printed_page": 12,
+    "missing_printed_pages": [],
+    "numbered_sections": null
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}
