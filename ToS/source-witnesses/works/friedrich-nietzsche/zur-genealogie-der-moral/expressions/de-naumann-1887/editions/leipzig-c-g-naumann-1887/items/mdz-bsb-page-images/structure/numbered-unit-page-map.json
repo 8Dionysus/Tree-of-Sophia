@@ -1,0 +1,886 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/page-image-numbered-unit-page-map.schema.json",
+  "schema_version": "tos_page_image_numbered_unit_page_map_v1",
+  "map_id": "tos.page-image-numbered-unit-page-map.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887",
+  "work_ref": "tos.work.friedrich-nietzsche.zur-genealogie-der-moral",
+  "expression_ref": "tos.expression.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887",
+  "edition_ref": "tos.edition.friedrich-nietzsche.zur-genealogie-der-moral.leipzig-c-g-naumann-1887",
+  "address_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.mdz-bsb-page-images",
+    "inventory_profile": "jpeg_page_v1",
+    "page_file_count": 210,
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/zur-genealogie-der-moral/expressions/de-naumann-1887/editions/leipzig-c-g-naumann-1887/items/mdz-bsb-page-images/resource-inventory.json",
+      "sha256": "51fbf07812b2ebbecc0f17063565b2d88881c158d94750c6906b279df1f8d7f3"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/zur-genealogie-der-moral/expressions/de-naumann-1887/editions/leipzig-c-g-naumann-1887/items/mdz-bsb-page-images/rights.json",
+      "sha256": "1c94bd2a5be0a9f6bac36a3df3cffcedbf6d40b020ad50197fd755f87a88b890"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 7,
+    "end_page": 202,
+    "basis": "The preface runs from image 7 to 18, printed pages III to XIV: the image number is the page plus 4. The three essays run from image 19 to 202: the image number is the printed page plus 20."
+  },
+  "map_authority": "model_read_page_images_without_human_repeat",
+  "source_text_included": false,
+  "method": {
+    "name": "printed-section-numbers-read-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "local_payloads_read": true,
+    "human_repeat_performed": false,
+    "no_source_text_emitted": true
+  },
+  "series": [
+    {
+      "series_key": "preface",
+      "series_sequence": 1,
+      "series_kind": "numbered-preface",
+      "start_page": 7,
+      "end_page": 18,
+      "expected_unit_count": 8,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 7,
+          "file_ref": "tos.file.sha256.a12222369b275346f2b4f965a3d93414fe11a0fd5f90ae8dda7eb06f2839e871",
+          "printed_page": "III",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 8,
+          "file_ref": "tos.file.sha256.bf5c51a7e76af2db06a39829929fe93565524e84ae60e153e29b07cf69371015",
+          "printed_page": "IV",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 9,
+          "file_ref": "tos.file.sha256.dc3f110de84b57fcb32b1622964cc2e5d52b176e7ac95df9ef6726b813450144",
+          "printed_page": "V",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 11,
+          "file_ref": "tos.file.sha256.14a7c9418686f13a82973454959074fd3a3a7b80f34a86afc14e7b5553688c28",
+          "printed_page": "VII",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 13,
+          "file_ref": "tos.file.sha256.0e1c65089d5c293a81f0db4fa40a81d4f185784c4f4ec5ccaf77b00207260b31",
+          "printed_page": "IX",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 14,
+          "file_ref": "tos.file.sha256.1d934e26be614c26761cf8ecfe1565d667db5e4757fc7a1fb90b44c2b33e4268",
+          "printed_page": "X",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 15,
+          "file_ref": "tos.file.sha256.9e0fc9f02ea58d663e63a725b63947e2e89701d3ecbc937c66d94b9b84d6ab65",
+          "printed_page": "XI",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 17,
+          "file_ref": "tos.file.sha256.145ddaa5eb736c844ef0d5704a3ded35f87f2169a203c699ee34d0b665f6947e",
+          "printed_page": "XIII",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.preface.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "essay-1",
+      "series_sequence": 2,
+      "series_kind": "numbered-essay",
+      "start_page": 19,
+      "end_page": 58,
+      "expected_unit_count": 17,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 21,
+          "file_ref": "tos.file.sha256.9296636701d4a5d8e51159e6d695135b43143de4f2085c50bef27a509ea905ba",
+          "printed_page": "1",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 22,
+          "file_ref": "tos.file.sha256.244222b89e3b3d386d41b9f232ae1bb2de5c9c1870941d344aff4c2372097abe",
+          "printed_page": "2",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 25,
+          "file_ref": "tos.file.sha256.e5e53fdf84b725724ba501532ee923bacba25a0ba02afcf005dddd2aa7a332f3",
+          "printed_page": "5",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 26,
+          "file_ref": "tos.file.sha256.d8c18fde238cfa50c86d477dee1e03bc5f6631c9afcddbff608c8658c5e93cb5",
+          "printed_page": "6",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 27,
+          "file_ref": "tos.file.sha256.07d29dfbef24a46b4f3baafd9596a1837ddcf32928eb5a309f376fbd86681cd0",
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 29,
+          "file_ref": "tos.file.sha256.8bc984ee3f4bb3ab6de88ca16666a296621fe226d716100a7b843335d3e8bb8f",
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 31,
+          "file_ref": "tos.file.sha256.68166f021735c7b0d973adc17eaff1c867f01ab47b618cb04a8cc631a014b7d9",
+          "printed_page": "11",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 33,
+          "file_ref": "tos.file.sha256.4a98514c9447efb502109ec0bab2f9dd408c9c21be6cf949eebc812b3b485563",
+          "printed_page": "13",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 35,
+          "file_ref": "tos.file.sha256.8436ff0ecd209a4ca763a5e88a4bc700afac10240dbc84611cb25baae4b82b1c",
+          "printed_page": "15",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-9.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 36,
+          "file_ref": "tos.file.sha256.85dc32c850bcdd3ccfdce7fa6140341205322a1abcbe7235a422844e3cb1eaf4",
+          "printed_page": "16",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-10.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 40,
+          "file_ref": "tos.file.sha256.f8edd4d28d25258417c4ee2e8ae39e75735ed25b46ebbea12dc83c37d01865c3",
+          "printed_page": "20",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-11.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 44,
+          "file_ref": "tos.file.sha256.20a173cbf954d5555d70dd923908a8b78bde48d3497f2a89849a85ea3a32ecc2",
+          "printed_page": "24",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-12.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 46,
+          "file_ref": "tos.file.sha256.41fb88a681171da0b486846b968f733377be9e50e6c99d3ee1120133a9929703",
+          "printed_page": "26",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-13.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 48,
+          "file_ref": "tos.file.sha256.2385834d5cbd877150cc12c0ffd4a96f355ea036b9d2a902f046fe8e4b1b88fa",
+          "printed_page": "28",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-14.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 51,
+          "file_ref": "tos.file.sha256.d0de5ad9f6273f0faedf5376c2785b19f1cd549e07438f63cdcba0d3daeab104",
+          "printed_page": "31",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-15.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 54,
+          "file_ref": "tos.file.sha256.cd21ce7fa85ab09742edfcd33075f716a91a06f773a8280c114523c360be1a60",
+          "printed_page": "34",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-16.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 57,
+          "file_ref": "tos.file.sha256.052acc2ceab1f6f4126f0f5a2e232410d856a08bb920c99138d31366ce26a7b6",
+          "printed_page": "37",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-1.unit-17.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "essay-2",
+      "series_sequence": 3,
+      "series_kind": "numbered-essay",
+      "start_page": 59,
+      "end_page": 113,
+      "expected_unit_count": 25,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 61,
+          "file_ref": "tos.file.sha256.47b7d0e96edead3b1f38c47499af0a0681c6b04aa85ef3e1a7488ce948fe1d28",
+          "printed_page": "41",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 63,
+          "file_ref": "tos.file.sha256.9aa7aaaa3ce5c327b6bb18c8e6da478447e5a61d02647a8016f6e77de1c41cf0",
+          "printed_page": "43",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 65,
+          "file_ref": "tos.file.sha256.509dc5b312dff8a5245ecf37e11dc261a57a416cb2e16fa40d694075e92495dd",
+          "printed_page": "45",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 68,
+          "file_ref": "tos.file.sha256.a260eb31a9b326ca092e99a5032af7d58b98d0a0926ff739ca9722d397e7c3ef",
+          "printed_page": "48",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 69,
+          "file_ref": "tos.file.sha256.ebdf70c9a71224c520a28a601a350ef5460045aa1fb2ab0a66adaf221633aa39",
+          "printed_page": "49",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 71,
+          "file_ref": "tos.file.sha256.fc7ff8fa5c4d955eeae189bbd71024af47d25e3f6d7cb3639c85dfe420802f6a",
+          "printed_page": "51",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 74,
+          "file_ref": "tos.file.sha256.108edc0d209424a8f232b30482b813d27f2887dee6dfff66f3032eb804843244",
+          "printed_page": "54",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 78,
+          "file_ref": "tos.file.sha256.441d8fa713a92c1a43762743d497edbeb0c3b091d104e8d26cb8bd8df91b3aa1",
+          "printed_page": "58",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 79,
+          "file_ref": "tos.file.sha256.7c7c819c77ac5e538184884800bf64731288b73b4d3aa91f20123f443b73a69b",
+          "printed_page": "59",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-9.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 81,
+          "file_ref": "tos.file.sha256.8e4adaad5ac36078f4c7a76512b9c4ec80ad3872d5ffb1eb75d49ac3cdcb90c1",
+          "printed_page": "61",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-10.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 82,
+          "file_ref": "tos.file.sha256.fe468f716772b0bb92fe282cbf38652e92a842eb0a060cd1988f06410515caa2",
+          "printed_page": "62",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-11.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 86,
+          "file_ref": "tos.file.sha256.415fae8dee0db5ba58ce120ad2097d470f367899ee880a44321c0de9e99a51d2",
+          "printed_page": "66",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-12.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 90,
+          "file_ref": "tos.file.sha256.e4b23a3f4499162d55328004c93f240502924ea8334c833655c4003fbd89e5e0",
+          "printed_page": "70",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-13.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 92,
+          "file_ref": "tos.file.sha256.215e3d4dfff9f59dfb576c19e491e699dab3565005c61ef9467f5452bbe70bd5",
+          "printed_page": "72",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-14.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 94,
+          "file_ref": "tos.file.sha256.37a6bcc4ce6dc72f8878e5524f5b8575757cb5331c3a583b2c5aaf808621b621",
+          "printed_page": "74",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-15.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 96,
+          "file_ref": "tos.file.sha256.61459f05b33538422a4f6da757cda1867a8d752c9cc3a7e4cec172f6257d4c18",
+          "printed_page": "76",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-16.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 99,
+          "file_ref": "tos.file.sha256.3b1d70a73826e8fbb9aae333101a811c475b25e5a57e81cb9841a4dfad9ff4ea",
+          "printed_page": "79",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-17.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 101,
+          "file_ref": "tos.file.sha256.e488e86bd16cab9e0521dd80dcd3a5b3b38c12ffbf686e4795a5f8b8ddc687ef",
+          "printed_page": "81",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-18.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 102,
+          "file_ref": "tos.file.sha256.58341f7299fa2267291d389b8bebdee992ea2a6bcb4291506b4d485170be3d76",
+          "printed_page": "82",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-19.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 20,
+          "unit_key": "20",
+          "source_page": 105,
+          "file_ref": "tos.file.sha256.070ea87ae891bac7243a7c17c70d3a4eb0ed8a052186407c72040172340ecd64",
+          "printed_page": "85",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-20.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 21,
+          "unit_key": "21",
+          "source_page": 106,
+          "file_ref": "tos.file.sha256.1acdf452a7dcb40fe5601b8f06bce10b08f60065be0b465d61709e773f566c23",
+          "printed_page": "86",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-21.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 22,
+          "unit_key": "22",
+          "source_page": 108,
+          "file_ref": "tos.file.sha256.de145d4ffe9345f605207922b2fa572ff65347be3d2e23c615b1dde034647ee5",
+          "printed_page": "88",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-22.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 23,
+          "unit_key": "23",
+          "source_page": 109,
+          "file_ref": "tos.file.sha256.fc537407122fc698102b61131afabe7067c58119c1ca7f37824cb6e6e13a3f9f",
+          "printed_page": "89",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-23.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 24,
+          "unit_key": "24",
+          "source_page": 111,
+          "file_ref": "tos.file.sha256.2101889b59bbefccdc7ed35cd97802550768905215273649bed440266df97b91",
+          "printed_page": "91",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-24.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 25,
+          "unit_key": "25",
+          "source_page": 113,
+          "file_ref": "tos.file.sha256.8bff7d2c3d11ef2eb4c92fe41799cc1b507ff56b350a09ded2bee253da72c0d9",
+          "printed_page": "93",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-2.unit-25.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    },
+    {
+      "series_key": "essay-3",
+      "series_sequence": 4,
+      "series_kind": "numbered-essay",
+      "start_page": 115,
+      "end_page": 202,
+      "expected_unit_count": 28,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 117,
+          "file_ref": "tos.file.sha256.e6a417ee07b068aec86918f4a721676da8e055373553909ae9359d58dd001a38",
+          "printed_page": "97",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 117,
+          "file_ref": "tos.file.sha256.e6a417ee07b068aec86918f4a721676da8e055373553909ae9359d58dd001a38",
+          "printed_page": "97",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 119,
+          "file_ref": "tos.file.sha256.263f9c6adc974df1cab7a741e0fe39c4c7bcd6700345afd54a245620131e6d23",
+          "printed_page": "99",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 121,
+          "file_ref": "tos.file.sha256.8f8faf0565a99c6f9dd8b025b24f0d1933c02338b23bde56618b6341dbed0551",
+          "printed_page": "101",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 123,
+          "file_ref": "tos.file.sha256.5e590e5857775447daa859d51b9ac8a090b315bb0f51b69926a2c95162b9b035",
+          "printed_page": "103",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 125,
+          "file_ref": "tos.file.sha256.e4c8e4a1bd91f8709b3e38e111304e22fea2910813eea2010fe9aa17088dc5c4",
+          "printed_page": "105",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 128,
+          "file_ref": "tos.file.sha256.b1ff898e6c8f4e0fa6e5eac0e9e3260d32e7b389ddc7592e78e2db70ead076a5",
+          "printed_page": "108",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 131,
+          "file_ref": "tos.file.sha256.2e1b1abb6b6efc8d927f3092a97f3d221c28a8af7aa00b6634c1b500f17aa50b",
+          "printed_page": "111",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 137,
+          "file_ref": "tos.file.sha256.b0db73ee72b035f603fe706fc304e86ed84a61dd0928392f86ad173656deb0f9",
+          "printed_page": "117",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-9.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 140,
+          "file_ref": "tos.file.sha256.2fe65235dbc8f677ead059bf5e2987a944aeb0ee30299a691dda60e7758efe6d",
+          "printed_page": "120",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-10.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 142,
+          "file_ref": "tos.file.sha256.37f0fcb9af31345296993a3cfa97669c21722488e98ee61ee0cebcaa0f1591d3",
+          "printed_page": "122",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-11.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 145,
+          "file_ref": "tos.file.sha256.ab5a74b5e5136a32a0c494f0f1a8441b7e5aa31a7676489520dae74d8c2ae4ee",
+          "printed_page": "125",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-12.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 147,
+          "file_ref": "tos.file.sha256.29cb090bff28c5f9323538efb3cd96950226c09eee9362d9ae83020250252187",
+          "printed_page": "127",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-13.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 150,
+          "file_ref": "tos.file.sha256.0dd56210ed94dd4883aa1ae5d4ae23b857a413b066c12455b4969f4f49f83802",
+          "printed_page": "130",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-14.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 155,
+          "file_ref": "tos.file.sha256.38bc839557bf0def56e46c9f25db8aa1f43d8a57e0abccc238977b1fa2b7a80c",
+          "printed_page": "135",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-15.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 159,
+          "file_ref": "tos.file.sha256.3502916c0606a0f1570182367d6e50ae7dcd6486f57ff558b138564f7d1f6e09",
+          "printed_page": "139",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-16.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 161,
+          "file_ref": "tos.file.sha256.3ab6c953efa2ce3dab3f5dfc245806e172f9b5029549b52e5c1f8a94d9406c28",
+          "printed_page": "141",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-17.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 167,
+          "file_ref": "tos.file.sha256.17b082f0ea918f9169e5b0792378a2fbfdf064144987f162c03b6249396a6278",
+          "printed_page": "147",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-18.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 170,
+          "file_ref": "tos.file.sha256.124d0f0b2e7a27cc54906e11ffa144ddeff62e52b9557d52009323c07b966db5",
+          "printed_page": "150",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-19.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 20,
+          "unit_key": "20",
+          "source_page": 173,
+          "file_ref": "tos.file.sha256.dc8e0b8327eaa5be203780260c67213d5b94947d100c3d44e38f9c5afc7ed231",
+          "printed_page": "153",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-20.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 21,
+          "unit_key": "21",
+          "source_page": 177,
+          "file_ref": "tos.file.sha256.e355e1308571fb8a4476919e06b25f6cf9ef251cbaa68cba1d3bb04553db0753",
+          "printed_page": "157",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-21.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 22,
+          "unit_key": "22",
+          "source_page": 179,
+          "file_ref": "tos.file.sha256.5a778a6e247f9ea6edd153fe3cbe634c868e65d45557921824aa665f55c73c0e",
+          "printed_page": "159",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-22.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 23,
+          "unit_key": "23",
+          "source_page": 182,
+          "file_ref": "tos.file.sha256.e9117c739e2f5713f65b51b5c302f6d94963f547b51991b87d6176cfab277d97",
+          "printed_page": "162",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-23.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 24,
+          "unit_key": "24",
+          "source_page": 186,
+          "file_ref": "tos.file.sha256.5afa94228b3fd9a4172ae3f31b99515a888180d84537390771cf4968037b1a13",
+          "printed_page": "166",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-24.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 25,
+          "unit_key": "25",
+          "source_page": 190,
+          "file_ref": "tos.file.sha256.a520793a9ee43a3efe7534059369b9fe02d32572022a99d8026a583729922745",
+          "printed_page": "170",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-25.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 26,
+          "unit_key": "26",
+          "source_page": 195,
+          "file_ref": "tos.file.sha256.cfe573479563f5c1f5beb8df0c0c9c6e3b64cbb2b3ddb6d2ed226e1284937d2b",
+          "printed_page": "175",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-26.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 27,
+          "unit_key": "27",
+          "source_page": 198,
+          "file_ref": "tos.file.sha256.36b4186ef156cfde388e018266e033401003c6fdc0aa60207c65e97a2e90f866",
+          "printed_page": "178",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-27.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 28,
+          "unit_key": "28",
+          "source_page": 201,
+          "file_ref": "tos.file.sha256.2ee789a18c6420bcd55f3ce55ad3add2b75436ac8e9ed941aa8094d20e807b3f",
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.essay-3.unit-28.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "series_count": 4,
+    "numbered_unit_count": 78,
+    "start_pages_monotonic_within_series": true,
+    "all_anchor_statuses": [
+      "proposed"
+    ],
+    "human_review_performed": false
+  },
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/zur-genealogie-der-moral/expressions/de-naumann-1887/editions/leipzig-c-g-naumann-1887/items/mdz-bsb-page-images/structure/provenance.numbered-unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.page-image-numbered-unit-page-map.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.2026-12-24",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed section numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}
