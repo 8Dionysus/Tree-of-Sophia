@@ -1,0 +1,35 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "edition",
+  "record_id": "tos.edition.friedrich-nietzsche.der-wanderer-und-sein-schatten.chemnitz-schmeitzner-1880",
+  "preferred_label": "Der Wanderer und sein Schatten, Chemnitz, Ernst Schmeitzner, 1880",
+  "variant_labels": [],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/der-wanderer-und-sein-schatten/expressions/de-schmeitzner-1880/editions/chemnitz-schmeitzner-1880/items/mdz-bsb-page-images/source-metadata-snapshot.json",
+    "ToS/source-witnesses/discovery/runs/nietzsche-munich-first-editions-1872-1887.2026-12-24.v1.json",
+    "https://gateway-bayern.de/BV020110407"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "B3Kat",
+      "value": "BV020110407",
+      "source_ref": "https://gateway-bayern.de/BV020110407",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "embodies_expression_refs": [
+    "tos.expression.friedrich-nietzsche.der-wanderer-und-sein-schatten.de-schmeitzner-1880"
+  ],
+  "edition_statement": null,
+  "publication_claim_refs": [
+    "tos.claim.edition.der-wanderer-und-sein-schatten.chemnitz-schmeitzner-1880.title-page-year"
+  ],
+  "exemplar_claim_refs": [
+    "tos.claim.topology.edition-item.friedrich-nietzsche.der-wanderer-und-sein-schatten.chemnitz-schmeitzner-1880.exemplified-by.mdz-bsb-page-images"
+  ],
+  "notes": "The title page names the author, Chemnitz, Ernst Schmeitzner and 1880. The printer, Richard Oschatz in Chemnitz, is named under the list of misprints. The publisher's report bound at the end is dated December 1879 and says that the book leaves the press together with it. No day of sale is derived from that.",
+  "record_version": 1,
+  "supersedes_ref": null
+}

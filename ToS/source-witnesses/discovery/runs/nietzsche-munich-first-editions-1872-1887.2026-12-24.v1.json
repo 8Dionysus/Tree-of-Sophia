@@ -1,0 +1,1522 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.nietzsche-munich-first-editions-1872-1887.2026-12-24",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche",
+      "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+      "tos.work.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller",
+      "tos.work.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "tos.work.friedrich-nietzsche.schopenhauer-als-erzieher",
+      "tos.work.friedrich-nietzsche.der-wanderer-und-sein-schatten",
+      "tos.work.friedrich-nietzsche.zur-genealogie-der-moral",
+      "tos.work.friedrich-nietzsche.ein-neujahrswort"
+    ],
+    "description": "The first editions of six books by Nietzsche from 1872 to 1887, and of the short piece Ein Neujahrswort of 1873. Other services asked on the same day brought nothing that is used here, or did not answer; they are not listed.",
+    "required_properties": [
+      "first edition of the whole text",
+      "title page or issue head visible in the images",
+      "exact file identity",
+      "declared rights of the images"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same edition with a visible title page"
+    ],
+    "languages": [
+      "de"
+    ],
+    "formats": [
+      "metadata",
+      "JPEG",
+      "IIIF"
+    ],
+    "purpose_ref": "ToS/source-witnesses/chronology/README.md"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "tit=\"Geburt der Tragödie\"; tit=\"David Strauss\"; tit=\"Nutzen und Nachteil der Historie\"; tit=\"Schopenhauer als Erzieher\"; tit=\"Wanderer und sein Schatten\"; tit=Neujahrswort; tit=\"Unzeitgemäße Betrachtungen\"; each with and per=Nietzsche",
+      "queried_at": "2026-12-24T16:42:58Z",
+      "elapsed_seconds": 1.529714,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-4119962-5",
+          "rank": 1,
+          "title_as_displayed": "Die Geburt der Tragödie aus dem Geiste der Musik",
+          "result_url": "https://d-nb.info/gnd/4119962-5",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4119962-5"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record; published 1872, produced 1869–1871.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4297967-5",
+          "rank": 2,
+          "title_as_displayed": "Die Geburt der Tragödie aus dem Geiste der Musik, 1-12",
+          "result_url": "https://d-nb.info/gnd/4297967-5",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4297967-5"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A part of the work, not the work.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-1219335371",
+          "rank": 3,
+          "title_as_displayed": "David Strauss",
+          "result_url": "https://d-nb.info/gnd/1219335371",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "1219335371"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record; published 1873. A variant name counts it as the first of the Unzeitgemäße Betrachtungen.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4433195-2",
+          "rank": 4,
+          "title_as_displayed": "Vom Nutzen und Nachtheil der Historie für das Leben",
+          "result_url": "https://d-nb.info/gnd/4433195-2",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4433195-2"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record; published 1874. A variant name counts it as the second piece.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-1088015409",
+          "rank": 5,
+          "title_as_displayed": "Schopenhauer als Erzieher",
+          "result_url": "https://d-nb.info/gnd/1088015409",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "1088015409"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record; published 1874. A variant name counts it as the third piece.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-1189757281",
+          "rank": 6,
+          "title_as_displayed": "Der Wanderer und sein Schatten",
+          "result_url": "https://d-nb.info/gnd/1189757281",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "1189757281"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record; published 1880.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-7623998-6",
+          "rank": 7,
+          "title_as_displayed": "Richard Wagner in Bayreuth",
+          "result_url": "https://d-nb.info/gnd/7623998-6",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "7623998-6"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "The fourth piece, published 1876. No scan of its first edition is held yet.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4433202-6",
+          "rank": 8,
+          "title_as_displayed": "Unzeitgemäße Betrachtungen",
+          "result_url": "https://d-nb.info/gnd/4433202-6",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4433202-6"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "The series of the four pieces, published 1873–1876. It waits for a claim about the series.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-b3kat",
+      "sequence": 2,
+      "channel_type": "university-catalog",
+      "role": "originating-record",
+      "source_name": "Bavarian union catalogue (B3Kat)",
+      "endpoint_url": "http://bvbr.bib-bvb.de:5661/bvb01sru",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, marcxml",
+      "exact_query": "marcxml.creator=nietzsche and marcxml.date=1872, then 1873, then 1874, then 1880, then 1887; then marcxml.title=\"musikalisches wochenblatt\"",
+      "queried_at": "2026-12-24T06:57:09Z",
+      "elapsed_seconds": 6.623813,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.b3kat-bv005209080",
+          "rank": 1,
+          "title_as_displayed": "Die Geburt der Tragödie aus dem Geiste der Musik, Leipzig, E. W. Fritzsch, 1872 — IV, 143 S.",
+          "result_url": "https://gateway-bayern.de/BV005209080",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV005209080"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Record of the edition with its extent, and with a link to the Munich digitization.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv003933945",
+          "rank": 2,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen. Erstes Stück: David Strauss der Bekenner und der Schriftsteller, Leipzig, E. W. Fritzsch, 1873 — 101 S.",
+          "result_url": "https://gateway-bayern.de/BV003933945",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV003933945"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Record of the edition with its extent, and with a link to the Munich digitization.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv003933947",
+          "rank": 3,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen. Drittes Stück: Schopenhauer als Erzieher, Schloss-Chemnitz, Ernst Schmeitzner, 1874 — 113 S.",
+          "result_url": "https://gateway-bayern.de/BV003933947",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV003933947"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Record of the edition with its extent, and with a link to the Munich digitization.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv003933946",
+          "rank": 4,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen. Zweites Stück: Vom Nutzen und Nachtheil der Historie für das Leben, Leipzig, E. W. Fritzsch, 1874 — VI, 111 S.",
+          "result_url": "https://gateway-bayern.de/BV003933946",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV003933946"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Record of the edition with its extent, and with a link to the Munich digitization.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv027174352",
+          "rank": 5,
+          "title_as_displayed": "Der Wanderer und sein Schatten, Chemnitz, Schmeitzner, 1880 — 185 S.",
+          "result_url": "https://gateway-bayern.de/BV027174352",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV027174352"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "A second record of the 1880 book without the pages of the publisher's report. Another copy to compare later.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv020110407",
+          "rank": 6,
+          "title_as_displayed": "Der Wanderer und sein Schatten, Chemnitz, Ernst Schmeitzner, 1880 — 185, XVIII S.",
+          "result_url": "https://gateway-bayern.de/BV020110407",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV020110407"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Record of the edition with its extent, and with a link to the Munich digitization.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv020338454",
+          "rank": 7,
+          "title_as_displayed": "Zur Genealogie der Moral. Eine Streitschrift, Leipzig, C. G. Naumann, 1887 — XIV, 182 S.",
+          "result_url": "https://gateway-bayern.de/BV020338454",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV020338454"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Record of the edition with its extent, and with a link to the Munich digitization.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv002560067",
+          "rank": 8,
+          "title_as_displayed": "Musikalisches Wochenblatt : Organ für Musiker und Musikfreunde",
+          "result_url": "https://gateway-bayern.de/BV002560067",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV002560067"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Record of the whole journal, 1870–1910.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-munich-digital",
+      "sequence": 3,
+      "channel_type": "university-catalog",
+      "role": "digital-object-record",
+      "source_name": "Bavarian State Library, digital collections (MDZ)",
+      "endpoint_url": "https://www.digitale-sammlungen.de/",
+      "interface_type": "iiif",
+      "interface_version": "IIIF Presentation 2 and Image 2 as served 2026-12-24",
+      "exact_query": "search?query=(nietzsche)&filter=dateFrom:1869&filter=dateTo:1896; then GET iiif/presentation/v2/<number>/manifest for bsb11009597, bsb11164045, bsb11190037, bsb11190038, bsb11170163, bsb11878449, bsb11034608, bsb10999253, bsb11170165, bsb11170166, bsb11170168, bsb11170170; then GET iiif/services/search/v1/bsb11034608?q=Neujahrswort",
+      "queried_at": "2026-12-24T06:55:29Z",
+      "elapsed_seconds": 1.102492,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11009597",
+          "rank": 1,
+          "title_as_displayed": "Nietzsche, Friedrich: Die Geburt der Tragödie aus dem Geiste der Musik",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11009597",
+          "originating_record_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11009597/manifest",
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11009597"
+            },
+            {
+              "scheme": "URN",
+              "value": "urn:nbn:de:bvb:12-bsb11009597-4"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "L.eleg.g. 281 g"
+            }
+          ],
+          "available_formats": [
+            "JPEG",
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The title page reads Leipzig 1872, Verlag von E. W. Fritzsch. The publisher Ernst Schmeitzner's report of December 1879, bound into the Munich copy of Der Wanderer und sein Schatten (images 191–208), says that the book appeared in 1872 in its first edition and in 1878 in a second, partly altered one. The GND record of the work gives 1872 as its year of publication. The 1872 book is therefore taken as the first. All images were downloaded. The byte size is the sum of the files, and the digest is that of the Item's fixity.sha256, which lists every file.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-24T14:17:15Z",
+            "byte_size": 77773455,
+            "sha256": "c483f5b5536b68177773a3e7c6cfe823bfd1540cd29ad048d6d8a94dcb4b0549",
+            "event_ref": "tos.event.acquisition.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1872.mdz-bsb-page-images.2026-12-24"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "08c7dd2880d084915afb551f2f4cd39736471eb886a67c8848fd2e4e44ab8779",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11164045",
+          "rank": 2,
+          "title_as_displayed": "Nietzsche, Friedrich: Unzeitgemässe Betrachtungen. 1, David Strauss, der Bekenner und Schriftsteller",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11164045",
+          "originating_record_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11164045/manifest",
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11164045"
+            },
+            {
+              "scheme": "URN",
+              "value": "urn:nbn:de:bvb:12-bsb11164045-6"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "Polem. 1960 m-1/2"
+            }
+          ],
+          "available_formats": [
+            "JPEG",
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The title page reads Leipzig 1873, Verlag von E. W. Fritzsch, and calls the text the first piece of the Unzeitgemässe Betrachtungen. The publisher Ernst Schmeitzner's report of December 1879, bound into the Munich copy of Der Wanderer und sein Schatten (images 191–208), says that Nietzsche published the four pieces in the years 1873 to 1876. The GND record of the work gives 1873. No earlier print was found, so the 1873 book is taken as the first. All images were downloaded. The byte size is the sum of the files, and the digest is that of the Item's fixity.sha256, which lists every file.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-24T14:18:31Z",
+            "byte_size": 49225428,
+            "sha256": "674c6b86ca47d9b22bd4cb2522fd6f6c475c37728652d591b66edb5ff076f658",
+            "event_ref": "tos.event.acquisition.david-strauss-der-bekenner-und-der-schriftsteller.leipzig-e-w-fritzsch-1873.mdz-bsb-page-images.2026-12-24"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "b8564445f64316abad46c9aee1caaa4ecd22ce6f135bfc31669095338c3f5b1a",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11190037",
+          "rank": 3,
+          "title_as_displayed": "Nietzsche, Friedrich: Unzeitgemässe Betrachtungen. 2, Vom Nutzen und Nachtheil der Historie für das Leben",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11190037",
+          "originating_record_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11190037/manifest",
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11190037"
+            },
+            {
+              "scheme": "URN",
+              "value": "urn:nbn:de:bvb:12-bsb11190037-4"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "Polem. 1960 m-1/2"
+            }
+          ],
+          "available_formats": [
+            "JPEG",
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The title page reads Leipzig 1874, Verlag von E. W. Fritzsch, and calls the text the second piece of the Unzeitgemässe Betrachtungen. The publisher Ernst Schmeitzner's report of December 1879, bound into the Munich copy of Der Wanderer und sein Schatten (images 191–208), says that Nietzsche published the four pieces in the years 1873 to 1876. The GND record of the work gives 1874. No earlier print was found, so the 1874 book is taken as the first. All images were downloaded. The byte size is the sum of the files, and the digest is that of the Item's fixity.sha256, which lists every file.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-24T14:19:45Z",
+            "byte_size": 46603841,
+            "sha256": "928d9a7d8f13f750f9bd83654f1668f47b1cfa8a2a8789eed8a109b0996fddfa",
+            "event_ref": "tos.event.acquisition.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.leipzig-e-w-fritzsch-1874.mdz-bsb-page-images.2026-12-24"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "da5828b89d39b87d223fe4418fcd704a345c5c50dc2313c2aa8fab5d0ebd95f0",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11190038",
+          "rank": 4,
+          "title_as_displayed": "Nietzsche, Friedrich: Unzeitgemässe Betrachtungen. 3, Schopenhauer als Erzieher",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11190038",
+          "originating_record_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11190038/manifest",
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11190038"
+            },
+            {
+              "scheme": "URN",
+              "value": "urn:nbn:de:bvb:12-bsb11190038-0"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "Polem. 1960 m-3/4"
+            }
+          ],
+          "available_formats": [
+            "JPEG",
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The title page reads Schloss-Chemnitz 1874, Verlag von Ernst Schmeitzner, and calls the text the third piece of the Unzeitgemässe Betrachtungen. The publisher Ernst Schmeitzner's report of December 1879, bound into the Munich copy of Der Wanderer und sein Schatten (images 191–208), says that Nietzsche published the four pieces in the years 1873 to 1876. The GND record of the work gives 1874. No earlier print was found, so the 1874 book is taken as the first. All images were downloaded. The byte size is the sum of the files, and the digest is that of the Item's fixity.sha256, which lists every file.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-24T14:21:10Z",
+            "byte_size": 57761846,
+            "sha256": "827009382a91c4507d2f275cf8e0ff5d85ec20a4773100cd27b1517ed86748ed",
+            "event_ref": "tos.event.acquisition.schopenhauer-als-erzieher.schloss-chemnitz-schmeitzner-1874.mdz-bsb-page-images.2026-12-24"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "5f9adc9e66600c5494686bd578f495b02b764cca9b09007f52795ad645d4febf",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11170163",
+          "rank": 5,
+          "title_as_displayed": "Nietzsche, Friedrich: Menschliches, Allzumenschliches. [3], Der Wanderer und sein Schatten",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11170163",
+          "originating_record_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11170163/manifest",
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11170163"
+            },
+            {
+              "scheme": "URN",
+              "value": "urn:nbn:de:bvb:12-bsb11170163-6"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "Ph.pr. 881 h-3"
+            }
+          ],
+          "available_formats": [
+            "JPEG",
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The title page reads Chemnitz 1880, Verlag von Ernst Schmeitzner. The publisher's report bound into the same copy, dated December 1879, calls the book a new work that leaves the press together with the report. The GND record of the work gives 1880. No earlier print was found, so the book dated 1880 is taken as the first. All images were downloaded. The byte size is the sum of the files, and the digest is that of the Item's fixity.sha256, which lists every file.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-24T14:23:48Z",
+            "byte_size": 101640950,
+            "sha256": "53c4ed79bdaf1978ec3d3a51bd198eb907b6ae0d3c8e0063b5bbbc6364b390aa",
+            "event_ref": "tos.event.acquisition.der-wanderer-und-sein-schatten.chemnitz-schmeitzner-1880.mdz-bsb-page-images.2026-12-24"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "6641af4de1384bdad912ed3b436da7906d2ff7a522ad9a85a08d2dd74db54480",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11878449",
+          "rank": 6,
+          "title_as_displayed": "Nietzsche, Friedrich: Zur Genealogie der Moral",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11878449",
+          "originating_record_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11878449/manifest",
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11878449"
+            },
+            {
+              "scheme": "URN",
+              "value": "urn:nbn:de:bvb:12-bsb11878449-1"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "Ph.pr. 881 kb"
+            }
+          ],
+          "available_formats": [
+            "JPEG",
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The title page reads Leipzig 1887, Verlag von C. G. Naumann. The Tree's own claim of July 2026 already gives 1887 for the first print by Naumann, and the Bavarian union catalogue lists the same book. No earlier print was found, so the 1887 book is taken as the first. All images were downloaded. The byte size is the sum of the files, and the digest is that of the Item's fixity.sha256, which lists every file.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-24T14:26:08Z",
+            "byte_size": 103205235,
+            "sha256": "314ed5da0a008ba0f32b15790960f19718185b6e7275564c4c902a4e23bba7f6",
+            "event_ref": "tos.event.acquisition.zur-genealogie-der-moral.leipzig-c-g-naumann-1887.mdz-bsb-page-images.2026-12-24"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "8fa64503568f8dfa3486310c1841ffc855c6f2e956a2a79ab6cddd19c81ba3ac",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11034608",
+          "rank": 7,
+          "title_as_displayed": "Musikalisches Wochenblatt. 4. 1873",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11034608",
+          "originating_record_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11034608/manifest",
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11034608"
+            },
+            {
+              "scheme": "URN",
+              "value": "urn:nbn:de:bvb:12-bsb11034608-2"
+            },
+            {
+              "scheme": "Shelfmark",
+              "value": "4 Mus.th. 1774-4"
+            }
+          ],
+          "available_formats": [
+            "JPEG",
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The issue head reads Leipzig, 17 January 1873, fourth year, No. 3. The whole signed piece stands on printed page 38 of that issue. Nietzsche Source lists the title among the Published Works. No earlier print was found, so the issue is taken as the first. 2 of the 826 images were downloaded. The byte size is the sum of the files, and the digest is that of the Item's fixity.sha256, which lists every file.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-24T14:26:09Z",
+            "byte_size": 857057,
+            "sha256": "702f2d7c0ebe75775d416fd0741defd7f235dd61a22d1eb10afd97d4f3f8b527",
+            "event_ref": "tos.event.acquisition.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873.mdz-bsb-page-images.2026-12-24"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "0e934b38393b25336f17b2b57bf51fbad5f9ef6db536963a120aa4d36644e0da",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb10999253",
+          "rank": 8,
+          "title_as_displayed": "Nietzsche, Friedrich: Die Geburt der Tragödie aus dem Geiste der Musik",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb10999253",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb10999253"
+            }
+          ],
+          "available_formats": [
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "iiif",
+          "decision": "defer",
+          "rationale": "A second Munich copy of the 1872 book. Kept as a copy to compare; nothing was downloaded.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11170165",
+          "rank": 9,
+          "title_as_displayed": "Nietzsche's Werke. 2. Band, 1. Abtheilung, Unzeitgemässe Betrachtungen. Erstes und zweites Stück",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11170165",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11170165"
+            }
+          ],
+          "available_formats": [
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "iiif",
+          "decision": "reject",
+          "rationale": "A volume of the later collected works, not a first edition.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11170166",
+          "rank": 10,
+          "title_as_displayed": "Nietzsche's Werke. 2. Band, 2. Abtheilung, Unzeitgemässe Betrachtungen. Drittes und viertes Stück",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11170166",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11170166"
+            }
+          ],
+          "available_formats": [
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "iiif",
+          "decision": "reject",
+          "rationale": "A volume of the later collected works, not a first edition.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11170168",
+          "rank": 11,
+          "title_as_displayed": "Nietzsche's Werke. 4. Band, Menschliches, Allzumenschliches ; 2",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11170168",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11170168"
+            }
+          ],
+          "available_formats": [
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "iiif",
+          "decision": "reject",
+          "rationale": "A volume of the later collected works, not a first edition.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.mdz-bsb11170170",
+          "rank": 12,
+          "title_as_displayed": "Nietzsche's Werke. 8. Band, 2. Abtheilung, Zur Genealogie der Moral : eine Streitschrift",
+          "result_url": "https://www.digitale-sammlungen.de/en/details/bsb11170170",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "MDZ digital object",
+              "value": "bsb11170170"
+            }
+          ],
+          "available_formats": [
+            "IIIF manifest"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright – Non-Commercial Use Only",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "iiif",
+          "decision": "reject",
+          "rationale": "A volume of the later collected works, not a first edition.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-nietzsche-source",
+      "sequence": 4,
+      "channel_type": "specialized-scholarly-project",
+      "role": "scholarly-index",
+      "source_name": "Nietzsche Source",
+      "endpoint_url": "https://www.nietzschesource.org/",
+      "interface_type": "web",
+      "interface_version": null,
+      "exact_query": "GET eKGWB/index",
+      "queried_at": "2026-12-24T06:10:21Z",
+      "elapsed_seconds": 1.63869,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.nietzsche-source-ekgwb-index",
+          "rank": 1,
+          "title_as_displayed": "Digitale Kritische Gesamtausgabe Werke und Briefe: index",
+          "result_url": "https://www.nietzschesource.org/eKGWB/index",
+          "originating_record_url": null,
+          "identifiers": [],
+          "available_formats": [
+            "HTML"
+          ],
+          "declared_rights": {
+            "statement": "CC BY-NC-ND 4.0; no commercial use",
+            "scope": "content",
+            "evidence_url": "https://doc.nietzschesource.org/en/rights",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "html",
+          "decision": "select",
+          "rationale": "Lists six of the seven titles among the Published Works, Ein Neujahrswort among them; Der Wanderer und sein Schatten has no entry under its own title. Selected as a report on publication, not as a text.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "sequence": 5,
+      "channel_type": "open-library",
+      "role": "lead-only",
+      "source_name": "Internet Archive",
+      "endpoint_url": "https://archive.org/advancedsearch.php",
+      "interface_type": "api",
+      "interface_version": "advancedsearch JSON as served 2026-12-24",
+      "exact_query": "creator:nietzsche AND mediatype:texts AND date:[1869-01-01 TO 1902-12-31]",
+      "queried_at": "2026-12-24T06:55:08Z",
+      "elapsed_seconds": 2.129561,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.internet-archive-bub-gb-dm47aaaaiaaj",
+          "rank": 1,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen (1873)",
+          "result_url": "https://archive.org/details/bub_gb_dm47AAAAIAAJ",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Internet Archive",
+              "value": "bub_gb_dm47AAAAIAAJ"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "A Google scan listed under this year and publisher. Kept as a second copy to compare; its title page was not read.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.internet-archive-unzeitgemssebet00nietgoog",
+          "rank": 2,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen (1873)",
+          "result_url": "https://archive.org/details/unzeitgemssebet00nietgoog",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Internet Archive",
+              "value": "unzeitgemssebet00nietgoog"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "A Google scan listed under this year and publisher. Kept as a second copy to compare; its title page was not read.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.internet-archive-bub-gb-vaa7aaaayaaj",
+          "rank": 3,
+          "title_as_displayed": "Die Geburt der Tragödie aus dem Geiste der Musik (1872)",
+          "result_url": "https://archive.org/details/bub_gb_VaA7AAAAYAAJ",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Internet Archive",
+              "value": "bub_gb_VaA7AAAAYAAJ"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "A Google scan listed under this year and publisher. Kept as a second copy to compare; its title page was not read.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.529714,
+      "notes": "One work record for each of the five books asked for. The query for Neujahrswort found nothing. Zur Genealogie der Moral has its GND number in the Tree already."
+    },
+    {
+      "channel_id": "channel-b3kat",
+      "completeness": "strong",
+      "metadata_precision": "strong",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 6.623813,
+      "notes": "The records link to the Munich digitizations. Records of microfiche copies, reprints and other authors are left out here."
+    },
+    {
+      "channel_id": "channel-munich-digital",
+      "completeness": "strong",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.102492,
+      "notes": "The images were read one by one from the image service; the library's own statement stands in every manifest."
+    },
+    {
+      "channel_id": "channel-nietzsche-source",
+      "completeness": "adequate",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "limited",
+      "human_minutes": 0,
+      "machine_seconds": 1.63869,
+      "notes": "The index was read for its headings and titles only; no text page was opened."
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "completeness": "limited",
+      "metadata_precision": "poor",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 2.129561,
+      "notes": "137 records. Only the German prints of 1872 and 1873 are listed here; no print of 1874, 1880 or 1887 from this batch was among them."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4119962-5",
+    "tos-discovery-result.gnd-1219335371",
+    "tos-discovery-result.gnd-4433195-2",
+    "tos-discovery-result.gnd-1088015409",
+    "tos-discovery-result.gnd-1189757281",
+    "tos-discovery-result.b3kat-bv005209080",
+    "tos-discovery-result.b3kat-bv003933945",
+    "tos-discovery-result.b3kat-bv003933947",
+    "tos-discovery-result.b3kat-bv003933946",
+    "tos-discovery-result.b3kat-bv020110407",
+    "tos-discovery-result.b3kat-bv020338454",
+    "tos-discovery-result.b3kat-bv002560067",
+    "tos-discovery-result.mdz-bsb11009597",
+    "tos-discovery-result.mdz-bsb11164045",
+    "tos-discovery-result.mdz-bsb11190037",
+    "tos-discovery-result.mdz-bsb11190038",
+    "tos-discovery-result.mdz-bsb11170163",
+    "tos-discovery-result.mdz-bsb11878449",
+    "tos-discovery-result.mdz-bsb11034608",
+    "tos-discovery-result.nietzsche-source-ekgwb-index"
+  ],
+  "rejected_result_ids": [
+    "tos-discovery-result.gnd-4297967-5",
+    "tos-discovery-result.mdz-bsb11170165",
+    "tos-discovery-result.mdz-bsb11170166",
+    "tos-discovery-result.mdz-bsb11170168",
+    "tos-discovery-result.mdz-bsb11170170"
+  ],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-24T06:10:21Z",
+  "ended_at": "2026-12-24T16:51:35Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.nietzsche-munich-first-editions-1872-1887.2026-12-24"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}

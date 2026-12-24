@@ -667,13 +667,13 @@ record and, when materially distinct, a new item or item version.
 
 `resource-inventory.json` is a tracked mechanical companion generated from the
 exact payload digest. It enumerates PDF page geometry and image counts, bundled
-DjVu page order and geometry, EPUB member/spine order and member fixity, TEI
-page-break/division structure, OSIS chapter/verse order, top-level JSON
-members/counts, or provider DjVu/ABBYY OCR page geometry and counts. Text-bearing
-EPUB, TEI, OSIS, JSON, plain-text, and OCR resources may carry only one-way
-fingerprints and bounded counts. The inventory supplies text-free mechanical
-structure; reading, edition identification and rights assessment retain their
-owner routes.
+DjVu page order and geometry, the size of a JPEG page image, EPUB member/spine
+order and member fixity, TEI page-break/division structure, OSIS chapter/verse
+order, top-level JSON members/counts, or provider DjVu/ABBYY OCR page geometry
+and counts. Text-bearing EPUB, TEI, OSIS, JSON, plain-text, and OCR resources
+may carry only one-way fingerprints and bounded counts. The inventory supplies
+text-free mechanical structure; reading, edition identification and rights
+assessment retain their owner routes.
 
 The maintained resource-inventory route is `tos-native-owner-command acquisition`
 with a bounded one-line JSON request on stdin. It selects repository and payload
@@ -686,14 +686,16 @@ run date. For a read-only check, set `check` to `true`:
 {"family":"inventory","operation":"build","repo_root":"/absolute/Tree-of-Sophia","payload_source_root":"/absolute/local/payload-root","event_date":"YYYY-MM-DD","check":true}
 ```
 
-Omit `check` to regenerate declared inventories from the same verified payloads.
-The Rust owner covers PDF, DjVu, DjVu XML, ABBYY XML gzip, JP2 ZIP, scandata XML,
-EPUB, plain UTF-8/text, JSON, TEI, and OSIS profiles. The source-resource-inventory
-contract retains `build_source_resource_inventories.py` as its historical
-generator identifier; the Rust owner is the active producer. The preserved
-Python implementation is retained at `tests/oracles/source_resource_inventory/`
-for migration fixtures and historical reference behavior, not as a production
-fallback.
+Omit `check` to regenerate declared inventories from the same verified
+payloads. The Rust owner covers PDF, DjVu, DjVu XML, ABBYY XML gzip, JP2 ZIP,
+scandata XML, EPUB, plain UTF-8/text, JSON, TEI, OSIS, and JPEG page profiles.
+An Item made of JPEG pages holds one page per file, and the order of
+`payload_files` in its manifest is the page order. The
+source-resource-inventory contract retains
+`build_source_resource_inventories.py` as its historical generator identifier;
+the Rust owner is the active producer. The preserved Python implementation is
+retained at `tests/oracles/source_resource_inventory/` for migration fixtures
+and historical reference behavior, not as a production fallback.
 
 Payload custody verification and copy receipts use the same native acquisition
 command (`family: custody`, `operation: cli`, `command: verify` or `copy`) with
@@ -844,13 +846,25 @@ Work: [tos.work.friedrich-nietzsche.also-sprach-zarathustra](works/friedrich-nie
 
 - *Sokrates und die griechische Tragoedie*: [Work](works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/work.json); private Basel print of 1871 [Item manifest](works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.sokrates-und-die-griechische-tragoedie.de-basel-1871.wikimedia-commons-weimar-scan-djvu). The title page names no publisher. *Die Geburt der Tragödie* is a different Work. See the [rights record](works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/rights.json).
 
+- *Die Geburt der Tragödie aus dem Geiste der Musik*: [Work](works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/work.json); first Fritzsch edition of 1872 [Item manifest](works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1872/editions/leipzig-e-w-fritzsch-1872/items/mdz-bsb-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.mdz-bsb-page-images). The partly altered second edition of 1878 is not in the Tree. See the [rights record](works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1872/editions/leipzig-e-w-fritzsch-1872/items/mdz-bsb-page-images/rights.json).
+
+- *Ein Neujahrswort*: [Work](works/friedrich-nietzsche/ein-neujahrswort/work.json); one signed page in the *Musikalisches Wochenblatt* of 17 January 1873 [Item manifest](works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.ein-neujahrswort.de-musikalisches-wochenblatt-1873.mdz-bsb-page-images). The Item holds the head of the issue and the page with the piece, not the volume. See the [rights record](works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/rights.json).
+
+- *David Strauss der Bekenner und der Schriftsteller*: [Work](works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/work.json); first Fritzsch edition of 1873 [Item manifest](works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/expressions/de-fritzsch-1873/editions/leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.mdz-bsb-page-images). It is the first piece of the *Unzeitgemässe Betrachtungen*; the series has no record of its own yet. The printed list of misprints is part of the scan. See the [rights record](works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/expressions/de-fritzsch-1873/editions/leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/rights.json).
+
+- *Vom Nutzen und Nachtheil der Historie für das Leben*: [Work](works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/work.json); first Fritzsch edition of 1874 [Item manifest](works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/expressions/de-fritzsch-1874/editions/leipzig-e-w-fritzsch-1874/items/mdz-bsb-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.mdz-bsb-page-images). It is the second piece of the *Unzeitgemässe Betrachtungen*; the series has no record of its own yet. See the [rights record](works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/expressions/de-fritzsch-1874/editions/leipzig-e-w-fritzsch-1874/items/mdz-bsb-page-images/rights.json).
+
+- *Schopenhauer als Erzieher*: [Work](works/friedrich-nietzsche/schopenhauer-als-erzieher/work.json); first Schmeitzner edition of 1874 [Item manifest](works/friedrich-nietzsche/schopenhauer-als-erzieher/expressions/de-schmeitzner-1874/editions/schloss-chemnitz-schmeitzner-1874/items/mdz-bsb-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.mdz-bsb-page-images). It is the third piece of the *Unzeitgemässe Betrachtungen*; the series has no record of its own yet. See the [rights record](works/friedrich-nietzsche/schopenhauer-als-erzieher/expressions/de-schmeitzner-1874/editions/schloss-chemnitz-schmeitzner-1874/items/mdz-bsb-page-images/rights.json).
+
 - *Vermischte Meinungen und Sprüche*: [Work](works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/work.json); first Schmeitzner edition of 1879 [Item manifest](works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.vermischte-meinungen-und-sprueche.de-schmeitzner-1879.wikimedia-commons-weimar-scan-djvu). The later two-volume *Menschliches, Allzumenschliches* reprints it; that edition is not in the Tree. See the [rights record](works/friedrich-nietzsche/vermischte-meinungen-und-sprueche/expressions/de-schmeitzner-1879/editions/chemnitz-schmeitzner-1879/items/wikimedia-commons-weimar-scan-djvu/rights.json).
+
+- *Der Wanderer und sein Schatten*: [Work](works/friedrich-nietzsche/der-wanderer-und-sein-schatten/work.json); first Schmeitzner edition, dated 1880 [Item manifest](works/friedrich-nietzsche/der-wanderer-und-sein-schatten/expressions/de-schmeitzner-1880/editions/chemnitz-schmeitzner-1880/items/mdz-bsb-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.der-wanderer-und-sein-schatten.de-schmeitzner-1880.mdz-bsb-page-images). The publisher's report bound into this copy is dated December 1879 and says that the book leaves the press with it. See the [rights record](works/friedrich-nietzsche/der-wanderer-und-sein-schatten/expressions/de-schmeitzner-1880/editions/chemnitz-schmeitzner-1880/items/mdz-bsb-page-images/rights.json).
 
 - *Morgenröthe*: [Work](works/friedrich-nietzsche/morgenroethe/work.json); first Schmeitzner edition of 1881 [Item manifest](works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.morgenroethe.de-schmeitzner-1881.wikimedia-commons-weimar-scan-djvu). The scan lacks printed page 245, which holds §§ 306–308. See the [rights record](works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/rights.json).
 
 - *Jenseits von Gut und Böse*: [Work](works/friedrich-nietzsche/jenseits-von-gut-und-boese/work.json); exact 1886 Google/Harvard package [Item manifest](works/friedrich-nietzsche/jenseits-von-gut-und-boese/expressions/de-naumann-1886/editions/leipzig-c-g-naumann-1886/items/internet-archive-google-harvard-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.jenseits-von-gut-und-boese.de-naumann-1886.internet-archive-google-harvard-scan-pdf). See the [rights assessment](../research-packets/foundation-laboratory-2026-07/JENSEITS_1886_IA_GOOGLE_HARVARD_LAYERED_RIGHTS_ASSESSMENT.md), [Edition provision research](../research-packets/foundation-laboratory-2026-07/JENSEITS_1886_PROVISION_IDENTITY_RESEARCH.md), and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/JENSEITS_AUTHORIAL_WITNESS_ROUTE.md).
 
-- *Zur Genealogie der Moral*: [Work](works/friedrich-nietzsche/zur-genealogie-der-moral/work.json); exact Commons/UNC scan [Item manifest](works/friedrich-nietzsche/zur-genealogie-der-moral/expressions/de-naumann-1892-second/editions/leipzig-c-g-naumann-1892-second-edition/items/wikimedia-commons-unc-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1892-second.wikimedia-commons-unc-scan-pdf). Keep the Edition, acquired Item, related Russian collection member, and other provider revisions distinct. See the [rights assessment](../research-packets/foundation-laboratory-2026-07/GENEALOGIE_1892_COMMONS_UNC_LAYERED_RIGHTS_ASSESSMENT.md), [provision research](../research-packets/foundation-laboratory-2026-07/GENEALOGIE_1892_PROVISION_IDENTITY_RESEARCH.md), and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/GENEALOGIE_AUTHORIAL_WITNESS_ROUTE.md).
+- *Zur Genealogie der Moral*: [Work](works/friedrich-nietzsche/zur-genealogie-der-moral/work.json); exact Commons/UNC scan [Item manifest](works/friedrich-nietzsche/zur-genealogie-der-moral/expressions/de-naumann-1892-second/editions/leipzig-c-g-naumann-1892-second-edition/items/wikimedia-commons-unc-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1892-second.wikimedia-commons-unc-scan-pdf). The first Naumann edition of 1887 has its own [Item manifest](works/friedrich-nietzsche/zur-genealogie-der-moral/expressions/de-naumann-1887/editions/leipzig-c-g-naumann-1887/items/mdz-bsb-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.zur-genealogie-der-moral.de-naumann-1887.mdz-bsb-page-images) and [rights record](works/friedrich-nietzsche/zur-genealogie-der-moral/expressions/de-naumann-1887/editions/leipzig-c-g-naumann-1887/items/mdz-bsb-page-images/rights.json). Keep the Edition, acquired Item, related Russian collection member, and other provider revisions distinct. See the [rights assessment](../research-packets/foundation-laboratory-2026-07/GENEALOGIE_1892_COMMONS_UNC_LAYERED_RIGHTS_ASSESSMENT.md), [provision research](../research-packets/foundation-laboratory-2026-07/GENEALOGIE_1892_PROVISION_IDENTITY_RESEARCH.md), and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/GENEALOGIE_AUTHORIAL_WITNESS_ROUTE.md).
 
 - *Der Fall Wagner*: [Work](works/friedrich-nietzsche/der-fall-wagner/work.json); exact standalone 1888 Naumann [Item manifest](works/friedrich-nietzsche/der-fall-wagner/expressions/de-naumann-1888/editions/leipzig-c-g-naumann-1888/items/mdz-bamberg-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.der-fall-wagner.de-naumann-1888.mdz-bamberg-scan-pdf). See the combined [MDZ rights assessment](../research-packets/foundation-laboratory-2026-07/MDZ_FALL_WAGNER_1888_GOETZEN_1889_LAYERED_RIGHTS_ASSESSMENT.md) and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/FALL_WAGNER_AUTHORIAL_WITNESS_ROUTE.md).
 

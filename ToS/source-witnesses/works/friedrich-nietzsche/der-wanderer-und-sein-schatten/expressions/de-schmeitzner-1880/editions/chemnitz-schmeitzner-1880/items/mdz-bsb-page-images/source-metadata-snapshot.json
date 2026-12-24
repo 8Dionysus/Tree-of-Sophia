@@ -1,0 +1,67 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-24T06:57:51Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; libtesseract 5.5"
+  },
+  "target": "Der Wanderer und sein Schatten, Chemnitz, Ernst Schmeitzner, 1880",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/1189757281",
+    "gnd": "1189757281",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "München, Bayerische Staatsbibliothek",
+    "shelfmark": "Ph.pr. 881 h-3",
+    "digital_object": "bsb11170163",
+    "urn": "urn:nbn:de:bvb:12-bsb11170163-6",
+    "title_as_displayed": "Nietzsche, Friedrich: Menschliches, Allzumenschliches. [3], Der Wanderer und sein Schatten",
+    "published": [
+      "Chemnitz : Schmeitzner"
+    ],
+    "date": "1880",
+    "extent": "185, XVIII S.",
+    "union_catalogue_number": "BV020110407",
+    "viewer_url": "https://www.digitale-sammlungen.de/en/details/bsb11170163",
+    "manifest_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11170163/manifest",
+    "manifest_sha256": "24d1fdfcb29c8611cfc300e06e41ca314fdaf9e126eac9033edfcdc37516871c",
+    "image_url": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb11170163_{image:05d}/full/full/0/default.jpg",
+    "images_in_volume": 214
+  },
+  "declared_rights": {
+    "statement": "No Copyright – Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11170163/manifest"
+  },
+  "files_held": {
+    "images": 214,
+    "first_image": 1,
+    "last_image": 214,
+    "byte_size": 101640950,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "53c4ed79bdaf1978ec3d3a51bd198eb907b6ae0d3c8e0063b5bbbc6364b390aa",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 5,
+    "lines": [
+      "Der",
+      "Wanderer und sein Schatten.",
+      "Von",
+      "Friedrich Nietzsche.",
+      "CHEMNITZ 1880.",
+      "Verlag von Ernst Schmeitzner."
+    ]
+  },
+  "layout": {
+    "text": "images 7–189, printed pages 3–185",
+    "image_minus_printed_page": 4,
+    "missing_printed_pages": [],
+    "numbered_sections": "1–350, between two unnumbered dialogues"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

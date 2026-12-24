@@ -1,0 +1,69 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-24T06:57:53Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; libtesseract 5.5"
+  },
+  "target": "Zur Genealogie der Moral. Eine Streitschrift, Leipzig, C. G. Naumann, 1887",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4342502-1",
+    "gnd": "4342502-1",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "München, Bayerische Staatsbibliothek",
+    "shelfmark": "Ph.pr. 881 kb",
+    "digital_object": "bsb11878449",
+    "urn": "urn:nbn:de:bvb:12-bsb11878449-1",
+    "title_as_displayed": "Nietzsche, Friedrich: Zur Genealogie der Moral",
+    "published": [
+      "Leipzig : C. G. Naumann"
+    ],
+    "date": "1887",
+    "extent": "XIV, 182 S.",
+    "union_catalogue_number": "BV020338454",
+    "viewer_url": "https://www.digitale-sammlungen.de/en/details/bsb11878449",
+    "manifest_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11878449/manifest",
+    "manifest_sha256": "43ae2e052f30dce6541a88a729b4f7e79a1f47932aba05adcccd888eba6332f1",
+    "image_url": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb11878449_{image:05d}/full/full/0/default.jpg",
+    "images_in_volume": 210
+  },
+  "declared_rights": {
+    "statement": "No Copyright – Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11878449/manifest"
+  },
+  "files_held": {
+    "images": 210,
+    "first_image": 1,
+    "last_image": 210,
+    "byte_size": 103205235,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "314ed5da0a008ba0f32b15790960f19718185b6e7275564c4c902a4e23bba7f6",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 5,
+    "lines": [
+      "Zur",
+      "Genealogie der Moral.",
+      "Eine Streitschrift",
+      "von",
+      "Friedrich Nietzsche.",
+      "LEIPZIG",
+      "Verlag von C. G. Naumann.",
+      "1887."
+    ]
+  },
+  "layout": {
+    "text": "images 21–202, printed pages 1–182; preface on images 7–18, printed pages III–XIV",
+    "image_minus_printed_page": 20,
+    "missing_printed_pages": [],
+    "numbered_sections": "preface 1–8; first essay 1–17; second essay 1–25; third essay 1–28"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

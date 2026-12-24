@@ -1,0 +1,43 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.ein-neujahrswort.de-musikalisches-wochenblatt-1873.mdz-bsb-page-images",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.73f3afe5c9639d23048f0df3bbbd95b8660577d1b4efff03ef240747dc9c37fb",
+      "relative_path": "payload/bsb11034608_00045.jpg",
+      "original_basename": "bsb11034608_00045.jpg",
+      "media_type": "image/jpeg",
+      "byte_size": 417951,
+      "sha256": "73f3afe5c9639d23048f0df3bbbd95b8660577d1b4efff03ef240747dc9c37fb",
+      "fixity_verified_at": "2026-12-24T16:59:44Z",
+      "container_member": false
+    },
+    {
+      "file_id": "tos.file.sha256.5c4a1ba2a15fa587adfaeac9abd268c3e925630cdd2cccd3d37e79fdfb7f5e9d",
+      "relative_path": "payload/bsb11034608_00050.jpg",
+      "original_basename": "bsb11034608_00050.jpg",
+      "media_type": "image/jpeg",
+      "byte_size": 439106,
+      "sha256": "5c4a1ba2a15fa587adfaeac9abd268c3e925630cdd2cccd3d37e79fdfb7f5e9d",
+      "fixity_verified_at": "2026-12-24T16:59:44Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873.mdz-bsb-page-images.2026-12-24",
+  "rights_ref": "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/rights.json",
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/edition.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/source-metadata-snapshot.json",
+    "https://www.digitale-sammlungen.de/en/details/bsb11034608"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}
