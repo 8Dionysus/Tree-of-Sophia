@@ -24,8 +24,9 @@ The [README](README.md) explains current source profiles and native operations.
   them. Public projection admits `public` or `public_metadata_only` packets;
   other visibility requires a reviewed public-safe derivative.
 - Preserve the declared source profiles and exact outgoing-reference closure:
-  the seven Nietzsche Works each have an explicit `authored_by` Claim and one
-  `first_publication_chronology` packet. Different responsibility or chronology
+  each Nietzsche Work has an explicit `authored_by` Claim and one
+  `first_publication_chronology` packet, in the batch of 2026-07-31 or a
+  [later one](chronology/README.md#batches). Different responsibility or chronology
   needs its own evidence-bearing design, not inference from path or year.
 - Edition `provision_activity_claim_refs` retain literal statements, typed
   roles, places, agents, temporal assertions and review separately. A printer,
