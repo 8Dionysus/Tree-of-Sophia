@@ -46,21 +46,23 @@ export const READING_SCHEMA='tos.bonsai.review.seed-reading.v1';
 export const seedReading=()=>read(join(HERE,'seed-reading.json'));
 
 /**
- * The Tree's structure map behind a work's addresses: the scan it reads and the page each unit starts on, in order.
+ * The Tree's structure map behind an address file, named by a work's siglum or a stratum's key (`FW-1887`): the
+ * scan it reads, the page each unit of the edition starts on, in order, and the units the file addresses. A
+ * stratum's edition has more units than the stratum, and the next unit of the edition still ends the one before.
  * A scan is one file, named by its SHA-256, or a set of page images, named by the SHA-256 of their inventory.
  */
-export function mappedStarts(siglum){
-  const {source}=read(join(KNOWER,'addresses',`${siglum}.json`)),map=read(join(ROOT,source.tree.path));
+export function mappedStarts(key){
+  const {siglum,source,units}=read(join(KNOWER,'addresses',`${key}.json`)),map=read(join(ROOT,source.tree.path));
   const starts=map.unit_starts?map.unit_starts.map(unit=>[`${siglum}-${unit.unit_key}`,unit.pdf_page])
     :map.series.flatMap(series=>series.unit_starts.map(unit=>[[siglum,...(series.series_key==='main'?[]:[series.series_key]),unit.unit_key].join('-'),unit.source_page]));
-  const witness=map.scan_file??map.address_witness;
-  return {scan:witness.file_sha256??witness.inventory.sha256,starts};
+  const witness=map.scan_file??map.address_witness??map.witness;
+  return {scan:witness.file_sha256??witness.file_ref?.replace('tos.file.sha256.','')??witness.inventory.sha256,starts,addressed:new Set(units)};
 }
 
 /**
- * Problems of the reading. A place names a word the criterion gathers, inside the pages that were read, and
- * a unit that is addressed and can stand on that page: it starts there or before, and the next one does not
- * start earlier. A piece the edition leaves unnumbered has no unit and is named by its heading. The same word
+ * Problems of the reading. A place names a word the criterion gathers, inside the pages that were read (one
+ * range or several), and a unit that is addressed and can stand on that page: it starts there or before, and
+ * the next one does not start earlier. A piece the edition leaves unnumbered has no unit and is named by its heading. The same word
  * on the same page is a second place only in another voice or quotation. `starts` gives a siglum's map, `sigla`
  * the works a quotation may come from.
  */
@@ -75,7 +77,7 @@ export function readingIssues(reading,{starts=mappedStarts,sigla=Object.keys(rea
   for(const [index,place] of (reading?.places??[]).entries()){
     const at=`place ${index+1} (${place.unit??`${place.siglum} ${place.piece}`}, page ${place.page})`,witness=reading.witnesses?.[place.siglum];
     if(!witness){problems.push(`${at}: ${place.siglum} has no witness`);continue;}
-    if(!(place.page>=witness.pages[0]&&place.page<=witness.pages[1]))problems.push(`${at}: outside the pages read`);
+    if(!pagesRead(witness).some(([from,to])=>place.page>=from&&place.page<=to))problems.push(`${at}: outside the pages read`);
     if(!place.words?.length)problems.push(`${at}: names no word`);
     for(const word of place.words??[])if(!knowerForm(word))problems.push(`${at}: ${word} is not gathered by the criterion`);
     if(!reading.senses?.[place.sense])problems.push(`${at}: sense ${place.sense}`);
@@ -87,11 +89,14 @@ export function readingIssues(reading,{starts=mappedStarts,sigla=Object.keys(rea
     if(!place.unit===!place.piece){problems.push(`${at}: needs either a unit or the heading of an unnumbered piece`);continue;}
     if(place.piece)continue;
     const order=maps[place.siglum].starts,k=order.findIndex(([unit])=>unit===place.unit);
-    if(k<0)problems.push(`${at}: the unit is not addressed`);
+    if(k<0||maps[place.siglum].addressed?.has(place.unit)===false)problems.push(`${at}: the unit is not addressed`);
     else if(order[k][1]>place.page||order[k+1]?.[1]<place.page)problems.push(`${at}: the unit does not stand on this page`);
   }
   return problems;
 }
+
+/** The ranges of pages a witness was read in. */
+const pagesRead=({pages})=>typeof pages[0]==='number'?[pages]:pages;
 
 /** How often each class of form stands in the places read of every work, by sense: `{siglum: {sense: {class: count}}}`. */
 export function readingCounts(reading){

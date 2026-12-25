@@ -492,7 +492,12 @@ the Tree's claim of first publication names that edition as a stage — and its
 first print in words alone, the witness also gives `title_page`, the edition's
 own claim of its title-page year by which the stand matched the two. A work
 joined from books printed apart lists them as `parts`, each with a siglum of its
-own (`MA-II-VM`), its Tree work, witness, dating and addresses. `nachlass` keys
+own (`MA-II-VM`), its Tree work, witness, dating and addresses. Parts that a later
+edition printed first are the work's `strata`: each has the year of that print as
+its `id`, a label, a witness that cites the edition's own claim of those parts
+([TOS-D-0111](../docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md)),
+a dating and the address file `addresses/<siglum>-<id>.json`. A unit stands in one
+list only. `nachlass` keys
 each notebook group (`NF-1881,11`) with its year, number, branch and dating; `rings` hold what the stand keeps apart: a declared ring
 names its sigla, a gap says what the edition does not hold, an exclusion says
 why. `branches` are derived from the edition's own divisions, for Nietzsche the
@@ -506,10 +511,10 @@ order, read from one observed page with its digest, or from a Tree record — a
 structure map of a held witness, flat or by series — with its path, digest and
 Tree revision, the witness's edition and item, the first-publication claim
 and its epistemic and review status, what the list `covers`
-(`numbered` or `all`), the numbers a series passes over (`skipped`) and the
+(`numbered`, `headed` for units under a printed number or title, or `all`), the numbers a series passes over (`skipped`) and the
 record's review. A unit read from a map is `<siglum>-<unit>`, or
 `<siglum>-<series>-<unit>` in a work numbered chapter by chapter. An address read from a witness of the Tree must come from a
-first edition; a later edition gives none
+first edition; a later edition gives addresses only for the parts it printed first
 ([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md)).
 Until then a work's address space is open. The module holds no text.
 
