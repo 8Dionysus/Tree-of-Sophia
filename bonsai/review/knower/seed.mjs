@@ -118,7 +118,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   const chapters=[...new Set(places.map(place=>place.cite.c))];
   console.log(`${places.length} places in ${chapters.length} chapters${chapters.length?`: ${chapters.join(' ')}`:''}`);
   console.log('First editions the Tree maps, as read (seed-reading.json)');
-  for(const [siglum,senses] of Object.entries(readingCounts(reading)))console.log(`${siglum}: ${Object.entries(senses).map(([sense,row])=>`${sense} ${Object.entries(row).map(([kind,count])=>`${kind} ${count}`).join(', ')}`).join('; ')}`);
+  for(const [siglum,senses] of Object.entries(readingCounts(reading)))console.log(`${siglum}: ${Object.entries(senses).map(([sense,row])=>`${sense} ${Object.entries(row).map(([kind,count])=>`${kind} ${count}`).join(', ')}`).join('; ')||'none of the words'}`);
   const problems=readingIssues(reading);
   for(const problem of problems)console.log(`problem: ${problem}`);
   process.exit(problems.length?1:0);

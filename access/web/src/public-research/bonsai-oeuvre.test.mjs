@@ -5,7 +5,7 @@ import {FORM_CLASSES,knowerForm} from '../../../../bonsai/review/knower/forms.mj
 import {readContents} from '../../../../bonsai/review/knower/observe.mjs';
 import {mappedStarts,readingCounts,readingIssues,seedPlaces,seedReading,wordsOf} from '../../../../bonsai/review/knower/seed.mjs';
 import manifest from '../../../../bonsai/knower/bonsai.json' with {type:'json'};
-import {mapUnits,numberingRuns,plantedDifferences,stratumOf,witnessOf} from '../../../../bonsai/review/knower/plant.mjs';
+import {mapUnits,numberingRuns,plantedDifferences,remarkOn,stratumOf,witnessOf} from '../../../../bonsai/review/knower/plant.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 const {modules}=loadBonsai(root,'knower'),{oeuvre,chronology,identities}=modules;
@@ -28,7 +28,7 @@ describe('the Knower bonsai\'s oeuvre',()=>{
   });
   it('holds sigla, categories, labels and unit names, and no text',()=>{
     for(const entry of oeuvre.edition.contents.entries)expect(Object.keys(entry).sort()).toEqual(['category','label','siglum']);
-    expect(Object.entries(oeuvre.works).filter(([,work])=>work.addresses).map(([siglum])=>siglum).sort()).toEqual(['DS','EH','FW','GD','GM','GT','HL','JGB','M','MA-I','SE','WA','WB']);
+    expect(Object.entries(oeuvre.works).filter(([,work])=>work.addresses).map(([siglum])=>siglum).sort()).toEqual(['AC','DS','EH','FW','GD','GM','GT','HL','IM','JGB','M','MA-I','NW','SE','WA','WB']);
     expect(Object.keys(planted.JGB).sort()).toEqual(['covers','kind','review','schema','siglum','source','units','witness']);
     for(const unit of planted.JGB.units)expect(unit).toMatch(/^JGB-\d+a?$/);
     expect(locate(oeuvre,'GM')).toBe('https://www.nietzschesource.org/#eKGWB/GM');
@@ -58,14 +58,14 @@ describe('the Knower bonsai\'s oeuvre',()=>{
     expect(changed(copy=>{copy.edition.rights.posture='text';})).toContain('edition: rights need their record, the locator-only posture and a note');
   });
   it('checks an address file a work or a notebook group names',()=>{
-    const work={schema:ADDRESSES_SCHEMA,siglum:'NW',kind:'work',source,title_page:{unit:'NW-[Titel]',text:'Nietzsche contra Wagner.'},units:['NW-Vorrede-1','NW-1']};
-    expect(addressesIssues(work,{siglum:'NW',kind:'work'})).toEqual([]);
-    expect(addressesIssues({...work,units:['NW-1','JGB-1','NW-1']},{siglum:'NW',kind:'work'})).toEqual(['units: JGB-1 is not a unit of NW','units: NW-1 twice']);
-    expect(addressesIssues({...work,source:{url:'x'}},{siglum:'NW',kind:'work'})).toContain('source: needs url, observed date, sha256 and bytes of the observed page, or the Tree record it is read from');
+    const work={schema:ADDRESSES_SCHEMA,siglum:'DD',kind:'work',source,title_page:{unit:'DD-[Titel]',text:'Dionysos-Dithyramben.'},units:['DD-Vorrede-1','DD-1']};
+    expect(addressesIssues(work,{siglum:'DD',kind:'work'})).toEqual([]);
+    expect(addressesIssues({...work,units:['DD-1','JGB-1','DD-1']},{siglum:'DD',kind:'work'})).toEqual(['units: JGB-1 is not a unit of DD','units: DD-1 twice']);
+    expect(addressesIssues({...work,source:{url:'x'}},{siglum:'DD',kind:'work'})).toContain('source: needs url, observed date, sha256 and bytes of the observed page, or the Tree record it is read from');
     const group={schema:ADDRESSES_SCHEMA,siglum:'NF-1881,11',kind:'group',source,header:{unit:'NF-1881,11[Gruppe]',text:'[11 = M III 1.]'},units:['NF-1881,11[1]','NF-1881,11[3]','NF-1881,11[2]']};
     expect(addressesIssues(group,{siglum:'NF-1881,11',kind:'group'})).toEqual(['units: NF-1881,11[2] breaks the edition\'s order']);
-    expect(changed(copy=>{copy.works['NW'].addresses='addresses/NW.json';})).toContain('work NW: addresses addresses/NW.json not loaded');
-    expect(issues({...oeuvre,works:{...oeuvre.works,'NW':{...oeuvre.works['NW'],addresses:'addresses/NW.json'}}},{...planted,'NW':work})).toEqual([]);
+    expect(changed(copy=>{copy.works['DD'].addresses='addresses/DD.json';})).toContain('work DD: addresses addresses/DD.json not loaded');
+    expect(issues({...oeuvre,works:{...oeuvre.works,'DD':{...oeuvre.works['DD'],addresses:'addresses/DD.json'}}},{...planted,'DD':work})).toEqual([]);
     expect(groupOf('NF-1881,11')).toEqual({year:1881,group:11});
     expect(fragmentNumber('NF-1881,11','NF-1881,11[141]')).toBe(141);
     expect(fragmentNumber('NF-1881,11','NF-1881,11[Gruppe]')).toBeNull();
@@ -75,18 +75,17 @@ describe('the Knower bonsai\'s oeuvre',()=>{
 describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
   const states=()=>Object.fromEntries(Object.entries(oeuvre.works).filter(([,work])=>work.witness).map(([siglum,work])=>[siglum,work.witness.state]));
   it('says what the Tree holds of each work it has a witness for',()=>{
-    expect(states()).toEqual({GT:'mapped',DS:'mapped',HL:'mapped',SE:'mapped',WB:'mapped',NJ:'held','MA-I':'mapped',M:'mapped',FW:'mapped','Za-I':'stand','Za-II':'stand','Za-III':'stand','Za-IV':'stand',JGB:'mapped',GM:'mapped',WA:'mapped',GD:'mapped',SGT:'held',AC:'later',EH:'mapped'});
+    expect(states()).toEqual({GT:'mapped',DS:'mapped',HL:'mapped',SE:'mapped',WB:'mapped',NJ:'held','MA-I':'mapped',IM:'mapped',M:'mapped',FW:'mapped','Za-I':'stand','Za-II':'stand','Za-III':'stand','Za-IV':'stand',JGB:'mapped',GM:'mapped',WA:'mapped',GD:'mapped',SGT:'held',NW:'mapped',AC:'mapped',EH:'mapped'});
     expect(oeuvre.works['Za-I'].witness).toMatchObject({stand:'zarathustra',part:'I',chapters:23,first:true});
   });
   it('reads whether an edition is the first from the Tree\'s claim of first publication',()=>{
     for(const siglum of ['Za-I','Za-II','Za-III','JGB','WA','GD','EH'])expect(oeuvre.works[siglum].witness.first).toBe(true);
     // The first print of part IV was private (1885); the stand keeps the first public edition of 1891.
     expect(oeuvre.works['Za-IV'].witness).toMatchObject({first:false,stage:'part_iv_private_print',edition:'tos.edition.friedrich-nietzsche.also-sprach-zarathustra.leipzig-naumann-1891-part-4'});
-    expect(oeuvre.works.AC.witness.first).toBe(false);
   });
-  it('matches the first print of the Genealogie, which the claim names in words alone, by the year on its title page',()=>{
+  it('matches the first prints of the Genealogie and the Antichrist, which the claims name in words alone, by the year on the title page',()=>{
     expect(oeuvre.works.GM.witness).toMatchObject({first:true,stage:'naumann_first_print_e40',title_page:'tos.claim.edition.zur-genealogie-der-moral.leipzig-c-g-naumann-1887.title-page-year'});
-    expect(Object.values(oeuvre.works).filter(work=>work.witness?.title_page)).toHaveLength(1);
+    expect(Object.values(oeuvre.works).filter(work=>work.witness?.title_page).map(work=>work.work)).toEqual(['zur-genealogie-der-moral','der-antichrist']);
     const claim='tos.claim.work.x.first-publication-chronology',own='tos.claim.edition.x.a.title-page-year',edition='tos.edition.a';
     const route={claim,stage:'first',edition,title_page:own},editions={[edition]:{expressions:[],home:'a'}};
     const claimed=stage=>({[claim]:{claim_id:claim,subject_ref:'tos.work.friedrich-nietzsche.x',object:{stages:[{stage:'first',date:'1887',...stage}]}}});
@@ -111,7 +110,7 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     const later={...planted['MA-II-VM'],witness:{...planted['MA-II-VM'].witness,first:false}};
     expect(changed(()=>{},{...planted,'MA-II-VM':later})).toContain('work MA-II: part MA-II-VM: addresses: tos.edition.friedrich-nietzsche.vermischte-meinungen-und-sprueche.chemnitz-schmeitzner-1879 is not a first edition');
     // A work with its parts counts once, and the units of its parts are its units.
-    expect(addressCoverage(oeuvre,planted).works).toEqual({all:33,observed:14,units:3121});
+    expect(addressCoverage(oeuvre,planted).works).toEqual({all:33,observed:17,units:3210});
   });
   it('addresses the first editions read on page images, series by series, and lists the numbers a map leaves open',()=>{
     expect(Object.fromEntries(['GT','DS','HL','SE'].map(siglum=>[siglum,planted[siglum].units.length]))).toEqual({GT:25,DS:12,HL:10,SE:8});
@@ -142,22 +141,37 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     expect(planted.EH.units.slice(0,5)).toEqual(['EH-preface-1','EH-preface-2','EH-preface-3','EH-preface-4','EH-warum-ich-so-weise-bin-1']);
     expect(planted.EH.units).toHaveLength(73);
     for(const siglum of ['WA','GD','EH'])expect(planted[siglum]).toMatchObject({covers:'numbered',review:{human:false},witness:{edition:oeuvre.works[siglum].witness.edition,first:true}});
-    expect(Object.values(planted).reduce((sum,file)=>sum+file.units.length,0)).toBe(3121);
+    expect(Object.values(planted).reduce((sum,file)=>sum+file.units.length,0)).toBe(3210);
     expect(mapUnits('X',[{name:'main',starts:[{sequence:2,unit_key:'2'},{sequence:1,unit_key:'1'},{sequence:3,unit_key:'2a'},{sequence:4,unit_key:'5'}]},{name:'b',starts:[{sequence:1,unit_key:'1'}]}]))
       .toEqual({units:['X-1','X-2','X-2a','X-5','X-b-1'],skipped:['X-3','X-4']});
     expect(addressesIssues({...planted.GD,skipped:['GD-sprueche-und-pfeile-25']},{siglum:'GD',kind:'work'})).toEqual(['skipped: GD-sprueche-und-pfeile-25 is not a unit of GD left out of the list']);
   });
   it('dates a work by its first publication where the Tree claims one, a part by its stage',()=>{
     const value=siglum=>chronology.situations[oeuvre.works[siglum].dating].dating.value;
-    expect(Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[])]).filter(item=>item.dating)).toHaveLength(22);
+    expect(Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[])]).filter(item=>item.dating)).toHaveLength(24);
     expect([value('Za-I'),value('Za-III'),value('Za-IV'),value('WA'),value('GD'),value('GM'),value('AC')]).toEqual(['1883','1884','1885','1888-09-22','1889-01','1887','1895']);
     expect(chronology.situations[oeuvre.works.SGT.dating].statement.en).toMatch(/1871, a private print/);
-    expect([value('WB'),value('MA-I'),value('FW')]).toEqual(['1876','1878','1882']);
-    expect(oeuvre.works.IM.dating).toBeUndefined();
+    expect([value('WB'),value('MA-I'),value('IM'),value('FW'),value('NW')]).toEqual(['1876','1878','1882','1882','1895']);
+    expect(oeuvre.works.DD.dating).toBeUndefined();
     // Every batch of claims is a source of its own.
     expect(new Set(Object.values(oeuvre.works).filter(work=>work.dating).map(work=>chronology.situations[work.dating].sources[0])))
-      .toEqual(new Set(['tree-first-publication','tree-first-publication-2026-12-24','tree-first-publication-2026-12-24-munich','tree-first-publication-2026-12-25','tree-first-publication-2026-12-25-human-all-too-human']));
+      .toEqual(new Set(['tree-first-publication','tree-first-publication-2026-12-24','tree-first-publication-2026-12-24-munich','tree-first-publication-2026-12-25','tree-first-publication-2026-12-25-human-all-too-human','tree-first-publication-2026-12-25-vienna']));
     expect(chronology.situations[oeuvre.works.GM.dating].note.en).toMatch(/1892 second-edition/);
+  });
+  it('addresses two works one volume printed first, each from its own map, and a chapter without numbers as one unit (TOS-D-0112)',()=>{
+    expect(planted.AC.witness.item).toBe(planted.NW.witness.item);
+    expect(planted.AC.source.tree.path).not.toBe(planted.NW.source.tree.path);
+    expect(planted.AC.units).toEqual(['AC-vorwort-1',...Array.from({length:62},(_,index)=>`AC-${index+1}`)]);
+    expect(planted.NW.units).toHaveLength(18);
+    expect(planted.NW.units.filter(unit=>/apostel|antipoden/.test(unit))).toEqual(['NW-wir-antipoden-1','NW-wagner-als-apostel-der-keuschheit-1','NW-wagner-als-apostel-der-keuschheit-2','NW-wagner-als-apostel-der-keuschheit-3']);
+    expect(planted.IM.units).toEqual(Array.from({length:8},(_,index)=>`IM-${index+1}`));
+  });
+  it('quotes a claim\'s warning whole, puts the stand\'s correction after it, and drops the correction once the claim changes',()=>{
+    const note=chronology.situations[oeuvre.works.AC.dating].note,remark={on:'is posthumous',ru:'р',en:'r'},claim=ordering_warning=>({claim_id:'c',object:{ordering_warning}});
+    expect(note.en).toMatch(/^The 1895 first print is posthumous .* critical text\. The stand's correction: Nietzsche was alive in 1895/);
+    expect(remarkOn('X',claim('The print is posthumous.'),remark)).toBe(remark);
+    expect(remarkOn('X',claim('The print is posthumous.'),undefined)).toBeUndefined();
+    expect(()=>remarkOn('X',claim('The editor cut it.'),remark)).toThrow('X: c no longer says “is posthumous”; take the remark out of the catalogue');
   });
   it('addresses the parts a later edition printed first from that edition, and dates them by its own claim (TOS-D-0111)',()=>{
     const [stratum,...rest]=oeuvre.works.FW.strata,file=planted['FW-1887'];
@@ -217,7 +231,7 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     expect(()=>witnessOf('X',{work:'y'},{claim,edition:'tos.edition.a'},{claims,editions,revision})).toThrow('X: tos.claim.work.x.first-publication-chronology is a claim about tos.work.friedrich-nietzsche.x');
     const later={...planted.JGB,witness:{...planted.JGB.witness,first:false}};
     expect(changed(()=>{},{...planted,JGB:later})).toContain('work JGB: addresses: tos.edition.friedrich-nietzsche.jenseits-von-gut-und-boese.leipzig-c-g-naumann-1886 is not a first edition');
-    expect(changed(copy=>{copy.works.AC.addresses='addresses/AC.json';},{...planted,AC:planted.JGB})).toContain('work AC: witness: a later witness gives no addresses');
+    expect(changed(copy=>{Object.assign(copy.works.AC.witness,{state:'later',first:false});})).toContain('work AC: witness: a later witness gives no addresses');
     expect(witnessIssues({state:'mapped',edition:'tos.edition.a',first:true,claim})).toEqual(['a mapped witness gives the addresses']);
     expect(witnessIssues({state:'open',url:'http://x'})).toEqual(['an open witness needs its url, its label and the discovery that found it']);
     expect(addressesIssues({...planted.JGB,source:{tree:{record:'tos.x.y'}},witness:{},covers:'some'},{siglum:'JGB',kind:'work'})).toEqual([
@@ -259,7 +273,7 @@ describe('the reading of the seed in the first editions the Tree maps',()=>{
   const first=unit=>reading.places.findIndex(place=>place.unit===unit);
   it('keeps to the criterion, the addresses and the structure maps',()=>{
     expect(readingIssues(reading)).toEqual([]);
-    expect(Object.keys(reading.witnesses)).toEqual(['GT','DS','HL','SE','WB','MA-I','MA-II-VM','MA-II-WS','M','FW','JGB','MA-I-1886','GT-1886','M-1887','FW-1887','GM','WA','GD','EH']);
+    expect(Object.keys(reading.witnesses)).toEqual(['GT','DS','HL','SE','WB','MA-I','MA-II-VM','MA-II-WS','M','IM','FW','JGB','MA-I-1886','GT-1886','M-1887','FW-1887','GM','WA','GD','AC','EH','NW']);
   });
   it('reads every work whose units the stand addresses from the Tree, in the order they were written',()=>{
     const mapped=Object.entries(oeuvre.works).flatMap(([siglum,work])=>work.parts?.map(part=>[part.prefix,part])??[[siglum,work],...(work.strata??[]).map(stratum=>[`${siglum}-${stratum.id}`,stratum])])
@@ -271,7 +285,7 @@ describe('the reading of the seed in the first editions the Tree maps',()=>{
   it('counts where the word stands as a participle or an agent noun, and where it only recognises',()=>{
     const counts=readingCounts(reading);
     expect(Object.fromEntries(Object.entries(counts).map(([siglum,senses])=>[siglum,senses.knowing?.figure??0])))
-      .toEqual({GT:0,DS:0,HL:1,SE:0,WB:2,'MA-I':7,'MA-II-VM':2,'MA-II-WS':1,M:3,FW:14,JGB:6,'MA-I-1886':0,'GT-1886':0,'M-1887':0,'FW-1887':6,GM:6,WA:0,GD:2,EH:0});
+      .toEqual({GT:0,DS:0,HL:1,SE:0,WB:2,'MA-I':7,'MA-II-VM':2,'MA-II-WS':1,M:3,IM:0,FW:14,JGB:6,'MA-I-1886':0,'GT-1886':0,'M-1887':0,'FW-1887':6,GM:6,WA:0,GD:2,AC:2,EH:0,NW:0});
     expect(counts.JGB.recognising).toEqual({act:5});
   });
   it('refuses a unit that cannot stand on the page, an unknown unit, an ungathered word and another scan',()=>{
