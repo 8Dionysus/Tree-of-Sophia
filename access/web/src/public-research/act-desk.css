@@ -138,3 +138,20 @@
 .ad-form-edges{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0;font-size:14px;color:var(--ps-text)}
 .ad-form-edges q{font-family:var(--ps-serif);color:var(--ps-ink)}
 .ad-form-edges q::before{content:"«";color:var(--ps-gold)}.ad-form-edges q::after{content:"»";color:var(--ps-gold)}
+
+/* On a touch screen the person's decision is a row of full-size buttons, one per decision, side by side and in reach of
+   the thumb; the reason takes 16 px type (a smaller field makes a phone zoom the page when it is touched) and the sheet's
+   close is a full target. The Tree's strip steps aside while a desk sheet is open on a phone: its «Decisions» is this
+   sheet, and the sheet has its own close. */
+@media (pointer:coarse){
+  .ad-sheet .ad-close{min-width:44px;min-height:44px}
+  .ad-sheet .ad-input{min-height:44px;font-size:16px}
+  .ad-sheet .ad-row:has(>[data-decision]){display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
+  .ad-sheet .ad-row>[data-decision]{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border:1px solid var(--ps-line-strong);border-radius:8px;text-align:center;white-space:normal;line-height:1.2}
+}
+@media (pointer:coarse) and (max-width:560px){
+  .ad-sheet .ad-row:has(>[data-decision]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  body:has(dialog.ad-sheet[open]) #tos-app-shell{--tos-strip-visibility:hidden}
+}
