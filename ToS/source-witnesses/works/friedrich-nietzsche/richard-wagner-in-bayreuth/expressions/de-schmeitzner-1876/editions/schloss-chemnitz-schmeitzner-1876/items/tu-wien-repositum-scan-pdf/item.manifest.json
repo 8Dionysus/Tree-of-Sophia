@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.richard-wagner-in-bayreuth.de-schmeitzner-1876.tu-wien-repositum-scan-pdf",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.richard-wagner-in-bayreuth.schloss-chemnitz-schmeitzner-1876",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.3036efa6b5e55f04445534148afcf01ba8e04d923b73f74c84570286f18c02c8",
+      "relative_path": "payload/source.pdf",
+      "original_basename": "Nietzsche Friedrich - 1876 - Unzeitgemaesse Betrachtungen 4 Richard Wagner in...pdf",
+      "media_type": "application/pdf",
+      "byte_size": 33895529,
+      "sha256": "3036efa6b5e55f04445534148afcf01ba8e04d923b73f74c84570286f18c02c8",
+      "fixity_verified_at": "2026-12-25T05:33:20Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.richard-wagner-in-bayreuth.schloss-chemnitz-schmeitzner-1876.tu-wien-repositum-scan-pdf.2026-12-25",
+  "rights_ref": "ToS/source-witnesses/works/friedrich-nietzsche/richard-wagner-in-bayreuth/expressions/de-schmeitzner-1876/editions/schloss-chemnitz-schmeitzner-1876/items/tu-wien-repositum-scan-pdf/rights.json",
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/richard-wagner-in-bayreuth/expressions/de-schmeitzner-1876/editions/schloss-chemnitz-schmeitzner-1876/items/tu-wien-repositum-scan-pdf/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/works/friedrich-nietzsche/richard-wagner-in-bayreuth/expressions/de-schmeitzner-1876/editions/schloss-chemnitz-schmeitzner-1876/items/tu-wien-repositum-scan-pdf/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/works/friedrich-nietzsche/richard-wagner-in-bayreuth/expressions/de-schmeitzner-1876/editions/schloss-chemnitz-schmeitzner-1876/items/tu-wien-repositum-scan-pdf/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/richard-wagner-in-bayreuth/expressions/de-schmeitzner-1876/editions/schloss-chemnitz-schmeitzner-1876/edition.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/richard-wagner-in-bayreuth/expressions/de-schmeitzner-1876/editions/schloss-chemnitz-schmeitzner-1876/items/tu-wien-repositum-scan-pdf/source-metadata-snapshot.json",
+    "https://repositum.tuwien.at/handle/20.500.12708/230592"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

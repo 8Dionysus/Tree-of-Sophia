@@ -1,0 +1,68 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T05:29:18Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library record, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; Poppler"
+  },
+  "target": "Die fröhliche Wissenschaft, Chemnitz, Ernst Schmeitzner, 1882",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4450256-4",
+    "gnd": "4450256-4",
+    "date_of_publication": "1882",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "Zentralbibliothek Zürich",
+    "shelfmark": "43.271",
+    "collection": "Gottfried Keller (1819–1890)",
+    "doi": "10.3931/e-rara-72849",
+    "record_url": "https://www.e-rara.ch/zuz/doi/10.3931/e-rara-72849",
+    "e_rara_object": "20144693",
+    "download_url": "https://www.e-rara.ch/zuz/download/pdf/20144693",
+    "read_by": "a Codex agent (GPT-6.3-Astra) in the operator's browser; its log of the page was read here"
+  },
+  "declared_rights": {
+    "statement": "Public Domain Mark",
+    "statement_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "stated_in": "https://www.e-rara.ch/zuz/doi/10.3931/e-rara-72849",
+    "library_asks": [
+      "Name the author, the library and the persistent identifier when the document is reproduced.",
+      "Tell the library where the document, or a part of it, is shown."
+    ]
+  },
+  "file": {
+    "byte_size": 43431662,
+    "sha256": "50ce5987e763ff564b08ebec23a74f7387f54b2716721269eb63a9038e0fee60",
+    "mime_type": "application/pdf",
+    "page_count": 265,
+    "page_images": "1000 × 1512 pixels a page, about 169 ppi",
+    "text_layer": "the library's own recognized text, maker not named in the file",
+    "library_reported_checksum": null
+  },
+  "copy_in_hand": {
+    "shelfmark": "43.271",
+    "collection": "Gottfried Keller (1819–1890)",
+    "stamp": "Bookplate: Stadtbibliothek Zürich, Letztwilliges Geschenk des Herrn Dr. Gottfried Keller sel., 1890"
+  },
+  "title_page_as_read": {
+    "pdf_page": 6,
+    "lines": [
+      "Die",
+      "fröhliche Wissenschaft.",
+      "Von",
+      "Friedrich Nietzsche.",
+      "Chemnitz 1882.",
+      "Verlag von Ernst Schmeitzner."
+    ]
+  },
+  "layout": {
+    "text": "PDF pages 8–260, printed pages [3]–255",
+    "pdf_page_minus_printed_page": 5,
+    "missing_printed_pages": [],
+    "numbered_sections": "prelude 1–63, books I–IV 1–342"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}
