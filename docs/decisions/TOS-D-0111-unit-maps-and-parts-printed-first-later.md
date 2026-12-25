@@ -76,6 +76,8 @@ check therefore compares titled units by their titles.
 - The older maps keep their contracts and are checked from now on.
 - A claim about added parts needs a unit map of every earlier edition it names,
   and it names each earlier edition that the Tree has mapped.
+- An edition counts as earlier when its dates say so: the day it came out if a claim
+  gives it, else the year on its title page. Two editions of one year stay undecided.
 - A part reworked from an earlier print, such as a poem from a journal, says so in
   `earlier_form`.
 - The new predicate has no mapping in the semantic vocabulary yet. The graph

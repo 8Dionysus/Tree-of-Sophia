@@ -13,9 +13,11 @@ const PARTS_SCHEMA_PATH: &str = "ToS/contracts/first-publication-of-parts.schema
 const UNIT_MAP: &str = "tos_source_unit_page_map_v1";
 /// The map of *Jenseits von Gut und Böse* (1886), which `numbered` checks by itself.
 const FLAT_MAP: &str = "tos_numbered_unit_page_map_v1";
-/// Publication claims that can date an edition more closely than its title page.
+const TITLE_PAGE_YEAR: &str = "title_page_year";
+/// Publication claims that date an edition. The last two say when it came out, more
+/// closely and more surely than the year on its title page.
 const DATED: [&str; 3] = [
-    "title_page_year",
+    TITLE_PAGE_YEAR,
     "official_publication_on",
     "public_sale_released_on",
 ];
@@ -377,24 +379,33 @@ fn check_labels(
         .iter()
         .filter_map(|unit| number(text(&unit["unit_key"])))
         .collect();
+    let ordered = labels.len() == units.len() && labels.windows(2).all(|pair| pair[0] < pair[1]);
     c.require(
-        labels.len() == units.len() && labels.windows(2).all(|pair| pair[0] < pair[1]),
+        ordered,
         path,
         format!("series {key} has numbers out of order"),
     )?;
-    if map["schema_version"] != UNIT_MAP {
+    if !ordered || map["schema_version"] != UNIT_MAP {
         return Ok(());
     }
-    let passed_over: BTreeSet<String> = labels
+    // The numbers passed over are counted, not listed: a map may set 1 beside 4294967295.
+    let passed_over: u64 = labels
         .windows(2)
-        .flat_map(|pair| pair[0].0 + 1..pair[1].0)
-        .map(|number| number.to_string())
+        .map(|pair| u64::from(pair[1].0 - pair[0].0).saturating_sub(1))
+        .sum();
+    let accounted: BTreeSet<&str> = objects(&series["unlocated_units"])
+        .map(|unit| text(&unit["unit_key"]))
         .collect();
-    let accounted: BTreeSet<String> = objects(&series["unlocated_units"])
-        .map(|unit| text(&unit["unit_key"]).to_owned())
-        .collect();
+    let between = |key: &str| {
+        number(key).is_some_and(|(value, _)| {
+            key == value.to_string()
+                && labels
+                    .binary_search_by_key(&value, |label| label.0)
+                    .is_err_and(|place| place > 0 && place < labels.len())
+        })
+    };
     c.require(
-        passed_over == accounted,
+        accounted.len() as u64 == passed_over && accounted.iter().all(|key| between(key)),
         path,
         format!("series {key} does not account for the numbers it passes over"),
     )
@@ -445,6 +456,23 @@ fn check_event(c: &mut Context<'_>, path: &str, map: &Value) -> io::Result<Optio
     Ok(anchors)
 }
 
+/// The date a publication claim gives an edition.
+fn dated(claim: &Value) -> Option<&str> {
+    let object = &claim["object"];
+    DATED
+        .contains(&text(&claim["predicate"]))
+        .then(|| object.as_str().or_else(|| object["date"].as_str()))?
+}
+
+/// Whether one date surely comes before another. Dates that agree as far as the
+/// shorter one goes, such as 1710 and 1710-06, stay undecided.
+fn precedes(one: &str, other: &str) -> bool {
+    one.bytes()
+        .zip(other.bytes())
+        .find(|(a, b)| a != b)
+        .is_some_and(|(a, b)| a < b)
+}
+
 /// A claim that an edition printed some parts first, against the maps of the editions it names.
 fn parts(
     c: &mut Context<'_>,
@@ -460,65 +488,90 @@ fn parts(
     c.require(
         beside.iter().any(|claim| {
             claim["subject_ref"] == edition
-                && DATED.contains(&text(&claim["predicate"]))
-                && claim["object"]
-                    .as_str()
-                    .or_else(|| claim["object"]["date"].as_str())
-                    .is_some_and(|dated| dated.starts_with(date) && !date.is_empty())
+                && dated(claim).is_some_and(|dated| dated.starts_with(date) && !date.is_empty())
         }),
         location,
         "the date of the parts is absent from the edition's publication claims",
     )?;
     let evidence = string_set(&claim["evidence_refs"]);
-    let Some(own) = maps.iter().find(|map| map.edition == edition) else {
+    let Some(work) = maps
+        .iter()
+        .find(|map| map.edition == edition)
+        .map(|map| &map.work)
+    else {
         return c.issue(
             location,
             "the edition has no unit page map to name its parts by",
         );
     };
-    c.require(
-        evidence.contains(&own.path),
-        location,
-        "the claim does not cite the edition's unit page map",
-    )?;
-    let earlier = string_set(&object["earlier_edition_refs"]);
-    for map in maps.iter().filter(|map| {
-        map.work == own.work && map.edition != own.edition && !earlier.contains(&map.edition)
-    }) {
-        let claims = format!("{}/{PUBLICATION_CLAIMS}", map.edition_home);
-        let earlier_print = c.source.is_file(&claims)?
-            && c.jsonl(&claims)?.iter().any(|claim| {
-                claim["subject_ref"] == map.edition
-                    && claim["predicate"] == "title_page_year"
-                    && claim["object"].as_str().is_some_and(|year| year < date)
-            });
-        c.require(
-            !earlier_print,
+    // An edition may have several maps. The claim rests on the one it cites.
+    let own: Vec<_> = maps
+        .iter()
+        .filter(|map| map.edition == edition && evidence.contains(&map.path))
+        .collect();
+    if own.is_empty() {
+        return c.issue(
             location,
-            format!("the claim leaves out the earlier edition {}", map.edition),
+            "the claim does not cite the edition's unit page map",
+        );
+    }
+    let units = |part: &Value| {
+        own.iter()
+            .find_map(|map| map.range(part))
+            .unwrap_or_default()
+    };
+    let earlier = string_set(&object["earlier_edition_refs"]);
+    let others: BTreeMap<_, _> = maps
+        .iter()
+        .filter(|map| {
+            map.work == *work && map.edition != edition && !earlier.contains(&map.edition)
+        })
+        .map(|map| (&map.edition, &map.edition_home))
+        .collect();
+    for (other, home) in others {
+        let claims = format!("{home}/{PUBLICATION_CLAIMS}");
+        let claims = if c.source.is_file(&claims)? {
+            c.jsonl(&claims)?
+        } else {
+            vec![]
+        };
+        let dates: Vec<_> = claims
+            .iter()
+            .filter(|claim| claim["subject_ref"] == **other)
+            .filter_map(|claim| Some((claim["predicate"] != TITLE_PAGE_YEAR, dated(claim)?)))
+            .collect();
+        let released = dates.iter().any(|(release, _)| *release);
+        c.require(
+            !dates
+                .iter()
+                .any(|(release, dated)| *release == released && precedes(dated, date)),
+            location,
+            format!("the claim leaves out the earlier edition {other}"),
         )?;
     }
     for reference in &earlier {
-        let Some(map) = maps
+        // Any map of the earlier edition can show that it already had a part.
+        let held: Vec<_> = maps
             .iter()
-            .find(|map| map.edition == *reference && map.work == own.work)
-        else {
+            .filter(|map| map.edition == *reference && map.work == *work)
+            .collect();
+        if held.is_empty() {
             c.issue(
                 location,
                 format!("{reference} has no unit page map of this Work"),
             )?;
             continue;
-        };
+        }
         c.require(
-            evidence.contains(&map.path),
+            held.iter().any(|map| evidence.contains(&map.path)),
             location,
             format!("the claim does not cite the unit page map of {reference}"),
         )?;
         for part in objects(&object["parts"]) {
             let series = text(&part["series_key"]);
-            for unit in own.range(part).unwrap_or_default() {
+            for unit in units(part) {
                 c.require(
-                    !map.has(series, unit),
+                    !held.iter().any(|map| map.has(series, unit)),
                     location,
                     format!("{reference} already prints {series}:{}", unit.key),
                 )?;
@@ -527,7 +580,7 @@ fn parts(
     }
     for part in objects(&object["parts"]) {
         c.require(
-            own.range(part).is_some_and(|units| !units.is_empty()),
+            !units(part).is_empty(),
             location,
             format!(
                 "the edition's map has no units {}:{}–{}",

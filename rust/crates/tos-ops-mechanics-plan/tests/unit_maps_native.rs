@@ -313,6 +313,22 @@ fn a_map_orders_its_labels_and_accounts_for_the_numbers_it_passes_over() {
         &main(|series| series["unit_starts"][1]["unit_key"] = json!("4")),
         "numbers out of order",
     );
+    // The largest number the check reads, far after the others and before them.
+    told(
+        &main(|series| series["unit_starts"][3]["unit_key"] = json!("4294967295")),
+        "does not account for the numbers",
+    );
+    told(
+        &main(|series| series["unit_starts"][0]["unit_key"] = json!("4294967295")),
+        "numbers out of order",
+    );
+    for key in ["3", "6", "04", "4a"] {
+        assert!(
+            !with_map(|map| map["series"][1]["unlocated_units"][0]["unit_key"] = json!(key))
+                .is_empty(),
+            "{key} is not the number passed over"
+        );
+    }
     told(
         &with_map(|map| map["series"][2]["unit_starts"][0]["unit_key"] = json!("3")),
         "keys a title by something else",
@@ -377,4 +393,95 @@ fn a_song_is_known_by_its_title_and_not_by_its_place() {
     let issues = corpus.issues();
     assert_eq!(issues.len(), 1, "{issues:#?}");
     told(&issues, "1700 already prints songs:2");
+}
+
+#[test]
+fn a_claim_rests_on_the_map_it_cites_when_the_edition_has_several() {
+    let corpus = Corpus::new();
+    write(&corpus, &first(), |_| {});
+    write(&corpus, &second(), |_| {});
+    // A second map of 1710, found before the first one, without the songs.
+    let structure = format!("{}/structure", homes("1710").2);
+    let read =
+        |name: &str| fs::read_to_string(corpus.0.join(format!("{structure}/{name}"))).unwrap();
+    let mut map: Value = serde_json::from_str(&read("unit-page-map.json")).unwrap();
+    map["map_id"] = json!("tos.source-unit-page-map.someone.book.1710-alternative");
+    map["series"].as_array_mut().unwrap().pop();
+    map["summary"] = json!({"series_count": 2, "unit_count": 6});
+    map["provenance_ref"] = json!(format!("{structure}/provenance.alternative.jsonl"));
+    let anchors: String = read("unit-anchors.jsonl")
+        .lines()
+        .filter(|line| !line.contains("series:songs"))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    let mut event: Value = serde_json::from_str(&read("provenance.unit-page-map.jsonl")).unwrap();
+    let alternative = format!("{structure}/alternative-page-map.json");
+    event["outputs"] = json!([
+        corpus.put(&alternative, &map.to_string()),
+        corpus.put(&format!("{structure}/alternative-anchors.jsonl"), &anchors),
+    ]);
+    for output in event["outputs"].as_array_mut().unwrap() {
+        output["role"] = json!("invented");
+    }
+    corpus.put(
+        &format!("{structure}/provenance.alternative.jsonl"),
+        &event.to_string(),
+    );
+    let claims = format!("{}/publication-claims.jsonl", homes("1710").1);
+    let mut claim = parts_claim();
+    corpus.put(&claims, &format!("{}\n{claim}\n", title_page("1710")));
+    assert_eq!(corpus.issues(), Vec::<String>::new());
+
+    claim["evidence_refs"] = json!([map_path("1700"), alternative]);
+    corpus.put(&claims, &format!("{}\n{claim}\n", title_page("1710")));
+    let issues = corpus.issues();
+    assert_eq!(issues.len(), 1, "{issues:#?}");
+    told(&issues, "no units songs:1–2");
+}
+
+#[test]
+fn an_edition_is_earlier_only_when_its_dates_say_so() {
+    let issues = |title: &str, release: Option<&str>| {
+        let corpus = Corpus::new();
+        write(&corpus, &first(), |_| {});
+        write(&corpus, &second(), |_| {});
+        let other = Print {
+            year: "1710-b",
+            ..first()
+        };
+        write(&corpus, &other, |_| {});
+        let release_of = |year: &str, date: &str| {
+            json!({"subject_ref": format!("tos.edition.someone.book.{year}"),
+                "predicate": "official_publication_on", "object": {"date": date}})
+        };
+        let mut year = title_page("1710-b");
+        year["object"] = json!(title);
+        let dates: Vec<_> = std::iter::once(year)
+            .chain(release.map(|date| release_of("1710-b", date)))
+            .map(|claim| claim.to_string())
+            .collect();
+        corpus.put(
+            &format!("{}/publication-claims.jsonl", homes("1710-b").1),
+            &dates.join("\n"),
+        );
+        let mut claim = parts_claim();
+        claim["object"]["date"] = json!("1710-06");
+        claim["object"]["precision"] = json!("month");
+        let own = release_of("1710", "1710-06-01");
+        corpus.put(
+            &format!("{}/publication-claims.jsonl", homes("1710").1),
+            &format!("{}\n{own}\n{claim}\n", title_page("1710")),
+        );
+        corpus.issues()
+    };
+    let clear = Vec::<String>::new();
+    assert_eq!(issues("1710", Some("1710-12-01")), clear);
+    assert_eq!(issues("1710", None), clear, "the same year decides nothing");
+    assert_eq!(issues("1709", Some("1710-12-01")), clear);
+    for (title, release) in [("1709", None), ("1710", Some("1710-05"))] {
+        told(
+            &issues(title, release),
+            "leaves out the earlier edition tos.edition.someone.book.1710-b",
+        );
+    }
 }
