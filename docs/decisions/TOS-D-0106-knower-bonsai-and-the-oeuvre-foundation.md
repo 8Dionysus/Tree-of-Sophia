@@ -177,6 +177,10 @@ edition says in its own claim which units it printed first.
   refuses a unit that stands in two lists.
 - *Die fröhliche Wissenschaft* has the stratum of 1887: the preface 1–4, sections
   343–383 and the songs 1–14, 59 units. With them the stand has 2461.
+- *Die Geburt der Tragödie* has the stratum of 1886, the seven sections of the
+  *Versuch einer Selbstkritik*, and *Morgenröthe* that of 1887, the five sections
+  of its preface. With them the stand has 2473. The title page of 1886 prints no
+  year; the Tree's claim takes it from library catalogues and says so.
 - The songs carry titles and no numbers. The unit of a song is its place in the
   series; the title stands in the Tree's map.
 
@@ -298,6 +302,12 @@ the scan. The songs hold none of the words, and neither does printed page XII,
 which the held copy lacks and which was read from a second scan. The record now
 holds 444 places with 599 words.
 
+The *Versuch einer Selbstkritik* and the preface to *Morgenröthe* were read on the
+same day with two passes, which agree on every word. They add four places with
+four words, two in each piece, and all four were compared with the scan. All name
+knowledge or the act and none the figure; one of them is Schopenhauer's, quoted.
+The record now holds 448 places with 603 words.
+
 What the record shows is an order in time, not yet a reading. In the works read,
 *der Erkennende* names a person first in *Richard Wagner in Bayreuth* (5, 10),
 five years before *Morgenröthe* (450, 459, 550), where the twelve works read
@@ -319,7 +329,8 @@ reading.
 - read from the Tree: `ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl`,
   the edition records under `ToS/source-witnesses/`, the structure maps of the
   fourteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
-  (1908), and of the 1887 edition of *Die fröhliche Wissenschaft*,
+  (1908), and of the later editions of *Die Geburt der Tragödie* (1886),
+  *Morgenröthe* (1887) and *Die fröhliche Wissenschaft* (1887),
   `bonsai/zarathustra/witnesses.json`
 - `bonsai/review/knower/`
 - `bonsai/CORE.md`, `bonsai/README.md`

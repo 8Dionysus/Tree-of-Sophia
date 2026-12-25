@@ -1,0 +1,34 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "M",
+ "stratum": "1887",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.source-unit-page-map.friedrich-nietzsche.morgenroethe.de-fritzsch-1887",
+   "path": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/internet-archive-google-nypl-scan-djvu/structure/unit-page-map.json",
+   "sha256": "f564d4383b300703c2c4d865b3ae0b5eb6cb3baafd8c2b781d834e3336d68e1a",
+   "revision": "d2044c3af09544ec4fef1a86473f8c1af59b5a41"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.morgenroethe.leipzig-e-w-fritzsch-1887",
+  "first": true,
+  "claim": "tos.claim.edition.morgenroethe.leipzig-e-w-fritzsch-1887.first-publication-of-parts",
+  "item": "tos.item.friedrich-nietzsche.morgenroethe.de-fritzsch-1887.internet-archive-google-nypl-scan-djvu",
+  "epistemic_status": "inferred",
+  "review_status": "unreviewed"
+ },
+ "covers": "numbered",
+ "review": {
+  "authority": "proposed_unreviewed",
+  "human": false
+ },
+ "units": [
+  "M-vorrede-1",
+  "M-vorrede-2",
+  "M-vorrede-3",
+  "M-vorrede-4",
+  "M-vorrede-5"
+ ]
+}

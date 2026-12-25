@@ -13,7 +13,7 @@ this folder; the core of the thought will grow on it.
 | `observe.mjs` | reads a saved copy of the contents page and writes `edition-contents.json` |
 | `plant.mjs` | writes `bonsai/knower/oeuvre.json`, `chronology.json`, `identities.json` and `addresses/<siglum>.json` from the two files above and the Tree records the route names; `--check` reports a file that differs |
 | `forms.mjs` | the lexical criterion of the seed: which words count as the thought's words, in which class |
-| `seed-reading.json` | the places of those words in the fourteen first editions the Tree maps, and in the parts of FW first printed in 1887 (`FW-1887`), read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-25 for WB, FW and FW-1887, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
+| `seed-reading.json` | the places of those words in the fourteen first editions the Tree maps, and in the parts later editions printed first (`GT-1886`, `M-1887`, `FW-1887`), read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-25 for WB, FW and the three later editions, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
 | `seed.mjs` | lists the places of the thought's words: anew over the witnesses the stands keep, and from `seed-reading.json` for the mapped first editions, checked against the criterion, the addresses and the structure maps; a reading list, not the core |
 
 ```sh
@@ -46,9 +46,10 @@ node bonsai/review/knower/seed.mjs
   the earlier editions without them
   ([TOS-D-0111](../../../docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md)),
   and `plant.mjs` lists exactly those units of its map. The route keeps them under
-  `strata` in `catalogue.json`. FW has one, of 1887. Its songs carry titles, so a
-  song's unit is its place in the series (`FW-lieder-1` to `FW-lieder-14`); the
-  Tree's map holds the titles.
+  `strata` in `catalogue.json`. GT has one of 1886, the *Versuch einer
+  Selbstkritik*; M has one of 1887, its preface; FW has one of 1887. The songs of
+  FW carry titles, so a song's unit is its place in the series (`FW-lieder-1` to
+  `FW-lieder-14`); the Tree's map holds the titles.
 - The claim for GM names the first print in words alone ("Naumann first print
   E 40") and no edition record. The stand takes the held Naumann edition of 1887
   as that print because the edition's own claim gives 1887 as the year on its
@@ -58,7 +59,7 @@ node bonsai/review/knower/seed.mjs
 
   | State | Works | What it gives |
   | --- | --- | --- |
-  | `mapped` | GT (Fritzsch 1872), DS (Fritzsch 1873), HL (Fritzsch 1874), SE (Schmeitzner 1874), WB (Schmeitzner 1876), MA-II as its two books VM (Schmeitzner 1879) and WS (Schmeitzner 1880), M (Schmeitzner 1881), FW (Schmeitzner 1882, and Fritzsch 1887 for the parts first printed there), JGB (Naumann 1886), GM (Naumann 1887), WA (Naumann 1888), GD (Naumann 1889), EH (Insel 1908) | 2461 units from the Tree's structure maps (25, 12, 10, 8, 11, 408, 350, 572, 405 and 59, 299, 78, 12, 139, 73), read by models and by no person; unnumbered pieces open; M skips 306–308 (their page is absent from the mapped scan); FW has the prelude 1–63 and books I–IV, 1–342, from 1882, and the preface 1–4, book V, 343–383, and the songs 1–14 from 1887; GD’s “Sprüche und Pfeile” skips 26–27 (absent) and 28–36 (only on a leaf from another setting) |
+  | `mapped` | GT (Fritzsch 1872, and Fritzsch 1886 for the part printed first there), DS (Fritzsch 1873), HL (Fritzsch 1874), SE (Schmeitzner 1874), WB (Schmeitzner 1876), MA-II as its two books VM (Schmeitzner 1879) and WS (Schmeitzner 1880), M (Schmeitzner 1881, and Fritzsch 1887 for the part printed first there), FW (Schmeitzner 1882, and Fritzsch 1887 for the parts first printed there), JGB (Naumann 1886), GM (Naumann 1887), WA (Naumann 1888), GD (Naumann 1889), EH (Insel 1908) | 2461 units from the Tree's structure maps (25, 12, 10, 8, 11, 408, 350, 572, 405 and 59, 299, 78, 12, 139, 73), read by models and by no person; unnumbered pieces open; M skips 306–308 (their page is absent from the mapped scan); FW has the prelude 1–63 and books I–IV, 1–342, from 1882, and the preface 1–4, book V, 343–383, and the songs 1–14 from 1887; GD’s “Sprüche und Pfeile” skips 26–27 (absent) and 28–36 (only on a leaf from another setting) |
   | `stand` | Za-I–Za-IV | the Zarathustra stand keeps the DTA first editions chapter by chapter; part IV's witness is the first public edition of 1891, after a private print of 1885 |
   | `held` | NJ (*Musikalisches Wochenblatt*, 1873), SGT (Basel 1871, private print) | the first print, which carries no numbered sections to map |
   | `later` | AC (1906) | no addresses, by the operator's answer of 2026-12-08 (first editions only); they wait for a witness of the first print (1895) |
@@ -234,7 +235,7 @@ statement NoC-NC: no copyright, non-commercial use only).
 
 1. The first editions still missing (above), admitted through the Tree's
    source-witness route and mapped by the same method. IM has its unit list ready. The prefaces
-   of 1886 and 1887 to the earlier books are strata of the same kind as that of FW.
+   of 1886 to both volumes of MA are strata of the same kind as those of GT, M and FW.
 2. The seed of the thought from `forms.mjs` over every work, in the order the
    works were written. The fourteen mapped works and *Zarathustra* are read. The
    series still has two gaps between works already read: MA-I (1878) and IM

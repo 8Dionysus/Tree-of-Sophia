@@ -1430,8 +1430,8 @@
    },
    "work": "die-geburt-der-tragoedie-aus-dem-geiste",
    "placement": {
-    "ru": "Первое издание — 1872 г.",
-    "en": "First edition 1872."
+    "ru": "Первое издание — 1872 г.; «Опыт самокритики» впервые напечатан в новом издании 1886 г., у него свой свидетель, своя дата и свои адреса.",
+    "en": "First edition 1872; the Attempt at a Self-Criticism was first printed in the new edition of 1886 and has a witness, a date and addresses of its own."
    },
    "witness": {
     "state": "mapped",
@@ -1441,7 +1441,24 @@
     "stage": "fritzsch_first_print"
    },
    "addresses": "addresses/GT.json",
-   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt"
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "strata": [
+    {
+     "id": "1886",
+     "label": {
+      "ru": "«Опыт самокритики»",
+      "en": "the Attempt at a Self-Criticism"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1886",
+      "first": true,
+      "claim": "tos.claim.edition.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1886.first-publication-of-parts"
+     },
+     "addresses": "addresses/GT-1886.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-gt-1886"
+    }
+   ]
   },
   "DS": {
    "category": "published",
@@ -1633,8 +1650,8 @@
    },
    "work": "morgenroethe",
    "placement": {
-    "ru": "Первое издание — 1881 г.; предисловие — 1886 г.",
-    "en": "First edition 1881; the preface 1886."
+    "ru": "Первое издание — 1881 г.; предисловие написано осенью 1886 г. и впервые напечатано в новом издании 1887 г., у него свой свидетель, своя дата и свои адреса.",
+    "en": "First edition 1881; the preface, signed in autumn 1886, was first printed in the new edition of 1887 and has a witness, a date and addresses of its own."
    },
    "witness": {
     "state": "mapped",
@@ -1644,7 +1661,24 @@
     "stage": "schmeitzner_first_print"
    },
    "addresses": "addresses/M.json",
-   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-m"
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-m",
+   "strata": [
+    {
+     "id": "1887",
+     "label": {
+      "ru": "предисловие",
+      "en": "the preface"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.friedrich-nietzsche.morgenroethe.leipzig-e-w-fritzsch-1887",
+      "first": true,
+      "claim": "tos.claim.edition.morgenroethe.leipzig-e-w-fritzsch-1887.first-publication-of-parts"
+     },
+     "addresses": "addresses/M-1887.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-m-1887"
+    }
+   ]
   },
   "IM": {
    "category": "published",
