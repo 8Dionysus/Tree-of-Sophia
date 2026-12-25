@@ -57,11 +57,13 @@
     },
     "sequence_posture": {"enum": ["single_event", "staged_sequence"]},
     "publication_posture": {
+      "description": "Who brought the first print out, and to whom. An editorial posture means that others prepared it without the author: in the author's lifetime, or after the author's death.",
       "enum": [
         "author_lifetime_public",
         "author_supervised_public",
         "author_lifetime_mixed_public_private",
         "author_lifetime_private",
+        "author_lifetime_editorial_public",
         "posthumous_editorial_public"
       ]
     },

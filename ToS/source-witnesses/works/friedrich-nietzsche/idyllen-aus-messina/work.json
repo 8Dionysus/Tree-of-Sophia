@@ -1,0 +1,34 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "work",
+  "record_id": "tos.work.friedrich-nietzsche.idyllen-aus-messina",
+  "preferred_label": "Idyllen aus Messina",
+  "variant_labels": [],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/discovery/runs/nietzsche-idyllen-aus-messina-1882.2026-12-25.v1.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/source-metadata-snapshot.json",
+    "https://d-nb.info/gnd/107502143X"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "GND",
+      "value": "107502143X",
+      "source_ref": "https://d-nb.info/gnd/107502143X",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "responsibility_claim_refs": [
+    "tos.claim.work.idyllen-aus-messina.authored-by-friedrich-nietzsche"
+  ],
+  "chronology_claim_refs": [
+    "tos.claim.work.idyllen-aus-messina.first-publication-chronology"
+  ],
+  "expression_claim_refs": [
+    "tos.claim.topology.work-expression.friedrich-nietzsche.idyllen-aus-messina.has-expression.de-internationale-monatsschrift-1882"
+  ],
+  "notes": "The identity follows the GND record of the work. Eight poems, printed once in a journal. Six of them came back reworked among the songs of Die fröhliche Wissenschaft in 1887; the claim about those songs names them.",
+  "record_version": 1,
+  "supersedes_ref": null
+}

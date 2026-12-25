@@ -1,0 +1,587 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8",
+  "work_ref": "tos.work.friedrich-nietzsche.der-antichrist",
+  "expression_ref": "tos.expression.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8",
+  "edition_ref": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895.onb-abo-page-images",
+    "container": "page_files",
+    "inventory_profile": "jpeg_page_v1",
+    "page_count": 410,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/resource-inventory.json",
+      "sha256": "bcbe98a1dc3b7ccf91a8e7591d355260105e87b221ca2670ed1426ef2864107b"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/rights.json",
+      "sha256": "de0a7920868d41304d1f5bfce2957b7b48ce04f29c21045ea6050dd428a89a79"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 231,
+    "end_page": 329,
+    "basis": "The Work runs from its title leaf on image 227 to the end of section 62 on image 329, printed page 313. The first unit begins on image 231."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "vorwort",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 231,
+      "end_page": 232,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Vorwort",
+          "source_page": 231,
+          "file_ref": "tos.file.sha256.7542bc0afe9018f237cce56833ad99eba5a527f325219fffda880fe686cc8bc8",
+          "printed_page": "215",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.vorwort.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "main",
+      "series_sequence": 2,
+      "label_kind": "printed_number",
+      "start_page": 233,
+      "end_page": 329,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 233,
+          "file_ref": "tos.file.sha256.5be0df95763b4ce1c293bf552c4638151fd96367aa96f3125e00e35db7abb0ce",
+          "printed_page": "217",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 234,
+          "file_ref": "tos.file.sha256.7ad0a09b46e6c082be54a11df6fab23596f6f066d0033ce9dc1ad7ebc28a808a",
+          "printed_page": "218",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 234,
+          "file_ref": "tos.file.sha256.7ad0a09b46e6c082be54a11df6fab23596f6f066d0033ce9dc1ad7ebc28a808a",
+          "printed_page": "218",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 235,
+          "file_ref": "tos.file.sha256.1c549bcdce64587da434b946e1023ae6c1be9615635a8aa91b0d8750393bfd19",
+          "printed_page": "219",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 235,
+          "file_ref": "tos.file.sha256.1c549bcdce64587da434b946e1023ae6c1be9615635a8aa91b0d8750393bfd19",
+          "printed_page": "219",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 236,
+          "file_ref": "tos.file.sha256.ae99ad63c021c2d9abc16c14f97d1a0e7bf4c4b9627fb32a202675707b3e7408",
+          "printed_page": "220",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 237,
+          "file_ref": "tos.file.sha256.659ae1b911221c97352e4207e513aa10845248a43f538ce587db39ff2f574110",
+          "printed_page": "221",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-7.source-start-page"
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 239,
+          "file_ref": "tos.file.sha256.fb2d5b35e7b65bcd1a346c62e702762da235e0eec78d026002f85420bca6ee3f",
+          "printed_page": "223",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-8.source-start-page"
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 240,
+          "file_ref": "tos.file.sha256.ce98a6e2ebb369e455e8d2a4f4d9e1873d66b0e61865167eb520391253e39fea",
+          "printed_page": "224",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-9.source-start-page"
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 241,
+          "file_ref": "tos.file.sha256.ce636ccfb26568e882dea004cbfae7c9879b5c0ec7bc5e226456d98013fd7950",
+          "printed_page": "225",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-10.source-start-page"
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 242,
+          "file_ref": "tos.file.sha256.482922d686a9766c583b8d5a43f7afcfff67a633539897c8597ab7e216bc3579",
+          "printed_page": "226",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-11.source-start-page"
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 243,
+          "file_ref": "tos.file.sha256.433d9f03e9c146c39ce93e5e78535b33d9ce2b711ecbf33fea2f2be79a3d616a",
+          "printed_page": "227",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-12.source-start-page"
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 244,
+          "file_ref": "tos.file.sha256.8c7d2a0593cf2f72f6a793ed67dd1be854df5f8afa50165c60907ec5d1401cfb",
+          "printed_page": "228",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-13.source-start-page"
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 245,
+          "file_ref": "tos.file.sha256.e990e06472d735c4dbbe4b6f43dea1909b7a8d57445976c0c551ce59b1b10c4c",
+          "printed_page": "229",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-14.source-start-page"
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 247,
+          "file_ref": "tos.file.sha256.f62ad68b055daf6e3c0b401d44abeef9c63eba6ec9bf8141242a503ba9359a60",
+          "printed_page": "231",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-15.source-start-page"
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 248,
+          "file_ref": "tos.file.sha256.e229b0a79995e5303e27ec2b8cf9a8b0ad468420caa4a59f08d214b134d3b4b3",
+          "printed_page": "232",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-16.source-start-page"
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 249,
+          "file_ref": "tos.file.sha256.d4c1cedbcdef3ea4464b513042b6bb3fa37400f792da437d37de69380da18ca1",
+          "printed_page": "233",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-17.source-start-page"
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 251,
+          "file_ref": "tos.file.sha256.30423410d7c8fd4b8c76e8f918d3f72096fe9030093fb4ee12e5d64a304f6908",
+          "printed_page": "235",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-18.source-start-page"
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 251,
+          "file_ref": "tos.file.sha256.30423410d7c8fd4b8c76e8f918d3f72096fe9030093fb4ee12e5d64a304f6908",
+          "printed_page": "235",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-19.source-start-page"
+        },
+        {
+          "sequence": 20,
+          "unit_key": "20",
+          "source_page": 252,
+          "file_ref": "tos.file.sha256.406c870b9e6d249c2a95d1e0f4973a3f973c1ca6580d0adf90df837a031d49ad",
+          "printed_page": "236",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-20.source-start-page"
+        },
+        {
+          "sequence": 21,
+          "unit_key": "21",
+          "source_page": 254,
+          "file_ref": "tos.file.sha256.5c6dd773741cf4e7e397b940646156a14b7ca1fed2a929a8d89bb3b48e1229be",
+          "printed_page": "238",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-21.source-start-page"
+        },
+        {
+          "sequence": 22,
+          "unit_key": "22",
+          "source_page": 255,
+          "file_ref": "tos.file.sha256.4a1fc10356e5673d71fec7f94ce36914955b8df5591f96e150f2ed79505c38b9",
+          "printed_page": "239",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-22.source-start-page"
+        },
+        {
+          "sequence": 23,
+          "unit_key": "23",
+          "source_page": 256,
+          "file_ref": "tos.file.sha256.3a0dcfe6fc7a8978fc876b6cfb390c9031af2c718762c11080ca7132cb5b6780",
+          "printed_page": "240",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-23.source-start-page"
+        },
+        {
+          "sequence": 24,
+          "unit_key": "24",
+          "source_page": 258,
+          "file_ref": "tos.file.sha256.4d37992c6372563293e4b68b9ba5a2d81ed50b79c14d4cfaea2509dc1f952aa7",
+          "printed_page": "242",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-24.source-start-page"
+        },
+        {
+          "sequence": 25,
+          "unit_key": "25",
+          "source_page": 260,
+          "file_ref": "tos.file.sha256.0e98a5e6c2693d30feb54b00ee0220dea8eaec9ffb9a0bad18c98f14739a4b0a",
+          "printed_page": "244",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-25.source-start-page"
+        },
+        {
+          "sequence": 26,
+          "unit_key": "26",
+          "source_page": 262,
+          "file_ref": "tos.file.sha256.dbf043ba1da0c3d845243987d2cd885d4ec21d54554ee51e4a034a985c4d1d66",
+          "printed_page": "246",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-26.source-start-page"
+        },
+        {
+          "sequence": 27,
+          "unit_key": "27",
+          "source_page": 265,
+          "file_ref": "tos.file.sha256.11f019ee55afc6e7b86afff4a3826a46f0a17908871ddd0e0a480651892867c3",
+          "printed_page": "249",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-27.source-start-page"
+        },
+        {
+          "sequence": 28,
+          "unit_key": "28",
+          "source_page": 267,
+          "file_ref": "tos.file.sha256.75234eb4df4472df2b2c877d581266b9314b665b50204dd98f38811b6737ae84",
+          "printed_page": "251",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-28.source-start-page"
+        },
+        {
+          "sequence": 29,
+          "unit_key": "29",
+          "source_page": 267,
+          "file_ref": "tos.file.sha256.75234eb4df4472df2b2c877d581266b9314b665b50204dd98f38811b6737ae84",
+          "printed_page": "251",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-29.source-start-page"
+        },
+        {
+          "sequence": 30,
+          "unit_key": "30",
+          "source_page": 269,
+          "file_ref": "tos.file.sha256.05e83fa7faefce800d5aa9c5afabfcd2b5ca8b6805859c6e5a379b5d23971f9b",
+          "printed_page": "253",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-30.source-start-page"
+        },
+        {
+          "sequence": 31,
+          "unit_key": "31",
+          "source_page": 270,
+          "file_ref": "tos.file.sha256.ffd1588c3a54bdacdf37a030044cf2d62fe70655dbc14cf81faf504a577ccf95",
+          "printed_page": "254",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-31.source-start-page"
+        },
+        {
+          "sequence": 32,
+          "unit_key": "32",
+          "source_page": 272,
+          "file_ref": "tos.file.sha256.68c10aae63cb6d56012e8eee52df23dae58388b47a45c603ff7b43582cf1ca76",
+          "printed_page": "256",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-32.source-start-page"
+        },
+        {
+          "sequence": 33,
+          "unit_key": "33",
+          "source_page": 274,
+          "file_ref": "tos.file.sha256.acb982b288faad0d4d950539d6591ab7f809cb110c7eb39eaf21c8ae50573286",
+          "printed_page": "258",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-33.source-start-page"
+        },
+        {
+          "sequence": 34,
+          "unit_key": "34",
+          "source_page": 275,
+          "file_ref": "tos.file.sha256.c7b5886199a37d2403fffed2b8be128e415e42db9aa1ef064a3eb0d4b5011337",
+          "printed_page": "259",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-34.source-start-page"
+        },
+        {
+          "sequence": 35,
+          "unit_key": "35",
+          "source_page": 277,
+          "file_ref": "tos.file.sha256.a2177ab7b47d8a826a90c603a80a5bcfcdf10e14c0f96c5869988234e1993ce4",
+          "printed_page": "261",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-35.source-start-page"
+        },
+        {
+          "sequence": 36,
+          "unit_key": "36",
+          "source_page": 277,
+          "file_ref": "tos.file.sha256.a2177ab7b47d8a826a90c603a80a5bcfcdf10e14c0f96c5869988234e1993ce4",
+          "printed_page": "261",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-36.source-start-page"
+        },
+        {
+          "sequence": 37,
+          "unit_key": "37",
+          "source_page": 278,
+          "file_ref": "tos.file.sha256.9029dc16eebf946bcd4955af80df3695315e58a2837a15299d09dc97424b2f1f",
+          "printed_page": "262",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-37.source-start-page"
+        },
+        {
+          "sequence": 38,
+          "unit_key": "38",
+          "source_page": 279,
+          "file_ref": "tos.file.sha256.924c4d4259b487c8bdb2b928c772c6507b8bb554e0090189b77e2c0420a84145",
+          "printed_page": "263",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-38.source-start-page"
+        },
+        {
+          "sequence": 39,
+          "unit_key": "39",
+          "source_page": 281,
+          "file_ref": "tos.file.sha256.b05826e6b927d32ea1c0d337f1f987a2a2c82e2536449f2f8adb7d97e48cb9d2",
+          "printed_page": "265",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-39.source-start-page"
+        },
+        {
+          "sequence": 40,
+          "unit_key": "40",
+          "source_page": 283,
+          "file_ref": "tos.file.sha256.bc250cae68d85037aed3614a1b1c4f9becbd83a236a9ba27da969214074a42da",
+          "printed_page": "267",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-40.source-start-page"
+        },
+        {
+          "sequence": 41,
+          "unit_key": "41",
+          "source_page": 285,
+          "file_ref": "tos.file.sha256.71955068a932b06081bb2d3e2170da012622c27c01404ee0163c2828d7e61a84",
+          "printed_page": "269",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-41.source-start-page"
+        },
+        {
+          "sequence": 42,
+          "unit_key": "42",
+          "source_page": 286,
+          "file_ref": "tos.file.sha256.873c9a9b9cbfed2b5e628cc26b9eee03e8bd884070882ebd0e12b97c25bd0d3d",
+          "printed_page": "270",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-42.source-start-page"
+        },
+        {
+          "sequence": 43,
+          "unit_key": "43",
+          "source_page": 287,
+          "file_ref": "tos.file.sha256.f600ee7b9078b7983fccae11a0d21990713942de6af85e5cc0a1982d53d917fa",
+          "printed_page": "271",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-43.source-start-page"
+        },
+        {
+          "sequence": 44,
+          "unit_key": "44",
+          "source_page": 289,
+          "file_ref": "tos.file.sha256.8ebb319d17810125ea7b38c3eb9da3dcb68e9f70e20906aea1bc1f9fb38d4c2a",
+          "printed_page": "273",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-44.source-start-page"
+        },
+        {
+          "sequence": 45,
+          "unit_key": "45",
+          "source_page": 292,
+          "file_ref": "tos.file.sha256.82af64a42402b9ce2c4cb0f96a5ba5fd4b01817d27d68453cf58a12cb73ed670",
+          "printed_page": "276",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-45.source-start-page"
+        },
+        {
+          "sequence": 46,
+          "unit_key": "46",
+          "source_page": 295,
+          "file_ref": "tos.file.sha256.fb3bb313672055812185d459393f0bd972be2429188fd59451948730c5ccad0e",
+          "printed_page": "279",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-46.source-start-page"
+        },
+        {
+          "sequence": 47,
+          "unit_key": "47",
+          "source_page": 297,
+          "file_ref": "tos.file.sha256.2f75df8a44d9757f807fa992aa3e02d2fbec16b310e0ed670178997f4a631ca0",
+          "printed_page": "281",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-47.source-start-page"
+        },
+        {
+          "sequence": 48,
+          "unit_key": "48",
+          "source_page": 298,
+          "file_ref": "tos.file.sha256.7b9168a75dcb85fe572ec301eb79b58cbb716777d686ea1ea8e2f4cdca59c08e",
+          "printed_page": "282",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-48.source-start-page"
+        },
+        {
+          "sequence": 49,
+          "unit_key": "49",
+          "source_page": 300,
+          "file_ref": "tos.file.sha256.e9e376c5c7902e4bd20a3e5b806f49bb0dbb05e21227b4eb7818ff21f9d1005e",
+          "printed_page": "284",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-49.source-start-page"
+        },
+        {
+          "sequence": 50,
+          "unit_key": "50",
+          "source_page": 301,
+          "file_ref": "tos.file.sha256.1fd6fb2a1fb4c9480d5ccd1719ea5a25f410442500b0d14b6fd7414f4b9a2326",
+          "printed_page": "285",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-50.source-start-page"
+        },
+        {
+          "sequence": 51,
+          "unit_key": "51",
+          "source_page": 303,
+          "file_ref": "tos.file.sha256.d0107b7195345ace1e3fcbdd1ef340cfa88627b54094945d691ef6a0c3c5bb98",
+          "printed_page": "287",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-51.source-start-page"
+        },
+        {
+          "sequence": 52,
+          "unit_key": "52",
+          "source_page": 305,
+          "file_ref": "tos.file.sha256.8e6bb5a6fd074165504143322f73d933a2a734ed8ab436c28878c8c9f3897596",
+          "printed_page": "289",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-52.source-start-page"
+        },
+        {
+          "sequence": 53,
+          "unit_key": "53",
+          "source_page": 307,
+          "file_ref": "tos.file.sha256.29051c637a75edff9c6a58e61696f554e0ea5c24b9d9566f72877618e40d6da5",
+          "printed_page": "291",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-53.source-start-page"
+        },
+        {
+          "sequence": 54,
+          "unit_key": "54",
+          "source_page": 309,
+          "file_ref": "tos.file.sha256.516864e89e7040ffd50c3e887b875f8c48a8c735194fef1b31604dcd2fe67bcf",
+          "printed_page": "293",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-54.source-start-page"
+        },
+        {
+          "sequence": 55,
+          "unit_key": "55",
+          "source_page": 311,
+          "file_ref": "tos.file.sha256.80cd29c597273b18ffc50611e2293234a28a65e1efa42f2152525fc0af21542d",
+          "printed_page": "295",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-55.source-start-page"
+        },
+        {
+          "sequence": 56,
+          "unit_key": "56",
+          "source_page": 314,
+          "file_ref": "tos.file.sha256.f17b9ccb3497184cb883d885f88a9c9953d2783d678f2cad59d7222b630cedd8",
+          "printed_page": "298",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-56.source-start-page"
+        },
+        {
+          "sequence": 57,
+          "unit_key": "57",
+          "source_page": 315,
+          "file_ref": "tos.file.sha256.ce22ef5683304133484d6a1eda1657a5009b353219518597111087898d79409c",
+          "printed_page": "299",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-57.source-start-page"
+        },
+        {
+          "sequence": 58,
+          "unit_key": "58",
+          "source_page": 320,
+          "file_ref": "tos.file.sha256.67b8eaf2b932033bb6778d49077997e717f44db969a70a006bbfa1c61f272352",
+          "printed_page": "304",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-58.source-start-page"
+        },
+        {
+          "sequence": 59,
+          "unit_key": "59",
+          "source_page": 323,
+          "file_ref": "tos.file.sha256.1fc6421d4cb43bdfec06bf02334376d8a361942827c459d126ba79bf2b34df88",
+          "printed_page": "307",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-59.source-start-page"
+        },
+        {
+          "sequence": 60,
+          "unit_key": "60",
+          "source_page": 325,
+          "file_ref": "tos.file.sha256.ad3fae3f3d9e6e4c8ba6348d7f689a4fec4e680d7a554682956bb50b0e8fd2f2",
+          "printed_page": "309",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-60.source-start-page"
+        },
+        {
+          "sequence": 61,
+          "unit_key": "61",
+          "source_page": 326,
+          "file_ref": "tos.file.sha256.20dd09a94d62e65a29caddf9d3e8879939ccb33a55b2d0c5d825b93a38ef4a4e",
+          "printed_page": "310",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-61.source-start-page"
+        },
+        {
+          "sequence": 62,
+          "unit_key": "62",
+          "source_page": 328,
+          "file_ref": "tos.file.sha256.935ab96c733a68cc05d34070bc23447275c11dfa73cf02e47744d2c8d9e2979a",
+          "printed_page": "312",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.main.unit-62.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The title leaves on images 227 and 229",
+      "reason": "They head the whole Work and are no unit of it."
+    }
+  ],
+  "summary": {
+    "series_count": 2,
+    "unit_count": 63
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/structure/provenance.der-antichrist.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.der-antichrist.de-naumann-1895-volume-8.2026-12-25",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

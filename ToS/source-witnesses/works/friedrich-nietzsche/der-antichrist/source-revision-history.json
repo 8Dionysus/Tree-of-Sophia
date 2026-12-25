@@ -85,6 +85,95 @@
           "work.json"
         ]
       }
+    },
+    {
+      "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:der-antichrist-1895-expression",
+      "request_digest": "sha256:2e2dc55029140c2a85b88926f5368d4a48eb50476adb90cb3d7126689a5325a9",
+      "request_digest_profile": "jcs1",
+      "principal_id": "model:claude-opus-5-6",
+      "authority_ref": "operator:e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:der-antichrist-1895-expression",
+      "owner_configuration": "sha256:1e5880bc5facff033386ae2676fbd85522b43367474649bb8dd0031cf413fe77",
+      "recorded_at": "2026-12-25T22:39:11.249193596Z",
+      "reason": "Operator-approved link. The 1895 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the two earlier links keep their values.",
+      "previous_source": {
+        "id": "tos.work.friedrich-nietzsche.der-antichrist",
+        "version": 7,
+        "digest": "sha256:02b2a42a0647198f9d0da16afaac6970a57f88c439c2a6ec574805f1b5729b06"
+      },
+      "source": {
+        "id": "tos.work.friedrich-nietzsche.der-antichrist",
+        "version": 8,
+        "digest": "sha256:27b124fbaa34cfea959d1e39fbdd027a93b596d16745fa6202ebfe29cb7997e4"
+      },
+      "previous_revision": "sha256:4a73650c93819c4bb98589fa6ce3a0ea9cb4349d88d63db287471077c5c9f38e",
+      "archive_path": "ToS/source-witnesses/.record-revisions/8c318e3a9044621f43cb2ac63ace535b7135e19101ca72de7f81db4a94c022c1-4a73650c93819c4bb98589fa6ce3a0ea9cb4349d88d63db287471077c5c9f38e",
+      "dependencies": "sha256:79d1bdc6dd05b7c510c3c82dd395402f6fc588d4f327e58a8cb5b106d410eb63",
+      "changed_fields": [
+        "expression_claim_refs"
+      ],
+      "forms": [
+        {
+          "id": "tos.form.metadata.7065f3320916eaf131fb205f3f1b7c9e407ca982d837d3281b7fcd433e062a3d",
+          "version": 3,
+          "digest": "sha256:8d88fafc7ab17330452c172bd52400f911df531fd8214a0ac1cc410e88412923"
+        },
+        {
+          "id": "tos.form.metadata.d7e066436c43bf05d0c06453622b3f1e793419bdc98bf218736540ec83e60242",
+          "version": 3,
+          "digest": "sha256:efef04c93323ce9738e6eee3f11adfd02cbc1ff84c9f6e761e93f7ec4af30ca3"
+        },
+        {
+          "id": "tos.form.metadata.0fbbc315a451ded9b9d5c61b1e67d84049532b5721bf7decc30e1a3fe8e1c303",
+          "version": 3,
+          "digest": "sha256:8bf409f46eccaf6dfeb0214e1e65a7dc7b082c00977ce497c8e0994988a1ae4b"
+        }
+      ],
+      "grants_admission": false,
+      "request": {
+        "schema_version": "tos_local_source_command_v1",
+        "operation": "record.revise",
+        "fields": {
+          "expression_claim_refs": [
+            "tos.claim.topology.work-expression.friedrich-nietzsche.der-antichrist.has-expression.de-naumann-1906-volume-8",
+            "tos.claim.topology.work-expression.friedrich-nietzsche.der-antichrist.has-expression.ru-flerova-mysl-1996",
+            "tos.claim.topology.work-expression.friedrich-nietzsche.der-antichrist.has-expression.de-naumann-1895-volume-8"
+          ]
+        },
+        "forms": [
+          {
+            "field_id": "metadata.preferred-name",
+            "form_id": "tos.form.metadata.7065f3320916eaf131fb205f3f1b7c9e407ca982d837d3281b7fcd433e062a3d"
+          },
+          {
+            "field_id": "metadata.source-note",
+            "form_id": "tos.form.metadata.d7e066436c43bf05d0c06453622b3f1e793419bdc98bf218736540ec83e60242"
+          },
+          {
+            "field_id": "metadata.variant-name:0",
+            "form_id": "tos.form.metadata.0fbbc315a451ded9b9d5c61b1e67d84049532b5721bf7decc30e1a3fe8e1c303"
+          }
+        ],
+        "reason": "Operator-approved link. The 1895 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the two earlier links keep their values.",
+        "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:der-antichrist-1895-expression",
+        "expected_configuration": "sha256:1e5880bc5facff033386ae2676fbd85522b43367474649bb8dd0031cf413fe77",
+        "expected_source": {
+          "digest": "sha256:02b2a42a0647198f9d0da16afaac6970a57f88c439c2a6ec574805f1b5729b06",
+          "id": "tos.work.friedrich-nietzsche.der-antichrist",
+          "version": 7
+        },
+        "expected_revision": "sha256:4a73650c93819c4bb98589fa6ce3a0ea9cb4349d88d63db287471077c5c9f38e",
+        "expected_dependencies": "sha256:79d1bdc6dd05b7c510c3c82dd395402f6fc588d4f327e58a8cb5b106d410eb63",
+        "expected_publication": "sha256:aee554c0b2cd6426cc93233ded31eddf0d26850ba0558a2b92d73637477dcba5"
+      },
+      "publication": {
+        "protocol": "tos_selected_source_metadata_v1",
+        "transaction_id": "sha256:3c563a8de21ecb502f8a876b07aefc61c723cc7bfc3fe8f1490276ebadf8d021",
+        "selected_files": [
+          "source-revision-history.json",
+          "work.human-forms.json",
+          "work.json"
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,34 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "work",
+  "record_id": "tos.work.friedrich-nietzsche.nietzsche-contra-wagner",
+  "preferred_label": "Nietzsche contra Wagner",
+  "variant_labels": [],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/discovery/runs/nietzsches-werke-band-8-1895.2026-12-25.v1.json",
+    "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/source-metadata-snapshot.json",
+    "https://d-nb.info/gnd/1065930526"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "GND",
+      "value": "1065930526",
+      "source_ref": "https://d-nb.info/gnd/1065930526",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "responsibility_claim_refs": [
+    "tos.claim.work.nietzsche-contra-wagner.authored-by-friedrich-nietzsche"
+  ],
+  "chronology_claim_refs": [
+    "tos.claim.work.nietzsche-contra-wagner.first-publication-chronology"
+  ],
+  "expression_claim_refs": [
+    "tos.claim.topology.work-expression.friedrich-nietzsche.nietzsche-contra-wagner.has-expression.de-naumann-1895-volume-8"
+  ],
+  "notes": "The identity follows the GND record of the work. Nietzsche put the book together in December 1888 from sections of his earlier books, shortened and reworked. A print of that time was never sold; the book came out in volume VIII of his works in 1895.",
+  "record_version": 1,
+  "supersedes_ref": null
+}

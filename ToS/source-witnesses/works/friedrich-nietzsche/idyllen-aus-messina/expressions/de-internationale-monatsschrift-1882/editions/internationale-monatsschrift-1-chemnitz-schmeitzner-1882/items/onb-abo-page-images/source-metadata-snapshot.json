@@ -1,0 +1,70 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T21:43:45Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, viewer, catalogue record and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow"
+  },
+  "target": "Schmeitzner's Internationale Monatsschrift, Jahrgang 1882, I. Band, Chemnitz, Ernst Schmeitzner, 1882",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/107502143X",
+    "gnd": "107502143X",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "Wien, Österreichische Nationalbibliothek",
+    "shelfmark": "248671-B / 248671-B.1882,1 NEU MAG",
+    "digital_object": "131CEE14",
+    "barcode": "+Z141617306",
+    "catalogue_number": "AC06299428",
+    "title_as_displayed": "Schmeitzner's internationale Monatsschrift",
+    "published": "Chemnitz, Schmeitzner, 1882-1883",
+    "extent": null,
+    "viewer_url": "https://viewer.onb.ac.at/131CEE14",
+    "citation_url": "https://data.onb.ac.at/rep/131CEE14",
+    "manifest_url": "https://api.onb.ac.at/iiif/presentation/v3/manifest/131CEE14",
+    "manifest_sha256": "8b863a482e4be71920fbb616af8f4b8164e1b5261bff3749c79c4f63ba7b33c5",
+    "image_url": "https://iiif.onb.ac.at/images/ABO/Z141617306/{image:08d}/full/full/0/native.jpg",
+    "images_in_volume": 810,
+    "digitized_by": "Google, for the Austrian National Library"
+  },
+  "declared_rights": {
+    "statement": "No Copyright - Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.onb.ac.at/iiif/presentation/v3/manifest/131CEE14",
+    "commercial_restriction_ends": "2038-09-11"
+  },
+  "files_held": {
+    "images": 9,
+    "first_image": 5,
+    "last_image": 283,
+    "byte_size": 3512823,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "20e06d37a04b919b60ea7b60d0e9a976cf71b4a2bc08c38b1e08e0b075e3e5f8",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 5,
+    "lines": [
+      "SCHMEITZNER’S",
+      "INTERNATIONALE",
+      "MONATSSCHRIFT.",
+      "Zeitschrift für allgemeine und nationale",
+      "Kultur und deren Litteratur.",
+      "Redigirt von Paul Widemann.",
+      "Jahrgang 1882. I. Band.",
+      "Chemnitz, 1882.",
+      "Verlag von Ernst Schmeitzner."
+    ]
+  },
+  "layout": {
+    "text": "images 277–283, printed pages 269–275",
+    "image_minus_printed_page": 8,
+    "missing_printed_pages": [],
+    "titled_poems": 8
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

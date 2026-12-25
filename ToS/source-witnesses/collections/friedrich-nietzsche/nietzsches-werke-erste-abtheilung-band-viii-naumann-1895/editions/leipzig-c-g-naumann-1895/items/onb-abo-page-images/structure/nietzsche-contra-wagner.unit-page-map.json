@@ -1,0 +1,313 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8",
+  "work_ref": "tos.work.friedrich-nietzsche.nietzsche-contra-wagner",
+  "expression_ref": "tos.expression.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8",
+  "edition_ref": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895.onb-abo-page-images",
+    "container": "page_files",
+    "inventory_profile": "jpeg_page_v1",
+    "page_count": 410,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/resource-inventory.json",
+      "sha256": "bcbe98a1dc3b7ccf91a8e7591d355260105e87b221ca2670ed1426ef2864107b"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/rights.json",
+      "sha256": "de0a7920868d41304d1f5bfce2957b7b48ce04f29c21045ea6050dd428a89a79"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 199,
+    "end_page": 225,
+    "basis": "The Work runs from its title leaf on image 195 to the end of the epilogue on image 225, printed page 209. The first unit begins on image 199."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "vorwort",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 199,
+      "end_page": 199,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Vorwort",
+          "source_page": 199,
+          "file_ref": "tos.file.sha256.9414444f996d05cf6eea126815a260a6388f277de6b82c17e378303c25c36331",
+          "printed_page": "183",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.vorwort.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "wo-ich-bewundere",
+      "series_sequence": 2,
+      "label_kind": "printed_title",
+      "start_page": 201,
+      "end_page": 202,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Wo ich bewundere",
+          "source_page": 201,
+          "file_ref": "tos.file.sha256.a15610768e654e48bdeb1efb764d9dfa19c08298717a154c2445716730242762",
+          "printed_page": "185",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wo-ich-bewundere.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "wo-ich-einwaende-mache",
+      "series_sequence": 3,
+      "label_kind": "printed_title",
+      "start_page": 202,
+      "end_page": 205,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Wo ich Einwände mache",
+          "source_page": 202,
+          "file_ref": "tos.file.sha256.29859dbf19132ef049f483fc823d91463889ed0e6cf447cfa910bab0232f2c16",
+          "printed_page": "186",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wo-ich-einwaende-mache.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "wagner-als-gefahr",
+      "series_sequence": 4,
+      "label_kind": "printed_number",
+      "start_page": 205,
+      "end_page": 206,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 205,
+          "file_ref": "tos.file.sha256.783faa1b3a3e518d9b71575f139d2183cd1cce96c6b2c08a6edda1178add88ec",
+          "printed_page": "189",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wagner-als-gefahr.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 206,
+          "file_ref": "tos.file.sha256.4769554b5571041c2ca33c6e5cae8f0cb6d5be17bcfe42c937d1aa5355929400",
+          "printed_page": "190",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wagner-als-gefahr.unit-2.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "eine-musik-ohne-zukunft",
+      "series_sequence": 5,
+      "label_kind": "printed_title",
+      "start_page": 207,
+      "end_page": 208,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Eine Musik ohne Zukunft",
+          "source_page": 207,
+          "file_ref": "tos.file.sha256.a397737bd8d6242627263175419c11b24cb8595d09a0c493140599821833eac8",
+          "printed_page": "191",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.eine-musik-ohne-zukunft.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "wir-antipoden",
+      "series_sequence": 6,
+      "label_kind": "printed_title",
+      "start_page": 208,
+      "end_page": 211,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Wir Antipoden",
+          "source_page": 208,
+          "file_ref": "tos.file.sha256.22704930dc4e05f05b5bf2c1f515eeec1b3f77609a03c568962ba374742047b3",
+          "printed_page": "192",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wir-antipoden.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "wohin-wagner-gehoert",
+      "series_sequence": 7,
+      "label_kind": "printed_title",
+      "start_page": 211,
+      "end_page": 213,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Wohin Wagner gehört",
+          "source_page": 211,
+          "file_ref": "tos.file.sha256.4a78cadab750a3b1ea6761ca33771c8e7a56b33033ad2bb0da50af605ee539d0",
+          "printed_page": "195",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wohin-wagner-gehoert.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "wagner-als-apostel-der-keuschheit",
+      "series_sequence": 8,
+      "label_kind": "printed_number",
+      "start_page": 213,
+      "end_page": 216,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 213,
+          "file_ref": "tos.file.sha256.b2813e1c2fc9351be1507b1b94e1063923278df05879b5d929ad3f18a2181291",
+          "printed_page": "197",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wagner-als-apostel-der-keuschheit.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 213,
+          "file_ref": "tos.file.sha256.b2813e1c2fc9351be1507b1b94e1063923278df05879b5d929ad3f18a2181291",
+          "printed_page": "197",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wagner-als-apostel-der-keuschheit.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 214,
+          "file_ref": "tos.file.sha256.7117c0ad2f56e24688ec93241f90264f76583db9b6fcc9457e3e021e9eb2598d",
+          "printed_page": "198",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wagner-als-apostel-der-keuschheit.unit-3.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "wie-ich-von-wagner-loskam",
+      "series_sequence": 9,
+      "label_kind": "printed_number",
+      "start_page": 216,
+      "end_page": 218,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 216,
+          "file_ref": "tos.file.sha256.6a500db162d8a88039a0acecad9286872e31390bd71aee84c3b95b470189ddf3",
+          "printed_page": "200",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wie-ich-von-wagner-loskam.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 217,
+          "file_ref": "tos.file.sha256.6fa9a7bc0334264c8e8d206def12626d5ff483ecbebd12068af0eecbc94356b2",
+          "printed_page": "201",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.wie-ich-von-wagner-loskam.unit-2.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "der-psycholog-nimmt-das-wort",
+      "series_sequence": 10,
+      "label_kind": "printed_number",
+      "start_page": 218,
+      "end_page": 221,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 218,
+          "file_ref": "tos.file.sha256.cf401365b322efe1cac165bd5158607cf7c9731dbadb185a5a9b6eca32b039d8",
+          "printed_page": "202",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.der-psycholog-nimmt-das-wort.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 219,
+          "file_ref": "tos.file.sha256.f895f23dd30d59b566ee475cbbb6caf9abf6ff41f89e59dc47494d90949b9e52",
+          "printed_page": "203",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.der-psycholog-nimmt-das-wort.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 220,
+          "file_ref": "tos.file.sha256.32c3acf1956b54845ff1fcc0bdff616ec29658067ba5f6181f6c11586c6c71e8",
+          "printed_page": "204",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.der-psycholog-nimmt-das-wort.unit-3.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "epilog",
+      "series_sequence": 11,
+      "label_kind": "printed_number",
+      "start_page": 222,
+      "end_page": 225,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 222,
+          "file_ref": "tos.file.sha256.8f4741e086cd84ef3ae68e4cb65294aa01395dd2217ba6fb29af1e704bbed6ee",
+          "printed_page": "206",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.epilog.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 223,
+          "file_ref": "tos.file.sha256.6460eeba799768de568a0c1e572d49c3b216b283e90e719180a55d4412e24f5c",
+          "printed_page": "207",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.epilog.unit-2.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The title leaves on images 195 and 197",
+      "reason": "They head the whole Work and are no unit of it."
+    }
+  ],
+  "summary": {
+    "series_count": 11,
+    "unit_count": 18
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/structure/provenance.nietzsche-contra-wagner.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.nietzsche-contra-wagner.de-naumann-1895-volume-8.2026-12-25",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

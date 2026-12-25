@@ -43,37 +43,46 @@ const LEGACY_TOPOLOGY: [&str; 3] = [
 ];
 // A work reconciles retained topology streams in a batch home of its own,
 // `ToS/source-witnesses/works/<work>/topology/<batch>/`, beside the provenance
-// journal that records the reconciliation. The batch declares its event and the
-// journal's digest in JSON next to those streams; the historical July streams
-// remain the evidence for their own batch.
+// journal that records the reconciliation. A volume that carries several works has
+// the same home under `ToS/source-witnesses/collections/<collection>/`. The batch
+// declares its event and the journal's digest in JSON next to those streams; the
+// historical July streams remain the evidence for their own batch.
+const WORKS_HOME: &str = "ToS/source-witnesses/works/";
+const COLLECTIONS_HOME: &str = "ToS/source-witnesses/collections/";
 const TOPOLOGY_RECONCILIATION_DECLARATION: &str = "bibliography-topology-reconciliation.json";
 const TOPOLOGY_RECONCILIATION_SCHEMA: &str = "tos_bibliographic_topology_reconciliation_v1";
 
-/// The batch home `ToS/source-witnesses/works/<work>/topology/<batch>` a directory names.
+/// The batch home `<work or collection>/topology/<batch>` a directory names.
 fn topology_batch_home(home: &str) -> Option<&str> {
-    let (work, batch) = home
-        .strip_prefix("ToS/source-witnesses/works/")?
+    let (owner, batch) = home
+        .strip_prefix(WORKS_HOME)
+        .or_else(|| home.strip_prefix(COLLECTIONS_HOME))?
         .rsplit_once("/topology/")?;
-    (!work.is_empty() && !batch.is_empty() && !batch.contains('/')).then_some(home)
+    (!owner.is_empty() && !batch.is_empty() && !batch.contains('/')).then_some(home)
 }
 
-/// Whether a legacy topology stream lies in a work's reconciliation batch home.
+/// Whether a legacy topology stream lies in a reconciliation batch home.
 pub(crate) fn topology_reconciliation(path: &str) -> bool {
     path.rsplit_once('/').is_some_and(|(home, basename)| {
         LEGACY_TOPOLOGY.contains(&basename) && topology_batch_home(home).is_some()
     })
 }
 
-/// Whether a path is the provenance journal of a work's reconciliation batch home.
+/// Whether a path is the provenance journal of a reconciliation batch home.
 pub(crate) fn topology_reconciliation_receipt(path: &str) -> bool {
     path.strip_suffix("/provenance.jsonl")
         .and_then(topology_batch_home)
         .is_some()
 }
 
-/// The work home `ToS/source-witnesses/works/<work>/` of a reconciliation batch stream.
-fn topology_work_home(path: &str) -> Option<&str> {
-    path.rfind("/topology/").map(|end| &path[..=end])
+/// Whether a batch may link a record: one in the home of its own work or collection.
+/// A collection's batch also names the expressions its editions embody, and these stay
+/// with their works.
+fn topology_endpoint(stream: &str, record: &str, kind: &str) -> bool {
+    stream.rfind("/topology/").is_some_and(|end| {
+        let home = &stream[..=end];
+        record.starts_with(home) || home.starts_with(COLLECTIONS_HOME) && kind == "expression"
+    })
 }
 
 struct TopologyReconciliation {
@@ -3421,7 +3430,7 @@ fn inspect_claim_inner(
             } else {
                 TOPOLOGY_EVENT
             };
-            // A batch inside a Work compares each maker with its own event below.
+            // A reconciliation batch compares each maker with its own event below.
             if s(row, "assertion_layer") != Some("bibliographic_assertion")
                 || !reconciled_topology && !model_maker(&row["maker"])
                 || s(row, "provenance_event_ref") != Some(topology_event)
@@ -3451,7 +3460,7 @@ fn inspect_claim_inner(
             let supplied: BTreeSet<_> = string_iter(row, "evidence_refs").collect();
             let mut expected_evidence = BTreeSet::new();
             let mut missing_expected = false;
-            let mut outside_work = false;
+            let mut outside_home = false;
             // Keep only references into this Claim's supplied evidence. Provider
             // records may be scoped owned values and cannot lend retained strings.
             let mut expect = |path: &str| {
@@ -3465,10 +3474,9 @@ fn inspect_claim_inner(
                 if let Some(id) = s(row, field) {
                     if let Some(record) = records.current_record(id)? {
                         if reconciled_topology
-                            && !topology_work_home(&claim.path)
-                                .is_some_and(|home| record.path.starts_with(home))
+                            && !topology_endpoint(&claim.path, &record.path, &record.kind)
                         {
-                            outside_work = true;
+                            outside_home = true;
                         }
                         expect(record.path.as_str());
                         if record.kind == "item" {
@@ -3479,7 +3487,7 @@ fn inspect_claim_inner(
                     }
                 }
             }
-            let result = if outside_work || missing_expected || supplied != expected_evidence {
+            let result = if outside_home || missing_expected || supplied != expected_evidence {
                 rules.issue("legacy-topology-exact-endpoint-evidence", &location)
             } else {
                 Ok(())
@@ -5030,6 +5038,35 @@ mod tests {
         for (code, edit) in faults {
             assert!(codes(edit).contains(code), "{code}: {:?}", codes(edit));
         }
+    }
+    #[test]
+    fn a_volume_of_several_works_keeps_its_links_beside_itself() {
+        let volume = "ToS/source-witnesses/collections/someone/writings-8";
+        let work = "ToS/source-witnesses/works/someone/book";
+        let stream = |home: &str| format!("{home}/topology/2026-12-25/edition-item-claims.jsonl");
+        assert!(topology_reconciliation(&stream(volume)) && topology_reconciliation(&stream(work)));
+        assert!(topology_reconciliation_receipt(&format!(
+            "{volume}/topology/2026-12-25/provenance.jsonl"
+        )));
+        assert!(!topology_reconciliation(&stream(
+            "ToS/source-witnesses/relations/someone"
+        )));
+        let edition = format!("{volume}/editions/1895/edition.json");
+        let expression = format!("{work}/expressions/de-1895/expression.json");
+        let allows = |home, record: &str, kind| topology_endpoint(&stream(home), record, kind);
+        assert!(allows(volume, &edition, "edition") && allows(volume, &expression, "expression"));
+        assert!(!allows(volume, &format!("{work}/work.json"), "work"));
+        assert!(!allows(
+            volume,
+            &format!("{volume}-2/edition.json"),
+            "edition"
+        ));
+        assert!(allows(work, &expression, "expression") && !allows(work, &edition, "edition"));
+        assert!(!allows(
+            work,
+            "ToS/source-witnesses/works/someone/other/expression.json",
+            "expression"
+        ));
     }
     #[test]
     fn a_reconciliation_batch_names_its_own_maker() {
