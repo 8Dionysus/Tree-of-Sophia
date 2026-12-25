@@ -26,7 +26,8 @@ The [README](README.md) explains current source profiles and native operations.
 - Preserve the declared source profiles and exact outgoing-reference closure:
   each Nietzsche Work has an explicit `authored_by` Claim and one
   `first_publication_chronology` packet, in the batch of 2026-07-31 or a
-  [later one](chronology/README.md#batches). Different responsibility or chronology
+  [later one](chronology/README.md#batches). A [correction](chronology/README.md#corrections)
+  is a new packet; the Work keeps its reference. Different responsibility or chronology
   needs its own evidence-bearing design, not inference from path or year.
 - Edition `provision_activity_claim_refs` retain literal statements, typed
   roles, places, agents, temporal assertions and review separately. A printer,

@@ -18,6 +18,7 @@ pub(crate) struct Corpus(pub(crate) BTreeMap<String, Vec<u8>>);
 impl Corpus {
     /// `edit` changes a draft of both batches before their digests are taken.
     /// Its `event` and `configuration` fields replace what the later event derives.
+    /// Its `corrections` are claims of further batches, one each, from `correction`.
     pub(crate) fn new(edit: impl FnOnce(&mut Value)) -> Self {
         let edition = format!("{WORKS}/aurora/expressions/de/editions/first");
         let first: Vec<_> = (1..=7)
@@ -55,7 +56,7 @@ impl Corpus {
                 "subject_ref":"tos.edition.aurora","predicate":"title_page_year",
                 "object":"1881","epistemic_status":"observed"
             },
-            "event": {}, "configuration": {}
+            "event": {}, "configuration": {}, "corrections": []
         });
         edit(&mut draft);
 
@@ -108,6 +109,13 @@ impl Corpus {
         let home = format!("{HOME}{}/", draft["directory"].as_str().unwrap());
         let later = [draft["later"].clone()];
         corpus.batch(ChronologyBatch(name), &home, "model:reader", &later, &draft);
+        for row in draft["corrections"].as_array().unwrap() {
+            let name = row["directory"].as_str().unwrap();
+            let batch = ChronologyBatch(name);
+            let home = format!("{HOME}{name}/");
+            let rows = [row["claim"].clone()];
+            corpus.batch(batch, &home, "model:reader", &rows, &json!({}));
+        }
         corpus
     }
 
@@ -147,7 +155,7 @@ impl Corpus {
             .count();
         let mut event = json!({
             "event_id":batch.event_id(),"event_type":"annotation","agent_refs":[agent],
-            "ended_at":format!("{}T12:00:00Z", batch.0),"status":"completed_with_warnings",
+            "ended_at":format!("{}T12:00:00Z", &batch.0[..10]),"status":"completed_with_warnings",
             "method":{"maker_type":"model","name":batch.method(),"version":"1","configuration":{
                 "works_materialized":claims.len(),"chronology_claims_materialized":claims.len(),
                 "staged_sequence_claims":staged,"single_event_claims":claims.len() - staged,
@@ -248,6 +256,22 @@ fn claim(
         "provenance_event_ref":batch.event_id(),"epistemic_status":"reported",
         "review_status":"unreviewed","reviews":[],"visibility":"public_metadata_only"
     })
+}
+
+/// The claim of a later batch that corrects a claim about the later batch's Work.
+pub(crate) fn correction(directory: &str, corrects: &str) -> Value {
+    let edition = format!("{WORKS}/aurora/expressions/de/editions/first");
+    let mut claim = claim(
+        "aurora",
+        json!([{"stage":"one","date":"1881","edition_ref":"tos.edition.aurora"}]),
+        "model:reader",
+        ChronologyBatch(directory),
+        json!([RUN, format!("{edition}/publication-claims.jsonl")]),
+    );
+    claim["claim_id"] = json!(format!("tos.claim.work.aurora.chronology.{directory}"));
+    claim["supersedes_claim_ref"] = json!(corrects);
+    claim["qualifiers"] = json!({"correction_reason":"The earlier claim misread the page."});
+    json!({"directory":directory,"claim":claim})
 }
 
 fn replace(target: &mut Value, fields: &Value) {

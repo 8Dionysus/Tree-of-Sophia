@@ -11,7 +11,8 @@
 
 use crate::biblio_rules::BiblioClaim;
 use crate::first_publication_chronology::{
-    ChronologyBatch, discovery_receipt, made_by, publication_claims_beside, undated_stage,
+    ChronologyBatch, Dated, corrected_claim, correction_faults, correction_form, discovery_receipt,
+    made_by, publication_claims_beside, undated_stage,
 };
 use crate::item_rules::{ItemLimits, ItemRefusal};
 use crate::layer_family_rules::LayerFamilySource;
@@ -8500,20 +8501,23 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
             std::mem::size_of::<BTreeMap<String, String>>()
                 + batches.len() * std::mem::size_of::<ChronologyBatch<'_>>(),
         )?;
-        let mut subjects = BTreeMap::<String, String>::new();
+        let mut dated = BTreeMap::<String, Dated>::new();
         for batch in batches {
-            if !self.check_chronology_batch(batch, &mut subjects)? {
+            if !self.check_chronology_batch(batch, &mut dated)? {
                 return Ok(());
             }
         }
-        self.check_chronology_closure(&subjects)
+        for (path, fault) in correction_faults(&dated) {
+            self.issue(path, fault)?;
+        }
+        self.check_chronology_closure(&dated)
     }
 
     /// One batch against its own event. Returns whether its stream could be read.
     fn check_chronology_batch(
         &mut self,
         batch: ChronologyBatch<'_>,
-        subjects: &mut BTreeMap<String, String>,
+        dated: &mut BTreeMap<String, Dated>,
     ) -> Result<bool, ItemRefusal> {
         let (claims_path, journal_path) = (batch.claims_path(), batch.journal_path());
         let event_id = batch.event_id();
@@ -8566,16 +8570,19 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
             let location = format!("{claims_path}:{line}");
             let claim_id = text(claim, "claim_id").unwrap_or_default().to_owned();
             let subject = text(claim, "subject_ref").unwrap_or_default().to_owned();
+            let row = Dated::new(&claims_path, &subject, claim);
             self.reserve(
                 claim_id.len()
-                    + subject.len()
-                    + std::mem::size_of::<String>()
+                    + row.state_bytes()
                     + std::mem::size_of::<String>()
                     + 4 * std::mem::size_of::<usize>(),
             )?;
             self.reserve(subject.len() + std::mem::size_of::<String>())?;
             works.insert(subject.clone());
-            subjects.insert(claim_id, subject.clone());
+            dated.insert(claim_id, row);
+            if let Some(fault) = correction_form(batch, claim) {
+                self.issue(&location, fault)?;
+            }
             if text(claim, "claim_type") != Some("bibliographic")
                 || text(claim, "assertion_layer") != Some("scholarly_report")
                 || text(claim, "predicate") != Some("first_publication_chronology")
@@ -8829,7 +8836,7 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
     /// Every current Nietzsche Work is the subject of the batches taken together.
     fn check_chronology_closure(
         &mut self,
-        subjects: &BTreeMap<String, String>,
+        dated: &BTreeMap<String, Dated>,
     ) -> Result<(), ItemRefusal> {
         let mut current_works = BTreeSet::new();
         let deadline = self.limits.deadline;
@@ -8867,23 +8874,25 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
             Ok(())
         })?;
         self.reserve(current_work_state)?;
-        let chronology_work_state = subjects.values().try_fold(
-            std::mem::size_of::<BTreeSet<String>>(),
-            |state, subject| {
-                state
-                    .checked_add(
-                        subject
-                            .len()
-                            .checked_add(
-                                std::mem::size_of::<String>() + 4 * std::mem::size_of::<usize>(),
-                            )
-                            .ok_or(crate::item_budget_origin!())?,
-                    )
-                    .ok_or(crate::item_budget_origin!())
-            },
-        )?;
+        let chronology_work_state =
+            dated
+                .values()
+                .try_fold(std::mem::size_of::<BTreeSet<String>>(), |state, row| {
+                    state
+                        .checked_add(
+                            row.subject()
+                                .len()
+                                .checked_add(
+                                    std::mem::size_of::<String>()
+                                        + 4 * std::mem::size_of::<usize>(),
+                                )
+                                .ok_or(crate::item_budget_origin!())?,
+                        )
+                        .ok_or(crate::item_budget_origin!())
+                })?;
         self.reserve(chronology_work_state)?;
-        let chronology_works: BTreeSet<String> = subjects.values().cloned().collect();
+        let chronology_works: BTreeSet<String> =
+            dated.values().map(|row| row.subject().to_owned()).collect();
         if chronology_works != current_works {
             self.issue(
                 CHRONOLOGY_CLAIMS,
@@ -10189,8 +10198,11 @@ impl<'a, 'link, 'schema, S: LayerFamilySource + ?Sized> ClosureRules<'a, 'link, 
                 || self.scope.is_scoped() && predicate == "first_publication_chronology"
             {
                 self.expect_ref(&location, Some(&subject), "work")?;
-                self.reserve(claim_reference_index_state(&id, &reference)?)?;
-                self.chronology.insert(id.clone(), reference.clone());
+                // The Work names the claim that opened its chronology, not a correction.
+                if corrected_claim(claim).is_none() {
+                    self.reserve(claim_reference_index_state(&id, &reference)?)?;
+                    self.chronology.insert(id.clone(), reference.clone());
+                }
             }
             if path.ends_with("/object-link-claims.jsonl")
                 || claim.get("schema_version").and_then(Value::as_str)
