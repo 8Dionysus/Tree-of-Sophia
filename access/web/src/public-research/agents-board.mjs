@@ -7,6 +7,7 @@ import './act-desk.css';
 import './agents-board.css';
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
 import {ARMY_LABELS,renderArmy} from './army-console.mjs';
+import {androidBuild} from '../platform/android.mjs';
 
 export const BOARD_WINDOW_MS=15*60*1000;
 
@@ -74,7 +75,7 @@ const labels={
   reviewChip:['Рассмотреть: {0}','Review: {0}'],
 };
 
-export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null,locale=()=> 'ru',view=globalThis}){
+export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null,locale=()=> 'ru',view=globalThis,countsReview=androidBuild}){
   const ru=()=>resolveLocale(locale())==='ru';
   const t=key=>{const pair=labels[key]??ARMY_LABELS[key];return ru()?pair[0]:localeText(pair[1],locale());};
   const nameOf=address=>{const item=space?.index?.get?.(address);return item?localeValue(item.title,locale()):address;};
@@ -171,7 +172,9 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
   }
 
   // On a phone the agents' toggle at the foot of the screen carries the board in small: how many agents worked in the
-  // last 15 minutes, and a gold count of the proposals waiting for the person. A long press (the context menu, so also
+  // last 15 minutes. What waits for the person has one place: on the web that is the Tree's «Decisions» on its strip
+  // (TOS-D-0098), so the toggle does not count it again. The Android build has no strip, so there the toggle shows a gold
+  // count of the proposals waiting and a chip opens the review (countsReview). A long press (the context menu, so also
   // Shift+F10 from the keyboard) opens the board itself. Read from the journal like the board; it changes nothing.
   const toggle=shell.querySelector?.('.al-agents-toggle');
   let badgeStop=()=>{};
@@ -182,20 +185,20 @@ export function mountAgentsBoard({shell,actionLayer,acts,actDesk=null,space=null
     toggle.append(badge);shell.append(note);toggle.setAttribute('aria-describedby',note.id);
     // Proposals waiting for the person stand as one chip above the tool bar: a tap opens the review, where each is
     // accepted, declined or returned. It shows only while something waits and the person's review desk is here.
-    const chip=actDesk?.openReview?doc.createElement('button'):null;
+    const chip=countsReview&&actDesk?.openReview?doc.createElement('button'):null;
     if(chip){chip.type='button';chip.className='al-review-chip';chip.hidden=true;chip.addEventListener('click',()=>actDesk.openReview());shell.append(chip);}
     let busy=false,timer=0,stopped=false;
     const count=async()=>{
       if(busy||stopped||!toggle.isConnected||doc.hidden)return;busy=true;
       try{
         const now=Date.now();
-        const [presence,review]=await Promise.all([acts.query({view:'presence',now_ms:now,window_ms:BOARD_WINDOW_MS,limit:1}),acts.query({view:'review',limit:1})]);
+        const [presence,review]=await Promise.all([acts.query({view:'presence',now_ms:now,window_ms:BOARD_WINDOW_MS,limit:1}),countsReview?acts.query({view:'review',limit:1}):null]);
         // The view counts every open proposal before it trims groups and their samples.
-        const agents=Number(presence?.agents)||0,waiting=Number.isFinite(review?.open_total)?review.open_total:(review?.groups??[]).reduce((sum,group)=>sum+(group.open?.length??0),0);
+        const agents=Number(presence?.agents)||0,waiting=!countsReview?0:Number.isFinite(review?.open_total)?review.open_total:(review?.groups??[]).reduce((sum,group)=>sum+(group.open?.length??0),0);
         badge.hidden=!agents&&!waiting;badge.dataset.waiting=String(waiting>0);
         badge.textContent=waiting?(waiting>99?'99+':String(waiting)):String(agents);
         if(chip){chip.hidden=!waiting;chip.textContent=t('reviewChip').replace('{0}',waiting>99?'99+':String(waiting));}
-        note.textContent=[t('badgeAgents').replace('{0}',agents),t('badgeWaiting').replace('{0}',waiting),t('badgeHint')].join('. ');
+        note.textContent=[t('badgeAgents').replace('{0}',agents),...(countsReview?[t('badgeWaiting').replace('{0}',waiting)]:[]),t('badgeHint')].join('. ');
       }catch{badge.hidden=true;}finally{busy=false;}
     };
     const soon=()=>{if(timer)return;timer=view.setTimeout(()=>{timer=0;void count();},800);};

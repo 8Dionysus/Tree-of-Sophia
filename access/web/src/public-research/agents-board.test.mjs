@@ -58,7 +58,7 @@ test('an agent\'s or a squad\'s work becomes a route over the stand\'s stars, ol
   expect(squad.steps[2].body.en).toBe('note: other (a2)');
 });
 
-test('a phone\'s agents toggle counts the agents at work and the proposals waiting; the chip opens the review',async()=>{
+test('without the Tree\'s strip (Android) the agents toggle counts the proposals waiting and a chip opens the review',async()=>{
   const window=new Window({url:'http://localhost/zarathustra/'}),document=window.document;
   document.body.innerHTML='<div id="tree"><footer class="ps-footer"><div class="footer-tools"><button class="icon al-agents-toggle"></button></div></footer></div>';
   const acts=createActJournal({store:createMemoryActStore(),locks:null,channel:null});
@@ -66,7 +66,7 @@ test('a phone\'s agents toggle counts the agents at work and the proposals waiti
   await acts.appendMany(army.acts);
   const review=await acts.query({view:'review',limit:1}),presence=await acts.query({view:'presence',now_ms:Date.now(),window_ms:15*60*1000,limit:1});
   const openReview=vi.fn();
-  const board=mountAgentsBoard({shell:document.querySelector('#tree'),actionLayer:{addActions:()=>()=>{}},acts,actDesk:{openReview},locale:()=> 'en',view:window});
+  const board=mountAgentsBoard({shell:document.querySelector('#tree'),actionLayer:{addActions:()=>()=>{}},acts,actDesk:{openReview},locale:()=> 'en',view:window,countsReview:true});
   const badge=document.querySelector('.al-agents-badge'),chip=document.querySelector('.al-review-chip'),toggle=document.querySelector('.al-agents-toggle');
   await vi.waitFor(()=>expect(badge.hidden).toBe(false));
   const waiting=review.open_total;
@@ -80,4 +80,19 @@ test('a phone\'s agents toggle counts the agents at work and the proposals waiti
   expect(document.querySelector('dialog.ab-sheet')).not.toBeNull();
   board.destroy();
   expect(document.querySelector('.al-agents-badge')).toBeNull();expect(document.querySelector('.al-review-chip')).toBeNull();
+});
+
+test('on the web the strip\'s «Decisions» counts what waits, so the agents toggle counts only the agents at work',async()=>{
+  const window=new Window({url:'http://localhost/zarathustra/'}),document=window.document;
+  document.body.innerHTML='<div id="tree"><footer class="ps-footer"><div class="footer-tools"><button class="icon al-agents-toggle"></button></div></footer></div>';
+  const acts=createActJournal({store:createMemoryActStore(),locks:null,channel:null});
+  await acts.appendMany(simulateArmy({agents:12,squads:3,acts:120,seed:7,start:Date.now()-60000,stepMs:200}).acts);
+  const presence=await acts.query({view:'presence',now_ms:Date.now(),window_ms:15*60*1000,limit:1});
+  const board=mountAgentsBoard({shell:document.querySelector('#tree'),actionLayer:{addActions:()=>()=>{}},acts,actDesk:{openReview:vi.fn()},locale:()=> 'en',view:window,countsReview:false});
+  const badge=document.querySelector('.al-agents-badge');
+  await vi.waitFor(()=>expect(badge.hidden).toBe(false));
+  expect(badge.textContent).toBe(String(presence.agents));
+  expect(badge.dataset.waiting).toBe('false');
+  expect(document.querySelector('.al-review-chip')).toBeNull();
+  board.destroy();
 });
