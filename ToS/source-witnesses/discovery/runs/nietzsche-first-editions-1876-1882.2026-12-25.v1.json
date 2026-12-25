@@ -1,0 +1,663 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.nietzsche-first-editions-1876-1882.2026-12-25",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche",
+      "tos.work.friedrich-nietzsche.richard-wagner-in-bayreuth",
+      "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft"
+    ],
+    "description": "The first editions of Richard Wagner in Bayreuth (1876) and Die fröhliche Wissenschaft (1882). The copies were found by an earlier search of the same evening, whose exact times were not kept; the queries below were asked to settle what the two scans are and under what terms they stand.",
+    "required_properties": [
+      "first edition of the whole work",
+      "title page visible in the scan",
+      "exact file identity",
+      "declared rights of the file"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same edition with a visible title page"
+    ],
+    "languages": [
+      "de"
+    ],
+    "formats": [
+      "metadata",
+      "PDF"
+    ],
+    "purpose_ref": "ToS/source-witnesses/chronology/README.md"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "tit=\"fröhliche Wissenschaft\" and per=Nietzsche; then WOE=\"Richard Wagner in Bayreuth\"",
+      "queried_at": "2026-12-25T05:29:18Z",
+      "elapsed_seconds": 6.415058,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-4450256-4",
+          "rank": 1,
+          "title_as_displayed": "Die fröhliche Wissenschaft",
+          "result_url": "https://d-nb.info/gnd/4450256-4",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4450256-4"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record with Friedrich Nietzsche as author; published 1882.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4450254-0",
+          "rank": 2,
+          "title_as_displayed": "Die fröhliche Wissenschaft. Der tolle Mensch",
+          "result_url": "https://d-nb.info/gnd/4450254-0",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4450254-0"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "The record of one section, 125, and not of the book.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-7623998-6",
+          "rank": 3,
+          "title_as_displayed": "Richard Wagner in Bayreuth",
+          "result_url": "https://d-nb.info/gnd/7623998-6",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "7623998-6"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record with Friedrich Nietzsche as author; part 4 of the Unzeitgemäße Betrachtungen, published 1876.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-1214248373",
+          "rank": 4,
+          "title_as_displayed": "Kommentar zu Nietzsches Richard Wagner in Bayreuth",
+          "result_url": "https://d-nb.info/gnd/1214248373",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "1214248373"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "A commentary by another author.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-datacite",
+      "sequence": 2,
+      "channel_type": "identifier-registry",
+      "role": "originating-record",
+      "source_name": "DataCite",
+      "endpoint_url": "https://api.datacite.org/dois/",
+      "interface_type": "api",
+      "interface_version": "DataCite REST API as served 2026-12-25",
+      "exact_query": "GET dois/10.34726/dig.18000051; then GET dois/10.3931/e-rara-72849",
+      "queried_at": "2026-12-25T05:29:18Z",
+      "elapsed_seconds": 8.802225,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.datacite-10-34726-dig-18000051",
+          "rank": 1,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen : 4. Richard Wagner in Bayreuth",
+          "result_url": "https://doi.org/10.34726/dig.18000051",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DOI",
+              "value": "10.34726/dig.18000051"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "public domain mark 1.0",
+            "scope": "digital-object",
+            "evidence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Schmeitzner, 1876, 108 pages, one PDF, registered by the library of the TU Wien.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.datacite-10-3931-e-rara-72849",
+          "rank": 2,
+          "title_as_displayed": "Die fröhliche Wissenschaft",
+          "result_url": "https://doi.org/10.3931/e-rara-72849",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DOI",
+              "value": "10.3931/e-rara-72849"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Verlag von Ernst Schmeitzner, 1882, 255 pages, registered by e-rara. The record states no rights.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-tu-wien-repositum",
+      "sequence": 3,
+      "channel_type": "university-catalog",
+      "role": "digital-object-record",
+      "source_name": "reposiTUm, TU Wien Bibliothek",
+      "endpoint_url": "https://repositum.tuwien.at/",
+      "interface_type": "web",
+      "interface_version": "HTML page as served 2026-12-25",
+      "exact_query": "GET handle/20.500.12708/230592?mode=full",
+      "queried_at": "2026-12-25T05:29:18Z",
+      "elapsed_seconds": 0.689858,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.wb-1876-library-pdf",
+          "rank": 1,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen. Viertes Stück: Richard Wagner in Bayreuth, Schloss-Chemnitz, Ernst Schmeitzner, 1876",
+          "result_url": "https://repositum.tuwien.at/handle/20.500.12708/230592",
+          "originating_record_url": "https://doi.org/10.34726/dig.18000051",
+          "identifiers": [
+            {
+              "scheme": "DOI",
+              "value": "10.34726/dig.18000051"
+            },
+            {
+              "scheme": "TU Wien library number",
+              "value": "AC18000051"
+            }
+          ],
+          "available_formats": [
+            "PDF",
+            "HTML metadata"
+          ],
+          "declared_rights": {
+            "statement": "Public Domain Mark 1.0, on the library's record page of this object.",
+            "scope": "digital-object",
+            "evidence_url": "https://repositum.tuwien.at/handle/20.500.12708/230592",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "html",
+          "decision": "select",
+          "rationale": "The title page reads Schloss-Chemnitz, Verlag von Ernst Schmeitzner, 1876. The GND record of the work gives 1876 as its year of publication. Another scan, Internet Archive bub_gb_dm47AAAAIAAJ, has the words “Zweite Auflage” on its title page; this one has not, so this print is taken as the first.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-25T04:49:47Z",
+            "byte_size": 33895529,
+            "sha256": "3036efa6b5e55f04445534148afcf01ba8e04d923b73f74c84570286f18c02c8",
+            "event_ref": "tos.event.acquisition.richard-wagner-in-bayreuth.schloss-chemnitz-schmeitzner-1876.tu-wien-repositum-scan-pdf.2026-12-25"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "250a46fac3363eba6574f5b0fee347896bc771d058baa1b31019e19f76793753",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-e-rara",
+      "sequence": 4,
+      "channel_type": "open-library",
+      "role": "digital-object-record",
+      "source_name": "e-rara, Swiss libraries",
+      "endpoint_url": "https://www.e-rara.ch/",
+      "interface_type": "manual",
+      "interface_version": null,
+      "exact_query": "Open https://doi.org/10.3931/e-rara-72849 in a browser; then use the page's own link to the whole PDF",
+      "queried_at": "2026-12-25T04:59:17Z",
+      "elapsed_seconds": 13.6,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.fw-1882-library-pdf",
+          "rank": 1,
+          "title_as_displayed": "Die fröhliche Wissenschaft, Chemnitz, Ernst Schmeitzner, 1882",
+          "result_url": "https://www.e-rara.ch/zuz/doi/10.3931/e-rara-72849",
+          "originating_record_url": "https://doi.org/10.3931/e-rara-72849",
+          "identifiers": [
+            {
+              "scheme": "DOI",
+              "value": "10.3931/e-rara-72849"
+            },
+            {
+              "scheme": "e-rara object",
+              "value": "20144693"
+            }
+          ],
+          "available_formats": [
+            "PDF",
+            "plain text",
+            "ALTO",
+            "IIIF manifest",
+            "RIS"
+          ],
+          "declared_rights": {
+            "statement": "Public Domain Mark, on the library's record page of this object.",
+            "scope": "digital-object",
+            "evidence_url": "https://www.e-rara.ch/zuz/doi/10.3931/e-rara-72849",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "html",
+          "decision": "select",
+          "rationale": "The title page reads Chemnitz 1882, Verlag von Ernst Schmeitzner, with no word of a second edition. The GND record of the work gives 1882 as its year of publication. No earlier print was found, so the 1882 book is taken as the first.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-25T05:03:24Z",
+            "byte_size": 43431662,
+            "sha256": "50ce5987e763ff564b08ebec23a74f7387f54b2716721269eb63a9038e0fee60",
+            "event_ref": "tos.event.acquisition.die-froehliche-wissenschaft.chemnitz-schmeitzner-1882.e-rara-zentralbibliothek-zuerich-scan-pdf.2026-12-25"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "caa386bda9bd56a2b2b3f74d3cd76a926024814c97535bbd81dcc9580175fed8",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "sequence": 5,
+      "channel_type": "open-library",
+      "role": "digital-object-record",
+      "source_name": "Internet Archive",
+      "endpoint_url": "https://archive.org/metadata/",
+      "interface_type": "api",
+      "interface_version": "Metadata API as served 2026-12-25",
+      "exact_query": "GET metadata/bub_gb_dm47AAAAIAAJ",
+      "queried_at": "2026-12-25T05:29:18Z",
+      "elapsed_seconds": 0.252459,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.ia-bub-gb-dm47aaaaiaaj",
+          "rank": 1,
+          "title_as_displayed": "Unzeitgemässe Betrachtungen",
+          "result_url": "https://archive.org/details/bub_gb_dm47AAAAIAAJ",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Internet Archive",
+              "value": "bub_gb_dm47AAAAIAAJ"
+            }
+          ],
+          "available_formats": [
+            "PDF",
+            "page images"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "The Archive lists the file under 1873 and Fritzsch. Its title page was read: Richard Wagner in Bayreuth, 1876, “Zweite Auflage”. It is the second edition.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-hathitrust",
+      "sequence": 6,
+      "channel_type": "collection-aggregator",
+      "role": "digital-object-record",
+      "source_name": "HathiTrust, catalogue",
+      "endpoint_url": "https://catalog.hathitrust.org/api/volumes/full/recordnumber/",
+      "interface_type": "api",
+      "interface_version": "Bib API as served 2026-12-25",
+      "exact_query": "GET 102359960.json; then GET 010390509.json",
+      "queried_at": "2026-12-25T05:29:18Z",
+      "elapsed_seconds": 0.355171,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.hathi-nnc1-cu01740687",
+          "rank": 1,
+          "title_as_displayed": "Richard Wagner in Bayreuth",
+          "result_url": "https://hdl.handle.net/2027/nnc1.cu01740687",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "HathiTrust",
+              "value": "nnc1.cu01740687"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "manual-only",
+          "decision": "defer",
+          "rationale": "Columbia copy, 1876, full view. The site answers automated readers with a check for robots; the pages were not read.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.hathi-uc1-31822035063676",
+          "rank": 2,
+          "title_as_displayed": "Die fröhliche Wissenschaft",
+          "result_url": "https://hdl.handle.net/2027/uc1.31822035063676",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "HathiTrust",
+              "value": "uc1.31822035063676"
+            }
+          ],
+          "available_formats": [
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "manual-only",
+          "decision": "defer",
+          "rationale": "California copy, 1882, full view. Kept as a second copy to compare; the pages were not read.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "strong",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 6.415058,
+      "notes": "One Work record for each book."
+    },
+    {
+      "channel_id": "channel-datacite",
+      "completeness": "strong",
+      "metadata_precision": "adequate",
+      "rights_clarity": "limited",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 8.802225,
+      "notes": "Both numbers came from a search of the same service by author and title a little earlier, whose exact times were not kept."
+    },
+    {
+      "channel_id": "channel-tu-wien-repositum",
+      "completeness": "strong",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "adequate",
+      "human_minutes": 0,
+      "machine_seconds": 0.689858,
+      "notes": "One file, with the mark and the shelfmark beside it. The record does not say which edition of the year it is; the title page was read for that."
+    },
+    {
+      "channel_id": "channel-e-rara",
+      "completeness": "strong",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "limited",
+      "human_minutes": 0,
+      "machine_seconds": 13.6,
+      "notes": "The site's robots.txt closes it to general automated clients. The page was opened in the operator's own browser by an agent the operator had sent there; a browser check that came up between two pages ended by itself, and the operator had allowed the agent to go on. Nothing was fetched by script."
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "completeness": "limited",
+      "metadata_precision": "poor",
+      "rights_clarity": "limited",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.252459,
+      "notes": "Opened to settle whether this known scan is the first edition."
+    },
+    {
+      "channel_id": "channel-hathitrust",
+      "completeness": "adequate",
+      "metadata_precision": "adequate",
+      "rights_clarity": "adequate",
+      "machine_interface_quality": "limited",
+      "human_minutes": 0,
+      "machine_seconds": 0.355171,
+      "notes": "Records only."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4450256-4",
+    "tos-discovery-result.gnd-7623998-6",
+    "tos-discovery-result.datacite-10-34726-dig-18000051",
+    "tos-discovery-result.datacite-10-3931-e-rara-72849",
+    "tos-discovery-result.wb-1876-library-pdf",
+    "tos-discovery-result.fw-1882-library-pdf"
+  ],
+  "rejected_result_ids": [
+    "tos-discovery-result.gnd-4450254-0",
+    "tos-discovery-result.gnd-1214248373",
+    "tos-discovery-result.ia-bub-gb-dm47aaaaiaaj"
+  ],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-25T04:49:47Z",
+  "ended_at": "2026-12-25T05:29:18Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.nietzsche-first-editions-1876-1882.2026-12-25"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}

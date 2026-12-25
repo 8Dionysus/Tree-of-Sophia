@@ -1,0 +1,161 @@
+{
+  "schema_version": "tos_source_revision_history_v2",
+  "record_id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+  "receipts": [
+    {
+      "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-froehliche-wissenschaft-1887-expression",
+      "request_digest": "sha256:3c060681f4b0196cbb29c9961818a391560092f613179c22bd825319c3440029",
+      "request_digest_profile": "jcs1",
+      "principal_id": "model:claude-opus-5-6",
+      "authority_ref": "operator:e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-froehliche-wissenschaft-1887-expression",
+      "owner_configuration": "sha256:8924b8291efac2e129a4bd096e4bf345b95540a6f6af6325f47b7be270a8a4a3",
+      "recorded_at": "2026-12-25T14:18:24.382677314Z",
+      "reason": "Operator-approved link. The 1887 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the earlier link keep their values.",
+      "previous_source": {
+        "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+        "version": 1,
+        "digest": "sha256:c84e2724792b961f3719839aedf0fde44f0725513819bfe6d8aff4477cf6a704"
+      },
+      "source": {
+        "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+        "version": 2,
+        "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+      },
+      "previous_revision": "sha256:58ee19efe79536f51dbedfade23505f41595d40276c57a89254de2deb6df7e40",
+      "archive_path": "ToS/source-witnesses/.record-revisions/ad185cf7d5b1c38c36350309425d2dbddb7f90d6ac3e2f2b802e7a83b97baca5-58ee19efe79536f51dbedfade23505f41595d40276c57a89254de2deb6df7e40",
+      "dependencies": "sha256:0236ea112dabce7de95f571ac36e748ef82e91558ca00b3218c19b4ae8f1f39f",
+      "changed_fields": [
+        "expression_claim_refs"
+      ],
+      "forms": [
+        {
+          "id": "tos.form.metadata.ad2cf2d24d91d41c841c36bb5d81a38711d354822f3a2411005e31c71c509758",
+          "version": 1,
+          "digest": "sha256:97388baf89c1fbe1e72dfd1620422aef1313eee06c7c0c1483dab6fb1315498f"
+        },
+        {
+          "id": "tos.form.metadata.17ea434621de4e39d944ac7f6534e7599ef6b22351c159b73a6133f7e00163f0",
+          "version": 1,
+          "digest": "sha256:c330817bb69a6dc2434d061ac361d1e8b0b18249377494273747810cee521802"
+        }
+      ],
+      "grants_admission": false,
+      "request": {
+        "schema_version": "tos_local_source_command_v1",
+        "operation": "record.revise",
+        "fields": {
+          "expression_claim_refs": [
+            "tos.claim.topology.work-expression.friedrich-nietzsche.die-froehliche-wissenschaft.has-expression.de-schmeitzner-1882",
+            "tos.claim.topology.work-expression.friedrich-nietzsche.die-froehliche-wissenschaft.has-expression.de-fritzsch-1887"
+          ]
+        },
+        "forms": [
+          {
+            "field_id": "metadata.preferred-name",
+            "form_id": "tos.form.metadata.ad2cf2d24d91d41c841c36bb5d81a38711d354822f3a2411005e31c71c509758"
+          },
+          {
+            "field_id": "metadata.source-note",
+            "form_id": "tos.form.metadata.17ea434621de4e39d944ac7f6534e7599ef6b22351c159b73a6133f7e00163f0"
+          }
+        ],
+        "reason": "Operator-approved link. The 1887 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the earlier link keep their values.",
+        "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-froehliche-wissenschaft-1887-expression",
+        "expected_configuration": "sha256:8924b8291efac2e129a4bd096e4bf345b95540a6f6af6325f47b7be270a8a4a3",
+        "expected_source": {
+          "digest": "sha256:c84e2724792b961f3719839aedf0fde44f0725513819bfe6d8aff4477cf6a704",
+          "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+          "version": 1
+        },
+        "expected_revision": "sha256:58ee19efe79536f51dbedfade23505f41595d40276c57a89254de2deb6df7e40",
+        "expected_dependencies": "sha256:0236ea112dabce7de95f571ac36e748ef82e91558ca00b3218c19b4ae8f1f39f",
+        "expected_publication": "sha256:be09bc646a5edad08e5658eb5b9bedc711492e5e9ca3f5724381aef262975f48"
+      },
+      "publication": {
+        "protocol": "tos_selected_source_metadata_v1",
+        "transaction_id": "sha256:c35142b23d3f9026dbca46c7723eacfc72751eedbae536894a6454645f37b858",
+        "selected_files": [
+          "source-revision-history.json",
+          "work.human-forms.json",
+          "work.json"
+        ]
+      }
+    },
+    {
+      "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-froehliche-wissenschaft-note",
+      "request_digest": "sha256:be956e6b14772b8af483f07332c1388ee1456e876c70f3b7122385fff1319d78",
+      "request_digest_profile": "jcs1",
+      "principal_id": "model:claude-opus-5-6",
+      "authority_ref": "operator:e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-froehliche-wissenschaft-note",
+      "owner_configuration": "sha256:78d021e9648242e7e8736c95d0795aac92444fec36743cff28975878bd433f07",
+      "recorded_at": "2026-12-25T14:19:18.349023302Z",
+      "reason": "Operator-approved correction. The note said that the Tree does not hold the edition of 1887. The Tree holds it since 2026-12-25, so that clause goes. The rest of the note keeps its meaning.",
+      "previous_source": {
+        "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+        "version": 2,
+        "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+      },
+      "source": {
+        "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+        "version": 3,
+        "digest": "sha256:13500be15173d19db8ef23bf046b1db33cf7db05988d424a846021765251fcdf"
+      },
+      "previous_revision": "sha256:ebf9cd78f214f5d90176d5caed6d14c7e562596b1f1939fc5d86d29cd084a3bc",
+      "archive_path": "ToS/source-witnesses/.record-revisions/ad185cf7d5b1c38c36350309425d2dbddb7f90d6ac3e2f2b802e7a83b97baca5-ebf9cd78f214f5d90176d5caed6d14c7e562596b1f1939fc5d86d29cd084a3bc",
+      "dependencies": "sha256:a31e9647eaa1f227575f45084aa9bc786fdc8b4fdbb2357378134c598baa06a1",
+      "changed_fields": [
+        "notes"
+      ],
+      "forms": [
+        {
+          "id": "tos.form.metadata.ad2cf2d24d91d41c841c36bb5d81a38711d354822f3a2411005e31c71c509758",
+          "version": 2,
+          "digest": "sha256:46a8e129e9352dc908cb76525331b6c8c80437aa05f4d2375543940f34bcbd6a"
+        },
+        {
+          "id": "tos.form.metadata.17ea434621de4e39d944ac7f6534e7599ef6b22351c159b73a6133f7e00163f0",
+          "version": 2,
+          "digest": "sha256:b7529f1fbef0ad006b91b91f89382ba1204b563836a5c9be373a35af447d1b48"
+        }
+      ],
+      "grants_admission": false,
+      "request": {
+        "schema_version": "tos_local_source_command_v1",
+        "operation": "record.revise",
+        "fields": {
+          "notes": "The identity follows the GND record of the work. The book of 1882 holds the prelude in rhymes and the first four books. The preface, the fifth book and the songs were first printed in the new edition of 1887."
+        },
+        "forms": [
+          {
+            "field_id": "metadata.preferred-name",
+            "form_id": "tos.form.metadata.ad2cf2d24d91d41c841c36bb5d81a38711d354822f3a2411005e31c71c509758"
+          },
+          {
+            "field_id": "metadata.source-note",
+            "form_id": "tos.form.metadata.17ea434621de4e39d944ac7f6534e7599ef6b22351c159b73a6133f7e00163f0"
+          }
+        ],
+        "reason": "Operator-approved correction. The note said that the Tree does not hold the edition of 1887. The Tree holds it since 2026-12-25, so that clause goes. The rest of the note keeps its meaning.",
+        "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-froehliche-wissenschaft-note",
+        "expected_configuration": "sha256:78d021e9648242e7e8736c95d0795aac92444fec36743cff28975878bd433f07",
+        "expected_source": {
+          "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49",
+          "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+          "version": 2
+        },
+        "expected_revision": "sha256:ebf9cd78f214f5d90176d5caed6d14c7e562596b1f1939fc5d86d29cd084a3bc",
+        "expected_dependencies": "sha256:a31e9647eaa1f227575f45084aa9bc786fdc8b4fdbb2357378134c598baa06a1",
+        "expected_publication": "sha256:3bed99650ea1c8f75cda16b8f46ec1a63f6ad8cf9dc1448778b63c864b37f346"
+      },
+      "publication": {
+        "protocol": "tos_selected_source_metadata_v1",
+        "transaction_id": "sha256:766878f204eaaa700525439dcf7b9a9c7afaaef0f183efef7a2c83f22f54825f",
+        "selected_files": [
+          "source-revision-history.json",
+          "work.human-forms.json",
+          "work.json"
+        ]
+      }
+    }
+  ]
+}

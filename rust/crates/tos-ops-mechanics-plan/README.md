@@ -163,6 +163,12 @@ tracked metadata only and does not read private PDF or TEI payloads, assess
 translations, or grant rights, review or canon status. The source-foundation
 lane invokes this mode directly; its Python implementation is retired.
 
+The same mode finds every map `items/*/structure/*page-map.json` under a Work and
+compares it with its Item, Edition, inventory, rights, anchors and event. It then
+compares each `first_publication_of_parts` claim with the maps it cites
+(TOS-D-0111). `tests/unit_maps_native.rs` runs this over an invented book printed
+twice.
+
 The held route reader bounds each input to 8 MiB, retained input to 64 MiB,
 and the whole pass to 30 seconds. Diagnostics are capped at 4096 and 1 MiB.
 The source-data integration test requires these explicitly selected tracked

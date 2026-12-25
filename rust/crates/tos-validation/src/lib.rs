@@ -1463,6 +1463,9 @@ pub mod source_foundation_discovery;
 pub mod private_custody;
 
 #[cfg(feature = "native")]
+mod first_publication_chronology;
+
+#[cfg(feature = "native")]
 pub mod source_foundation_closure;
 
 #[cfg(feature = "native")]

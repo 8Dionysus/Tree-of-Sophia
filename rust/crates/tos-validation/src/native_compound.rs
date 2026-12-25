@@ -29,13 +29,39 @@ const HOME: &str = "ToS/source-witnesses";
 const CONTROL: &str = "ToS/source-witnesses/.metadata-publication.json";
 const TRANSACTIONS: &str = "ToS/source-witnesses/.metadata-transactions";
 const PG_ARCHIVE_HOME: &str = "ToS/source-witnesses/.record-revisions";
-const HISTORY: &str = "source-revision-history.json";
+pub(crate) const HISTORY: &str = "source-revision-history.json";
 const PROTOCOL: &str = "tos_selected_source_metadata_v1";
 const MAX_GENERATION: u64 = 9_007_199_254_740_991;
 const MAX_SIDE: usize = 8 * 1024 * 1024;
 const MAX_FILE: usize = 2 * 1024 * 1024;
 const MAX_MANIFEST: usize = 512 * 1024;
 const MAX_HISTORY: usize = 128;
+const CORPUS_DESCRIPTIVE_FIELDS: [&str; 4] =
+    ["preferred_label", "notes", "field_languages", "source_refs"];
+/// The one relation list a retained `record.revise` of a Work may extend.
+pub const WORK_LINK_FIELD: &str = "expression_claim_refs";
+
+/// The fields one retained `record.revise` of a Corpus record may name: its
+/// descriptive fields, or for a Work its link list alone.
+pub fn corpus_revision_fields(record_type: &str, fields: &[&str]) -> bool {
+    !fields.is_empty()
+        && (fields
+            .iter()
+            .all(|field| CORPUS_DESCRIPTIVE_FIELDS.contains(field))
+            || record_type == "work" && fields == [WORK_LINK_FIELD])
+}
+
+/// A revised link list keeps every earlier reference in its order and adds one.
+pub fn appends_one_reference(previous: &Value, revised: &Value) -> bool {
+    match (previous.as_array(), revised.as_array()) {
+        (Some(previous), Some(revised)) => {
+            revised.len() == previous.len() + 1
+                && revised.starts_with(previous)
+                && !previous.contains(&revised[previous.len()])
+        }
+        _ => false,
+    }
+}
 const WORK_GRAMMAR_EXTRA: [&str; 5] = [
     "ToS/contracts/corpus-record.schema.json",
     "ToS/contracts/human-form.schema.json",
@@ -1219,6 +1245,43 @@ fn resolve_retained_record_input_with_reader(
     })
 }
 
+/// What a path carries by its place and name, when it is a record with a revision
+/// history: the identity field, the kind and the schema. An artifact names its own.
+fn native_record_carrier(
+    record_path: &str,
+) -> Option<(&'static str, &'static str, Option<&'static str>)> {
+    if !record_path.starts_with("ToS/source-witnesses/") || record_path.split('/').count() < 4 {
+        return None;
+    }
+    let owner_group = record_path.split('/').nth(2).unwrap_or("");
+    let basename = record_path.rsplit('/').next().unwrap_or("");
+    let corpus = Some("tos_corpus_record_v1");
+    Some(match basename {
+        "agent.json" => ("record_id", "agent", corpus),
+        "place.json" => ("record_id", "place", corpus),
+        "organization.json" => ("record_id", "organization", corpus),
+        "work.json" => ("record_id", "work", corpus),
+        "expression.json" => ("record_id", "expression", corpus),
+        "edition.json" => ("record_id", "edition", corpus),
+        "collection.json" => ("record_id", "collection", corpus),
+        "item.json" => ("record_id", "item", corpus),
+        "link.json" if owner_group == "links" => ("record_id", "link", Some("tos_source_link_v1")),
+        "artifact-witness.json" if owner_group == "artifacts" => ("artifact_id", "artifact", None),
+        "composite-witness.json" if owner_group == "scholarly-composites" => (
+            "composite_id",
+            "composite",
+            Some("tos_scholarly_composite_witness_v1"),
+        ),
+        _ => return None,
+    })
+}
+
+/// Whether the archive of record versions can hold earlier bytes of this path. It
+/// holds none for a manifest, a rights statement or any other file beside a record.
+pub(crate) fn carries_record_history(path: &str) -> bool {
+    native_record_carrier(path).is_some()
+}
+
 fn native_record_history_discriminator(
     record_path: &str,
     record: &Value,
@@ -1226,42 +1289,21 @@ fn native_record_history_discriminator(
     if !record_path.starts_with("ToS/source-witnesses/") || record_path.split('/').count() < 4 {
         return Err(bad("selected native record owner path"));
     }
-    let owner_group = record_path.split('/').nth(2).unwrap_or("");
-    let basename = record_path.rsplit('/').next().unwrap_or("");
-    let (identity_field, kind, schema) = match basename {
-        "agent.json" => ("record_id", "agent", Some("tos_corpus_record_v1")),
-        "place.json" => ("record_id", "place", Some("tos_corpus_record_v1")),
-        "organization.json" => ("record_id", "organization", Some("tos_corpus_record_v1")),
-        "work.json" => ("record_id", "work", Some("tos_corpus_record_v1")),
-        "expression.json" => ("record_id", "expression", Some("tos_corpus_record_v1")),
-        "edition.json" => ("record_id", "edition", Some("tos_corpus_record_v1")),
-        "collection.json" => ("record_id", "collection", Some("tos_corpus_record_v1")),
-        "item.json" => ("record_id", "item", Some("tos_corpus_record_v1")),
-        "link.json" if owner_group == "links" => ("record_id", "link", Some("tos_source_link_v1")),
-        "artifact-witness.json" if owner_group == "artifacts" => {
-            let schema = match text(record, "schema_version")? {
-                "tos_artifact_source_witness_v1" => "tos_artifact_source_witness_v1",
-                "tos_artifact_source_witness_v2" => "tos_artifact_source_witness_v2",
-                _ => {
-                    return Err(ItemRefusal::Unsupported(
-                        "native artifact history schema".into(),
-                    ));
-                }
-            };
-            ("artifact_id", "artifact", Some(schema))
-        }
-        "composite-witness.json" if owner_group == "scholarly-composites" => (
-            "composite_id",
-            "composite",
-            Some("tos_scholarly_composite_witness_v1"),
-        ),
-        _ => {
-            return Err(ItemRefusal::Unsupported(
-                "native record history carrier".into(),
-            ));
-        }
+    let (identity_field, kind, schema) = native_record_carrier(record_path)
+        .ok_or_else(|| ItemRefusal::Unsupported("native record history carrier".into()))?;
+    let schema = match schema {
+        Some(schema) => schema,
+        None => match text(record, "schema_version")? {
+            "tos_artifact_source_witness_v1" => "tos_artifact_source_witness_v1",
+            "tos_artifact_source_witness_v2" => "tos_artifact_source_witness_v2",
+            _ => {
+                return Err(ItemRefusal::Unsupported(
+                    "native artifact history schema".into(),
+                ));
+            }
+        },
     };
-    Ok((identity_field, kind, schema))
+    Ok((identity_field, kind, Some(schema)))
 }
 fn measured_compound_observation(
     reader: NativeCompoundReader<'_>,
@@ -2599,28 +2641,17 @@ impl<'a> NativeCompoundReader<'a> {
         check(self.limits.deadline, self.cancelled)?;
         Ok(output)
     }
-    /// A retained Claim revision receipt names the profile of its request digest:
-    /// none for one written before TOS-D-0088, `jcs1` for the RFC 8785 digest.
     fn receipt_request_digest_matches(
         &self,
         receipt: &Value,
         request: &Value,
     ) -> Result<bool, ItemRefusal> {
         let recorded = text(receipt, "request_digest")?;
-        match receipt.get("request_digest_profile") {
-            None => Ok(recorded == self.canonical_observation(request)?.0),
-            Some(Value::String(tag)) if tag == JCS_DIGEST_TAG => {
-                let request =
-                    ordered(&serde_json::to_vec(request).map_err(|_| bad("serialization"))?)?;
-                // A number JCS refuses stands as its exact decimal spelling (TOS-D-0088).
-                let request = stringify_non_jcs_numbers_v1(&request, limits())
-                    .map_err(|_| bad("membership correction request jcs1 digest"))?;
-                let digest = jcs_digest_v1(&request, limits())
-                    .map_err(|_| bad("membership correction request jcs1 digest"))?;
-                Ok(recorded == digest.digest.to_prefixed())
-            }
-            Some(_) => Err(bad("membership correction request digest profile")),
-        }
+        Ok(recorded
+            == match jcs_request_digest(receipt, request)? {
+                Some(digest) => digest,
+                None => self.canonical_observation(request)?.0,
+            })
     }
     fn canonical_observation(&self, value: &Value) -> Result<(String, usize), ItemRefusal> {
         let output = self.canonical_buffer(value)?;
@@ -4028,11 +4059,10 @@ impl<'a> NativeCompoundReader<'a> {
             } else if request["schema_version"] != "tos_local_source_command_v1"
                 || request["operation"] != "record.revise"
                 || request["fields"].as_object().is_none_or(|fields| {
-                    fields.is_empty()
-                        || fields.keys().any(|key| {
-                            !["preferred_label", "notes", "field_languages", "source_refs"]
-                                .contains(&key.as_str())
-                        })
+                    !corpus_revision_fields(
+                        kind.child_kind(),
+                        &fields.keys().map(String::as_str).collect::<Vec<_>>(),
+                    )
                 })
             {
                 return Err(bad("membership Work undeclared metadata transition"));
@@ -4274,6 +4304,23 @@ fn transaction_id_with_digest(
 ) -> Result<String, ItemRefusal> {
     observe(&json!({"operation":kind.operation(),"command_id":request["command_id"],"owner_configuration":request["expected_configuration"],"request_digest":request_digest})).map(|(digest,_)|digest)
 }
+/// A receipt names the profile of its request digest (TOS-D-0088): none for one
+/// written before that decision, `jcs1` for the RFC 8785 digest returned here.
+fn jcs_request_digest(receipt: &Value, request: &Value) -> Result<Option<String>, ItemRefusal> {
+    match receipt.get("request_digest_profile") {
+        None => Ok(None),
+        Some(Value::String(tag)) if tag == JCS_DIGEST_TAG => {
+            let request = ordered(&serde_json::to_vec(request).map_err(|_| bad("serialization"))?)?;
+            // A number JCS refuses stands as its exact decimal spelling (TOS-D-0088).
+            let request = stringify_non_jcs_numbers_v1(&request, limits())
+                .map_err(|_| bad("retained request jcs1 digest"))?;
+            let digest = jcs_digest_v1(&request, limits())
+                .map_err(|_| bad("retained request jcs1 digest"))?;
+            Ok(Some(digest.digest.to_prefixed()))
+        }
+        Some(_) => Err(bad("retained request digest profile")),
+    }
+}
 fn canonical_observation(value: &Value) -> Result<(String, usize), ItemRefusal> {
     let bytes = canonical(value)?;
     Ok((Digest256::of_bytes(&bytes).to_prefixed(), bytes.len()))
@@ -4400,6 +4447,9 @@ fn validate_record_history_values(
         if selected {
             fields.push("publication");
         }
+        if receipt.get("request_digest_profile").is_some() {
+            fields.push("request_digest_profile");
+        }
         keys(receipt, &fields)?;
         if selected {
             if text(&history, "schema_version")? != "tos_source_revision_history_v2" {
@@ -4454,9 +4504,9 @@ fn validate_record_history_values(
             .ok_or_else(|| bad("retained request fields"))?;
         if !commands.insert(text(receipt, "command_id")?)
             || text(receipt, "request_digest")?
-                != match observed_request {
-                    Some((digest, _)) => digest,
-                    None => observe(request)?.0,
+                != match (jcs_request_digest(receipt, request)?, observed_request) {
+                    (Some(digest), _) | (None, Some((digest, _))) => digest,
+                    (None, None) => observe(request)?.0,
                 }
             || receipt["command_id"] != request["command_id"]
             || receipt["previous_source"] != request["expected_source"]
@@ -4795,7 +4845,7 @@ impl NativeCompoundReader<'_> {
         // vectors contain only references; the exact subject is one owned value.
         let history_validation_state = reference_state(&record, identity_field, "record_version")?
             + array(&history, "receipts")?.len() * std::mem::size_of::<&str>()
-            + 17 * std::mem::size_of::<&str>();
+            + 18 * std::mem::size_of::<&str>();
         self.temporary(history_validation_state)?;
         validate_record_history_values(
             files,
@@ -4842,7 +4892,7 @@ impl NativeCompoundReader<'_> {
                 reference_state(&predecessor_record, identity_field, "record_version")?;
             let predecessor_indexes = array(&predecessor, "receipts")?.len()
                 * std::mem::size_of::<&str>()
-                + 17 * std::mem::size_of::<&str>();
+                + 18 * std::mem::size_of::<&str>();
             self.temporary(
                 predecessor_subject_state
                     .checked_add(predecessor_indexes)
@@ -11696,6 +11746,42 @@ mod in_process_compound_schema_tests {
     use std::time::Duration;
 
     #[test]
+    fn a_retained_work_revision_describes_or_links_but_never_both() {
+        for (record_type, fields, accepted) in [
+            ("work", &["notes", "preferred_label"][..], true),
+            ("work", &[WORK_LINK_FIELD], true),
+            ("work", &[WORK_LINK_FIELD, "notes"], false),
+            ("work", &[], false),
+            ("work", &["responsibility_claim_refs"], false),
+            ("expression", &[WORK_LINK_FIELD], false),
+            ("expression", &["source_refs"], true),
+        ] {
+            assert_eq!(
+                corpus_revision_fields(record_type, fields),
+                accepted,
+                "{record_type} {fields:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_link_list_grows_by_one_new_reference_at_its_end() {
+        let previous = json!(["a", "b"]);
+        assert!(appends_one_reference(&previous, &json!(["a", "b", "c"])));
+        for refused in [
+            json!(["a", "b"]),
+            json!(["a", "b", "b"]),
+            json!(["b", "a", "c"]),
+            json!(["c", "a", "b"]),
+            json!(["a", "b", "c", "d"]),
+            json!(["a", "c"]),
+            json!("c"),
+        ] {
+            assert!(!appends_one_reference(&previous, &refused), "{refused}");
+        }
+    }
+
+    #[test]
     fn selected_compound_checks_bind_in_process_candidate() {
         let deadline = Instant::now() + Duration::from_secs(30);
         let cancelled = AtomicBool::new(false);
@@ -11735,5 +11821,119 @@ mod in_process_compound_schema_tests {
                 .unwrap()
         );
         selected.guard().unwrap();
+    }
+}
+
+/// A record revised once, with its history and the archive of its first version.
+#[cfg(test)]
+pub(crate) mod revised_record_fixture {
+    use super::*;
+
+    pub(crate) const PATH: &str = "ToS/source-witnesses/works/someone/book/work.json";
+    const ID: &str = "tos.work.someone.book";
+
+    fn bytes(value: &Value) -> Vec<u8> {
+        serde_json::to_vec(value).unwrap()
+    }
+    pub(crate) fn first_version() -> Vec<u8> {
+        bytes(&json!({"record_id":ID,"record_version":1,"notes":"a"}))
+    }
+
+    /// The record at version 2 and the one receipt of its revision. The request holds
+    /// `1.0`, which JCS writes as `1`; on plain text both digests are the same.
+    pub(crate) fn revised() -> (Value, Value) {
+        let digest = |value: &Value| canonical_observation(value).unwrap().0;
+        let raw = first_version();
+        let before: Value = serde_json::from_slice(&raw).unwrap();
+        let after = json!({"record_id":ID,"record_version":2,"notes":1.0});
+        let previous = json!({"id":ID,"version":1,"digest":digest(&before)});
+        let revision = digest(&file_refs(&Package::from([("work.json".to_owned(), raw)])));
+        let request = json!({
+            "operation":"record.revise","command_id":"revise-1","expected_source":previous,
+            "expected_revision":revision,"expected_configuration":"c","expected_dependencies":"d",
+            "reason":"The Tree holds the edition.","fields":{"notes":1.0}
+        });
+        let receipt = json!({
+            "command_id":"revise-1","request_digest":digest(&request),"principal_id":"p",
+            "authority_ref":"a","owner_configuration":"c","recorded_at":"2026-12-25T00:00:00Z",
+            "reason":"The Tree holds the edition.","previous_source":previous,
+            "source":{"id":ID,"version":2,"digest":digest(&after)},"previous_revision":revision,
+            "archive_path":format!("{HOME}/.record-revisions/{}-{}",
+                Digest256::of_bytes(ID.as_bytes()).to_hex(), hash(&revision).unwrap()),
+            "dependencies":"d","changed_fields":["notes"],"forms":[],
+            "grants_admission":false,"request":request
+        });
+        (after, receipt)
+    }
+
+    /// The files of that record, by path.
+    pub(crate) fn files() -> BTreeMap<String, Vec<u8>> {
+        let (record, receipt) = revised();
+        let raw = first_version();
+        let sha = Digest256::of_bytes(&raw);
+        let archive = receipt["archive_path"].as_str().unwrap();
+        let manifest = json!({
+            "schema_version":"tos_source_package_archive_v1","source_path":PATH,
+            "source":receipt["previous_source"],"revision":receipt["previous_revision"],
+            "files":{"work.json":{"sha256":sha.to_prefixed(),"bytes":raw.len(),
+                "blob":format!("{}.blob", sha.to_hex())}}
+        });
+        let history = json!({
+            "schema_version":"tos_source_revision_history_v1","record_id":ID,"receipts":[receipt]
+        });
+        BTreeMap::from([
+            (PATH.to_owned(), bytes(&record)),
+            (PATH.replace("work.json", HISTORY), bytes(&history)),
+            (format!("{archive}/manifest.json"), bytes(&manifest)),
+            (format!("{archive}/{}.blob", sha.to_hex()), raw),
+        ])
+    }
+}
+
+#[cfg(test)]
+mod record_history_digest_profile_tests {
+    use super::revised_record_fixture::revised;
+    use super::*;
+
+    fn inspect(record: &Value, receipt: &Value) -> Result<Value, ItemRefusal> {
+        let history = json!({
+            "schema_version":"tos_source_revision_history_v2",
+            "record_id":record["record_id"],"receipts":[receipt]
+        });
+        inspect_record_history(
+            &BTreeMap::from([(HISTORY.to_owned(), serde_json::to_vec(&history).unwrap())]),
+            &serde_json::to_vec(record).unwrap(),
+            Instant::now() + std::time::Duration::from_secs(30),
+            &AtomicBool::new(false),
+        )
+    }
+
+    #[test]
+    fn a_record_history_is_read_under_the_digest_profile_its_receipt_names() {
+        let (record, before_0088) = revised();
+        inspect(&record, &before_0088).unwrap();
+
+        let mut jcs = before_0088.clone();
+        jcs["request_digest_profile"] = json!(JCS_DIGEST_TAG);
+        assert!(
+            inspect(&record, &jcs).is_err(),
+            "the earlier digest is not a jcs1 digest"
+        );
+        jcs["request_digest"] = json!(jcs_request_digest(&jcs, &jcs["request"]).unwrap().unwrap());
+        assert_ne!(jcs["request_digest"], before_0088["request_digest"]);
+        inspect(&record, &jcs).unwrap();
+
+        let mut unnamed = jcs.clone();
+        unnamed
+            .as_object_mut()
+            .unwrap()
+            .remove("request_digest_profile");
+        assert!(
+            inspect(&record, &unnamed).is_err(),
+            "a jcs1 digest names its profile"
+        );
+        let mut unknown = jcs;
+        unknown["request_digest_profile"] = json!("jcs2");
+        assert!(inspect(&record, &unknown).is_err());
     }
 }

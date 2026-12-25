@@ -1,0 +1,72 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T13:53:45Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Commons metadata, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; libdjvulibre 21.8.0"
+  },
+  "target": "New edition of Die fröhliche Wissenschaft, 1887, with the parts it printed first",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4450256-4",
+    "gnd": "4450256-4",
+    "date_of_publication": "1882",
+    "metadata_license": "CC0 1.0"
+  },
+  "wikimedia_commons_record": {
+    "page_id": 9646664,
+    "canonical_title": "File:Die fröhliche Wissenschaft-Nietzsche-1887.djvu",
+    "description_url": "https://commons.wikimedia.org/wiki/File:Die_fr%C3%B6hliche_Wissenschaft-Nietzsche-1887.djvu",
+    "page_revision": 1205240770,
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Die_fr%C3%B6hliche_Wissenschaft-Nietzsche-1887.djvu",
+    "file_timestamp": "2010-03-04T06:55:44Z",
+    "byte_size": 47293904,
+    "sha1": "06316d2eca052b0b11570cf73e6b02ef88515a32",
+    "local_size_match": true,
+    "local_sha1_match": true,
+    "local_sha256": "96b161206e71e9b6e6759f223aea6e9401561787a2bb68a372a899076d547f79",
+    "mime_type": "image/vnd.djvu",
+    "page_count": 365,
+    "license_template": "PD-old-100",
+    "license_short_name": "Public domain",
+    "declared_source": "http://www.nietzschesource.org/facsimiles/DFGA/FW2"
+  },
+  "declared_source_terms": {
+    "source": "Nietzsche Source, digital facsimile edition (DFGA)",
+    "terms_url": "https://doc.nietzschesource.org/en/rights",
+    "statement": "CC BY-NC-ND 4.0; no commercial use",
+    "read_at": "2026-12-25T13:53:45Z"
+  },
+  "copy_in_hand": {
+    "shelfmark": "C 4610",
+    "stamp": "Zentralbibliothek der Deutschen Klassik, Weimar",
+    "pencil_number": null,
+    "inscription": "Two handwritten lines on the front cover, not transcribed."
+  },
+  "title_page_as_read": {
+    "scan_page": 3,
+    "lines": [
+      "Die",
+      "fröhliche Wissenschaft.",
+      "(„la gaya scienza“)",
+      "Von",
+      "FRIEDRICH NIETZSCHE.",
+      "Neue Ausgabe",
+      "mit einem Anhange:",
+      "Lieder des Prinzen Vogelfrei.",
+      "LEIPZIG.",
+      "Verlag von E. W. Fritzsch.",
+      "1887."
+    ]
+  },
+  "layout": {
+    "text": "scan pages 5–361, printed pages [III]–XI and [3]–350",
+    "scan_page_minus_printed_page": 11,
+    "missing_printed_pages": [
+      "XII"
+    ],
+    "numbered_sections": "preface 1–4, prelude 1–63, books I–V 1–383; the fourteen songs carry titles"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

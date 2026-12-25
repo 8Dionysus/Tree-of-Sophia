@@ -483,6 +483,7 @@ impl CommittedClaimObservation {
                     "Claim retained operation requires its typed owner verifier",
                 ));
             }
+            let work = cmd::text(&record, "record_type").is_ok_and(|kind| kind == "work");
             let allowed: &[&str] = match cmd::text(&record, "schema_version")? {
                 "tos_corpus_record_v1" => {
                     &["preferred_label", "notes", "field_languages", "source_refs"]
@@ -524,10 +525,14 @@ impl CommittedClaimObservation {
             let fields = cmd::field(request, "fields")?
                 .as_object()
                 .ok_or(Error::Invalid("Claim retained correction fields"))?;
+            let linked = work
+                && fields.len() == 1
+                && fields[0].0.as_str() == Some(tos_validation::native_compound::WORK_LINK_FIELD);
             if fields.is_empty()
-                || fields
-                    .iter()
-                    .any(|(k, _)| k.as_str().is_none_or(|k| !allowed.contains(&k)))
+                || !linked
+                    && fields
+                        .iter()
+                        .any(|(k, _)| k.as_str().is_none_or(|k| !allowed.contains(&k)))
             {
                 return Err(Error::Denied(
                     "Claim retained correction exceeds metadata fields",

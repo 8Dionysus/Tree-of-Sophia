@@ -1,0 +1,73 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-24T06:55:29Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; libtesseract 5.5"
+  },
+  "target": "Unzeitgemässe Betrachtungen. Zweites Stück: Vom Nutzen und Nachtheil der Historie für das Leben, Leipzig, E. W. Fritzsch, 1874",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4433195-2",
+    "gnd": "4433195-2",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "München, Bayerische Staatsbibliothek",
+    "shelfmark": "Polem. 1960 m-1/2",
+    "digital_object": "bsb11190037",
+    "urn": "urn:nbn:de:bvb:12-bsb11190037-4",
+    "title_as_displayed": "Nietzsche, Friedrich: Unzeitgemässe Betrachtungen. 2, Vom Nutzen und Nachtheil der Historie für das Leben",
+    "published": [
+      "Leipzig : Fritzsch",
+      "Schloss-Chemnitz : Schmeitzner"
+    ],
+    "date": "1874",
+    "extent": "VI, 111 S.",
+    "union_catalogue_number": "BV003933946",
+    "viewer_url": "https://www.digitale-sammlungen.de/en/details/bsb11190037",
+    "manifest_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11190037/manifest",
+    "manifest_sha256": "dfd3077c5298b24a169564b20d6d3810b8c5fce15ef68531730fe6c105958e3a",
+    "image_url": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb11190037_{image:05d}/full/full/0/default.jpg",
+    "images_in_volume": 112
+  },
+  "declared_rights": {
+    "statement": "No Copyright – Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11190037/manifest"
+  },
+  "files_held": {
+    "images": 112,
+    "first_image": 1,
+    "last_image": 112,
+    "byte_size": 46603841,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "928d9a7d8f13f750f9bd83654f1668f47b1cfa8a2a8789eed8a109b0996fddfa",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 1,
+    "lines": [
+      "UNZEITGEMÄSSE",
+      "BETRACHTUNGEN",
+      "VON",
+      "Dr. FRIEDRICH NIETZSCHE,",
+      "ORDENTL. PROFESSOR DER CLASSISCHEN PHILOLOGIE AN DER UNIVERSITÄT BASEL.",
+      "Zweites Stück:",
+      "VOM NUTZEN UND NACHTHEIL",
+      "der Historie für das Leben.",
+      "LEIPZIG.",
+      "Verlag von E. W. Fritzsch.",
+      "1874."
+    ]
+  },
+  "layout": {
+    "text": "images 7–111, printed pages 7–111; foreword on images 3–6, printed pages III–VI",
+    "image_minus_printed_page": 0,
+    "missing_printed_pages": [],
+    "numbered_sections": "1–10"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

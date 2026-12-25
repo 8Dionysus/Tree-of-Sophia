@@ -1,0 +1,153 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/page-image-numbered-unit-page-map.schema.json",
+  "schema_version": "tos_page_image_numbered_unit_page_map_v1",
+  "map_id": "tos.page-image-numbered-unit-page-map.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874",
+  "work_ref": "tos.work.friedrich-nietzsche.schopenhauer-als-erzieher",
+  "expression_ref": "tos.expression.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874",
+  "edition_ref": "tos.edition.friedrich-nietzsche.schopenhauer-als-erzieher.schloss-chemnitz-schmeitzner-1874",
+  "address_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.mdz-bsb-page-images",
+    "inventory_profile": "jpeg_page_v1",
+    "page_file_count": 118,
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/schopenhauer-als-erzieher/expressions/de-schmeitzner-1874/editions/schloss-chemnitz-schmeitzner-1874/items/mdz-bsb-page-images/resource-inventory.json",
+      "sha256": "1e328fbf080d4cc7108fd24f17428308900d0082395590c90739066e8e458eb7"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/schopenhauer-als-erzieher/expressions/de-schmeitzner-1874/editions/schloss-chemnitz-schmeitzner-1874/items/mdz-bsb-page-images/rights.json",
+      "sha256": "41c181365709159478dee8a9f06118df1757d904965b5ddbf0d45596116fe76a"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 5,
+    "end_page": 115,
+    "basis": "The numbered text runs from image 5 to 115, printed pages 3 to 113. The image number is the printed page plus 2."
+  },
+  "map_authority": "model_read_page_images_without_human_repeat",
+  "source_text_included": false,
+  "method": {
+    "name": "printed-section-numbers-read-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "local_payloads_read": true,
+    "human_repeat_performed": false,
+    "no_source_text_emitted": true
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "series_kind": "numbered-main-sequence",
+      "start_page": 5,
+      "end_page": 115,
+      "expected_unit_count": 8,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 5,
+          "file_ref": "tos.file.sha256.4f5405e44d528efb8f7562fb8930f3f199fd25abc2ffb5a1b27bc52cfd5ba18a",
+          "printed_page": "3",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 10,
+          "file_ref": "tos.file.sha256.c6b41ac42bfd6f4c94452072d2dbea27b0de2a5f6f3bd0ca918576f28ae27af1",
+          "printed_page": "8",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 21,
+          "file_ref": "tos.file.sha256.65fe07ee376cfb084a9850bcdc3061c31f4d8def0c184a0ea71827d379ff2168",
+          "printed_page": "19",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 37,
+          "file_ref": "tos.file.sha256.f730a5b1b5c05f24fb79bd078d97f4ec538e137c98281d08980ed8b2f4260e4d",
+          "printed_page": "35",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 52,
+          "file_ref": "tos.file.sha256.9f2ceada3d93bc6055ad8bcc847ef76d7992ef964371692fb3498b649cf75054",
+          "printed_page": "50",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 62,
+          "file_ref": "tos.file.sha256.5b54c6cf44aba9fe7c6463e14d5db2195d202c7e6cb80f482de5e9c06fca3213",
+          "printed_page": "60",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 87,
+          "file_ref": "tos.file.sha256.eab698c7fb5bd3a92d000fe25cced4f70ee5d913adc80da00ffccffa16fae5df",
+          "printed_page": "85",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 96,
+          "file_ref": "tos.file.sha256.cdd177378b376fdc9b4b0acfd97dfbe6381616bb4fdba61e51a3d2659502c51a",
+          "printed_page": "94",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.main.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "numbered_unit_count": 8,
+    "start_pages_monotonic_within_series": true,
+    "all_anchor_statuses": [
+      "proposed"
+    ],
+    "human_review_performed": false
+  },
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/schopenhauer-als-erzieher/expressions/de-schmeitzner-1874/editions/schloss-chemnitz-schmeitzner-1874/items/mdz-bsb-page-images/structure/provenance.numbered-unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.page-image-numbered-unit-page-map.friedrich-nietzsche.schopenhauer-als-erzieher.de-schmeitzner-1874.2026-12-24",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed section numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

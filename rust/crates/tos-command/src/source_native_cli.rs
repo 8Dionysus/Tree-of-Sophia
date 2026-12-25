@@ -1065,7 +1065,8 @@ fn run_selected(
             | "tos_local_corpus_revision_owner_v1"
             | "tos_local_corpus_revision_owner_v2"
             | "tos_local_corpus_revision_owner_v3"
-            | "tos_local_native_metadata_revision_owner_v1" => {
+            | "tos_local_native_metadata_revision_owner_v1"
+            | "tos_local_work_expression_link_owner_v1" => {
                 return revisions::run(
                     &invocation,
                     &request_raw,

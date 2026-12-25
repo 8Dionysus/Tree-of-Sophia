@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tree-of-sophia.local/ToS/contracts/page-image-numbered-unit-page-map.schema.json",
+  "title": "Tree of Sophia numbered-unit page map of page images",
+  "description": "The pages on which the printed section numbers of one edition stand, in an Item that holds one image file for each page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "map_id",
+    "work_ref",
+    "expression_ref",
+    "edition_ref",
+    "address_witness",
+    "represented_page_range",
+    "map_authority",
+    "source_text_included",
+    "method",
+    "series",
+    "summary",
+    "provenance_ref",
+    "provenance_event_ref",
+    "map_version",
+    "supersedes_map_ref",
+    "authority_boundary",
+    "does_not_establish"
+  ],
+  "properties": {
+    "$schema": {"const": "https://tree-of-sophia.local/ToS/contracts/page-image-numbered-unit-page-map.schema.json"},
+    "schema_version": {"const": "tos_page_image_numbered_unit_page_map_v1"},
+    "map_id": {"type": "string", "pattern": "^tos\\.page-image-numbered-unit-page-map\\.[a-z0-9]+(?:[.-][a-z0-9]+)*$"},
+    "work_ref": {"$ref": "#/$defs/tosId"},
+    "expression_ref": {"$ref": "#/$defs/tosId"},
+    "edition_ref": {"$ref": "#/$defs/tosId"},
+    "address_witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_ref", "inventory_profile", "page_file_count", "inventory", "rights"],
+      "properties": {
+        "item_ref": {"$ref": "#/$defs/tosId"},
+        "inventory_profile": {"const": "jpeg_page_v1"},
+        "page_file_count": {"$ref": "#/$defs/page"},
+        "inventory": {"$ref": "#/$defs/digestBoundRef"},
+        "rights": {"$ref": "#/$defs/digestBoundRef"}
+      }
+    },
+    "represented_page_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_page", "end_page", "basis"],
+      "properties": {
+        "start_page": {"$ref": "#/$defs/page"},
+        "end_page": {"$ref": "#/$defs/page"},
+        "basis": {"type": "string", "minLength": 40}
+      }
+    },
+    "map_authority": {"const": "model_read_page_images_without_human_repeat"},
+    "source_text_included": {"const": false},
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "maker_type", "local_payloads_read", "human_repeat_performed", "no_source_text_emitted"],
+      "properties": {
+        "name": {"const": "printed-section-numbers-read-on-page-images"},
+        "version": {"const": "1"},
+        "maker_type": {"const": "model"},
+        "local_payloads_read": {"const": true},
+        "human_repeat_performed": {"const": false},
+        "no_source_text_emitted": {"const": true}
+      }
+    },
+    "series": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/series"}},
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["series_count", "numbered_unit_count", "start_pages_monotonic_within_series", "all_anchor_statuses", "human_review_performed"],
+      "properties": {
+        "series_count": {"type": "integer", "minimum": 1},
+        "numbered_unit_count": {"type": "integer", "minimum": 1},
+        "start_pages_monotonic_within_series": {"const": true},
+        "all_anchor_statuses": {"const": ["proposed"]},
+        "human_review_performed": {"const": false}
+      }
+    },
+    "provenance_ref": {"$ref": "#/$defs/repoPath"},
+    "provenance_event_ref": {"$ref": "#/$defs/tosId"},
+    "map_version": {"type": "integer", "minimum": 1},
+    "supersedes_map_ref": {"anyOf": [{"$ref": "#/$defs/repoPath"}, {"type": "null"}]},
+    "authority_boundary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Brief account of the artifact purpose and scope. Typed status, effects, assessment and permission fields govern its use."
+    },
+    "does_not_establish": {
+      "const": [
+        "source_text",
+        "exact_line_boundaries",
+        "exact_passage_end_boundaries",
+        "textual_identity",
+        "edition_equivalence",
+        "semantics",
+        "rights_clearance",
+        "canon_promotion"
+      ]
+    }
+  },
+  "$defs": {
+    "tosId": {"type": "string", "pattern": "^tos\\.[A-Za-z0-9._-]+$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "repoPath": {"type": "string", "pattern": "^ToS/[A-Za-z0-9._/-]+$"},
+    "page": {
+      "description": "The place of a page file in the inventory, counted from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "digestBoundRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha256"],
+      "properties": {"ref": {"$ref": "#/$defs/repoPath"}, "sha256": {"$ref": "#/$defs/digest"}}
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["series_key", "series_sequence", "series_kind", "start_page", "end_page", "expected_unit_count", "status", "unit_starts"],
+      "properties": {
+        "series_key": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "series_sequence": {"type": "integer", "minimum": 1},
+        "series_kind": {"enum": ["numbered-preface", "numbered-essay", "numbered-main-sequence"]},
+        "start_page": {"description": "The first page of the series, its title leaf included.", "$ref": "#/$defs/page"},
+        "end_page": {"description": "The last page that carries text of the series.", "$ref": "#/$defs/page"},
+        "expected_unit_count": {"type": "integer", "minimum": 1},
+        "status": {"const": "proposed"},
+        "unit_starts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/unitStart"}}
+      }
+    },
+    "unitStart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "unit_key", "source_page", "file_ref", "printed_page", "anchor_ref", "status", "human_review_performed"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "unit_key": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "source_page": {"$ref": "#/$defs/page"},
+        "file_ref": {
+          "description": "The image file of this page. Its place in the inventory is source_page.",
+          "type": "string",
+          "pattern": "^tos\\.file\\.sha256\\.[a-f0-9]{64}$"
+        },
+        "printed_page": {
+          "description": "The page number of the edition, arabic or roman, also where the opening page of a part leaves it out.",
+          "type": "string",
+          "pattern": "^(?:[1-9][0-9]*|[IVXLC]+)$"
+        },
+        "anchor_ref": {"$ref": "#/$defs/tosId"},
+        "status": {"const": "proposed"},
+        "human_review_performed": {"const": false}
+      }
+    }
+  }
+}

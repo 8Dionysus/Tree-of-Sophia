@@ -1,0 +1,64 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-resource-inventory.schema.json",
+  "schema_version": "tos_source_resource_inventory_v1",
+  "item_id": "tos.item.friedrich-nietzsche.ein-neujahrswort.de-musikalisches-wochenblatt-1873.mdz-bsb-page-images",
+  "generated_from_manifest_ref": "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/item.manifest.json",
+  "inventory_authority": "mechanical_metadata_only",
+  "source_text_included": false,
+  "files": [
+    {
+      "file_id": "tos.file.sha256.73f3afe5c9639d23048f0df3bbbd95b8660577d1b4efff03ef240747dc9c37fb",
+      "file_sha256": "73f3afe5c9639d23048f0df3bbbd95b8660577d1b4efff03ef240747dc9c37fb",
+      "media_type": "image/jpeg",
+      "profile": "jpeg_page_v1",
+      "summary": {
+        "resource_count": 1,
+        "page_count": 1,
+        "distinct_page_geometry_count": 1
+      },
+      "resources": [
+        {
+          "resource_id": "image-page-0001",
+          "resource_kind": "image_page",
+          "locator": {
+            "page_index": 1,
+            "width_pixels": 1500,
+            "height_pixels": 1901
+          },
+          "structural_role": "page"
+        }
+      ]
+    },
+    {
+      "file_id": "tos.file.sha256.5c4a1ba2a15fa587adfaeac9abd268c3e925630cdd2cccd3d37e79fdfb7f5e9d",
+      "file_sha256": "5c4a1ba2a15fa587adfaeac9abd268c3e925630cdd2cccd3d37e79fdfb7f5e9d",
+      "media_type": "image/jpeg",
+      "profile": "jpeg_page_v1",
+      "summary": {
+        "resource_count": 1,
+        "page_count": 1,
+        "distinct_page_geometry_count": 1
+      },
+      "resources": [
+        {
+          "resource_id": "image-page-0001",
+          "resource_kind": "image_page",
+          "locator": {
+            "page_index": 1,
+            "width_pixels": 1500,
+            "height_pixels": 1874
+          },
+          "structural_role": "page"
+        }
+      ]
+    }
+  ],
+  "generator": {
+    "name": "build_source_resource_inventories.py",
+    "version": "2"
+  },
+  "provenance_event_ref": "tos.event.resource-inventory.friedrich-nietzsche.ein-neujahrswort.de-musikalisches-wochenblatt-1873.mdz-bsb-page-images.2026-12-24",
+  "inventory_version": 1,
+  "supersedes_inventory_ref": null,
+  "authority_boundary": "This inventory records resource enumeration, geometry, ordering, counts and one-way fingerprints for the selected source."
+}

@@ -1,0 +1,193 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/page-image-numbered-unit-page-map.schema.json",
+  "schema_version": "tos_page_image_numbered_unit_page_map_v1",
+  "map_id": "tos.page-image-numbered-unit-page-map.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873",
+  "work_ref": "tos.work.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller",
+  "expression_ref": "tos.expression.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873",
+  "edition_ref": "tos.edition.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.leipzig-e-w-fritzsch-1873",
+  "address_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.mdz-bsb-page-images",
+    "inventory_profile": "jpeg_page_v1",
+    "page_file_count": 108,
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/expressions/de-fritzsch-1873/editions/leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/resource-inventory.json",
+      "sha256": "d44c727519c815066df48ead1b1ba6e19c3ac0cad81ff6b5a56702288577e45e"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/expressions/de-fritzsch-1873/editions/leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/rights.json",
+      "sha256": "be44fcecfdc4fe81904e33fdce9211e94fdedeb4fbd7fd8a615c8368f76871cc"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 5,
+    "end_page": 105,
+    "basis": "The numbered text runs from image 5 to 105, printed pages 1 to 101. The image number is the printed page plus 4."
+  },
+  "map_authority": "model_read_page_images_without_human_repeat",
+  "source_text_included": false,
+  "method": {
+    "name": "printed-section-numbers-read-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "local_payloads_read": true,
+    "human_repeat_performed": false,
+    "no_source_text_emitted": true
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "series_kind": "numbered-main-sequence",
+      "start_page": 5,
+      "end_page": 105,
+      "expected_unit_count": 12,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 5,
+          "file_ref": "tos.file.sha256.faa720f65b65c941cea7d4b9f99e281b7ec4033a0737d9fe598d926c21835cc7",
+          "printed_page": "1",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 11,
+          "file_ref": "tos.file.sha256.ad23f772e925eaebe82ea97b854a1448ac501079533b4095a6358ebdfa353c63",
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 23,
+          "file_ref": "tos.file.sha256.1e3f7769228ca5292c1789f0f64d7cbb5a532b2e4dd848c21c8402a7e3d3c574",
+          "printed_page": "19",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 27,
+          "file_ref": "tos.file.sha256.c635bbbe484a84f58f0b3877e7b92311952f1194ec11c4e176b71332e6ae61c4",
+          "printed_page": "23",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 36,
+          "file_ref": "tos.file.sha256.ec4d774f7a45ec3cde1c4b88996aa7d795b5b1811a8fe8591a4450a4cd364ea6",
+          "printed_page": "32",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 40,
+          "file_ref": "tos.file.sha256.2341f6ac1e96ab049d6c4ce5b1ebec98ec5ab4279de0e9072d8296a967a19a88",
+          "printed_page": "36",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 47,
+          "file_ref": "tos.file.sha256.a222b8c03204fe109d9d3742bcd23f8e3791527ac0b70b7005c718d6ab3955ae",
+          "printed_page": "43",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 56,
+          "file_ref": "tos.file.sha256.b84777041061dfaafe27d0b173b78d12da0f669c0ab8b0e1c48b8222291a18b4",
+          "printed_page": "52",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 66,
+          "file_ref": "tos.file.sha256.f86159d14d7421ebbde4e99e8aee0bd0c77168ce7f1d0782df9de929a43bae47",
+          "printed_page": "62",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-9.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 75,
+          "file_ref": "tos.file.sha256.bcdff4cd5a5253c853dcfd9f2d1f00dbc17ba510117b369ae035181111082a58",
+          "printed_page": "71",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-10.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 80,
+          "file_ref": "tos.file.sha256.32875a9a9ad8897c1474f845844bf570011c03240c3c26cc755ca4bf99a71a3e",
+          "printed_page": "76",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-11.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 89,
+          "file_ref": "tos.file.sha256.5f68a0ee74e02d9660c2e87a7bcd54d76199449d4c45d59f4cb02e2c6338dda0",
+          "printed_page": "85",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.main.unit-12.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "numbered_unit_count": 12,
+    "start_pages_monotonic_within_series": true,
+    "all_anchor_statuses": [
+      "proposed"
+    ],
+    "human_review_performed": false
+  },
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/expressions/de-fritzsch-1873/editions/leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/structure/provenance.numbered-unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.page-image-numbered-unit-page-map.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.2026-12-24",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed section numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

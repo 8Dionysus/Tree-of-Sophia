@@ -2,7 +2,14 @@
 //! All source bytes come from the immutable cut; schemas execute through the
 //! existing bounded worker. Reconstructed historical compounds remain mechanical
 //! observations and never confer current publication or source admission.
+use crate::first_publication_chronology::{
+    ChronologyBatch, discovery_receipt, made_by, publication_claims_beside,
+};
 use crate::item_rules::{ItemLimits, ItemRefusal};
+use crate::native_compound::{
+    HISTORY as RECORD_HISTORY, NativeRetainedInputObservation, carries_record_history,
+    resolve_retained_record_input, resolve_retained_record_input_from_cut,
+};
 use crate::record_biblio_cut::{
     BiblioCurrentRecord, SourceCutRecordReport, account, check, current, reserve, store_error,
 };
@@ -136,8 +143,6 @@ fn topology_reconciliation_declaration(
 
 const TOPOLOGY_EVENT: &str =
     "tos.event.annotation.source-witness-bibliographic-topology.2026-07-31";
-const CHRONOLOGY_EVENT: &str =
-    "tos.event.annotation.friedrich-nietzsche.first-publication-chronology.2026-07-31";
 const DERIVATION_EVENT: &str =
     "tos.event.annotation.expression-derivation.antonovsky-revision-lineage.2026-08-01";
 const RESPONSIBILITY: [&str; 6] = [
@@ -440,8 +445,99 @@ impl BiblioSourceAccess for CutBiblioSource<'_> {
             rules.state -= raw_state + identity_state;
             return Ok(RecordedInputResolution::Resolved);
         }
+        // No snapshot has to hold every earlier version of a record. Its own
+        // archive does, and the closure check reads it for the same question.
+        if carries_record_history(path)
+            && self.path_presence(path, rules)?
+            && (rules.remembers_recorded_input(path, expected)
+                || self.holds_record_archive(path, rules)?)
+        {
+            return resolve_retained_record(path, expected, rules, |limits, cancelled| {
+                resolve_retained_record_input_from_cut(self.0, path, expected, limits, cancelled)
+            });
+        }
         resolve_retained_schema_input(self, path, expected, rules)
     }
+}
+
+impl CutBiblioSource<'_> {
+    /// Whether the cut holds every archive the record's history names. The archives
+    /// are kept outside Git, so a cut of a plain checkout has none: its earlier bytes
+    /// stay unresolved, as with an absent schema archive. An archive that is there
+    /// and does not match is refused by its reader.
+    fn holds_record_archive(&self, path: &str, rules: &mut Rules<'_>) -> Result<bool, ItemRefusal> {
+        let Some((home, _)) = path.rsplit_once('/') else {
+            return Ok(false);
+        };
+        let history = format!("{home}/{RECORD_HISTORY}");
+        if !self.path_presence(&history, rules)? {
+            return Ok(true);
+        }
+        let raw = self.read_current(&history, rules)?;
+        let raw_state = raw.len() + std::mem::size_of::<Vec<u8>>();
+        reserve(&mut rules.state, raw_state, rules.limits.max_state_bytes)?;
+        let (value, value_state) = legacy_decoded(&raw, rules)?;
+        reserve(&mut rules.state, value_state, rules.limits.max_state_bytes)?;
+        let mut held = true;
+        for receipt in value["receipts"].as_array().into_iter().flatten() {
+            if let Some(archive) = s(receipt, "archive_path") {
+                held &= self.path_presence(&format!("{archive}/manifest.json"), rules)?;
+            }
+        }
+        drop(value);
+        drop(raw);
+        rules.state -= raw_state + value_state;
+        Ok(held)
+    }
+}
+
+/// Looks for the recorded bytes among the archived versions of a current record.
+fn resolve_retained_record(
+    path: &str,
+    expected: Digest256,
+    rules: &mut Rules<'_>,
+    read_archive: impl FnOnce(
+        ItemLimits,
+        &AtomicBool,
+    ) -> Result<NativeRetainedInputObservation, ItemRefusal>,
+) -> Result<RecordedInputResolution, ItemRefusal> {
+    if rules.remembers_recorded_input(path, expected) {
+        return Ok(RecordedInputResolution::Resolved);
+    }
+    let mut limits = rules.limits;
+    limits.max_state_bytes = limits
+        .max_state_bytes
+        .checked_sub(rules.state)
+        .ok_or(ItemRefusal::Budget)?;
+    limits.max_total_bytes = limits
+        .max_total_bytes
+        .checked_sub(rules.bytes)
+        .ok_or(ItemRefusal::Budget)?;
+    let historical = read_archive(limits, rules.cancelled)?;
+    let retained = historical.returned_state_bytes;
+    reserve(&mut rules.state, retained, rules.limits.max_state_bytes)?;
+    rules.bytes = rules
+        .bytes
+        .checked_add(historical.bytes_read)
+        .filter(|bytes| *bytes <= rules.limits.max_total_bytes)
+        .ok_or(ItemRefusal::Budget)?;
+    for read in &historical.reads {
+        let bytes = crate::record_biblio_cut::predicate_state(read)?;
+        reserve(&mut rules.state, bytes, rules.limits.max_state_bytes)?;
+        rules.shadow.reads.push(read.clone());
+    }
+    let resolved = historical.resolved;
+    drop(historical);
+    rules.state = rules
+        .state
+        .checked_sub(retained)
+        .ok_or(ItemRefusal::Budget)?;
+    Ok(if resolved {
+        rules.remember_recorded_input(path, expected)?;
+        RecordedInputResolution::Resolved
+    } else {
+        RecordedInputResolution::Missing
+    })
 }
 
 fn resolve_retained_schema_input(
@@ -555,11 +651,7 @@ impl BiblioSourceAccess for CandidateBiblioSource<'_> {
         _location: &str,
     ) -> Result<RecordedInputResolution, ItemRefusal> {
         check(rules.limits.deadline, rules.cancelled)?;
-        if rules
-            .recorded_inputs
-            .get(path)
-            .is_some_and(|digests| digests.contains(&expected))
-        {
+        if rules.remembers_recorded_input(path, expected) {
             return Ok(RecordedInputResolution::Resolved);
         }
         let mut result = None;
@@ -596,7 +688,7 @@ impl BiblioSourceAccess for CandidateBiblioSource<'_> {
                     rules.state -= raw_state;
                     result = Some(RecordedInputResolution::Resolved);
                 } else {
-                    result = Some(if owned(path) && path.ends_with(".json") {
+                    result = Some(if carries_record_history(path) {
                         RecordedInputResolution::RetainedHistoryUnavailable
                     } else {
                         RecordedInputResolution::Missing
@@ -617,45 +709,8 @@ impl BiblioSourceAccess for CandidateBiblioSource<'_> {
                 Ok(resolution)
             };
         }
-        let mut limits = rules.limits;
-        limits.max_state_bytes = limits
-            .max_state_bytes
-            .checked_sub(rules.state)
-            .ok_or(ItemRefusal::Budget)?;
-        limits.max_total_bytes = limits
-            .max_total_bytes
-            .checked_sub(rules.bytes)
-            .ok_or(ItemRefusal::Budget)?;
-        let historical = crate::native_compound::resolve_retained_record_input(
-            self.input,
-            path,
-            expected,
-            limits,
-            rules.cancelled,
-        )?;
-        let retained = historical.returned_state_bytes;
-        reserve(&mut rules.state, retained, rules.limits.max_state_bytes)?;
-        rules.bytes = rules
-            .bytes
-            .checked_add(historical.bytes_read)
-            .filter(|bytes| *bytes <= rules.limits.max_total_bytes)
-            .ok_or(ItemRefusal::Budget)?;
-        for read in &historical.reads {
-            let bytes = crate::record_biblio_cut::predicate_state(read)?;
-            reserve(&mut rules.state, bytes, rules.limits.max_state_bytes)?;
-            rules.shadow.reads.push(read.clone());
-        }
-        let resolved = historical.resolved;
-        drop(historical);
-        rules.state = rules
-            .state
-            .checked_sub(retained)
-            .ok_or(ItemRefusal::Budget)?;
-        Ok(if resolved {
-            rules.remember_recorded_input(path, expected)?;
-            RecordedInputResolution::Resolved
-        } else {
-            RecordedInputResolution::Missing
+        resolve_retained_record(path, expected, rules, |limits, cancelled| {
+            resolve_retained_record_input(self.input, path, expected, limits, cancelled)
         })
     }
 }
@@ -814,11 +869,7 @@ impl Rules<'_> {
         path: &str,
         digest: Digest256,
     ) -> Result<(), ItemRefusal> {
-        if self
-            .recorded_inputs
-            .get(path)
-            .is_some_and(|digests| digests.contains(&digest))
-        {
+        if self.remembers_recorded_input(path, digest) {
             return Ok(());
         }
         let mut bytes = std::mem::size_of::<Digest256>() * 16;
@@ -839,6 +890,11 @@ impl Rules<'_> {
             self.recorded_inputs.insert(path.to_owned(), digests);
         }
         Ok(())
+    }
+    fn remembers_recorded_input(&self, path: &str, digest: Digest256) -> bool {
+        self.recorded_inputs
+            .get(path)
+            .is_some_and(|digests| digests.contains(&digest))
     }
     fn issue(&mut self, code: &'static str, location: &str) -> Result<(), ItemRefusal> {
         check(self.limits.deadline, self.cancelled)?;
@@ -3365,8 +3421,9 @@ fn inspect_claim_inner(
             } else {
                 TOPOLOGY_EVENT
             };
+            // A batch inside a Work compares each maker with its own event below.
             if s(row, "assertion_layer") != Some("bibliographic_assertion")
-                || !model_maker(&row["maker"])
+                || !reconciled_topology && !model_maker(&row["maker"])
                 || s(row, "provenance_event_ref") != Some(topology_event)
                 || s(row, "epistemic_status") != Some("observed")
                 || s(row, "review_status") != Some("unreviewed")
@@ -3517,7 +3574,9 @@ fn inspect_claim_inner(
             )? {
                 rules.issue("chronology-object-schema", &location)?;
             }
-            chronology(row, records, rules, &location)?;
+            let first_batch =
+                ChronologyBatch::of_claims(&claim.path).is_none_or(ChronologyBatch::is_first);
+            chronology(row, first_batch, records, rules, &location)?;
         }
         if basename == "responsibility-claims.jsonl" {
             let matching_event = match s(row, "provenance_event_ref") {
@@ -3559,12 +3618,7 @@ fn inspect_claim_inner(
                     rules.issue("topology-reconciliation-receipt", &location)?;
                 }
                 if let Some(event) = events.event(&declaration.event_id)? {
-                    event_posture(
-                        &event,
-                        "declared-bibliographic-topology-reconciliation",
-                        rules,
-                        &location,
-                    )?;
+                    reconciliation_posture(&event, &row["maker"], rules, &location)?;
                     for output in event["outputs"].as_array().into_iter().flatten() {
                         let (Some(path), Some(digest)) = (s(output, "ref"), s(output, "sha256"))
                         else {
@@ -3799,6 +3853,7 @@ fn provision(
 }
 fn chronology(
     claim: &Value,
+    first_batch: bool,
     records: &dyn BiblioRecordLookup,
     rules: &mut Rules<'_>,
     location: &str,
@@ -3876,7 +3931,8 @@ fn chronology(
             }
         }
     }
-    if !model_maker(&claim["maker"])
+    // A later batch compares each maker with its own event in `inspect_batches`.
+    if first_batch && !model_maker(&claim["maker"])
         || s(claim, "epistemic_status") != Some("reported")
         || s(claim, "review_status") != Some("unreviewed")
         || !empty_array(&claim["reviews"])
@@ -4476,6 +4532,7 @@ fn inspect_closure_stored<C: SourceFoundationDefaultClaims + ?Sized>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::record_biblio_cut::SourceCutMemberMeta;
     use std::time::{Duration, Instant};
 
     #[test]
@@ -4678,12 +4735,12 @@ mod tests {
         );
         let chronology_claim = json!({"subject_ref":"tos.work.w","object":{"interval":{"start":"1883","end":"1885","boundary_meaning":"earliest_stage_to_sequence_completion"},"stages":[{"date":"1883-02","edition_ref":"tos.edition.e"},{"date":"1885"}],"sequence_posture":"staged_sequence"},"maker":{"maker_type":"model","agent_ref":"model:codex"},"epistemic_status":"reported","review_status":"unreviewed","reviews":[],"visibility":"public_metadata_only"});
         let mut good = rules(&cancelled);
-        chronology(&chronology_claim, &records, &mut good, "c").unwrap();
+        chronology(&chronology_claim, true, &records, &mut good, "c").unwrap();
         assert!(good.shadow.issues.is_empty(), "{:?}", good.shadow.issues);
         let mut reversed = chronology_claim.clone();
         reversed["object"]["stages"][0]["date"] = json!("1886");
         let mut bad = rules(&cancelled);
-        chronology(&reversed, &records, &mut bad, "c").unwrap();
+        chronology(&reversed, true, &records, &mut bad, "c").unwrap();
         assert!(
             bad.shadow
                 .issues
@@ -4923,6 +4980,90 @@ mod tests {
         );
     }
     #[test]
+    fn a_later_chronology_batch_answers_for_its_own_evidence() {
+        use crate::first_publication_chronology::fixture::Corpus;
+        let codes = |edit: fn(&mut Value)| -> BTreeSet<String> {
+            let corpus = Corpus::new(edit);
+            let cancelled = AtomicBool::new(false);
+            let mut found = rules(&cancelled);
+            let (claims, events) = (corpus.claims(), corpus.events());
+            inspect_batches(&claims, &events, &corpus.records(), None, &mut found).unwrap();
+            let issues = found.shadow.issues.iter();
+            issues.map(|issue| issue.code.to_string()).collect()
+        };
+        assert_eq!(codes(|_| {}), BTreeSet::new());
+        let faults: [(&str, fn(&mut Value)); 8] = [
+            ("chronology-batch-maker", |draft| {
+                draft["later"]["maker"]["agent_ref"] = json!("model:codex");
+            }),
+            ("bibliography-batch-posture", |draft| {
+                draft["event"]["ended_at"] = json!("2026-12-24T12:00:00Z");
+            }),
+            ("chronology-documentary-evidence-set", |draft| {
+                draft["later"]["evidence_refs"]
+                    .as_array_mut()
+                    .unwrap()
+                    .remove(0);
+            }),
+            ("chronology-title-page-evidence", |draft| {
+                draft["later"]["evidence_refs"]
+                    .as_array_mut()
+                    .unwrap()
+                    .remove(1);
+            }),
+            ("chronology-title-page-evidence", |draft| {
+                draft["later"]["object"]["stages"] = json!([{"stage":"one","date":"1881"}]);
+            }),
+            ("chronology-owned-fixed-configuration", |draft| {
+                draft["configuration"]["human_review_performed"] = json!(true);
+            }),
+            ("chronology-owned-route-and-event", |draft| {
+                draft["directory"] = json!("undated");
+            }),
+            ("chronology-documentary-evidence-set", |draft| {
+                draft["first"][1]["evidence_refs"]
+                    .as_array_mut()
+                    .unwrap()
+                    .remove(1);
+            }),
+        ];
+        for (code, edit) in faults {
+            assert!(codes(edit).contains(code), "{code}: {:?}", codes(edit));
+        }
+    }
+    #[test]
+    fn a_reconciliation_batch_names_its_own_maker() {
+        let event = json!({
+            "event_type": "annotation",
+            "status": "completed_with_warnings",
+            "agent_refs": ["model:reader"],
+            "method": {
+                "maker_type": "model", "version": "1",
+                "name": "declared-bibliographic-topology-reconciliation"
+            }
+        });
+        let codes = |event: &Value, maker: Value| -> Vec<String> {
+            let cancelled = AtomicBool::new(false);
+            let mut found = rules(&cancelled);
+            reconciliation_posture(event, &maker, &mut found, "batch").unwrap();
+            let issues = found.shadow.issues.iter();
+            issues.map(|issue| issue.code.to_string()).collect()
+        };
+        let reader = json!({"maker_type":"model","agent_ref":"model:reader"});
+        assert!(codes(&event, reader.clone()).is_empty());
+        let other = json!({"maker_type":"model","agent_ref":"model:codex"});
+        assert_eq!(codes(&event, other), ["topology-reconciliation-maker"]);
+        let mut shared = event.clone();
+        shared["agent_refs"] = json!(["model:reader", "software:tool"]);
+        assert_eq!(
+            codes(&shared, reader.clone()),
+            ["topology-reconciliation-maker"]
+        );
+        let mut discovery = event;
+        discovery["event_type"] = json!("discovery");
+        assert_eq!(codes(&discovery, reader), ["bibliography-batch-posture"]);
+    }
+    #[test]
     fn selected_topology_uses_digest_bound_original_batch_counts() {
         struct Source(BTreeMap<String, Vec<u8>>);
         impl BiblioSourceAccess for Source {
@@ -4984,6 +5125,192 @@ mod tests {
         );
     }
 
+    /// One corpus as a candidate input and as a finished cut with a single snapshot.
+    struct Files(BTreeMap<String, Vec<u8>>);
+    impl crate::record_biblio_cut::SourceCutInput for Files {
+        fn for_each_current_member_meta(
+            &self,
+            _: Instant,
+            _: &AtomicBool,
+            visit: &mut dyn FnMut(SourceCutMemberMeta<'_>) -> Result<(), ItemRefusal>,
+        ) -> Result<(), ItemRefusal> {
+            self.0.iter().try_for_each(|(path, raw)| {
+                visit(SourceCutMemberMeta {
+                    path,
+                    size_bytes: raw.len() as u64,
+                })
+            })
+        }
+        fn with_current_member(
+            &self,
+            path: &str,
+            _: usize,
+            _: Instant,
+            _: &AtomicBool,
+            visit: &mut dyn FnMut(SourceCutMemberMeta<'_>, &[u8]) -> Result<(), ItemRefusal>,
+        ) -> Result<(), ItemRefusal> {
+            let Some(raw) = self.0.get(path) else {
+                return Ok(());
+            };
+            let size_bytes = raw.len() as u64;
+            visit(SourceCutMemberMeta { path, size_bytes }, raw)
+        }
+        fn for_each_current_member(
+            &self,
+            _: Instant,
+            _: &AtomicBool,
+            _: &mut dyn FnMut(SourceCutMemberMeta<'_>, &[u8]) -> Result<(), ItemRefusal>,
+        ) -> Result<crate::record_biblio_cut::SourceCutInputCoverage, ItemRefusal> {
+            unreachable!()
+        }
+        fn path_presence(
+            &self,
+            path: &str,
+            _: Instant,
+            _: &AtomicBool,
+        ) -> Result<Option<tos_source_store::SourcePresenceV1>, ItemRefusal> {
+            Ok(self
+                .0
+                .contains_key(path)
+                .then_some(tos_source_store::SourcePresenceV1::File))
+        }
+        fn verify_current_fence(
+            &self,
+            _: &crate::record_biblio_cut::SourceCutInputCoverage,
+            _: Instant,
+            _: &AtomicBool,
+        ) -> Result<(), ItemRefusal> {
+            unreachable!()
+        }
+    }
+    impl Files {
+        fn cut(&self, store: &std::path::Path, cancelled: &AtomicBool) -> CorpusCutReader {
+            use std::fs;
+            fs::create_dir(store.join("objects")).unwrap();
+            let mut members = Vec::new();
+            for (path, raw) in &self.0 {
+                let sha = Digest256::of_bytes(raw).to_hex();
+                fs::write(store.join("objects").join(&sha), raw).unwrap();
+                members.push(json!({"path":path,"sha256":sha,"size_bytes":raw.len(),"mode":0o644}));
+            }
+            let mut manifest = json!({"schema_version":"tos_corpus_snapshot_v1",
+                "base_revision":null,"files":members,"identities":{},"dependencies":{},
+                "retirements":[],"validator_sha256":"aa".repeat(32)});
+            let line = |manifest: &Value| {
+                let mut sorted = manifest.clone();
+                sorted.sort_all_objects();
+                format!("{sorted}\n")
+            };
+            let revision = Digest256::of_bytes(line(&manifest).as_bytes());
+            manifest["revision"] = json!(revision.to_hex());
+            let home = store.join("revisions").join(revision.to_hex());
+            fs::create_dir_all(&home).unwrap();
+            fs::write(home.join("snapshot.json"), line(&manifest)).unwrap();
+            tos_source_store::CorpusReader::open_existing(
+                store,
+                tos_source_store::ReadLimits {
+                    max_manifest_bytes: 65_536,
+                    max_manifest_entries: 64,
+                    max_selected_object_bytes: 65_536,
+                    json: tos_foundation::JsonLimits::default(),
+                },
+            )
+            .unwrap()
+            .open_source_cut(
+                tos_foundation::SourceRevision(revision),
+                tos_source_store::CutReadLimits {
+                    max_revisions: 1,
+                    max_members: 64,
+                    max_total_bytes: 1_048_576,
+                    max_member_bytes: 65_536,
+                },
+                Instant::now() + Duration::from_secs(30),
+                cancelled,
+            )
+            .unwrap()
+        }
+    }
+
+    #[test]
+    fn earlier_bytes_of_a_record_are_found_in_its_archive() {
+        use crate::native_compound::revised_record_fixture::{PATH, files, first_version};
+        let manifest = PATH.replace("work.json", "item.manifest.json");
+        let mut corpus = Files(files());
+        corpus.0.insert(manifest.clone(), b"{}".to_vec());
+        let cancelled = AtomicBool::new(false);
+        let store = tempfile::tempdir().unwrap();
+        let cut = corpus.cut(store.path(), &cancelled);
+        let candidate = CandidateBiblioSource { input: &corpus };
+        let finished = CutBiblioSource(&cut);
+        let earlier = Digest256::of_bytes(&first_version());
+        let never = Digest256::of_bytes(b"bytes the record never had");
+        for source in [&candidate as &dyn BiblioSourceAccess, &finished] {
+            let mut rules = rules(&cancelled);
+            let mut found = |path: &str, digest| {
+                let resolution = source.resolve_recorded_input(path, digest, &mut rules, "claim");
+                resolution.unwrap() == RecordedInputResolution::Resolved
+            };
+            assert!(found(PATH, Digest256::of_bytes(&corpus.0[PATH])));
+            assert!(found(PATH, earlier));
+            assert!(!found(PATH, never));
+            // A file beside a record has no archive. Its changed bytes are a
+            // finding, and do not stop the check.
+            assert!(!found(&manifest, earlier));
+            assert!(!found(
+                "ToS/source-witnesses/works/someone/gone/work.json",
+                earlier
+            ));
+        }
+    }
+
+    #[test]
+    fn a_cut_without_the_archive_leaves_earlier_bytes_unresolved() {
+        use crate::native_compound::revised_record_fixture::{PATH, files, first_version};
+        let mut corpus = Files(files());
+        corpus
+            .0
+            .retain(|path, _| !path.contains("/.record-revisions/"));
+        let cancelled = AtomicBool::new(false);
+        let store = tempfile::tempdir().unwrap();
+        let cut = corpus.cut(store.path(), &cancelled);
+        let mut rules = rules(&cancelled);
+        let before = rules.state;
+        let resolution = CutBiblioSource(&cut).resolve_recorded_input(
+            PATH,
+            Digest256::of_bytes(&first_version()),
+            &mut rules,
+            "claim",
+        );
+        assert!(resolution.unwrap() == RecordedInputResolution::Missing);
+        assert_eq!(rules.state, before);
+    }
+
+    #[test]
+    fn a_damaged_archive_proves_nothing() {
+        use crate::native_compound::revised_record_fixture::{PATH, files, first_version};
+        let mut corpus = Files(files());
+        let blob = corpus
+            .0
+            .keys()
+            .find(|path| path.ends_with(".blob"))
+            .cloned();
+        corpus.0.insert(blob.unwrap(), b"{}".to_vec());
+        let cancelled = AtomicBool::new(false);
+        let store = tempfile::tempdir().unwrap();
+        let cut = corpus.cut(store.path(), &cancelled);
+        let earlier = Digest256::of_bytes(&first_version());
+        for source in [
+            &CandidateBiblioSource { input: &corpus } as &dyn BiblioSourceAccess,
+            &CutBiblioSource(&cut),
+        ] {
+            assert!(
+                source
+                    .resolve_recorded_input(PATH, earlier, &mut rules(&cancelled), "claim")
+                    .is_err()
+            );
+        }
+    }
+
     #[test]
     fn cancellation_and_state_budgets_refuse_without_success_projection() {
         let cancelled = AtomicBool::new(true);
@@ -5021,18 +5348,38 @@ fn event_posture(
     rules: &mut Rules<'_>,
     location: &str,
 ) -> Result<(), ItemRefusal> {
-    if s(event, "event_type") != Some("annotation")
+    if !batch_event(event, method)
         || !event["agent_refs"]
             .as_array()
             .is_some_and(|rows| rows.len() == 1 && rows[0].as_str() == Some("model:codex"))
         || s(&event["method"], "maker_type") != Some("model")
-        || s(&event["method"], "name") != Some(method)
-        || s(&event["method"], "version") != Some("1")
-        || s(event, "status") != Some("completed_with_warnings")
     {
         rules.issue("bibliography-batch-posture", location)?;
     }
     Ok(())
+}
+/// A reconciliation batch answers for itself: its event is of this kind and names
+/// one maker, whom each of its claims names too.
+fn reconciliation_posture(
+    event: &Value,
+    maker: &Value,
+    rules: &mut Rules<'_>,
+    location: &str,
+) -> Result<(), ItemRefusal> {
+    if !batch_event(event, "declared-bibliographic-topology-reconciliation") {
+        rules.issue("bibliography-batch-posture", location)?;
+    }
+    if !made_by(maker, event) {
+        rules.issue("topology-reconciliation-maker", location)?;
+    }
+    Ok(())
+}
+/// The event kind, method and outcome every bibliographic batch records.
+fn batch_event(event: &Value, method: &str) -> bool {
+    s(event, "event_type") == Some("annotation")
+        && s(&event["method"], "name") == Some(method)
+        && s(&event["method"], "version") == Some("1")
+        && s(event, "status") == Some("completed_with_warnings")
 }
 fn model_maker(value: &Value) -> bool {
     value.as_object().is_some_and(|row| {
@@ -5204,6 +5551,113 @@ fn topology_batch_counts(
     Ok(counts)
 }
 
+/// One batch of first-publication claims against its own event, evidence and counts.
+fn inspect_chronology_batch<'c>(
+    batch: ChronologyBatch<'_>,
+    claims: impl Iterator<Item = &'c &'c BiblioClaim> + Clone,
+    events: &dyn SourceFoundationDefaultEventLookup,
+    records: &dyn BiblioRecordLookup,
+    rules: &mut Rules<'_>,
+    path: &str,
+) -> Result<(), ItemRefusal> {
+    let event_id = batch.event_id();
+    let event = events.event(&event_id)?;
+    let mut inputs = BTreeSet::from([
+        LEGACY_BASE,
+        "ToS/contracts/first-publication-chronology.schema.json",
+    ]);
+    let mut works = BTreeSet::new();
+    let (mut staged, mut single) = (0, 0);
+    for claim in claims.clone() {
+        check(rules.limits.deadline, rules.cancelled)?;
+        let row = &claim.value;
+        if s(row, "provenance_event_ref") != Some(event_id.as_str())
+            || s(row, "assertion_layer") != Some("scholarly_report")
+        {
+            rules.issue("chronology-owned-route-and-event", path)?;
+        }
+        let evidence = string_iter(row, "evidence_refs");
+        let documented = if batch.is_first() {
+            evidence
+                .clone()
+                .any(|v| v.contains("authorial-witness-route"))
+                && evidence
+                    .clone()
+                    .any(|v| v.contains("AUTHORIAL_WITNESS_ROUTE.md"))
+        } else {
+            evidence.clone().any(discovery_receipt)
+        };
+        if !documented || evidence.clone().any(|v| !v.starts_with("ToS/")) {
+            rules.issue("chronology-documentary-evidence-set", path)?;
+        }
+        if !batch.is_first() {
+            if !event
+                .as_deref()
+                .is_some_and(|event| made_by(&row["maker"], event))
+            {
+                rules.issue("chronology-batch-maker", path)?;
+            }
+            for stage in row["object"]["stages"].as_array().into_iter().flatten() {
+                let edition = match s(stage, "edition_ref") {
+                    Some(id) => records.current_record(id)?,
+                    None => None,
+                };
+                let title_page = edition.and_then(|row| publication_claims_beside(&row.path));
+                if !title_page.is_some_and(|path| evidence.clone().any(|v| v == path)) {
+                    rules.issue("chronology-title-page-evidence", path)?;
+                }
+            }
+        }
+        inputs.extend(evidence);
+        works.extend(s(row, "subject_ref"));
+        match s(&row["object"], "sequence_posture") {
+            Some("staged_sequence") => staged += 1,
+            Some("single_event") => single += 1,
+            _ => {}
+        }
+    }
+    let Some(event) = event else {
+        return rules.issue("chronology-owned-batch-event-missing", path);
+    };
+    if !batch_event(&event, batch.method()) || !batch.event_is_dated_and_made(&event) {
+        rules.issue("bibliography-batch-posture", path)?;
+    }
+    let digest = claims.clone().next().map_or("", |claim| &claim.raw_sha256);
+    if !singleton_output(
+        &event,
+        path,
+        "unreviewed-evidence-bearing-work-chronology-claims",
+        digest,
+    ) {
+        rules.issue("chronology-exact-batch-output", path)?;
+    }
+    exact_batch_inputs(&event, inputs, rules, path)?;
+    let [works, claims, staged, single] = if batch.is_first() {
+        [7, 7, 1, 6]
+    } else {
+        [works.len() as u64, claims.count() as u64, staged, single]
+    };
+    let expected = [
+        ("works_materialized", BatchConfigValue::Count(works)),
+        (
+            "chronology_claims_materialized",
+            BatchConfigValue::Count(claims),
+        ),
+        ("staged_sequence_claims", BatchConfigValue::Count(staged)),
+        ("single_event_claims", BatchConfigValue::Count(single)),
+        ("chronology_claims_reviewed", BatchConfigValue::Count(0)),
+        ("composition_claims_created", BatchConfigValue::Count(0)),
+        ("source_text_admitted", BatchConfigValue::Flag(false)),
+        ("human_review_performed", BatchConfigValue::Flag(false)),
+        ("semantic_claims_created", BatchConfigValue::Count(0)),
+        ("canon_promotion_performed", BatchConfigValue::Flag(false)),
+    ];
+    if !batch_configuration(&event["method"]["configuration"], &expected, rules)? {
+        rules.issue("chronology-owned-fixed-configuration", path)?;
+    }
+    Ok(())
+}
+
 fn inspect_batches(
     claims: &[BiblioClaim],
     events: &dyn SourceFoundationDefaultEventLookup,
@@ -5288,72 +5742,21 @@ fn inspect_batches(
         })?;
         let scratch = std::mem::size_of::<Vec<&BiblioClaim>>()
             + chronology_count * std::mem::size_of::<&BiblioClaim>()
-            + std::mem::size_of::<BTreeSet<&str>>()
-            + input_slots * std::mem::size_of::<&str>();
+            + 2 * std::mem::size_of::<BTreeSet<&str>>()
+            + (chronology_count + input_slots) * std::mem::size_of::<&str>();
         reserve_check(rules.state, scratch, rules.limits.max_state_bytes)?;
         let ceiling = rules.limits.max_state_bytes;
         rules.limits.max_state_bytes = ceiling.checked_sub(scratch).ok_or(ItemRefusal::Budget)?;
         let result = (|| -> Result<(), ItemRefusal> {
             let chronology: Vec<_> = chronology_rows.collect();
-            let path = "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl";
-            let mut inputs = BTreeSet::from([
-                LEGACY_BASE,
-                "ToS/contracts/first-publication-chronology.schema.json",
-            ]);
-            for claim in &chronology {
-                check(rules.limits.deadline, rules.cancelled)?;
-                if claim.path != path
-                    || s(&claim.value, "provenance_event_ref") != Some(CHRONOLOGY_EVENT)
-                    || s(&claim.value, "assertion_layer") != Some("scholarly_report")
-                {
-                    rules.issue("chronology-owned-route-and-event", &claim.path)?;
-                }
-                let evidence = string_iter(&claim.value, "evidence_refs");
-                if !evidence
-                    .clone()
-                    .any(|v| v.contains("authorial-witness-route"))
-                    || !evidence
-                        .clone()
-                        .any(|v| v.contains("AUTHORIAL_WITNESS_ROUTE.md"))
-                    || evidence.clone().any(|v| !v.starts_with("ToS/"))
-                {
-                    rules.issue("chronology-documentary-evidence-set", &claim.path)?;
-                }
-                inputs.extend(evidence);
-            }
-            if let Some(event) = events.event(CHRONOLOGY_EVENT)? {
-                event_posture(
-                    &event,
-                    "faceted-first-publication-chronology-materialization",
-                    rules,
-                    path,
-                )?;
-                if !singleton_output(
-                    &event,
-                    path,
-                    "unreviewed-evidence-bearing-work-chronology-claims",
-                    &chronology[0].raw_sha256,
-                ) {
-                    rules.issue("chronology-exact-batch-output", path)?;
-                }
-                exact_batch_inputs(&event, inputs, rules, path)?;
-                let expected = [
-                    ("works_materialized", BatchConfigValue::Count(7)),
-                    ("chronology_claims_materialized", BatchConfigValue::Count(7)),
-                    ("staged_sequence_claims", BatchConfigValue::Count(1)),
-                    ("single_event_claims", BatchConfigValue::Count(6)),
-                    ("chronology_claims_reviewed", BatchConfigValue::Count(0)),
-                    ("composition_claims_created", BatchConfigValue::Count(0)),
-                    ("source_text_admitted", BatchConfigValue::Flag(false)),
-                    ("human_review_performed", BatchConfigValue::Flag(false)),
-                    ("semantic_claims_created", BatchConfigValue::Count(0)),
-                    ("canon_promotion_performed", BatchConfigValue::Flag(false)),
-                ];
-                if !batch_configuration(&event["method"]["configuration"], &expected, rules)? {
-                    rules.issue("chronology-owned-fixed-configuration", path)?;
-                }
-            } else {
-                rules.issue("chronology-owned-batch-event-missing", path)?;
+            let paths: BTreeSet<_> = chronology.iter().map(|claim| claim.path.as_str()).collect();
+            for path in paths {
+                let Some(batch) = ChronologyBatch::of_claims(path) else {
+                    rules.issue("chronology-owned-route-and-event", path)?;
+                    continue;
+                };
+                let batch_claims = chronology.iter().filter(|claim| claim.path == path);
+                inspect_chronology_batch(batch, batch_claims, events, records, rules, path)?;
             }
             Ok(())
         })();

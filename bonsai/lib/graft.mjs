@@ -26,6 +26,7 @@ import {mediaIssues,mediaNamesIssues} from './media.mjs';
 import {fieldCites,fieldIssues,fieldSubjects,libraryIssues} from './field.mjs';
 import {populationIssues} from './population.mjs';
 import {ACCEPTED_MODULE,acceptedModuleIssues,standProfile} from './stand-profile.mjs';
+import {loadAddresses,oeuvreIssues} from './oeuvre.mjs';
 
 export const MANIFEST_SCHEMA='tos.bonsai.v1';
 const json=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -238,6 +239,8 @@ export function checkBonsai(root,id,{validator=treeContracts(root),relations,ide
   if(modules.library)problems.push(...libraryIssues(modules.library).map(issue=>`library: ${issue}`));
   // The core of a population (bonsai/CORE.md, "A core of a population"): its members, their kinds, phases and graft.
   if(modules.population)problems.push(...populationIssues(modules.population,{chronology:modules.chronology??null,identities:modules.identities??null,registry}).map(issue=>`population: ${issue}`));
+  // The oeuvre of one author (bonsai/CORE.md, "A core of a thought"): every entry of its edition's contents placed once.
+  if(modules.oeuvre)problems.push(...oeuvreIssues(modules.oeuvre,{addresses:loadAddresses(home,modules.oeuvre),chronology:modules.chronology??null,identities:modules.identities??null}).map(issue=>`oeuvre: ${issue}`));
   if(modules.field){
     const cited=new Set([...Object.keys(modules.identities?.works??{}),...Object.keys(modules.fragments?.works??{})]);
     problems.push(...fieldIssues(modules.field,{registry,library:modules.library??null,works:cited,placeIssues:placeChecker(chapters,modules.fragments??null)}).map(issue=>`field: ${issue}`));

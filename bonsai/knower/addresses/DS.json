@@ -1,0 +1,41 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "DS",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.page-image-numbered-unit-page-map.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873",
+   "path": "ToS/source-witnesses/works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/expressions/de-fritzsch-1873/editions/leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/structure/numbered-unit-page-map.json",
+   "sha256": "5b8076f2dc6d26d59e1a0988d4c23f4463ec899f2cecfce990a558a5093419fd",
+   "revision": "1d8c95e6c1615f3598eff013194bbdacaeefbf9e"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.leipzig-e-w-fritzsch-1873",
+  "first": true,
+  "claim": "tos.claim.work.david-strauss-der-bekenner-und-der-schriftsteller.first-publication-chronology",
+  "stage": "fritzsch_first_print",
+  "item": "tos.item.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.de-fritzsch-1873.mdz-bsb-page-images",
+  "epistemic_status": "reported",
+  "review_status": "unreviewed"
+ },
+ "covers": "numbered",
+ "review": {
+  "authority": "model_read_page_images_without_human_repeat",
+  "human": false
+ },
+ "units": [
+  "DS-1",
+  "DS-2",
+  "DS-3",
+  "DS-4",
+  "DS-5",
+  "DS-6",
+  "DS-7",
+  "DS-8",
+  "DS-9",
+  "DS-10",
+  "DS-11",
+  "DS-12"
+ ]
+}

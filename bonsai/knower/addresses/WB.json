@@ -1,0 +1,40 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "WB",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.hierarchical-source-numbered-unit-page-map.friedrich-nietzsche.richard-wagner-in-bayreuth.de-schmeitzner-1876",
+   "path": "ToS/source-witnesses/works/friedrich-nietzsche/richard-wagner-in-bayreuth/expressions/de-schmeitzner-1876/editions/schloss-chemnitz-schmeitzner-1876/items/tu-wien-repositum-scan-pdf/structure/hierarchical-numbered-unit-page-map.json",
+   "sha256": "13e9e95ffaed7ac1d1e7362d37d51063caf9a24e829b27462a24aded14b06363",
+   "revision": "1d8c95e6c1615f3598eff013194bbdacaeefbf9e"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.richard-wagner-in-bayreuth.schloss-chemnitz-schmeitzner-1876",
+  "first": true,
+  "claim": "tos.claim.work.richard-wagner-in-bayreuth.first-publication-chronology",
+  "stage": "schmeitzner_first_print",
+  "item": "tos.item.friedrich-nietzsche.richard-wagner-in-bayreuth.de-schmeitzner-1876.tu-wien-repositum-scan-pdf",
+  "epistemic_status": "reported",
+  "review_status": "unreviewed"
+ },
+ "covers": "numbered",
+ "review": {
+  "authority": "machine_candidates_with_bounded_model_source_visible_gap_review_only",
+  "human": false
+ },
+ "units": [
+  "WB-1",
+  "WB-2",
+  "WB-3",
+  "WB-4",
+  "WB-5",
+  "WB-6",
+  "WB-7",
+  "WB-8",
+  "WB-9",
+  "WB-10",
+  "WB-11"
+ ]
+}

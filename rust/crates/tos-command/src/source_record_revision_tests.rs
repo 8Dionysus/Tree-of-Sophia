@@ -18,6 +18,10 @@ use tos_source_store::{
 use tos_validation::FormatProfile;
 use tos_validation::executor::{ExactWorkerIdentity, ExecutorBudget};
 use tos_validation::source_cut::{CutWorkerLimits, CutWorkerSchemaExecutor};
+
+#[path = "source_work_link_tests.rs"]
+mod work_link;
+
 fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
@@ -89,7 +93,7 @@ fn cut(
     let revision = SourceRevision(Digest256::of_bytes(&body));
     manifest["revision"] = serde_json::Value::String(revision.0.to_hex());
     let home = root.join("revisions").join(revision.0.to_hex());
-    fs::create_dir(&home).unwrap();
+    fs::create_dir_all(&home).unwrap();
     let raw = canonical_corpus_manifest(&manifest);
     fs::write(home.join("snapshot.json"), raw).unwrap();
     let reader = CorpusReader::open_existing(

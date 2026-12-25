@@ -89,6 +89,9 @@ const BASE_FIELDS: &[&str] = &[
     "semantic_content",
 ];
 const CORPUS_FIELDS: &[&str] = &["preferred_label", "notes", "field_languages", "source_refs"];
+const LINK_FIELD: &str = tos_validation::native_compound::WORK_LINK_FIELD;
+const LINK_STREAM: &str = "work-expression-claims.jsonl";
+pub(crate) const LINK_CLAIM_SCHEMA: &str = "ToS/contracts/claim-packet.schema.json";
 const DEPENDENCIES: &[&str] = &[
     "rust/crates/tos-command/src/source_native_cli.rs",
     "rust/crates/tos-command/src/source_command.rs",
@@ -113,6 +116,8 @@ const SELECTED_DEPENDENCIES: &[&str] = &[
 
 /// Native v1/v2 grants stay separate; v3 alone admits descriptive Edition,
 /// Collection and Item corrections. Native witnesses never become Corpus.
+/// `WorkExpressionLink` alone extends a relation list: one Work gains the one
+/// `has_expression` Claim its own topology batch already states.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RevisionFamily {
     Historical,
@@ -122,6 +127,7 @@ pub enum RevisionFamily {
     CorpusSelectedV2,
     CorpusSelectedV3,
     NativeSelected,
+    WorkExpressionLink,
 }
 impl RevisionFamily {
     pub fn handler_id(self) -> &'static str {
@@ -132,12 +138,16 @@ impl RevisionFamily {
             Self::CorpusFlat => "native-corpus-flat-revision",
             Self::CorpusSelectedV2 | Self::CorpusSelectedV3 => "native-corpus-selected-revision",
             Self::NativeSelected => "native-witness-link-selected-revision",
+            Self::WorkExpressionLink => "native-work-expression-link",
         }
     }
     pub(crate) fn selected(self) -> bool {
         matches!(
             self,
-            Self::CorpusSelectedV2 | Self::CorpusSelectedV3 | Self::NativeSelected
+            Self::CorpusSelectedV2
+                | Self::CorpusSelectedV3
+                | Self::NativeSelected
+                | Self::WorkExpressionLink
         )
     }
     /// Stable family identity for a PostgreSQL authored revision. The owner
@@ -190,6 +200,7 @@ impl RevisionFamily {
             "tos_local_corpus_revision_owner_v2" => Self::CorpusSelectedV2,
             "tos_local_corpus_revision_owner_v3" => Self::CorpusSelectedV3,
             "tos_local_native_metadata_revision_owner_v1" => Self::NativeSelected,
+            "tos_local_work_expression_link_owner_v1" => Self::WorkExpressionLink,
             _ => {
                 return Err(SourceCommandError::Unsupported(
                     "record revision owner schema",
@@ -1984,8 +1995,17 @@ pub(crate) fn configuration(
             | RevisionFamily::CorpusSelectedV2
             | RevisionFamily::CorpusSelectedV3
             | RevisionFamily::NativeSelected
+            | RevisionFamily::WorkExpressionLink
     ) {
         keys.push("record_type");
+    }
+    if family == RevisionFamily::WorkExpressionLink {
+        keys.extend([
+            "expression_id",
+            "expression_source_path",
+            "claim_id",
+            "claim_source_path",
+        ]);
     }
     if family == RevisionFamily::NativeSelected {
         keys.push("record_schema_version");
@@ -2033,7 +2053,9 @@ pub(crate) fn configuration(
         op != "record.revise"
             && !(family.selected() && op == "record.recover")
             && !(work_owner && op == "work.revision-schema.provision")
-            && !(family.selected() && op == "record.revision-schema.provision")
+            && !(family.selected()
+                && family != RevisionFamily::WorkExpressionLink
+                && op == "record.revision-schema.provision")
     }) {
         return Err(SourceCommandError::Denied(
             "record revision operation grant",
@@ -2052,6 +2074,9 @@ pub(crate) fn configuration(
     {
         return Err(SourceCommandError::Denied("record revision field grant"));
     }
+    if family == RevisionFamily::WorkExpressionLink {
+        link_scope(&config)?;
+    }
     if family == RevisionFamily::Historical {
         let id = cmd::text(&config, "record_id")?;
         let kind = ["historical-event", "historical-process", "historical-state"]
@@ -2063,6 +2088,119 @@ pub(crate) fn configuration(
         }
     }
     Ok((config, family))
+}
+
+/// The two files a Work link grant names. Both stay inside the home of the
+/// Work: its own Expression and the Claim stream of its own topology batch.
+pub(crate) fn link_scope(config: &JsonValue) -> SourceCommandResult<[&str; 2]> {
+    let (home, base) = split(cmd::text(config, "source_path")?)?;
+    let inside = |path: &str, district: &str, leaf: &str| {
+        path.strip_prefix(home)
+            .and_then(|tail| tail.strip_prefix(&format!("/{district}/")))
+            .and_then(|tail| tail.strip_suffix(&format!("/{leaf}")))
+            .is_some_and(|slug| valid_id(slug, "", false))
+    };
+    let expression = cmd::text(config, "expression_source_path")?;
+    let claim = cmd::text(config, "claim_source_path")?;
+    if cmd::text(config, "record_type")? != "work"
+        || base != "work.json"
+        || !home.starts_with("ToS/source-witnesses/works/")
+        || !inside(expression, "expressions", "expression.json")
+        || !inside(claim, "topology", LINK_STREAM)
+        || !valid_id(
+            cmd::text(config, "expression_id")?,
+            "tos.expression.",
+            false,
+        )
+        || !valid_id(cmd::text(config, "claim_id")?, "tos.claim.", false)
+    {
+        return Err(SourceCommandError::Denied(
+            "Work link grant exact Expression and Claim homes",
+        ));
+    }
+    Ok([expression, claim])
+}
+
+/// The successor lists every earlier Claim in its order and then the granted
+/// one. The Expression and the Claim must already state the same link.
+fn verify_link<W, C>(
+    worker: &mut W,
+    deadline: Instant,
+    cancelled: &AtomicBool,
+    ctx: &C,
+    config: &JsonValue,
+    record: &JsonValue,
+    revised: &JsonValue,
+) -> SourceCommandResult<()>
+where
+    W: RecordSchemaWorker,
+    C: RecordRead<Identity = W::Identity>,
+{
+    let [expression_path, claim_path] = link_scope(config)?;
+    let work_id = cmd::text(config, "record_id")?;
+    let expression_id = cmd::text(config, "expression_id")?;
+    let claim_id = cmd::text(config, "claim_id")?;
+    let before = cmd::array(record, LINK_FIELD)?;
+    let after = cmd::array(revised, LINK_FIELD)?;
+    if after.len() != before.len() + 1
+        || after[..before.len()] != *before
+        || after[before.len()].as_str() != Some(claim_id)
+        || before.iter().any(|row| row.as_str() == Some(claim_id))
+    {
+        return Err(SourceCommandError::Denied(
+            "Work link appends exactly the granted Claim",
+        ));
+    }
+    let expression = cmd::parse(required(ctx, expression_path)?)?;
+    if cmd::text(&expression, "schema_version")? != "tos_corpus_record_v1"
+        || cmd::text(&expression, "record_type")? != "expression"
+        || cmd::text(&expression, "record_id")? != expression_id
+        || cmd::text(&expression, "work_ref")? != work_id
+    {
+        return Err(SourceCommandError::Conflict(
+            "granted Expression does not name this Work",
+        ));
+    }
+    let mut selected = None;
+    for (line, _) in tos_validation::native_compound::claim_lines(required(ctx, claim_path)?) {
+        if crate::source_claims::python_bytes_blank(line) {
+            continue;
+        }
+        let claim = cmd::parse(line)?;
+        let same_id = cmd::text(&claim, "claim_id")? == claim_id;
+        let same_pair = cmd::text(&claim, "predicate")? == "has_expression"
+            && claim.object_get("object").and_then(JsonValue::as_str) == Some(expression_id);
+        if (same_id || same_pair) && selected.replace(claim).is_some() {
+            return Err(SourceCommandError::Conflict(
+                "topology batch states the granted link more than once",
+            ));
+        }
+    }
+    let claim = selected.ok_or(SourceCommandError::Conflict(
+        "topology batch does not state the granted link",
+    ))?;
+    if cmd::text(&claim, "claim_id")? != claim_id
+        || cmd::text(&claim, "predicate")? != "has_expression"
+        || cmd::text(&claim, "subject_ref")? != work_id
+        || cmd::text(&claim, "object")? != expression_id
+        || cmd::field(&claim, "supersedes_claim_ref")? != &JsonValue::Null
+    {
+        return Err(SourceCommandError::Conflict(
+            "granted Claim states another link",
+        ));
+    }
+    let schema_source_path = ctx.schema_source_path()?;
+    schema_at(
+        worker,
+        deadline,
+        cancelled,
+        ctx,
+        &[LINK_CLAIM_SCHEMA.to_owned()],
+        LINK_CLAIM_SCHEMA,
+        &claim,
+        Some(&schema_source_path),
+        false,
+    )
 }
 
 pub(crate) fn require_work_revision_schema_provision(
@@ -2639,15 +2777,24 @@ fn verify_history_accounted(
                     | "tos_source_link_v1" => RevisionFamily::NativeSelected,
                     _ => RevisionFamily::PublicProfileScope,
                 };
-                let allowed = allowed_fields(family, config)?;
                 let fields = cmd::field(request, "fields")?
                     .as_object()
                     .ok_or(SourceCommandError::Invalid("retained fields"))?;
-                if fields.is_empty()
-                    || fields
-                        .iter()
-                        .any(|(key, _)| key.as_str().is_none_or(|name| !allowed.contains(&name)))
-                {
+                let names = fields
+                    .iter()
+                    .map(|(key, _)| key.as_str())
+                    .collect::<Option<Vec<_>>>()
+                    .ok_or(SourceCommandError::Invalid("retained field name"))?;
+                let permitted = if family == RevisionFamily::CorpusSelectedV3 {
+                    tos_validation::native_compound::corpus_revision_fields(
+                        cmd::text(record, "record_type")?,
+                        &names,
+                    )
+                } else {
+                    let allowed = allowed_fields(family, config)?;
+                    !names.is_empty() && names.iter().all(|name| allowed.contains(name))
+                };
+                if !permitted {
                     return Err(SourceCommandError::Invalid(
                         "retained metadata correction fields",
                     ));
@@ -2800,6 +2947,10 @@ fn dependencies(
     if family.selected() {
         names.extend(SELECTED_DEPENDENCIES.iter().map(|s| s.to_string()));
     }
+    if family == RevisionFamily::WorkExpressionLink {
+        names.extend(link_scope(config)?.map(str::to_owned));
+        names.insert(LINK_CLAIM_SCHEMA.to_owned());
+    }
     if family == RevisionFamily::NativeSelected {
         names.extend([
             "rust/crates/tos-command/src/source_revisions.rs".into(),
@@ -2860,7 +3011,6 @@ fn dependencies(
             ),
         ));
     }
-    let _ = config;
     Ok(cmd::record_digest(&JsonValue::Object(entries))?.to_prefixed())
 }
 fn revised(record: &JsonValue, request: &JsonValue) -> SourceCommandResult<JsonValue> {
@@ -2906,6 +3056,17 @@ where
 {
     scope(config, request, scope_operation)?;
     let revised = revised(&inspection.record, request)?;
+    if family == RevisionFamily::WorkExpressionLink {
+        verify_link(
+            worker,
+            deadline,
+            cancelled,
+            ctx,
+            config,
+            &inspection.record,
+            &revised,
+        )?;
+    }
     let (_, schemas, _, _) = profile(
         cut, worker, deadline, cancelled, ctx, config, family, &revised,
     )?;
@@ -5869,6 +6030,7 @@ fn allowed_fields<'a>(
         RevisionFamily::CorpusFlat
         | RevisionFamily::CorpusSelectedV2
         | RevisionFamily::CorpusSelectedV3 => CORPUS_FIELDS.to_vec(),
+        RevisionFamily::WorkExpressionLink => vec![LINK_FIELD],
         RevisionFamily::NativeSelected => match cmd::text(config, "record_type")? {
             "artifact" => vec![
                 "path_identity",

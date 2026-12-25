@@ -85,6 +85,95 @@
           "work.json"
         ]
       }
+    },
+    {
+      "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-24:zur-genealogie-der-moral-1887-expression",
+      "request_digest": "sha256:e5eb3d442e5e445743ccd071376f6cb7b58ca80e6b7f8cc4855b452e34bd91a5",
+      "request_digest_profile": "jcs1",
+      "principal_id": "model:claude-opus-5-6",
+      "authority_ref": "operator:e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-24:zur-genealogie-der-moral-1887-expression",
+      "owner_configuration": "sha256:734941da04127c54e3c05e999f039d9e7737adca84fa5237325258590ca4be61",
+      "recorded_at": "2026-12-25T00:47:23.629933893Z",
+      "reason": "Operator-approved link. The 1887 first edition admitted on 2026-12-24 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references, rights and earlier links keep their values.",
+      "previous_source": {
+        "id": "tos.work.friedrich-nietzsche.zur-genealogie-der-moral",
+        "version": 7,
+        "digest": "sha256:c391e562919b96c33dcf1e262e9579d589fb33f21e10d461db244f80823b00ef"
+      },
+      "source": {
+        "id": "tos.work.friedrich-nietzsche.zur-genealogie-der-moral",
+        "version": 8,
+        "digest": "sha256:e339b310fc8a4cacc62273e8409311d9bcdc761c017ab7185459fffccd243921"
+      },
+      "previous_revision": "sha256:183da36d8e69037cf2280e85401ebabe61ea53e721d7cde970e65c8ea0383caf",
+      "archive_path": "ToS/source-witnesses/.record-revisions/4c119d79728717c17c0fe3eb32898025ac745ed6b339ce220154fa44555d4028-183da36d8e69037cf2280e85401ebabe61ea53e721d7cde970e65c8ea0383caf",
+      "dependencies": "sha256:f209e73fbf6085367a214e9dbb059d40b043c2308c397ff3fabc34f573bf7287",
+      "changed_fields": [
+        "expression_claim_refs"
+      ],
+      "forms": [
+        {
+          "id": "tos.form.metadata.c3e136cbaaf85daa744bdc1e9bbc122d27568f1e82295f841f40af3cd01b7dfd",
+          "version": 3,
+          "digest": "sha256:391e676e76a897b4820659bb9e4c9c8860d24a7197785b3d691ada63c6fdc1fe"
+        },
+        {
+          "id": "tos.form.metadata.098d5fb504e50595e2f8e4a651572c20208425efcff401824fd2325c12f833e0",
+          "version": 3,
+          "digest": "sha256:952a39d6a0568d5419c6323b0ad90d1fc6d15951dd0157655edaad2df7103848"
+        },
+        {
+          "id": "tos.form.metadata.2e47fce7d651eaa4e89c5b937516344db5d5765f70a76dc1dec229957ae1b5a3",
+          "version": 3,
+          "digest": "sha256:79a3956eb6d2cb9233979459ba5e0b7824f2957b0bce46ff9ee0fcbaff30c094"
+        }
+      ],
+      "grants_admission": false,
+      "request": {
+        "schema_version": "tos_local_source_command_v1",
+        "operation": "record.revise",
+        "fields": {
+          "expression_claim_refs": [
+            "tos.claim.topology.work-expression.friedrich-nietzsche.zur-genealogie-der-moral.has-expression.de-naumann-1892-second",
+            "tos.claim.topology.work-expression.friedrich-nietzsche.zur-genealogie-der-moral.has-expression.ru-svasyan-mysl-1996",
+            "tos.claim.topology.work-expression.friedrich-nietzsche.zur-genealogie-der-moral.has-expression.de-naumann-1887"
+          ]
+        },
+        "forms": [
+          {
+            "field_id": "metadata.preferred-name",
+            "form_id": "tos.form.metadata.c3e136cbaaf85daa744bdc1e9bbc122d27568f1e82295f841f40af3cd01b7dfd"
+          },
+          {
+            "field_id": "metadata.source-note",
+            "form_id": "tos.form.metadata.098d5fb504e50595e2f8e4a651572c20208425efcff401824fd2325c12f833e0"
+          },
+          {
+            "field_id": "metadata.variant-name:0",
+            "form_id": "tos.form.metadata.2e47fce7d651eaa4e89c5b937516344db5d5765f70a76dc1dec229957ae1b5a3"
+          }
+        ],
+        "reason": "Operator-approved link. The 1887 first edition admitted on 2026-12-24 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references, rights and earlier links keep their values.",
+        "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-24:zur-genealogie-der-moral-1887-expression",
+        "expected_configuration": "sha256:734941da04127c54e3c05e999f039d9e7737adca84fa5237325258590ca4be61",
+        "expected_source": {
+          "digest": "sha256:c391e562919b96c33dcf1e262e9579d589fb33f21e10d461db244f80823b00ef",
+          "id": "tos.work.friedrich-nietzsche.zur-genealogie-der-moral",
+          "version": 7
+        },
+        "expected_revision": "sha256:183da36d8e69037cf2280e85401ebabe61ea53e721d7cde970e65c8ea0383caf",
+        "expected_dependencies": "sha256:f209e73fbf6085367a214e9dbb059d40b043c2308c397ff3fabc34f573bf7287",
+        "expected_publication": "sha256:0247865ba5a6a295e2cd2399686a58bc6142b85e64cfae094eacac9643a6fcfd"
+      },
+      "publication": {
+        "protocol": "tos_selected_source_metadata_v1",
+        "transaction_id": "sha256:026bb326ad8dde5d00bd1138d305119ee2f415986c1c1bbf538bb9f0255e73b7",
+        "selected_files": [
+          "source-revision-history.json",
+          "work.human-forms.json",
+          "work.json"
+        ]
+      }
     }
   ]
 }

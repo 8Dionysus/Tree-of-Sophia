@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.sokrates-und-die-griechische-tragoedie.de-basel-1871.wikimedia-commons-weimar-scan-djvu",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.sokrates-und-die-griechische-tragoedie.basel-1871",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.581cc180b6e3231284a4f82b8f8d0efe4e0a88511607270970dcb4703a8f091b",
+      "relative_path": "payload/source.djvu",
+      "original_basename": "Sokrates und die griechische Tragoedie-Nietzsche-1871.djvu",
+      "media_type": "image/vnd.djvu",
+      "byte_size": 5740369,
+      "sha256": "581cc180b6e3231284a4f82b8f8d0efe4e0a88511607270970dcb4703a8f091b",
+      "fixity_verified_at": "2026-12-24T06:23:48Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.sokrates-und-die-griechische-tragoedie.basel-1871.wikimedia-commons-weimar-scan-djvu.2026-12-23",
+  "rights_ref": "ToS/source-witnesses/works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/rights.json",
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/edition.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/sokrates-und-die-griechische-tragoedie/expressions/de-basel-1871/editions/basel-1871/items/wikimedia-commons-weimar-scan-djvu/source-metadata-snapshot.json",
+    "https://commons.wikimedia.org/w/index.php?curid=9636394"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

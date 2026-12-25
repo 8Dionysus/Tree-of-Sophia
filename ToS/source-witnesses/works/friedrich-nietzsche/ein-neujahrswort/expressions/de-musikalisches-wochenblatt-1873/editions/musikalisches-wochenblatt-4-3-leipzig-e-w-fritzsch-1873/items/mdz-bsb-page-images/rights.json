@@ -1,0 +1,161 @@
+{
+  "schema_version": "tos_rights_record_v1",
+  "rights_id": "tos.rights.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873.mdz-bsb-page-images",
+  "scope_refs": [
+    "tos.item.friedrich-nietzsche.ein-neujahrswort.de-musikalisches-wochenblatt-1873.mdz-bsb-page-images",
+    "tos.file.sha256.73f3afe5c9639d23048f0df3bbbd95b8660577d1b4efff03ef240747dc9c37fb",
+    "tos.file.sha256.5c4a1ba2a15fa587adfaeac9abd268c3e925630cdd2cccd3d37e79fdfb7f5e9d"
+  ],
+  "assessment_status": "permission_granted",
+  "rights_statement_uri": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+  "license_uri": null,
+  "jurisdictions_reviewed": [],
+  "source_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/source-metadata-snapshot.json",
+    "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11034608/manifest",
+    "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "ToS/research-packets/foundation-laboratory-2026-07/MDZ_FALL_WAGNER_1888_GOETZEN_1889_LAYERED_RIGHTS_ASSESSMENT.md"
+  ],
+  "layer_assessments": [
+    {
+      "layer_id": "tos.rights.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873.mdz-bsb-page-images.layer.original-work",
+      "layer_role": "original_work",
+      "scope_refs": [
+        "tos.work.friedrich-nietzsche.ein-neujahrswort"
+      ],
+      "rights_statement_uri": null,
+      "license_uri": null,
+      "rights_holder_refs": [],
+      "assessed_at": "2026-12-24T16:59:44Z",
+      "review_status": "unreviewed",
+      "assessment_status": "public_domain_reviewed",
+      "assessment_basis": "law",
+      "jurisdictions_reviewed": [
+        "DE",
+        "US"
+      ],
+      "source_refs": [
+        "ToS/research-packets/foundation-laboratory-2026-07/MDZ_FALL_WAGNER_1888_GOETZEN_1889_LAYERED_RIGHTS_ASSESSMENT.md",
+        "https://www.gesetze-im-internet.de/urhg/__64.html"
+      ],
+      "permissions": [
+        "The historical Work may be treated as public domain in Germany and the United States."
+      ],
+      "restrictions": [
+        "This result covers no scan, no transcription, no translation and no later edition."
+      ],
+      "redistribution_posture": "authorized_with_conditions",
+      "derivative_posture": "allowed_with_conditions",
+      "server_processing_posture": "authorized_with_conditions",
+      "term": {
+        "calculation_status": "expired",
+        "basis": "Nietzsche died in 1900; the German term of seventy years ended with 1970, before 1996.",
+        "starts_on": null,
+        "ends_on": "1970-12-31",
+        "uncertainty": "Only Nietzsche's own text is meant."
+      },
+      "uncertainty": "The calculation follows the assessment the Tree already holds for Der Fall Wagner.",
+      "rationale": "The author and the term are the same as in the cited assessment."
+    },
+    {
+      "layer_id": "tos.rights.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873.mdz-bsb-page-images.layer.page-scan",
+      "layer_role": "digital_scan",
+      "scope_refs": [
+        "tos.item.friedrich-nietzsche.ein-neujahrswort.de-musikalisches-wochenblatt-1873.mdz-bsb-page-images",
+        "tos.file.sha256.73f3afe5c9639d23048f0df3bbbd95b8660577d1b4efff03ef240747dc9c37fb",
+        "tos.file.sha256.5c4a1ba2a15fa587adfaeac9abd268c3e925630cdd2cccd3d37e79fdfb7f5e9d"
+      ],
+      "rights_statement_uri": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+      "license_uri": null,
+      "rights_holder_refs": [],
+      "assessed_at": "2026-12-24T16:59:44Z",
+      "review_status": "unreviewed",
+      "assessment_status": "permission_granted",
+      "assessment_basis": "permission",
+      "jurisdictions_reviewed": [],
+      "source_refs": [
+        "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11034608/manifest",
+        "https://rightsstatements.org/vocab/NoC-NC/1.0/"
+      ],
+      "permissions": [
+        "Non-commercial use of the images, as the library's statement for this object allows."
+      ],
+      "restrictions": [
+        "No commercial use without the library's consent.",
+        "Name the library, the shelfmark and the URN wherever a page is shown.",
+        "Publish no page from this Item until a person has decided on it."
+      ],
+      "redistribution_posture": "authorized_with_conditions",
+      "derivative_posture": "allowed_with_conditions",
+      "server_processing_posture": "local_research_only",
+      "term": {
+        "calculation_status": "not_calculated",
+        "basis": "The use rests on the library's statement. Whether a faithful scan has a term of its own was not examined.",
+        "starts_on": null,
+        "ends_on": null,
+        "uncertainty": "Open."
+      },
+      "uncertainty": "The statement is the library's own and can change. It was read in the manifest and was not discussed with the library.",
+      "rationale": "The same library makes the same statement for Der Fall Wagner, whose assessment the Tree already holds."
+    },
+    {
+      "layer_id": "tos.rights.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873.mdz-bsb-page-images.layer.texts-by-others",
+      "layer_role": "other",
+      "scope_refs": [
+        "tos.edition.friedrich-nietzsche.ein-neujahrswort.musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873"
+      ],
+      "rights_statement_uri": null,
+      "license_uri": null,
+      "rights_holder_refs": [],
+      "assessed_at": "2026-12-24T16:59:44Z",
+      "review_status": "unreviewed",
+      "assessment_status": "not_assessed",
+      "assessment_basis": "not_assessed",
+      "jurisdictions_reviewed": [],
+      "source_refs": [
+        "ToS/source-witnesses/works/friedrich-nietzsche/ein-neujahrswort/expressions/de-musikalisches-wochenblatt-1873/editions/musikalisches-wochenblatt-4-3-leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/source-metadata-snapshot.json"
+      ],
+      "permissions": [],
+      "restrictions": [
+        "Use no text of the issue other than Nietzsche's piece under this record."
+      ],
+      "redistribution_posture": "unknown",
+      "derivative_posture": "unknown",
+      "server_processing_posture": "unknown",
+      "term": {
+        "calculation_status": "not_calculated",
+        "basis": "The other authors of the issue were not examined.",
+        "starts_on": null,
+        "ends_on": null,
+        "uncertainty": "Open."
+      },
+      "uncertainty": "Richard Wagner is one of the authors; the others were not identified.",
+      "rationale": "The page images show more than the Work they are held for."
+    }
+  ],
+  "permissions": [
+    "Local reading for research.",
+    "Non-commercial use of the images, as the library's statement allows.",
+    "Publication of bibliographic metadata, page counts, digests and page addresses."
+  ],
+  "restrictions": [
+    "No page image, crop or file is published.",
+    "No recognized text of the scan is published under this record.",
+    "No commercial use of the images.",
+    "The two pages also print texts by other authors; this record clears none of them."
+  ],
+  "visibility": "local_only",
+  "redistribution_posture": "not_authorized",
+  "derivative_posture": "local_research_only",
+  "assessed_by": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "assessed_at": "2026-12-24T16:59:44Z",
+  "rationale": "The library states that the object is out of copyright and allows non-commercial use only. The Item stays local until a person decides on showing its pages.",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "access_request_ref": null,
+  "record_version": 1,
+  "supersedes_rights_ref": null
+}

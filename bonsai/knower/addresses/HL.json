@@ -1,0 +1,39 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "HL",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.page-image-numbered-unit-page-map.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874",
+   "path": "ToS/source-witnesses/works/friedrich-nietzsche/vom-nutzen-und-nachtheil-der-historie-fuer-das-leben/expressions/de-fritzsch-1874/editions/leipzig-e-w-fritzsch-1874/items/mdz-bsb-page-images/structure/numbered-unit-page-map.json",
+   "sha256": "18c06bccdebd0ab47e91ce607a6fe57c1772551214eb23d4d8c9dc853cdd170d",
+   "revision": "1d8c95e6c1615f3598eff013194bbdacaeefbf9e"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.leipzig-e-w-fritzsch-1874",
+  "first": true,
+  "claim": "tos.claim.work.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.first-publication-chronology",
+  "stage": "fritzsch_first_print",
+  "item": "tos.item.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.de-fritzsch-1874.mdz-bsb-page-images",
+  "epistemic_status": "reported",
+  "review_status": "unreviewed"
+ },
+ "covers": "numbered",
+ "review": {
+  "authority": "model_read_page_images_without_human_repeat",
+  "human": false
+ },
+ "units": [
+  "HL-1",
+  "HL-2",
+  "HL-3",
+  "HL-4",
+  "HL-5",
+  "HL-6",
+  "HL-7",
+  "HL-8",
+  "HL-9",
+  "HL-10"
+ ]
+}
