@@ -29,7 +29,7 @@ const HOME: &str = "ToS/source-witnesses";
 const CONTROL: &str = "ToS/source-witnesses/.metadata-publication.json";
 const TRANSACTIONS: &str = "ToS/source-witnesses/.metadata-transactions";
 const PG_ARCHIVE_HOME: &str = "ToS/source-witnesses/.record-revisions";
-const HISTORY: &str = "source-revision-history.json";
+pub(crate) const HISTORY: &str = "source-revision-history.json";
 const PROTOCOL: &str = "tos_selected_source_metadata_v1";
 const MAX_GENERATION: u64 = 9_007_199_254_740_991;
 const MAX_SIDE: usize = 8 * 1024 * 1024;
@@ -1245,6 +1245,43 @@ fn resolve_retained_record_input_with_reader(
     })
 }
 
+/// What a path carries by its place and name, when it is a record with a revision
+/// history: the identity field, the kind and the schema. An artifact names its own.
+fn native_record_carrier(
+    record_path: &str,
+) -> Option<(&'static str, &'static str, Option<&'static str>)> {
+    if !record_path.starts_with("ToS/source-witnesses/") || record_path.split('/').count() < 4 {
+        return None;
+    }
+    let owner_group = record_path.split('/').nth(2).unwrap_or("");
+    let basename = record_path.rsplit('/').next().unwrap_or("");
+    let corpus = Some("tos_corpus_record_v1");
+    Some(match basename {
+        "agent.json" => ("record_id", "agent", corpus),
+        "place.json" => ("record_id", "place", corpus),
+        "organization.json" => ("record_id", "organization", corpus),
+        "work.json" => ("record_id", "work", corpus),
+        "expression.json" => ("record_id", "expression", corpus),
+        "edition.json" => ("record_id", "edition", corpus),
+        "collection.json" => ("record_id", "collection", corpus),
+        "item.json" => ("record_id", "item", corpus),
+        "link.json" if owner_group == "links" => ("record_id", "link", Some("tos_source_link_v1")),
+        "artifact-witness.json" if owner_group == "artifacts" => ("artifact_id", "artifact", None),
+        "composite-witness.json" if owner_group == "scholarly-composites" => (
+            "composite_id",
+            "composite",
+            Some("tos_scholarly_composite_witness_v1"),
+        ),
+        _ => return None,
+    })
+}
+
+/// Whether the archive of record versions can hold earlier bytes of this path. It
+/// holds none for a manifest, a rights statement or any other file beside a record.
+pub(crate) fn carries_record_history(path: &str) -> bool {
+    native_record_carrier(path).is_some()
+}
+
 fn native_record_history_discriminator(
     record_path: &str,
     record: &Value,
@@ -1252,42 +1289,21 @@ fn native_record_history_discriminator(
     if !record_path.starts_with("ToS/source-witnesses/") || record_path.split('/').count() < 4 {
         return Err(bad("selected native record owner path"));
     }
-    let owner_group = record_path.split('/').nth(2).unwrap_or("");
-    let basename = record_path.rsplit('/').next().unwrap_or("");
-    let (identity_field, kind, schema) = match basename {
-        "agent.json" => ("record_id", "agent", Some("tos_corpus_record_v1")),
-        "place.json" => ("record_id", "place", Some("tos_corpus_record_v1")),
-        "organization.json" => ("record_id", "organization", Some("tos_corpus_record_v1")),
-        "work.json" => ("record_id", "work", Some("tos_corpus_record_v1")),
-        "expression.json" => ("record_id", "expression", Some("tos_corpus_record_v1")),
-        "edition.json" => ("record_id", "edition", Some("tos_corpus_record_v1")),
-        "collection.json" => ("record_id", "collection", Some("tos_corpus_record_v1")),
-        "item.json" => ("record_id", "item", Some("tos_corpus_record_v1")),
-        "link.json" if owner_group == "links" => ("record_id", "link", Some("tos_source_link_v1")),
-        "artifact-witness.json" if owner_group == "artifacts" => {
-            let schema = match text(record, "schema_version")? {
-                "tos_artifact_source_witness_v1" => "tos_artifact_source_witness_v1",
-                "tos_artifact_source_witness_v2" => "tos_artifact_source_witness_v2",
-                _ => {
-                    return Err(ItemRefusal::Unsupported(
-                        "native artifact history schema".into(),
-                    ));
-                }
-            };
-            ("artifact_id", "artifact", Some(schema))
-        }
-        "composite-witness.json" if owner_group == "scholarly-composites" => (
-            "composite_id",
-            "composite",
-            Some("tos_scholarly_composite_witness_v1"),
-        ),
-        _ => {
-            return Err(ItemRefusal::Unsupported(
-                "native record history carrier".into(),
-            ));
-        }
+    let (identity_field, kind, schema) = native_record_carrier(record_path)
+        .ok_or_else(|| ItemRefusal::Unsupported("native record history carrier".into()))?;
+    let schema = match schema {
+        Some(schema) => schema,
+        None => match text(record, "schema_version")? {
+            "tos_artifact_source_witness_v1" => "tos_artifact_source_witness_v1",
+            "tos_artifact_source_witness_v2" => "tos_artifact_source_witness_v2",
+            _ => {
+                return Err(ItemRefusal::Unsupported(
+                    "native artifact history schema".into(),
+                ));
+            }
+        },
     };
-    Ok((identity_field, kind, schema))
+    Ok((identity_field, kind, Some(schema)))
 }
 fn measured_compound_observation(
     reader: NativeCompoundReader<'_>,
@@ -11808,33 +11824,76 @@ mod in_process_compound_schema_tests {
     }
 }
 
+/// A record revised once, with its history and the archive of its first version.
 #[cfg(test)]
-mod record_history_digest_profile_tests {
+pub(crate) mod revised_record_fixture {
     use super::*;
 
-    /// A record at version 2 and the one receipt of its revision. Its request holds
+    pub(crate) const PATH: &str = "ToS/source-witnesses/works/someone/book/work.json";
+    const ID: &str = "tos.work.someone.book";
+
+    fn bytes(value: &Value) -> Vec<u8> {
+        serde_json::to_vec(value).unwrap()
+    }
+    pub(crate) fn first_version() -> Vec<u8> {
+        bytes(&json!({"record_id":ID,"record_version":1,"notes":"a"}))
+    }
+
+    /// The record at version 2 and the one receipt of its revision. The request holds
     /// `1.0`, which JCS writes as `1`; on plain text both digests are the same.
-    fn revised() -> (Value, Value) {
-        let id = "tos.work.example";
+    pub(crate) fn revised() -> (Value, Value) {
         let digest = |value: &Value| canonical_observation(value).unwrap().0;
-        let before = json!({"record_id":id,"record_version":1,"notes":"a"});
-        let after = json!({"record_id":id,"record_version":2,"notes":"b"});
-        let previous = json!({"id":id,"version":1,"digest":digest(&before)});
+        let raw = first_version();
+        let before: Value = serde_json::from_slice(&raw).unwrap();
+        let after = json!({"record_id":ID,"record_version":2,"notes":1.0});
+        let previous = json!({"id":ID,"version":1,"digest":digest(&before)});
+        let revision = digest(&file_refs(&Package::from([("work.json".to_owned(), raw)])));
         let request = json!({
             "operation":"record.revise","command_id":"revise-1","expected_source":previous,
-            "expected_revision":"r","expected_configuration":"c","expected_dependencies":"d",
+            "expected_revision":revision,"expected_configuration":"c","expected_dependencies":"d",
             "reason":"The Tree holds the edition.","fields":{"notes":1.0}
         });
         let receipt = json!({
             "command_id":"revise-1","request_digest":digest(&request),"principal_id":"p",
             "authority_ref":"a","owner_configuration":"c","recorded_at":"2026-12-25T00:00:00Z",
             "reason":"The Tree holds the edition.","previous_source":previous,
-            "source":{"id":id,"version":2,"digest":digest(&after)},"previous_revision":"r",
-            "archive_path":"x","dependencies":"d","changed_fields":["notes"],"forms":[],
+            "source":{"id":ID,"version":2,"digest":digest(&after)},"previous_revision":revision,
+            "archive_path":format!("{HOME}/.record-revisions/{}-{}",
+                Digest256::of_bytes(ID.as_bytes()).to_hex(), hash(&revision).unwrap()),
+            "dependencies":"d","changed_fields":["notes"],"forms":[],
             "grants_admission":false,"request":request
         });
         (after, receipt)
     }
+
+    /// The files of that record, by path.
+    pub(crate) fn files() -> BTreeMap<String, Vec<u8>> {
+        let (record, receipt) = revised();
+        let raw = first_version();
+        let sha = Digest256::of_bytes(&raw);
+        let archive = receipt["archive_path"].as_str().unwrap();
+        let manifest = json!({
+            "schema_version":"tos_source_package_archive_v1","source_path":PATH,
+            "source":receipt["previous_source"],"revision":receipt["previous_revision"],
+            "files":{"work.json":{"sha256":sha.to_prefixed(),"bytes":raw.len(),
+                "blob":format!("{}.blob", sha.to_hex())}}
+        });
+        let history = json!({
+            "schema_version":"tos_source_revision_history_v1","record_id":ID,"receipts":[receipt]
+        });
+        BTreeMap::from([
+            (PATH.to_owned(), bytes(&record)),
+            (PATH.replace("work.json", HISTORY), bytes(&history)),
+            (format!("{archive}/manifest.json"), bytes(&manifest)),
+            (format!("{archive}/{}.blob", sha.to_hex()), raw),
+        ])
+    }
+}
+
+#[cfg(test)]
+mod record_history_digest_profile_tests {
+    use super::revised_record_fixture::revised;
+    use super::*;
 
     fn inspect(record: &Value, receipt: &Value) -> Result<Value, ItemRefusal> {
         let history = json!({
