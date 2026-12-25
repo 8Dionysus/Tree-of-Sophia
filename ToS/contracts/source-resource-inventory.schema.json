@@ -242,7 +242,8 @@
             "scandata_pages_v1",
             "osis_structure_v1",
             "json_members_v1",
-            "jpeg_page_v1"
+            "jpeg_page_v1",
+            "png_page_v1"
           ]
         },
         "summary": {"$ref": "#/$defs/summary"},
@@ -272,6 +273,12 @@
         {"if": {"properties": {"profile": {"const": "jpeg_page_v1"}}},
           "then": {"properties": {
             "media_type": {"const": "image/jpeg"},
+            "resources": {"minItems": 1, "maxItems": 1, "items": {"properties": {
+              "resource_kind": {"const": "image_page"},
+              "locator": {"required": ["page_index", "width_pixels", "height_pixels"]}}}}}}},
+        {"if": {"properties": {"profile": {"const": "png_page_v1"}}},
+          "then": {"properties": {
+            "media_type": {"const": "image/png"},
             "resources": {"minItems": 1, "maxItems": 1, "items": {"properties": {
               "resource_kind": {"const": "image_page"},
               "locator": {"required": ["page_index", "width_pixels", "height_pixels"]}}}}}}},

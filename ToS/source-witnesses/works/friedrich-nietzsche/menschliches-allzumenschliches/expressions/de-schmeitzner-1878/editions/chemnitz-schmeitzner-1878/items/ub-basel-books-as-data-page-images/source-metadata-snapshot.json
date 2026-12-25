@@ -1,0 +1,81 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T17:29:41Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "The library's own export, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow"
+  },
+  "target": "Menschliches, Allzumenschliches. Ein Buch für freie Geister, Chemnitz, Ernst Schmeitzner, 1878",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4475820-0",
+    "gnd": "4475820-0",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "Basel, Universitätsbibliothek",
+    "shelfmark": "UBH if 765:1:1",
+    "slsp_mms_id": "991026054979705501",
+    "digital_object": "UBBS-00171061",
+    "ark": "ark:24630/gbv1ubbsv00171061",
+    "google_books_volume_id": "qLJaZNYm_5MC",
+    "title_as_displayed": "Menschliches, Allzumenschliches : ein Buch für freie Geister",
+    "published": "Chemnitz [etc.], E. Schmeitzner, 1878-1879",
+    "volume_note": "377 S., Bd. 1 (1878)",
+    "record_url": "https://books-as-data.ch/de/detail/id991026054979705501",
+    "image_url": "https://books-as-data.ch/media/iiif/3/gbooks/media_gbooks_UBBS-00171061_{page}.jp2/full/max/0/default.png",
+    "digitized_by": "Google Books, for the Basel University Library",
+    "export": {
+      "file": "id991026054979705501_zipdl.zip",
+      "byte_size": 3978625,
+      "sha256": "ecb1253261b82fd8a4b0d1a2575a24caaf33f71fbd5924b8811abbce694f2036",
+      "made_at": "2026-12-25T17:29:41Z",
+      "holds": "metadata, recognized text and word places; every image in it was a server error"
+    }
+  },
+  "declared_rights": {
+    "statement": "No Copyright - Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/page/NoC-NC/1.0/",
+    "stated_in": "readme_de.txt of the export and https://books-as-data.ch/de/detail/id991026054979705501",
+    "terms_of_use": "https://books-as-data.ch/en/terms-of-use",
+    "terms_read_at": "2026-12-25T18:23:12Z",
+    "terms_sha256": "aec2dd2a8de7eb848bd17f2e96d880c74445e3fd5bb2ad85a3b966d331787315",
+    "terms_say": [
+      "No commercial use of the data.",
+      "No redistribution of the images or the recognized text, in whole or in part, until the embargo ends."
+    ],
+    "embargo_ends": "2040-01-13",
+    "metadata_license": "CC0 1.0"
+  },
+  "files_held": {
+    "images": 388,
+    "byte_size": 1887564268,
+    "media_type": "image/png",
+    "fixity_list_sha256": "a603631501c88c70f6ced8f620cd23bdc9db5e4ca12ef6c55ca4f5ef7d578ea1",
+    "every_image_decoded": true
+  },
+  "title_page_as_read": {
+    "image": 3,
+    "lines": [
+      "MENSCHLICHES,",
+      "ALLZUMENSCHLICHES.",
+      "Ein Buch für freie Geister.",
+      "Dem Andenken Voltaire’s",
+      "geweiht",
+      "zur Gedächtniss-Feier seines Todestages,",
+      "des 30. Mai 1778.",
+      "Von",
+      "Friedrich Nietzsche.",
+      "CHEMNITZ 1878.",
+      "Verlag von Ernst Schmeitzner."
+    ]
+  },
+  "layout": {
+    "text": "images 9–385, printed pages [1]–377",
+    "image_minus_printed_page": 8,
+    "missing_printed_pages": [],
+    "numbered_sections": "1–638"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

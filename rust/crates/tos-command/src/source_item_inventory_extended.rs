@@ -398,13 +398,20 @@ fn djvu_inventory(raw: &[u8], entry: &Value) -> SourceCommandResult<Value> {
 }
 
 /// One page image per file: the manifest's file order carries the page order of the Item.
-fn jpeg_inventory(raw: &[u8], entry: &Value) -> SourceCommandResult<Value> {
-    let Some(("image/jpeg", width, height)) = crate::source_media_bridge::image_header(raw) else {
-        return Err(SourceCommandError::Invalid("JPEG page header"));
+fn page_image_inventory(
+    raw: &[u8],
+    entry: &Value,
+    media_type: &str,
+    profile: &str,
+) -> SourceCommandResult<Value> {
+    let Some((_, width, height)) =
+        crate::source_media_bridge::image_header(raw).filter(|(found, _, _)| *found == media_type)
+    else {
+        return Err(SourceCommandError::Invalid("page image header"));
     };
     Ok(profile_value(
         entry,
-        "jpeg_page_v1",
+        profile,
         json!({"resource_count":1,"page_count":1,"distinct_page_geometry_count":1}),
         vec![
             json!({"resource_id":"image-page-0001","resource_kind":"image_page",
@@ -994,7 +1001,8 @@ fn legacy_file_inventory(
     match media_type {
         "application/pdf" => pdf_inventory(raw, entry, deadline, cancelled),
         "image/vnd.djvu" => djvu_inventory(raw, entry),
-        "image/jpeg" => jpeg_inventory(raw, entry),
+        "image/jpeg" => page_image_inventory(raw, entry, media_type, "jpeg_page_v1"),
+        "image/png" => page_image_inventory(raw, entry, media_type, "png_page_v1"),
         "application/vnd.djvu+xml" => djvu_xml_inventory(raw, entry),
         "application/gzip" if relative_path.ends_with(".abbyy.xml.gz") => {
             abbyy_inventory(raw, entry, deadline, cancelled)
@@ -2287,8 +2295,37 @@ mod tests {
 
         let entry =
             json!({"file_id":"tos.file.sha256.fixture","sha256":"","media_type":"image/jpeg"});
-        assert!(jpeg_inventory(&page[..12], &entry).is_err());
-        assert!(jpeg_inventory(b"\x89PNG\r\n\x1a\n", &entry).is_err());
+        let read = |raw: &[u8]| page_image_inventory(raw, &entry, "image/jpeg", "jpeg_page_v1");
+        assert!(read(&page[..12]).is_err());
+        assert!(read(&png_page(1200, 1800)).is_err());
+    }
+
+    fn png_page(width: u32, height: u32) -> Vec<u8> {
+        let mut page = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+        page.extend_from_slice(&width.to_be_bytes());
+        page.extend_from_slice(&height.to_be_bytes());
+        page.extend_from_slice(&[8, 2, 0, 0, 0]);
+        page
+    }
+
+    #[test]
+    fn png_page_profile_reads_the_page_size_from_the_first_chunk() {
+        let page = png_page(1656, 2560);
+        let inventory = fixture_inventory("image/png", "page.png", &page, "plain_utf8_file_v1");
+        let file = &inventory["files"][0];
+        assert_eq!(file["profile"], "png_page_v1");
+        assert_eq!(file["summary"]["page_count"], 1);
+        assert_eq!(
+            file["resources"][0]["locator"],
+            json!({"page_index":1,"width_pixels":1656,"height_pixels":2560})
+        );
+
+        let entry =
+            json!({"file_id":"tos.file.sha256.fixture","sha256":"","media_type":"image/png"});
+        let read = |raw: &[u8]| page_image_inventory(raw, &entry, "image/png", "png_page_v1");
+        assert!(read(&page[..18]).is_err());
+        assert!(read(&png_page(0, 2560)).is_err());
+        assert!(read(&[0xFF, 0xD8, 0xFF, 0xD9]).is_err());
     }
 
     #[test]
