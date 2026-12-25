@@ -16,7 +16,12 @@
 // `mapped` (a first edition whose structure map gives the addresses), `stand` (a first edition another stand
 // keeps whole, chapter by chapter), `held` (a first edition held without a structure map), `later` (only a
 // later edition held, which gives no addresses) or `open` (an open witness found and not yet acquired).
-// Whether an edition is the first is read from the Tree's claim of the work's first publication.
+// Whether an edition is the first is read from the Tree's claim of the work's first publication. Where that
+// claim names the first print in words alone, `title_page` names the edition's own claim of its title-page
+// year, by which the stand matched the two.
+//
+// A work the author joined from books printed apart (Menschliches II) lists them as `parts`, each with a
+// siglum of its own (`MA-II-VM`), its Tree work, witness, dating and address file; the whole then has none.
 //
 // `oeuvreIssues` checks the module against itself, its address files, the stand's chronology and the graft
 // map: every entry of the edition's contents placed exactly once, every placed entry in the contents,
@@ -117,6 +122,7 @@ export function witnessIssues(witness,{addresses,file}={}){
     if(typeof witness.first!=='boolean')problems.push('whether the edition is the first');
     if(!text(witness.claim)||!witness.claim.startsWith('tos.claim.'))problems.push('the claim of first publication it is read from');
   }
+  if(witness.title_page!==undefined&&(witness.first!==true||!text(witness.title_page)||!witness.title_page.startsWith('tos.claim.edition.')))problems.push('a title page names the claim by which a first edition was matched');
   if(['mapped','held'].includes(state)&&witness.first!==true)problems.push(`a ${state} witness is a first edition`);
   if(state==='later'&&witness.first!==false)problems.push('a later witness is not a first edition');
   if(state==='mapped'){
@@ -192,6 +198,18 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
     for(const issue of addressesIssues(addresses[siglum],{siglum,kind}))problems.push(`${at}: addresses: ${issue}`);
   };
 
+  // What the Tree holds of a work or of a part of it: its work in the graft map, witness, addresses and dating.
+  const holding=(at,siglum,item)=>{
+    if(!ID.test(item?.work??''))problems.push(`${at}: names no work of the graft map`);
+    else if(identities&&!identities.works?.[item.work])problems.push(`${at}: work ${item.work} is not in the graft map`);
+    addressFile(at,siglum,item?.addresses,'work');
+    if(item?.witness!==undefined)for(const issue of witnessIssues(item.witness,{addresses:item.addresses,file:addresses[siglum]}))problems.push(`${at}: witness: ${issue}`);
+    // The first-edition route (TOS-D-0106): an address read from a witness of the Tree is read from a first edition.
+    const file=addresses[siglum];
+    if(file?.source?.tree&&file.witness?.first!==true)problems.push(`${at}: addresses: ${file.witness?.edition} is not a first edition`);
+    if(item?.dating!==undefined)dated(at,item.dating);
+  };
+
   const works=object(module.works)?module.works:{};
   for(const [siglum,work] of Object.entries(works)){
     const at=`work ${siglum}`;
@@ -201,15 +219,16 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
     else if(listed.has(siglum)&&listed.get(siglum)!==work.category)problems.push(`${at}: the edition lists it under ${listed.get(siglum)}`);
     if(!branches[work?.branch])problems.push(`${at}: unknown branch ${work?.branch}`);
     if(!bilingual(work?.title)||!text(work?.title?.de))problems.push(`${at}: title needs de, ru and en`);
-    if(!ID.test(work?.work??''))problems.push(`${at}: names no work of the graft map`);
-    else if(identities&&!identities.works?.[work.work])problems.push(`${at}: work ${work.work} is not in the graft map`);
     if(!bilingual(work?.placement))problems.push(`${at}: placement needs ru and en`);
     for(const part of work?.parts??[]){
       if(!text(part?.prefix)||!part.prefix.startsWith(`${siglum}-`))problems.push(`${at}: part prefix ${part?.prefix}`);
       if(!bilingual(part?.title)||!text(part?.title?.de))problems.push(`${at}: part ${part?.prefix} title needs de, ru and en`);
       const units=addresses[siglum]?.units;
       if(units&&!units.some(unit=>unit.startsWith(`${part.prefix}-`)))problems.push(`${at}: part ${part.prefix} has no unit`);
+      if(part?.work!==undefined)holding(`${at}: part ${part.prefix}`,part.prefix,part);
     }
+    // A part that is a book of its own answers for itself, and the whole then holds nothing beside it.
+    if((work?.parts??[]).some(part=>part?.work!==undefined))for(const key of ['witness','addresses','dating'])if(work[key]!==undefined)problems.push(`${at}: ${key} beside parts that are books of their own`);
     for(const stratum of work?.strata??[]){
       const units=addresses[siglum]?.units??[];
       if(!Array.isArray(stratum?.units)||stratum.units.length!==2||stratum.units.some(unit=>!units.includes(unit)))problems.push(`${at}: stratum units are not the work's observed units`);
@@ -217,12 +236,7 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
       if(!bilingual(stratum?.label))problems.push(`${at}: stratum label needs ru and en`);
       dated(`${at}: stratum`,stratum?.dating);
     }
-    addressFile(at,siglum,work?.addresses,'work');
-    if(work?.witness!==undefined)for(const issue of witnessIssues(work.witness,{addresses:work.addresses,file:addresses[siglum]}))problems.push(`${at}: witness: ${issue}`);
-    // The first-edition route (TOS-D-0106): an address read from a witness of the Tree is read from a first edition.
-    const file=addresses[siglum];
-    if(file?.source?.tree&&file.witness?.first!==true)problems.push(`${at}: addresses: ${file.witness?.edition} is not a first edition`);
-    if(work?.dating!==undefined)dated(at,work.dating);
+    holding(at,siglum,work);
   }
 
   const groups=object(module.nachlass)?module.nachlass:{};
@@ -260,16 +274,19 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
 export function loadAddresses(home,module){
   const files={};
   const read=(siglum,path)=>{if(typeof path==='string'&&existsSync(join(home,path)))files[siglum]=JSON.parse(readFileSync(join(home,path),'utf8'));};
-  for(const [siglum,work] of Object.entries(module?.works??{}))read(siglum,work?.addresses);
+  for(const [siglum,work] of Object.entries(module?.works??{})){
+    read(siglum,work?.addresses);
+    for(const part of work?.parts??[])read(part?.prefix,part?.addresses);
+  }
   for(const [key,group] of Object.entries(module?.nachlass??{}))read(key,group?.addresses);
   return files;
 }
 
-/** How much of the oeuvre's address space is observed: works and groups with their units listed, and the units. */
+/** How much of the oeuvre's address space is observed: works (whole or by their parts) and groups with their units listed, and the units. */
 export function addressCoverage(module,addresses){
   const count=(entries)=>{
-    const all=Object.entries(entries??{}),observed=all.filter(([siglum])=>addresses[siglum]);
-    return {all:all.length,observed:observed.length,units:observed.reduce((sum,[siglum])=>sum+addresses[siglum].units.length,0)};
+    const all=Object.entries(entries??{}).map(([siglum,entry])=>[siglum,...(entry?.parts??[]).map(part=>part.prefix)].filter(key=>addresses[key]));
+    return {all:all.length,observed:all.filter(keys=>keys.length).length,units:all.flat().reduce((sum,key)=>sum+addresses[key].units.length,0)};
   };
   return {works:count(module?.works),groups:count(module?.nachlass)};
 }

@@ -10,7 +10,8 @@
 - Guard families: source-first authority, review separation, bounded downstream seams
 - Posture: accepted by explicit operator instruction for the planting
   (2026-12-07); the first-edition route for the addresses of units accepted by
-  the operator's choice on 2026-12-08
+  the operator's choice on 2026-12-08; ten more first editions on that route on
+  2026-12-24
 
 ## Context
 
@@ -52,8 +53,7 @@ everything one author wrote as a reference edition divides it.
 - The branches are the numbering runs of the notebook groups: the edition starts
   the group numbers again at 1 in 1875, 1880, 1882 and 1885, and the planting
   derives the five runs from the observed order rather than authoring them. A
-  work's place on a branch is the stand's proposal by order of composition, its
-  words not yet checked against the first editions' title pages.
+  work's place on a branch is the stand's proposal by order of composition.
 - The chronology dates Nietzsche's lifetime and the notes of every notebook group
   by the year the edition labels the group with, approximate, in the edition's
   words.
@@ -61,8 +61,9 @@ everything one author wrote as a reference edition divides it.
   works and groups have a file format (`addresses/<siglum>.json`) and come only
   by a lawful route: the stand reads no page the site closes to automated
   readers.
-- The graft map resolves the seven works the Tree holds and Zarathustra's four
-  parts to the one Tree work; the others are proposed for minting.
+- The graft map resolves the works the Tree holds, found by their records, and
+  Zarathustra's four parts to the one Tree work; the others are proposed for
+  minting.
 
 ### The route for addresses (2026-12-08)
 
@@ -92,26 +93,54 @@ stays unsent.
   and the numbers a series passes over between two mapped units are listed as
   `skipped`. These numbers have no assigned page in this map. The Tree's maps of *Der Fall
   Wagner* (1888), *Götzen-Dämmerung* (1889) and *Ecce homo* (1908), made the
-  same day (commit `2f2b49a632`) and model-reviewed only, give 12, 139 and 73
-  units. In “Sprüche und Pfeile” the item lacks labels 26–27. Labels 28–36
+  same day and model-reviewed only, give 12, 139 and 73 units. In “Sprüche und Pfeile” the item lacks labels 26–27. Labels 28–36
   appear only on a leaf from another setting. The map leaves all eleven
-  unresolved. The stand uses that revision for its maps and the same contract
-  digests. Each address file identifies the claim behind its first-edition
+  unresolved. Each address file identifies the claim behind its first-edition
   designation and preserves that claim’s epistemic and review status.
-- Every work the route names carries a `witness`: `mapped` (*Jenseits*, *Der
-  Fall Wagner*, *Götzen-Dämmerung*, *Ecce homo*: 523 units together),
-  `stand` (Zarathustra's four parts, kept whole by the Zarathustra stand from
-  the DTA first editions; the first print of part IV was private, so the stand's
-  1891 witness of it is marked as no first edition), `held` (a first edition
-  held without a structure map; none now), `later` (*Zur Genealogie der Moral*, 1892; *Der Antichrist*,
-  1906) and `open` (*Die Geburt der Tragödie*, 1872, found in the Deutsches
-  Textarchiv by an earlier discovery and not acquired; the archive did not answer
-  on 2026-12-08).
-- The same claims date the ten works and parts they cover by first publication,
-  a named facet of a work's time, with each claim's ordering warning kept as the
+- Every work the route names carries a `witness`: `mapped` (a first edition
+  whose structure map gives the addresses), `stand` (Zarathustra's four parts,
+  kept whole by the Zarathustra stand from the DTA first editions; the first
+  print of part IV was private, so the stand's 1891 witness of it is marked as
+  no first edition), `held` (a first edition held without a structure map),
+  `later` (only a later edition held) and `open` (an open witness found and not
+  yet acquired).
+- The same claims date the works and parts they cover by first publication, a
+  named facet of a work's time, with each claim's ordering warning kept as the
   situation's note. Wikidata stays unused.
 - The notebooks have no first editions. Their addresses, and those of the works
   the Tree holds no first edition of, stay open.
+
+### Ten more first editions (2026-12-24)
+
+The operator asked that the Knower feed on all of Nietzsche's works. Ten first
+editions were read into the Tree for it: *Sokrates und die griechische
+Tragoedie* (1871), *Die Geburt der Tragödie* (1872), *David Strauss* (1873),
+*Ein Neujahrswort* (1873), *Vom Nutzen und Nachtheil der Historie* (1874),
+*Schopenhauer als Erzieher* (1874), *Vermischte Meinungen und Sprüche* (1879),
+*Der Wanderer und sein Schatten* (1880), *Morgenröthe* (1881) and *Zur
+Genealogie der Moral* (1887). The stand is grafted at the Tree revision that
+holds them.
+
+- The route reads several claim files, one for each batch of first-publication
+  claims, and each is a source of its own in the chronology. It reads the
+  section maps made on page images (TOS-D-0109) as it reads the hierarchical
+  ones.
+- *Menschliches, Allzumenschliches* II is one entry of the edition and two works
+  of the Tree: the author joined it in 1886 from two books printed apart. The
+  entry lists them as `parts`, `MA-II-VM` and `MA-II-WS`, and each part has its
+  own Tree work, witness, dating and address file. The whole has none, and the
+  preface of 1886 stays open.
+- The claim for *Zur Genealogie der Moral* gives 1887 and names the print by its
+  label alone, without an edition record. The held Naumann edition counts as
+  that print because its own claim gives 1887 as the year on its title page. The
+  route names this claim, the planting stops when the two years differ, and the
+  witness keeps it as `title_page`. It is the stand's inference; the Tree's
+  claim stays as recorded.
+- Twelve works and parts are now `mapped`, with 1986 units; two first prints
+  without numbered sections are `held`; *Der Antichrist* (1906) alone is
+  `later`; none is `open`. Nineteen works and parts are dated. *Morgenröthe*
+  306–308 have no address, because the mapped scan lacks their page. No person
+  has checked any map.
 
 ## Options Considered
 
@@ -138,6 +167,13 @@ edition where the first is not held (the 1892 *Genealogie*, whose numbering a
 reader might trust) would fill more addresses sooner and blur which edition a
 unit was read from.
 
+For *Menschliches* II: one address file for the whole entry would need two
+sources and two witnesses in one record, and one witness for the whole would
+claim that a volume of 1886 was first printed in 1879 or 1880. For the
+*Genealogie*: a new version of the Tree's claim that names the edition would
+settle the match in the Tree itself. It is the source owner's step and stays
+possible; the witness then no longer needs its `title_page`.
+
 ## Rationale
 
 A thought followed through time needs the whole oeuvre placed before any reading:
@@ -152,7 +188,7 @@ edition's numbering keeps them out of the stand's interpretation.
 `node bonsai/lib/cli.mjs check knower` checks the oeuvre against its chronology
 and graft map, its address files and witnesses against the first-edition route,
 and the planted modules and address files against the review folder and the
-Tree records they are read from; the export gives 188 unreviewed claims. The
+Tree records they are read from; the export gives 197 unreviewed claims. The
 repository tests discover its manifest on disk. The site has no Knower page,
 browser registration or loader. A test checks the browser registry against
 the world’s list of open stands.

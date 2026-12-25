@@ -28,7 +28,17 @@
   "tree-first-publication": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/2f2b49a632f9393014c3bb477007f38dc8684380/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/64763d765e7c2eec7266c99865856326475c300b/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
+  },
+  "tree-first-publication-2026-12-24": {
+   "short": "ToS",
+   "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24)",
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/64763d765e7c2eec7266c99865856326475c300b/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl"
+  },
+  "tree-first-publication-2026-12-24-munich": {
+   "short": "ToS",
+   "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24-munich)",
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/64763d765e7c2eec7266c99865856326475c300b/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl"
   }
  },
  "lives": {
@@ -66,6 +76,262 @@
    },
    "sources": [
     "wikidata-friedrich-nietzsche"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-gt": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Рождение трагедии",
+    "en": "First publication: The Birth of Tragedy"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1872",
+    "source_wording": {
+     "text": "1872",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.die-geburt-der-tragoedie-aus-dem-geiste.first-publication-chronology, этап fritzsch_first_print: 1872. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.die-geburt-der-tragoedie-aus-dem-geiste.first-publication-chronology, stage fritzsch_first_print: 1872. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле. Он датирует текст первого издания, а не частично изменённое второе издание 1878 года и не издание с поздним предисловием.",
+    "en": "The year is the year on the title page. It dates the text of the first edition, not the partly altered second edition of 1878, nor the edition with the later preface."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24-munich"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-ds": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Давид Штраус, исповедник и писатель",
+    "en": "First publication: David Strauss, the Confessor and the Writer"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1873",
+    "source_wording": {
+     "text": "1873",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.david-strauss-der-bekenner-und-der-schriftsteller.first-publication-chronology, этап fritzsch_first_print: 1873. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.david-strauss-der-bekenner-und-der-schriftsteller.first-publication-chronology, stage fritzsch_first_print: 1873. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле одного лишь первого выпуска. Он не датирует ни серию в целом, ни её поздние собрания.",
+    "en": "The year is the year on the title page of the first piece alone. It dates neither the series as a whole nor its later collected editions."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24-munich"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-hl": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: О пользе и вреде истории для жизни",
+    "en": "First publication: On the Uses and Disadvantages of History for Life"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1874",
+    "source_wording": {
+     "text": "1874",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.first-publication-chronology, этап fritzsch_first_print: 1874. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben.first-publication-chronology, stage fritzsch_first_print: 1874. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле одного лишь второго выпуска. Он не датирует ни серию в целом, ни её поздние собрания.",
+    "en": "The year is the year on the title page of the second piece alone. It dates neither the series as a whole nor its later collected editions."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24-munich"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-se": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Шопенгауэр как воспитатель",
+    "en": "First publication: Schopenhauer as Educator"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1874",
+    "source_wording": {
+     "text": "1874",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.schopenhauer-als-erzieher.first-publication-chronology, этап schmeitzner_first_print: 1874. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.schopenhauer-als-erzieher.first-publication-chronology, stage schmeitzner_first_print: 1874. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле одного лишь третьего выпуска. Он не датирует ни серию в целом, ни её поздние собрания.",
+    "en": "The year is the year on the title page of the third piece alone. It dates neither the series as a whole nor its later collected editions."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24-munich"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-nj": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Новогоднее слово",
+    "en": "First publication: A New Year’s Word"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1873",
+    "source_wording": {
+     "text": "1873",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.ein-neujahrswort.first-publication-chronology, этап musikalisches_wochenblatt_first_print: 1873. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.ein-neujahrswort.first-publication-chronology, stage musikalisches_wochenblatt_first_print: 1873. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год прочитан в заголовке номера, датированного 17 января 1873 года. Эту дату еженедельник ставит себе сам; день, когда номер дошёл до читателей, не выяснялся.",
+    "en": "The year is read from the head of the issue, which is dated 17 January 1873. That is the date the weekly gives itself; the day it reached its readers was not looked for."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24-munich"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-ma-ii-vm": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Смешанные мнения и изречения",
+    "en": "First publication: Assorted Opinions and Maxims"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1879",
+    "source_wording": {
+     "text": "1879",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.vermischte-meinungen-und-sprueche.first-publication-chronology, этап schmeitzner_first_print: 1879. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.vermischte-meinungen-und-sprueche.first-publication-chronology, stage schmeitzner_first_print: 1879. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год датирует отдельную книгу 1879 года. Он не датирует ни первую часть «Человеческого, слишком человеческого», ни поздний второй том, принявший этот текст.",
+    "en": "The year dates the separate book of 1879. It dates neither the first part of Menschliches, Allzumenschliches nor the later second volume that took this text in."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-ma-ii-ws": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Странник и его тень",
+    "en": "First publication: The Wanderer and His Shadow"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1880",
+    "source_wording": {
+     "text": "1880",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.der-wanderer-und-sein-schatten.first-publication-chronology, этап schmeitzner_first_print: 1880. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.der-wanderer-und-sein-schatten.first-publication-chronology, stage schmeitzner_first_print: 1880. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле. Отчёт издателя, переплетённый вместе с экземпляром, датирован декабрём 1879 года и говорит, что книга выходит из печати вместе с ним, так что она могла продаваться до 1880 года. Продажа до 1880 года не утверждается: датированного извещения о продаже не найдено.",
+    "en": "The year is the year on the title page. The publisher's report bound into the copy is dated December 1879 and says that the book leaves the press with it, so the book may have been on sale before 1880. No sale before 1880 is claimed, because no dated notice of sale was found."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24-munich"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-m": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Утренняя заря",
+    "en": "First publication: Daybreak"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1881",
+    "source_wording": {
+     "text": "1881",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.morgenroethe.first-publication-chronology, этап schmeitzner_first_print: 1881. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.morgenroethe.first-publication-chronology, stage schmeitzner_first_print: 1881. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год датирует текст без позднего предисловия. Он не датирует записи, из которых выросла книга.",
+    "en": "The year dates the text without the later preface. It does not date the notes the book grew from."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24"
    ],
    "footing": "medium",
    "epistemic": "reported"
@@ -217,8 +483,8 @@
     }
    },
    "statement": {
-    "ru": "Утверждение Древа tos.claim.work.zur-genealogie-der-moral.first-publication-chronology: 1887. Утверждение не проверено человеком.",
-    "en": "The Tree's claim tos.claim.work.zur-genealogie-der-moral.first-publication-chronology: 1887. No person has reviewed the claim."
+    "ru": "Утверждение Древа tos.claim.work.zur-genealogie-der-moral.first-publication-chronology, этап naumann_first_print_e40: 1887. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.zur-genealogie-der-moral.first-publication-chronology, stage naumann_first_print_e40: 1887. No person has reviewed the claim."
    },
    "note": {
     "ru": "Первая печать 1887 года отлична от точного локального экземпляра второго издания 1892 года и от хронологии рукописи, корректурных листов и критического текста.",
@@ -290,6 +556,38 @@
    },
    "sources": [
     "tree-first-publication"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-sgt": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Сократ и греческая трагедия",
+    "en": "First publication: Socrates and Greek Tragedy"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1871",
+    "source_wording": {
+     "text": "1871",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.sokrates-und-die-griechische-tragoedie.first-publication-chronology, этап basel_private_print: 1871, частная печать. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.sokrates-und-die-griechische-tragoedie.first-publication-chronology, stage basel_private_print: 1871, a private print. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Это год печати, которую Nietzsche Source числит частной. Он не датирует ни первое публичное появление этого текста, ни родственный текст в «Рождении трагедии».",
+    "en": "The year is the year of a print that Nietzsche Source lists as private. It does not date the first public appearance of this text, nor the related text in Die Geburt der Tragödie."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-24"
    ],
    "footing": "medium",
    "epistemic": "reported"

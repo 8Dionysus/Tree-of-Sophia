@@ -488,8 +488,12 @@ Tree work it stands for in the graft map and the stand's placement on its
 branch, and, where the stand's first-edition route names it, its `witness` —
 `mapped`, `stand`, `held`, `later` or `open`, with the Tree edition and whether
 the Tree's claim of first publication names that edition as a stage — and its
-`dating`, the situation of its first publication; `nachlass` keys each notebook group (`NF-1881,11`) with its year, number,
-branch and dating; `rings` hold what the stand keeps apart: a declared ring
+`dating`, the situation of its first publication. Where the claim names the
+first print in words alone, the witness also gives `title_page`, the edition's
+own claim of its title-page year by which the stand matched the two. A work
+joined from books printed apart lists them as `parts`, each with a siglum of its
+own (`MA-II-VM`), its Tree work, witness, dating and addresses. `nachlass` keys
+each notebook group (`NF-1881,11`) with its year, number, branch and dating; `rings` hold what the stand keeps apart: a declared ring
 names its sigla, a gap says what the edition does not hold, an exclusion says
 why. `branches` are derived from the edition's own divisions, for Nietzsche the
 runs in which the notebook groups are numbered from 1 again.
@@ -513,8 +517,7 @@ The modules are written by
 [`review/knower/plant.mjs`](review/knower/plant.mjs) from the observed contents,
 the stand's authored catalogue and the Tree records its first-edition route
 names; `cli.mjs check knower` reports a module or address file that no longer
-equals what they give. Nothing here is admitted to the
-Tree.
+equals what they give. Nothing here is admitted to the Tree.
 
 ### Graft map (`tos.bonsai.identities.v1`)
 

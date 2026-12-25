@@ -10,12 +10,13 @@
 // writes bonsai/knower/:
 //
 //   oeuvre.json       every entry of the edition's contents placed once: a work under its category and
-//                     branch with what the Tree holds of it, a notebook group under the branch of its
-//                     numbering run, or a ring
+//                     branch with what the Tree holds of it (or of each book it was joined from), a
+//                     notebook group under the branch of its numbering run, or a ring
 //   chronology.json   Nietzsche's lifetime, the notes of every notebook group, dated by the year the edition
 //                     labels the group with, and the first publication of every work the Tree has a claim for
 //   identities.json   the graft map: the Tree work each entry stands for, resolved or to mint
-//   addresses/<siglum>.json  the units of a work whose first edition the Tree has mapped
+//   addresses/<siglum>.json  the units of a work, or of a book a work was joined from, whose first
+//                     edition the Tree has mapped
 //
 // The branches are the numbering runs of the notebook groups: the edition numbers the groups from 1 and
 // starts again at 1 several times, and each run is a branch. Nothing about the branches is authored but
@@ -23,8 +24,8 @@
 // --check compares the stored modules with what the review folder gives and fails on any difference.
 
 import {createHash} from 'node:crypto';
-import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
-import {basename,dirname,join} from 'node:path';
+import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {basename,dirname,join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ADDRESSES_SCHEMA,groupOf,OEUVRE_SCHEMA} from '../../lib/oeuvre.mjs';
 
@@ -38,28 +39,37 @@ const LIFETIME=`tos.biographical-phase.${AGENT}.lifetime`;
 const REPOSITORY='https://github.com/8Dionysus/Tree-of-Sophia/blob';
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-/** The Tree's edition records under ToS/source-witnesses/, by id: the expressions each embodies. */
+/** The Tree's edition records under ToS/source-witnesses/, by id: the expressions each embodies and its folder. */
 export function treeEditions(root=join(ROOT,'ToS','source-witnesses')){
   const editions={};
   for(const path of readdirSync(root,{recursive:true})){
     if(basename(path)!=='edition.json')continue;
     const record=read(join(root,path));
-    if(record.record_type==='edition')editions[record.record_id]={expressions:record.embodies_expression_refs??[]};
+    if(record.record_type==='edition')editions[record.record_id]={expressions:record.embodies_expression_refs??[],home:relative(ROOT,dirname(join(root,path)))};
   }
   return editions;
 }
 
 /** The claims of a JSONL claim file, by id. */
 const readClaims=path=>Object.fromEntries(readFileSync(join(ROOT,path),'utf8').split('\n').filter(Boolean).map(line=>JSON.parse(line)).map(claim=>[claim.claim_id,claim]));
+/** The claims an edition record keeps beside it (`publication-claims.jsonl`), by id. */
+const readEditionClaims=home=>readClaims(join(home,'publication-claims.jsonl'));
+/** Whether the Tree holds a work record under this slug. */
+const treeHolds=slug=>{
+  const path=join(ROOT,'ToS','source-witnesses','works',AGENT,slug,'work.json');
+  return existsSync(path)&&read(path).record_id===`tos.work.${AGENT}.${slug}`;
+};
 const readStand=id=>read(join(ROOT,'bonsai',id,'witnesses.json'));
 
 /**
  * The series of a structure map, each with its unit starts: a flat map is one series; a hierarchical map
  * (chapters numbered each from 1) has its own, in their order. A series named `main` is the work itself.
  */
+const seriesInOrder=map=>[...map.series].sort((a,b)=>a.series_sequence-b.series_sequence).map(series=>({name:series.series_key,starts:series.unit_starts}));
 const MAP_SERIES={
   tos_numbered_unit_page_map_v1:map=>[{name:'main',starts:map.unit_starts}],
-  tos_hierarchical_source_numbered_unit_page_map_v1:map=>[...map.series].sort((a,b)=>a.series_sequence-b.series_sequence).map(series=>({name:series.series_key,starts:series.unit_starts})),
+  tos_hierarchical_source_numbered_unit_page_map_v1:seriesInOrder,
+  tos_page_image_numbered_unit_page_map_v1:seriesInOrder,
 };
 const mapItem=map=>map.item_ref??map.address_witness?.item_ref;
 
@@ -82,9 +92,12 @@ export function mapUnits(siglum,series){
 /**
  * What the Tree holds of one work on the first-edition route, from the catalogue's `route` for it: the
  * witness, the address file a mapped first edition gives, and the claim and stage that date it.
- * An edition is first when the work's claim of first publication names it as its stage.
+ * An edition is first when the work's claim of first publication names it as its stage. A claim may name
+ * the first print in words alone, with no edition record; the route then gives `title_page`, the edition's
+ * own claim of the year on its title page, and the edition is first when that year is the stage's. The
+ * witness keeps `title_page`, so the inference stays visible.
  */
-export function witnessOf(siglum,work,route,{claims,editions,revision,readMap=path=>readFileSync(join(ROOT,path)),stand=readStand}){
+export function witnessOf(siglum,work,route,{claims,editions,revision,readMap=path=>readFileSync(join(ROOT,path)),stand=readStand,editionClaims=readEditionClaims}){
   if(route.open)return {witness:{state:'open',...route.open}};
   const claim=claims[route.claim];
   if(!claim)throw new Error(`${siglum}: the Tree has no claim ${route.claim}`);
@@ -92,8 +105,14 @@ export function witnessOf(siglum,work,route,{claims,editions,revision,readMap=pa
   if(!editions[route.edition])throw new Error(`${siglum}: the Tree holds no edition ${route.edition}`);
   const stages=claim.object?.stages??[],stage=route.stage?stages.find(item=>item.stage===route.stage):null;
   if(route.stage&&!stage)throw new Error(`${siglum}: ${route.claim} has no stage ${route.stage}`);
-  const first=stage?stage.edition_ref===route.edition:stages.some(item=>item.edition_ref===route.edition);
-  const witness={edition:route.edition,first,claim:route.claim,...(route.stage?{stage:route.stage}:{})};
+  if(route.title_page){
+    if(!stage||stage.edition_ref)throw new Error(`${siglum}: a title page stands in only for a named stage without an edition record`);
+    const own=editionClaims(editions[route.edition].home)[route.title_page];
+    if(own?.subject_ref!==route.edition||own.predicate!=='title_page_year')throw new Error(`${siglum}: ${route.title_page} is no claim of the title-page year of ${route.edition}`);
+    if(own.object!==stage.date)throw new Error(`${siglum}: the title page of ${route.edition} gives ${own.object}, the stage ${stage.stage} ${stage.date}`);
+  }
+  const first=route.title_page?true:stage?stage.edition_ref===route.edition:stages.some(item=>item.edition_ref===route.edition);
+  const witness={edition:route.edition,first,claim:route.claim,...(route.stage?{stage:route.stage}:{}),...(route.title_page?{title_page:route.title_page}:{})};
   const dating={claim,stage};
   if(route.stand){
     const witnesses=stand(route.stand),chapters=witnesses.chapters.filter(chapter=>chapter.key.startsWith(`${route.part}.`)).length;
@@ -175,8 +194,18 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
   const branchOfGroup=new Map(runs.flatMap(run=>run.groups.map(item=>[item.key,run.id])));
 
   const route=catalogue.first_editions,revision=manifest.graft.tree_revision;
-  const claims=readClaims(route.claims),editions=treeEditions(),SOURCE='tree-first-publication';
-  for(const siglum of Object.keys(route.works))if(!catalogue.works[siglum])throw new Error(`${siglum}: the first-edition route names a work the catalogue does not`);
+  const editions=treeEditions(),claims={},claimSources={},claimSource={};
+  // Each batch of first-publication claims is a source of its own; the first lies in the folder itself, a later one in a dated subfolder.
+  for(const path of route.claims){
+    const batch=basename(dirname(path)),key=batch==='first-publication'?'tree-first-publication':`tree-first-publication-${batch}`;
+    claimSources[key]={short:'ToS',title:`Tree of Sophia: claims of the first publication of Nietzsche’s works${batch==='first-publication'?'':` (${batch})`}`,url:`${REPOSITORY}/${revision}/${path}`};
+    for(const [id,claim] of Object.entries(readClaims(path))){
+      if(claims[id])throw new Error(`${id}: two claim files give it`);
+      claims[id]=claim;claimSource[id]=key;
+    }
+  }
+  const routed=new Set(Object.entries(catalogue.works).flatMap(([siglum,work])=>[siglum,...(work.parts??[]).map(part=>part.prefix)]));
+  for(const siglum of Object.keys(route.works))if(!routed.has(siglum))throw new Error(`${siglum}: the first-edition route names a work the catalogue does not`);
   const works={},nachlass={},groupSituations={},workSituations={},addressFiles={};
   for(const entry of entries){
     if(holds(entry.category)==='works'){
@@ -184,14 +213,21 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
       if(!authored)throw new Error(`${entry.siglum}: the edition lists it among the works and the catalogue does not name it`);
       if(!branches[authored.branch])throw new Error(`${entry.siglum}: branch ${authored.branch} is no numbering run`);
       const work={category:entry.category,branch:authored.branch,title:{de:entry.label,ru:authored.title.ru,en:authored.title.en},work:authored.work,placement:authored.placement};
-      const held=route.works[entry.siglum]?witnessOf(entry.siglum,work,route.works[entry.siglum],{claims,editions,revision}):{};
-      if(held.witness)work.witness=held.witness;
-      if(held.addresses){work.addresses=`addresses/${entry.siglum}.json`;addressFiles[`addresses/${entry.siglum}`]=held.addresses;}
-      if(held.dating){
-        const key=`tos.historical-event.${AGENT}.first-publication-${entry.siglum.toLowerCase()}`;
-        workSituations[key]=firstPublication(entry.siglum,work,held.dating,{warning:route.warnings_ru[authored.work],source:SOURCE});
-        work.dating=key;
-      }
+      // What the Tree holds of a work, or of one of the books it was joined from: each has a siglum of its own.
+      const hold=(siglum,item)=>{
+        const held=route.works[siglum]?witnessOf(siglum,item,route.works[siglum],{claims,editions,revision}):{};
+        if(held.witness)item.witness=held.witness;
+        if(held.addresses){item.addresses=`addresses/${siglum}.json`;addressFiles[`addresses/${siglum}`]=held.addresses;}
+        if(held.dating){
+          const warning=route.warnings_ru[item.work],key=`tos.historical-event.${AGENT}.first-publication-${siglum.toLowerCase()}`;
+          if(!warning)throw new Error(`${siglum}: the claim's warning has no Russian wording`);
+          workSituations[key]=firstPublication(siglum,item,held.dating,{warning,source:claimSource[held.dating.claim.claim_id]});
+          item.dating=key;
+        }
+        return item;
+      };
+      hold(entry.siglum,work);
+      if(authored.parts)work.parts=authored.parts.map(part=>hold(part.prefix,{prefix:part.prefix,title:part.title,work:part.work}));
       works[entry.siglum]=work;
     }else if(holds(entry.category)==='groups'){
       const {year,group}=groupOf(entry.siglum),dating=situationOf(entry.siglum);
@@ -217,8 +253,8 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
   const oeuvre={
     schema:OEUVRE_SCHEMA,bonsai:STAND,author:catalogue.author,checked,
     posture:{
-      ru:'Основа бонсая «Познающий»: всё, что написал Ницше, так, как его делит справочное издание, — произведения по категориям издания, группы посмертных записей, письма и то, чего издание не держит, — каждое со своей сиглой. Сигла — локатор: модуль не держит текста. Ветви — серии нумерации групп записей; место произведения на ветви — предложение стенда. У произведения указано, что держит Древо: первое издание с картой его разделов, первое издание, которое целиком держит другой стенд, первое издание без карты, только позднее издание или найденный открытый свидетель. Адреса единиц читаются только по картам первых изданий; остальные адреса и адреса групп записей открыты.',
-      en:'The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open.'},
+      ru:'Основа бонсая «Познающий»: всё, что написал Ницше, так, как его делит справочное издание, — произведения по категориям издания, группы посмертных записей, письма и то, чего издание не держит, — каждое со своей сиглой. Сигла — локатор: модуль не держит текста. Ветви — серии нумерации групп записей; место произведения на ветви — предложение стенда. У произведения указано, что держит Древо: первое издание с картой его разделов, первое издание, которое целиком держит другой стенд, первое издание без карты, только позднее издание или найденный открытый свидетель. Если произведение составлено из книг, вышедших порознь, это указано у каждой книги. Адреса единиц читаются только по картам первых изданий; остальные адреса и адреса групп записей открыты.',
+      en:'The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Where a work was joined from books that came out apart, each book says this for itself. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open.'},
     first_edition_route:route.posture,
     edition:{...catalogue.edition,contents:{source:contents.source,entries}},
     placement_posture:catalogue.placement_posture,
@@ -234,7 +270,7 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
     sources:{
       'wikidata-friedrich-nietzsche':{short:'Wikidata',title:'Friedrich Nietzsche (Q9358)',url:'https://www.wikidata.org/wiki/Q9358'},
       'ekgwb-contents':{short:'eKGWB',title:`Nietzsche Source, eKGWB: contents (observed ${checked})`,url:contents.source.url},
-      [SOURCE]:{short:'ToS',title:'Tree of Sophia: claims of the first publication of Nietzsche’s works',url:`${REPOSITORY}/${revision}/${route.claims}`},
+      ...claimSources,
     },
     lives:{[AGENT]:LIFETIME},
     compositions:{works:{}},
@@ -247,13 +283,13 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
     },
   };
 
-  const resolved=new Set(catalogue.resolved);
+  const placed=Object.values(works).flatMap(work=>[work,...(work.parts??[])]);
   const identities={
     schema:'tos.bonsai.identities.v1',bonsai:STAND,
-    checked:{tree_revision:manifest.graft.tree_revision,date:checked,basis:{
+    checked:{tree_revision:manifest.graft.tree_revision,date:manifest.graft.grafted,basis:{
       ru:'Произведения, которые Древо держит в ToS/source-witnesses/works/friedrich-nietzsche/, отмечены как разрешённые; прочие предлагаются к созданию под тем же шаблоном идентичности.',
       en:'Works the Tree holds under ToS/source-witnesses/works/friedrich-nietzsche/ are marked resolved; the others are proposed for minting under the same identity pattern.'}},
-    works:Object.fromEntries([...new Set(Object.values(works).map(work=>work.work))].sort().map(slug=>[slug,{tree:`tos.work.${AGENT}.${slug}`,status:resolved.has(slug)?'resolved':'to-mint'}])),
+    works:Object.fromEntries([...new Set(placed.map(item=>item.work))].sort().map(slug=>[slug,{tree:`tos.work.${AGENT}.${slug}`,status:treeHolds(slug)?'resolved':'to-mint'}])),
     agents:{[AGENT]:{tree:`tos.agent.${AGENT}`,status:'resolved'}},
     places:{},situations:{},
   };
@@ -274,9 +310,10 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   for(const name of differs)console.log(`${name} differs from what the review folder gives`);
   if(!check)for(const [name,module] of Object.entries(planted)){mkdirSync(dirname(join(HOME,name)),{recursive:true});writeFileSync(join(HOME,`${name}.json`),format(module));}
   const {oeuvre}=planted,states={};
-  for(const work of Object.values(oeuvre.works))if(work.witness)states[work.witness.state]=(states[work.witness.state]??0)+1;
+  const items=Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[])]);
+  for(const {witness} of items)if(witness)states[witness.state]=(states[witness.state]??0)+1;
   const units=Object.entries(planted).filter(([name])=>name.startsWith('addresses/')).reduce((sum,[,file])=>sum+file.units.length,0);
   console.log(`${Object.keys(oeuvre.works).length} works, ${Object.keys(oeuvre.nachlass).length} notebook groups, ${Object.keys(oeuvre.branches).length} branches, ${Object.values(oeuvre.rings).reduce((sum,ring)=>sum+(ring.sigla?.length??0),0)} sigla in declared rings`);
-  console.log(`witnesses: ${Object.entries(states).map(([state,count])=>`${state} ${count}`).join(', ')}; ${units} units addressed; ${Object.values(oeuvre.works).filter(work=>work.dating).length} works dated by first publication`);
+  console.log(`witnesses: ${Object.entries(states).map(([state,count])=>`${state} ${count}`).join(', ')}; ${units} units addressed; ${items.filter(item=>item.dating).length} works and parts dated by first publication`);
   process.exit(differs.length?1:0);
 }

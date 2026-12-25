@@ -2,8 +2,8 @@
  "schema": "tos.bonsai.identities.v1",
  "bonsai": "knower",
  "checked": {
-  "tree_revision": "2f2b49a632f9393014c3bb477007f38dc8684380",
-  "date": "2026-12-07",
+  "tree_revision": "64763d765e7c2eec7266c99865856326475c300b",
+  "date": "2026-12-24",
   "basis": {
    "ru": "Произведения, которые Древо держит в ToS/source-witnesses/works/friedrich-nietzsche/, отмечены как разрешённые; прочие предлагаются к созданию под тем же шаблоном идентичности.",
    "en": "Works the Tree holds under ToS/source-witnesses/works/friedrich-nietzsche/ are marked resolved; the others are proposed for minting under the same identity pattern."
@@ -20,7 +20,7 @@
   },
   "david-strauss-der-bekenner-und-der-schriftsteller": {
    "tree": "tos.work.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller",
-   "status": "to-mint"
+   "status": "resolved"
   },
   "der-antichrist": {
    "tree": "tos.work.friedrich-nietzsche.der-antichrist",
@@ -28,6 +28,10 @@
   },
   "der-fall-wagner": {
    "tree": "tos.work.friedrich-nietzsche.der-fall-wagner",
+   "status": "resolved"
+  },
+  "der-wanderer-und-sein-schatten": {
+   "tree": "tos.work.friedrich-nietzsche.der-wanderer-und-sein-schatten",
    "status": "resolved"
   },
   "die-dionysische-weltanschauung": {
@@ -40,7 +44,7 @@
   },
   "die-geburt-der-tragoedie-aus-dem-geiste": {
    "tree": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
-   "status": "to-mint"
+   "status": "resolved"
   },
   "die-geburt-des-tragischen-gedankens": {
    "tree": "tos.work.friedrich-nietzsche.die-geburt-des-tragischen-gedankens",
@@ -60,7 +64,7 @@
   },
   "ein-neujahrswort": {
    "tree": "tos.work.friedrich-nietzsche.ein-neujahrswort",
-   "status": "to-mint"
+   "status": "resolved"
   },
   "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern": {
    "tree": "tos.work.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
@@ -88,7 +92,7 @@
   },
   "morgenroethe": {
    "tree": "tos.work.friedrich-nietzsche.morgenroethe",
-   "status": "to-mint"
+   "status": "resolved"
   },
   "nietzsche-contra-wagner": {
    "tree": "tos.work.friedrich-nietzsche.nietzsche-contra-wagner",
@@ -100,11 +104,11 @@
   },
   "schopenhauer-als-erzieher": {
    "tree": "tos.work.friedrich-nietzsche.schopenhauer-als-erzieher",
-   "status": "to-mint"
+   "status": "resolved"
   },
   "sokrates-und-die-griechische-tragoedie": {
    "tree": "tos.work.friedrich-nietzsche.sokrates-und-die-griechische-tragoedie",
-   "status": "to-mint"
+   "status": "resolved"
   },
   "sokrates-und-die-tragoedie": {
    "tree": "tos.work.friedrich-nietzsche.sokrates-und-die-tragoedie",
@@ -118,9 +122,13 @@
    "tree": "tos.work.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne",
    "status": "to-mint"
   },
+  "vermischte-meinungen-und-sprueche": {
+   "tree": "tos.work.friedrich-nietzsche.vermischte-meinungen-und-sprueche",
+   "status": "resolved"
+  },
   "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben": {
    "tree": "tos.work.friedrich-nietzsche.vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
-   "status": "to-mint"
+   "status": "resolved"
   },
   "zur-genealogie-der-moral": {
    "tree": "tos.work.friedrich-nietzsche.zur-genealogie-der-moral",
