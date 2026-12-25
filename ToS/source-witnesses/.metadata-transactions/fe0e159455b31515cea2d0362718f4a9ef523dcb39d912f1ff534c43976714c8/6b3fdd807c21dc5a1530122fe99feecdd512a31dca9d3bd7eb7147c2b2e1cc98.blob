@@ -1,0 +1,103 @@
+{
+  "schema_version": "tos_source_revision_history_v2",
+  "record_id": "tos.work.friedrich-nietzsche.morgenroethe",
+  "receipts": [
+    {
+      "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:morgenroethe-1887-expression",
+      "request_digest": "sha256:fb023471f7c57fbd20bd2603027acef02e8e09440294087b08446ca51946e096",
+      "request_digest_profile": "jcs1",
+      "principal_id": "model:claude-opus-5-6",
+      "authority_ref": "operator:e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:morgenroethe-1887-expression",
+      "owner_configuration": "sha256:3fb36469c87edaccba285aa999e00ef5924d75763926beb01350c47e1818ca5c",
+      "recorded_at": "2026-12-25T17:37:54.251483573Z",
+      "reason": "Operator-approved link. The 1887 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the earlier link keep their values.",
+      "previous_source": {
+        "id": "tos.work.friedrich-nietzsche.morgenroethe",
+        "version": 1,
+        "digest": "sha256:d6439f68b3385e9d8de403abe22daad221841211fd9821c90bdfa6277d880c97"
+      },
+      "source": {
+        "id": "tos.work.friedrich-nietzsche.morgenroethe",
+        "version": 2,
+        "digest": "sha256:df1c7a3cbcb7a9ff041938ef7e9b1596965c54d133f9c03f127b6bd5cf291ee6"
+      },
+      "previous_revision": "sha256:a3a9442976cfcabe57cfe0cc6c3c33a5133c170f72546aa98e4c744fea60941a",
+      "archive_path": "ToS/source-witnesses/.record-revisions/48d7c7e6e8205ebcd1cffe767116420ec63d3000cdae6ee5384b10f8592cd12b-a3a9442976cfcabe57cfe0cc6c3c33a5133c170f72546aa98e4c744fea60941a",
+      "dependencies": "sha256:27c6f0fcef28e023e1717c0b13bbe5cdfcd19670c4606fae62f8bcda90138d0b",
+      "changed_fields": [
+        "expression_claim_refs"
+      ],
+      "forms": [
+        {
+          "id": "tos.form.metadata.b9ea717b0f68cdd61b4674a1ea4f1e952ab6b086b1700b6e4d6e1dfac0f68ad8",
+          "version": 1,
+          "digest": "sha256:51fb86e9599511acab39d88e3a1549d24ef23b17000eda1303dd7b822c55ba7e"
+        },
+        {
+          "id": "tos.form.metadata.9cbaed8389a39d88f039b3f9a69fab3731a4a5d294c6dd4933e9d5e55d8ba679",
+          "version": 1,
+          "digest": "sha256:73c10ea02e65df8a652caa201c836d73b5a063f21cedcbb5370f51418bc0991d"
+        },
+        {
+          "id": "tos.form.metadata.75318065dd685e8ea05cd9c8016e2567ba0f7be66beb710d3acc4fa71c6eacd8",
+          "version": 1,
+          "digest": "sha256:847ebbbd70b90eec5e87a8997f840637e0d49ea36c3167ea56eafb5c5c31b932"
+        },
+        {
+          "id": "tos.form.metadata.991b69cf38e7c77a7d0c329fba91fa64ae050bf0f88bbc19a0eea52ed511ae57",
+          "version": 1,
+          "digest": "sha256:e726c15085867714ab89b72965a9690b419146fbcafd6ab626e5fdfba5be9daa"
+        }
+      ],
+      "grants_admission": false,
+      "request": {
+        "schema_version": "tos_local_source_command_v1",
+        "operation": "record.revise",
+        "fields": {
+          "expression_claim_refs": [
+            "tos.claim.topology.work-expression.friedrich-nietzsche.morgenroethe.has-expression.de-schmeitzner-1881",
+            "tos.claim.topology.work-expression.friedrich-nietzsche.morgenroethe.has-expression.de-fritzsch-1887"
+          ]
+        },
+        "forms": [
+          {
+            "field_id": "metadata.preferred-name",
+            "form_id": "tos.form.metadata.b9ea717b0f68cdd61b4674a1ea4f1e952ab6b086b1700b6e4d6e1dfac0f68ad8"
+          },
+          {
+            "field_id": "metadata.variant-name:0",
+            "form_id": "tos.form.metadata.9cbaed8389a39d88f039b3f9a69fab3731a4a5d294c6dd4933e9d5e55d8ba679"
+          },
+          {
+            "field_id": "metadata.variant-name:1",
+            "form_id": "tos.form.metadata.75318065dd685e8ea05cd9c8016e2567ba0f7be66beb710d3acc4fa71c6eacd8"
+          },
+          {
+            "field_id": "metadata.source-note",
+            "form_id": "tos.form.metadata.991b69cf38e7c77a7d0c329fba91fa64ae050bf0f88bbc19a0eea52ed511ae57"
+          }
+        ],
+        "reason": "Operator-approved link. The 1887 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the earlier link keep their values.",
+        "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:morgenroethe-1887-expression",
+        "expected_configuration": "sha256:3fb36469c87edaccba285aa999e00ef5924d75763926beb01350c47e1818ca5c",
+        "expected_source": {
+          "digest": "sha256:d6439f68b3385e9d8de403abe22daad221841211fd9821c90bdfa6277d880c97",
+          "id": "tos.work.friedrich-nietzsche.morgenroethe",
+          "version": 1
+        },
+        "expected_revision": "sha256:a3a9442976cfcabe57cfe0cc6c3c33a5133c170f72546aa98e4c744fea60941a",
+        "expected_dependencies": "sha256:27c6f0fcef28e023e1717c0b13bbe5cdfcd19670c4606fae62f8bcda90138d0b",
+        "expected_publication": "sha256:f151d1361ffb0bce53a152ece4a85f3f53e166c9ad2449f65664c272b4b7e4bb"
+      },
+      "publication": {
+        "protocol": "tos_selected_source_metadata_v1",
+        "transaction_id": "sha256:fe0e159455b31515cea2d0362718f4a9ef523dcb39d912f1ff534c43976714c8",
+        "selected_files": [
+          "source-revision-history.json",
+          "work.human-forms.json",
+          "work.json"
+        ]
+      }
+    }
+  ]
+}

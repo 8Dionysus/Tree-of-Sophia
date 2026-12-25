@@ -1,0 +1,48 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "work",
+  "record_id": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+  "preferred_label": "Die Geburt der Tragödie aus dem Geiste der Musik",
+  "variant_labels": [
+    {
+      "value": "Die Geburt der Tragödie",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/4119962-5",
+      "status": "verified"
+    },
+    {
+      "value": "Die Geburt der Tragödie oder Griechenthum und Pessimismus",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/4119962-5",
+      "status": "verified"
+    }
+  ],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/discovery/runs/nietzsche-munich-first-editions-1872-1887.2026-12-24.v1.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1872/editions/leipzig-e-w-fritzsch-1872/items/mdz-bsb-page-images/source-metadata-snapshot.json",
+    "https://d-nb.info/gnd/4119962-5"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "GND",
+      "value": "4119962-5",
+      "source_ref": "https://d-nb.info/gnd/4119962-5",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "responsibility_claim_refs": [
+    "tos.claim.work.die-geburt-der-tragoedie-aus-dem-geiste.authored-by-friedrich-nietzsche"
+  ],
+  "chronology_claim_refs": [
+    "tos.claim.work.die-geburt-der-tragoedie-aus-dem-geiste.first-publication-chronology"
+  ],
+  "expression_claim_refs": [
+    "tos.claim.topology.work-expression.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.has-expression.de-fritzsch-1872",
+    "tos.claim.topology.work-expression.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.has-expression.de-fritzsch-1886"
+  ],
+  "notes": "The identity follows the GND record of the work. The Bonsai of Aesthetics already names the Work by this ID. Sokrates und die griechische Tragoedie of 1871 is a Work of its own in the Tree; the relation of the two texts awaits a claim.",
+  "record_version": 2,
+  "supersedes_ref": null
+}
