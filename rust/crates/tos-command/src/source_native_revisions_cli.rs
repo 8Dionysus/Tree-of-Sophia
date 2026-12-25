@@ -1,4 +1,4 @@
-//! Fixed native caller for the seven maintained record-revision owner schemas.
+//! Fixed native caller for the eight maintained record-revision owner schemas.
 use super::{absolute, capped, digest, exact, text};
 use crate::source_command::{self as cmd, SourceCommandError, SourceCommandResult};
 use crate::source_creation_store::{self as owner, CreationFilesystem};
@@ -502,6 +502,7 @@ impl<T: ReadonlyRecordFiles> ReadonlyRecordFiles for SelectedContextTransport<'_
 
 fn bounded_context_files(
     source_path: &str,
+    configuration_raw: &[u8],
     request_raw: &[u8],
     transport: &mut impl ReadonlyRecordFiles,
     deadline: Instant,
@@ -546,14 +547,29 @@ fn bounded_context_files(
         }
         update_transport_retained_state(transport, &files, deadline, cancelled)?;
     }
+    let mut schema_roots = vec![
+        "ToS/contracts/knowledge-assessment.schema.json",
+        "ToS/contracts/human-form.schema.json",
+        "ToS/contracts/human-form-set.schema.json",
+        "ToS/contracts/human-form-template.schema.json",
+    ];
+    let configuration = cmd::parse(configuration_raw)?;
+    if crate::source_revisions::RevisionFamily::parse(cmd::text(&configuration, "schema_version")?)?
+        == crate::source_revisions::RevisionFamily::WorkExpressionLink
+    {
+        for name in crate::source_revisions::link_scope(&configuration)? {
+            reserve_transport_read_from(transport, 0, &files, name, deadline, cancelled)?;
+            files.insert(
+                name.to_owned(),
+                transport.read(name, 2_097_152, deadline, cancelled)?,
+            );
+            update_transport_retained_state(transport, &files, deadline, cancelled)?;
+        }
+        schema_roots.push(crate::source_revisions::LINK_CLAIM_SCHEMA);
+    }
     for file in crate::source_revisions::collect_readonly_schema_files(
         transport,
-        &[
-            "ToS/contracts/knowledge-assessment.schema.json",
-            "ToS/contracts/human-form.schema.json",
-            "ToS/contracts/human-form-set.schema.json",
-            "ToS/contracts/human-form-template.schema.json",
-        ],
+        &schema_roots,
         deadline,
         cancelled,
     )? {
@@ -773,8 +789,14 @@ fn context_selected_record_from_budgeted_transport<T: ReadonlyRecordFiles>(
     deadline: Instant,
     cancelled: &AtomicBool,
 ) -> SourceCommandResult<cmd::CommandContext> {
-    let mut files =
-        bounded_context_files(source_path, request_raw, transport, deadline, cancelled)?;
+    let mut files = bounded_context_files(
+        source_path,
+        configuration_raw,
+        request_raw,
+        transport,
+        deadline,
+        cancelled,
+    )?;
     if files.len() > cmd::SELECTED_SOURCE_MAX_FILES {
         return Err(SourceCommandError::Invalid(
             "Record revision selected context file budget",
@@ -1322,6 +1344,7 @@ pub(super) fn run(
             | "tos_local_corpus_revision_owner_v2"
             | "tos_local_corpus_revision_owner_v3"
             | "tos_local_native_metadata_revision_owner_v1"
+            | "tos_local_work_expression_link_owner_v1"
     ) {
         return Err(SourceCommandError::Denied(
             "record revision exact protected family",

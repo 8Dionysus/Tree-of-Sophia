@@ -35,8 +35,10 @@ The [README](README.md) explains current source profiles and native operations.
 - Work `expression_claim_refs`, Expression `embodiment_claim_refs` and Edition
   `exemplar_claim_refs` close over retained legacy streams or verified native
   Claims. Their union agrees with `work_ref`, `embodies_expression_refs` and
-  `embodiment_ref`. Topology writes use their compound-operation grant;
-  bibliographic embodiment does not establish textual equivalence.
+  `embodiment_ref`. Topology writes use their compound-operation grant.
+  A Work with a history names an Expression that a batch admitted through the
+  [one-link grant](../../mechanics/growth-cycle/README.md#op-doc-native-work-expression-growth-naming-an-admitted-expression).
+  Bibliographic embodiment does not establish textual equivalence.
 - Native `translated_by` appends to the exact Expression with a separate Claim;
   Collection `contains_work` appends to the Collection without rewriting the
   Work. Preserve legacy streams and actual evidence/review state. Empty
@@ -47,7 +49,9 @@ The [README](README.md) explains current source profiles and native operations.
 - `record-revisions.storage.json` and `metadata-transactions.storage.json`
   select exact immutable historical cuts for reads and restoration. Keep
   curated sources/contracts in Git; bulk retirement follows verified corpus
-  membership and restore. Local payload custody, private R2 permissions and
+  membership and restore. A native revision extends that history on a tagged
+  commit and updates both bindings; its files stay out of the checkout
+  ([route](README.md)). Local payload custody, private R2 permissions and
   publication decisions remain separate obligations.
 - Preserve source/working/bridge language roles, translator/editor attribution
   and uncertainty. Interpretation returns to doctrine, research, candidate
