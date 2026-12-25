@@ -1,0 +1,103 @@
+{
+  "schema_version": "tos_source_revision_history_v2",
+  "record_id": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+  "receipts": [
+    {
+      "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-geburt-der-tragoedie-aus-dem-geiste-1886-expression",
+      "request_digest": "sha256:54833ec49692b0a376c8664a642c408b69263dfd11a0f0fe8c74b8bf60f22cfb",
+      "request_digest_profile": "jcs1",
+      "principal_id": "model:claude-opus-5-6",
+      "authority_ref": "operator:e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-geburt-der-tragoedie-aus-dem-geiste-1886-expression",
+      "owner_configuration": "sha256:f59852d17db332c30a3aa613c7579ea3f83bb8096648e21537516d9017229948",
+      "recorded_at": "2026-12-25T17:39:15.135550441Z",
+      "reason": "Operator-approved link. The 1886 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the earlier link keep their values.",
+      "previous_source": {
+        "id": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+        "version": 1,
+        "digest": "sha256:905cd747c7a5bf18266ce62dbdf12dde7dd96856d2aadd16453ec8945fe74c22"
+      },
+      "source": {
+        "id": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+        "version": 2,
+        "digest": "sha256:f7f3b4b3e61d6b955f8ce7b3aaeac59f10d23bccf8f26f99614be13bbe5ae36e"
+      },
+      "previous_revision": "sha256:f07b41a38ef24438a40b7f1ad14d852dd858e37e49b74364b2090a246e40e3fc",
+      "archive_path": "ToS/source-witnesses/.record-revisions/ae2c148d54bb22f014c2d7e006346db13e8884fa70e577cadcb787a504337f2d-f07b41a38ef24438a40b7f1ad14d852dd858e37e49b74364b2090a246e40e3fc",
+      "dependencies": "sha256:625a2df3a034c788addf9d3a149face62d6af66d0aed76446affcede16f3a3ee",
+      "changed_fields": [
+        "expression_claim_refs"
+      ],
+      "forms": [
+        {
+          "id": "tos.form.metadata.cd4ba0b6ada614b198ff80550eca49e94ac246475c01b711faa7d35657777ec9",
+          "version": 1,
+          "digest": "sha256:91eebab528dfd89e59788c2cd56588a467c0ff72025b69025ab5aefddd856a18"
+        },
+        {
+          "id": "tos.form.metadata.6c5240b869b363452118b8e100585195c04ecde0878c38e44b7c137d75837949",
+          "version": 1,
+          "digest": "sha256:97be700378d894a4c266e1002ad92faed5d7e3ac0b8024d26f17946ae6ed3f22"
+        },
+        {
+          "id": "tos.form.metadata.3be5e12a7878adbe03f482935335ac9ca4445500631693c15009005e29463b82",
+          "version": 1,
+          "digest": "sha256:7f00414d423621a2be9d9bf0a6a72dbc1d3af559ce6472966ed41f4b62d00730"
+        },
+        {
+          "id": "tos.form.metadata.64750cfe1d2fcb6fae97a2c6b457fc25f1d19ff18d9ec51601ea6f5654fdb1fe",
+          "version": 1,
+          "digest": "sha256:4c9c1aabde23085aaa002443c176e7c1d3c77ff2945af25e3f3d29bb7cc3375f"
+        }
+      ],
+      "grants_admission": false,
+      "request": {
+        "schema_version": "tos_local_source_command_v1",
+        "operation": "record.revise",
+        "fields": {
+          "expression_claim_refs": [
+            "tos.claim.topology.work-expression.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.has-expression.de-fritzsch-1872",
+            "tos.claim.topology.work-expression.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.has-expression.de-fritzsch-1886"
+          ]
+        },
+        "forms": [
+          {
+            "field_id": "metadata.preferred-name",
+            "form_id": "tos.form.metadata.cd4ba0b6ada614b198ff80550eca49e94ac246475c01b711faa7d35657777ec9"
+          },
+          {
+            "field_id": "metadata.variant-name:0",
+            "form_id": "tos.form.metadata.6c5240b869b363452118b8e100585195c04ecde0878c38e44b7c137d75837949"
+          },
+          {
+            "field_id": "metadata.variant-name:1",
+            "form_id": "tos.form.metadata.3be5e12a7878adbe03f482935335ac9ca4445500631693c15009005e29463b82"
+          },
+          {
+            "field_id": "metadata.source-note",
+            "form_id": "tos.form.metadata.64750cfe1d2fcb6fae97a2c6b457fc25f1d19ff18d9ec51601ea6f5654fdb1fe"
+          }
+        ],
+        "reason": "Operator-approved link. The 1886 edition admitted on 2026-12-25 names this Work, and one Claim of its topology batch states the relation. Wording, identity, source references and the earlier link keep their values.",
+        "command_id": "e0a2c4df-380e-49fc-9381-cdb9bbebdc55:2026-12-25:die-geburt-der-tragoedie-aus-dem-geiste-1886-expression",
+        "expected_configuration": "sha256:f59852d17db332c30a3aa613c7579ea3f83bb8096648e21537516d9017229948",
+        "expected_source": {
+          "digest": "sha256:905cd747c7a5bf18266ce62dbdf12dde7dd96856d2aadd16453ec8945fe74c22",
+          "id": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+          "version": 1
+        },
+        "expected_revision": "sha256:f07b41a38ef24438a40b7f1ad14d852dd858e37e49b74364b2090a246e40e3fc",
+        "expected_dependencies": "sha256:625a2df3a034c788addf9d3a149face62d6af66d0aed76446affcede16f3a3ee",
+        "expected_publication": "sha256:62534a01bdbe7317e3b188e469e846778ee5575b2bff7b2999a9e058a896d855"
+      },
+      "publication": {
+        "protocol": "tos_selected_source_metadata_v1",
+        "transaction_id": "sha256:3049586a09222a5b79f8a8f5725223fd11914aa3b0ef790d0b1980aa5d62788d",
+        "selected_files": [
+          "source-revision-history.json",
+          "work.human-forms.json",
+          "work.json"
+        ]
+      }
+    }
+  ]
+}
