@@ -97,6 +97,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 | TOS-D-0105 | 2026-12-11 | [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) | `docs/decisions/TOS-D-0105-julia-and-replayable-studies.md` | research | docs | none | source-first authority, owner boundary | accepted by explicit operator instruction |
 | TOS-D-0107 | 2026-12-12 | [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) | `docs/decisions/TOS-D-0107-public-reading-and-source-return.md` | access | access | none | source-first authority, owner boundary | accepted by explicit operator instruction |
 | TOS-D-0108 | 2026-12-23 | [TOS-D-0108 — Later batches of first-publication claims](TOS-D-0108-later-batches-of-first-publication-claims.md) | `docs/decisions/TOS-D-0108-later-batches-of-first-publication-claims.md` | scripts/validation | source witnesses | none | source-first authority | accepted by explicit operator instruction |
+| TOS-D-0110 | 2026-12-24 | [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) | `docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md` | mechanics | source witnesses | none | source-first authority | accepted by explicit operator instruction |
 
 
 ## Decisions By Date
@@ -286,6 +287,10 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 ## 2026-12-23
 
 - [TOS-D-0108 — Later batches of first-publication claims](TOS-D-0108-later-batches-of-first-publication-claims.md) (`docs/decisions/TOS-D-0108-later-batches-of-first-publication-claims.md`)
+
+## 2026-12-24
+
+- [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 
 
 ## Decisions By Surface Class
@@ -578,6 +583,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 ## mechanics
 
 - [TOS-D-0069 - TOS-D-0069 Rust execution foundation for corpus growth](TOS-D-0069-rust-execution-foundation.md) (`docs/decisions/TOS-D-0069-rust-execution-foundation.md`)
+- [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 
 ## mechanics/agon
 
@@ -1151,6 +1157,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 
 - [TOS-D-0062 - TOS-D-0062 Independent Software, Corpus and Integration Releases](TOS-D-0062-independent-software-corpus-and-integration-releases.md) (`docs/decisions/TOS-D-0062-independent-software-corpus-and-integration-releases.md`)
 - [TOS-D-0108 — Later batches of first-publication claims](TOS-D-0108-later-batches-of-first-publication-claims.md) (`docs/decisions/TOS-D-0108-later-batches-of-first-publication-claims.md`)
+- [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 
 ## source-home
 
@@ -1498,6 +1505,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) (`docs/decisions/TOS-D-0105-julia-and-replayable-studies.md`)
 - [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
 - [TOS-D-0108 — Later batches of first-publication claims](TOS-D-0108-later-batches-of-first-publication-claims.md) (`docs/decisions/TOS-D-0108-later-batches-of-first-publication-claims.md`)
+- [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 
 ## normalized knowledge graph
 
@@ -2309,6 +2317,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md) (`docs/decisions/TOS-D-0105-julia-and-replayable-studies.md`)
 - [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md) (`docs/decisions/TOS-D-0107-public-reading-and-source-return.md`)
 - [TOS-D-0108 — Later batches of first-publication claims](TOS-D-0108-later-batches-of-first-publication-claims.md) (`docs/decisions/TOS-D-0108-later-batches-of-first-publication-claims.md`)
+- [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 
 ## source-home symmetry
 
@@ -2414,3 +2423,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0105 — Julia and Replayable Studies](TOS-D-0105-julia-and-replayable-studies.md), 2026-12-11, accepted by explicit operator instruction.
 - [TOS-D-0107 — Public reading and source return](TOS-D-0107-public-reading-and-source-return.md), 2026-12-12, accepted by explicit operator instruction.
 - [TOS-D-0108 — Later batches of first-publication claims](TOS-D-0108-later-batches-of-first-publication-claims.md), 2026-12-23, accepted by explicit operator instruction.
+- [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md), 2026-12-24, accepted by explicit operator instruction.

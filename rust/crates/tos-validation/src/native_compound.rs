@@ -36,6 +36,32 @@ const MAX_SIDE: usize = 8 * 1024 * 1024;
 const MAX_FILE: usize = 2 * 1024 * 1024;
 const MAX_MANIFEST: usize = 512 * 1024;
 const MAX_HISTORY: usize = 128;
+const CORPUS_DESCRIPTIVE_FIELDS: [&str; 4] =
+    ["preferred_label", "notes", "field_languages", "source_refs"];
+/// The one relation list a retained `record.revise` of a Work may extend.
+pub const WORK_LINK_FIELD: &str = "expression_claim_refs";
+
+/// The fields one retained `record.revise` of a Corpus record may name: its
+/// descriptive fields, or for a Work its link list alone.
+pub fn corpus_revision_fields(record_type: &str, fields: &[&str]) -> bool {
+    !fields.is_empty()
+        && (fields
+            .iter()
+            .all(|field| CORPUS_DESCRIPTIVE_FIELDS.contains(field))
+            || record_type == "work" && fields == [WORK_LINK_FIELD])
+}
+
+/// A revised link list keeps every earlier reference in its order and adds one.
+pub fn appends_one_reference(previous: &Value, revised: &Value) -> bool {
+    match (previous.as_array(), revised.as_array()) {
+        (Some(previous), Some(revised)) => {
+            revised.len() == previous.len() + 1
+                && revised.starts_with(previous)
+                && !previous.contains(&revised[previous.len()])
+        }
+        _ => false,
+    }
+}
 const WORK_GRAMMAR_EXTRA: [&str; 5] = [
     "ToS/contracts/corpus-record.schema.json",
     "ToS/contracts/human-form.schema.json",
@@ -4028,11 +4054,10 @@ impl<'a> NativeCompoundReader<'a> {
             } else if request["schema_version"] != "tos_local_source_command_v1"
                 || request["operation"] != "record.revise"
                 || request["fields"].as_object().is_none_or(|fields| {
-                    fields.is_empty()
-                        || fields.keys().any(|key| {
-                            !["preferred_label", "notes", "field_languages", "source_refs"]
-                                .contains(&key.as_str())
-                        })
+                    !corpus_revision_fields(
+                        kind.child_kind(),
+                        &fields.keys().map(String::as_str).collect::<Vec<_>>(),
+                    )
                 })
             {
                 return Err(bad("membership Work undeclared metadata transition"));
@@ -11694,6 +11719,42 @@ mod in_process_compound_schema_tests {
     use crate::in_process::InputMode;
     use crate::source_cut::InProcessCandidateSchemaExecutor;
     use std::time::Duration;
+
+    #[test]
+    fn a_retained_work_revision_describes_or_links_but_never_both() {
+        for (record_type, fields, accepted) in [
+            ("work", &["notes", "preferred_label"][..], true),
+            ("work", &[WORK_LINK_FIELD], true),
+            ("work", &[WORK_LINK_FIELD, "notes"], false),
+            ("work", &[], false),
+            ("work", &["responsibility_claim_refs"], false),
+            ("expression", &[WORK_LINK_FIELD], false),
+            ("expression", &["source_refs"], true),
+        ] {
+            assert_eq!(
+                corpus_revision_fields(record_type, fields),
+                accepted,
+                "{record_type} {fields:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_link_list_grows_by_one_new_reference_at_its_end() {
+        let previous = json!(["a", "b"]);
+        assert!(appends_one_reference(&previous, &json!(["a", "b", "c"])));
+        for refused in [
+            json!(["a", "b"]),
+            json!(["a", "b", "b"]),
+            json!(["b", "a", "c"]),
+            json!(["c", "a", "b"]),
+            json!(["a", "b", "c", "d"]),
+            json!(["a", "c"]),
+            json!("c"),
+        ] {
+            assert!(!appends_one_reference(&previous, &refused), "{refused}");
+        }
+    }
 
     #[test]
     fn selected_compound_checks_bind_in_process_candidate() {
