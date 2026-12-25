@@ -1,0 +1,101 @@
+{
+  "schema_version": "tos_human_form_set_v1",
+  "subject": {
+    "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+    "version": 2,
+    "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+  },
+  "forms": [
+    {
+      "schema_version": "tos_human_form_v1",
+      "form_id": "tos.form.metadata.ad2cf2d24d91d41c841c36bb5d81a38711d354822f3a2411005e31c71c509758",
+      "form_version": 1,
+      "subject": {
+        "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+        "version": 2,
+        "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+      },
+      "role": "name",
+      "language": null,
+      "script": null,
+      "creator_id": "model:claude-opus-5-6",
+      "revises": null,
+      "bindings": {
+        "wording": {
+          "record": {
+            "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+            "version": 2,
+            "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+          },
+          "pointer": "/preferred_label"
+        },
+        "context-0": {
+          "record": {
+            "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+            "version": 2,
+            "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+          },
+          "pointer": "/identity_status"
+        },
+        "context-1": {
+          "record": {
+            "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+            "version": 2,
+            "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+          },
+          "pointer": "/same_as_posture"
+        }
+      },
+      "content": {
+        "kind": "source-copy",
+        "slot": "wording"
+      }
+    },
+    {
+      "schema_version": "tos_human_form_v1",
+      "form_id": "tos.form.metadata.17ea434621de4e39d944ac7f6534e7599ef6b22351c159b73a6133f7e00163f0",
+      "form_version": 1,
+      "subject": {
+        "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+        "version": 2,
+        "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+      },
+      "role": "hover",
+      "language": null,
+      "script": null,
+      "creator_id": "model:claude-opus-5-6",
+      "revises": null,
+      "bindings": {
+        "wording": {
+          "record": {
+            "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+            "version": 2,
+            "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+          },
+          "pointer": "/notes"
+        },
+        "context-0": {
+          "record": {
+            "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+            "version": 2,
+            "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+          },
+          "pointer": "/identity_status"
+        },
+        "context-1": {
+          "record": {
+            "id": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+            "version": 2,
+            "digest": "sha256:449c3171b4725ce3174c27e1172f889cee2f85527517d724a0fc3924d0079b49"
+          },
+          "pointer": "/same_as_posture"
+        }
+      },
+      "content": {
+        "kind": "source-copy",
+        "slot": "wording"
+      }
+    }
+  ],
+  "prior_forms": []
+}
