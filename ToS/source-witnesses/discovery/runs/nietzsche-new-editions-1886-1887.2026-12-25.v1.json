@@ -1,0 +1,529 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.nietzsche-new-editions-1886-1887.2026-12-25",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche",
+      "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+      "tos.edition.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1872",
+      "tos.work.friedrich-nietzsche.morgenroethe",
+      "tos.edition.friedrich-nietzsche.morgenroethe.chemnitz-schmeitzner-1881"
+    ],
+    "description": "The editions that first printed the Versuch einer Selbstkritik of Die Geburt der Tragödie and the preface of Morgenröthe. The two scans were found by an earlier search of the same day, whose queries were not kept word for word; the queries below were asked to settle what the scans are and under what terms they stand.",
+    "required_properties": [
+      "the added preface or self-criticism, complete",
+      "title page visible in the scan",
+      "exact file identity",
+      "declared rights of the file"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same edition with a visible title page"
+    ],
+    "languages": [
+      "de"
+    ],
+    "formats": [
+      "metadata",
+      "DjVu",
+      "PDF"
+    ],
+    "purpose_ref": "ToS/contracts/first-publication-of-parts.schema.json"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "NID=4119962-5; then NID=4674457-5",
+      "queried_at": "2026-12-25T17:09:45Z",
+      "elapsed_seconds": 1.457764,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-4119962-5",
+          "rank": 1,
+          "title_as_displayed": "Die Geburt der Tragödie",
+          "result_url": "https://d-nb.info/gnd/4119962-5",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4119962-5"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record; date of publication 1872. The Tree's Work already carries this number.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4674457-5",
+          "rank": 2,
+          "title_as_displayed": "Morgenröthe",
+          "result_url": "https://d-nb.info/gnd/4674457-5",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4674457-5"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record; date of publication 1881. The Tree's Work already carries this number.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-bvb-catalogue",
+      "sequence": 2,
+      "channel_type": "university-catalog",
+      "role": "originating-record",
+      "source_name": "Bavarian Library Network, union catalogue (B3Kat)",
+      "endpoint_url": "http://bvbr.bib-bvb.de:5661/bvb01sru",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, marcxml",
+      "exact_query": "marcxml.creator=nietzsche and marcxml.date=1886; then the same with 1887, 2018, 1874 and 1878",
+      "queried_at": "2026-12-25T17:09:48Z",
+      "elapsed_seconds": 18.932809,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.bvb-bv045126544",
+          "rank": 1,
+          "title_as_displayed": "Die Geburt der Tragödie. Oder: Griechenthum und Pessimismus",
+          "result_url": "https://gateway-bayern.de/BV045126544",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV045126544"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "A facsimile, Stroemfeld 2018, of the new edition with the Versuch einer Selbstkritik; the record gives the original the year 1886 and the same extent.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.bvb-bv026227862",
+          "rank": 2,
+          "title_as_displayed": "Die Geburt der Tragödie oder Griechenthum und Pessimismus : mit dem Versuch einer Selbstkritik. Neue Ausg.",
+          "result_url": "https://gateway-bayern.de/BV026227862",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV026227862"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Leipzig, Fritzsch, [1886]; XVIII, IV, 144 S. The brackets say that the year is supplied and not printed.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.bvb-bv007541163",
+          "rank": 3,
+          "title_as_displayed": "Morgenröthe : Gedanken über die moralischen Vorurtheile. Neue Ausg. mit einer einführenden Vorrede",
+          "result_url": "https://gateway-bayern.de/BV007541163",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV007541163"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Leipzig, Fritzsch, 1887; XI, 363 S.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.bvb-bv026201556",
+          "rank": 4,
+          "title_as_displayed": "Die Geburt der Tragödie aus dem Geiste der Musik. 2. Auflage",
+          "result_url": "https://gateway-bayern.de/BV026201556",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV026201556"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "Schmeitzner, 1878; IV, 144 S. The edition between 1872 and 1886. It is not in the Tree and was not seen. Its extent has no room for the Versuch einer Selbstkritik.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "sequence": 3,
+      "channel_type": "open-library",
+      "role": "digital-object-record",
+      "source_name": "Internet Archive metadata API",
+      "endpoint_url": "https://archive.org/metadata/",
+      "interface_type": "api",
+      "interface_version": "Metadata API as served 2026-12-25",
+      "exact_query": "GET metadata/bub_gb_VaA7AAAAYAAJ; then GET metadata/morgenrthegedan00nietgoog; then GET metadata/bub_gb_wWMNAAAAYAAJ",
+      "queried_at": "2026-12-25T17:10:06Z",
+      "elapsed_seconds": 4.506581,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.internet-archive-bub-gb-vaa7aaaayaaj",
+          "rank": 1,
+          "title_as_displayed": "Die Geburt der Tragödie aus dem Geiste der Musik",
+          "result_url": "https://archive.org/details/bub_gb_VaA7AAAAYAAJ",
+          "originating_record_url": "http://books.google.com/books?id=VaA7AAAAYAAJ",
+          "identifiers": [
+            {
+              "scheme": "Internet Archive identifier",
+              "value": "bub_gb_VaA7AAAAYAAJ"
+            },
+            {
+              "scheme": "ARK",
+              "value": "ark:/13960/t59c9rh2z"
+            },
+            {
+              "scheme": "Google Books volume ID",
+              "value": "VaA7AAAAYAAJ"
+            },
+            {
+              "scheme": "Internet Archive file SHA-1",
+              "value": "33c8abd62ff5b60a6eea23df755fdbadf51d5671"
+            }
+          ],
+          "available_formats": [
+            "DjVu",
+            "PDF",
+            "JPEG 2000",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "Public Domain Mark 1.0",
+            "scope": "digital-object",
+            "evidence_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The book is no first edition of the Work: the Tree holds the edition of 1872. It is taken as the first print of the Versuch einer Selbstkritik. The title page announces the piece, and the page map of the 1872 edition does not hold it. The second edition of 1878 is not in the Tree; the Bavarian catalogue gives its extent as IV and 144 pages, which leaves no room for a piece of sixteen. The title page prints no year. Two records of the same catalogue supply 1886, one of them for a facsimile of this very book.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-25T16:58:48Z",
+            "byte_size": 6788176,
+            "sha256": "24fa4494640514eabfad3c5d4a2462281a846af6f8c1b838c120fe0031d71840",
+            "event_ref": "tos.event.acquisition.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1886.internet-archive-google-princeton-scan-djvu.2026-12-25"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "a834e6d6f35b1eef0e39f08dc981b4447235398c52c8bbd9142f1e0e257ed69f",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.internet-archive-morgenrthegedan00nietgoog",
+          "rank": 2,
+          "title_as_displayed": "Morgenröthe: Gedanken über die moralischen Vorurtheile",
+          "result_url": "https://archive.org/details/morgenrthegedan00nietgoog",
+          "originating_record_url": "http://books.google.com/books?id=wWMNAAAAYAAJ",
+          "identifiers": [
+            {
+              "scheme": "Internet Archive identifier",
+              "value": "morgenrthegedan00nietgoog"
+            },
+            {
+              "scheme": "ARK",
+              "value": "ark:/13960/t7rn3nc8w"
+            },
+            {
+              "scheme": "Google Books volume ID",
+              "value": "wWMNAAAAYAAJ"
+            },
+            {
+              "scheme": "Internet Archive file SHA-1",
+              "value": "77156fdee6d13ce94f51f8ba2ea6fa4d30624b19"
+            }
+          ],
+          "available_formats": [
+            "DjVu",
+            "PDF",
+            "JPEG 2000",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "NOT_IN_COPYRIGHT, with the copyright region US",
+            "scope": "digital-object",
+            "evidence_url": "https://archive.org/metadata/morgenrthegedan00nietgoog",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The book is no first edition of the Work: the Tree holds the edition of 1881. It is taken as the first print of the preface. The title page announces a new edition with an introductory preface, and the page map of the 1881 edition does not hold it. The search met no print of the preface between 1881 and 1887.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-25T16:58:06Z",
+            "byte_size": 10460249,
+            "sha256": "db332b241beb363b85a1e41f6f10115d79022825b03323ba8d8e93cf3a74b0b0",
+            "event_ref": "tos.event.acquisition.morgenroethe.leipzig-e-w-fritzsch-1887.internet-archive-google-nypl-scan-djvu.2026-12-25"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "e1054039b5e8bd9b35aa63af13e45bf46eacc52622412216164f8a4d99ea54e8",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.internet-archive-bub-gb-wwmnaaaayaaj",
+          "rank": 3,
+          "title_as_displayed": "Morgenröthe; Gedanken über die moralischen Vorurtheile",
+          "result_url": "https://archive.org/details/bub_gb_wWMNAAAAYAAJ",
+          "originating_record_url": "http://books.google.com/books?id=wWMNAAAAYAAJ",
+          "identifiers": [
+            {
+              "scheme": "Internet Archive identifier",
+              "value": "bub_gb_wWMNAAAAYAAJ"
+            },
+            {
+              "scheme": "Google Books volume ID",
+              "value": "wWMNAAAAYAAJ"
+            }
+          ],
+          "available_formats": [
+            "PDF",
+            "JPEG 2000",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "Public Domain Mark 1.0",
+            "scope": "digital-object",
+            "evidence_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "Another upload under the same Google volume ID, with 371 images. It may hold printed pages 358 and 360, which the selected file lacks. It was not downloaded and its pages were not read.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.457764,
+      "notes": "Each record gives one year and does not tell which parts came later."
+    },
+    {
+      "channel_id": "channel-bvb-catalogue",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 18.932809,
+      "notes": "The query by the year 1874 gave no record of Die Geburt der Tragödie."
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "completeness": "adequate",
+      "metadata_precision": "adequate",
+      "rights_clarity": "limited",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 4.506581,
+      "notes": "Exact files with checksums. The Archive dates the first item 1872; its title page and its extent show the later edition."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4119962-5",
+    "tos-discovery-result.gnd-4674457-5",
+    "tos-discovery-result.bvb-bv045126544",
+    "tos-discovery-result.bvb-bv026227862",
+    "tos-discovery-result.bvb-bv007541163",
+    "tos-discovery-result.internet-archive-bub-gb-vaa7aaaayaaj",
+    "tos-discovery-result.internet-archive-morgenrthegedan00nietgoog"
+  ],
+  "rejected_result_ids": [],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-25T16:58:06Z",
+  "ended_at": "2026-12-25T17:11:55Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.nietzsche-new-editions-1886-1887.2026-12-25"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}

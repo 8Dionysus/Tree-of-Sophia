@@ -1,0 +1,74 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T17:10:09Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Internet Archive metadata, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; libdjvulibre 21.8.0"
+  },
+  "target": "New edition of Morgenröthe, 1887, with the part it printed first",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4674457-5",
+    "gnd": "4674457-5",
+    "date_of_publication": "1881",
+    "metadata_license": "CC0 1.0"
+  },
+  "internet_archive_record": {
+    "identifier": "morgenrthegedan00nietgoog",
+    "identifier_ark": "ark:/13960/t7rn3nc8w",
+    "item_page_url": "https://archive.org/details/morgenrthegedan00nietgoog",
+    "metadata_url": "https://archive.org/metadata/morgenrthegedan00nietgoog",
+    "metadata_response_sha256": "f10651096c8229e7657c9cd1c21668a575e05e5e0819fc8647a719a25e9a5dad",
+    "download_url": "https://archive.org/download/morgenrthegedan00nietgoog/morgenrthegedan00nietgoog.djvu",
+    "public_date": "2009-08-02 12:51:20",
+    "title": "Morgenröthe: Gedanken über die moralischen Vorurtheile",
+    "date_as_catalogued": "1887",
+    "image_count": 386,
+    "file_name": "morgenrthegedan00nietgoog.djvu",
+    "byte_size": 10460249,
+    "sha1": "77156fdee6d13ce94f51f8ba2ea6fa4d30624b19",
+    "local_size_match": true,
+    "local_sha1_match": true,
+    "local_sha256": "db332b241beb363b85a1e41f6f10115d79022825b03323ba8d8e93cf3a74b0b0",
+    "mime_type": "image/vnd.djvu",
+    "page_count": 386,
+    "declared_source": "http://books.google.com/books?id=wWMNAAAAYAAJ",
+    "declared_rights": "NOT_IN_COPYRIGHT, with the copyright region US",
+    "declared_rights_url": null
+  },
+  "copy_in_hand": {
+    "library": "New York Public Library",
+    "library_evidence": "barcode label of the NYPL Research Libraries on the front cover, scan page 3, and the Archive's record",
+    "provenance_as_catalogued": null,
+    "inscription": "Pencil marks of the library stand on the first leaves; they were not transcribed."
+  },
+  "title_page_as_read": {
+    "scan_page": 9,
+    "lines": [
+      "Morgenröthe.",
+      "Gedanken",
+      "über",
+      "die moralischen Vorurtheile.",
+      "Von",
+      "Friedrich Nietzsche.",
+      "„Es giebt so viele Morgenröthen, die noch nicht geleuchtet haben.“ Rigveda.",
+      "Neue Ausgabe",
+      "mit einer einführenden Vorrede.",
+      "LEIPZIG.",
+      "Verlag von E. W. Fritzsch.",
+      "1887."
+    ],
+    "year_printed": true
+  },
+  "layout": {
+    "text": "scan pages 11–379, printed pages [III]–XI and [3]–363",
+    "scan_page_minus_printed_page": 18,
+    "missing_printed_pages": [
+      "358",
+      "360"
+    ],
+    "numbered_sections": "preface 1–5, books I–V 1–575 without 561, 562 and 566"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

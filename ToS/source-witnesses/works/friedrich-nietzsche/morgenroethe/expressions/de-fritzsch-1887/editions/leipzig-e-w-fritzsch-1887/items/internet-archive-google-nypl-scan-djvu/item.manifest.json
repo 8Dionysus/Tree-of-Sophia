@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.morgenroethe.de-fritzsch-1887.internet-archive-google-nypl-scan-djvu",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.morgenroethe.leipzig-e-w-fritzsch-1887",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.db332b241beb363b85a1e41f6f10115d79022825b03323ba8d8e93cf3a74b0b0",
+      "relative_path": "payload/source.djvu",
+      "original_basename": "morgenrthegedan00nietgoog.djvu",
+      "media_type": "image/vnd.djvu",
+      "byte_size": 10460249,
+      "sha256": "db332b241beb363b85a1e41f6f10115d79022825b03323ba8d8e93cf3a74b0b0",
+      "fixity_verified_at": "2026-12-25T17:18:05Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.morgenroethe.leipzig-e-w-fritzsch-1887.internet-archive-google-nypl-scan-djvu.2026-12-25",
+  "rights_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/internet-archive-google-nypl-scan-djvu/rights.json",
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/internet-archive-google-nypl-scan-djvu/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/internet-archive-google-nypl-scan-djvu/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/internet-archive-google-nypl-scan-djvu/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/edition.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/internet-archive-google-nypl-scan-djvu/source-metadata-snapshot.json",
+    "https://archive.org/details/morgenrthegedan00nietgoog"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}
