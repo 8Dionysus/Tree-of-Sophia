@@ -11,7 +11,8 @@
 - Posture: accepted by explicit operator instruction for the planting
   (2026-12-07); the first-edition route for the addresses of units accepted by
   the operator's choice on 2026-12-08; ten more first editions on that route on
-  2026-12-24 and two on 2026-12-25
+  2026-12-24 and two on 2026-12-25; the parts of a work first printed in a later
+  edition on 2026-12-25
 
 ## Context
 
@@ -162,6 +163,23 @@ dated.
   the title page cannot tell the two apart; the words “Zweite Auflage” can. The
   mapped copy has none.
 
+### Parts first printed in a later edition (2026-12-25)
+
+Asked how one work takes addresses from two first prints, the operator wanted a
+rule for the whole Tree and no exception for one book. The Tree's rule is
+[TOS-D-0111](TOS-D-0111-unit-maps-and-parts-printed-first-later.md): the later
+edition says in its own claim which units it printed first.
+
+- The stand keeps such parts as a stratum of the work, with its own witness,
+  dating and address file. The work's first edition stays its witness.
+- `plant.mjs` takes from the later edition's map only the units its claim names,
+  and refuses a claim that is not set against the work's first edition. The check
+  refuses a unit that stands in two lists.
+- *Die fröhliche Wissenschaft* has the stratum of 1887: the preface 1–4, sections
+  343–383 and the songs 1–14, 59 units. With them the stand has 2461.
+- The songs carry titles and no numbers. The unit of a song is its place in the
+  series; the title stands in the Tree's map.
+
 ## Options Considered
 
 Planting the core of the thought straight from a search for *Erkennende* would
@@ -272,6 +290,14 @@ only recognise. Three texts were compared, two passes of recognition and the
 text layer of the file. They differ on six words, five of them broken by a
 line's end; these and every place of the figure were compared with the scan.
 
+The parts of *Die fröhliche Wissenschaft* first printed in 1887 were read on the
+same day with two passes of recognition: 21 places with 33 words, of which 29
+name knowing and 4 only recognise. The passes differ on three words. These,
+every place of the figure and every word that only recognises were compared with
+the scan. The songs hold none of the words, and neither does printed page XII,
+which the held copy lacks and which was read from a second scan. The record now
+holds 444 places with 599 words.
+
 What the record shows is an order in time, not yet a reading. In the works read,
 *der Erkennende* names a person first in *Richard Wagner in Bayreuth* (5, 10),
 five years before *Morgenröthe* (450, 459, 550), where the twelve works read
@@ -281,7 +307,8 @@ wisdom and not to a person; the *Erkenner* belongs to the Shadow's speech that
 opens *Der Wanderer*. *Geburt*, *David Strauss* and *Schopenhauer als Erzieher*
 name only knowledge and the act. Of the mapped works *Die fröhliche Wissenschaft*
 names the figure most often: fourteen times in eleven sections, one of them beside
-another noun (107). The order can still change: the first editions of MA-I and IM are
+another noun (107). Its parts of 1887 add six in five sections (343, 344, 351, 355,
+380). The order can still change: the first editions of MA-I and IM are
 missing, and the notebooks have no first editions. No person has reviewed the
 reading.
 
@@ -292,7 +319,7 @@ reading.
 - read from the Tree: `ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl`,
   the edition records under `ToS/source-witnesses/`, the structure maps of the
   fourteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
-  (1908),
+  (1908), and of the 1887 edition of *Die fröhliche Wissenschaft*,
   `bonsai/zarathustra/witnesses.json`
 - `bonsai/review/knower/`
 - `bonsai/CORE.md`, `bonsai/README.md`

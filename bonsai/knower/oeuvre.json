@@ -8,8 +8,8 @@
   "en": "The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Where a work was joined from books that came out apart, each book says this for itself. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open."
  },
  "first_edition_route": {
-  "ru": "Путь адресов, который выбрал оператор 2026-12-08 (TOS-D-0106): единицы опубликованных произведений адресуются по свидетелям первых изданий, которые держит Древо, а не по страницам eKGWB. Первое ли издание держит Древо, решает не стенд, а утверждение Древа о первой публикации произведения: издание первое, если утверждение называет его своим этапом. Если утверждение называет первую печать только словами, без записи издания, первым считается издание, у которого собственное утверждение о годе на титуле даёт тот же год; это вывод стенда, и он указан у свидетеля. Позднее издание адресов не даёт: оператор подтвердил это 2026-12-08, и адреса произведения, первого издания которого Древо не держит, ждут этого издания. У тетрадей посмертных записей первых изданий нет, их адреса остаются открытыми.",
-  "en": "The route for addresses the operator chose on 2026-12-08 (TOS-D-0106): the units of the published works are addressed from witnesses of first editions the Tree holds, not from the pages of the eKGWB. Whether an edition the Tree holds is the first is decided not by the stand but by the Tree's claim of the work's first publication: an edition is first when that claim names it as one of its stages. Where the claim names the first print in words alone, with no edition record, the edition whose own claim of its title-page year gives the same year is taken as the first; this is the stand's inference, and the witness names it. A later edition gives no addresses: the operator confirmed this on 2026-12-08, and the addresses of a work whose first edition the Tree does not hold wait for that edition. The notebooks of the posthumous papers have no first editions; their addresses stay open."
+  "ru": "Путь адресов, который выбрал оператор 2026-12-08 (TOS-D-0106): единицы опубликованных произведений адресуются по свидетелям первых изданий, которые держит Древо, а не по страницам eKGWB. Первое ли издание держит Древо, решает не стенд, а утверждение Древа о первой публикации произведения: издание первое, если утверждение называет его своим этапом. Если утверждение называет первую печать только словами, без записи издания, первым считается издание, у которого собственное утверждение о годе на титуле даёт тот же год; это вывод стенда, и он указан у свидетеля. Позднее издание адресов не даёт: оператор подтвердил это 2026-12-08, и адреса произведения, первого издания которого Древо не держит, ждут этого издания. Части, которых в первом издании нет, адресуются по тому изданию, где они напечатаны впервые: его собственное утверждение в Древе называет их и более ранние издания без них (TOS-D-0111). У тетрадей посмертных записей первых изданий нет, их адреса остаются открытыми.",
+  "en": "The route for addresses the operator chose on 2026-12-08 (TOS-D-0106): the units of the published works are addressed from witnesses of first editions the Tree holds, not from the pages of the eKGWB. Whether an edition the Tree holds is the first is decided not by the stand but by the Tree's claim of the work's first publication: an edition is first when that claim names it as one of its stages. Where the claim names the first print in words alone, with no edition record, the edition whose own claim of its title-page year gives the same year is taken as the first; this is the stand's inference, and the witness names it. A later edition gives no addresses: the operator confirmed this on 2026-12-08, and the addresses of a work whose first edition the Tree does not hold wait for that edition. Parts the first edition lacks are addressed from the edition that printed them first: its own claim in the Tree names them, and the earlier editions without them (TOS-D-0111). The notebooks of the posthumous papers have no first editions; their addresses stay open."
  },
  "edition": {
   "id": "ekgwb",
@@ -1670,8 +1670,8 @@
    },
    "work": "die-froehliche-wissenschaft",
    "placement": {
-    "ru": "Первое издание (книги I–IV) — 1882 г.; пятая книга, предисловие и «Песни принца Фогельфрай» — во втором издании 1887 г. Ветвь — по первому изданию; поздний слой ждёт датировки по единицам.",
-    "en": "First edition (Books I–IV) 1882; the fifth book, the preface and the Songs of Prince Vogelfrei in the second edition of 1887. The branch follows the first edition; the later stratum awaits a dating by units."
+    "ru": "Первое издание (книги I–IV) — 1882 г.; пятая книга, предисловие и «Песни принца Фогельфрай» — во втором издании 1887 г. Ветвь — по первому изданию; у позднего слоя свой свидетель, своя дата и свои адреса.",
+    "en": "First edition (Books I–IV) 1882; the fifth book, the preface and the Songs of Prince Vogelfrei in the second edition of 1887. The branch follows the first edition; the later stratum has a witness, a date and addresses of its own."
    },
    "witness": {
     "state": "mapped",
@@ -1681,7 +1681,24 @@
     "stage": "schmeitzner_first_print"
    },
    "addresses": "addresses/FW.json",
-   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw"
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "strata": [
+    {
+     "id": "1887",
+     "label": {
+      "ru": "предисловие, пятая книга и «Песни принца Фогельфрай»",
+      "en": "the preface, the fifth book and the Songs of Prince Vogelfrei"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.friedrich-nietzsche.die-froehliche-wissenschaft.leipzig-e-w-fritzsch-1887",
+      "first": true,
+      "claim": "tos.claim.edition.die-froehliche-wissenschaft.leipzig-e-w-fritzsch-1887.first-publication-of-parts"
+     },
+     "addresses": "addresses/FW-1887.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-fw-1887"
+    }
+   ]
   },
   "Za-I": {
    "category": "published",

@@ -28,22 +28,27 @@
   "tree-first-publication": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-24": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-24-munich": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24-munich)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-25": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-25)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl"
+  },
+  "tree-first-publication-parts-fw-1887": {
+   "short": "ToS",
+   "title": "Tree of Sophia: claims of the edition that first printed the parts of FW-1887",
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/publication-claims.jsonl"
   }
  },
  "lives": {
@@ -401,6 +406,38 @@
    },
    "sources": [
     "tree-first-publication-2026-12-25"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-parts-fw-1887": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация частей: Весёлая наука (предисловие, пятая книга и «Песни принца Фогельфрай»)",
+    "en": "First publication of parts: The Gay Science (the preface, the fifth book and the Songs of Prince Vogelfrei)"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1887",
+    "source_wording": {
+     "text": "1887",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.edition.die-froehliche-wissenschaft.leipzig-e-w-fritzsch-1887.first-publication-of-parts: 1887. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.edition.die-froehliche-wissenschaft.leipzig-e-w-fritzsch-1887.first-publication-of-parts: 1887. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле. Он датирует добавленные части, а не произведение, первое издание которого вышло в 1882 году; для песен 2–7 он датирует их поздний вид. О том, когда они написаны, он ничего не говорит.",
+    "en": "The year is the year on the title page. It dates the added parts and not the Work, whose first edition is of 1882, and for songs 2–7 it dates their later form. It says nothing about when they were written."
+   },
+   "sources": [
+    "tree-first-publication-parts-fw-1887"
    ],
    "footing": "medium",
    "epistemic": "reported"
