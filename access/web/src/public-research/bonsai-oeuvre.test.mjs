@@ -208,11 +208,19 @@ describe('the reading of the seed in the first editions the Tree maps',()=>{
   const first=unit=>reading.places.findIndex(place=>place.unit===unit);
   it('keeps to the criterion, the addresses and the structure maps',()=>{
     expect(readingIssues(reading)).toEqual([]);
-    expect(Object.keys(reading.witnesses)).toEqual(['JGB','WA','GD','EH']);
+    expect(Object.keys(reading.witnesses)).toEqual(['GT','DS','HL','SE','MA-II-VM','MA-II-WS','M','JGB','GM','WA','GD','EH']);
   });
-  it('finds the knower as a figure in Jenseits and Götzen-Dämmerung and nowhere in Der Fall Wagner and Ecce homo',()=>{
+  it('reads every work whose units the stand addresses from the Tree, in the order they were written',()=>{
+    const mapped=Object.entries(oeuvre.works).flatMap(([siglum,work])=>work.parts?.map(part=>[part.prefix,part])??[[siglum,work]])
+      .filter(([,work])=>work.witness?.state==='mapped').map(([siglum])=>siglum);
+    expect([...Object.keys(reading.witnesses)].sort()).toEqual([...mapped].sort());
+    const order=Object.keys(reading.witnesses);
+    expect(reading.places.map(place=>order.indexOf(place.siglum))).toEqual(reading.places.map(place=>order.indexOf(place.siglum)).sort((a,b)=>a-b));
+  });
+  it('counts where the word stands as a participle or an agent noun, and where it only recognises',()=>{
     const counts=readingCounts(reading);
-    expect(Object.fromEntries(Object.entries(counts).map(([siglum,senses])=>[siglum,senses.knowing?.figure??0]))).toEqual({JGB:6,WA:0,GD:2,EH:0});
+    expect(Object.fromEntries(Object.entries(counts).map(([siglum,senses])=>[siglum,senses.knowing?.figure??0])))
+      .toEqual({GT:0,DS:0,HL:1,SE:0,'MA-II-VM':2,'MA-II-WS':1,M:3,JGB:6,GM:6,WA:0,GD:2,EH:0});
     expect(counts.JGB.recognising).toEqual({act:5});
   });
   it('refuses a unit that cannot stand on the page, an unknown unit, an ungathered word and another scan',()=>{
@@ -223,12 +231,19 @@ describe('the reading of the seed in the first editions the Tree maps',()=>{
     expect(readingIssues(change(at,{unit:'JGB-999'})).join()).toMatch(/JGB-999.*is not addressed/);
     expect(readingIssues(change(at,{words:['anerkennen']})).join()).toMatch(/anerkennen is not gathered/);
     expect(readingIssues(change(at,{page:271})).join()).toMatch(/outside the pages read/);
-    expect(readingIssues({...reading,witnesses:{...reading.witnesses,JGB:{...reading.witnesses.JGB,scan_sha256:'0'}}}).join()).toMatch(/JGB: read from another scan/);
+    const witness=(siglum,patch)=>({...reading,witnesses:{...reading.witnesses,[siglum]:{...reading.witnesses[siglum],...patch}}});
+    expect(readingIssues(witness('JGB',{scan_sha256:'0'})).join()).toMatch(/JGB: read from another scan/);
+    expect(mappedStarts('GT').scan).toBe(reading.witnesses.GT.inventory_sha256);
+    expect(readingIssues(witness('GT',{inventory_sha256:'0'})).join()).toMatch(/GT: read from another scan/);
+    expect(readingIssues(witness('GT',{read_on:undefined})).join()).toMatch(/GT: the day of its reading is not named/);
   });
   it('names an unnumbered piece by its heading, and never a place with neither unit nor piece',()=>{
-    expect(reading.places.filter(place=>place.piece).map(place=>[place.siglum,place.piece])).toEqual([['WA','Nachschrift'],['WA','Epilog']]);
+    expect([...new Set(reading.places.filter(place=>place.piece).map(place=>`${place.siglum}: ${place.piece}`))]).toEqual([
+      'GT: Vorwort an Richard Wagner','HL: Vorwort','MA-II-WS: [Gespräch zu Beginn]','MA-II-WS: [Gespräch am Schluss]','WA: Nachschrift','WA: Epilog']);
     expect(readingIssues(change(first('JGB-71'),{unit:undefined})).join()).toMatch(/needs either a unit or the heading/);
     expect(readingIssues({...reading,places:[...reading.places,reading.places[0]]}).join()).toMatch(/listed twice/);
+    const voiced=reading.places.findIndex(place=>place.unit==='DS-7'&&place.voice);
+    expect(readingIssues(change(voiced,{voice:undefined})).join()).toMatch(/DS-7.*listed twice/);
   });
 });
 

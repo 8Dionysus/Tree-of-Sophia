@@ -229,14 +229,39 @@ of *Jenseits* (26, 71, 101, 205, 229, 230) and twice in one section of
 homo*, where only knowledge and the act are named. Two of the places stand in
 the postscript and the epilogue of *Der Fall Wagner*, which have no address yet.
 
+On 2026-12-24 a model read the other eight mapped first editions the same way,
+under the same criterion: *Geburt der Tragödie*, the three *Unzeitgemässe*, the
+two books of *Menschliches* II, *Morgenröthe* and *Genealogie*. The record now
+holds 351 places in twelve works. The new part is 274 places with 367 words; 286
+of the words name knowing, 81 only recognise. The two passes of recognition gave
+the same words. A search for words broken by a line's end found the ones
+both had lost behind a speck of dirt, and one of these is a place of the figure
+(*Genealogie* III 24). The same search over the four works read earlier found
+nothing missing. Every place of the figure was compared with the scan, and so was
+the unit of every word on a page where a unit begins.
+
+The record names the day of reading for each witness, and a scan kept as page
+images by the hash of its inventory, since it has no single file. The sense
+*recognising* also takes the separated *anerkennen* (“erkennt … an”), whose
+verb the criterion leaves out when it is written as one word.
+
+What the record shows is an order in time, not yet a reading. In the works read,
+*der Erkennende* names a person first in *Morgenröthe* (450, 459, 550). Before it
+stand a participle beside another noun (*Historie* 1, *Vermischte Meinungen* 98 and
+170, where it belongs to wisdom and not to a person) and the *Erkenner* of the
+Shadow's speech that opens *Der Wanderer*. *Geburt*, *David Strauss* and
+*Schopenhauer als Erzieher* name only knowledge and the act. This order can still
+change: the first editions of WB, MA-I and FW are missing, and the notebooks
+have no first editions. No person has reviewed the reading.
+
 ## Source Surfaces
 
 - `bonsai/lib/oeuvre.mjs`, `bonsai/lib/graft.mjs`, `bonsai/lib/cli.mjs`
 - `bonsai/knower/`, including `addresses/JGB.json`
 - read from the Tree: `ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl`,
   the edition records under `ToS/source-witnesses/`, the structure maps of the
-  first editions of *Jenseits* (1886), *Der Fall Wagner* (1888),
-  *Götzen-Dämmerung* (1889) and *Ecce homo* (1908),
+  twelve mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
+  (1908),
   `bonsai/zarathustra/witnesses.json`
 - `bonsai/review/knower/`
 - `bonsai/CORE.md`, `bonsai/README.md`

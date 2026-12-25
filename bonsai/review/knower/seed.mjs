@@ -45,26 +45,32 @@ export function seedPlaces(classify=knowerForm){
 export const READING_SCHEMA='tos.bonsai.review.seed-reading.v1';
 export const seedReading=()=>read(join(HERE,'seed-reading.json'));
 
-/** The Tree's structure map behind a work's addresses: the scan it reads and the page each unit starts on, in order. */
+/**
+ * The Tree's structure map behind a work's addresses: the scan it reads and the page each unit starts on, in order.
+ * A scan is one file, named by its SHA-256, or a set of page images, named by the SHA-256 of their inventory.
+ */
 export function mappedStarts(siglum){
   const {source}=read(join(KNOWER,'addresses',`${siglum}.json`)),map=read(join(ROOT,source.tree.path));
   const starts=map.unit_starts?map.unit_starts.map(unit=>[`${siglum}-${unit.unit_key}`,unit.pdf_page])
     :map.series.flatMap(series=>series.unit_starts.map(unit=>[[siglum,...(series.series_key==='main'?[]:[series.series_key]),unit.unit_key].join('-'),unit.source_page]));
-  return {scan:(map.scan_file??map.address_witness).file_sha256,starts};
+  const witness=map.scan_file??map.address_witness;
+  return {scan:witness.file_sha256??witness.inventory.sha256,starts};
 }
 
 /**
  * Problems of the reading. A place names a word the criterion gathers, inside the pages that were read, and
  * a unit that is addressed and can stand on that page: it starts there or before, and the next one does not
- * start earlier. A piece the edition leaves unnumbered has no unit and is named by its heading. `starts` gives
- * a siglum's map, `sigla` the works a quotation may come from.
+ * start earlier. A piece the edition leaves unnumbered has no unit and is named by its heading. The same word
+ * on the same page is a second place only in another voice or quotation. `starts` gives a siglum's map, `sigla`
+ * the works a quotation may come from.
  */
 export function readingIssues(reading,{starts=mappedStarts,sigla=Object.keys(read(join(KNOWER,'oeuvre.json')).works)}={}){
   const problems=[],maps={},seen=new Set();
   if(reading?.schema!==READING_SCHEMA)problems.push(`schema is not ${READING_SCHEMA}`);
   for(const [siglum,witness] of Object.entries(reading?.witnesses??{})){
     maps[siglum]=starts(siglum);
-    if(maps[siglum].scan!==witness.scan_sha256)problems.push(`${siglum}: read from another scan than the structure map's`);
+    if(maps[siglum].scan!==(witness.scan_sha256??witness.inventory_sha256))problems.push(`${siglum}: read from another scan than the structure map's`);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(witness.read_on??''))problems.push(`${siglum}: the day of its reading is not named`);
   }
   for(const [index,place] of (reading?.places??[]).entries()){
     const at=`place ${index+1} (${place.unit??`${place.siglum} ${place.piece}`}, page ${place.page})`,witness=reading.witnesses?.[place.siglum];
@@ -75,7 +81,7 @@ export function readingIssues(reading,{starts=mappedStarts,sigla=Object.keys(rea
     if(!reading.senses?.[place.sense])problems.push(`${at}: sense ${place.sense}`);
     if(place.quotes&&!sigla.includes(place.quotes))problems.push(`${at}: quotes the unknown work ${place.quotes}`);
     if(place.voice&&!(place.voice.ru&&place.voice.en))problems.push(`${at}: the voice is not named in both languages`);
-    const key=[place.unit??place.piece,place.page,place.sense,...place.words??[]].join('|');
+    const key=[place.unit??place.piece,place.page,place.sense,place.voice?.en,place.quotes,...place.words??[]].join('|');
     if(seen.has(key))problems.push(`${at}: listed twice`);
     seen.add(key);
     if(!place.unit===!place.piece){problems.push(`${at}: needs either a unit or the heading of an unnumbered piece`);continue;}
