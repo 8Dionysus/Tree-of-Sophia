@@ -1,0 +1,72 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-24T06:55:29Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; libtesseract 5.5"
+  },
+  "target": "Unzeitgemässe Betrachtungen. Drittes Stück: Schopenhauer als Erzieher, Schloss-Chemnitz, Ernst Schmeitzner, 1874",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/1088015409",
+    "gnd": "1088015409",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "München, Bayerische Staatsbibliothek",
+    "shelfmark": "Polem. 1960 m-3/4",
+    "digital_object": "bsb11190038",
+    "urn": "urn:nbn:de:bvb:12-bsb11190038-0",
+    "title_as_displayed": "Nietzsche, Friedrich: Unzeitgemässe Betrachtungen. 3, Schopenhauer als Erzieher",
+    "published": [
+      "Leipzig : Fritzsch",
+      "Schloss-Chemnitz : Schmeitzner"
+    ],
+    "date": "1874",
+    "extent": "113 S.",
+    "union_catalogue_number": "BV003933947",
+    "viewer_url": "https://www.digitale-sammlungen.de/en/details/bsb11190038",
+    "manifest_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11190038/manifest",
+    "manifest_sha256": "d655fdff88b9753c4828021a73879d84efc80a2b7864a4e91975c06aa432eb5d",
+    "image_url": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb11190038_{image:05d}/full/full/0/default.jpg",
+    "images_in_volume": 118
+  },
+  "declared_rights": {
+    "statement": "No Copyright – Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11190038/manifest"
+  },
+  "files_held": {
+    "images": 118,
+    "first_image": 1,
+    "last_image": 118,
+    "byte_size": 57761846,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "827009382a91c4507d2f275cf8e0ff5d85ec20a4773100cd27b1517ed86748ed",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 3,
+    "lines": [
+      "UNZEITGEMÄSSE",
+      "BETRACHTUNGEN",
+      "VON",
+      "Dr. FRIEDRICH NIETZSCHE,",
+      "ORDENTL. PROFESSOR DER CLASSISCHEN PHILOLOGIE AN DER UNIVERSITÄT BASEL.",
+      "Drittes Stück:",
+      "SCHOPENHAUER ALS ERZIEHER.",
+      "SCHLOSS-CHEMNITZ.",
+      "Verlag von Ernst Schmeitzner.",
+      "1874."
+    ]
+  },
+  "layout": {
+    "text": "images 5–115, printed pages 3–113",
+    "image_minus_printed_page": 2,
+    "missing_printed_pages": [],
+    "numbered_sections": "1–8"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

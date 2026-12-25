@@ -1,0 +1,47 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "work",
+  "record_id": "tos.work.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller",
+  "preferred_label": "David Strauss der Bekenner und der Schriftsteller",
+  "variant_labels": [
+    {
+      "value": "David Strauss, der Bekenner und der Schriftsteller",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/1219335371",
+      "status": "verified"
+    },
+    {
+      "value": "Unzeitgemäße Betrachtungen, 1",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/1219335371",
+      "status": "verified"
+    }
+  ],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/discovery/runs/nietzsche-munich-first-editions-1872-1887.2026-12-24.v1.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/david-strauss-der-bekenner-und-der-schriftsteller/expressions/de-fritzsch-1873/editions/leipzig-e-w-fritzsch-1873/items/mdz-bsb-page-images/source-metadata-snapshot.json",
+    "https://d-nb.info/gnd/1219335371"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "GND",
+      "value": "1219335371",
+      "source_ref": "https://d-nb.info/gnd/1219335371",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "responsibility_claim_refs": [
+    "tos.claim.work.david-strauss-der-bekenner-und-der-schriftsteller.authored-by-friedrich-nietzsche"
+  ],
+  "chronology_claim_refs": [
+    "tos.claim.work.david-strauss-der-bekenner-und-der-schriftsteller.first-publication-chronology"
+  ],
+  "expression_claim_refs": [
+    "tos.claim.topology.work-expression.friedrich-nietzsche.david-strauss-der-bekenner-und-der-schriftsteller.has-expression.de-fritzsch-1873"
+  ],
+  "notes": "The German National Library lists the text as a Work of its own and as part 1 of the Unzeitgemäße Betrachtungen (GND 4433202-6). The Tree keeps the Work; its place in the series awaits a claim of its own.",
+  "record_version": 1,
+  "supersedes_ref": null
+}

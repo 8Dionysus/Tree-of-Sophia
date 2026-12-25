@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.morgenroethe.de-schmeitzner-1881.wikimedia-commons-weimar-scan-djvu",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.morgenroethe.chemnitz-schmeitzner-1881",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.6701abc6edfef31842765b6cb7b6deff94453446b525e5fcddb17f30c7a4bec3",
+      "relative_path": "payload/source.djvu",
+      "original_basename": "Morgenröthe-Nietzsche-1881.djvu",
+      "media_type": "image/vnd.djvu",
+      "byte_size": 48374568,
+      "sha256": "6701abc6edfef31842765b6cb7b6deff94453446b525e5fcddb17f30c7a4bec3",
+      "fixity_verified_at": "2026-12-24T06:23:48Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.morgenroethe.chemnitz-schmeitzner-1881.wikimedia-commons-weimar-scan-djvu.2026-12-23",
+  "rights_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/rights.json",
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/edition.json",
+    "ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/source-metadata-snapshot.json",
+    "https://commons.wikimedia.org/w/index.php?curid=9665642"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

@@ -103,6 +103,7 @@ test('link paths show their actual endpoints, verbs and cited places for both re
   class Element{
     constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.className='';this.textContent='';}
     append(...children){this.children.push(...children);}
+    setAttribute(){}
     addEventListener(type,handler){this.listeners[type]=handler;}
   }
   vi.stubGlobal('document',{createElement:tag=>new Element(tag)});
@@ -111,8 +112,11 @@ test('link paths show their actual endpoints, verbs and cited places for both re
     const view=createCoreView({core:projection,locale:()=> 'en',fragments:{fragment,render:vi.fn()},onNode,onRoute:vi.fn()});
     for(const id of ['attention:link:02:gateway','animals--zarathustra--1']){
       const record=core.links.find(link=>link.id===id),root=new Element('root');view.link(root,record);
-      const path=root.children[0].children.find(child=>child.className==='ps-core-path');
-      const rows=path.children.slice(1);
+      const all=node=>[node,...node.children.flatMap(all)];
+      const path=all(root).find(child=>child.className==='ps-link-path').children[0];
+      expect(all(path).some(child=>child.tag==='cite')).toBe(false);
+      path.open=true;path.listeners.toggle();
+      const rows=all(path).filter(child=>child.className==='ps-core-path-step');
       expect(rows).toHaveLength(record.path.length);
       expect(rows.flatMap(row=>row.children).some(child=>child.textContent==='[object Object]')).toBe(false);
       rows.forEach((row,index)=>{

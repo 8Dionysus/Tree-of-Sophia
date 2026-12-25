@@ -1,0 +1,323 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/page-image-numbered-unit-page-map.schema.json",
+  "schema_version": "tos_page_image_numbered_unit_page_map_v1",
+  "map_id": "tos.page-image-numbered-unit-page-map.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872",
+  "work_ref": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+  "expression_ref": "tos.expression.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872",
+  "edition_ref": "tos.edition.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1872",
+  "address_witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.mdz-bsb-page-images",
+    "inventory_profile": "jpeg_page_v1",
+    "page_file_count": 156,
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1872/editions/leipzig-e-w-fritzsch-1872/items/mdz-bsb-page-images/resource-inventory.json",
+      "sha256": "45797db863d525b4a4bda3d4b6808b86df0b37d2493e41fb371320d800a87011"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1872/editions/leipzig-e-w-fritzsch-1872/items/mdz-bsb-page-images/rights.json",
+      "sha256": "30edbeab09c139cc053acf261786ecde62bd3405b0d0b5947807491f331ff2ba"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 9,
+    "end_page": 151,
+    "basis": "The numbered text runs from image 9 to 151, printed pages 1 to 143. The image number is the printed page plus 8."
+  },
+  "map_authority": "model_read_page_images_without_human_repeat",
+  "source_text_included": false,
+  "method": {
+    "name": "printed-section-numbers-read-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "local_payloads_read": true,
+    "human_repeat_performed": false,
+    "no_source_text_emitted": true
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "series_kind": "numbered-main-sequence",
+      "start_page": 9,
+      "end_page": 151,
+      "expected_unit_count": 25,
+      "status": "proposed",
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 9,
+          "file_ref": "tos.file.sha256.4c651d187383fd0080232bf809331d8db1ac987f645e508d60bdc1639e81f477",
+          "printed_page": "1",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-1.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 14,
+          "file_ref": "tos.file.sha256.f02a1b333e6478eb88a8399df7c3383de5089a374c4f6598a98b66b33262f1e2",
+          "printed_page": "6",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-2.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 18,
+          "file_ref": "tos.file.sha256.25860f9bdf00a454ceaa97d9fa23a20cfcabff7b889201b922f57cc4315f05fe",
+          "printed_page": "10",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-3.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 22,
+          "file_ref": "tos.file.sha256.d3f80aaee261e18c59f9d3be5dcefcfc100bb1e84dddd5c868e7462a7b037215",
+          "printed_page": "14",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-4.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 27,
+          "file_ref": "tos.file.sha256.a2b34147a2aa26d434325759f59eb89f0d596c65096bec5f8f52d46f9f00482d",
+          "printed_page": "19",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-5.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 33,
+          "file_ref": "tos.file.sha256.645b18e125e2d240578fbd1933a5d931d142b2bc7768f9ffeeaa192a48bd2f94",
+          "printed_page": "25",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-6.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 38,
+          "file_ref": "tos.file.sha256.abe9431923c3b28aafdb3f73c9141ca3afe0b3f29bfb4420de545f409d7d7514",
+          "printed_page": "30",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-7.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 44,
+          "file_ref": "tos.file.sha256.e0e8134d2822777c6ba379f6adecd4a7d44124ca5d8023ca8567dcb31a0e6a92",
+          "printed_page": "36",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-8.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 51,
+          "file_ref": "tos.file.sha256.bfb5961c283bee64f110e2242471042472af6e7b91ebc3dc52a9e5bf4e576d00",
+          "printed_page": "43",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-9.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 59,
+          "file_ref": "tos.file.sha256.24f192fc659c697209dafa4d63f9da7ee088ef2419dc59fe89d02c33a64cfec4",
+          "printed_page": "51",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-10.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 63,
+          "file_ref": "tos.file.sha256.7b3887039fb433f5ace9093294673051227fd1c7e4914122dff586d63be7c562",
+          "printed_page": "55",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-11.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 70,
+          "file_ref": "tos.file.sha256.7f8e8bb890b868c55b056a3235b25b08c7d0af2c304bea81f19a79bff39eeb67",
+          "printed_page": "62",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-12.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 77,
+          "file_ref": "tos.file.sha256.8a151a12edc834c6c7bd0da5a7aaf2cfcf5700fa3022d4a552dfa85a37420249",
+          "printed_page": "69",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-13.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 81,
+          "file_ref": "tos.file.sha256.d30ae2356e1e0e2cc0aaab861948308eada91a45dab84d93b5537f16f65cc4e9",
+          "printed_page": "73",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-14.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 87,
+          "file_ref": "tos.file.sha256.62f920e6672745aa8b2611568241024ef7b701a9114820f592916e7308252972",
+          "printed_page": "79",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-15.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 93,
+          "file_ref": "tos.file.sha256.0000e1d561d2117bf0c414d01c93bbbc20d83437b1ad1c0eb2397630a3286aa8",
+          "printed_page": "85",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-16.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 100,
+          "file_ref": "tos.file.sha256.316657f57734ababe4eea7987517ece00a078020c44126e39cae94d890c5fd06",
+          "printed_page": "92",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-17.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 107,
+          "file_ref": "tos.file.sha256.2f6b2354463b5acacc9d54d2e364c0542208dccdc8eab4463d7f0a29deeeaaa1",
+          "printed_page": "99",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-18.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 112,
+          "file_ref": "tos.file.sha256.8eca3f087cdeb682093d9475f4345e705d03a8d10916f01b0dd9373fe9b82d4e",
+          "printed_page": "104",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-19.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 20,
+          "unit_key": "20",
+          "source_page": 122,
+          "file_ref": "tos.file.sha256.8b791d266dab63d88ac29b83556188770bee342a456e533cfb0a801874830f85",
+          "printed_page": "114",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-20.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 21,
+          "unit_key": "21",
+          "source_page": 126,
+          "file_ref": "tos.file.sha256.019aa0a37cc3ec440e5a04899c85cc8be7ab66561d65480140ba9f9d4abebcbb",
+          "printed_page": "118",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-21.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 22,
+          "unit_key": "22",
+          "source_page": 134,
+          "file_ref": "tos.file.sha256.990ec1e132238ac3a999042f3b243e5c68f1f34a46ba2e483db40824ea9225ff",
+          "printed_page": "126",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-22.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 23,
+          "unit_key": "23",
+          "source_page": 139,
+          "file_ref": "tos.file.sha256.42faea9b49fe71487e687fe18a7ce6320b072157922600eecc5f2d157bf6ad81",
+          "printed_page": "131",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-23.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 24,
+          "unit_key": "24",
+          "source_page": 145,
+          "file_ref": "tos.file.sha256.a9ddb68a84a29e6f3cb3be042637a350df91ccc6e08bc55ae4d81d53fc2bb1c7",
+          "printed_page": "137",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-24.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        },
+        {
+          "sequence": 25,
+          "unit_key": "25",
+          "source_page": 150,
+          "file_ref": "tos.file.sha256.d8ed8e486dfd34a209337598cf9b7e9d48821d01b1652b37e1d4417b56ea0d83",
+          "printed_page": "142",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.main.unit-25.source-start-page",
+          "status": "proposed",
+          "human_review_performed": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "numbered_unit_count": 25,
+    "start_pages_monotonic_within_series": true,
+    "all_anchor_statuses": [
+      "proposed"
+    ],
+    "human_review_performed": false
+  },
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1872/editions/leipzig-e-w-fritzsch-1872/items/mdz-bsb-page-images/structure/provenance.numbered-unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.page-image-numbered-unit-page-map.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1872.2026-12-24",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed section numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

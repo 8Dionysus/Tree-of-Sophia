@@ -11,5 +11,8 @@
 <a id="publication-recovery-and-historical-evidence"></a>
 [Publication, recovery and historical evidence](../../../README.md#op-doc-native-work-expression-growth-publication-recovery-and-historical-evidence)
 
+<a id="naming-an-admitted-expression"></a>
+[Naming an Expression the Tree already holds](../../../README.md#op-doc-native-work-expression-growth-naming-an-admitted-expression)
+
 <a id="verification-and-limits"></a>
 [Verification and limits](../../../README.md#op-doc-native-work-expression-growth-verification-and-limits)

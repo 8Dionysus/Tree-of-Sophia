@@ -5,8 +5,12 @@ use std::{
     fs,
     os::unix::fs::PermissionsExt,
     path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
+// Tests in one process run in parallel and a coarse clock can give two fixtures the same nanosecond:
+// a counter keeps every fixture's root its own.
+static FIXTURE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 struct NoAbort;
 impl AbortProbe for NoAbort {
     fn reason(&self) -> Option<AbortReason> {
@@ -49,8 +53,9 @@ impl ReadingFixture {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
+        let sequence = FIXTURE_SEQUENCE.fetch_add(1, Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!(
-            "tos-reading-original-{}-{nonce}",
+            "tos-reading-original-{}-{nonce}-{sequence}",
             std::process::id()
         ));
         let roots = ExplicitReadingRoots {

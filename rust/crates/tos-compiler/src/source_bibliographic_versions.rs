@@ -1155,14 +1155,13 @@ impl<'a, 'b> Versions<'a, 'b> {
             let fields = receipt["request"]["fields"]
                 .as_object()
                 .ok_or(Error::Invalid("bibliographic retained metadata patch"))?;
-            let allowed = if let Some(compound) =
-                compound_profile(receipt["request"]["operation"].as_str().unwrap_or(""))
-            {
-                vec![compound.field]
-            } else {
-                route.revision_fields()
-            };
-            if fields.is_empty() || fields.keys().any(|key| !allowed.contains(&key.as_str())) {
+            let names = fields.keys().map(String::as_str).collect::<Vec<_>>();
+            let permitted =
+                match compound_profile(receipt["request"]["operation"].as_str().unwrap_or("")) {
+                    Some(compound) => names == [compound.field],
+                    None => route.permits_revision(&names),
+                };
+            if !permitted {
                 return Err(Error::Invalid(
                     "bibliographic retained Collection metadata field scope",
                 ));
@@ -2173,9 +2172,15 @@ impl RecordRoute {
         }
         Ok(())
     }
+    fn permits_revision(&self, fields: &[&str]) -> bool {
+        if self.adapter == "native-corpus" {
+            return tos_validation::native_compound::corpus_revision_fields(&self.kind, fields);
+        }
+        let allowed = self.revision_fields();
+        !fields.is_empty() && fields.iter().all(|field| allowed.contains(field))
+    }
     fn revision_fields(&self) -> Vec<&'static str> {
         match self.adapter {
-            "native-corpus" => vec!["preferred_label", "notes", "field_languages", "source_refs"],
             "declared-profile" => vec![
                 "preferred_label",
                 "variant_labels",
@@ -2214,6 +2219,19 @@ impl RecordRoute {
         {
             return Err(Error::Invalid(
                 "bibliographic artifact physical identity path changed",
+            ));
+        }
+        let links = tos_validation::native_compound::WORK_LINK_FIELD;
+        if self.adapter == "native-corpus"
+            && self.kind == "work"
+            && previous[links] != revised[links]
+            && !tos_validation::native_compound::appends_one_reference(
+                &previous[links],
+                &revised[links],
+            )
+        {
+            return Err(Error::Invalid(
+                "bibliographic Work link list is not one append",
             ));
         }
         Ok(())
@@ -2812,14 +2830,13 @@ pub fn resolve_selected_metadata_history_v1<'a>(
         let fields = receipt["request"]["fields"]
             .as_object()
             .ok_or(Error::Invalid("selected metadata retained patch"))?;
-        let allowed = if let Some(compound) =
-            compound_profile(receipt["request"]["operation"].as_str().unwrap_or(""))
-        {
-            vec![compound.field]
-        } else {
-            route.revision_fields()
-        };
-        if fields.is_empty() || fields.keys().any(|key| !allowed.contains(&key.as_str())) {
+        let names = fields.keys().map(String::as_str).collect::<Vec<_>>();
+        let permitted =
+            match compound_profile(receipt["request"]["operation"].as_str().unwrap_or("")) {
+                Some(compound) => names == [compound.field],
+                None => route.permits_revision(&names),
+            };
+        if !permitted {
             return Err(Error::Invalid("selected metadata retained field scope"));
         }
         let mut revised = previous
@@ -5393,6 +5410,39 @@ pub fn public_form_lock(name: &str) -> bool {
 #[cfg(test)]
 mod oracle {
     use super::*;
+
+    #[test]
+    fn a_retained_work_revision_may_append_one_expression_claim() {
+        let route = |kind: &str| RecordRoute {
+            kind: kind.into(),
+            adapter: "native-corpus",
+            identity: "record_id",
+            basename: format!("{kind}.json"),
+            catalog_filename: format!("{kind}s.jsonl"),
+            type_id: format!("tos.type.{kind}"),
+            schema: "ToS/contracts/corpus-record.schema.json".into(),
+        };
+        let work = route("work");
+        assert!(work.permits_revision(&["expression_claim_refs"]));
+        assert!(work.permits_revision(&["notes"]));
+        assert!(!work.permits_revision(&["notes", "expression_claim_refs"]));
+        assert!(!route("expression").permits_revision(&["expression_claim_refs"]));
+
+        let previous = json!({"expression_claim_refs": ["a"]});
+        for (references, accepted) in [
+            (json!(["a"]), true),
+            (json!(["a", "b"]), true),
+            (json!(["b", "a"]), false),
+            (json!(["a", "b", "c"]), false),
+        ] {
+            let revised = json!({"expression_claim_refs": references});
+            assert_eq!(
+                work.validate_descriptive_delta(&previous, &revised).is_ok(),
+                accepted,
+                "{revised}"
+            );
+        }
+    }
 
     #[test]
     fn sealed_entity_registry_reuse_preserves_value_and_byte_binding() {

@@ -4133,6 +4133,37 @@ resolve by original logical path and exact raw digest through committed
 source-owner history. Current global closure checks both carrier families,
 including duplicate pairs and one-Work-per-Expression.
 
+<a id="op-doc-native-work-expression-growth-naming-an-admitted-expression"></a>
+#### Naming an Expression the Tree already holds
+
+A batch can admit an Expression into the home of a Work without the Work naming
+it. The handler `native-work-expression-link` closes that gap. It is the
+[selected correction](#selected-native-correction-and-explicit-recovery) with a grant of its
+own: the same `describe`, `prepare-revise`, `record.revise`, `record.recover` and
+`inspect-version`, the same three files, archive, history and recovery.
+
+The protected configuration uses `tos_local_work_expression_link_owner_v1`. It
+has the selected correction's fields, with `record_type` `work` and
+`allowed_fields` exactly `["expression_claim_refs"]`, and names one link:
+
+- `expression_id` and `expression_source_path`, an
+  `expressions/<slug>/expression.json` in the home of the Work;
+- `claim_id` and `claim_source_path`, a
+  `topology/<batch>/work-expression-claims.jsonl` in the same home.
+
+The request's `fields` hold the whole new `expression_claim_refs`: every earlier
+reference in its order, then the granted Claim. `forms` rebind each current
+source-copy form of the Work. The command refuses unless the Expression names
+this Work and the stream states this one link exactly once. Both files are bound
+dependencies: a change after the preview refuses the write.
+
+Admit the Claim and its event first. The command accepts neither the Expression
+nor its evidence. Claims in a native `source-claims.jsonl` keep their compound
+owner, and PostgreSQL routes refuse this grant. The new archive and transaction
+join the [retained history](../../ToS/source-witnesses/README.md), and both
+bindings change with the Work. [TOS-D-0110](../../docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md)
+gives the reasons.
+
 <a id="op-doc-native-work-expression-growth-verification-and-limits"></a>
 #### Verification and limits
 

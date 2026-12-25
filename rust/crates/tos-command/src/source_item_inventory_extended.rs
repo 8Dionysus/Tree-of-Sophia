@@ -397,6 +397,23 @@ fn djvu_inventory(raw: &[u8], entry: &Value) -> SourceCommandResult<Value> {
     ))
 }
 
+/// One page image per file: the manifest's file order carries the page order of the Item.
+fn jpeg_inventory(raw: &[u8], entry: &Value) -> SourceCommandResult<Value> {
+    let Some(("image/jpeg", width, height)) = crate::source_media_bridge::image_header(raw) else {
+        return Err(SourceCommandError::Invalid("JPEG page header"));
+    };
+    Ok(profile_value(
+        entry,
+        "jpeg_page_v1",
+        json!({"resource_count":1,"page_count":1,"distinct_page_geometry_count":1}),
+        vec![
+            json!({"resource_id":"image-page-0001","resource_kind":"image_page",
+            "locator":{"page_index":1,"width_pixels":width,"height_pixels":height},
+            "structural_role":"page"}),
+        ],
+    ))
+}
+
 fn abbyy_inventory(
     raw: &[u8],
     entry: &Value,
@@ -977,6 +994,7 @@ fn legacy_file_inventory(
     match media_type {
         "application/pdf" => pdf_inventory(raw, entry, deadline, cancelled),
         "image/vnd.djvu" => djvu_inventory(raw, entry),
+        "image/jpeg" => jpeg_inventory(raw, entry),
         "application/vnd.djvu+xml" => djvu_xml_inventory(raw, entry),
         "application/gzip" if relative_path.ends_with(".abbyy.xml.gz") => {
             abbyy_inventory(raw, entry, deadline, cancelled)
@@ -2246,6 +2264,31 @@ mod tests {
             inventory["files"][0]["resources"][0]["locator"]["resolution_dpi"],
             300
         );
+    }
+
+    #[test]
+    fn jpeg_page_profile_reads_the_page_size_from_the_frame_header() {
+        // An embedded thumbnail in the first segment states its own size and must not be taken.
+        let thumbnail = [
+            0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10,
+        ];
+        let mut page = vec![0xFF, 0xD8, 0xFF, 0xE1, 0x00, thumbnail.len() as u8 + 2];
+        page.extend_from_slice(&thumbnail);
+        page.extend_from_slice(&[0xFF, 0xC2, 0x00, 0x0B, 0x08, 0x07, 0x08, 0x04, 0xB0]);
+        page.extend_from_slice(&[0x01, 1, 0x11, 0, 0xFF, 0xD9]);
+        let inventory = fixture_inventory("image/jpeg", "page.jpg", &page, "plain_utf8_file_v1");
+        let file = &inventory["files"][0];
+        assert_eq!(file["profile"], "jpeg_page_v1");
+        assert_eq!(file["summary"]["page_count"], 1);
+        assert_eq!(
+            file["resources"][0]["locator"],
+            json!({"page_index":1,"width_pixels":1200,"height_pixels":1800})
+        );
+
+        let entry =
+            json!({"file_id":"tos.file.sha256.fixture","sha256":"","media_type":"image/jpeg"});
+        assert!(jpeg_inventory(&page[..12], &entry).is_err());
+        assert!(jpeg_inventory(b"\x89PNG\r\n\x1a\n", &entry).is_err());
     }
 
     #[test]

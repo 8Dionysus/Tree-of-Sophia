@@ -1,0 +1,73 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-24T06:55:29Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; libtesseract 5.5"
+  },
+  "target": "Unzeitgemässe Betrachtungen. Erstes Stück: David Strauss der Bekenner und der Schriftsteller, Leipzig, E. W. Fritzsch, 1873",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/1219335371",
+    "gnd": "1219335371",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "München, Bayerische Staatsbibliothek",
+    "shelfmark": "Polem. 1960 m-1/2",
+    "digital_object": "bsb11164045",
+    "urn": "urn:nbn:de:bvb:12-bsb11164045-6",
+    "title_as_displayed": "Nietzsche, Friedrich: Unzeitgemässe Betrachtungen. 1, David Strauss, der Bekenner und Schriftsteller",
+    "published": [
+      "Leipzig : Fritzsch",
+      "Schloss-Chemnitz : Schmeitzner"
+    ],
+    "date": "1873",
+    "extent": "101 S.",
+    "union_catalogue_number": "BV003933945",
+    "viewer_url": "https://www.digitale-sammlungen.de/en/details/bsb11164045",
+    "manifest_url": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11164045/manifest",
+    "manifest_sha256": "48eced0067d0f93a5f0d2fbadf355e63cef9064bb061b968a2e5a2ef13e80d9d",
+    "image_url": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb11164045_{image:05d}/full/full/0/default.jpg",
+    "images_in_volume": 108
+  },
+  "declared_rights": {
+    "statement": "No Copyright – Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb11164045/manifest"
+  },
+  "files_held": {
+    "images": 108,
+    "first_image": 1,
+    "last_image": 108,
+    "byte_size": 49225428,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "674c6b86ca47d9b22bd4cb2522fd6f6c475c37728652d591b66edb5ff076f658",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 3,
+    "lines": [
+      "UNZEITGEMÄSSE",
+      "BETRACHTUNGEN",
+      "VON",
+      "Dr. FRIEDRICH NIETZSCHE,",
+      "ORDENTL. PROFESSOR DER CLASSISCHEN PHILOLOGIE AN DER UNIVERSITÄT BASEL.",
+      "Erstes Stück:",
+      "DAVID STRAUSS",
+      "der Bekenner und der Schriftsteller.",
+      "LEIPZIG.",
+      "Verlag von E. W. Fritzsch.",
+      "1873."
+    ]
+  },
+  "layout": {
+    "text": "images 5–105, printed pages 1–101",
+    "image_minus_printed_page": 4,
+    "missing_printed_pages": [],
+    "numbered_sections": "1–12"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}
