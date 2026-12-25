@@ -1,0 +1,81 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T17:28:09Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "The library's own export, catalogue records and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow"
+  },
+  "target": "Menschliches, Allzumenschliches. Ein Buch für freie Geister. Erster Band. Neue Ausgabe mit einer einführenden Vorrede, Leipzig, E. W. Fritzsch, 1886",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4475820-0",
+    "gnd": "4475820-0",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "Basel, Universitätsbibliothek",
+    "shelfmark": "UBH if 163:1",
+    "slsp_mms_id": "991017480499705501",
+    "digital_object": "UBBS-00094869",
+    "ark": "ark:24630/gbv1ubbsv00094869",
+    "google_books_volume_id": "-1CRd17uVgkC",
+    "title_as_displayed": "Menschliches, allzumenschliches : Ein Buch für freie Geister. Neue Ausgabe mit einer einführenden Vorrede",
+    "published": "Leipzig, Fritzsch, 1886",
+    "volume_note": "Bd. 1",
+    "record_url": "https://books-as-data.ch/de/detail/id991017480499705501",
+    "image_url": "https://books-as-data.ch/media/iiif/3/gbooks/media_gbooks_UBBS-00094869_{page}.jp2/full/max/0/default.png",
+    "digitized_by": "Google Books, for the Basel University Library",
+    "export": {
+      "file": "id991017480499705501_zipdl.zip",
+      "byte_size": 4108273,
+      "sha256": "7b146e131de54cb5e83051c79e8bf3ff2573bc17d6257e4863b6f5daba196db2",
+      "made_at": "2026-12-25T17:28:09Z",
+      "holds": "metadata, recognized text and word places; every image in it was a server error"
+    }
+  },
+  "declared_rights": {
+    "statement": "No Copyright - Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/page/NoC-NC/1.0/",
+    "stated_in": "readme_de.txt of the export and https://books-as-data.ch/de/detail/id991017480499705501",
+    "terms_of_use": "https://books-as-data.ch/en/terms-of-use",
+    "terms_read_at": "2026-12-25T18:23:12Z",
+    "terms_sha256": "aec2dd2a8de7eb848bd17f2e96d880c74445e3fd5bb2ad85a3b966d331787315",
+    "terms_say": [
+      "No commercial use of the data.",
+      "No redistribution of the images or the recognized text, in whole or in part, until the embargo ends."
+    ],
+    "embargo_ends": "2039-04-02",
+    "metadata_license": "CC0 1.0"
+  },
+  "files_held": {
+    "images": 408,
+    "byte_size": 2344240132,
+    "media_type": "image/png",
+    "fixity_list_sha256": "e56cb929f1b9b0b2347ee03e8aea2f828d9eba308a0db1dc587778344b773b6d",
+    "every_image_decoded": true
+  },
+  "title_page_as_read": {
+    "image": 5,
+    "lines": [
+      "MENSCHLICHES,",
+      "ALLZUMENSCHLICHES.",
+      "Ein Buch für freie Geister.",
+      "Von",
+      "Friedrich Nietzsche.",
+      "Erster Band.",
+      "Neue Ausgabe",
+      "mit einer einführenden Vorrede.",
+      "Leipzig,",
+      "Verlag von E. W. Fritzsch.",
+      "1886."
+    ]
+  },
+  "layout": {
+    "text": "images 7–404, printed pages [III]–XV and [1]–382",
+    "image_minus_printed_page": 22,
+    "missing_printed_pages": [],
+    "numbered_sections": "preface 1–8, text 1–638, epilogue 1–2"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

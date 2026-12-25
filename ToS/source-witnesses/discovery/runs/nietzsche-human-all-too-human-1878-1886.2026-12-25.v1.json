@@ -1,0 +1,479 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.nietzsche-human-all-too-human-1878-1886.2026-12-25",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche"
+    ],
+    "description": "The first edition of Menschliches, Allzumenschliches, 1878, and the edition of its first volume that first printed the preface and the epilogue, 1886. The search that led to the Basel record pages was made the same day by a Codex agent and was not kept word for word.",
+    "required_properties": [
+      "every page of the text",
+      "title page visible in the scan",
+      "exact file identity",
+      "declared rights of the images"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same edition with a visible title page"
+    ],
+    "languages": [
+      "de"
+    ],
+    "formats": [
+      "metadata",
+      "PNG",
+      "PDF"
+    ],
+    "purpose_ref": "ToS/contracts/first-publication-chronology.schema.json"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "WOE=\"Menschliches, Allzumenschliches\" and BBG=Tu*",
+      "queried_at": "2026-12-25T18:21:48Z",
+      "elapsed_seconds": 1.235857,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-1189757281",
+          "rank": 1,
+          "title_as_displayed": "Der Wanderer und sein Schatten",
+          "result_url": "https://d-nb.info/gnd/1189757281",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "1189757281"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "The supplement of 1880. The Tree already holds it as a Work of its own.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4475820-0",
+          "rank": 2,
+          "title_as_displayed": "Menschliches, Allzumenschliches",
+          "result_url": "https://d-nb.info/gnd/4475820-0",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4475820-0"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The record of the work itself.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4547854-5",
+          "rank": 3,
+          "title_as_displayed": "Menschliches, Allzumenschliches. Von den ersten und letzten Dingen",
+          "result_url": "https://d-nb.info/gnd/4547854-5",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4547854-5"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "The first chapter, listed as a work of its own with the year 1878. The Tree keeps it inside the book.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-bvb-catalogue",
+      "sequence": 2,
+      "channel_type": "university-catalog",
+      "role": "originating-record",
+      "source_name": "Bavarian Library Network, union catalogue (B3Kat)",
+      "endpoint_url": "http://bvbr.bib-bvb.de:5661/bvb01sru",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, marcxml",
+      "exact_query": "marcxml.creator=nietzsche and marcxml.date=1878; then the same with 1886",
+      "queried_at": "2026-12-25T18:21:48Z",
+      "elapsed_seconds": 4.25721,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.bvb-bv036747717",
+          "rank": 1,
+          "title_as_displayed": "Menschliches, Allzumenschliches : ein Buch für freie Geister",
+          "result_url": "https://gateway-bayern.de/BV036747717",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV036747717"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Chemnitz, Schmeitzner, 1878; 377 S. The extent is that of the copy in hand.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.bvb-bv006864876",
+          "rank": 2,
+          "title_as_displayed": "Menschliches, Allzumenschliches. 2. 1886",
+          "result_url": "https://gateway-bayern.de/BV006864876",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV006864876"
+            }
+          ],
+          "available_formats": [
+            "MARCXML"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": null,
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "The record gives a second volume of 1886 the publisher of 1878. It was not used.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-books-as-data",
+      "sequence": 3,
+      "channel_type": "university-catalog",
+      "role": "digital-object-record",
+      "source_name": "Books as Data, University Library Basel",
+      "endpoint_url": "https://books-as-data.ch/",
+      "interface_type": "iiif",
+      "interface_version": "site as served 2026-12-25",
+      "exact_query": "record pages id991026054979705501, id991017480499705501 and id991107330599705501, each with its export; then every page image of the first two by IIIF; then the terms of use",
+      "queried_at": "2026-12-25T17:28:09Z",
+      "elapsed_seconds": 1.608111,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.books-as-data-ubbs-00171061",
+          "rank": 1,
+          "title_as_displayed": "Menschliches, Allzumenschliches : ein Buch für freie Geister",
+          "result_url": "https://books-as-data.ch/de/detail/id991026054979705501",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "SLSP MMS ID",
+              "value": "991026054979705501"
+            },
+            {
+              "scheme": "Digital object of the Basel University Library",
+              "value": "UBBS-00171061"
+            },
+            {
+              "scheme": "ARK",
+              "value": "ark:24630/gbv1ubbsv00171061"
+            },
+            {
+              "scheme": "Google Books volume ID",
+              "value": "qLJaZNYm_5MC"
+            }
+          ],
+          "available_formats": [
+            "PNG by IIIF",
+            "OCR text",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright - Non-Commercial Use Only 1.0",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/page/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The title page names no earlier edition and says 1878. The German National Library's record of the Work's first chapter gives 1878, and the Bavarian catalogue lists the book of 377 pages under that year. The search met no earlier print.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-25T17:51:40Z",
+            "byte_size": 1887564268,
+            "sha256": "a603631501c88c70f6ced8f620cd23bdc9db5e4ca12ef6c55ca4f5ef7d578ea1",
+            "event_ref": "tos.event.acquisition.menschliches-allzumenschliches.chemnitz-schmeitzner-1878.ub-basel-books-as-data-page-images.2026-12-25"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "c0a3fef9a9778d6a50a15f3a3f0e16045fac4913f4e1b284787ffa7e53808e1a",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page. The digest of the acquisition is that of the Item's fixity list."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.books-as-data-ubbs-00094869",
+          "rank": 2,
+          "title_as_displayed": "Menschliches, allzumenschliches : Ein Buch für freie Geister. Neue Ausgabe mit einer einführenden Vorrede",
+          "result_url": "https://books-as-data.ch/de/detail/id991017480499705501",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "SLSP MMS ID",
+              "value": "991017480499705501"
+            },
+            {
+              "scheme": "Digital object of the Basel University Library",
+              "value": "UBBS-00094869"
+            },
+            {
+              "scheme": "ARK",
+              "value": "ark:24630/gbv1ubbsv00094869"
+            },
+            {
+              "scheme": "Google Books volume ID",
+              "value": "-1CRd17uVgkC"
+            }
+          ],
+          "available_formats": [
+            "PNG by IIIF",
+            "OCR text",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright - Non-Commercial Use Only 1.0",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/page/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The book is no first edition of the Work: that is the book of 1878. It is taken as the first print of the preface and of the epilogue in verse. The title page announces a new edition with an introductory preface, and the page map of the edition of 1878 holds neither piece. The preface is signed with the spring of 1886. The search met no print of either piece between 1878 and 1886.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-25T17:51:52Z",
+            "byte_size": 2344240132,
+            "sha256": "e56cb929f1b9b0b2347ee03e8aea2f828d9eba308a0db1dc587778344b773b6d",
+            "event_ref": "tos.event.acquisition.menschliches-allzumenschliches.leipzig-e-w-fritzsch-1886.ub-basel-books-as-data-page-images.2026-12-25"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "c7479653b59dfadc35af71154d1277440c47455b97f7e37662392dc82b53f026",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page. The digest of the acquisition is that of the Item's fixity list."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.books-as-data-id991107330599705501",
+          "rank": 3,
+          "title_as_displayed": "Menschliches, Allzumenschliches : ein Buch für freie Geister, text and supplement",
+          "result_url": "https://books-as-data.ch/de/detail/id991107330599705501",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "SLSP MMS ID",
+              "value": "991107330599705501"
+            }
+          ],
+          "available_formats": [
+            "PNG by IIIF",
+            "OCR text",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright - Non-Commercial Use Only 1.0",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/page/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "defer",
+          "rationale": "A copy in Zürich that binds the book of 1878 with the supplement. Its export held no images, and its pages were not fetched: the Basel copy is complete.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.235857,
+      "notes": "The record of the work gives no year; the record of its first chapter gives 1878."
+    },
+    {
+      "channel_id": "channel-bvb-catalogue",
+      "completeness": "limited",
+      "metadata_precision": "adequate",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 4.25721,
+      "notes": "No record of the first volume of 1886 was found here; the title page and the Basel record settle that edition."
+    },
+    {
+      "channel_id": "channel-books-as-data",
+      "completeness": "adequate",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.608111,
+      "notes": "The export of 25 December held a server error in place of every image. A Codex agent (GPT-6.3-Astra) then fetched the page images one by one, at the operator's request and after the operator had accepted the terms. The site asks readers who need a larger quantity to write to it first. It lists a second volume of 1886 in Basel, which is not digitized."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4475820-0",
+    "tos-discovery-result.bvb-bv036747717",
+    "tos-discovery-result.books-as-data-ubbs-00171061",
+    "tos-discovery-result.books-as-data-ubbs-00094869"
+  ],
+  "rejected_result_ids": [
+    "tos-discovery-result.gnd-1189757281"
+  ],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-25T17:28:09Z",
+  "ended_at": "2026-12-25T18:23:12Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.nietzsche-human-all-too-human-1878-1886.2026-12-25"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}

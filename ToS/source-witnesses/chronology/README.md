@@ -38,6 +38,9 @@ beside the `provenance.jsonl` of its own event.
 - The batch of [2026-12-25](friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl)
   holds two Works read from library scans: *Richard Wagner in Bayreuth* and
   *Die fröhliche Wissenschaft*, its prelude and first four books.
+- The batch of [2026-12-25-human-all-too-human](friedrich-nietzsche/first-publication/2026-12-25-human-all-too-human/work-chronology-claims.jsonl)
+  holds one Work read from page images of the Basel University Library:
+  *Menschliches, Allzumenschliches*, the book of 1878.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:

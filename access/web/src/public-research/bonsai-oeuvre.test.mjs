@@ -43,7 +43,7 @@ describe('the Knower bonsai\'s oeuvre',()=>{
   it('maps Zarathustra\'s four parts to the one work the Tree holds, and proposes the works it lacks',()=>{
     for(const siglum of ['Za-I','Za-II','Za-III','Za-IV'])expect(oeuvre.works[siglum].work).toBe('also-sprach-zarathustra');
     expect(identities.works['also-sprach-zarathustra']).toEqual({tree:'tos.work.friedrich-nietzsche.also-sprach-zarathustra',status:'resolved'});
-    expect(identities.works['menschliches-allzumenschliches'].status).toBe('to-mint');
+    expect(identities.works['nietzsche-contra-wagner'].status).toBe('to-mint');
   });
   it('names what is wrong with an oeuvre',()=>{
     expect(oeuvreIssues(null)).toEqual(['not an object']);
