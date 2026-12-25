@@ -192,3 +192,18 @@ describe('the strip in a page\'s own bar',()=>{
     expect(host.hasAttribute('data-docked')).toBe(false);
   });
 });
+
+describe('a bar too full for the strip',()=>{
+  it('leaves the strip floating rather than pushing the bar past its edge',async()=>{
+    const bar=document.createElement('div');const place=document.createElement('span');place.dataset.appDock='';bar.append(place);document.body.append(bar);
+    Object.defineProperty(bar,'clientWidth',{get:()=>300});
+    Object.defineProperty(bar,'scrollWidth',{get:()=>340});
+    place.getClientRects=()=>[{}];
+    place.getBoundingClientRect=()=>({left:200,top:700,right:260,bottom:744,width:60,height:44});
+    await mount({locale:()=> 'en'});
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await settle();
+    const host=document.getElementById('tos-app-shell');
+    expect(host.hasAttribute('data-docked')).toBe(false);
+    expect(place.style.getPropertyValue('--tos-strip-w')).toBe('0px');
+  });
+});
