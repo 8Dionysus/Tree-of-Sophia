@@ -28,17 +28,22 @@
   "tree-first-publication": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/64763d765e7c2eec7266c99865856326475c300b/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-24": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/64763d765e7c2eec7266c99865856326475c300b/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-24-munich": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24-munich)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/64763d765e7c2eec7266c99865856326475c300b/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl"
+  },
+  "tree-first-publication-2026-12-25": {
+   "short": "ToS",
+   "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-25)",
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/ffc4402e86d867f07f1291e2360d6f84b88ff68f/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl"
   }
  },
  "lives": {
@@ -208,6 +213,38 @@
    "footing": "medium",
    "epistemic": "reported"
   },
+  "tos.historical-event.friedrich-nietzsche.first-publication-wb": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Рихард Вагнер в Байрейте",
+    "en": "First publication: Richard Wagner in Bayreuth"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1876",
+    "source_wording": {
+     "text": "1876",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.richard-wagner-in-bayreuth.first-publication-chronology, этап schmeitzner_first_print: 1876. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.richard-wagner-in-bayreuth.first-publication-chronology, stage schmeitzner_first_print: 1876. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле. Второе издание помечено тем же годом, поэтому по одному году их не различить.",
+    "en": "The year is the year on the title page. A second edition carries the same year, so the year alone does not tell the two apart."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-25"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
   "tos.historical-event.friedrich-nietzsche.first-publication-nj": {
    "type": "historical-event",
    "label": {
@@ -332,6 +369,38 @@
    },
    "sources": [
     "tree-first-publication-2026-12-24"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-fw": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация: Весёлая наука",
+    "en": "First publication: The Gay Science"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1882",
+    "source_wording": {
+     "text": "1882",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.work.die-froehliche-wissenschaft.first-publication-chronology, этап schmeitzner_first_print: 1882. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.work.die-froehliche-wissenschaft.first-publication-chronology, stage schmeitzner_first_print: 1882. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год датирует пролог и книги I–IV. Он не датирует предисловие, пятую книгу и песни: они впервые напечатаны в 1887 году.",
+    "en": "The year dates the prelude and books I–IV. It does not date the preface, the fifth book and the songs, which were first printed in 1887."
+   },
+   "sources": [
+    "tree-first-publication-2026-12-25"
    ],
    "footing": "medium",
    "epistemic": "reported"
