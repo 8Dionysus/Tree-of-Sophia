@@ -1,0 +1,3367 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887",
+  "work_ref": "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+  "expression_ref": "tos.expression.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887",
+  "edition_ref": "tos.edition.friedrich-nietzsche.die-froehliche-wissenschaft.leipzig-e-w-fritzsch-1887",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.wikimedia-commons-weimar-scan-djvu",
+    "container": "paged_file",
+    "inventory_profile": "djvu_pages_v1",
+    "page_count": 365,
+    "file_ref": "tos.file.sha256.96b161206e71e9b6e6759f223aea6e9401561787a2bb68a372a899076d547f79",
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/wikimedia-commons-weimar-scan-djvu/resource-inventory.json",
+      "sha256": "b6846117a4161718b0dd6343e515173eb5d02dcfdd9a3f5dcffe8de7bd600c18"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/wikimedia-commons-weimar-scan-djvu/rights.json",
+      "sha256": "c01a04c7f3838396ecdcd1e34f8a6742fff5fad7de668059ba687afdff5f4ab1"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 5,
+    "end_page": 361,
+    "basis": "The preface runs from scan page 5 to 13, printed pages III to XI; printed page XII is not in the scan. From the prelude on, the scan page is the printed page plus 11: prelude 14–30, books I–V 32–344, songs 346–361."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "vorrede",
+      "series_sequence": 1,
+      "label_kind": "printed_number",
+      "start_page": 5,
+      "end_page": 13,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 5,
+          "printed_page": "III",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorrede.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 7,
+          "printed_page": "V",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorrede.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 10,
+          "printed_page": "VIII",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorrede.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 12,
+          "printed_page": "X",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorrede.unit-4.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "vorspiel",
+      "series_sequence": 2,
+      "label_kind": "printed_number",
+      "start_page": 14,
+      "end_page": 30,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 16,
+          "printed_page": "5",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 16,
+          "printed_page": "5",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 16,
+          "printed_page": "5",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 16,
+          "printed_page": "5",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 17,
+          "printed_page": "6",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 17,
+          "printed_page": "6",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 17,
+          "printed_page": "6",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-7.source-start-page"
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 17,
+          "printed_page": "6",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-8.source-start-page"
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 18,
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-9.source-start-page"
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 18,
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-10.source-start-page"
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 18,
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-11.source-start-page"
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 18,
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-12.source-start-page"
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 19,
+          "printed_page": "8",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-13.source-start-page"
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 19,
+          "printed_page": "8",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-14.source-start-page"
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 19,
+          "printed_page": "8",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-15.source-start-page"
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 19,
+          "printed_page": "8",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-16.source-start-page"
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 19,
+          "printed_page": "8",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-17.source-start-page"
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 19,
+          "printed_page": "8",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-18.source-start-page"
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 20,
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-19.source-start-page"
+        },
+        {
+          "sequence": 20,
+          "unit_key": "20",
+          "source_page": 20,
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-20.source-start-page"
+        },
+        {
+          "sequence": 21,
+          "unit_key": "21",
+          "source_page": 20,
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-21.source-start-page"
+        },
+        {
+          "sequence": 22,
+          "unit_key": "22",
+          "source_page": 20,
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-22.source-start-page"
+        },
+        {
+          "sequence": 23,
+          "unit_key": "23",
+          "source_page": 20,
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-23.source-start-page"
+        },
+        {
+          "sequence": 24,
+          "unit_key": "24",
+          "source_page": 20,
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-24.source-start-page"
+        },
+        {
+          "sequence": 25,
+          "unit_key": "25",
+          "source_page": 21,
+          "printed_page": "10",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-25.source-start-page"
+        },
+        {
+          "sequence": 26,
+          "unit_key": "26",
+          "source_page": 21,
+          "printed_page": "10",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-26.source-start-page"
+        },
+        {
+          "sequence": 27,
+          "unit_key": "27",
+          "source_page": 21,
+          "printed_page": "10",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-27.source-start-page"
+        },
+        {
+          "sequence": 28,
+          "unit_key": "28",
+          "source_page": 22,
+          "printed_page": "11",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-28.source-start-page"
+        },
+        {
+          "sequence": 29,
+          "unit_key": "29",
+          "source_page": 22,
+          "printed_page": "11",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-29.source-start-page"
+        },
+        {
+          "sequence": 30,
+          "unit_key": "30",
+          "source_page": 22,
+          "printed_page": "11",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-30.source-start-page"
+        },
+        {
+          "sequence": 31,
+          "unit_key": "31",
+          "source_page": 22,
+          "printed_page": "11",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-31.source-start-page"
+        },
+        {
+          "sequence": 32,
+          "unit_key": "32",
+          "source_page": 23,
+          "printed_page": "12",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-32.source-start-page"
+        },
+        {
+          "sequence": 33,
+          "unit_key": "33",
+          "source_page": 23,
+          "printed_page": "12",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-33.source-start-page"
+        },
+        {
+          "sequence": 34,
+          "unit_key": "34",
+          "source_page": 23,
+          "printed_page": "12",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-34.source-start-page"
+        },
+        {
+          "sequence": 35,
+          "unit_key": "35",
+          "source_page": 23,
+          "printed_page": "12",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-35.source-start-page"
+        },
+        {
+          "sequence": 36,
+          "unit_key": "36",
+          "source_page": 24,
+          "printed_page": "13",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-36.source-start-page"
+        },
+        {
+          "sequence": 37,
+          "unit_key": "37",
+          "source_page": 24,
+          "printed_page": "13",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-37.source-start-page"
+        },
+        {
+          "sequence": 38,
+          "unit_key": "38",
+          "source_page": 24,
+          "printed_page": "13",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-38.source-start-page"
+        },
+        {
+          "sequence": 39,
+          "unit_key": "39",
+          "source_page": 24,
+          "printed_page": "13",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-39.source-start-page"
+        },
+        {
+          "sequence": 40,
+          "unit_key": "40",
+          "source_page": 25,
+          "printed_page": "14",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-40.source-start-page"
+        },
+        {
+          "sequence": 41,
+          "unit_key": "41",
+          "source_page": 25,
+          "printed_page": "14",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-41.source-start-page"
+        },
+        {
+          "sequence": 42,
+          "unit_key": "42",
+          "source_page": 25,
+          "printed_page": "14",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-42.source-start-page"
+        },
+        {
+          "sequence": 43,
+          "unit_key": "43",
+          "source_page": 25,
+          "printed_page": "14",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-43.source-start-page"
+        },
+        {
+          "sequence": 44,
+          "unit_key": "44",
+          "source_page": 26,
+          "printed_page": "15",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-44.source-start-page"
+        },
+        {
+          "sequence": 45,
+          "unit_key": "45",
+          "source_page": 26,
+          "printed_page": "15",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-45.source-start-page"
+        },
+        {
+          "sequence": 46,
+          "unit_key": "46",
+          "source_page": 26,
+          "printed_page": "15",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-46.source-start-page"
+        },
+        {
+          "sequence": 47,
+          "unit_key": "47",
+          "source_page": 26,
+          "printed_page": "15",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-47.source-start-page"
+        },
+        {
+          "sequence": 48,
+          "unit_key": "48",
+          "source_page": 26,
+          "printed_page": "15",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-48.source-start-page"
+        },
+        {
+          "sequence": 49,
+          "unit_key": "49",
+          "source_page": 27,
+          "printed_page": "16",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-49.source-start-page"
+        },
+        {
+          "sequence": 50,
+          "unit_key": "50",
+          "source_page": 27,
+          "printed_page": "16",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-50.source-start-page"
+        },
+        {
+          "sequence": 51,
+          "unit_key": "51",
+          "source_page": 27,
+          "printed_page": "16",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-51.source-start-page"
+        },
+        {
+          "sequence": 52,
+          "unit_key": "52",
+          "source_page": 27,
+          "printed_page": "16",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-52.source-start-page"
+        },
+        {
+          "sequence": 53,
+          "unit_key": "53",
+          "source_page": 28,
+          "printed_page": "17",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-53.source-start-page"
+        },
+        {
+          "sequence": 54,
+          "unit_key": "54",
+          "source_page": 28,
+          "printed_page": "17",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-54.source-start-page"
+        },
+        {
+          "sequence": 55,
+          "unit_key": "55",
+          "source_page": 28,
+          "printed_page": "17",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-55.source-start-page"
+        },
+        {
+          "sequence": 56,
+          "unit_key": "56",
+          "source_page": 28,
+          "printed_page": "17",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-56.source-start-page"
+        },
+        {
+          "sequence": 57,
+          "unit_key": "57",
+          "source_page": 28,
+          "printed_page": "17",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-57.source-start-page"
+        },
+        {
+          "sequence": 58,
+          "unit_key": "58",
+          "source_page": 29,
+          "printed_page": "18",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-58.source-start-page"
+        },
+        {
+          "sequence": 59,
+          "unit_key": "59",
+          "source_page": 29,
+          "printed_page": "18",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-59.source-start-page"
+        },
+        {
+          "sequence": 60,
+          "unit_key": "60",
+          "source_page": 29,
+          "printed_page": "18",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-60.source-start-page"
+        },
+        {
+          "sequence": 61,
+          "unit_key": "61",
+          "source_page": 29,
+          "printed_page": "18",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-61.source-start-page"
+        },
+        {
+          "sequence": 62,
+          "unit_key": "62",
+          "source_page": 30,
+          "printed_page": "19",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-62.source-start-page"
+        },
+        {
+          "sequence": 63,
+          "unit_key": "63",
+          "source_page": 30,
+          "printed_page": "19",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.vorspiel.unit-63.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "main",
+      "series_sequence": 3,
+      "label_kind": "printed_number",
+      "start_page": 32,
+      "end_page": 344,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 34,
+          "printed_page": "23",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 38,
+          "printed_page": "27",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 39,
+          "printed_page": "28",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 42,
+          "printed_page": "31",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 43,
+          "printed_page": "32",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 44,
+          "printed_page": "33",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 45,
+          "printed_page": "34",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-7.source-start-page"
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 47,
+          "printed_page": "36",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-8.source-start-page"
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 48,
+          "printed_page": "37",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-9.source-start-page"
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 48,
+          "printed_page": "37",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-10.source-start-page"
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 49,
+          "printed_page": "38",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-11.source-start-page"
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 50,
+          "printed_page": "39",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-12.source-start-page"
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 52,
+          "printed_page": "41",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-13.source-start-page"
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 54,
+          "printed_page": "43",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-14.source-start-page"
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 56,
+          "printed_page": "45",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-15.source-start-page"
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 56,
+          "printed_page": "45",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-16.source-start-page"
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 57,
+          "printed_page": "46",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-17.source-start-page"
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 57,
+          "printed_page": "46",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-18.source-start-page"
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 58,
+          "printed_page": "47",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-19.source-start-page"
+        },
+        {
+          "sequence": 20,
+          "unit_key": "20",
+          "source_page": 59,
+          "printed_page": "48",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-20.source-start-page"
+        },
+        {
+          "sequence": 21,
+          "unit_key": "21",
+          "source_page": 59,
+          "printed_page": "48",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-21.source-start-page"
+        },
+        {
+          "sequence": 22,
+          "unit_key": "22",
+          "source_page": 63,
+          "printed_page": "52",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-22.source-start-page"
+        },
+        {
+          "sequence": 23,
+          "unit_key": "23",
+          "source_page": 64,
+          "printed_page": "53",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-23.source-start-page"
+        },
+        {
+          "sequence": 24,
+          "unit_key": "24",
+          "source_page": 68,
+          "printed_page": "57",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-24.source-start-page"
+        },
+        {
+          "sequence": 25,
+          "unit_key": "25",
+          "source_page": 69,
+          "printed_page": "58",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-25.source-start-page"
+        },
+        {
+          "sequence": 26,
+          "unit_key": "26",
+          "source_page": 70,
+          "printed_page": "59",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-26.source-start-page"
+        },
+        {
+          "sequence": 27,
+          "unit_key": "27",
+          "source_page": 70,
+          "printed_page": "59",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-27.source-start-page"
+        },
+        {
+          "sequence": 28,
+          "unit_key": "28",
+          "source_page": 71,
+          "printed_page": "60",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-28.source-start-page"
+        },
+        {
+          "sequence": 29,
+          "unit_key": "29",
+          "source_page": 71,
+          "printed_page": "60",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-29.source-start-page"
+        },
+        {
+          "sequence": 30,
+          "unit_key": "30",
+          "source_page": 72,
+          "printed_page": "61",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-30.source-start-page"
+        },
+        {
+          "sequence": 31,
+          "unit_key": "31",
+          "source_page": 73,
+          "printed_page": "62",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-31.source-start-page"
+        },
+        {
+          "sequence": 32,
+          "unit_key": "32",
+          "source_page": 74,
+          "printed_page": "63",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-32.source-start-page"
+        },
+        {
+          "sequence": 33,
+          "unit_key": "33",
+          "source_page": 74,
+          "printed_page": "63",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-33.source-start-page"
+        },
+        {
+          "sequence": 34,
+          "unit_key": "34",
+          "source_page": 75,
+          "printed_page": "64",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-34.source-start-page"
+        },
+        {
+          "sequence": 35,
+          "unit_key": "35",
+          "source_page": 75,
+          "printed_page": "64",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-35.source-start-page"
+        },
+        {
+          "sequence": 36,
+          "unit_key": "36",
+          "source_page": 76,
+          "printed_page": "65",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-36.source-start-page"
+        },
+        {
+          "sequence": 37,
+          "unit_key": "37",
+          "source_page": 76,
+          "printed_page": "65",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-37.source-start-page"
+        },
+        {
+          "sequence": 38,
+          "unit_key": "38",
+          "source_page": 77,
+          "printed_page": "66",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-38.source-start-page"
+        },
+        {
+          "sequence": 39,
+          "unit_key": "39",
+          "source_page": 77,
+          "printed_page": "66",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-39.source-start-page"
+        },
+        {
+          "sequence": 40,
+          "unit_key": "40",
+          "source_page": 78,
+          "printed_page": "67",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-40.source-start-page"
+        },
+        {
+          "sequence": 41,
+          "unit_key": "41",
+          "source_page": 79,
+          "printed_page": "68",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-41.source-start-page"
+        },
+        {
+          "sequence": 42,
+          "unit_key": "42",
+          "source_page": 80,
+          "printed_page": "69",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-42.source-start-page"
+        },
+        {
+          "sequence": 43,
+          "unit_key": "43",
+          "source_page": 81,
+          "printed_page": "70",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-43.source-start-page"
+        },
+        {
+          "sequence": 44,
+          "unit_key": "44",
+          "source_page": 82,
+          "printed_page": "71",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-44.source-start-page"
+        },
+        {
+          "sequence": 45,
+          "unit_key": "45",
+          "source_page": 82,
+          "printed_page": "71",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-45.source-start-page"
+        },
+        {
+          "sequence": 46,
+          "unit_key": "46",
+          "source_page": 83,
+          "printed_page": "72",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-46.source-start-page"
+        },
+        {
+          "sequence": 47,
+          "unit_key": "47",
+          "source_page": 84,
+          "printed_page": "73",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-47.source-start-page"
+        },
+        {
+          "sequence": 48,
+          "unit_key": "48",
+          "source_page": 85,
+          "printed_page": "74",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-48.source-start-page"
+        },
+        {
+          "sequence": 49,
+          "unit_key": "49",
+          "source_page": 86,
+          "printed_page": "75",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-49.source-start-page"
+        },
+        {
+          "sequence": 50,
+          "unit_key": "50",
+          "source_page": 87,
+          "printed_page": "76",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-50.source-start-page"
+        },
+        {
+          "sequence": 51,
+          "unit_key": "51",
+          "source_page": 88,
+          "printed_page": "77",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-51.source-start-page"
+        },
+        {
+          "sequence": 52,
+          "unit_key": "52",
+          "source_page": 88,
+          "printed_page": "77",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-52.source-start-page"
+        },
+        {
+          "sequence": 53,
+          "unit_key": "53",
+          "source_page": 88,
+          "printed_page": "77",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-53.source-start-page"
+        },
+        {
+          "sequence": 54,
+          "unit_key": "54",
+          "source_page": 89,
+          "printed_page": "78",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-54.source-start-page"
+        },
+        {
+          "sequence": 55,
+          "unit_key": "55",
+          "source_page": 90,
+          "printed_page": "79",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-55.source-start-page"
+        },
+        {
+          "sequence": 56,
+          "unit_key": "56",
+          "source_page": 91,
+          "printed_page": "80",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-56.source-start-page"
+        },
+        {
+          "sequence": 57,
+          "unit_key": "57",
+          "source_page": 94,
+          "printed_page": "83",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-57.source-start-page"
+        },
+        {
+          "sequence": 58,
+          "unit_key": "58",
+          "source_page": 95,
+          "printed_page": "84",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-58.source-start-page"
+        },
+        {
+          "sequence": 59,
+          "unit_key": "59",
+          "source_page": 96,
+          "printed_page": "85",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-59.source-start-page"
+        },
+        {
+          "sequence": 60,
+          "unit_key": "60",
+          "source_page": 97,
+          "printed_page": "86",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-60.source-start-page"
+        },
+        {
+          "sequence": 61,
+          "unit_key": "61",
+          "source_page": 98,
+          "printed_page": "87",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-61.source-start-page"
+        },
+        {
+          "sequence": 62,
+          "unit_key": "62",
+          "source_page": 99,
+          "printed_page": "88",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-62.source-start-page"
+        },
+        {
+          "sequence": 63,
+          "unit_key": "63",
+          "source_page": 99,
+          "printed_page": "88",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-63.source-start-page"
+        },
+        {
+          "sequence": 64,
+          "unit_key": "64",
+          "source_page": 99,
+          "printed_page": "88",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-64.source-start-page"
+        },
+        {
+          "sequence": 65,
+          "unit_key": "65",
+          "source_page": 100,
+          "printed_page": "89",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-65.source-start-page"
+        },
+        {
+          "sequence": 66,
+          "unit_key": "66",
+          "source_page": 100,
+          "printed_page": "89",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-66.source-start-page"
+        },
+        {
+          "sequence": 67,
+          "unit_key": "67",
+          "source_page": 100,
+          "printed_page": "89",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-67.source-start-page"
+        },
+        {
+          "sequence": 68,
+          "unit_key": "68",
+          "source_page": 100,
+          "printed_page": "89",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-68.source-start-page"
+        },
+        {
+          "sequence": 69,
+          "unit_key": "69",
+          "source_page": 101,
+          "printed_page": "90",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-69.source-start-page"
+        },
+        {
+          "sequence": 70,
+          "unit_key": "70",
+          "source_page": 102,
+          "printed_page": "91",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-70.source-start-page"
+        },
+        {
+          "sequence": 71,
+          "unit_key": "71",
+          "source_page": 102,
+          "printed_page": "91",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-71.source-start-page"
+        },
+        {
+          "sequence": 72,
+          "unit_key": "72",
+          "source_page": 104,
+          "printed_page": "93",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-72.source-start-page"
+        },
+        {
+          "sequence": 73,
+          "unit_key": "73",
+          "source_page": 104,
+          "printed_page": "93",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-73.source-start-page"
+        },
+        {
+          "sequence": 74,
+          "unit_key": "74",
+          "source_page": 105,
+          "printed_page": "94",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-74.source-start-page"
+        },
+        {
+          "sequence": 75,
+          "unit_key": "75",
+          "source_page": 105,
+          "printed_page": "94",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-75.source-start-page"
+        },
+        {
+          "sequence": 76,
+          "unit_key": "76",
+          "source_page": 105,
+          "printed_page": "94",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-76.source-start-page"
+        },
+        {
+          "sequence": 77,
+          "unit_key": "77",
+          "source_page": 107,
+          "printed_page": "96",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-77.source-start-page"
+        },
+        {
+          "sequence": 78,
+          "unit_key": "78",
+          "source_page": 108,
+          "printed_page": "97",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-78.source-start-page"
+        },
+        {
+          "sequence": 79,
+          "unit_key": "79",
+          "source_page": 109,
+          "printed_page": "98",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-79.source-start-page"
+        },
+        {
+          "sequence": 80,
+          "unit_key": "80",
+          "source_page": 110,
+          "printed_page": "99",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-80.source-start-page"
+        },
+        {
+          "sequence": 81,
+          "unit_key": "81",
+          "source_page": 112,
+          "printed_page": "101",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-81.source-start-page"
+        },
+        {
+          "sequence": 82,
+          "unit_key": "82",
+          "source_page": 113,
+          "printed_page": "102",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-82.source-start-page"
+        },
+        {
+          "sequence": 83,
+          "unit_key": "83",
+          "source_page": 113,
+          "printed_page": "102",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-83.source-start-page"
+        },
+        {
+          "sequence": 84,
+          "unit_key": "84",
+          "source_page": 115,
+          "printed_page": "104",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-84.source-start-page"
+        },
+        {
+          "sequence": 85,
+          "unit_key": "85",
+          "source_page": 118,
+          "printed_page": "107",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-85.source-start-page"
+        },
+        {
+          "sequence": 86,
+          "unit_key": "86",
+          "source_page": 119,
+          "printed_page": "108",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-86.source-start-page"
+        },
+        {
+          "sequence": 87,
+          "unit_key": "87",
+          "source_page": 121,
+          "printed_page": "110",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-87.source-start-page"
+        },
+        {
+          "sequence": 88,
+          "unit_key": "88",
+          "source_page": 122,
+          "printed_page": "111",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-88.source-start-page"
+        },
+        {
+          "sequence": 89,
+          "unit_key": "89",
+          "source_page": 123,
+          "printed_page": "112",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-89.source-start-page"
+        },
+        {
+          "sequence": 90,
+          "unit_key": "90",
+          "source_page": 123,
+          "printed_page": "112",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-90.source-start-page"
+        },
+        {
+          "sequence": 91,
+          "unit_key": "91",
+          "source_page": 123,
+          "printed_page": "112",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-91.source-start-page"
+        },
+        {
+          "sequence": 92,
+          "unit_key": "92",
+          "source_page": 124,
+          "printed_page": "113",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-92.source-start-page"
+        },
+        {
+          "sequence": 93,
+          "unit_key": "93",
+          "source_page": 125,
+          "printed_page": "114",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-93.source-start-page"
+        },
+        {
+          "sequence": 94,
+          "unit_key": "94",
+          "source_page": 125,
+          "printed_page": "114",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-94.source-start-page"
+        },
+        {
+          "sequence": 95,
+          "unit_key": "95",
+          "source_page": 126,
+          "printed_page": "115",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-95.source-start-page"
+        },
+        {
+          "sequence": 96,
+          "unit_key": "96",
+          "source_page": 128,
+          "printed_page": "117",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-96.source-start-page"
+        },
+        {
+          "sequence": 97,
+          "unit_key": "97",
+          "source_page": 128,
+          "printed_page": "117",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-97.source-start-page"
+        },
+        {
+          "sequence": 98,
+          "unit_key": "98",
+          "source_page": 129,
+          "printed_page": "118",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-98.source-start-page"
+        },
+        {
+          "sequence": 99,
+          "unit_key": "99",
+          "source_page": 130,
+          "printed_page": "119",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-99.source-start-page"
+        },
+        {
+          "sequence": 100,
+          "unit_key": "100",
+          "source_page": 136,
+          "printed_page": "125",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-100.source-start-page"
+        },
+        {
+          "sequence": 101,
+          "unit_key": "101",
+          "source_page": 136,
+          "printed_page": "125",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-101.source-start-page"
+        },
+        {
+          "sequence": 102,
+          "unit_key": "102",
+          "source_page": 137,
+          "printed_page": "126",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-102.source-start-page"
+        },
+        {
+          "sequence": 103,
+          "unit_key": "103",
+          "source_page": 137,
+          "printed_page": "126",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-103.source-start-page"
+        },
+        {
+          "sequence": 104,
+          "unit_key": "104",
+          "source_page": 139,
+          "printed_page": "128",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-104.source-start-page"
+        },
+        {
+          "sequence": 105,
+          "unit_key": "105",
+          "source_page": 142,
+          "printed_page": "131",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-105.source-start-page"
+        },
+        {
+          "sequence": 106,
+          "unit_key": "106",
+          "source_page": 143,
+          "printed_page": "132",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-106.source-start-page"
+        },
+        {
+          "sequence": 107,
+          "unit_key": "107",
+          "source_page": 143,
+          "printed_page": "132",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-107.source-start-page"
+        },
+        {
+          "sequence": 108,
+          "unit_key": "108",
+          "source_page": 148,
+          "printed_page": "137",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-108.source-start-page"
+        },
+        {
+          "sequence": 109,
+          "unit_key": "109",
+          "source_page": 148,
+          "printed_page": "137",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-109.source-start-page"
+        },
+        {
+          "sequence": 110,
+          "unit_key": "110",
+          "source_page": 150,
+          "printed_page": "139",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-110.source-start-page"
+        },
+        {
+          "sequence": 111,
+          "unit_key": "111",
+          "source_page": 153,
+          "printed_page": "142",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-111.source-start-page"
+        },
+        {
+          "sequence": 112,
+          "unit_key": "112",
+          "source_page": 154,
+          "printed_page": "143",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-112.source-start-page"
+        },
+        {
+          "sequence": 113,
+          "unit_key": "113",
+          "source_page": 155,
+          "printed_page": "144",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-113.source-start-page"
+        },
+        {
+          "sequence": 114,
+          "unit_key": "114",
+          "source_page": 156,
+          "printed_page": "145",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-114.source-start-page"
+        },
+        {
+          "sequence": 115,
+          "unit_key": "115",
+          "source_page": 156,
+          "printed_page": "145",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-115.source-start-page"
+        },
+        {
+          "sequence": 116,
+          "unit_key": "116",
+          "source_page": 157,
+          "printed_page": "146",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-116.source-start-page"
+        },
+        {
+          "sequence": 117,
+          "unit_key": "117",
+          "source_page": 157,
+          "printed_page": "146",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-117.source-start-page"
+        },
+        {
+          "sequence": 118,
+          "unit_key": "118",
+          "source_page": 158,
+          "printed_page": "147",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-118.source-start-page"
+        },
+        {
+          "sequence": 119,
+          "unit_key": "119",
+          "source_page": 159,
+          "printed_page": "148",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-119.source-start-page"
+        },
+        {
+          "sequence": 120,
+          "unit_key": "120",
+          "source_page": 159,
+          "printed_page": "148",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-120.source-start-page"
+        },
+        {
+          "sequence": 121,
+          "unit_key": "121",
+          "source_page": 160,
+          "printed_page": "149",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-121.source-start-page"
+        },
+        {
+          "sequence": 122,
+          "unit_key": "122",
+          "source_page": 161,
+          "printed_page": "150",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-122.source-start-page"
+        },
+        {
+          "sequence": 123,
+          "unit_key": "123",
+          "source_page": 162,
+          "printed_page": "151",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-123.source-start-page"
+        },
+        {
+          "sequence": 124,
+          "unit_key": "124",
+          "source_page": 163,
+          "printed_page": "152",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-124.source-start-page"
+        },
+        {
+          "sequence": 125,
+          "unit_key": "125",
+          "source_page": 164,
+          "printed_page": "153",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-125.source-start-page"
+        },
+        {
+          "sequence": 126,
+          "unit_key": "126",
+          "source_page": 166,
+          "printed_page": "155",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-126.source-start-page"
+        },
+        {
+          "sequence": 127,
+          "unit_key": "127",
+          "source_page": 166,
+          "printed_page": "155",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-127.source-start-page"
+        },
+        {
+          "sequence": 128,
+          "unit_key": "128",
+          "source_page": 168,
+          "printed_page": "157",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-128.source-start-page"
+        },
+        {
+          "sequence": 129,
+          "unit_key": "129",
+          "source_page": 169,
+          "printed_page": "158",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-129.source-start-page"
+        },
+        {
+          "sequence": 130,
+          "unit_key": "130",
+          "source_page": 169,
+          "printed_page": "158",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-130.source-start-page"
+        },
+        {
+          "sequence": 131,
+          "unit_key": "131",
+          "source_page": 169,
+          "printed_page": "158",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-131.source-start-page"
+        },
+        {
+          "sequence": 132,
+          "unit_key": "132",
+          "source_page": 170,
+          "printed_page": "159",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-132.source-start-page"
+        },
+        {
+          "sequence": 133,
+          "unit_key": "133",
+          "source_page": 170,
+          "printed_page": "159",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-133.source-start-page"
+        },
+        {
+          "sequence": 134,
+          "unit_key": "134",
+          "source_page": 170,
+          "printed_page": "159",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-134.source-start-page"
+        },
+        {
+          "sequence": 135,
+          "unit_key": "135",
+          "source_page": 170,
+          "printed_page": "159",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-135.source-start-page"
+        },
+        {
+          "sequence": 136,
+          "unit_key": "136",
+          "source_page": 172,
+          "printed_page": "161",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-136.source-start-page"
+        },
+        {
+          "sequence": 137,
+          "unit_key": "137",
+          "source_page": 173,
+          "printed_page": "162",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-137.source-start-page"
+        },
+        {
+          "sequence": 138,
+          "unit_key": "138",
+          "source_page": 173,
+          "printed_page": "162",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-138.source-start-page"
+        },
+        {
+          "sequence": 139,
+          "unit_key": "139",
+          "source_page": 174,
+          "printed_page": "163",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-139.source-start-page"
+        },
+        {
+          "sequence": 140,
+          "unit_key": "140",
+          "source_page": 174,
+          "printed_page": "163",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-140.source-start-page"
+        },
+        {
+          "sequence": 141,
+          "unit_key": "141",
+          "source_page": 174,
+          "printed_page": "163",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-141.source-start-page"
+        },
+        {
+          "sequence": 142,
+          "unit_key": "142",
+          "source_page": 175,
+          "printed_page": "164",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-142.source-start-page"
+        },
+        {
+          "sequence": 143,
+          "unit_key": "143",
+          "source_page": 175,
+          "printed_page": "164",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-143.source-start-page"
+        },
+        {
+          "sequence": 144,
+          "unit_key": "144",
+          "source_page": 176,
+          "printed_page": "165",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-144.source-start-page"
+        },
+        {
+          "sequence": 145,
+          "unit_key": "145",
+          "source_page": 177,
+          "printed_page": "166",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-145.source-start-page"
+        },
+        {
+          "sequence": 146,
+          "unit_key": "146",
+          "source_page": 177,
+          "printed_page": "166",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-146.source-start-page"
+        },
+        {
+          "sequence": 147,
+          "unit_key": "147",
+          "source_page": 178,
+          "printed_page": "167",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-147.source-start-page"
+        },
+        {
+          "sequence": 148,
+          "unit_key": "148",
+          "source_page": 178,
+          "printed_page": "167",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-148.source-start-page"
+        },
+        {
+          "sequence": 149,
+          "unit_key": "149",
+          "source_page": 178,
+          "printed_page": "167",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-149.source-start-page"
+        },
+        {
+          "sequence": 150,
+          "unit_key": "150",
+          "source_page": 180,
+          "printed_page": "169",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-150.source-start-page"
+        },
+        {
+          "sequence": 151,
+          "unit_key": "151",
+          "source_page": 180,
+          "printed_page": "169",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-151.source-start-page"
+        },
+        {
+          "sequence": 152,
+          "unit_key": "152",
+          "source_page": 181,
+          "printed_page": "170",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-152.source-start-page"
+        },
+        {
+          "sequence": 153,
+          "unit_key": "153",
+          "source_page": 182,
+          "printed_page": "171",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-153.source-start-page"
+        },
+        {
+          "sequence": 154,
+          "unit_key": "154",
+          "source_page": 182,
+          "printed_page": "171",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-154.source-start-page"
+        },
+        {
+          "sequence": 155,
+          "unit_key": "155",
+          "source_page": 182,
+          "printed_page": "171",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-155.source-start-page"
+        },
+        {
+          "sequence": 156,
+          "unit_key": "156",
+          "source_page": 183,
+          "printed_page": "172",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-156.source-start-page"
+        },
+        {
+          "sequence": 157,
+          "unit_key": "157",
+          "source_page": 183,
+          "printed_page": "172",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-157.source-start-page"
+        },
+        {
+          "sequence": 158,
+          "unit_key": "158",
+          "source_page": 183,
+          "printed_page": "172",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-158.source-start-page"
+        },
+        {
+          "sequence": 159,
+          "unit_key": "159",
+          "source_page": 183,
+          "printed_page": "172",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-159.source-start-page"
+        },
+        {
+          "sequence": 160,
+          "unit_key": "160",
+          "source_page": 183,
+          "printed_page": "172",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-160.source-start-page"
+        },
+        {
+          "sequence": 161,
+          "unit_key": "161",
+          "source_page": 183,
+          "printed_page": "172",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-161.source-start-page"
+        },
+        {
+          "sequence": 162,
+          "unit_key": "162",
+          "source_page": 184,
+          "printed_page": "173",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-162.source-start-page"
+        },
+        {
+          "sequence": 163,
+          "unit_key": "163",
+          "source_page": 184,
+          "printed_page": "173",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-163.source-start-page"
+        },
+        {
+          "sequence": 164,
+          "unit_key": "164",
+          "source_page": 184,
+          "printed_page": "173",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-164.source-start-page"
+        },
+        {
+          "sequence": 165,
+          "unit_key": "165",
+          "source_page": 184,
+          "printed_page": "173",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-165.source-start-page"
+        },
+        {
+          "sequence": 166,
+          "unit_key": "166",
+          "source_page": 185,
+          "printed_page": "174",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-166.source-start-page"
+        },
+        {
+          "sequence": 167,
+          "unit_key": "167",
+          "source_page": 185,
+          "printed_page": "174",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-167.source-start-page"
+        },
+        {
+          "sequence": 168,
+          "unit_key": "168",
+          "source_page": 185,
+          "printed_page": "174",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-168.source-start-page"
+        },
+        {
+          "sequence": 169,
+          "unit_key": "169",
+          "source_page": 186,
+          "printed_page": "175",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-169.source-start-page"
+        },
+        {
+          "sequence": 170,
+          "unit_key": "170",
+          "source_page": 186,
+          "printed_page": "175",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-170.source-start-page"
+        },
+        {
+          "sequence": 171,
+          "unit_key": "171",
+          "source_page": 186,
+          "printed_page": "175",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-171.source-start-page"
+        },
+        {
+          "sequence": 172,
+          "unit_key": "172",
+          "source_page": 186,
+          "printed_page": "175",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-172.source-start-page"
+        },
+        {
+          "sequence": 173,
+          "unit_key": "173",
+          "source_page": 186,
+          "printed_page": "175",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-173.source-start-page"
+        },
+        {
+          "sequence": 174,
+          "unit_key": "174",
+          "source_page": 187,
+          "printed_page": "176",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-174.source-start-page"
+        },
+        {
+          "sequence": 175,
+          "unit_key": "175",
+          "source_page": 187,
+          "printed_page": "176",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-175.source-start-page"
+        },
+        {
+          "sequence": 176,
+          "unit_key": "176",
+          "source_page": 187,
+          "printed_page": "176",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-176.source-start-page"
+        },
+        {
+          "sequence": 177,
+          "unit_key": "177",
+          "source_page": 188,
+          "printed_page": "177",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-177.source-start-page"
+        },
+        {
+          "sequence": 178,
+          "unit_key": "178",
+          "source_page": 188,
+          "printed_page": "177",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-178.source-start-page"
+        },
+        {
+          "sequence": 179,
+          "unit_key": "179",
+          "source_page": 188,
+          "printed_page": "177",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-179.source-start-page"
+        },
+        {
+          "sequence": 180,
+          "unit_key": "180",
+          "source_page": 188,
+          "printed_page": "177",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-180.source-start-page"
+        },
+        {
+          "sequence": 181,
+          "unit_key": "181",
+          "source_page": 188,
+          "printed_page": "177",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-181.source-start-page"
+        },
+        {
+          "sequence": 182,
+          "unit_key": "182",
+          "source_page": 189,
+          "printed_page": "178",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-182.source-start-page"
+        },
+        {
+          "sequence": 183,
+          "unit_key": "183",
+          "source_page": 189,
+          "printed_page": "178",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-183.source-start-page"
+        },
+        {
+          "sequence": 184,
+          "unit_key": "184",
+          "source_page": 189,
+          "printed_page": "178",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-184.source-start-page"
+        },
+        {
+          "sequence": 185,
+          "unit_key": "185",
+          "source_page": 189,
+          "printed_page": "178",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-185.source-start-page"
+        },
+        {
+          "sequence": 186,
+          "unit_key": "186",
+          "source_page": 189,
+          "printed_page": "178",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-186.source-start-page"
+        },
+        {
+          "sequence": 187,
+          "unit_key": "187",
+          "source_page": 189,
+          "printed_page": "178",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-187.source-start-page"
+        },
+        {
+          "sequence": 188,
+          "unit_key": "188",
+          "source_page": 190,
+          "printed_page": "179",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-188.source-start-page"
+        },
+        {
+          "sequence": 189,
+          "unit_key": "189",
+          "source_page": 190,
+          "printed_page": "179",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-189.source-start-page"
+        },
+        {
+          "sequence": 190,
+          "unit_key": "190",
+          "source_page": 190,
+          "printed_page": "179",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-190.source-start-page"
+        },
+        {
+          "sequence": 191,
+          "unit_key": "191",
+          "source_page": 190,
+          "printed_page": "179",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-191.source-start-page"
+        },
+        {
+          "sequence": 192,
+          "unit_key": "192",
+          "source_page": 190,
+          "printed_page": "179",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-192.source-start-page"
+        },
+        {
+          "sequence": 193,
+          "unit_key": "193",
+          "source_page": 191,
+          "printed_page": "180",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-193.source-start-page"
+        },
+        {
+          "sequence": 194,
+          "unit_key": "194",
+          "source_page": 191,
+          "printed_page": "180",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-194.source-start-page"
+        },
+        {
+          "sequence": 195,
+          "unit_key": "195",
+          "source_page": 191,
+          "printed_page": "180",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-195.source-start-page"
+        },
+        {
+          "sequence": 196,
+          "unit_key": "196",
+          "source_page": 191,
+          "printed_page": "180",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-196.source-start-page"
+        },
+        {
+          "sequence": 197,
+          "unit_key": "197",
+          "source_page": 191,
+          "printed_page": "180",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-197.source-start-page"
+        },
+        {
+          "sequence": 198,
+          "unit_key": "198",
+          "source_page": 192,
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-198.source-start-page"
+        },
+        {
+          "sequence": 199,
+          "unit_key": "199",
+          "source_page": 192,
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-199.source-start-page"
+        },
+        {
+          "sequence": 200,
+          "unit_key": "200",
+          "source_page": 192,
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-200.source-start-page"
+        },
+        {
+          "sequence": 201,
+          "unit_key": "201",
+          "source_page": 192,
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-201.source-start-page"
+        },
+        {
+          "sequence": 202,
+          "unit_key": "202",
+          "source_page": 192,
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-202.source-start-page"
+        },
+        {
+          "sequence": 203,
+          "unit_key": "203",
+          "source_page": 192,
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-203.source-start-page"
+        },
+        {
+          "sequence": 204,
+          "unit_key": "204",
+          "source_page": 192,
+          "printed_page": "181",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-204.source-start-page"
+        },
+        {
+          "sequence": 205,
+          "unit_key": "205",
+          "source_page": 193,
+          "printed_page": "182",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-205.source-start-page"
+        },
+        {
+          "sequence": 206,
+          "unit_key": "206",
+          "source_page": 193,
+          "printed_page": "182",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-206.source-start-page"
+        },
+        {
+          "sequence": 207,
+          "unit_key": "207",
+          "source_page": 193,
+          "printed_page": "182",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-207.source-start-page"
+        },
+        {
+          "sequence": 208,
+          "unit_key": "208",
+          "source_page": 193,
+          "printed_page": "182",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-208.source-start-page"
+        },
+        {
+          "sequence": 209,
+          "unit_key": "209",
+          "source_page": 193,
+          "printed_page": "182",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-209.source-start-page"
+        },
+        {
+          "sequence": 210,
+          "unit_key": "210",
+          "source_page": 194,
+          "printed_page": "183",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-210.source-start-page"
+        },
+        {
+          "sequence": 211,
+          "unit_key": "211",
+          "source_page": 194,
+          "printed_page": "183",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-211.source-start-page"
+        },
+        {
+          "sequence": 212,
+          "unit_key": "212",
+          "source_page": 194,
+          "printed_page": "183",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-212.source-start-page"
+        },
+        {
+          "sequence": 213,
+          "unit_key": "213",
+          "source_page": 194,
+          "printed_page": "183",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-213.source-start-page"
+        },
+        {
+          "sequence": 214,
+          "unit_key": "214",
+          "source_page": 194,
+          "printed_page": "183",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-214.source-start-page"
+        },
+        {
+          "sequence": 215,
+          "unit_key": "215",
+          "source_page": 195,
+          "printed_page": "184",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-215.source-start-page"
+        },
+        {
+          "sequence": 216,
+          "unit_key": "216",
+          "source_page": 195,
+          "printed_page": "184",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-216.source-start-page"
+        },
+        {
+          "sequence": 217,
+          "unit_key": "217",
+          "source_page": 195,
+          "printed_page": "184",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-217.source-start-page"
+        },
+        {
+          "sequence": 218,
+          "unit_key": "218",
+          "source_page": 195,
+          "printed_page": "184",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-218.source-start-page"
+        },
+        {
+          "sequence": 219,
+          "unit_key": "219",
+          "source_page": 195,
+          "printed_page": "184",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-219.source-start-page"
+        },
+        {
+          "sequence": 220,
+          "unit_key": "220",
+          "source_page": 195,
+          "printed_page": "184",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-220.source-start-page"
+        },
+        {
+          "sequence": 221,
+          "unit_key": "221",
+          "source_page": 196,
+          "printed_page": "185",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-221.source-start-page"
+        },
+        {
+          "sequence": 222,
+          "unit_key": "222",
+          "source_page": 196,
+          "printed_page": "185",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-222.source-start-page"
+        },
+        {
+          "sequence": 223,
+          "unit_key": "223",
+          "source_page": 196,
+          "printed_page": "185",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-223.source-start-page"
+        },
+        {
+          "sequence": 224,
+          "unit_key": "224",
+          "source_page": 196,
+          "printed_page": "185",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-224.source-start-page"
+        },
+        {
+          "sequence": 225,
+          "unit_key": "225",
+          "source_page": 196,
+          "printed_page": "185",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-225.source-start-page"
+        },
+        {
+          "sequence": 226,
+          "unit_key": "226",
+          "source_page": 196,
+          "printed_page": "185",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-226.source-start-page"
+        },
+        {
+          "sequence": 227,
+          "unit_key": "227",
+          "source_page": 197,
+          "printed_page": "186",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-227.source-start-page"
+        },
+        {
+          "sequence": 228,
+          "unit_key": "228",
+          "source_page": 197,
+          "printed_page": "186",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-228.source-start-page"
+        },
+        {
+          "sequence": 229,
+          "unit_key": "229",
+          "source_page": 197,
+          "printed_page": "186",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-229.source-start-page"
+        },
+        {
+          "sequence": 230,
+          "unit_key": "230",
+          "source_page": 197,
+          "printed_page": "186",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-230.source-start-page"
+        },
+        {
+          "sequence": 231,
+          "unit_key": "231",
+          "source_page": 197,
+          "printed_page": "186",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-231.source-start-page"
+        },
+        {
+          "sequence": 232,
+          "unit_key": "232",
+          "source_page": 198,
+          "printed_page": "187",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-232.source-start-page"
+        },
+        {
+          "sequence": 233,
+          "unit_key": "233",
+          "source_page": 198,
+          "printed_page": "187",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-233.source-start-page"
+        },
+        {
+          "sequence": 234,
+          "unit_key": "234",
+          "source_page": 198,
+          "printed_page": "187",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-234.source-start-page"
+        },
+        {
+          "sequence": 235,
+          "unit_key": "235",
+          "source_page": 198,
+          "printed_page": "187",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-235.source-start-page"
+        },
+        {
+          "sequence": 236,
+          "unit_key": "236",
+          "source_page": 198,
+          "printed_page": "187",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-236.source-start-page"
+        },
+        {
+          "sequence": 237,
+          "unit_key": "237",
+          "source_page": 199,
+          "printed_page": "188",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-237.source-start-page"
+        },
+        {
+          "sequence": 238,
+          "unit_key": "238",
+          "source_page": 199,
+          "printed_page": "188",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-238.source-start-page"
+        },
+        {
+          "sequence": 239,
+          "unit_key": "239",
+          "source_page": 199,
+          "printed_page": "188",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-239.source-start-page"
+        },
+        {
+          "sequence": 240,
+          "unit_key": "240",
+          "source_page": 199,
+          "printed_page": "188",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-240.source-start-page"
+        },
+        {
+          "sequence": 241,
+          "unit_key": "241",
+          "source_page": 199,
+          "printed_page": "188",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-241.source-start-page"
+        },
+        {
+          "sequence": 242,
+          "unit_key": "242",
+          "source_page": 200,
+          "printed_page": "189",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-242.source-start-page"
+        },
+        {
+          "sequence": 243,
+          "unit_key": "243",
+          "source_page": 200,
+          "printed_page": "189",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-243.source-start-page"
+        },
+        {
+          "sequence": 244,
+          "unit_key": "244",
+          "source_page": 200,
+          "printed_page": "189",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-244.source-start-page"
+        },
+        {
+          "sequence": 245,
+          "unit_key": "245",
+          "source_page": 200,
+          "printed_page": "189",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-245.source-start-page"
+        },
+        {
+          "sequence": 246,
+          "unit_key": "246",
+          "source_page": 200,
+          "printed_page": "189",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-246.source-start-page"
+        },
+        {
+          "sequence": 247,
+          "unit_key": "247",
+          "source_page": 201,
+          "printed_page": "190",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-247.source-start-page"
+        },
+        {
+          "sequence": 248,
+          "unit_key": "248",
+          "source_page": 201,
+          "printed_page": "190",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-248.source-start-page"
+        },
+        {
+          "sequence": 249,
+          "unit_key": "249",
+          "source_page": 201,
+          "printed_page": "190",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-249.source-start-page"
+        },
+        {
+          "sequence": 250,
+          "unit_key": "250",
+          "source_page": 201,
+          "printed_page": "190",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-250.source-start-page"
+        },
+        {
+          "sequence": 251,
+          "unit_key": "251",
+          "source_page": 201,
+          "printed_page": "190",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-251.source-start-page"
+        },
+        {
+          "sequence": 252,
+          "unit_key": "252",
+          "source_page": 202,
+          "printed_page": "191",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-252.source-start-page"
+        },
+        {
+          "sequence": 253,
+          "unit_key": "253",
+          "source_page": 202,
+          "printed_page": "191",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-253.source-start-page"
+        },
+        {
+          "sequence": 254,
+          "unit_key": "254",
+          "source_page": 202,
+          "printed_page": "191",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-254.source-start-page"
+        },
+        {
+          "sequence": 255,
+          "unit_key": "255",
+          "source_page": 202,
+          "printed_page": "191",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-255.source-start-page"
+        },
+        {
+          "sequence": 256,
+          "unit_key": "256",
+          "source_page": 203,
+          "printed_page": "192",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-256.source-start-page"
+        },
+        {
+          "sequence": 257,
+          "unit_key": "257",
+          "source_page": 203,
+          "printed_page": "192",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-257.source-start-page"
+        },
+        {
+          "sequence": 258,
+          "unit_key": "258",
+          "source_page": 203,
+          "printed_page": "192",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-258.source-start-page"
+        },
+        {
+          "sequence": 259,
+          "unit_key": "259",
+          "source_page": 203,
+          "printed_page": "192",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-259.source-start-page"
+        },
+        {
+          "sequence": 260,
+          "unit_key": "260",
+          "source_page": 203,
+          "printed_page": "192",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-260.source-start-page"
+        },
+        {
+          "sequence": 261,
+          "unit_key": "261",
+          "source_page": 203,
+          "printed_page": "192",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-261.source-start-page"
+        },
+        {
+          "sequence": 262,
+          "unit_key": "262",
+          "source_page": 204,
+          "printed_page": "193",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-262.source-start-page"
+        },
+        {
+          "sequence": 263,
+          "unit_key": "263",
+          "source_page": 204,
+          "printed_page": "193",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-263.source-start-page"
+        },
+        {
+          "sequence": 264,
+          "unit_key": "264",
+          "source_page": 204,
+          "printed_page": "193",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-264.source-start-page"
+        },
+        {
+          "sequence": 265,
+          "unit_key": "265",
+          "source_page": 204,
+          "printed_page": "193",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-265.source-start-page"
+        },
+        {
+          "sequence": 266,
+          "unit_key": "266",
+          "source_page": 204,
+          "printed_page": "193",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-266.source-start-page"
+        },
+        {
+          "sequence": 267,
+          "unit_key": "267",
+          "source_page": 204,
+          "printed_page": "193",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-267.source-start-page"
+        },
+        {
+          "sequence": 268,
+          "unit_key": "268",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-268.source-start-page"
+        },
+        {
+          "sequence": 269,
+          "unit_key": "269",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-269.source-start-page"
+        },
+        {
+          "sequence": 270,
+          "unit_key": "270",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-270.source-start-page"
+        },
+        {
+          "sequence": 271,
+          "unit_key": "271",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-271.source-start-page"
+        },
+        {
+          "sequence": 272,
+          "unit_key": "272",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-272.source-start-page"
+        },
+        {
+          "sequence": 273,
+          "unit_key": "273",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-273.source-start-page"
+        },
+        {
+          "sequence": 274,
+          "unit_key": "274",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-274.source-start-page"
+        },
+        {
+          "sequence": 275,
+          "unit_key": "275",
+          "source_page": 205,
+          "printed_page": "194",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-275.source-start-page"
+        },
+        {
+          "sequence": 276,
+          "unit_key": "276",
+          "source_page": 208,
+          "printed_page": "197",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-276.source-start-page"
+        },
+        {
+          "sequence": 277,
+          "unit_key": "277",
+          "source_page": 208,
+          "printed_page": "197",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-277.source-start-page"
+        },
+        {
+          "sequence": 278,
+          "unit_key": "278",
+          "source_page": 210,
+          "printed_page": "199",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-278.source-start-page"
+        },
+        {
+          "sequence": 279,
+          "unit_key": "279",
+          "source_page": 211,
+          "printed_page": "200",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-279.source-start-page"
+        },
+        {
+          "sequence": 280,
+          "unit_key": "280",
+          "source_page": 212,
+          "printed_page": "201",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-280.source-start-page"
+        },
+        {
+          "sequence": 281,
+          "unit_key": "281",
+          "source_page": 212,
+          "printed_page": "201",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-281.source-start-page"
+        },
+        {
+          "sequence": 282,
+          "unit_key": "282",
+          "source_page": 213,
+          "printed_page": "202",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-282.source-start-page"
+        },
+        {
+          "sequence": 283,
+          "unit_key": "283",
+          "source_page": 213,
+          "printed_page": "202",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-283.source-start-page"
+        },
+        {
+          "sequence": 284,
+          "unit_key": "284",
+          "source_page": 215,
+          "printed_page": "204",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-284.source-start-page"
+        },
+        {
+          "sequence": 285,
+          "unit_key": "285",
+          "source_page": 215,
+          "printed_page": "204",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-285.source-start-page"
+        },
+        {
+          "sequence": 286,
+          "unit_key": "286",
+          "source_page": 216,
+          "printed_page": "205",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-286.source-start-page"
+        },
+        {
+          "sequence": 287,
+          "unit_key": "287",
+          "source_page": 216,
+          "printed_page": "205",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-287.source-start-page"
+        },
+        {
+          "sequence": 288,
+          "unit_key": "288",
+          "source_page": 216,
+          "printed_page": "205",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-288.source-start-page"
+        },
+        {
+          "sequence": 289,
+          "unit_key": "289",
+          "source_page": 217,
+          "printed_page": "206",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-289.source-start-page"
+        },
+        {
+          "sequence": 290,
+          "unit_key": "290",
+          "source_page": 218,
+          "printed_page": "207",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-290.source-start-page"
+        },
+        {
+          "sequence": 291,
+          "unit_key": "291",
+          "source_page": 219,
+          "printed_page": "208",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-291.source-start-page"
+        },
+        {
+          "sequence": 292,
+          "unit_key": "292",
+          "source_page": 221,
+          "printed_page": "210",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-292.source-start-page"
+        },
+        {
+          "sequence": 293,
+          "unit_key": "293",
+          "source_page": 222,
+          "printed_page": "211",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-293.source-start-page"
+        },
+        {
+          "sequence": 294,
+          "unit_key": "294",
+          "source_page": 223,
+          "printed_page": "212",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-294.source-start-page"
+        },
+        {
+          "sequence": 295,
+          "unit_key": "295",
+          "source_page": 224,
+          "printed_page": "213",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-295.source-start-page"
+        },
+        {
+          "sequence": 296,
+          "unit_key": "296",
+          "source_page": 225,
+          "printed_page": "214",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-296.source-start-page"
+        },
+        {
+          "sequence": 297,
+          "unit_key": "297",
+          "source_page": 227,
+          "printed_page": "216",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-297.source-start-page"
+        },
+        {
+          "sequence": 298,
+          "unit_key": "298",
+          "source_page": 227,
+          "printed_page": "216",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-298.source-start-page"
+        },
+        {
+          "sequence": 299,
+          "unit_key": "299",
+          "source_page": 227,
+          "printed_page": "216",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-299.source-start-page"
+        },
+        {
+          "sequence": 300,
+          "unit_key": "300",
+          "source_page": 228,
+          "printed_page": "217",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-300.source-start-page"
+        },
+        {
+          "sequence": 301,
+          "unit_key": "301",
+          "source_page": 229,
+          "printed_page": "218",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-301.source-start-page"
+        },
+        {
+          "sequence": 302,
+          "unit_key": "302",
+          "source_page": 231,
+          "printed_page": "220",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-302.source-start-page"
+        },
+        {
+          "sequence": 303,
+          "unit_key": "303",
+          "source_page": 232,
+          "printed_page": "221",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-303.source-start-page"
+        },
+        {
+          "sequence": 304,
+          "unit_key": "304",
+          "source_page": 233,
+          "printed_page": "222",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-304.source-start-page"
+        },
+        {
+          "sequence": 305,
+          "unit_key": "305",
+          "source_page": 233,
+          "printed_page": "222",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-305.source-start-page"
+        },
+        {
+          "sequence": 306,
+          "unit_key": "306",
+          "source_page": 234,
+          "printed_page": "223",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-306.source-start-page"
+        },
+        {
+          "sequence": 307,
+          "unit_key": "307",
+          "source_page": 235,
+          "printed_page": "224",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-307.source-start-page"
+        },
+        {
+          "sequence": 308,
+          "unit_key": "308",
+          "source_page": 236,
+          "printed_page": "225",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-308.source-start-page"
+        },
+        {
+          "sequence": 309,
+          "unit_key": "309",
+          "source_page": 236,
+          "printed_page": "225",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-309.source-start-page"
+        },
+        {
+          "sequence": 310,
+          "unit_key": "310",
+          "source_page": 237,
+          "printed_page": "226",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-310.source-start-page"
+        },
+        {
+          "sequence": 311,
+          "unit_key": "311",
+          "source_page": 238,
+          "printed_page": "227",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-311.source-start-page"
+        },
+        {
+          "sequence": 312,
+          "unit_key": "312",
+          "source_page": 239,
+          "printed_page": "228",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-312.source-start-page"
+        },
+        {
+          "sequence": 313,
+          "unit_key": "313",
+          "source_page": 239,
+          "printed_page": "228",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-313.source-start-page"
+        },
+        {
+          "sequence": 314,
+          "unit_key": "314",
+          "source_page": 239,
+          "printed_page": "228",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-314.source-start-page"
+        },
+        {
+          "sequence": 315,
+          "unit_key": "315",
+          "source_page": 239,
+          "printed_page": "228",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-315.source-start-page"
+        },
+        {
+          "sequence": 316,
+          "unit_key": "316",
+          "source_page": 240,
+          "printed_page": "229",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-316.source-start-page"
+        },
+        {
+          "sequence": 317,
+          "unit_key": "317",
+          "source_page": 240,
+          "printed_page": "229",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-317.source-start-page"
+        },
+        {
+          "sequence": 318,
+          "unit_key": "318",
+          "source_page": 241,
+          "printed_page": "230",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-318.source-start-page"
+        },
+        {
+          "sequence": 319,
+          "unit_key": "319",
+          "source_page": 242,
+          "printed_page": "231",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-319.source-start-page"
+        },
+        {
+          "sequence": 320,
+          "unit_key": "320",
+          "source_page": 243,
+          "printed_page": "232",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-320.source-start-page"
+        },
+        {
+          "sequence": 321,
+          "unit_key": "321",
+          "source_page": 243,
+          "printed_page": "232",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-321.source-start-page"
+        },
+        {
+          "sequence": 322,
+          "unit_key": "322",
+          "source_page": 244,
+          "printed_page": "233",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-322.source-start-page"
+        },
+        {
+          "sequence": 323,
+          "unit_key": "323",
+          "source_page": 244,
+          "printed_page": "233",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-323.source-start-page"
+        },
+        {
+          "sequence": 324,
+          "unit_key": "324",
+          "source_page": 244,
+          "printed_page": "233",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-324.source-start-page"
+        },
+        {
+          "sequence": 325,
+          "unit_key": "325",
+          "source_page": 245,
+          "printed_page": "234",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-325.source-start-page"
+        },
+        {
+          "sequence": 326,
+          "unit_key": "326",
+          "source_page": 245,
+          "printed_page": "234",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-326.source-start-page"
+        },
+        {
+          "sequence": 327,
+          "unit_key": "327",
+          "source_page": 247,
+          "printed_page": "236",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-327.source-start-page"
+        },
+        {
+          "sequence": 328,
+          "unit_key": "328",
+          "source_page": 247,
+          "printed_page": "236",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-328.source-start-page"
+        },
+        {
+          "sequence": 329,
+          "unit_key": "329",
+          "source_page": 248,
+          "printed_page": "237",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-329.source-start-page"
+        },
+        {
+          "sequence": 330,
+          "unit_key": "330",
+          "source_page": 250,
+          "printed_page": "239",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-330.source-start-page"
+        },
+        {
+          "sequence": 331,
+          "unit_key": "331",
+          "source_page": 250,
+          "printed_page": "239",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-331.source-start-page"
+        },
+        {
+          "sequence": 332,
+          "unit_key": "332",
+          "source_page": 251,
+          "printed_page": "240",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-332.source-start-page"
+        },
+        {
+          "sequence": 333,
+          "unit_key": "333",
+          "source_page": 251,
+          "printed_page": "240",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-333.source-start-page"
+        },
+        {
+          "sequence": 334,
+          "unit_key": "334",
+          "source_page": 252,
+          "printed_page": "241",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-334.source-start-page"
+        },
+        {
+          "sequence": 335,
+          "unit_key": "335",
+          "source_page": 253,
+          "printed_page": "242",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-335.source-start-page"
+        },
+        {
+          "sequence": 336,
+          "unit_key": "336",
+          "source_page": 257,
+          "printed_page": "246",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-336.source-start-page"
+        },
+        {
+          "sequence": 337,
+          "unit_key": "337",
+          "source_page": 258,
+          "printed_page": "247",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-337.source-start-page"
+        },
+        {
+          "sequence": 338,
+          "unit_key": "338",
+          "source_page": 259,
+          "printed_page": "248",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-338.source-start-page"
+        },
+        {
+          "sequence": 339,
+          "unit_key": "339",
+          "source_page": 263,
+          "printed_page": "252",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-339.source-start-page"
+        },
+        {
+          "sequence": 340,
+          "unit_key": "340",
+          "source_page": 264,
+          "printed_page": "253",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-340.source-start-page"
+        },
+        {
+          "sequence": 341,
+          "unit_key": "341",
+          "source_page": 265,
+          "printed_page": "254",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-341.source-start-page"
+        },
+        {
+          "sequence": 342,
+          "unit_key": "342",
+          "source_page": 265,
+          "printed_page": "254",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-342.source-start-page"
+        },
+        {
+          "sequence": 343,
+          "unit_key": "343",
+          "source_page": 270,
+          "printed_page": "259",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-343.source-start-page"
+        },
+        {
+          "sequence": 344,
+          "unit_key": "344",
+          "source_page": 271,
+          "printed_page": "260",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-344.source-start-page"
+        },
+        {
+          "sequence": 345,
+          "unit_key": "345",
+          "source_page": 275,
+          "printed_page": "264",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-345.source-start-page"
+        },
+        {
+          "sequence": 346,
+          "unit_key": "346",
+          "source_page": 277,
+          "printed_page": "266",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-346.source-start-page"
+        },
+        {
+          "sequence": 347,
+          "unit_key": "347",
+          "source_page": 279,
+          "printed_page": "268",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-347.source-start-page"
+        },
+        {
+          "sequence": 348,
+          "unit_key": "348",
+          "source_page": 282,
+          "printed_page": "271",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-348.source-start-page"
+        },
+        {
+          "sequence": 349,
+          "unit_key": "349",
+          "source_page": 284,
+          "printed_page": "273",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-349.source-start-page"
+        },
+        {
+          "sequence": 350,
+          "unit_key": "350",
+          "source_page": 285,
+          "printed_page": "274",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-350.source-start-page"
+        },
+        {
+          "sequence": 351,
+          "unit_key": "351",
+          "source_page": 285,
+          "printed_page": "274",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-351.source-start-page"
+        },
+        {
+          "sequence": 352,
+          "unit_key": "352",
+          "source_page": 287,
+          "printed_page": "276",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-352.source-start-page"
+        },
+        {
+          "sequence": 353,
+          "unit_key": "353",
+          "source_page": 288,
+          "printed_page": "277",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-353.source-start-page"
+        },
+        {
+          "sequence": 354,
+          "unit_key": "354",
+          "source_page": 289,
+          "printed_page": "278",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-354.source-start-page"
+        },
+        {
+          "sequence": 355,
+          "unit_key": "355",
+          "source_page": 293,
+          "printed_page": "282",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-355.source-start-page"
+        },
+        {
+          "sequence": 356,
+          "unit_key": "356",
+          "source_page": 295,
+          "printed_page": "284",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-356.source-start-page"
+        },
+        {
+          "sequence": 357,
+          "unit_key": "357",
+          "source_page": 298,
+          "printed_page": "287",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-357.source-start-page"
+        },
+        {
+          "sequence": 358,
+          "unit_key": "358",
+          "source_page": 304,
+          "printed_page": "293",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-358.source-start-page"
+        },
+        {
+          "sequence": 359,
+          "unit_key": "359",
+          "source_page": 307,
+          "printed_page": "296",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-359.source-start-page"
+        },
+        {
+          "sequence": 360,
+          "unit_key": "360",
+          "source_page": 309,
+          "printed_page": "298",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-360.source-start-page"
+        },
+        {
+          "sequence": 361,
+          "unit_key": "361",
+          "source_page": 310,
+          "printed_page": "299",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-361.source-start-page"
+        },
+        {
+          "sequence": 362,
+          "unit_key": "362",
+          "source_page": 312,
+          "printed_page": "301",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-362.source-start-page"
+        },
+        {
+          "sequence": 363,
+          "unit_key": "363",
+          "source_page": 313,
+          "printed_page": "302",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-363.source-start-page"
+        },
+        {
+          "sequence": 364,
+          "unit_key": "364",
+          "source_page": 315,
+          "printed_page": "304",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-364.source-start-page"
+        },
+        {
+          "sequence": 365,
+          "unit_key": "365",
+          "source_page": 316,
+          "printed_page": "305",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-365.source-start-page"
+        },
+        {
+          "sequence": 366,
+          "unit_key": "366",
+          "source_page": 317,
+          "printed_page": "306",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-366.source-start-page"
+        },
+        {
+          "sequence": 367,
+          "unit_key": "367",
+          "source_page": 320,
+          "printed_page": "309",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-367.source-start-page"
+        },
+        {
+          "sequence": 368,
+          "unit_key": "368",
+          "source_page": 320,
+          "printed_page": "309",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-368.source-start-page"
+        },
+        {
+          "sequence": 369,
+          "unit_key": "369",
+          "source_page": 322,
+          "printed_page": "311",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-369.source-start-page"
+        },
+        {
+          "sequence": 370,
+          "unit_key": "370",
+          "source_page": 323,
+          "printed_page": "312",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-370.source-start-page"
+        },
+        {
+          "sequence": 371,
+          "unit_key": "371",
+          "source_page": 327,
+          "printed_page": "316",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-371.source-start-page"
+        },
+        {
+          "sequence": 372,
+          "unit_key": "372",
+          "source_page": 328,
+          "printed_page": "317",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-372.source-start-page"
+        },
+        {
+          "sequence": 373,
+          "unit_key": "373",
+          "source_page": 329,
+          "printed_page": "318",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-373.source-start-page"
+        },
+        {
+          "sequence": 374,
+          "unit_key": "374",
+          "source_page": 331,
+          "printed_page": "320",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-374.source-start-page"
+        },
+        {
+          "sequence": 375,
+          "unit_key": "375",
+          "source_page": 332,
+          "printed_page": "321",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-375.source-start-page"
+        },
+        {
+          "sequence": 376,
+          "unit_key": "376",
+          "source_page": 333,
+          "printed_page": "322",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-376.source-start-page"
+        },
+        {
+          "sequence": 377,
+          "unit_key": "377",
+          "source_page": 334,
+          "printed_page": "323",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-377.source-start-page"
+        },
+        {
+          "sequence": 378,
+          "unit_key": "378",
+          "source_page": 337,
+          "printed_page": "326",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-378.source-start-page"
+        },
+        {
+          "sequence": 379,
+          "unit_key": "379",
+          "source_page": 337,
+          "printed_page": "326",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-379.source-start-page"
+        },
+        {
+          "sequence": 380,
+          "unit_key": "380",
+          "source_page": 338,
+          "printed_page": "327",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-380.source-start-page"
+        },
+        {
+          "sequence": 381,
+          "unit_key": "381",
+          "source_page": 340,
+          "printed_page": "329",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-381.source-start-page"
+        },
+        {
+          "sequence": 382,
+          "unit_key": "382",
+          "source_page": 342,
+          "printed_page": "331",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-382.source-start-page"
+        },
+        {
+          "sequence": 383,
+          "unit_key": "383",
+          "source_page": 344,
+          "printed_page": "333",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.main.unit-383.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "lieder",
+      "series_sequence": 4,
+      "label_kind": "printed_title",
+      "start_page": 346,
+      "end_page": 361,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "An Goethe",
+          "source_page": 348,
+          "printed_page": "337",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "printed_title": "Dichters Berufung",
+          "source_page": 348,
+          "printed_page": "337",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "printed_title": "Im Süden",
+          "source_page": 350,
+          "printed_page": "339",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "printed_title": "Die fromme Beppa",
+          "source_page": 351,
+          "printed_page": "340",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "printed_title": "Der geheimnissvolle Nachen",
+          "source_page": 352,
+          "printed_page": "341",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "printed_title": "Liebeserklärung",
+          "source_page": 353,
+          "printed_page": "342",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "printed_title": "Lied eines theokritischen Ziegenhirten",
+          "source_page": 354,
+          "printed_page": "343",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-7.source-start-page"
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "printed_title": "„Diesen ungewissen Seelen“",
+          "source_page": 355,
+          "printed_page": "344",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-8.source-start-page"
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "printed_title": "Narr in Verzweiflung",
+          "source_page": 355,
+          "printed_page": "344",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-9.source-start-page"
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "printed_title": "Rimus remedium",
+          "source_page": 356,
+          "printed_page": "345",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-10.source-start-page"
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "printed_title": "„Mein Glück!“",
+          "source_page": 357,
+          "printed_page": "346",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-11.source-start-page"
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "printed_title": "Nach neuen Meeren",
+          "source_page": 358,
+          "printed_page": "347",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-12.source-start-page"
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "printed_title": "Sils-Maria",
+          "source_page": 358,
+          "printed_page": "347",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-13.source-start-page"
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "printed_title": "An den Mistral",
+          "source_page": 359,
+          "printed_page": "348",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.lieder.unit-14.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The verse on the title page, the title leaves of the prelude, of the five books and of the appendix, and their mottoes",
+      "reason": "They carry no number and head no unit."
+    },
+    {
+      "part": "The corrections on scan page 362",
+      "reason": "They are no part of the text."
+    }
+  ],
+  "summary": {
+    "series_count": 4,
+    "unit_count": 464
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/wikimedia-commons-weimar-scan-djvu/structure/provenance.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.die-froehliche-wissenschaft.de-fritzsch-1887.2026-12-25",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed numbers and titles of this edition stand, read by a model on the scan of one copy. It holds no text of the edition.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}
