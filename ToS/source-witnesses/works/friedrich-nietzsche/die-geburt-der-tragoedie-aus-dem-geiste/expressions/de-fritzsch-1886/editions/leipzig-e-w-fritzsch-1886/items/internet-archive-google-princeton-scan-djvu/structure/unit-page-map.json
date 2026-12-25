@@ -1,0 +1,307 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886",
+  "work_ref": "tos.work.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste",
+  "expression_ref": "tos.expression.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886",
+  "edition_ref": "tos.edition.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1886",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.internet-archive-google-princeton-scan-djvu",
+    "container": "paged_file",
+    "inventory_profile": "djvu_pages_v1",
+    "page_count": 170,
+    "file_ref": "tos.file.sha256.24fa4494640514eabfad3c5d4a2462281a846af6f8c1b838c120fe0031d71840",
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1886/editions/leipzig-e-w-fritzsch-1886/items/internet-archive-google-princeton-scan-djvu/resource-inventory.json",
+      "sha256": "8d1312959883c08da5a332f1416dfd4a1213aad553f03c81318dc58debc73b61"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1886/editions/leipzig-e-w-fritzsch-1886/items/internet-archive-google-princeton-scan-djvu/rights.json",
+      "sha256": "bab0b20299a2b756d930a2384849fb830431d7f9503246b14f96d0cae8d739ed"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 5,
+    "end_page": 168,
+    "basis": "The Versuch einer Selbstkritik runs from scan page 5 to 20, printed pages III to XVIII. From section 1 on, the scan page is the printed page plus 24: sections 1–25 on 25–168."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "versuch-einer-selbstkritik",
+      "series_sequence": 1,
+      "label_kind": "printed_number",
+      "start_page": 5,
+      "end_page": 20,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 5,
+          "printed_page": "III",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.versuch-einer-selbstkritik.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 7,
+          "printed_page": "V",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.versuch-einer-selbstkritik.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 9,
+          "printed_page": "VII",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.versuch-einer-selbstkritik.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 10,
+          "printed_page": "VIII",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.versuch-einer-selbstkritik.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 12,
+          "printed_page": "X",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.versuch-einer-selbstkritik.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 15,
+          "printed_page": "XIII",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.versuch-einer-selbstkritik.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 17,
+          "printed_page": "XV",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.versuch-einer-selbstkritik.unit-7.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "main",
+      "series_sequence": 2,
+      "label_kind": "printed_number",
+      "start_page": 25,
+      "end_page": 168,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 25,
+          "printed_page": "1",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 30,
+          "printed_page": "6",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 35,
+          "printed_page": "11",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 39,
+          "printed_page": "15",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 43,
+          "printed_page": "19",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 50,
+          "printed_page": "26",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 54,
+          "printed_page": "30",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-7.source-start-page"
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 60,
+          "printed_page": "36",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-8.source-start-page"
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 68,
+          "printed_page": "44",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-9.source-start-page"
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 75,
+          "printed_page": "51",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-10.source-start-page"
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 79,
+          "printed_page": "55",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-11.source-start-page"
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 86,
+          "printed_page": "62",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-12.source-start-page"
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 93,
+          "printed_page": "69",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-13.source-start-page"
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 97,
+          "printed_page": "73",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-14.source-start-page"
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 103,
+          "printed_page": "79",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-15.source-start-page"
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 109,
+          "printed_page": "85",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-16.source-start-page"
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 116,
+          "printed_page": "92",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-17.source-start-page"
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 123,
+          "printed_page": "99",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-18.source-start-page"
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 128,
+          "printed_page": "104",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-19.source-start-page"
+        },
+        {
+          "sequence": 20,
+          "unit_key": "20",
+          "source_page": 138,
+          "printed_page": "114",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-20.source-start-page"
+        },
+        {
+          "sequence": 21,
+          "unit_key": "21",
+          "source_page": 142,
+          "printed_page": "118",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-21.source-start-page"
+        },
+        {
+          "sequence": 22,
+          "unit_key": "22",
+          "source_page": 150,
+          "printed_page": "126",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-22.source-start-page"
+        },
+        {
+          "sequence": 23,
+          "unit_key": "23",
+          "source_page": 156,
+          "printed_page": "132",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-23.source-start-page"
+        },
+        {
+          "sequence": 24,
+          "unit_key": "24",
+          "source_page": 161,
+          "printed_page": "137",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-24.source-start-page"
+        },
+        {
+          "sequence": 25,
+          "unit_key": "25",
+          "source_page": 166,
+          "printed_page": "142",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.main.unit-25.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The half-title on scan page 21 and the Vorwort an Richard Wagner on pages 23 and 24",
+      "reason": "They carry no number and head no unit."
+    }
+  ],
+  "summary": {
+    "series_count": 2,
+    "unit_count": 32
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1886/editions/leipzig-e-w-fritzsch-1886/items/internet-archive-google-princeton-scan-djvu/structure/provenance.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.de-fritzsch-1886.2026-12-25",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed numbers of this edition stand, read by a model on the scan of one copy. It holds no text of the edition.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T17:10:06Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Internet Archive metadata, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; libdjvulibre 21.8.0"
+  },
+  "target": "New edition of Die Geburt der Tragödie, 1886, with the part it printed first",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4119962-5",
+    "gnd": "4119962-5",
+    "date_of_publication": "1872",
+    "metadata_license": "CC0 1.0"
+  },
+  "internet_archive_record": {
+    "identifier": "bub_gb_VaA7AAAAYAAJ",
+    "identifier_ark": "ark:/13960/t59c9rh2z",
+    "item_page_url": "https://archive.org/details/bub_gb_VaA7AAAAYAAJ",
+    "metadata_url": "https://archive.org/metadata/bub_gb_VaA7AAAAYAAJ",
+    "metadata_response_sha256": "2a31c8dd9e951b2c544e00517361148e1d4cacde21e5534907118a88b52da344",
+    "download_url": "https://archive.org/download/bub_gb_VaA7AAAAYAAJ/bub_gb_VaA7AAAAYAAJ.djvu",
+    "public_date": "2014-09-14 17:31:47",
+    "title": "Die Geburt der Tragödie aus dem Geiste der Musik",
+    "date_as_catalogued": "1872",
+    "image_count": 171,
+    "file_name": "bub_gb_VaA7AAAAYAAJ.djvu",
+    "byte_size": 6788176,
+    "sha1": "33c8abd62ff5b60a6eea23df755fdbadf51d5671",
+    "local_size_match": true,
+    "local_sha1_match": true,
+    "local_sha256": "24fa4494640514eabfad3c5d4a2462281a846af6f8c1b838c120fe0031d71840",
+    "mime_type": "image/vnd.djvu",
+    "page_count": 170,
+    "declared_source": "http://books.google.com/books?id=VaA7AAAAYAAJ",
+    "declared_rights": "Public Domain Mark 1.0",
+    "declared_rights_url": "http://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "copy_in_hand": {
+    "library": "Princeton University Library",
+    "library_evidence": "bookplate on scan page 2",
+    "provenance_as_catalogued": "The Archive's description says that the copy was acquired in part with funds given to Alexander Nehamas.",
+    "inscription": "Pencil notes and underlining by a reader stand in the text and its margins; they were not transcribed."
+  },
+  "title_page_as_read": {
+    "scan_page": 3,
+    "lines": [
+      "Die",
+      "GEBURT DER TRAGÖDIE.",
+      "Oder:",
+      "Griechenthum und Pessimismus.",
+      "Von",
+      "FRIEDRICH NIETZSCHE.",
+      "Neue Ausgabe",
+      "mit dem Versuch einer Selbstkritik.",
+      "LEIPZIG.",
+      "Verlag von E. W. Fritzsch."
+    ],
+    "year_printed": false
+  },
+  "layout": {
+    "text": "scan pages 5–168, printed pages [III]–XVIII, [III]–IV and [1]–144",
+    "scan_page_minus_printed_page": 24,
+    "missing_printed_pages": [],
+    "numbered_sections": "Versuch einer Selbstkritik 1–7, text 1–25"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}
