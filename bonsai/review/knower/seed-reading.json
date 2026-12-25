@@ -1,0 +1,153 @@
+{
+ "schema": "tos.bonsai.review.seed-reading.v1",
+ "work": "knower",
+ "read": {
+  "on": "2026-12-22",
+  "by": "claude-opus-5-6",
+  "kind": "model",
+  "human_review": false
+ },
+ "method": {
+  "ru": "Каждое издание прочитано двумя независимыми проходами распознавания; слова отобраны критерием forms.mjs, каждое место открыто и прочитано в контексте. Места фигуры познающего и сомнительные привязки к единице сверены с самим сканом. Записаны только адрес, страница скана и слово, без текста издания.",
+  "en": "Each edition was read by two passes of recognition; the words were picked by the criterion of forms.mjs, and every place was opened and read in context. The places of the figure and the doubtful unit assignments were checked against the scan itself. Only the address, the scan page and the word are recorded, no text of the edition."
+ },
+ "senses": {
+  "knowing": {
+   "ru": "слово называет познание: место кандидат в мысль",
+   "en": "the word names knowing: the place is a candidate of the thought"
+  },
+  "recognising": {
+   "ru": "слово значит «узнать», «различить» или «опознать»: форма совпала, мысли здесь нет",
+   "en": "the word means to recognise, to make out or to be found out: the form matches, the thought is not here"
+  }
+ },
+ "witnesses": {
+  "JGB": {
+   "scan_sha256": "6ae316c90f958d09045fea27b2430b86623ebb85f8a27146099d028775cdc80a",
+   "pages": [
+    5,
+    270
+   ],
+   "texts": [
+    "the text layer of the scan file",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 300 dpi"
+   ]
+  },
+  "WA": {
+   "scan_sha256": "37fc9eb2d26886be936efe06c7fbeaf9f6dab231b3a81bc2cb5e824e98f984ed",
+   "pages": [
+    8,
+    70
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 1.5 of the scan size"
+   ]
+  },
+  "GD": {
+   "scan_sha256": "f41a1dee091edd895d1f18a510dc73b48949257e882d3390c6c8f72beeb8d086",
+   "pages": [
+    11,
+    156
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 1.5 of the scan size, from page 13"
+   ]
+  },
+  "EH": {
+   "scan_sha256": "f3058ff02611cc961de1f7c4fbf0ebc0e4427a913da718189b33a0dde11339bc",
+   "pages": [
+    11,
+    134
+   ],
+   "texts": [
+    "the text layer of the scan file",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 300 dpi"
+   ],
+   "outside": {
+    "ru": "послесловие издателя Рауля Рихтера, стр. 135 и далее: три места с этими словами принадлежат ему, а не Ницше",
+    "en": "the editor Raoul Richter's afterword, from page 135: three places of these words are his, not Nietzsche's"
+   }
+  }
+ },
+ "places":[
+  {"siglum":"JGB","unit":"JGB-2","page":12,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"JGB","unit":"JGB-6","page":16,"words":["Erkenntniss","Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-6","page":17,"words":["Erkenntnisstrieb"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-10","page":21,"words":["Erkenntniss-Mikroskopikern"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-16","page":27,"words":["Erkennen"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-16","page":28,"words":["Erkenntniss","Erkennen"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-16","page":29,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-23","page":38,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"JGB","unit":"JGB-23","page":38,"words":["Erkenntnisse"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-25","page":43,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-26","page":45,"words":["Erkennender","Erkenntniss","Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-26","page":47,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-32","page":53,"words":["erkenne"],"sense":"knowing","voice":{"ru":"дельфийское изречение, которое Ницше приводит","en":"the Delphic saying, as Nietzsche cites it"}},
+  {"siglum":"JGB","unit":"JGB-32","page":53,"words":["Selbst-Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-39","page":60,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-51","page":76,"words":["erkannten"],"sense":"recognising"},
+  {"siglum":"JGB","unit":"JGB-54","page":78,"words":["erkenntnisstheoretische"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-64","page":92,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-65","page":92,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-71","page":93,"words":["Erkennenden"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-80","page":94,"words":["erkenne"],"sense":"knowing","voice":{"ru":"дельфийское изречение, которое Ницше приводит","en":"the Delphic saying, as Nietzsche cites it"}},
+  {"siglum":"JGB","unit":"JGB-101","page":97,"words":["Erkennender"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-105","page":97,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-129","page":100,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-152","page":104,"words":["Erkenntniss"],"sense":"knowing","voice":{"ru":"змеи, которым дано слово","en":"the serpents, given the word"}},
+  {"siglum":"JGB","unit":"JGB-160","page":105,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-171","page":106,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-192","page":118,"words":["Erkennens","Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-203","page":135,"words":["erkannt"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-204","page":139,"words":["Erkennens"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-204","page":141,"words":["Erkenntnisstheorie"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-205","page":142,"words":["Erkennender"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-207","page":145,"words":["Erkennen","erkannt","Erkennen"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-208","page":149,"words":["Erkennen"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-210","page":154,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-211","page":157,"words":["Erkennen"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-229","page":181,"words":["Erkennende","erkennen","Erkennen-Wollen"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-230","page":183,"words":["Erkennenden","Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-230","page":184,"words":["erkannt","Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-231","page":185,"words":["Selbsterkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-244","page":202,"words":["erkannt"],"sense":"recognising","voice":{"ru":"немцы, приветствующие Коцебу","en":"the Germans cheering Kotzebue"}},
+  {"siglum":"JGB","unit":"JGB-253","page":216,"words":["erkannt","erkennen"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-270","page":251,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-281","page":255,"words":["Selbst-Erkenntniss","Erkenntniss"],"sense":"knowing"},
+  {"siglum":"JGB","unit":"JGB-287","page":258,"words":["erkennt"],"sense":"recognising"},
+  {"siglum":"WA","unit":"WA-10","page":47,"words":["Erkenntniss"],"sense":"knowing","voice":{"ru":"Рихард Вагнер, которого Ницше цитирует","en":"Richard Wagner, quoted by Nietzsche"}},
+  {"siglum":"WA","unit":"WA-11","page":50,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"WA","piece":"Nachschrift","page":58,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"WA","piece":"Epilog","page":69,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"GD","unit":"GD-sprueche-und-pfeile-5","page":16,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"GD","unit":"GD-das-problem-des-sokrates-2","page":25,"words":["erkannte"],"sense":"knowing"},
+  {"siglum":"GD","unit":"GD-die-vernunft-in-der-philosophie-3","page":35,"words":["Erkenntnisstheorie"],"sense":"knowing"},
+  {"siglum":"GD","unit":"GD-streifzuege-eines-unzeitgemaessen-21","page":104,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"GD","unit":"GD-streifzuege-eines-unzeitgemaessen-25","page":108,"words":["erkennt"],"sense":"recognising"},
+  {"siglum":"GD","unit":"GD-streifzuege-eines-unzeitgemaessen-42","page":131,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"GD","unit":"GD-streifzuege-eines-unzeitgemaessen-46","page":137,"words":["Erkennenden","Erkennender"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-preface-3","page":13,"words":["Erkenntniß"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-preface-4","page":14,"words":["Erkenntniß"],"sense":"knowing","quotes":"Za-I"},
+  {"siglum":"EH","unit":"EH-warum-ich-so-weise-bin-2","page":21,"words":["erkennt"],"sense":"recognising"},
+  {"siglum":"EH","unit":"EH-warum-ich-so-klug-bin-2","page":38,"words":["erkennt"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-warum-ich-so-gute-buecher-schreibe-3","page":62,"words":["Erkenntnisse"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-die-geburt-der-tragoedie-1","page":68,"words":["erkannt"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-die-geburt-der-tragoedie-2","page":69,"words":["erkannte","Erkenntniß"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-die-geburt-der-tragoedie-2","page":70,"words":["Erkenntniß","erkennen"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-die-geburt-der-tragoedie-3","page":70,"words":["Erkenntnis"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-die-geburt-der-tragoedie-4","page":72,"words":["erkannte"],"sense":"recognising"},
+  {"siglum":"EH","unit":"EH-die-unzeitgemaessen-1","page":74,"words":["erkannt"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-menschliches-allzumenschliches-2","page":80,"words":["erkannte","erkannte"],"sense":"recognising"},
+  {"siglum":"EH","unit":"EH-menschliches-allzumenschliches-6","page":85,"words":["erkannt"],"sense":"recognising"},
+  {"siglum":"EH","unit":"EH-menschliches-allzumenschliches-6","page":86,"words":["Erkenntniß"],"sense":"knowing","quotes":"MA-I"},
+  {"siglum":"EH","unit":"EH-menschliches-allzumenschliches-6","page":86,"words":["Erkenntnisse"],"sense":"knowing","quotes":"MA-I"},
+  {"siglum":"EH","unit":"EH-also-sprach-zarathustra-8","page":106,"words":["Erkennen","Erkenntniß"],"sense":"knowing","quotes":"Za-II"},
+  {"siglum":"EH","unit":"EH-jenseits-von-gut-und-boese-2","page":108,"words":["Erkenntniß"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-der-fall-wagner-3","page":116,"words":["Erkenntniß"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-warum-ich-ein-schicksal-bin-3","page":122,"words":["erkennt"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-warum-ich-ein-schicksal-bin-5","page":125,"words":["Erkenntniß"],"sense":"knowing"},
+  {"siglum":"EH","unit":"EH-warum-ich-ein-schicksal-bin-8","page":129,"words":["erkannt"],"sense":"knowing"}
+ ]
+}
