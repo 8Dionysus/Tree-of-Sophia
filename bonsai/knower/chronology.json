@@ -28,27 +28,37 @@
   "tree-first-publication": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/d2044c3af09544ec4fef1a86473f8c1af59b5a41/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-24": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/d2044c3af09544ec4fef1a86473f8c1af59b5a41/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-24-munich": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-24-munich)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/d2044c3af09544ec4fef1a86473f8c1af59b5a41/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl"
   },
   "tree-first-publication-2026-12-25": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the first publication of Nietzsche’s works (2026-12-25)",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/d2044c3af09544ec4fef1a86473f8c1af59b5a41/ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl"
+  },
+  "tree-first-publication-parts-gt-1886": {
+   "short": "ToS",
+   "title": "Tree of Sophia: claims of the edition that first printed the parts of GT-1886",
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/d2044c3af09544ec4fef1a86473f8c1af59b5a41/ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1886/editions/leipzig-e-w-fritzsch-1886/publication-claims.jsonl"
+  },
+  "tree-first-publication-parts-m-1887": {
+   "short": "ToS",
+   "title": "Tree of Sophia: claims of the edition that first printed the parts of M-1887",
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/d2044c3af09544ec4fef1a86473f8c1af59b5a41/ToS/source-witnesses/works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/publication-claims.jsonl"
   },
   "tree-first-publication-parts-fw-1887": {
    "short": "ToS",
    "title": "Tree of Sophia: claims of the edition that first printed the parts of FW-1887",
-   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/1d8c95e6c1615f3598eff013194bbdacaeefbf9e/ToS/source-witnesses/works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/publication-claims.jsonl"
+   "url": "https://github.com/8Dionysus/Tree-of-Sophia/blob/d2044c3af09544ec4fef1a86473f8c1af59b5a41/ToS/source-witnesses/works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/publication-claims.jsonl"
   }
  },
  "lives": {
@@ -118,6 +128,38 @@
    },
    "sources": [
     "tree-first-publication-2026-12-24-munich"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-parts-gt-1886": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация частей: Рождение трагедии («Опыт самокритики»)",
+    "en": "First publication of parts: The Birth of Tragedy (the Attempt at a Self-Criticism)"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1886",
+    "source_wording": {
+     "text": "1886",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.edition.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1886.first-publication-of-parts: 1886. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.edition.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1886.first-publication-of-parts: 1886. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год взят из библиотечных каталогов: на титуле он не напечатан. Он датирует добавленную часть, а не произведение, первое издание которого вышло в 1872 году. О том, когда она написана, он ничего не говорит.",
+    "en": "The year is the one library catalogues supply; the title page prints none. It dates the added part and not the Work, whose first edition is of 1872. It says nothing about when the part was written."
+   },
+   "sources": [
+    "tree-first-publication-parts-gt-1886"
    ],
    "footing": "medium",
    "epistemic": "reported"
@@ -374,6 +416,38 @@
    },
    "sources": [
     "tree-first-publication-2026-12-24"
+   ],
+   "footing": "medium",
+   "epistemic": "reported"
+  },
+  "tos.historical-event.friedrich-nietzsche.first-publication-parts-m-1887": {
+   "type": "historical-event",
+   "label": {
+    "ru": "Первая публикация частей: Утренняя заря (предисловие)",
+    "en": "First publication of parts: Daybreak (the preface)"
+   },
+   "dating": {
+    "kind": "date-assertion",
+    "role": "historical-time",
+    "calendar": null,
+    "year_numbering": "astronomical",
+    "certainty": "exact",
+    "value": "1887",
+    "source_wording": {
+     "text": "1887",
+     "language": null
+    }
+   },
+   "statement": {
+    "ru": "Утверждение Древа tos.claim.edition.morgenroethe.leipzig-e-w-fritzsch-1887.first-publication-of-parts: 1887. Утверждение не проверено человеком.",
+    "en": "The Tree's claim tos.claim.edition.morgenroethe.leipzig-e-w-fritzsch-1887.first-publication-of-parts: 1887. No person has reviewed the claim."
+   },
+   "note": {
+    "ru": "Год — это год на титуле. Он датирует предисловие, а не произведение, первое издание которого вышло в 1881 году. Подписано предисловие осенью 1886 года; год здесь говорит, когда оно напечатано.",
+    "en": "The year is the year on the title page. It dates the added part and not the Work, whose first edition is of 1881. The preface is signed with the autumn of 1886; the year here says when it was printed, not when it was written."
+   },
+   "sources": [
+    "tree-first-publication-parts-m-1887"
    ],
    "footing": "medium",
    "epistemic": "reported"

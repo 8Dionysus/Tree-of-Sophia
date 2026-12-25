@@ -143,6 +143,30 @@
     "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 300 dpi"
    ]
   },
+  "GT-1886": {
+   "read_on": "2026-12-25",
+   "scan_sha256": "24fa4494640514eabfad3c5d4a2462281a846af6f8c1b838c120fe0031d71840",
+   "pages": [
+    5,
+    20
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size, the paper evened out",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 0.9 of the scan size"
+   ]
+  },
+  "M-1887": {
+   "read_on": "2026-12-25",
+   "scan_sha256": "db332b241beb363b85a1e41f6f10115d79022825b03323ba8d8e93cf3a74b0b0",
+   "pages": [
+    11,
+    19
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size, the paper evened out",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 0.55 of the scan size"
+   ]
+  },
   "FW-1887": {
    "read_on": "2026-12-25",
    "scan_sha256": "96b161206e71e9b6e6759f223aea6e9401561787a2bb68a372a899076d547f79",
@@ -584,6 +608,10 @@
   {"siglum":"JGB","unit":"JGB-270","page":251,"words":["Erkenntniss"],"sense":"knowing"},
   {"siglum":"JGB","unit":"JGB-281","page":255,"words":["Selbst-Erkenntniss","Erkenntniss"],"sense":"knowing"},
   {"siglum":"JGB","unit":"JGB-287","page":258,"words":["erkennt"],"sense":"recognising"},
+  {"siglum":"GT-1886","unit":"GT-versuch-einer-selbstkritik-2","page":8,"words":["erkannt"],"sense":"knowing"},
+  {"siglum":"GT-1886","unit":"GT-versuch-einer-selbstkritik-6","page":16,"words":["Erkenntniss"],"sense":"knowing","voice":{"ru":"Шопенгауэр, которого Ницше цитирует","en":"Schopenhauer, quoted by Nietzsche"}},
+  {"siglum":"M-1887","unit":"M-vorrede-3","page":14,"words":["erkennen"],"sense":"knowing"},
+  {"siglum":"M-1887","unit":"M-vorrede-3","page":15,"words":["Erkenntnisstheorie"],"sense":"knowing"},
   {"siglum":"FW-1887","unit":"FW-vorrede-1","page":6,"words":["Erkenntniss"],"sense":"knowing"},
   {"siglum":"FW-1887","unit":"FW-343","page":271,"words":["Erkennenden"],"sense":"knowing"},
   {"siglum":"FW-1887","unit":"FW-344","page":272,"words":["Erkenntniss"],"sense":"knowing"},
