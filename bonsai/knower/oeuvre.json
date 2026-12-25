@@ -1584,9 +1584,35 @@
    },
    "work": "menschliches-allzumenschliches",
    "placement": {
-    "ru": "Первое издание — 1878 г.; вступительное предисловие добавлено в новом издании 1886 г.",
-    "en": "First edition 1878; the introductory preface was added in the new edition of 1886."
-   }
+    "ru": "Первое издание — 1878 г.; предисловие и стихотворный эпилог добавлены в новом издании 1886 г.",
+    "en": "First edition 1878; the preface and the epilogue in verse were added in the new edition of 1886."
+   },
+   "witness": {
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.menschliches-allzumenschliches.chemnitz-schmeitzner-1878",
+    "first": true,
+    "claim": "tos.claim.work.menschliches-allzumenschliches.first-publication-chronology",
+    "stage": "schmeitzner_first_print"
+   },
+   "addresses": "addresses/MA-I.json",
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ma-i",
+   "strata": [
+    {
+     "id": "1886",
+     "label": {
+      "ru": "предисловие и стихотворный эпилог «Среди друзей»",
+      "en": "the preface and the epilogue in verse, Among Friends"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.friedrich-nietzsche.menschliches-allzumenschliches.leipzig-e-w-fritzsch-1886",
+      "first": true,
+      "claim": "tos.claim.edition.menschliches-allzumenschliches.leipzig-e-w-fritzsch-1886.first-publication-of-parts"
+     },
+     "addresses": "addresses/MA-I-1886.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-ma-i-1886"
+    }
+   ]
   },
   "MA-II": {
    "category": "published",

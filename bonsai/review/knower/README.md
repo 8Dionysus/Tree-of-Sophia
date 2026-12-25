@@ -13,7 +13,7 @@ this folder; the core of the thought will grow on it.
 | `observe.mjs` | reads a saved copy of the contents page and writes `edition-contents.json` |
 | `plant.mjs` | writes `bonsai/knower/oeuvre.json`, `chronology.json`, `identities.json` and `addresses/<siglum>.json` from the two files above and the Tree records the route names; `--check` reports a file that differs |
 | `forms.mjs` | the lexical criterion of the seed: which words count as the thought's words, in which class |
-| `seed-reading.json` | the places of those words in the fourteen first editions the Tree maps, and in the parts later editions printed first (`GT-1886`, `M-1887`, `FW-1887`), read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-25 for WB, FW and the three later editions, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
+| `seed-reading.json` | the places of those words in the fifteen first editions the Tree maps, and in the parts later editions printed first (`MA-I-1886`, `GT-1886`, `M-1887`, `FW-1887`), read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-25 for WB, MA-I, FW and the four later editions, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
 | `seed.mjs` | lists the places of the thought's words: anew over the witnesses the stands keep, and from `seed-reading.json` for the mapped first editions, checked against the criterion, the addresses and the structure maps; a reading list, not the core |
 
 ```sh
@@ -47,9 +47,10 @@ node bonsai/review/knower/seed.mjs
   ([TOS-D-0111](../../../docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md)),
   and `plant.mjs` lists exactly those units of its map. The route keeps them under
   `strata` in `catalogue.json`. GT has one of 1886, the *Versuch einer
-  Selbstkritik*; M has one of 1887, its preface; FW has one of 1887. The songs of
-  FW carry titles, so a song's unit is its place in the series (`FW-lieder-1` to
-  `FW-lieder-14`); the Tree's map holds the titles.
+  Selbstkritik*; MA-I has one of 1886, its preface and the epilogue in verse; M has
+  one of 1887, its preface; FW has one of 1887. The songs of FW carry titles, so a
+  song's unit is its place in the series (`FW-lieder-1` to `FW-lieder-14`); the
+  Tree's map holds the titles.
 - The claim for GM names the first print in words alone ("Naumann first print
   E 40") and no edition record. The stand takes the held Naumann edition of 1887
   as that print because the edition's own claim gives 1887 as the year on its
@@ -59,7 +60,7 @@ node bonsai/review/knower/seed.mjs
 
   | State | Works | What it gives |
   | --- | --- | --- |
-  | `mapped` | GT (Fritzsch 1872, and Fritzsch 1886 for the part printed first there), DS (Fritzsch 1873), HL (Fritzsch 1874), SE (Schmeitzner 1874), WB (Schmeitzner 1876), MA-II as its two books VM (Schmeitzner 1879) and WS (Schmeitzner 1880), M (Schmeitzner 1881, and Fritzsch 1887 for the part printed first there), FW (Schmeitzner 1882, and Fritzsch 1887 for the parts first printed there), JGB (Naumann 1886), GM (Naumann 1887), WA (Naumann 1888), GD (Naumann 1889), EH (Insel 1908) | 2461 units from the Tree's structure maps (25, 12, 10, 8, 11, 408, 350, 572, 405 and 59, 299, 78, 12, 139, 73), read by models and by no person; unnumbered pieces open; M skips 306–308 (their page is absent from the mapped scan); FW has the prelude 1–63 and books I–IV, 1–342, from 1882, and the preface 1–4, book V, 343–383, and the songs 1–14 from 1887; GD’s “Sprüche und Pfeile” skips 26–27 (absent) and 28–36 (only on a leaf from another setting) |
+  | `mapped` | GT (Fritzsch 1872, and Fritzsch 1886 for the part printed first there), DS (Fritzsch 1873), HL (Fritzsch 1874), SE (Schmeitzner 1874), WB (Schmeitzner 1876), MA-I (Schmeitzner 1878, and Fritzsch 1886 for the parts printed first there), MA-II as its two books VM (Schmeitzner 1879) and WS (Schmeitzner 1880), M (Schmeitzner 1881, and Fritzsch 1887 for the part printed first there), FW (Schmeitzner 1882, and Fritzsch 1887 for the parts first printed there), JGB (Naumann 1886), GM (Naumann 1887), WA (Naumann 1888), GD (Naumann 1889), EH (Insel 1908) | 3121 units from the Tree's structure maps (25 and 7, 12, 10, 8, 11, 638 and 10, 408, 350, 572 and 5, 405 and 59, 299, 78, 12, 139, 73), read by models and by no person; unnumbered pieces open; M skips 306–308 (their page is absent from the mapped scan); FW has the prelude 1–63 and books I–IV, 1–342, from 1882, and the preface 1–4, book V, 343–383, and the songs 1–14 from 1887; GD’s “Sprüche und Pfeile” skips 26–27 (absent) and 28–36 (only on a leaf from another setting) |
   | `stand` | Za-I–Za-IV | the Zarathustra stand keeps the DTA first editions chapter by chapter; part IV's witness is the first public edition of 1891, after a private print of 1885 |
   | `held` | NJ (*Musikalisches Wochenblatt*, 1873), SGT (Basel 1871, private print) | the first print, which carries no numbered sections to map |
   | `later` | AC (1906) | no addresses, by the operator's answer of 2026-12-08 (first editions only); they wait for a witness of the first print (1895) |
@@ -70,9 +71,10 @@ node bonsai/review/knower/seed.mjs
   book has its own Tree work, witness, dating and address file (`MA-II-VM`,
   `MA-II-WS`, as the edition's sigla have it). The preface added in 1886 stands
   in neither first edition and stays open.
-- Twenty-one works and parts are dated by first publication from the same claims, and
-  the stratum of FW from its edition's claim, each with its claim's warning; Wikidata's values were not taken, since for the
-  posthumous works they confuse completion with publication.
+- Twenty-two works and parts are dated by first publication from the same claims, and
+  the four strata from their editions' claims, each with its claim's warning; Wikidata's
+  values were not taken, since for the posthumous works they confuse completion with
+  publication.
 
 ## First editions to acquire
 
@@ -80,11 +82,13 @@ The Knower is a bonsai of its own and feeds on all of Nietzsche's works, so
 every work without a first edition in the Tree needs one. Catalogue records read
 on 2026-12-22 name the digital copies below. Five scans on Wikimedia Commons
 were downloaded on 2026-12-23, six volumes and three single pages of the
-Bavarian State Library on 2026-12-24, and one PDF each of the TU Wien and the
-Zentralbibliothek Zürich on 2026-12-25 (UTC). Twelve first editions read from
-them are now in the Tree: SGT, GT, DS, HL, SE, NJ, WB, VM, WS, M, FW and GM. The FW of
-1887 is there too, for the parts it printed first. Still missing are MA-I, IM, AC,
-NW and the first prints of the writings published after Nietzsche's death.
+Bavarian State Library on 2026-12-24, and on 2026-12-25 (UTC) one PDF each of the
+TU Wien and the Zentralbibliothek Zürich, two scans of the Internet Archive and two
+volumes of the Basel University Library. Thirteen first editions read from them are
+now in the Tree: SGT, GT, DS, HL, SE, NJ, WB, MA-I, VM, WS, M, FW and GM. The later
+editions of GT, MA-I, M and FW are there too, for the parts they printed first. Still
+missing are IM, AC, NW, the preface to MA-II and the first prints of the writings
+published after Nietzsche's death.
 
 ### Five scans read
 
@@ -187,6 +191,24 @@ page images; no person has yet. No page of the text is missing.
 - e-rara is closed to general automated clients. An agent the operator had sent
   there opened the record in a browser and took the PDF by the page's own link.
 
+### Basel page images read
+
+The library shows these two volumes at `books-as-data.ch`; Google made the scans. It
+allows non-commercial use only and forbids passing the images or its recognized text
+on until the embargo ends (2040-01-13 for the book of 1878, 2039-04-02 for that of
+1886). The operator accepted these terms. The export gave a server error in place of
+every image on that day; an agent the operator had sent there then took the pages one
+by one from the site's image service. The digest is that of the list of all files.
+
+| Work | Copy | Title page | Images | Units | SHA-256 of `fixity.sha256` |
+| --- | --- | --- | --- | --- | --- |
+| MA-I | UBH if 765:1:1 | *Menschliches, Allzumenschliches. Ein Buch für freie Geister*, Chemnitz, Ernst Schmeitzner 1878 | 388; printed 1–377 are 9–385 | 638: 1–638 | `a603631501c88c70f6ced8f620cd23bdc9db5e4ca12ef6c55ca4f5ef7d578ea1` |
+| MA-I, preface and epilogue | UBH if 163:1 | the same, first volume, new edition with an introductory preface, Leipzig, E. W. Fritzsch 1886 | 408; printed 1–377 are 23–399 | 10: preface 1–8, epilogue 1–2; the map also holds the 638 | `e56cb929f1b9b0b2347ee03e8aea2f828d9eba308a0db1dc587778344b773b6d` |
+
+- Both editions misprint the same two numbers: 21 stands as “·12” and 179 as “189.”.
+  Lines and type agree on the three pages laid side by side. The book of 1886 may hold
+  leftover sheets of 1878; this was not proved.
+
 ### Copies found
 
 Read on 2026-12-24 and 2026-12-25 (UTC). "Title read" means the title page was
@@ -203,7 +225,9 @@ statement NoC-NC: no copyright, non-commercial use only).
 | SE | Schmeitzner 1874 | BSB `bsb11190038` | held |
 | WB | Schmeitzner 1876 | TU Wien `10.34726/dig.18000051`; Weimar 1182841414 and 1644437589, title read, no word of a second edition; HathiTrust 102359960 | held; BSB `bsb11337665` has no title page, and the Archive's `bub_gb_dm47AAAAIAAJ` is the second edition |
 | NJ | *Musikalisches Wochenblatt* IV, no. 3, 17 January 1873, page 38 | BSB `bsb11034608`, images 45 and 50 | held |
-| MA-I | Schmeitzner 1878 | Weimar 1252332904; HathiTrust `uc1.b4613774` | open: Weimar's title read, all rights reserved; HathiTrust gives the whole file to its members only. No other copy was found; Europeana was not searched, it asks for a check for robots |
+| MA-I | Schmeitzner 1878 | UB Basel `991026054979705501`; Weimar 1252332904; HathiTrust `uc1.b4613774` | held |
+| MA-I, preface and epilogue | Fritzsch 1886 | UB Basel `991017480499705501`; Weimar 1255106514 | held |
+| MA-II, preface | Fritzsch 1886 | Weimar 125512315X, Nietzsche's own copy; HathiTrust `uc1.b4676502` | open: Weimar shows the whole volume, the preface on images 3–14, with all rights reserved and private use allowed. HathiTrust gave five images and then blocked the reader |
 | VM | Schmeitzner 1879 | Commons, `Menschliches, Allzumenschliches-Anhang-Nietzsche-1879.djvu`; BSB `bsb11170162` | held |
 | WS | Schmeitzner 1880 | BSB `bsb11170163` | held |
 | M | Schmeitzner 1881 | Commons, `Morgenröthe-Nietzsche-1881.djvu`; BSB `bsb11170164` | held; page 245 with 306, 307 and the start of 308 is image 249 of the BSB copy |
@@ -234,12 +258,11 @@ statement NoC-NC: no copyright, non-commercial use only).
 ## What grows next
 
 1. The first editions still missing (above), admitted through the Tree's
-   source-witness route and mapped by the same method. IM has its unit list ready. The prefaces
-   of 1886 to both volumes of MA are strata of the same kind as those of GT, M and FW.
+   source-witness route and mapped by the same method. IM has its unit list ready. The preface
+   of 1886 to MA-II is a stratum of the same kind as those of GT, MA-I, M and FW.
 2. The seed of the thought from `forms.mjs` over every work, in the order the
-   works were written. The fourteen mapped works and *Zarathustra* are read. The
-   series still has two gaps between works already read: MA-I (1878) and IM
-   (May 1882).
+   works were written. The fifteen mapped works and *Zarathustra* are read. The
+   series still has one gap between works already read: IM (May 1882).
 3. The first conceptions of the core, which rest on places from the whole oeuvre.
 4. A person's review of the maps; the unnumbered pieces of the mapped works and
    GD's skipped sayings.
