@@ -55,6 +55,12 @@ same file. The check confirms that these claims exist and agree. Whether the
 edition is the first, and whether the page was read correctly, stays a matter
 of review.
 
+A later edition can add parts to a Work, as the 1887 edition of *Die fröhliche
+Wissenschaft* added a preface, a fifth book and songs. The Work keeps its claim
+and its date. The later Edition says in its own `publication-claims.jsonl` which
+units it printed first, with the predicate `first_publication_of_parts`
+([TOS-D-0111](../../../docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md)).
+
 A print that never went on sale has the posture `author_lifetime_private` and a
 stage with the availability `private`. That it was private rests on a report,
 which the claim's warning names.

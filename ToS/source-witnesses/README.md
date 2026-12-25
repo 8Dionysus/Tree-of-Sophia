@@ -571,7 +571,8 @@ An Edition may route its `publication_claim_refs` to a sibling
 `tos_claim_packet_v1`: the Edition is the subject, its provenance event and
 evidence resolve, and its review state remains explicit. A title-page year,
 printing date, authorial receipt, sale release, publication role, print-run
-extent, and later edition or issue state are separate assertions. An issue
+extent, the parts first printed in this Edition, and later edition or issue state
+are separate assertions. An issue
 claim must preserve unresolved textual identity and difference when no
 compared witness supports either conclusion. Each chronology retains its reported or observed assertion layer and its own
 assessment state.

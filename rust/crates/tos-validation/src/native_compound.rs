@@ -2625,28 +2625,17 @@ impl<'a> NativeCompoundReader<'a> {
         check(self.limits.deadline, self.cancelled)?;
         Ok(output)
     }
-    /// A retained Claim revision receipt names the profile of its request digest:
-    /// none for one written before TOS-D-0088, `jcs1` for the RFC 8785 digest.
     fn receipt_request_digest_matches(
         &self,
         receipt: &Value,
         request: &Value,
     ) -> Result<bool, ItemRefusal> {
         let recorded = text(receipt, "request_digest")?;
-        match receipt.get("request_digest_profile") {
-            None => Ok(recorded == self.canonical_observation(request)?.0),
-            Some(Value::String(tag)) if tag == JCS_DIGEST_TAG => {
-                let request =
-                    ordered(&serde_json::to_vec(request).map_err(|_| bad("serialization"))?)?;
-                // A number JCS refuses stands as its exact decimal spelling (TOS-D-0088).
-                let request = stringify_non_jcs_numbers_v1(&request, limits())
-                    .map_err(|_| bad("membership correction request jcs1 digest"))?;
-                let digest = jcs_digest_v1(&request, limits())
-                    .map_err(|_| bad("membership correction request jcs1 digest"))?;
-                Ok(recorded == digest.digest.to_prefixed())
-            }
-            Some(_) => Err(bad("membership correction request digest profile")),
-        }
+        Ok(recorded
+            == match jcs_request_digest(receipt, request)? {
+                Some(digest) => digest,
+                None => self.canonical_observation(request)?.0,
+            })
     }
     fn canonical_observation(&self, value: &Value) -> Result<(String, usize), ItemRefusal> {
         let output = self.canonical_buffer(value)?;
@@ -4299,6 +4288,23 @@ fn transaction_id_with_digest(
 ) -> Result<String, ItemRefusal> {
     observe(&json!({"operation":kind.operation(),"command_id":request["command_id"],"owner_configuration":request["expected_configuration"],"request_digest":request_digest})).map(|(digest,_)|digest)
 }
+/// A receipt names the profile of its request digest (TOS-D-0088): none for one
+/// written before that decision, `jcs1` for the RFC 8785 digest returned here.
+fn jcs_request_digest(receipt: &Value, request: &Value) -> Result<Option<String>, ItemRefusal> {
+    match receipt.get("request_digest_profile") {
+        None => Ok(None),
+        Some(Value::String(tag)) if tag == JCS_DIGEST_TAG => {
+            let request = ordered(&serde_json::to_vec(request).map_err(|_| bad("serialization"))?)?;
+            // A number JCS refuses stands as its exact decimal spelling (TOS-D-0088).
+            let request = stringify_non_jcs_numbers_v1(&request, limits())
+                .map_err(|_| bad("retained request jcs1 digest"))?;
+            let digest = jcs_digest_v1(&request, limits())
+                .map_err(|_| bad("retained request jcs1 digest"))?;
+            Ok(Some(digest.digest.to_prefixed()))
+        }
+        Some(_) => Err(bad("retained request digest profile")),
+    }
+}
 fn canonical_observation(value: &Value) -> Result<(String, usize), ItemRefusal> {
     let bytes = canonical(value)?;
     Ok((Digest256::of_bytes(&bytes).to_prefixed(), bytes.len()))
@@ -4425,6 +4431,9 @@ fn validate_record_history_values(
         if selected {
             fields.push("publication");
         }
+        if receipt.get("request_digest_profile").is_some() {
+            fields.push("request_digest_profile");
+        }
         keys(receipt, &fields)?;
         if selected {
             if text(&history, "schema_version")? != "tos_source_revision_history_v2" {
@@ -4479,9 +4488,9 @@ fn validate_record_history_values(
             .ok_or_else(|| bad("retained request fields"))?;
         if !commands.insert(text(receipt, "command_id")?)
             || text(receipt, "request_digest")?
-                != match observed_request {
-                    Some((digest, _)) => digest,
-                    None => observe(request)?.0,
+                != match (jcs_request_digest(receipt, request)?, observed_request) {
+                    (Some(digest), _) | (None, Some((digest, _))) => digest,
+                    (None, None) => observe(request)?.0,
                 }
             || receipt["command_id"] != request["command_id"]
             || receipt["previous_source"] != request["expected_source"]
@@ -4820,7 +4829,7 @@ impl NativeCompoundReader<'_> {
         // vectors contain only references; the exact subject is one owned value.
         let history_validation_state = reference_state(&record, identity_field, "record_version")?
             + array(&history, "receipts")?.len() * std::mem::size_of::<&str>()
-            + 17 * std::mem::size_of::<&str>();
+            + 18 * std::mem::size_of::<&str>();
         self.temporary(history_validation_state)?;
         validate_record_history_values(
             files,
@@ -4867,7 +4876,7 @@ impl NativeCompoundReader<'_> {
                 reference_state(&predecessor_record, identity_field, "record_version")?;
             let predecessor_indexes = array(&predecessor, "receipts")?.len()
                 * std::mem::size_of::<&str>()
-                + 17 * std::mem::size_of::<&str>();
+                + 18 * std::mem::size_of::<&str>();
             self.temporary(
                 predecessor_subject_state
                     .checked_add(predecessor_indexes)
@@ -11796,5 +11805,76 @@ mod in_process_compound_schema_tests {
                 .unwrap()
         );
         selected.guard().unwrap();
+    }
+}
+
+#[cfg(test)]
+mod record_history_digest_profile_tests {
+    use super::*;
+
+    /// A record at version 2 and the one receipt of its revision. Its request holds
+    /// `1.0`, which JCS writes as `1`; on plain text both digests are the same.
+    fn revised() -> (Value, Value) {
+        let id = "tos.work.example";
+        let digest = |value: &Value| canonical_observation(value).unwrap().0;
+        let before = json!({"record_id":id,"record_version":1,"notes":"a"});
+        let after = json!({"record_id":id,"record_version":2,"notes":"b"});
+        let previous = json!({"id":id,"version":1,"digest":digest(&before)});
+        let request = json!({
+            "operation":"record.revise","command_id":"revise-1","expected_source":previous,
+            "expected_revision":"r","expected_configuration":"c","expected_dependencies":"d",
+            "reason":"The Tree holds the edition.","fields":{"notes":1.0}
+        });
+        let receipt = json!({
+            "command_id":"revise-1","request_digest":digest(&request),"principal_id":"p",
+            "authority_ref":"a","owner_configuration":"c","recorded_at":"2026-12-25T00:00:00Z",
+            "reason":"The Tree holds the edition.","previous_source":previous,
+            "source":{"id":id,"version":2,"digest":digest(&after)},"previous_revision":"r",
+            "archive_path":"x","dependencies":"d","changed_fields":["notes"],"forms":[],
+            "grants_admission":false,"request":request
+        });
+        (after, receipt)
+    }
+
+    fn inspect(record: &Value, receipt: &Value) -> Result<Value, ItemRefusal> {
+        let history = json!({
+            "schema_version":"tos_source_revision_history_v2",
+            "record_id":record["record_id"],"receipts":[receipt]
+        });
+        inspect_record_history(
+            &BTreeMap::from([(HISTORY.to_owned(), serde_json::to_vec(&history).unwrap())]),
+            &serde_json::to_vec(record).unwrap(),
+            Instant::now() + std::time::Duration::from_secs(30),
+            &AtomicBool::new(false),
+        )
+    }
+
+    #[test]
+    fn a_record_history_is_read_under_the_digest_profile_its_receipt_names() {
+        let (record, before_0088) = revised();
+        inspect(&record, &before_0088).unwrap();
+
+        let mut jcs = before_0088.clone();
+        jcs["request_digest_profile"] = json!(JCS_DIGEST_TAG);
+        assert!(
+            inspect(&record, &jcs).is_err(),
+            "the earlier digest is not a jcs1 digest"
+        );
+        jcs["request_digest"] = json!(jcs_request_digest(&jcs, &jcs["request"]).unwrap().unwrap());
+        assert_ne!(jcs["request_digest"], before_0088["request_digest"]);
+        inspect(&record, &jcs).unwrap();
+
+        let mut unnamed = jcs.clone();
+        unnamed
+            .as_object_mut()
+            .unwrap()
+            .remove("request_digest_profile");
+        assert!(
+            inspect(&record, &unnamed).is_err(),
+            "a jcs1 digest names its profile"
+        );
+        let mut unknown = jcs;
+        unknown["request_digest_profile"] = json!("jcs2");
+        assert!(inspect(&record, &unknown).is_err());
     }
 }

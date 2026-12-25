@@ -1,0 +1,398 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.nietzsche-gay-science-1887.2026-12-25",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche",
+      "tos.work.friedrich-nietzsche.die-froehliche-wissenschaft",
+      "tos.edition.friedrich-nietzsche.die-froehliche-wissenschaft.chemnitz-schmeitzner-1882"
+    ],
+    "description": "The edition of Die fröhliche Wissenschaft that first printed the preface, the fifth book and the songs. The scan was found and downloaded on 2026-12-23. The queries of that day were not kept word for word; the queries below were asked to settle what the scan is and under what terms it stands.",
+    "required_properties": [
+      "the preface, sections 343–383 and the songs",
+      "title page visible in the scan",
+      "exact file identity",
+      "declared rights of the file"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same edition with a visible title page"
+    ],
+    "languages": [
+      "de"
+    ],
+    "formats": [
+      "metadata",
+      "DjVu",
+      "PDF"
+    ],
+    "purpose_ref": "ToS/contracts/first-publication-of-parts.schema.json"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "tit=\"fröhliche Wissenschaft\" and per=Nietzsche",
+      "queried_at": "2026-12-25T13:53:45Z",
+      "elapsed_seconds": 0.812275,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-4450256-4",
+          "rank": 1,
+          "title_as_displayed": "Die fröhliche Wissenschaft",
+          "result_url": "https://d-nb.info/gnd/4450256-4",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4450256-4"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "Work record with Friedrich Nietzsche as author; published 1882. The Tree's Work already carries this number.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-4450254-0",
+          "rank": 2,
+          "title_as_displayed": "Die fröhliche Wissenschaft. Der tolle Mensch",
+          "result_url": "https://d-nb.info/gnd/4450254-0",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4450254-0"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "The record of one section, 125, and not of the book.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-dnb-catalogue",
+      "sequence": 2,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, catalogue",
+      "endpoint_url": "https://services.dnb.de/sru/dnb",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, oai_dc",
+      "exact_query": "tit=\"fröhliche Wissenschaft\" and per=Nietzsche and jhr=1887",
+      "queried_at": "2026-12-25T13:53:45Z",
+      "elapsed_seconds": 0.774773,
+      "result_order_preserved": true,
+      "results": []
+    },
+    {
+      "channel_id": "channel-nietzsche-source",
+      "sequence": 3,
+      "channel_type": "specialized-scholarly-project",
+      "role": "scholarly-index",
+      "source_name": "Nietzsche Source",
+      "endpoint_url": "https://www.nietzschesource.org/",
+      "interface_type": "web",
+      "interface_version": null,
+      "exact_query": "GET eKGWB/index; then GET doc.nietzschesource.org/en/rights",
+      "queried_at": "2026-12-25T13:53:45Z",
+      "elapsed_seconds": 1.252113,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.nietzsche-source-ekgwb-index",
+          "rank": 1,
+          "title_as_displayed": "Digitale Kritische Gesamtausgabe Werke und Briefe: index",
+          "result_url": "https://www.nietzschesource.org/eKGWB/index",
+          "originating_record_url": null,
+          "identifiers": [],
+          "available_formats": [
+            "HTML"
+          ],
+          "declared_rights": {
+            "statement": "CC BY-NC-ND 4.0; no commercial use. The facsimiles rest on an agreement for non-commercial publication.",
+            "scope": "content",
+            "evidence_url": "https://doc.nietzschesource.org/en/rights",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "html",
+          "decision": "select",
+          "rationale": "Lists Idyllen aus Messina before Die fröhliche Wissenschaft among the Published Works. Selected as a report on publication, not as a text.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.nietzsche-source-rights",
+          "rank": 2,
+          "title_as_displayed": "Rights – Nietzsche Source documentation",
+          "result_url": "https://doc.nietzschesource.org/en/rights",
+          "originating_record_url": null,
+          "identifiers": [],
+          "available_formats": [
+            "HTML"
+          ],
+          "declared_rights": {
+            "statement": "CC BY-NC-ND 4.0; no commercial use. The facsimiles rest on an agreement for non-commercial publication.",
+            "scope": "content",
+            "evidence_url": "https://doc.nietzschesource.org/en/rights",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-view",
+          "machine_interface": "html",
+          "decision": "select",
+          "rationale": "States the terms of the site and of the facsimile edition the Commons file comes from.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-commons-files",
+      "sequence": 4,
+      "channel_type": "open-library",
+      "role": "digital-object-record",
+      "source_name": "Wikimedia Commons MediaWiki API",
+      "endpoint_url": "https://commons.wikimedia.org/w/api.php",
+      "interface_type": "api",
+      "interface_version": "MediaWiki Action API as served 2026-12-25",
+      "exact_query": "action=query&prop=imageinfo|revisions&iiprop=url|size|sha1|timestamp|extmetadata|mime&rvprop=ids|timestamp, for two file titles",
+      "queried_at": "2026-12-25T13:53:45Z",
+      "elapsed_seconds": 0.184833,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.commons-fw-1887-djvu",
+          "rank": 1,
+          "title_as_displayed": "File:Die fröhliche Wissenschaft-Nietzsche-1887.djvu",
+          "result_url": "https://commons.wikimedia.org/w/index.php?curid=9646664",
+          "originating_record_url": "https://commons.wikimedia.org/w/index.php?oldid=1205240770",
+          "identifiers": [
+            {
+              "scheme": "Wikimedia Commons page ID",
+              "value": "9646664"
+            },
+            {
+              "scheme": "Wikimedia Commons file SHA-1",
+              "value": "06316d2eca052b0b11570cf73e6b02ef88515a32"
+            }
+          ],
+          "available_formats": [
+            "DjVu",
+            "HTML metadata",
+            "MediaWiki API JSON"
+          ],
+          "declared_rights": {
+            "statement": "PD-old-100 on Commons. The page names the Nietzsche Source facsimile as the source of the file; Nietzsche Source releases its content under CC BY-NC-ND 4.0.",
+            "scope": "digital-object",
+            "evidence_url": "https://commons.wikimedia.org/w/index.php?oldid=1205240770",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The book is no first edition of the Work: the Tree holds the edition of 1882. It is taken as the first print of the preface, the fifth book and the songs. The title page announces a new edition with an appendix, and the page map of the 1882 edition holds none of these parts. No print of them between 1882 and 1887 was found. Songs 2–7 rework six poems of Idyllen aus Messina, printed in the Internationale Monatsschrift in 1882; the scans of both prints were compared by title and opening lines. For these six the edition is the first print of the later form.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-23T23:27:12Z",
+            "byte_size": 47293904,
+            "sha256": "96b161206e71e9b6e6759f223aea6e9401561787a2bb68a372a899076d547f79",
+            "event_ref": "tos.event.acquisition.die-froehliche-wissenschaft.leipzig-e-w-fritzsch-1887.wikimedia-commons-weimar-scan-djvu.2026-12-23"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "966dceaa391336aa5bd1ba908bd74464295df063000cdf44c909bb66f51012b0",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.commons-fw-1887-google-djvu",
+          "rank": 2,
+          "title_as_displayed": "File:Die fröhliche Wissenschaft-1887-Nietzsche.djvu",
+          "result_url": "https://commons.wikimedia.org/w/index.php?curid=9672437",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikimedia Commons page ID",
+              "value": "9672437"
+            },
+            {
+              "scheme": "Wikimedia Commons file SHA-1",
+              "value": "b2d93f740c1e89764c71ff2c3764ebaea585284d"
+            }
+          ],
+          "available_formats": [
+            "DjVu"
+          ],
+          "declared_rights": {
+            "statement": "Public domain, as labelled on Commons.",
+            "scope": "digital-object",
+            "evidence_url": "https://commons.wikimedia.org/w/index.php?curid=9672437",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "defer",
+          "rationale": "Another copy of the same edition, scanned by Google; 2,209,832 bytes and 362 pages. It may supply printed page XII, which the selected scan lacks. It was not downloaded and its pages were not read.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.812275,
+      "notes": "The record gives one year and does not tell which parts came later."
+    },
+    {
+      "channel_id": "channel-dnb-catalogue",
+      "completeness": "poor",
+      "metadata_precision": "unknown",
+      "rights_clarity": "unknown",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.774773,
+      "notes": "No record. The library collects from 1913, so its silence about 1887 proves little."
+    },
+    {
+      "channel_id": "channel-nietzsche-source",
+      "completeness": "limited",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "limited",
+      "human_minutes": 0,
+      "machine_seconds": 1.252113,
+      "notes": "The index was read for its headings and titles only; no text page was opened."
+    },
+    {
+      "channel_id": "channel-commons-files",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "limited",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.184833,
+      "notes": "Exact files with checksums and page counts. The public-domain label of the selected file and the terms of its named source disagree and are kept side by side."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4450256-4",
+    "tos-discovery-result.nietzsche-source-ekgwb-index",
+    "tos-discovery-result.nietzsche-source-rights",
+    "tos-discovery-result.commons-fw-1887-djvu"
+  ],
+  "rejected_result_ids": [
+    "tos-discovery-result.gnd-4450254-0"
+  ],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-23T23:27:12Z",
+  "ended_at": "2026-12-25T13:53:45Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.nietzsche-gay-science-1887.2026-12-25"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}
