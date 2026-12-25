@@ -1,0 +1,145 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882",
+  "work_ref": "tos.work.friedrich-nietzsche.idyllen-aus-messina",
+  "expression_ref": "tos.expression.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882",
+  "edition_ref": "tos.edition.friedrich-nietzsche.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.onb-abo-page-images",
+    "container": "page_files",
+    "inventory_profile": "jpeg_page_v1",
+    "page_count": 9,
+    "inventory": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/resource-inventory.json",
+      "sha256": "6994a636546bd5f7aa1818bb103525f7ee71b9d143aaa132b538fb43ae9bf852"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/rights.json",
+      "sha256": "8302938ef7c98457b865d071181df7f17f31125952bd2b3cccda4e459e078044"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 3,
+    "end_page": 9,
+    "basis": "The poems run over printed pages 269–275, images 277–283 of the library. They are files 3 to 9 of this Item, and a page counts here by its place among the files held."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 3,
+      "end_page": 9,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Prinz Vogelfrei",
+          "source_page": 3,
+          "file_ref": "tos.file.sha256.f3c9b54d43ddd214b3d4c18bb81325bb4e01231d8560d3709210a9aa7b06d6b3",
+          "printed_page": "269",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "printed_title": "Die kleine Brigg, genannt «das Engelchen»",
+          "source_page": 4,
+          "file_ref": "tos.file.sha256.aa5171a37d2867eaa2432d8cd87ee55928b1c42e53979a2e3f1a905eae83c989",
+          "printed_page": "270",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "printed_title": "Lied des Ziegenhirten",
+          "source_page": 5,
+          "file_ref": "tos.file.sha256.be34c30e4739e914055d7ce87b024f04b398737c68a0d468f5a2a469dc69a782",
+          "printed_page": "271",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "printed_title": "Die kleine Hexe",
+          "source_page": 6,
+          "file_ref": "tos.file.sha256.a804f1635c82fd886378f63e179156a353738c2ab711cbee0d96d2039abfd23c",
+          "printed_page": "272",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "printed_title": "Das nächtliche Geheimniss",
+          "source_page": 7,
+          "file_ref": "tos.file.sha256.f144e9213f6e320ba6292c32781190d48d3ec68310203578409d4c974e0329af",
+          "printed_page": "273",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "printed_title": "«Pia, caritatevole, amorosissima»",
+          "source_page": 8,
+          "file_ref": "tos.file.sha256.5bfe5ccdf6f2451405bf07489bdacb897e6cdaa8b1887881e7bc71845a30664e",
+          "printed_page": "274",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "printed_title": "Vogel Albatross",
+          "source_page": 8,
+          "file_ref": "tos.file.sha256.5bfe5ccdf6f2451405bf07489bdacb897e6cdaa8b1887881e7bc71845a30664e",
+          "printed_page": "274",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-7.source-start-page"
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "printed_title": "Vogel-Urtheil",
+          "source_page": 9,
+          "file_ref": "tos.file.sha256.bccb7869329755b3b976d32d47c205baaec62de501e4e7875b35cf3403c7b4f0",
+          "printed_page": "275",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.main.unit-8.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The title “Idyllen aus Messina” on printed page 269",
+      "reason": "It heads the eight poems and is no poem itself."
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "unit_count": 8
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/structure/provenance.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.2026-12-25",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

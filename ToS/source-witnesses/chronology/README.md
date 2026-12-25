@@ -41,6 +41,9 @@ beside the `provenance.jsonl` of its own event.
 - The batch of [2026-12-25-human-all-too-human](friedrich-nietzsche/first-publication/2026-12-25-human-all-too-human/work-chronology-claims.jsonl)
   holds one Work read from page images of the Basel University Library:
   *Menschliches, Allzumenschliches*, the book of 1878.
+- The batch of [2026-12-25-vienna](friedrich-nietzsche/first-publication/2026-12-25-vienna/work-chronology-claims.jsonl)
+  holds two Works read from page images of the Austrian National Library:
+  *Idyllen aus Messina* and *Nietzsche contra Wagner*.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:
@@ -67,6 +70,12 @@ units it printed first, with the predicate `first_publication_of_parts`
 A print that never went on sale has the posture `author_lifetime_private` and a
 stage with the availability `private`. That it was private rests on a report,
 which the claim's warning names.
+
+A first print that others prepared without the author has an editorial posture:
+`author_lifetime_editorial_public` while the author lived,
+`posthumous_editorial_public` after the author's death. *Nietzsche contra Wagner*
+came out in 1895, when Nietzsche was ill; an earlier print that was never sold is
+named in the claim's warning.
 
 A Work whose first edition the Tree does not hold waits for that edition.
 

@@ -1,0 +1,147 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T21:43:31Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, viewer, catalogue record and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow"
+  },
+  "target": "Nietzsche's Werke, Erste Abtheilung, Band VIII, Leipzig, C. G. Naumann, 1895",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/1065930526 and https://d-nb.info/gnd/4373217-3",
+    "gnd": "1065930526; 4373217-3",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "Wien, Österreichische Nationalbibliothek",
+    "shelfmark": "392167-B.8 NEU MAG",
+    "digital_object": "1322FB9A",
+    "barcode": "+Z280653003",
+    "catalogue_number": "AC01800119",
+    "title_as_displayed": "Nietzsche's Werke. Erste Abtheilung, Band VIII",
+    "published": "Leipzig, C. G. Naumann, 1895",
+    "extent": "VI, 378, XI S.",
+    "viewer_url": "https://viewer.onb.ac.at/1322FB9A",
+    "citation_url": "https://data.onb.ac.at/rep/1322FB9A",
+    "manifest_url": "https://api.onb.ac.at/iiif/presentation/v3/manifest/1322FB9A",
+    "manifest_sha256": "0efc69e55aee70a70209151aadfe83b4ed8d2cce442188e9983fe61c20723b7b",
+    "image_url": "https://iiif.onb.ac.at/images/ABO/Z280653003/{image:08d}/full/full/0/native.jpg",
+    "images_in_volume": 410,
+    "digitized_by": "Google, for the Austrian National Library"
+  },
+  "declared_rights": {
+    "statement": "No Copyright - Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.onb.ac.at/iiif/presentation/v3/manifest/1322FB9A",
+    "commercial_restriction_ends": "2040-11-09"
+  },
+  "files_held": {
+    "images": 410,
+    "first_image": 1,
+    "last_image": 410,
+    "byte_size": 197417789,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "9a54f98e8720ffce63d758302b3734753c64860707631c5bad23a33433d373db",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 7,
+    "lines": [
+      "Der Fall Wagner.",
+      "Götzen-Dämmerung.",
+      "Nietzsche contra Wagner.",
+      "Der Antichrist. — Gedichte.",
+      "Von",
+      "Friedrich Nietzsche.",
+      "Dritte Auflage des Fall Wagner und der Götzen-Dämmerung.",
+      "Erste Auflage von Nietzsche contra Wagner, des Antichrist und der Gedichte.",
+      "LEIPZIG",
+      "Druck und Verlag von C. G. Naumann",
+      "1895."
+    ]
+  },
+  "layout": {
+    "image_minus_printed_page": 16,
+    "missing_printed_pages": []
+  },
+  "editor_postscript_as_read": {
+    "images": [
+      395,
+      402
+    ],
+    "signed": "Fritz Koegel, Naumburg, October 1894",
+    "editor_of_the_volume": "Fritz Koegel",
+    "printing_finished": "end of October 1894, as image 395 says",
+    "omissions_the_editor_states_for_der_antichrist": "five lines in one place, four lines in another, one word in each of two more; the places are not named",
+    "earlier_places_the_editor_names_for_nietzsche_contra_wagner": [
+      {
+        "series": "wo-ich-bewundere",
+        "units": "1",
+        "earlier_place": "Die fröhliche Wissenschaft, 87"
+      },
+      {
+        "series": "wo-ich-einwaende-mache",
+        "units": "1",
+        "earlier_place": "Die fröhliche Wissenschaft, 368"
+      },
+      {
+        "series": "wagner-als-gefahr",
+        "units": "1",
+        "earlier_place": "Vermischte Meinungen und Sprüche, 134"
+      },
+      {
+        "series": "wagner-als-gefahr",
+        "units": "2",
+        "earlier_place": "Der Wanderer und sein Schatten, 165"
+      },
+      {
+        "series": "eine-musik-ohne-zukunft",
+        "units": "1",
+        "earlier_place": "Vermischte Meinungen und Sprüche, 171"
+      },
+      {
+        "series": "wir-antipoden",
+        "units": "1",
+        "earlier_place": "Die fröhliche Wissenschaft, 370"
+      },
+      {
+        "series": "wohin-wagner-gehoert",
+        "units": "1",
+        "earlier_place": "Jenseits von Gut und Böse, 254 and 256"
+      },
+      {
+        "series": "wagner-als-apostel-der-keuschheit",
+        "units": "1",
+        "earlier_place": "Jenseits von Gut und Böse, 256"
+      },
+      {
+        "series": "wagner-als-apostel-der-keuschheit",
+        "units": "2 and 3",
+        "earlier_place": "Zur Genealogie der Moral, third essay, 2 and 3"
+      },
+      {
+        "series": "wie-ich-von-wagner-loskam",
+        "units": "1 and 2",
+        "earlier_place": "Menschliches, Allzumenschliches II, preface, 3 and 4"
+      },
+      {
+        "series": "der-psycholog-nimmt-das-wort",
+        "units": "1 to 3",
+        "earlier_place": "Jenseits von Gut und Böse, 269 and 270"
+      },
+      {
+        "series": "epilog",
+        "units": "1 and 2",
+        "earlier_place": "Die fröhliche Wissenschaft, preface, 3 and 4"
+      }
+    ],
+    "differences_from_the_unpublished_print_of_1888": "that print also held a section “Intermezzo” taken from Ecce homo and the dithyramb Von der Armuth des Reichsten; this volume leaves the first out and prints the second among the poems",
+    "first_prints_the_editor_names": {
+      "Dionysos-Dithyramben": "the separate edition of the fourth part of Also sprach Zarathustra that came out in 1892, in another order",
+      "two poems of Idyllen aus Messina": "Schmeitzner's Internationale Monatsschrift, May issue of 1882"
+    }
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

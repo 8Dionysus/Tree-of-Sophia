@@ -100,6 +100,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 | TOS-D-0109 | 2026-12-24 | [TOS-D-0109 — Section maps of books kept page by page](TOS-D-0109-section-maps-of-books-kept-page-by-page.md) | `docs/decisions/TOS-D-0109-section-maps-of-books-kept-page-by-page.md` | contracts | source witnesses | none | source-first authority | accepted within the operator-requested section maps |
 | TOS-D-0110 | 2026-12-24 | [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) | `docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md` | mechanics | source witnesses | none | source-first authority | accepted by explicit operator instruction |
 | TOS-D-0111 | 2026-12-25 | [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) | `docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md` | contracts, scripts/validation | source witnesses | none | source-first authority | accepted for the rule on added parts and the map of titles, both requested by the operator |
+| TOS-D-0112 | 2026-12-25 | [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) | `docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md` | contracts, scripts/validation | source witnesses | none | source-first authority | accepted for the first editions the operator asked to add |
 
 
 ## Decisions By Date
@@ -298,6 +299,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 ## 2026-12-25
 
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
+- [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 
 ## Decisions By Surface Class
 
@@ -399,6 +401,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0058 - Traceable research registry imports and local source planting](TOS-D-0058-research-registry-import-and-local-source-planting.md) (`docs/decisions/TOS-D-0058-research-registry-import-and-local-source-planting.md`)
 - [TOS-D-0109 — Section maps of books kept page by page](TOS-D-0109-section-maps-of-books-kept-page-by-page.md) (`docs/decisions/TOS-D-0109-section-maps-of-books-kept-page-by-page.md`)
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
+- [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 
 ## contracts/portability
 
@@ -736,6 +739,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0073 - TOS-D-0073 Verified PR Source CI and Exact-SHA Releases](TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md) (`docs/decisions/TOS-D-0073-verified-pr-source-ci-and-exact-sha-releases.md`)
 - [TOS-D-0108 — Later batches of first-publication claims](TOS-D-0108-later-batches-of-first-publication-claims.md) (`docs/decisions/TOS-D-0108-later-batches-of-first-publication-claims.md`)
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
+- [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 
 ## source-home
 
@@ -1169,6 +1173,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0109 — Section maps of books kept page by page](TOS-D-0109-section-maps-of-books-kept-page-by-page.md) (`docs/decisions/TOS-D-0109-section-maps-of-books-kept-page-by-page.md`)
 - [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
+- [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 
 ## source-home
 
@@ -1519,6 +1524,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0109 — Section maps of books kept page by page](TOS-D-0109-section-maps-of-books-kept-page-by-page.md) (`docs/decisions/TOS-D-0109-section-maps-of-books-kept-page-by-page.md`)
 - [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
+- [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 
 ## normalized knowledge graph
 
@@ -2333,6 +2339,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0109 — Section maps of books kept page by page](TOS-D-0109-section-maps-of-books-kept-page-by-page.md) (`docs/decisions/TOS-D-0109-section-maps-of-books-kept-page-by-page.md`)
 - [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md) (`docs/decisions/TOS-D-0110-one-link-grant-for-an-admitted-expression.md`)
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
+- [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 
 ## source-home symmetry
 
@@ -2442,3 +2449,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0109 — Section maps of books kept page by page](TOS-D-0109-section-maps-of-books-kept-page-by-page.md), 2026-12-24, accepted within the operator-requested section maps.
 - [TOS-D-0110 — One-link grant for an admitted Expression](TOS-D-0110-one-link-grant-for-an-admitted-expression.md), 2026-12-24, accepted by explicit operator instruction.
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md), 2026-12-25, accepted for the rule on added parts and the map of titles, both requested by the operator.
+- [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md), 2026-12-25, accepted for the first editions the operator asked to add.

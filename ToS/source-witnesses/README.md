@@ -135,6 +135,7 @@ source-witnesses/
 │           │                       ├── forensic-report.md
 │           │                       ├── structure/       # text-free item-specific maps + proposed anchors
 │           │                       └── payload/        # gitignored bytes
+│           ├── topology/                           # one folder a batch: claims that link the ladder
 │           ├── texts/                              # reviewed source-near text
 │           ├── alignments/                         # multi-expression packets
 │           └── lexical-indexes/                    # source-gated plans and text-free receipts
@@ -145,6 +146,7 @@ source-witnesses/
             ├── editions/
             ├── membership-claims.jsonl
             ├── responsibility-claims.jsonl
+            ├── topology/                  # the volume's own links: Expression, Edition, Item
             └── structure/
                 └── work-boundaries/       # text-free member ranges + page anchors
 ```
@@ -316,6 +318,13 @@ The corpus follows `work -> expression -> edition -> item -> file`. Aggregate
 volumes route through `collections/` and point to contained works/expressions
 with evidence-bearing membership claims. A collection is not duplicated under
 every contained work.
+
+A volume that prints several Works first is one Collection with one Edition and
+one Item. Each Work keeps its Expression and the `has_expression` claim. The
+`embodied_by` and `exemplified_by` claims stand in a `topology/` batch of the
+Collection. The Item carries one unit map for each Work, named
+`<work>.unit-page-map.json`
+([TOS-D-0112](../../docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md)).
 
 When a philosophy backlog names one contribution inside an aggregate volume,
 its source planting cites the contained Work, the Collection container, and
@@ -875,6 +884,8 @@ Work: [tos.work.friedrich-nietzsche.also-sprach-zarathustra](works/friedrich-nie
 
 - *Morgenröthe*: [Work](works/friedrich-nietzsche/morgenroethe/work.json); first Schmeitzner edition of 1881 [Item manifest](works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.morgenroethe.de-schmeitzner-1881.wikimedia-commons-weimar-scan-djvu). The scan lacks printed page 245, which holds §§ 306–308. The preface came with the edition of 1887, which the Tree holds as well ([Item manifest](works/friedrich-nietzsche/morgenroethe/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/internet-archive-google-nypl-scan-djvu/item.manifest.json)). See the [rights record](works/friedrich-nietzsche/morgenroethe/expressions/de-schmeitzner-1881/editions/chemnitz-schmeitzner-1881/items/wikimedia-commons-weimar-scan-djvu/rights.json).
 
+- *Idyllen aus Messina*: [Work](works/friedrich-nietzsche/idyllen-aus-messina/work.json); eight poems in the first volume of *Schmeitzner's Internationale Monatsschrift*, 1882 [Item manifest](works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.onb-abo-page-images). It holds the title page, the contents and the seven pages of the poems.
+
 - *Die fröhliche Wissenschaft*: [Work](works/friedrich-nietzsche/die-froehliche-wissenschaft/work.json); first Schmeitzner edition of 1882 [Item manifest](works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-schmeitzner-1882/editions/chemnitz-schmeitzner-1882/items/e-rara-zentralbibliothek-zuerich-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.die-froehliche-wissenschaft.de-schmeitzner-1882.e-rara-zentralbibliothek-zuerich-scan-pdf). It holds the prelude in rhymes and books I–IV; the preface, book V and the songs came with the edition of 1887, which the Tree holds as well ([Item manifest](works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-fritzsch-1887/editions/leipzig-e-w-fritzsch-1887/items/wikimedia-commons-weimar-scan-djvu/item.manifest.json)). See the [rights record](works/friedrich-nietzsche/die-froehliche-wissenschaft/expressions/de-schmeitzner-1882/editions/chemnitz-schmeitzner-1882/items/e-rara-zentralbibliothek-zuerich-scan-pdf/rights.json).
 
 - *Jenseits von Gut und Böse*: [Work](works/friedrich-nietzsche/jenseits-von-gut-und-boese/work.json); exact 1886 Google/Harvard package [Item manifest](works/friedrich-nietzsche/jenseits-von-gut-und-boese/expressions/de-naumann-1886/editions/leipzig-c-g-naumann-1886/items/internet-archive-google-harvard-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.jenseits-von-gut-und-boese.de-naumann-1886.internet-archive-google-harvard-scan-pdf). See the [rights assessment](../research-packets/foundation-laboratory-2026-07/JENSEITS_1886_IA_GOOGLE_HARVARD_LAYERED_RIGHTS_ASSESSMENT.md), [Edition provision research](../research-packets/foundation-laboratory-2026-07/JENSEITS_1886_PROVISION_IDENTITY_RESEARCH.md), and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/JENSEITS_AUTHORIAL_WITNESS_ROUTE.md).
@@ -887,9 +898,13 @@ Work: [tos.work.friedrich-nietzsche.also-sprach-zarathustra](works/friedrich-nie
 
 - *Ecce homo*: [Work](works/friedrich-nietzsche/ecce-homo/work.json); exact 1908 Insel [Item manifest](works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.ecce-homo.de-richter-insel-1908.wikimedia-commons-getty-scan-pdf). Keep Nietzsche's Work, Richter/Köselitz's editorial roles, and van de Velde design as separate evidence layers. See the [rights assessment](../research-packets/foundation-laboratory-2026-07/ECCE_HOMO_1908_COMMONS_GETTY_LAYERED_RIGHTS_ASSESSMENT.md) and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/ECCE_HOMO_AUTHORIAL_WITNESS_ROUTE.md).
 
+- *Nietzsche contra Wagner*: [Work](works/friedrich-nietzsche/nietzsche-contra-wagner/work.json); first sold in volume VIII of the works, 1895, listed below. The unpublished print of 1888 is not in the Tree.
+
 ### Aggregate publications
 
 - 1996 Russian Volume II Collection [record](collections/friedrich-nietzsche/works-in-two-volumes-volume-2-mysl-1996/collection.json) (tos.collection.friedrich-nietzsche.works-in-two-volumes-volume-2-mysl-1996): exact operator PDF [Item manifest](collections/friedrich-nietzsche/works-in-two-volumes-volume-2-mysl-1996/editions/moscow-mysl-1996-volume-2/items/operator-pdf/item.manifest.json) (tos.item.friedrich-nietzsche.works-in-two-volumes-volume-2-mysl-1996.operator-pdf) and [work-boundary map](collections/friedrich-nietzsche/works-in-two-volumes-volume-2-mysl-1996/structure/work-boundaries/work-boundary-map.json). See the [Volume II rights assessment](../research-packets/foundation-laboratory-2026-07/MYSL_1996_VOLUME_2_LAYERED_RIGHTS_ASSESSMENT.md) and [translator identity research](../research-packets/foundation-laboratory-2026-07/MYSL_TRANSLATOR_IDENTITY_RECONCILIATION_RESEARCH.md).
+
+- 1895 Naumann *Nietzsche's Werke*, Band VIII Collection [record](collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/collection.json) (tos.collection.friedrich-nietzsche.nietzsches-werke-erste-abtheilung-band-8-naumann-1895): first edition of *Der Antichrist* and *Nietzsche contra Wagner*, page images of the Vienna copy [Item manifest](collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/item.manifest.json) (tos.item.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895.onb-abo-page-images), with a unit map for each of the two.
 
 - 1906 Naumann *Nietzsche's Werke*, Band VIII Collection [record](collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1906/collection.json) (tos.collection.friedrich-nietzsche.nietzsches-werke-band-8.naumann-1906): Commons/Stanford scan [Item manifest](collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1906/editions/leipzig-c-g-naumann-1906/items/wikimedia-commons-stanford-scan-djvu/item.manifest.json) (tos.item.friedrich-nietzsche.nietzsches-werke-band-8.naumann-1906.wikimedia-commons-stanford-scan-djvu) and separate IA DjVuXML derivative [Item manifest](collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1906/editions/leipzig-c-g-naumann-1906/items/internet-archive-google-stanford-djvu-xml/item.manifest.json) (tos.item.friedrich-nietzsche.nietzsches-werke-band-8.naumann-1906.internet-archive-google-stanford-djvu-xml) stay separate Items. The partial *Der Antichrist* boundary remains a proposal in the [work-boundary map](collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1906/structure/work-boundaries/work-boundary-map.json); see its [rights assessment](../research-packets/foundation-laboratory-2026-07/ANTICHRIST_1906_COMMONS_STANFORD_LAYERED_RIGHTS_ASSESSMENT.md) and [authorial-witness route](../research-packets/foundation-laboratory-2026-07/ANTICHRIST_AUTHORIAL_WITNESS_ROUTE.md).
 

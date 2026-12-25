@@ -1,0 +1,175 @@
+{
+  "schema_version": "tos_rights_record_v1",
+  "rights_id": "tos.rights.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882.onb-abo-page-images",
+  "scope_refs": [
+    "tos.item.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.onb-abo-page-images",
+    "tos.file.sha256.ea5a78f5cd6eba3c72314895c98ae092ea4a97a6548f5dac7dffa2b082d554af",
+    "tos.file.sha256.48fcc9172b40bde5cf77411a4ef604273255544d030a19a27ca59597b9603ad9",
+    "tos.file.sha256.f3c9b54d43ddd214b3d4c18bb81325bb4e01231d8560d3709210a9aa7b06d6b3",
+    "tos.file.sha256.aa5171a37d2867eaa2432d8cd87ee55928b1c42e53979a2e3f1a905eae83c989",
+    "tos.file.sha256.be34c30e4739e914055d7ce87b024f04b398737c68a0d468f5a2a469dc69a782",
+    "tos.file.sha256.a804f1635c82fd886378f63e179156a353738c2ab711cbee0d96d2039abfd23c",
+    "tos.file.sha256.f144e9213f6e320ba6292c32781190d48d3ec68310203578409d4c974e0329af",
+    "tos.file.sha256.5bfe5ccdf6f2451405bf07489bdacb897e6cdaa8b1887881e7bc71845a30664e",
+    "tos.file.sha256.bccb7869329755b3b976d32d47c205baaec62de501e4e7875b35cf3403c7b4f0"
+  ],
+  "assessment_status": "permission_granted",
+  "rights_statement_uri": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+  "license_uri": null,
+  "jurisdictions_reviewed": [],
+  "source_refs": [
+    "ToS/source-witnesses/works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/source-metadata-snapshot.json",
+    "https://api.onb.ac.at/iiif/presentation/v3/manifest/131CEE14",
+    "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "ToS/research-packets/foundation-laboratory-2026-07/MDZ_FALL_WAGNER_1888_GOETZEN_1889_LAYERED_RIGHTS_ASSESSMENT.md"
+  ],
+  "layer_assessments": [
+    {
+      "layer_id": "tos.rights.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882.onb-abo-page-images.layer.original-work",
+      "layer_role": "original_work",
+      "scope_refs": [
+        "tos.work.friedrich-nietzsche.idyllen-aus-messina"
+      ],
+      "rights_statement_uri": null,
+      "license_uri": null,
+      "rights_holder_refs": [],
+      "assessed_at": "2026-12-25T22:04:53Z",
+      "review_status": "unreviewed",
+      "assessment_status": "public_domain_reviewed",
+      "assessment_basis": "law",
+      "jurisdictions_reviewed": [
+        "DE",
+        "US"
+      ],
+      "source_refs": [
+        "ToS/research-packets/foundation-laboratory-2026-07/MDZ_FALL_WAGNER_1888_GOETZEN_1889_LAYERED_RIGHTS_ASSESSMENT.md",
+        "https://www.gesetze-im-internet.de/urhg/__64.html"
+      ],
+      "permissions": [
+        "The historical text by Nietzsche may be treated as public domain in Germany and the United States."
+      ],
+      "restrictions": [
+        "This result covers no scan, no transcription, no translation and no later edition."
+      ],
+      "redistribution_posture": "authorized_with_conditions",
+      "derivative_posture": "allowed_with_conditions",
+      "server_processing_posture": "authorized_with_conditions",
+      "term": {
+        "calculation_status": "expired",
+        "basis": "Nietzsche died in 1900; the German term of seventy years ended with 1970, before 1996.",
+        "starts_on": null,
+        "ends_on": "1970-12-31",
+        "uncertainty": "Only Nietzsche's own text is meant."
+      },
+      "uncertainty": "The calculation follows the assessment the Tree already holds for Der Fall Wagner.",
+      "rationale": "The author and the term are the same as in the cited assessment."
+    },
+    {
+      "layer_id": "tos.rights.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882.onb-abo-page-images.layer.page-scan",
+      "layer_role": "digital_scan",
+      "scope_refs": [
+        "tos.item.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.onb-abo-page-images",
+        "tos.file.sha256.ea5a78f5cd6eba3c72314895c98ae092ea4a97a6548f5dac7dffa2b082d554af",
+        "tos.file.sha256.48fcc9172b40bde5cf77411a4ef604273255544d030a19a27ca59597b9603ad9",
+        "tos.file.sha256.f3c9b54d43ddd214b3d4c18bb81325bb4e01231d8560d3709210a9aa7b06d6b3",
+        "tos.file.sha256.aa5171a37d2867eaa2432d8cd87ee55928b1c42e53979a2e3f1a905eae83c989",
+        "tos.file.sha256.be34c30e4739e914055d7ce87b024f04b398737c68a0d468f5a2a469dc69a782",
+        "tos.file.sha256.a804f1635c82fd886378f63e179156a353738c2ab711cbee0d96d2039abfd23c",
+        "tos.file.sha256.f144e9213f6e320ba6292c32781190d48d3ec68310203578409d4c974e0329af",
+        "tos.file.sha256.5bfe5ccdf6f2451405bf07489bdacb897e6cdaa8b1887881e7bc71845a30664e",
+        "tos.file.sha256.bccb7869329755b3b976d32d47c205baaec62de501e4e7875b35cf3403c7b4f0"
+      ],
+      "rights_statement_uri": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+      "license_uri": null,
+      "rights_holder_refs": [],
+      "assessed_at": "2026-12-25T22:04:53Z",
+      "review_status": "unreviewed",
+      "assessment_status": "permission_granted",
+      "assessment_basis": "permission",
+      "jurisdictions_reviewed": [],
+      "source_refs": [
+        "https://api.onb.ac.at/iiif/presentation/v3/manifest/131CEE14",
+        "https://rightsstatements.org/vocab/NoC-NC/1.0/"
+      ],
+      "permissions": [
+        "Non-commercial use of the images, as the library's statement for this object allows."
+      ],
+      "restrictions": [
+        "No commercial use before 2038-09-11 without the library's consent.",
+        "Name the library and the shelfmark wherever a page is shown.",
+        "Publish no page from this Item until a person has decided on it."
+      ],
+      "redistribution_posture": "authorized_with_conditions",
+      "derivative_posture": "allowed_with_conditions",
+      "server_processing_posture": "local_research_only",
+      "term": {
+        "calculation_status": "not_calculated",
+        "basis": "The limit on commercial use is stated by the library for a scan made by Google; it is no term of copyright. Whether a faithful scan has a term of its own was not examined.",
+        "starts_on": null,
+        "ends_on": null,
+        "uncertainty": "The library's page gives 2038-09-11 as the end of the limit."
+      },
+      "uncertainty": "The statement is the library's own and can change. It was read in the manifest and in the viewer and was not discussed with the library.",
+      "rationale": "The library makes this statement for the digital object."
+    },
+    {
+      "layer_id": "tos.rights.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882.onb-abo-page-images.layer.texts-by-others",
+      "layer_role": "other",
+      "scope_refs": [
+        "tos.edition.friedrich-nietzsche.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882"
+      ],
+      "rights_statement_uri": null,
+      "license_uri": null,
+      "rights_holder_refs": [],
+      "assessed_at": "2026-12-25T22:04:53Z",
+      "review_status": "unreviewed",
+      "assessment_status": "not_assessed",
+      "assessment_basis": "not_assessed",
+      "jurisdictions_reviewed": [],
+      "source_refs": [
+        "ToS/source-witnesses/works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/source-metadata-snapshot.json"
+      ],
+      "permissions": [],
+      "restrictions": [
+        "Use no text of the volume other than Nietzsche's poems under this record."
+      ],
+      "redistribution_posture": "unknown",
+      "derivative_posture": "unknown",
+      "server_processing_posture": "unknown",
+      "term": {
+        "calculation_status": "not_calculated",
+        "basis": "The other texts of the volume were not examined.",
+        "starts_on": null,
+        "ends_on": null,
+        "uncertainty": "Open."
+      },
+      "uncertainty": "Open.",
+      "rationale": "The record concerns the text by Nietzsche and the images that carry it."
+    }
+  ],
+  "permissions": [
+    "Local reading for research.",
+    "Publication of bibliographic metadata, page counts, digests and page addresses."
+  ],
+  "restrictions": [
+    "No commercial use before 2038-09-11 without the library's consent.",
+    "Name the library and the shelfmark wherever a page is shown.",
+    "No page image, crop or file is published.",
+    "No recognized text of the scan is published under this record.",
+    "The pages also print texts by others; this record clears none of them."
+  ],
+  "visibility": "local_only",
+  "redistribution_posture": "not_authorized",
+  "derivative_posture": "local_research_only",
+  "assessed_by": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "assessed_at": "2026-12-25T22:04:53Z",
+  "rationale": "The library states that the object is out of copyright and allows non-commercial use only. Publishing a page needs a decision of its own.",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "access_request_ref": null,
+  "record_version": 1,
+  "supersedes_rights_ref": null
+}
