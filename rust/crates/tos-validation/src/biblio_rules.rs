@@ -6,6 +6,10 @@ use crate::first_publication_chronology::{
     ChronologyBatch, discovery_receipt, made_by, publication_claims_beside,
 };
 use crate::item_rules::{ItemLimits, ItemRefusal};
+use crate::native_compound::{
+    HISTORY as RECORD_HISTORY, NativeRetainedInputObservation, carries_record_history,
+    resolve_retained_record_input, resolve_retained_record_input_from_cut,
+};
 use crate::record_biblio_cut::{
     BiblioCurrentRecord, SourceCutRecordReport, account, check, current, reserve, store_error,
 };
@@ -441,8 +445,99 @@ impl BiblioSourceAccess for CutBiblioSource<'_> {
             rules.state -= raw_state + identity_state;
             return Ok(RecordedInputResolution::Resolved);
         }
+        // No snapshot has to hold every earlier version of a record. Its own
+        // archive does, and the closure check reads it for the same question.
+        if carries_record_history(path)
+            && self.path_presence(path, rules)?
+            && (rules.remembers_recorded_input(path, expected)
+                || self.holds_record_archive(path, rules)?)
+        {
+            return resolve_retained_record(path, expected, rules, |limits, cancelled| {
+                resolve_retained_record_input_from_cut(self.0, path, expected, limits, cancelled)
+            });
+        }
         resolve_retained_schema_input(self, path, expected, rules)
     }
+}
+
+impl CutBiblioSource<'_> {
+    /// Whether the cut holds every archive the record's history names. The archives
+    /// are kept outside Git, so a cut of a plain checkout has none: its earlier bytes
+    /// stay unresolved, as with an absent schema archive. An archive that is there
+    /// and does not match is refused by its reader.
+    fn holds_record_archive(&self, path: &str, rules: &mut Rules<'_>) -> Result<bool, ItemRefusal> {
+        let Some((home, _)) = path.rsplit_once('/') else {
+            return Ok(false);
+        };
+        let history = format!("{home}/{RECORD_HISTORY}");
+        if !self.path_presence(&history, rules)? {
+            return Ok(true);
+        }
+        let raw = self.read_current(&history, rules)?;
+        let raw_state = raw.len() + std::mem::size_of::<Vec<u8>>();
+        reserve(&mut rules.state, raw_state, rules.limits.max_state_bytes)?;
+        let (value, value_state) = legacy_decoded(&raw, rules)?;
+        reserve(&mut rules.state, value_state, rules.limits.max_state_bytes)?;
+        let mut held = true;
+        for receipt in value["receipts"].as_array().into_iter().flatten() {
+            if let Some(archive) = s(receipt, "archive_path") {
+                held &= self.path_presence(&format!("{archive}/manifest.json"), rules)?;
+            }
+        }
+        drop(value);
+        drop(raw);
+        rules.state -= raw_state + value_state;
+        Ok(held)
+    }
+}
+
+/// Looks for the recorded bytes among the archived versions of a current record.
+fn resolve_retained_record(
+    path: &str,
+    expected: Digest256,
+    rules: &mut Rules<'_>,
+    read_archive: impl FnOnce(
+        ItemLimits,
+        &AtomicBool,
+    ) -> Result<NativeRetainedInputObservation, ItemRefusal>,
+) -> Result<RecordedInputResolution, ItemRefusal> {
+    if rules.remembers_recorded_input(path, expected) {
+        return Ok(RecordedInputResolution::Resolved);
+    }
+    let mut limits = rules.limits;
+    limits.max_state_bytes = limits
+        .max_state_bytes
+        .checked_sub(rules.state)
+        .ok_or(ItemRefusal::Budget)?;
+    limits.max_total_bytes = limits
+        .max_total_bytes
+        .checked_sub(rules.bytes)
+        .ok_or(ItemRefusal::Budget)?;
+    let historical = read_archive(limits, rules.cancelled)?;
+    let retained = historical.returned_state_bytes;
+    reserve(&mut rules.state, retained, rules.limits.max_state_bytes)?;
+    rules.bytes = rules
+        .bytes
+        .checked_add(historical.bytes_read)
+        .filter(|bytes| *bytes <= rules.limits.max_total_bytes)
+        .ok_or(ItemRefusal::Budget)?;
+    for read in &historical.reads {
+        let bytes = crate::record_biblio_cut::predicate_state(read)?;
+        reserve(&mut rules.state, bytes, rules.limits.max_state_bytes)?;
+        rules.shadow.reads.push(read.clone());
+    }
+    let resolved = historical.resolved;
+    drop(historical);
+    rules.state = rules
+        .state
+        .checked_sub(retained)
+        .ok_or(ItemRefusal::Budget)?;
+    Ok(if resolved {
+        rules.remember_recorded_input(path, expected)?;
+        RecordedInputResolution::Resolved
+    } else {
+        RecordedInputResolution::Missing
+    })
 }
 
 fn resolve_retained_schema_input(
@@ -556,11 +651,7 @@ impl BiblioSourceAccess for CandidateBiblioSource<'_> {
         _location: &str,
     ) -> Result<RecordedInputResolution, ItemRefusal> {
         check(rules.limits.deadline, rules.cancelled)?;
-        if rules
-            .recorded_inputs
-            .get(path)
-            .is_some_and(|digests| digests.contains(&expected))
-        {
+        if rules.remembers_recorded_input(path, expected) {
             return Ok(RecordedInputResolution::Resolved);
         }
         let mut result = None;
@@ -597,7 +688,7 @@ impl BiblioSourceAccess for CandidateBiblioSource<'_> {
                     rules.state -= raw_state;
                     result = Some(RecordedInputResolution::Resolved);
                 } else {
-                    result = Some(if owned(path) && path.ends_with(".json") {
+                    result = Some(if carries_record_history(path) {
                         RecordedInputResolution::RetainedHistoryUnavailable
                     } else {
                         RecordedInputResolution::Missing
@@ -618,45 +709,8 @@ impl BiblioSourceAccess for CandidateBiblioSource<'_> {
                 Ok(resolution)
             };
         }
-        let mut limits = rules.limits;
-        limits.max_state_bytes = limits
-            .max_state_bytes
-            .checked_sub(rules.state)
-            .ok_or(ItemRefusal::Budget)?;
-        limits.max_total_bytes = limits
-            .max_total_bytes
-            .checked_sub(rules.bytes)
-            .ok_or(ItemRefusal::Budget)?;
-        let historical = crate::native_compound::resolve_retained_record_input(
-            self.input,
-            path,
-            expected,
-            limits,
-            rules.cancelled,
-        )?;
-        let retained = historical.returned_state_bytes;
-        reserve(&mut rules.state, retained, rules.limits.max_state_bytes)?;
-        rules.bytes = rules
-            .bytes
-            .checked_add(historical.bytes_read)
-            .filter(|bytes| *bytes <= rules.limits.max_total_bytes)
-            .ok_or(ItemRefusal::Budget)?;
-        for read in &historical.reads {
-            let bytes = crate::record_biblio_cut::predicate_state(read)?;
-            reserve(&mut rules.state, bytes, rules.limits.max_state_bytes)?;
-            rules.shadow.reads.push(read.clone());
-        }
-        let resolved = historical.resolved;
-        drop(historical);
-        rules.state = rules
-            .state
-            .checked_sub(retained)
-            .ok_or(ItemRefusal::Budget)?;
-        Ok(if resolved {
-            rules.remember_recorded_input(path, expected)?;
-            RecordedInputResolution::Resolved
-        } else {
-            RecordedInputResolution::Missing
+        resolve_retained_record(path, expected, rules, |limits, cancelled| {
+            resolve_retained_record_input(self.input, path, expected, limits, cancelled)
         })
     }
 }
@@ -815,11 +869,7 @@ impl Rules<'_> {
         path: &str,
         digest: Digest256,
     ) -> Result<(), ItemRefusal> {
-        if self
-            .recorded_inputs
-            .get(path)
-            .is_some_and(|digests| digests.contains(&digest))
-        {
+        if self.remembers_recorded_input(path, digest) {
             return Ok(());
         }
         let mut bytes = std::mem::size_of::<Digest256>() * 16;
@@ -840,6 +890,11 @@ impl Rules<'_> {
             self.recorded_inputs.insert(path.to_owned(), digests);
         }
         Ok(())
+    }
+    fn remembers_recorded_input(&self, path: &str, digest: Digest256) -> bool {
+        self.recorded_inputs
+            .get(path)
+            .is_some_and(|digests| digests.contains(&digest))
     }
     fn issue(&mut self, code: &'static str, location: &str) -> Result<(), ItemRefusal> {
         check(self.limits.deadline, self.cancelled)?;
@@ -4477,6 +4532,7 @@ fn inspect_closure_stored<C: SourceFoundationDefaultClaims + ?Sized>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::record_biblio_cut::SourceCutMemberMeta;
     use std::time::{Duration, Instant};
 
     #[test]
@@ -5067,6 +5123,192 @@ mod tests {
                 .iter()
                 .any(|issue| issue.code == "topology-original-output-binding")
         );
+    }
+
+    /// One corpus as a candidate input and as a finished cut with a single snapshot.
+    struct Files(BTreeMap<String, Vec<u8>>);
+    impl crate::record_biblio_cut::SourceCutInput for Files {
+        fn for_each_current_member_meta(
+            &self,
+            _: Instant,
+            _: &AtomicBool,
+            visit: &mut dyn FnMut(SourceCutMemberMeta<'_>) -> Result<(), ItemRefusal>,
+        ) -> Result<(), ItemRefusal> {
+            self.0.iter().try_for_each(|(path, raw)| {
+                visit(SourceCutMemberMeta {
+                    path,
+                    size_bytes: raw.len() as u64,
+                })
+            })
+        }
+        fn with_current_member(
+            &self,
+            path: &str,
+            _: usize,
+            _: Instant,
+            _: &AtomicBool,
+            visit: &mut dyn FnMut(SourceCutMemberMeta<'_>, &[u8]) -> Result<(), ItemRefusal>,
+        ) -> Result<(), ItemRefusal> {
+            let Some(raw) = self.0.get(path) else {
+                return Ok(());
+            };
+            let size_bytes = raw.len() as u64;
+            visit(SourceCutMemberMeta { path, size_bytes }, raw)
+        }
+        fn for_each_current_member(
+            &self,
+            _: Instant,
+            _: &AtomicBool,
+            _: &mut dyn FnMut(SourceCutMemberMeta<'_>, &[u8]) -> Result<(), ItemRefusal>,
+        ) -> Result<crate::record_biblio_cut::SourceCutInputCoverage, ItemRefusal> {
+            unreachable!()
+        }
+        fn path_presence(
+            &self,
+            path: &str,
+            _: Instant,
+            _: &AtomicBool,
+        ) -> Result<Option<tos_source_store::SourcePresenceV1>, ItemRefusal> {
+            Ok(self
+                .0
+                .contains_key(path)
+                .then_some(tos_source_store::SourcePresenceV1::File))
+        }
+        fn verify_current_fence(
+            &self,
+            _: &crate::record_biblio_cut::SourceCutInputCoverage,
+            _: Instant,
+            _: &AtomicBool,
+        ) -> Result<(), ItemRefusal> {
+            unreachable!()
+        }
+    }
+    impl Files {
+        fn cut(&self, store: &std::path::Path, cancelled: &AtomicBool) -> CorpusCutReader {
+            use std::fs;
+            fs::create_dir(store.join("objects")).unwrap();
+            let mut members = Vec::new();
+            for (path, raw) in &self.0 {
+                let sha = Digest256::of_bytes(raw).to_hex();
+                fs::write(store.join("objects").join(&sha), raw).unwrap();
+                members.push(json!({"path":path,"sha256":sha,"size_bytes":raw.len(),"mode":0o644}));
+            }
+            let mut manifest = json!({"schema_version":"tos_corpus_snapshot_v1",
+                "base_revision":null,"files":members,"identities":{},"dependencies":{},
+                "retirements":[],"validator_sha256":"aa".repeat(32)});
+            let line = |manifest: &Value| {
+                let mut sorted = manifest.clone();
+                sorted.sort_all_objects();
+                format!("{sorted}\n")
+            };
+            let revision = Digest256::of_bytes(line(&manifest).as_bytes());
+            manifest["revision"] = json!(revision.to_hex());
+            let home = store.join("revisions").join(revision.to_hex());
+            fs::create_dir_all(&home).unwrap();
+            fs::write(home.join("snapshot.json"), line(&manifest)).unwrap();
+            tos_source_store::CorpusReader::open_existing(
+                store,
+                tos_source_store::ReadLimits {
+                    max_manifest_bytes: 65_536,
+                    max_manifest_entries: 64,
+                    max_selected_object_bytes: 65_536,
+                    json: tos_foundation::JsonLimits::default(),
+                },
+            )
+            .unwrap()
+            .open_source_cut(
+                tos_foundation::SourceRevision(revision),
+                tos_source_store::CutReadLimits {
+                    max_revisions: 1,
+                    max_members: 64,
+                    max_total_bytes: 1_048_576,
+                    max_member_bytes: 65_536,
+                },
+                Instant::now() + Duration::from_secs(30),
+                cancelled,
+            )
+            .unwrap()
+        }
+    }
+
+    #[test]
+    fn earlier_bytes_of_a_record_are_found_in_its_archive() {
+        use crate::native_compound::revised_record_fixture::{PATH, files, first_version};
+        let manifest = PATH.replace("work.json", "item.manifest.json");
+        let mut corpus = Files(files());
+        corpus.0.insert(manifest.clone(), b"{}".to_vec());
+        let cancelled = AtomicBool::new(false);
+        let store = tempfile::tempdir().unwrap();
+        let cut = corpus.cut(store.path(), &cancelled);
+        let candidate = CandidateBiblioSource { input: &corpus };
+        let finished = CutBiblioSource(&cut);
+        let earlier = Digest256::of_bytes(&first_version());
+        let never = Digest256::of_bytes(b"bytes the record never had");
+        for source in [&candidate as &dyn BiblioSourceAccess, &finished] {
+            let mut rules = rules(&cancelled);
+            let mut found = |path: &str, digest| {
+                let resolution = source.resolve_recorded_input(path, digest, &mut rules, "claim");
+                resolution.unwrap() == RecordedInputResolution::Resolved
+            };
+            assert!(found(PATH, Digest256::of_bytes(&corpus.0[PATH])));
+            assert!(found(PATH, earlier));
+            assert!(!found(PATH, never));
+            // A file beside a record has no archive. Its changed bytes are a
+            // finding, and do not stop the check.
+            assert!(!found(&manifest, earlier));
+            assert!(!found(
+                "ToS/source-witnesses/works/someone/gone/work.json",
+                earlier
+            ));
+        }
+    }
+
+    #[test]
+    fn a_cut_without_the_archive_leaves_earlier_bytes_unresolved() {
+        use crate::native_compound::revised_record_fixture::{PATH, files, first_version};
+        let mut corpus = Files(files());
+        corpus
+            .0
+            .retain(|path, _| !path.contains("/.record-revisions/"));
+        let cancelled = AtomicBool::new(false);
+        let store = tempfile::tempdir().unwrap();
+        let cut = corpus.cut(store.path(), &cancelled);
+        let mut rules = rules(&cancelled);
+        let before = rules.state;
+        let resolution = CutBiblioSource(&cut).resolve_recorded_input(
+            PATH,
+            Digest256::of_bytes(&first_version()),
+            &mut rules,
+            "claim",
+        );
+        assert!(resolution.unwrap() == RecordedInputResolution::Missing);
+        assert_eq!(rules.state, before);
+    }
+
+    #[test]
+    fn a_damaged_archive_proves_nothing() {
+        use crate::native_compound::revised_record_fixture::{PATH, files, first_version};
+        let mut corpus = Files(files());
+        let blob = corpus
+            .0
+            .keys()
+            .find(|path| path.ends_with(".blob"))
+            .cloned();
+        corpus.0.insert(blob.unwrap(), b"{}".to_vec());
+        let cancelled = AtomicBool::new(false);
+        let store = tempfile::tempdir().unwrap();
+        let cut = corpus.cut(store.path(), &cancelled);
+        let earlier = Digest256::of_bytes(&first_version());
+        for source in [
+            &CandidateBiblioSource { input: &corpus } as &dyn BiblioSourceAccess,
+            &CutBiblioSource(&cut),
+        ] {
+            assert!(
+                source
+                    .resolve_recorded_input(PATH, earlier, &mut rules(&cancelled), "claim")
+                    .is_err()
+            );
+        }
     }
 
     #[test]
