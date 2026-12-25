@@ -273,3 +273,37 @@ K original-browser-capture . 'Discussion' article.html --file /absolute/path/to/
 Record the independent reading in `review.images` as usual; `n` identifies
 the capture and does not assert a printed page. The HTML digest, address and
 reader are checked separately from the screenshot bytes and page judgement.
+
+A page-only review can record the reader's actual page observations while the
+maker's reading is empty or incomplete. Use `accept: false`: an empty set of
+conceptions is not an affirmative semantic review, and missing answers do not
+become yes. The full packet gate still requires a complete reading and fresh
+independent semantic review before acceptance.
+
+For an unaccepted page-only review with no semantic reading or adverse page
+finding, `page-review-handoff . --reader NEW-ID --model MODEL --reason '…'`
+preserves the complete earlier review and source scope by digest, then starts a
+non-accepting review for a distinct reader. The new reader must personally
+inspect and assess the pages. Semantic or adverse findings require their own
+reconciliation; this handoff does not resolve or reproduce them.
+After recording the new page inspections and independent human-page assessments,
+use `page-review-handoff-check . --reader NEW-ID --assessment '…'` to bind the
+new reader's assessment to the preserved review and unchanged source scope. A
+pending handoff keeps the packet gate closed.
+
+`review-metadata-codex-turn . --file SESSION.jsonl --session SESSION-ID
+--turn TURN-ID --model MODEL --effort EFFORT --reason '…'` adds metadata for
+one documented turn while preserving the complete review. Select the turn that
+actually produced the review: a session can contain turns with different model
+settings. The command validates the named turn's launch context; selecting the
+turn is an evidence assessment, not an automatic finding about its contents.
+The original session JSONL stays in the private local cache, outside Git.
+
+For a source-named original participant with a death bound and no QID,
+`person-bound-list .` prints the exact person digest. Use
+`person-bound-review . ROLE --person-sha256 DIGEST --reader ID --assessment '…'`
+only after independently examining the cited identity, source and conservative
+bound. The digest binds the assessment to the complete participant record;
+changing the source, name or bound requires review again. A name or refetch
+alone does not establish identity, and this review does not settle the rights of
+other contributors.

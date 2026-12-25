@@ -118,12 +118,20 @@ digest. Apply them to an existing layer with
 `--check` to verify. A full workbook rebuild applies them as well. An
 unconfirmed translator remains unknown until the specific edition is sourced.
 
-Source-backed corrections to an agent name, work note, source read or reading
-locus are recorded in `inputs/works.json` under `record_corrections`. The
+Source-backed corrections to an agent name, work note, source read, reading locus, thesis or qualification are recorded in `inputs/works.json` under `record_corrections`. The
 original register value remains in `register_predecessors`, alongside a
 source-digested correction. Run `python3 bonsai/review/aesthetics/unify.py
 --refresh-record-corrections` to apply them to an existing layer, or add
 `--check` to verify. A full workbook rebuild also applies them.
+
+When a published source corrects the contributor list, the authored
+`authorship_corrections` in `inputs/works.json` retain the former register
+attribution and any conflicting source. A newly sourced contributor is not
+given invented dates or a register row, and the existing work ID stays stable.
+The sourced order is stored separately and used in the public library and claims.
+`python3 bonsai/review/aesthetics/unify.py --refresh-authorship-corrections`
+applies the decision to the existing layer; add `--check` to verify it. The
+full workbook rebuild also applies the decision.
 
 ## Planting
 
