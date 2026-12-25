@@ -13,7 +13,7 @@ this folder; the core of the thought will grow on it.
 | `observe.mjs` | reads a saved copy of the contents page and writes `edition-contents.json` |
 | `plant.mjs` | writes `bonsai/knower/oeuvre.json`, `chronology.json`, `identities.json` and `addresses/<siglum>.json` from the two files above and the Tree records the route names; `--check` reports a file that differs |
 | `forms.mjs` | the lexical criterion of the seed: which words count as the thought's words, in which class |
-| `seed-reading.json` | the places of those words in the first editions the Tree maps (JGB, WA, GD, EH), read by a model on 2026-12-22: the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
+| `seed-reading.json` | the places of those words in the twelve first editions the Tree maps, read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
 | `seed.mjs` | lists the places of the thought's words: anew over the witnesses the stands keep, and from `seed-reading.json` for the mapped first editions, checked against the criterion, the addresses and the structure maps; a reading list, not the core |
 
 ```sh
@@ -203,9 +203,9 @@ statement NoC-NC: no copyright, non-commercial use only).
    source-witness route and mapped by the same method. IM and the parts of FW
    first printed in 1887 have their unit lists ready.
 2. The seed of the thought from `forms.mjs` over every work, in the order the
-   works were written. The places already read in *Zarathustra*, JGB, GD, WA and
-   EH are part of that series, not its beginning; GT, DS, HL, SE, VM, WS, M and
-   GM are mapped and not read yet.
+   works were written. The twelve mapped works and *Zarathustra* are read. The
+   series still has its gaps where the first editions are missing: WB (1876),
+   MA-I (1878) and FW (1882) stand between works already read.
 3. The first conceptions of the core, which rest on places from the whole oeuvre.
 4. A person's review of the maps; the unnumbered pieces of the mapped works and
    GD's skipped sayings.
