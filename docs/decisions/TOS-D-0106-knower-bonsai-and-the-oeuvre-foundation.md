@@ -11,7 +11,7 @@
 - Posture: accepted by explicit operator instruction for the planting
   (2026-12-07); the first-edition route for the addresses of units accepted by
   the operator's choice on 2026-12-08; ten more first editions on that route on
-  2026-12-24
+  2026-12-24 and two on 2026-12-25
 
 ## Context
 
@@ -142,6 +142,26 @@ holds them.
   306–308 have no address, because the mapped scan lacks their page. No person
   has checked any map.
 
+### Two more first editions (2026-12-25)
+
+The operator asked to go on with *Richard Wagner in Bayreuth* (1876) and *Die
+fröhliche Wissenschaft* (1882) and to put *Menschliches, Allzumenschliches* I
+(1878) aside, because no open copy of its first print was found. Both books are
+read from library scans, the TU Wien's and the Zentralbibliothek Zürich's, and
+the stand is grafted at the Tree revision that holds them. Fourteen first
+editions are now mapped with 2402 numbered units; twenty-one works and parts are
+dated.
+
+- The book of 1882 numbers its prelude in rhymes and its four books apart. The
+  prelude is a series of its own (`FW-vorspiel-1` to `-63`); the sections of the
+  four books are the work itself (`FW-1` to `FW-342`).
+- The preface, the fifth book (343–383) and the songs were first printed in 1887.
+  They stay without an address. A work has one witness, and a second first print
+  for a part of it is a question the contract does not answer yet.
+- *Richard Wagner in Bayreuth* has a second edition of the same year. The year on
+  the title page cannot tell the two apart; the words “Zweite Auflage” can. The
+  mapped copy has none.
+
 ## Options Considered
 
 Planting the core of the thought straight from a search for *Erkennende* would
@@ -188,7 +208,7 @@ edition's numbering keeps them out of the stand's interpretation.
 `node bonsai/lib/cli.mjs check knower` checks the oeuvre against its chronology
 and graft map, its address files and witnesses against the first-edition route,
 and the planted modules and address files against the review folder and the
-Tree records they are read from; the export gives 197 unreviewed claims. The
+Tree records they are read from; the export gives 199 unreviewed claims. The
 repository tests discover its manifest on disk. The site has no Knower page,
 browser registration or loader. A test checks the browser registry against
 the world’s list of open stands.
@@ -245,14 +265,25 @@ images by the hash of its inventory, since it has no single file. The sense
 *recognising* also takes the separated *anerkennen* (“erkennt … an”), whose
 verb the criterion leaves out when it is written as one word.
 
+On 2026-12-25 *Richard Wagner in Bayreuth* and *Die fröhliche Wissenschaft* were
+read the same way. The record now holds 423 places with 566 words in fourteen
+works; the new part is 72 places with 104 words, of which 81 name knowing and 23
+only recognise. Three texts were compared, two passes of recognition and the
+text layer of the file. They differ on six words, five of them broken by a
+line's end; these and every place of the figure were compared with the scan.
+
 What the record shows is an order in time, not yet a reading. In the works read,
-*der Erkennende* names a person first in *Morgenröthe* (450, 459, 550). Before it
-stand a participle beside another noun (*Historie* 1, *Vermischte Meinungen* 98 and
-170, where it belongs to wisdom and not to a person) and the *Erkenner* of the
-Shadow's speech that opens *Der Wanderer*. *Geburt*, *David Strauss* and
-*Schopenhauer als Erzieher* name only knowledge and the act. This order can still
-change: the first editions of WB, MA-I and FW are missing, and the notebooks
-have no first editions. No person has reviewed the reading.
+*der Erkennende* names a person first in *Richard Wagner in Bayreuth* (5, 10),
+five years before *Morgenröthe* (450, 459, 550), where the twelve works read
+before had put its first place. The earlier *Historie* (1) has a participle beside
+another noun, as have *Vermischte Meinungen* (98, 170), where it belongs to
+wisdom and not to a person; the *Erkenner* belongs to the Shadow's speech that
+opens *Der Wanderer*. *Geburt*, *David Strauss* and *Schopenhauer als Erzieher*
+name only knowledge and the act. Of the mapped works *Die fröhliche Wissenschaft*
+names the figure most often: fourteen times in eleven sections, one of them beside
+another noun (107). The order can still change: the first editions of MA-I and IM are
+missing, and the notebooks have no first editions. No person has reviewed the
+reading.
 
 ## Source Surfaces
 
@@ -260,7 +291,7 @@ have no first editions. No person has reviewed the reading.
 - `bonsai/knower/`, including `addresses/JGB.json`
 - read from the Tree: `ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl`,
   the edition records under `ToS/source-witnesses/`, the structure maps of the
-  twelve mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
+  fourteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
   (1908),
   `bonsai/zarathustra/witnesses.json`
 - `bonsai/review/knower/`
