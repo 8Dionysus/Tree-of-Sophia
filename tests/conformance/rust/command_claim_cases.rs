@@ -8152,8 +8152,13 @@ fn initial_collection_order_binds_retained_version_and_cold_replays() {
         "der-antichrist",
         "ecce-homo",
     ] {
-        let path = format!("ToS/source-witnesses/works/friedrich-nietzsche/{work}/work.json");
-        files.insert(path.clone(), fs::read(repository.join(path)).unwrap());
+        // The captured oracle binds these exact records. The Works themselves
+        // move on: a later native revision must not change this case.
+        let captured = format!("fixtures/collection-order-works-v1/{work}.json");
+        files.insert(
+            format!("ToS/source-witnesses/works/friedrich-nietzsche/{work}/work.json"),
+            fs::read(super::fixtures().join(captured)).unwrap(),
+        );
     }
     let source_claim =
         "ToS/source-witnesses/relations/mysl-1996-volume-2-member-order/source-claims.jsonl";
