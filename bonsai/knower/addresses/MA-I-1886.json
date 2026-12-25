@@ -1,0 +1,39 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "MA-I",
+ "stratum": "1886",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.source-unit-page-map.friedrich-nietzsche.menschliches-allzumenschliches.de-fritzsch-1886",
+   "path": "ToS/source-witnesses/works/friedrich-nietzsche/menschliches-allzumenschliches/expressions/de-fritzsch-1886/editions/leipzig-e-w-fritzsch-1886/items/ub-basel-books-as-data-page-images/structure/unit-page-map.json",
+   "sha256": "04cff5b55efe5d3dcc456183921059e72d6058c1b30bf3adf9fc7b1d61abe6cc",
+   "revision": "c069cffd6eceb17954c1271918ec34e0b3431dbb"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.menschliches-allzumenschliches.leipzig-e-w-fritzsch-1886",
+  "first": true,
+  "claim": "tos.claim.edition.menschliches-allzumenschliches.leipzig-e-w-fritzsch-1886.first-publication-of-parts",
+  "item": "tos.item.friedrich-nietzsche.menschliches-allzumenschliches.de-fritzsch-1886.ub-basel-books-as-data-page-images",
+  "epistemic_status": "inferred",
+  "review_status": "unreviewed"
+ },
+ "covers": "numbered",
+ "review": {
+  "authority": "proposed_unreviewed",
+  "human": false
+ },
+ "units": [
+  "MA-I-vorrede-1",
+  "MA-I-vorrede-2",
+  "MA-I-vorrede-3",
+  "MA-I-vorrede-4",
+  "MA-I-vorrede-5",
+  "MA-I-vorrede-6",
+  "MA-I-vorrede-7",
+  "MA-I-vorrede-8",
+  "MA-I-nachspiel-1",
+  "MA-I-nachspiel-2"
+ ]
+}

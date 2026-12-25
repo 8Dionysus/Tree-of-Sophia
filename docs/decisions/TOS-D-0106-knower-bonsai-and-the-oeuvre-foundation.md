@@ -184,6 +184,15 @@ edition says in its own claim which units it printed first.
 - The songs carry titles and no numbers. The unit of a song is its place in the
   series; the title stands in the Tree's map.
 
+### *Menschliches, Allzumenschliches* I (2026-12-25)
+
+An open copy was found after all: the Basel University Library shows the book of 1878
+and the first volume of 1886. The first edition gives the 638 sections. The edition
+of 1886 repeats them on the same pages and adds a preface of eight sections and an
+epilogue of two poems, which are its stratum. Fifteen first editions are now mapped,
+the stand has 3121 units, and twenty-two works and parts are dated. The second
+volume of 1886 has a preface of its own, which stays without an address.
+
 ## Options Considered
 
 Planting the core of the thought straight from a search for *Erkennende* would
@@ -308,19 +317,28 @@ four words, two in each piece, and all four were compared with the scan. All nam
 knowledge or the act and none the figure; one of them is Schopenhauer's, quoted.
 The record now holds 448 places with 603 words.
 
+*Menschliches, Allzumenschliches* I (1878) was read on the same day in the library's
+own recognition and in one pass of ours. The two differ on one word. This word, the
+seven places of the figure and the nineteen words that only recognise were compared
+with the page images. The book adds 96 places with 135 words, of which 116 name
+knowing. The preface of 1886 has one place, in its fourth section, and the epilogue
+none. The record now holds 545 places with 739 words.
+
 What the record shows is an order in time, not yet a reading. In the works read,
 *der Erkennende* names a person first in *Richard Wagner in Bayreuth* (5, 10),
 five years before *Morgenröthe* (450, 459, 550), where the twelve works read
 before had put its first place. The earlier *Historie* (1) has a participle beside
-another noun, as have *Vermischte Meinungen* (98, 170), where it belongs to
-wisdom and not to a person; the *Erkenner* belongs to the Shadow's speech that
-opens *Der Wanderer*. *Geburt*, *David Strauss* and *Schopenhauer als Erzieher*
-name only knowledge and the act. Of the mapped works *Die fröhliche Wissenschaft*
-names the figure most often: fourteen times in eleven sections, one of them beside
-another noun (107). Its parts of 1887 add six in five sections (343, 344, 351, 355,
-380). The order can still change: the first editions of MA-I and IM are
-missing, and the notebooks have no first editions. No person has reviewed the
-reading.
+another noun, as have *Vermischte Meinungen* (98, 170), where it belongs to wisdom
+and not to a person; the *Erkenner* belongs to the Shadow's speech that opens *Der
+Wanderer*. *Geburt*, *David Strauss* and *Schopenhauer als Erzieher* name only
+knowledge and the act. *Menschliches* I (1878), read after them, stands between
+the two: the figure is a person twice (107, 252) and five times a participle
+beside another noun (18, a quotation; 32, 251, 254, 618). Of the mapped works *Die
+fröhliche Wissenschaft* names the figure most often: fourteen times in eleven
+sections, one of them beside another noun (107). Its parts of 1887 add six in five
+sections (343, 344, 351, 355, 380). The order can still change: the first edition
+of IM is missing, and the notebooks have no first editions. No person has reviewed
+the reading.
 
 ## Source Surfaces
 
@@ -328,9 +346,10 @@ reading.
 - `bonsai/knower/`, including `addresses/JGB.json`
 - read from the Tree: `ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl`,
   the edition records under `ToS/source-witnesses/`, the structure maps of the
-  fourteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
+  fifteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
   (1908), and of the later editions of *Die Geburt der Tragödie* (1886),
-  *Morgenröthe* (1887) and *Die fröhliche Wissenschaft* (1887),
+  *Menschliches, Allzumenschliches* I (1886), *Morgenröthe* (1887) and
+  *Die fröhliche Wissenschaft* (1887),
   `bonsai/zarathustra/witnesses.json`
 - `bonsai/review/knower/`
 - `bonsai/CORE.md`, `bonsai/README.md`
