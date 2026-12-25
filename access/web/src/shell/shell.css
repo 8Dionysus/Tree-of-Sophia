@@ -79,3 +79,9 @@ h4{margin:.2em 0 .3em;font-weight:400;font-size:20px;color:var(--ink)}
 .mark-card h2{font-size:22px}
 .mark-card__row{display:flex;gap:16px;justify-content:flex-end;margin-top:6px}
 @keyframes rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Docked in the page's own bar (data-app-dock): the strip lies in that row, without a pill of its own. */
+:host([data-docked]) .strip{left:var(--dock-x,0);bottom:var(--dock-b,0);transform:none;background:transparent;border-color:transparent;box-shadow:none;transition:none}
+:host([data-docked]) .item{min-height:44px;padding-block:0;padding-inline:10px}
+:host([data-docked]) .strip{padding:0}
+:host([data-docked]) .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:host([data-docked]) .chord{display:none}

@@ -1471,3 +1471,31 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree.pr-public-space .ps-lens-rail .lens{flex-direction:column;justify-content:center;gap:4px;min-height:52px;padding:6px 2px}
   #tree.pr-public-space .ps-lens-rail .lens>span.lens-name{position:static;width:auto;height:auto;max-width:100%;overflow:hidden;clip-path:none;font-size:10.5px;line-height:1.15;letter-spacing:.01em;text-align:center;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* On a phone the Tree's strip (sound, help, decisions: shell.mjs) docks in the tool bar, beside the fold, rather than
+   floating over the map as a fourth band; the shell sizes this place to itself through --tos-strip-w. */
+#tree .ps-footer .ps-strip-dock{display:none}
+@media(max-width:760px){
+  #tree .ps-footer:is(*,[data-open=true]) .footer-tools>.ps-strip-dock.ps-strip-dock{display:block;order:3;flex:none;width:var(--tos-strip-w,0px);height:var(--tos-tap);padding:0;margin-left:auto}
+  #tree .ps-footer .footer-tools>.ps-strip-dock~.ps-tools-more{margin-left:0}
+  /* Opened, the bottom row keeps the order it has folded: the ways in, the agents, then the strip and the fold. */
+  #tree .ps-footer[data-open=true] .footer-tools>.ps-strip-dock.ps-strip-dock{order:4}
+  #tree .ps-footer[data-open=true] .footer-tools>.ps-tools-more.ps-tools-more{order:5}
+}
+/* With the strip beside them, a narrow bar keeps one named way in (the routes); one's own research keeps its name for
+   the screen reader and its sign for the eye, rather than a name cut to a letter. */
+@media(max-width:440px){
+  #tree .ps-footer:not([data-open=true]) .footer-tools>[data-tool=research] .ps-tool-label{display:none}
+  #tree .ps-footer:not([data-open=true]) .footer-tools>[data-tool=research]{width:var(--tos-tap);padding:0;justify-content:center}
+}
+
+/* On a phone held upright the map's tools leave their band above the tool bar and stand in a column at the map's right
+   edge, above the collecting button, as a map's controls stand at its edge: the bottom keeps one bar and the lens bar.
+   While a card peeks or stands open, the column keeps the four tools of moving the map and folds the rare ones away.
+   A shorter screen keeps them in their row, where all seven fit. */
+@media(max-width:760px) and (min-height:680px){
+  #tree.pr-public-space .ps-map-tools,
+  #tree.pr-public-space[data-sheet=peek][data-column=overview] .ps-map-tools{grid-auto-flow:row;right:calc(10px + var(--ps-safe-r));translate:none;bottom:calc(182px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
+  #tree.pr-public-space[data-sheet=peek]:not([data-column=overview]) .ps-map-tools{bottom:calc(238px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
+  #tree.pr-public-space:is([data-sheet=peek]:not([data-column=overview]),[data-sheet=open]) .ps-map-tools :is([data-tool=cosmos],[data-tool=fullscreen],.ps-controls-tool){display:none}
+}

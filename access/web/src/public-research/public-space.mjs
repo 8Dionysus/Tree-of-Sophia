@@ -557,6 +557,8 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // which opens them, named, above it: nothing waits off the edge of a strip that scrolls.
   const toolsMore=addTool('moreActions','⋯',()=>{const open=footer.dataset.open!=='true';if(open)footer.dataset.open='true';else delete footer.dataset.open;toolsMore.setAttribute('aria-expanded',String(open));if(open)footerTools.querySelector('.icon:not([data-tool=routes]):not([data-tool=research]):not([data-tool=moreActions]):not([hidden])')?.focus({preventScroll:true});},'icon ps-tools-more');
   toolsMore.setAttribute('aria-expanded','false');
+  // The Tree's strip (sound, help, decisions; shell.mjs) lies in this bar on a phone instead of floating as a second one.
+  const stripDock=el('span','ps-strip-dock');stripDock.dataset.appDock='';stripDock.setAttribute('aria-hidden','true');footerTools.insertBefore(stripDock,toolsMore);
   const foldTools=()=>{if(footer.dataset.open!=='true')return false;delete footer.dataset.open;toolsMore.setAttribute('aria-expanded','false');return true;};
   footerTools.addEventListener('click',event=>{const tool=event.target.closest('[data-tool]');if(tool&&tool!==toolsMore)foldTools();});
   footer.addEventListener('keydown',event=>{if(event.key==='Escape'&&foldTools()){event.preventDefault();event.stopPropagation();toolsMore.focus({preventScroll:true});}});
