@@ -1,0 +1,70 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-25T05:29:18Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library record, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; Poppler"
+  },
+  "target": "Unzeitgemässe Betrachtungen. Viertes Stück: Richard Wagner in Bayreuth, Schloss-Chemnitz, Ernst Schmeitzner, 1876",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/7623998-6",
+    "gnd": "7623998-6",
+    "date_of_publication": "1876",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "TU Wien Bibliothek, Vienna",
+    "shelfmark": "SITTE 3480 I",
+    "collection": "Nachlass Sitte",
+    "doi": "10.34726/dig.18000051",
+    "record_url": "https://repositum.tuwien.at/handle/20.500.12708/230592",
+    "tu_wien_library_number": "AC18000051",
+    "download_url": "https://repositum.tuwien.at/bitstream/20.500.12708/230592/1/Nietzsche%20Friedrich%20-%201876%20-%20Unzeitgemaesse%20Betrachtungen%204%20Richard%20Wagner%20in...pdf",
+    "read_by": "curl"
+  },
+  "declared_rights": {
+    "statement": "Public Domain Mark 1.0",
+    "statement_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "stated_in": "https://repositum.tuwien.at/handle/20.500.12708/230592",
+    "library_asks": []
+  },
+  "file": {
+    "byte_size": 33895529,
+    "sha256": "3036efa6b5e55f04445534148afcf01ba8e04d923b73f74c84570286f18c02c8",
+    "mime_type": "application/pdf",
+    "page_count": 108,
+    "page_images": "2308 × 3417 pixels a page on the sampled leaves, 400 ppi",
+    "text_layer": "OCRmyPDF 16.13.0 with Tesseract 5.5.3, as the file's own metadata says",
+    "library_reported_checksum": null
+  },
+  "copy_in_hand": {
+    "shelfmark": "SITTE 3480 I",
+    "collection": "Nachlass Sitte",
+    "stamp": "K. K. Staatsgewerbeschule in Wien, inventory number 3480"
+  },
+  "title_page_as_read": {
+    "pdf_page": 5,
+    "lines": [
+      "UNZEITGEMÄSSE BETRACHTUNGEN",
+      "VON",
+      "Dr. FRIEDRICH NIETZSCHE,",
+      "ORDENTL. PROFESSOR DER CLASSISCHEN PHILOLOGIE",
+      "AN DER UNIVERSITÄT BASEL.",
+      "Viertes Stück:",
+      "RICHARD WAGNER IN BAYREUTH.",
+      "SCHLOSS-CHEMNITZ.",
+      "Verlag von Ernst Schmeitzner.",
+      "1876.",
+      "London E. C.: F. Wohlauer."
+    ]
+  },
+  "layout": {
+    "text": "PDF pages 7–102, printed pages [3]–98",
+    "pdf_page_minus_printed_page": 4,
+    "missing_printed_pages": [],
+    "numbered_sections": "1–11"
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

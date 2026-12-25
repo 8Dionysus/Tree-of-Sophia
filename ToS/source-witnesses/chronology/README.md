@@ -35,6 +35,9 @@ beside the `provenance.jsonl` of its own event.
   holds six Works read from page images of the Bavarian State Library: *Die
   Geburt der Tragödie*, the first three *Unzeitgemässe Betrachtungen*, *Der
   Wanderer und sein Schatten* and *Ein Neujahrswort*.
+- The batch of [2026-12-25](friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl)
+  holds two Works read from library scans: *Richard Wagner in Bayreuth* and
+  *Die fröhliche Wissenschaft*, its prelude and first four books.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:
