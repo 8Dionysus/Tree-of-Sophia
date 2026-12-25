@@ -70,3 +70,6 @@ a section, and accepts nothing as reviewed.
 No native check reads these maps yet, and the full corpus audit does not open
 them. Before this change they were checked with a script outside Git: against the
 three schemas, the records of their Items and the bytes of the images.
+
+Since 2026-12-25 `--witness-structure-validate` checks these maps too
+([TOS-D-0111](TOS-D-0111-unit-maps-and-parts-printed-first-later.md)).

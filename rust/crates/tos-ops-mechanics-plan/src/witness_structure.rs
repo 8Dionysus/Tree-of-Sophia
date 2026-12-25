@@ -394,6 +394,7 @@ mod correspondence;
 mod labels;
 mod numbered;
 mod parallel;
+mod unit_maps;
 
 pub fn run_validation(root: &Path, cancel: &AtomicI32) -> io::Result<Vec<Issue>> {
     let mut c = Context::new(root, cancel)?;
@@ -402,6 +403,14 @@ pub fn run_validation(root: &Path, cancel: &AtomicI32) -> io::Result<Vec<Issue>>
     numbered::validate(&mut c, false)?;
     numbered::validate(&mut c, true)?;
     labels::validate(&mut c)?;
+    unit_maps::validate(&mut c)?;
+    c.tick()?;
+    Ok(c.issues)
+}
+/// The unit page maps of editions and the claims that rest on them, alone.
+pub fn run_unit_maps(root: &Path, cancel: &AtomicI32) -> io::Result<Vec<Issue>> {
+    let mut c = Context::new(root, cancel)?;
+    unit_maps::validate(&mut c)?;
     c.tick()?;
     Ok(c.issues)
 }

@@ -99,6 +99,10 @@ name = "witness_structure_native"
 required-features = ["mechanics"]
 
 [[test]]
+name = "unit_maps_native"
+required-features = ["mechanics"]
+
+[[test]]
 name = "stats_release_native"
 required-features = ["mechanics"]
 
