@@ -2302,7 +2302,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         const excerpt=quote.getBoundingClientRect(),room=bottom-top;
         const end=section.querySelector('.ps-fragment-map')?.getBoundingClientRect().bottom??excerpt.bottom;
         const refit=focus.reveal==='layout';
-        followOnTurn=true;
+        followLayout=true;
         if(start>=top&&end<=bottom)return;
         if(!refit&&start<top)return;
         const claim=section.closest('.ps-link-reading').getBoundingClientRect().top;
@@ -2659,9 +2659,21 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     renderColumn(open?visible:!same);
     if(!open&&focus){
       followingGround=true;
-      reading.scrollTop=same?foldedLink.scroll:0;
-      if(same)followOnTurn=foldedLink.visible;
-      foldedLink=null;
+      if(same){
+        // The replacement card starts with a one-line placeholder. Even a
+        // cached passage fills asynchronously, after the browser clamps scrollTop.
+        const visit=foldedLink,reader=linkReading;
+        followLayout=visit.visible;
+        const restore=()=>{
+          if(destroyed||linkReading!==reader||foldedLink!==visit)return;
+          followingGround=true;
+          reading.scrollTop=visit.scroll;
+          foldedLink=null;
+        };
+        const pending=panelContent.querySelector('.ps-grounded .ps-fragment[aria-busy]');
+        if(pending)pending.addEventListener('ps-fragment-painted',()=>requestAnimationFrame(restore),{once:true});
+        else restore();
+      }else{reading.scrollTop=0;foldedLink=null;}
     }
     panelBench.focus({preventScroll:true});sky?.refresh();
   }
@@ -2798,7 +2810,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     delete panelContent.dataset.termWorks;delete panelContent.dataset.termNode;
     renderRoutes();renderLensControls(mode);
     const saved=!subjectChanged&&linkReading?.snapshot();
-    followOnTurn=!!saved&&revealWords;
+    followLayout=!!saved&&revealWords;
     linkReading=null;
     if(mode==='overview')renderWelcome();else if(mode==='route')renderStepNode();else if(mode==='node'){renderNode(selected);paintAgentsHere(selected);}else if(mode==='edge')renderEdge(selectedEdge);else if(mode==='measure')renderMeasure();
     if(saved)linkReading?.restore({...saved,reveal:revealWords?'layout':false});
@@ -2824,11 +2836,14 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function toggleSheet(){if(desktop()){reading.scrollTo?.({top:0,behavior:'smooth'});return;}if(sheetFull){sheetFull=false;reading.scrollTop=0;renderColumn();return;}const wasOpen=columnOpen;columnOpen=!columnOpen;renderColumn();refitAfter(wasOpen);}
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
-  let sheetFull=false,followingGround=false,followOnTurn=false;
+  let sheetFull=false,followingGround=false,followLayout=false;
   // A guided scroll must not change the sheet height midway to its destination.
   const releaseGround=event=>{
     followingGround=false;
-    if(event.type!=='scrollend')followOnTurn=false;
+    if(event.type!=='scrollend'){
+      followLayout=false;
+      if(!bench)foldedLink=null;
+    }
   };
   for(const event of ['pointerdown','keydown','wheel','scrollend'])
     reading.addEventListener(event,releaseGround,{capture:true,passive:true});
@@ -3062,7 +3077,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // The map opens at its full width: the column comes with a chosen star, link or route, and the routes wait behind their tab.
   function syncInitialRouteDock(){
     for(const bar of [lensRail,footer,mapTools])bar.toggleAttribute('data-app-keep-out',!desktop());
-    columnOpen=columnMode()!=='overview';renderColumn(followOnTurn);sky?.refresh();
+    columnOpen=columnMode()!=='overview';renderColumn(followLayout);sky?.refresh();
   }
   function startRoute(item){measureOpen=false;
     routeDockTouched=true;browsingRoutes=false;personal.hidden=true;columnOpen=true;
@@ -3479,14 +3494,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   };
   const openLaneByKey=event=>{if((event.key==='Enter'||event.key===' ')&&event.target.closest?.('.tree-cluster[data-ref]')){event.preventDefault();openLane(event);}};
   shell.addEventListener('click',openLane);shell.addEventListener('keydown',openLaneByKey);
-  let refitFrame=0,portrait=window.innerHeight>=window.innerWidth;
+  let refitFrame=0;
   const refitScale=()=>{
     placeControls();
-    const upright=window.innerHeight>=window.innerWidth;
-    if(portrait!==upright){
-      portrait=upright;
-      if(followOnTurn&&linkReading)linkReading.restore({...linkReading.snapshot(),reveal:'layout'});
-    }
+    // A height change alone can move the text from a tray to the sheet.
+    if(followLayout&&linkReading)linkReading.restore({...linkReading.snapshot(),reveal:'layout'});
     if(!measuredLens(lens))return;
     cancelAnimationFrame(refitFrame);refitFrame=requestAnimationFrame(frameSky);
   };
