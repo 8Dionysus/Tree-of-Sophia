@@ -450,6 +450,19 @@ fn a_claim_rests_on_the_map_it_cites_when_the_edition_has_several() {
 }
 
 #[test]
+fn a_map_id_names_one_map() {
+    let corpus = Corpus::new();
+    write(&corpus, &first(), |_| {});
+    write(&corpus, &second(), |_| {});
+    beside(&corpus, |map| {
+        map["map_id"] = json!("tos.source-unit-page-map.someone.book.1710")
+    });
+    let issues = corpus.issues();
+    assert_eq!(issues.len(), 2, "{issues:#?}");
+    told(&issues, "names more than one unit page map");
+}
+
+#[test]
 fn a_claim_in_a_volume_of_several_works_is_about_the_one_it_cites() {
     let corpus = Corpus::new();
     write(&corpus, &first(), |_| {});
@@ -559,8 +572,10 @@ fn serial(titled: bool, units: [Units; 2], change: impl Fn(&mut Value)) -> Vec<S
         series["end_page"] = json!(9);
         series["continues_map_ref"] = json!("tos.source-unit-page-map.someone.book.1720");
         series["instalments"] = json!([
-            {"start_page": 1, "end_page": 2, "printed_page": "1", "resumes_unit_key": "1"},
-            {"start_page": 4, "end_page": 5, "printed_page": "4", "resumes_unit_key": units_key(series, 0)},
+            {"start_page": 1, "end_page": 2, "printed_page": "1", "resumes_unit_key": "1",
+                "issue": {"date": "1721-01-06"}},
+            {"start_page": 4, "end_page": 5, "printed_page": "4", "resumes_unit_key": units_key(series, 0),
+                "issue": {"date": "1721-01-13"}},
             {"start_page": 7, "end_page": 7, "printed_page": "7"},
             {"start_page": 9, "end_page": 9, "printed_page": "9", "resumes_unit_key": units_key(series, 1)}]);
         change(map);
@@ -617,6 +632,26 @@ fn a_unit_broken_off_in_one_volume_goes_on_in_the_next() {
         }),
         ("continues no such series", |series| {
             series["continues_map_ref"] = json!("tos.source-unit-page-map.someone.book.1721");
+        }),
+        (
+            "does not date its first issue after the last one",
+            |series| series["instalments"][0]["issue"]["date"] = json!("1720-12-23"),
+        ),
+        (
+            "does not date its first issue after the last one",
+            |series| series["instalments"][0]["issue"]["date"] = json!("1720-12-30"),
+        ),
+        (
+            "does not date its first issue after the last one",
+            |series| {
+                series["instalments"][0]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("issue");
+            },
+        ),
+        ("the issues of series letters are out of order", |series| {
+            series["instalments"][1]["issue"]["date"] = json!("1721-01-05")
         }),
     ] {
         told(&letters(change), expected);

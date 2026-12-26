@@ -49,6 +49,8 @@ struct Series {
     key: String,
     label_kind: String,
     units: Vec<Unit>,
+    /// The date of the issue that carries its last run of pages.
+    last_issue: Option<String>,
 }
 struct Unit {
     key: String,
@@ -71,6 +73,7 @@ impl UnitMap {
                 key: "main".into(),
                 label_kind: String::new(),
                 units: units(&map["unit_starts"]),
+                last_issue: None,
             }]
         } else {
             objects(&map["series"])
@@ -78,6 +81,10 @@ impl UnitMap {
                     key: text(&series["series_key"]).to_owned(),
                     label_kind: text(&series["label_kind"]).to_owned(),
                     units: units(&series["unit_starts"]),
+                    last_issue: objects(&series["instalments"])
+                        .last()
+                        .and_then(issue_date)
+                        .map(str::to_owned),
                 })
                 .collect()
         };
@@ -136,6 +143,11 @@ fn pages<'a>(inventory: &'a Value, witness: &Value) -> Vec<Page<'a>> {
     out
 }
 
+/// The date an issue prints: a year, a month or a day.
+fn issue_date(run: &Value) -> Option<&str> {
+    run["issue"]["date"].as_str()
+}
+
 /// A printed number with the letter an edition may add: 65, 65a.
 fn number(key: &str) -> Option<(u32, &str)> {
     let digits = key.len() - key.trim_start_matches(|c: char| c.is_ascii_digit()).len();
@@ -175,6 +187,12 @@ pub(super) fn validate(c: &mut Context<'_>) -> io::Result<()> {
         .filter_map(|(path, map)| UnitMap::read(path, map))
         .collect();
     for (path, map) in &documents {
+        let id = text(&map["map_id"]);
+        c.require(
+            maps.iter().filter(|other| other.id == id).count() == 1,
+            path,
+            format!("{id} names more than one unit page map"),
+        )?;
         if map["schema_version"] != FLAT_MAP {
             let Some(schema) = contract(text(&map["schema_version"])) else {
                 c.issue(path, "unit page map follows no known contract")?;
@@ -367,7 +385,8 @@ fn check(c: &mut Context<'_>, path: &str, map: &Value, maps: &[UnitMap]) -> io::
     )
 }
 
-/// The series of another Item's map that this one goes on from.
+/// The series of another Item's map that this one goes on from. It has to come first:
+/// its last issue is dated before the first issue of this one.
 fn begun_elsewhere<'m>(
     c: &mut Context<'_>,
     path: &str,
@@ -400,6 +419,20 @@ fn begun_elsewhere<'m>(
             text(reference)
         ),
     )?;
+    if let Some(earlier) = begun {
+        let first = objects(&series["instalments"]).next().and_then(issue_date);
+        c.require(
+            first
+                .zip(earlier.last_issue.as_deref())
+                .is_some_and(|(first, last)| precedes(last, first)),
+            path,
+            format!(
+                "series {} does not date its first issue after the last one in {}",
+                text(&series["series_key"]),
+                text(reference)
+            ),
+        )?;
+    }
     Ok(begun)
 }
 
@@ -426,6 +459,12 @@ fn check_instalments(
             && runs.last().map(|run| run.1) == series["end_page"].as_i64(),
         path,
         format!("the instalments of series {key} do not fill it from first page to last"),
+    )?;
+    let dates: Vec<_> = runs.iter().filter_map(|run| issue_date(run.2)).collect();
+    c.require(
+        dates.windows(2).all(|pair| !precedes(pair[1], pair[0])),
+        path,
+        format!("the issues of series {key} are out of order"),
     )?;
     for unit in units {
         let start = page(&unit["source_page"]);

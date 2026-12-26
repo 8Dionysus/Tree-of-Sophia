@@ -83,6 +83,10 @@ check see a missing run.
   map of another Expression or another series, instalments that leave a gap at either end
   or overlap, a unit that begins outside them, and a run that resumes another unit than
   the last one begun.
+- The map a series continues has to be one map and the earlier one. So a `map_id` names a
+  single map, the issues of a series stand in the order of their dates, and the first
+  issue of the continuing series is dated after the last issue of the one it continues. A
+  series without dated issues cannot continue another map yet.
 - A claim about added parts now rests on the Work whose map it cites. Before, a volume
   with maps of several Works was judged by the first map found.
 - *Die Philosophie im tragischen Zeitalter der Griechen* had two parts in a journal before
