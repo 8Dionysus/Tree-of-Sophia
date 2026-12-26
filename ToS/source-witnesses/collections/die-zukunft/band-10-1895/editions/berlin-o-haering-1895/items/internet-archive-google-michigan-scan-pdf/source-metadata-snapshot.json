@@ -1,0 +1,74 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-26T18:42:29Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Internet Archive metadata, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; Poppler 26.08.0"
+  },
+  "target": "Die Zukunft, 10. Band, Berlin, O. Häring, 1895",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/1272568113",
+    "gnd": "1272568113",
+    "metadata_license": "CC0 1.0"
+  },
+  "internet_archive_record": {
+    "identifier": "diezukunft16hardgoog",
+    "identifier_ark": "ark:/13960/t5j964w0t",
+    "item_page_url": "https://archive.org/details/diezukunft16hardgoog",
+    "metadata_url": "https://archive.org/metadata/diezukunft16hardgoog",
+    "metadata_response_sha256": "dd1d08b807881dab2a9820a5537cab46d5c70eab834896fc641772d7096c2418",
+    "public_date": "2008-02-15 19:10:01",
+    "title": "Die Zukunft",
+    "date_as_catalogued": "1892",
+    "contributor": "University of Michigan",
+    "image_count": 642,
+    "declared_source": "http://books.google.com/books?id=GTE5AAAAMAAJ&oe=UTF-8",
+    "declared_rights": "NOT_IN_COPYRIGHT",
+    "declared_rights_url": null,
+    "file_name": "diezukunft16hardgoog.pdf",
+    "download_url": "https://archive.org/download/diezukunft16hardgoog/diezukunft16hardgoog.pdf",
+    "byte_size": 31161528,
+    "sha1": "15b6779ffa76556cdc1e0510fbca8cc9ba08078c",
+    "local_size_match": true,
+    "local_sha1_match": true,
+    "page_count": 642,
+    "mime_type": "application/pdf"
+  },
+  "copy_in_hand": {
+    "library": "University of Michigan Library",
+    "library_evidence": "contributor field of the Internet Archive's record"
+  },
+  "files_held": {
+    "files": 1,
+    "byte_size": 31161528,
+    "media_type": "application/pdf",
+    "sha256": "bf8ccf8b16a5952574b1505f34390ee93104feb84ae52d10550cf9593ab3e6e9"
+  },
+  "title_page_as_read": {
+    "scan_page": 7,
+    "what_it_is": "Title page",
+    "lines": [
+      "Die Zukunft",
+      "Herausgeber: Maximilian Harden.",
+      "Zehnter Band.",
+      "Berlin.",
+      "Verlag von O. Häring.",
+      "1895."
+    ],
+    "year": "1895",
+    "year_read_from": "title page"
+  },
+  "issues_as_read": [
+    {
+      "number": null,
+      "date": "1895-03-30"
+    }
+  ],
+  "layout": {
+    "scan_page_minus_printed_page": 18,
+    "missing_printed_pages": "not examined for the whole volume"
+  },
+  "limits": "The title page, the heads of the issues and the layout were read by a model. No page image and no text of the work is kept here."
+}

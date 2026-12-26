@@ -1,0 +1,156 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9",
+  "work_ref": "tos.work.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten",
+  "expression_ref": "tos.expression.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9",
+  "edition_ref": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1903",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1903.internet-archive-dli-osmania-scan-pdf",
+    "file_ref": "tos.file.sha256.ecf599c2df52258ced2256134742aec28766d118dd155a8b20fe4ce0fae34e6c",
+    "container": "paged_file",
+    "inventory_profile": "pdf_pages_v1",
+    "page_count": 511,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/resource-inventory.json",
+      "sha256": "7b74dcc3ee344f118577d0b1269d803bfbecad231fed9dfa047a7942156277f7"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/rights.json",
+      "sha256": "b679b7a0768b65de4a79ced8e0007671a39d37604a6e48cbb445a45dcf2b31f1"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 325,
+    "end_page": 458,
+    "basis": "The Work runs from the planned introduction on printed page 297 to the end of the fifth lecture on page 419; the preface stands on pages 427 to 430."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "einleitung",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 325,
+      "end_page": 330,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Geplante Einleitung",
+          "source_page": 325,
+          "printed_page": "297",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.einleitung.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "main",
+      "series_sequence": 2,
+      "label_kind": "printed_title",
+      "start_page": 331,
+      "end_page": 447,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Erster Vortrag",
+          "source_page": 331,
+          "printed_page": "303",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.main.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "printed_title": "Zweiter Vortrag",
+          "source_page": 356,
+          "printed_page": "328",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "printed_title": "Dritter Vortrag",
+          "source_page": 380,
+          "printed_page": "352",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.main.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "printed_title": "Vierter Vortrag",
+          "source_page": 401,
+          "printed_page": "373",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.main.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "printed_title": "Fünfter Vortrag",
+          "source_page": 425,
+          "printed_page": "397",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.main.unit-5.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "vorrede",
+      "series_sequence": 3,
+      "label_kind": "printed_title",
+      "start_page": 455,
+      "end_page": 458,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Vorrede",
+          "source_page": 455,
+          "printed_page": "427",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.vorrede.unit-1.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The title leaf on scan page 323",
+      "reason": "It heads the whole and is no unit of it."
+    },
+    {
+      "part": "Printed pages 421 to 426, scan pages 449 to 454",
+      "reason": "They hold preliminary work of 1871 and later, put together by the editors."
+    },
+    {
+      "part": "Printed pages 431 to 438, scan pages 459 to 466",
+      "reason": "They hold sketches and thoughts for a revision, put together by the editors."
+    }
+  ],
+  "summary": {
+    "series_count": 3,
+    "unit_count": 7
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/structure/provenance.ueber-die-zukunft-unserer-bildungsanstalten.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

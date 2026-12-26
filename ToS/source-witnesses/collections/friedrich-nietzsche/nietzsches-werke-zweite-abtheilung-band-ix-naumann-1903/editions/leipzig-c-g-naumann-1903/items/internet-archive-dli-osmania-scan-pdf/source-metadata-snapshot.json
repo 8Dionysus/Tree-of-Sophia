@@ -1,0 +1,71 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-26T18:42:29Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Internet Archive metadata, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; Poppler 26.08.0"
+  },
+  "target": "Nietzsche's Werke, Zweite Abtheilung, Band IX, zweite, völlig neu gestaltete Ausgabe, Leipzig, C. G. Naumann, 1903",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4676251-6",
+    "gnd": "4676251-6",
+    "metadata_license": "CC0 1.0"
+  },
+  "internet_archive_record": {
+    "identifier": "in.ernet.dli.2015.362314",
+    "identifier_ark": "ark:/13960/t2b90jr8w",
+    "item_page_url": "https://archive.org/details/in.ernet.dli.2015.362314",
+    "metadata_url": "https://archive.org/metadata/in.ernet.dli.2015.362314",
+    "metadata_response_sha256": "85e4075f476eddd29d27db8a0163323fbf0d9858c2d89a91bea47be900aa331e",
+    "public_date": "2017-01-19 07:38:49",
+    "title": "Nachgelaffene Werke Band I X",
+    "date_as_catalogued": "1903",
+    "contributor": null,
+    "image_count": null,
+    "declared_source": null,
+    "declared_rights": null,
+    "declared_rights_url": null,
+    "file_name": "2015.362314.Nachgelaffene-Werfe.pdf",
+    "download_url": "https://archive.org/download/in.ernet.dli.2015.362314/2015.362314.Nachgelaffene-Werfe.pdf",
+    "byte_size": 34094217,
+    "sha1": "ef8ee85fe7881f2909877c10d8b23741e2ae6052",
+    "local_size_match": true,
+    "local_sha1_match": true,
+    "page_count": 511,
+    "mime_type": "application/pdf"
+  },
+  "copy_in_hand": {
+    "library": "Osmania University Library",
+    "library_evidence": "library card and stamps on the first scan pages"
+  },
+  "files_held": {
+    "files": 1,
+    "byte_size": 34094217,
+    "media_type": "application/pdf",
+    "sha256": "ecf599c2df52258ced2256134742aec28766d118dd155a8b20fe4ce0fae34e6c"
+  },
+  "title_page_as_read": {
+    "scan_page": 5,
+    "what_it_is": "Title page",
+    "lines": [
+      "Nachgelassene Werke.",
+      "Von",
+      "Friedrich Nietzsche.",
+      "Aus den Jahren 1869–1872.",
+      "Zweite, völlig neu gestaltete Ausgabe.",
+      "3. und 4. Tausend.",
+      "Leipzig",
+      "Druck und Verlag von C. G. Naumann",
+      "1903."
+    ],
+    "year": "1903",
+    "year_read_from": "title page"
+  },
+  "layout": {
+    "scan_page_minus_printed_page": 28,
+    "missing_printed_pages": "not examined for the whole volume"
+  },
+  "limits": "The title page, the heads of the issues and the layout were read by a model. No page image and no text of the work is kept here."
+}

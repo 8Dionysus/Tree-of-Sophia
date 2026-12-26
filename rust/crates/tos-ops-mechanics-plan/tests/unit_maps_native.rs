@@ -66,6 +66,8 @@ struct Print {
     year: &'static str,
     one_file: bool,
     pages: usize,
+    /// How many units of its titled series an earlier volume holds.
+    begun: usize,
     /// Series: name, printed titles or numbers, and each unit with its page.
     series: Vec<(&'static str, bool, Vec<(&'static str, usize)>)>,
 }
@@ -74,6 +76,7 @@ fn first() -> Print {
         year: "1700",
         one_file: false,
         pages: 3,
+        begun: 0,
         series: vec![("main", false, vec![("1", 1), ("2", 1), ("3", 3)])],
     }
 }
@@ -82,6 +85,7 @@ fn second() -> Print {
         year: "1710",
         one_file: true,
         pages: 6,
+        begun: 0,
         series: vec![
             ("preface", false, vec![("1", 1), ("2", 2)]),
             ("main", false, vec![("1", 3), ("2", 3), ("3", 4), ("5", 5)]),
@@ -146,7 +150,7 @@ fn write(corpus: &Corpus, print: &Print, change: impl Fn(&mut Value)) {
         let mut starts = vec![];
         for (index, (label, page)) in units.iter().enumerate() {
             let key = if *titled {
-                (index + 1).to_string()
+                (print.begun + index + 1).to_string()
             } else {
                 (*label).into()
             };
@@ -395,12 +399,8 @@ fn a_song_is_known_by_its_title_and_not_by_its_place() {
     told(&issues, "1700 already prints songs:2");
 }
 
-#[test]
-fn a_claim_rests_on_the_map_it_cites_when_the_edition_has_several() {
-    let corpus = Corpus::new();
-    write(&corpus, &first(), |_| {});
-    write(&corpus, &second(), |_| {});
-    // A second map of 1710, found before the first one, without the songs.
+/// A second map of the print of 1710, found before the first one, without its songs.
+fn beside(corpus: &Corpus, change: impl Fn(&mut Value)) -> String {
     let structure = format!("{}/structure", homes("1710").2);
     let read =
         |name: &str| fs::read_to_string(corpus.0.join(format!("{structure}/{name}"))).unwrap();
@@ -409,6 +409,7 @@ fn a_claim_rests_on_the_map_it_cites_when_the_edition_has_several() {
     map["series"].as_array_mut().unwrap().pop();
     map["summary"] = json!({"series_count": 2, "unit_count": 6});
     map["provenance_ref"] = json!(format!("{structure}/provenance.alternative.jsonl"));
+    change(&mut map);
     let anchors: String = read("unit-anchors.jsonl")
         .lines()
         .filter(|line| !line.contains("series:songs"))
@@ -427,6 +428,15 @@ fn a_claim_rests_on_the_map_it_cites_when_the_edition_has_several() {
         &format!("{structure}/provenance.alternative.jsonl"),
         &event.to_string(),
     );
+    alternative
+}
+
+#[test]
+fn a_claim_rests_on_the_map_it_cites_when_the_edition_has_several() {
+    let corpus = Corpus::new();
+    write(&corpus, &first(), |_| {});
+    write(&corpus, &second(), |_| {});
+    let alternative = beside(&corpus, |_| {});
     let claims = format!("{}/publication-claims.jsonl", homes("1710").1);
     let mut claim = parts_claim();
     corpus.put(&claims, &format!("{}\n{claim}\n", title_page("1710")));
@@ -437,6 +447,35 @@ fn a_claim_rests_on_the_map_it_cites_when_the_edition_has_several() {
     let issues = corpus.issues();
     assert_eq!(issues.len(), 1, "{issues:#?}");
     told(&issues, "no units songs:1–2");
+}
+
+#[test]
+fn a_claim_in_a_volume_of_several_works_is_about_the_one_it_cites() {
+    let corpus = Corpus::new();
+    write(&corpus, &first(), |_| {});
+    write(&corpus, &second(), |_| {});
+    let other = "tos.expression.someone.other.1710";
+    let another = beside(&corpus, |map| {
+        map["work_ref"] = json!("tos.work.someone.other");
+        map["expression_ref"] = json!(other);
+    });
+    // The volume lies outside the homes of the two Works it prints.
+    let (home, edition, _) = homes("1710");
+    fs::remove_file(corpus.0.join(format!("{home}/expression.json"))).unwrap();
+    let own = "tos.expression.someone.book.1710";
+    corpus.put(
+        &format!("{edition}/edition.json"),
+        &json!({"record_id": "tos.edition.someone.book.1710", "embodies_expression_refs": [other, own]})
+            .to_string(),
+    );
+    let claims = format!("{edition}/publication-claims.jsonl");
+    let mut claim = parts_claim();
+    corpus.put(&claims, &format!("{}\n{claim}\n", title_page("1710")));
+    assert_eq!(corpus.issues(), Vec::<String>::new());
+
+    claim["evidence_refs"] = json!([map_path("1700"), map_path("1710"), another]);
+    corpus.put(&claims, &format!("{}\n{claim}\n", title_page("1710")));
+    told(&corpus.issues(), "maps of several Works");
 }
 
 #[test]
@@ -484,4 +523,125 @@ fn an_edition_is_earlier_only_when_its_dates_say_so() {
             "leaves out the earlier edition tos.edition.someone.book.1710-b",
         );
     }
+}
+
+type Units = Vec<(&'static str, usize)>;
+
+/// A work that a journal printed in issues across two of its volumes: the volume of 1720
+/// begins it on its last pages, and the one of 1721 goes on with it between other matter.
+fn serial(titled: bool, units: [Units; 2], change: impl Fn(&mut Value)) -> Vec<String> {
+    let corpus = Corpus::new();
+    let [begins, goes_on] = units;
+    let begun = Print {
+        year: "1720",
+        one_file: false,
+        pages: 3,
+        begun: 0,
+        series: vec![("letters", titled, begins)],
+    };
+    write(&corpus, &begun, |map| {
+        map["series"][0]["end_page"] = json!(3);
+        map["series"][0]["instalments"] = json!([{"start_page": 2, "end_page": 3, "printed_page": "2",
+            "issue": {"number": "52", "date": "1720-12-30"}}]);
+    });
+    let continued = Print {
+        year: "1721",
+        one_file: true,
+        pages: 9,
+        begun: 1,
+        series: vec![("letters", titled, goes_on)],
+    };
+    let expression = "tos.expression.someone.book.1720";
+    write(&corpus, &continued, |map| {
+        map["expression_ref"] = json!(expression);
+        let series = &mut map["series"][0];
+        series["start_page"] = json!(1);
+        series["end_page"] = json!(9);
+        series["continues_map_ref"] = json!("tos.source-unit-page-map.someone.book.1720");
+        series["instalments"] = json!([
+            {"start_page": 1, "end_page": 2, "printed_page": "1", "resumes_unit_key": "1"},
+            {"start_page": 4, "end_page": 5, "printed_page": "4", "resumes_unit_key": units_key(series, 0)},
+            {"start_page": 7, "end_page": 7, "printed_page": "7"},
+            {"start_page": 9, "end_page": 9, "printed_page": "9", "resumes_unit_key": units_key(series, 1)}]);
+        change(map);
+    });
+    // One Expression in two volumes: the second one lies outside its home.
+    let (home, edition, _) = homes("1721");
+    fs::remove_file(corpus.0.join(format!("{home}/expression.json"))).unwrap();
+    corpus.put(
+        &format!("{edition}/edition.json"),
+        &json!({"record_id": "tos.edition.someone.book.1721", "embodies_expression_refs": [expression]})
+            .to_string(),
+    );
+    corpus.issues()
+}
+fn units_key(series: &Value, unit: usize) -> Value {
+    series["unit_starts"][unit]["unit_key"].clone()
+}
+
+#[test]
+fn a_unit_broken_off_in_one_volume_goes_on_in_the_next() {
+    let letters = |change: fn(&mut Value)| {
+        let units = [
+            vec![("First Letter", 2)],
+            vec![("Second Letter", 2), ("Third Letter", 7)],
+        ];
+        serial(true, units, move |map| change(&mut map["series"][0]))
+    };
+    assert_eq!(letters(|_| {}), Vec::<String>::new());
+    for (expected, change) in [
+        (
+            "on page 1 opens with no unit",
+            (|series| series["instalments"][0]["resumes_unit_key"] = json!("2")) as fn(&mut Value),
+        ),
+        ("on page 4 opens with no unit", |series| {
+            series["instalments"][1]
+                .as_object_mut()
+                .unwrap()
+                .remove("resumes_unit_key");
+        }),
+        ("on page 9 opens with no unit", |series| {
+            series["instalments"][3]["resumes_unit_key"] = json!("2")
+        }),
+        ("3 begins between the instalments", |series| {
+            series["instalments"].as_array_mut().unwrap().remove(2);
+        }),
+        ("do not fill it from first page to last", |series| {
+            series["end_page"] = json!(8)
+        }),
+        ("do not fill it from first page to last", |series| {
+            series["instalments"][1]["start_page"] = json!(2)
+        }),
+        ("keys a title by something else than its place", |series| {
+            series.as_object_mut().unwrap().remove("continues_map_ref");
+        }),
+        ("continues no such series", |series| {
+            series["continues_map_ref"] = json!("tos.source-unit-page-map.someone.book.1721");
+        }),
+    ] {
+        told(&letters(change), expected);
+    }
+}
+
+#[test]
+fn numbers_go_on_from_the_earlier_volume_without_a_silent_gap() {
+    let numbered = |next: Units, gap: Option<&str>| {
+        serial(false, [vec![("1", 2)], next], |map| {
+            if let Some(key) = gap {
+                map["series"][0]["unlocated_units"] =
+                    json!([{"unit_key": key, "reason": "The journal skips the number."}]);
+            }
+        })
+    };
+    let clear = Vec::<String>::new();
+    assert_eq!(numbered(vec![("2", 2), ("3", 7)], None), clear);
+    assert_eq!(numbered(vec![("3", 2), ("4", 7)], Some("2")), clear);
+    told(
+        &numbered(vec![("3", 2), ("4", 7)], None),
+        "does not account for the numbers",
+    );
+    told(
+        &numbered(vec![("1", 2), ("2", 7)], None),
+        "numbers out of order",
+    );
 }

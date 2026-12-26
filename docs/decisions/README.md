@@ -102,6 +102,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 | TOS-D-0111 | 2026-12-25 | [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) | `docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md` | contracts, scripts/validation | source witnesses | none | source-first authority | accepted for the rule on added parts and the map of titles, both requested by the operator |
 | TOS-D-0112 | 2026-12-25 | [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) | `docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md` | contracts, scripts/validation | source witnesses | none | source-first authority | accepted for the first editions the operator asked to add |
 | TOS-D-0113 | 2026-12-25 | [TOS-D-0113 — Corrections of first-publication claims](TOS-D-0113-corrections-of-first-publication-claims.md) | `docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md` | scripts/validation | source witnesses | none | source-first authority | accepted by explicit operator instruction |
+| TOS-D-0114 | 2026-12-26 | [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md) | `docs/decisions/TOS-D-0114-works-first-printed-in-parts.md` | contracts, scripts/validation | source witnesses | none | source-first authority | accepted by explicit operator instruction |
 
 
 ## Decisions By Date
@@ -303,6 +304,10 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 - [TOS-D-0113 — Corrections of first-publication claims](TOS-D-0113-corrections-of-first-publication-claims.md) (`docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md`)
 
+## 2026-12-26
+
+- [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md) (`docs/decisions/TOS-D-0114-works-first-printed-in-parts.md`)
+
 ## Decisions By Surface Class
 
 
@@ -404,6 +409,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0109 — Section maps of books kept page by page](TOS-D-0109-section-maps-of-books-kept-page-by-page.md) (`docs/decisions/TOS-D-0109-section-maps-of-books-kept-page-by-page.md`)
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
 - [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
+- [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md) (`docs/decisions/TOS-D-0114-works-first-printed-in-parts.md`)
 
 ## contracts/portability
 
@@ -743,6 +749,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
 - [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 - [TOS-D-0113 — Corrections of first-publication claims](TOS-D-0113-corrections-of-first-publication-claims.md) (`docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md`)
+- [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md) (`docs/decisions/TOS-D-0114-works-first-printed-in-parts.md`)
 
 ## source-home
 
@@ -1178,6 +1185,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
 - [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 - [TOS-D-0113 — Corrections of first-publication claims](TOS-D-0113-corrections-of-first-publication-claims.md) (`docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md`)
+- [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md) (`docs/decisions/TOS-D-0114-works-first-printed-in-parts.md`)
 
 ## source-home
 
@@ -1530,6 +1538,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
 - [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 - [TOS-D-0113 — Corrections of first-publication claims](TOS-D-0113-corrections-of-first-publication-claims.md) (`docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md`)
+- [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md) (`docs/decisions/TOS-D-0114-works-first-printed-in-parts.md`)
 
 ## normalized knowledge graph
 
@@ -2346,6 +2355,7 @@ These hand-maintained views collect the decision metadata. Current behavior and 
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md) (`docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md`)
 - [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md) (`docs/decisions/TOS-D-0112-volumes-that-first-print-several-works.md`)
 - [TOS-D-0113 — Corrections of first-publication claims](TOS-D-0113-corrections-of-first-publication-claims.md) (`docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md`)
+- [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md) (`docs/decisions/TOS-D-0114-works-first-printed-in-parts.md`)
 
 ## source-home symmetry
 
@@ -2457,3 +2467,4 @@ Start from [TEMPLATE.md](TEMPLATE.md) and the [local card](AGENTS.md). Use a sta
 - [TOS-D-0111 — Unit maps, and parts first printed in a later edition](TOS-D-0111-unit-maps-and-parts-printed-first-later.md), 2026-12-25, accepted for the rule on added parts and the map of titles, both requested by the operator.
 - [TOS-D-0112 — Volumes that first print several Works](TOS-D-0112-volumes-that-first-print-several-works.md), 2026-12-25, accepted for the first editions the operator asked to add.
 - [TOS-D-0113 — Corrections of first-publication claims](TOS-D-0113-corrections-of-first-publication-claims.md), 2026-12-25, accepted by explicit operator instruction.
+- [TOS-D-0114 — Works first printed in parts](TOS-D-0114-works-first-printed-in-parts.md), 2026-12-26, accepted by explicit operator instruction.

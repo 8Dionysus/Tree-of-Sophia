@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1903.internet-archive-dli-osmania-scan-pdf",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1903",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.ecf599c2df52258ced2256134742aec28766d118dd155a8b20fe4ce0fae34e6c",
+      "relative_path": "payload/nietzsches-werke-9-1903.pdf",
+      "original_basename": "2015.362314.Nachgelaffene-Werfe.pdf",
+      "media_type": "application/pdf",
+      "byte_size": 34094217,
+      "sha256": "ecf599c2df52258ced2256134742aec28766d118dd155a8b20fe4ce0fae34e6c",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.nietzsches-werke-band-9-naumann-1903.internet-archive-dli-osmania-scan-pdf.2026-12-26",
+  "rights_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/rights.json",
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/edition.json",
+    "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/source-metadata-snapshot.json",
+    "https://archive.org/details/in.ernet.dli.2015.362314"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

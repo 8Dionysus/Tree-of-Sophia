@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "title": "Tree of Sophia unit page map of an edition",
+  "description": "The pages on which the units of one edition begin, in one Item. A unit is a section, aphorism, poem or essay that the edition heads with a number or a title. The map serves an Item kept as one paged file and an Item kept as one file for each page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "map_id",
+    "work_ref",
+    "expression_ref",
+    "edition_ref",
+    "witness",
+    "represented_page_range",
+    "source_text_included",
+    "method",
+    "series",
+    "unmapped_parts",
+    "summary",
+    "status",
+    "review_status",
+    "review_refs",
+    "provenance_ref",
+    "provenance_event_ref",
+    "map_version",
+    "supersedes_map_ref",
+    "authority_boundary",
+    "does_not_establish"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json"
+    },
+    "schema_version": {
+      "const": "tos_source_unit_page_map_v1"
+    },
+    "map_id": {
+      "type": "string",
+      "pattern": "^tos\\.source-unit-page-map\\.[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+    },
+    "work_ref": {
+      "$ref": "#/$defs/tosId"
+    },
+    "expression_ref": {
+      "$ref": "#/$defs/tosId"
+    },
+    "edition_ref": {
+      "$ref": "#/$defs/tosId"
+    },
+    "witness": {
+      "$ref": "#/$defs/witness"
+    },
+    "represented_page_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_page",
+        "end_page",
+        "basis"
+      ],
+      "properties": {
+        "start_page": {
+          "$ref": "#/$defs/page"
+        },
+        "end_page": {
+          "$ref": "#/$defs/page"
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 40
+        }
+      }
+    },
+    "source_text_included": {
+      "description": "The map holds no text of the edition. Printed titles are labels, as in a table of contents.",
+      "const": false
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "maker_type",
+        "human_repeat_performed"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maker_type": {
+          "enum": [
+            "model",
+            "human",
+            "mixed"
+          ]
+        },
+        "human_repeat_performed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "series": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/series"
+      }
+    },
+    "unmapped_parts": {
+      "description": "Parts of the edition that carry neither a number nor a title, or that the map leaves out for another reason.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "part",
+          "reason"
+        ],
+        "properties": {
+          "part": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "series_count",
+        "unit_count"
+      ],
+      "properties": {
+        "series_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "status": {
+      "const": "proposed"
+    },
+    "review_status": {
+      "enum": [
+        "unreviewed",
+        "reviewed"
+      ]
+    },
+    "review_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/tosId"
+      }
+    },
+    "provenance_ref": {
+      "$ref": "#/$defs/repoPath"
+    },
+    "provenance_event_ref": {
+      "$ref": "#/$defs/tosId"
+    },
+    "map_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "supersedes_map_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/tosId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "authority_boundary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "does_not_establish": {
+      "const": [
+        "source_text",
+        "exact_line_boundaries",
+        "exact_passage_end_boundaries",
+        "textual_identity",
+        "edition_equivalence",
+        "semantics",
+        "rights_clearance",
+        "canon_promotion"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "const": "reviewed"
+          }
+        },
+        "required": [
+          "review_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "review_refs": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "review_refs": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "tosId": {
+      "type": "string",
+      "pattern": "^tos\\.[A-Za-z0-9._-]+$"
+    },
+    "repoPath": {
+      "type": "string",
+      "pattern": "^ToS/[A-Za-z0-9._/-]+$"
+    },
+    "digestBoundRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "sha256"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "fileId": {
+      "type": "string",
+      "pattern": "^tos\\.file\\.sha256\\.[a-f0-9]{64}$"
+    },
+    "page": {
+      "description": "The place of a page in the Item's inventory, counted from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "seriesKey": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "unitKey": {
+      "description": "A printed number, with its letter where the edition adds one (65a). In a series of printed titles it is the place of the title in the series, counted from 1.",
+      "type": "string",
+      "pattern": "^[1-9][0-9]*[a-z]?$"
+    },
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_ref",
+        "container",
+        "inventory_profile",
+        "page_count",
+        "inventory",
+        "rights"
+      ],
+      "properties": {
+        "item_ref": {
+          "$ref": "#/$defs/tosId"
+        },
+        "container": {
+          "description": "One file that holds every page, or one file for each page.",
+          "enum": [
+            "paged_file",
+            "page_files"
+          ]
+        },
+        "inventory_profile": {
+          "description": "The profile the Item's inventory gives its pages.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*_v[1-9][0-9]*$"
+        },
+        "page_count": {
+          "$ref": "#/$defs/page"
+        },
+        "file_ref": {
+          "$ref": "#/$defs/fileId"
+        },
+        "inventory": {
+          "$ref": "#/$defs/digestBoundRef"
+        },
+        "rights": {
+          "$ref": "#/$defs/digestBoundRef"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "container": {
+              "const": "paged_file"
+            }
+          },
+          "required": [
+            "file_ref"
+          ]
+        },
+        {
+          "properties": {
+            "container": {
+              "const": "page_files"
+            },
+            "file_ref": false
+          }
+        }
+      ]
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "series_key",
+        "series_sequence",
+        "label_kind",
+        "start_page",
+        "end_page",
+        "unit_starts"
+      ],
+      "properties": {
+        "series_key": {
+          "description": "The name of the series in an address. A series named main is the work itself and drops its name. An edition and its later prints use one name for one series.",
+          "$ref": "#/$defs/seriesKey"
+        },
+        "series_sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "label_kind": {
+          "description": "What the edition prints at the head of each unit.",
+          "enum": [
+            "printed_number",
+            "printed_title"
+          ]
+        },
+        "start_page": {
+          "description": "The first page of the series, its title leaf included.",
+          "$ref": "#/$defs/page"
+        },
+        "end_page": {
+          "description": "The last page that carries text of the series.",
+          "$ref": "#/$defs/page"
+        },
+        "unit_starts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/unitStart"
+          }
+        },
+        "unlocated_units": {
+          "description": "Every number the series passes over between two of its units, with the reason: the edition skips it, or this copy lacks the page.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unit_key",
+              "reason"
+            ],
+            "properties": {
+              "unit_key": {
+                "$ref": "#/$defs/unitKey"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "label_kind": {
+                "const": "printed_title"
+              }
+            },
+            "required": [
+              "label_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unit_starts": {
+                "items": {
+                  "required": [
+                    "printed_title"
+                  ]
+                }
+              },
+              "unlocated_units": false
+            }
+          },
+          "else": {
+            "properties": {
+              "unit_starts": {
+                "items": {
+                  "properties": {
+                    "printed_title": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "unitStart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "unit_key",
+        "source_page",
+        "printed_page",
+        "anchor_ref"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit_key": {
+          "$ref": "#/$defs/unitKey"
+        },
+        "printed_title": {
+          "description": "The title as the edition prints it at the head of the unit.",
+          "type": "string",
+          "minLength": 1
+        },
+        "source_page": {
+          "$ref": "#/$defs/page"
+        },
+        "file_ref": {
+          "description": "The file of this page, where the Item holds one file for each page.",
+          "$ref": "#/$defs/fileId"
+        },
+        "printed_page": {
+          "description": "The page number of the edition, arabic or roman, also where a page leaves it out.",
+          "type": "string",
+          "pattern": "^(?:[1-9][0-9]*|[IVXLC]+)$"
+        },
+        "anchor_ref": {
+          "$ref": "#/$defs/tosId"
+        }
+      }
+    }
+  }
+}

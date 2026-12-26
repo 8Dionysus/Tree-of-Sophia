@@ -1,0 +1,36 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "edition",
+  "record_id": "tos.edition.friedrich-nietzsche.gesammelte-werke-band-4.muenchen-musarion-1921",
+  "preferred_label": "Friedrich Nietzsche, Gesammelte Werke, Musarionausgabe, Vierter Band, München, Musarion Verlag, 1921",
+  "variant_labels": [],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/source-metadata-snapshot.json",
+    "ToS/source-witnesses/discovery/runs/fuenf-vorreden-first-prints.2026-12-26.v1.json",
+    "https://d-nb.info/366944274"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "DNB",
+      "value": "366944274",
+      "source_ref": "https://d-nb.info/366944274",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "embodies_expression_refs": [
+    "tos.expression.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-musarion-1921-volume-4-preface-1"
+  ],
+  "collection_ref": "tos.collection.friedrich-nietzsche.gesammelte-werke-musarionausgabe-band-4-1921",
+  "edition_statement": "Musarionausgabe",
+  "publication_claim_refs": [
+    "tos.claim.edition.gesammelte-werke-band-4-musarion-1921.title-page-year"
+  ],
+  "exemplar_claim_refs": [
+    "tos.claim.topology.edition-item.friedrich-nietzsche.gesammelte-werke-band-4.muenchen-musarion-1921.exemplified-by.internet-archive-toronto-scan-pdf"
+  ],
+  "notes": "The title page names Munich and the publisher but no year; the back of the title leaf reads Copyright 1921. The German National Library dates the volume 1921 as well. The list of embodied expressions is partial.",
+  "record_version": 1,
+  "supersedes_ref": null
+}

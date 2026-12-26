@@ -1,0 +1,234 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.jahrgang-63",
+  "work_ref": "tos.work.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten",
+  "expression_ref": "tos.expression.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894",
+  "edition_ref": "tos.edition.das-magazin-fuer-litteratur.jahrgang-63.berlin-1894",
+  "witness": {
+    "item_ref": "tos.item.das-magazin-fuer-litteratur.jahrgang-63.berlin-1894.internet-archive-google-princeton-scan-pdf",
+    "file_ref": "tos.file.sha256.f71649237e736818caab489d0b52d4e5562667002e5a37aa500df539798a72f6",
+    "container": "paged_file",
+    "inventory_profile": "pdf_pages_v1",
+    "page_count": 850,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/resource-inventory.json",
+      "sha256": "612429e7574062a8f0b5acf3541a497eae7a2048591160c191b8d87920b79c5c"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/rights.json",
+      "sha256": "b69f1e6fcb768355456f61c05bbd4d37754f8ebc4a80c88873a92393af2880bd"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 12,
+    "end_page": 306,
+    "basis": "The lectures run through ten issues, from column 1 to column 455, with other matter between them. The preface stands in the columns 587 to 589."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 12,
+      "end_page": 239,
+      "continues_map_ref": "tos.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.jahrgang-62",
+      "instalments": [
+        {
+          "start_page": 12,
+          "end_page": 17,
+          "printed_page": "1",
+          "resumes_unit_key": "1",
+          "issue": {
+            "number": "1",
+            "date": "1894-01-06"
+          }
+        },
+        {
+          "start_page": 35,
+          "end_page": 36,
+          "printed_page": "47",
+          "resumes_unit_key": "2",
+          "issue": {
+            "number": "2",
+            "date": "1894-01-13"
+          }
+        },
+        {
+          "start_page": 44,
+          "end_page": 46,
+          "printed_page": "65",
+          "resumes_unit_key": "2",
+          "issue": {
+            "number": "3",
+            "date": "1894-01-20"
+          }
+        },
+        {
+          "start_page": 60,
+          "end_page": 63,
+          "printed_page": "97",
+          "issue": {
+            "number": "4",
+            "date": "1894-01-27"
+          }
+        },
+        {
+          "start_page": 76,
+          "end_page": 78,
+          "printed_page": "129",
+          "resumes_unit_key": "3",
+          "issue": {
+            "number": "5",
+            "date": "1894-02-03"
+          }
+        },
+        {
+          "start_page": 92,
+          "end_page": 94,
+          "printed_page": "161",
+          "issue": {
+            "number": "6",
+            "date": "1894-02-10"
+          }
+        },
+        {
+          "start_page": 145,
+          "end_page": 149,
+          "printed_page": "268",
+          "resumes_unit_key": "4",
+          "issue": {
+            "number": "9",
+            "date": "1894-03-03"
+          }
+        },
+        {
+          "start_page": 211,
+          "end_page": 213,
+          "printed_page": "399",
+          "issue": {
+            "number": "13",
+            "date": "1894-03-31"
+          }
+        },
+        {
+          "start_page": 227,
+          "end_page": 229,
+          "printed_page": "432",
+          "resumes_unit_key": "5",
+          "issue": {
+            "number": "14",
+            "date": "1894-04-07"
+          }
+        },
+        {
+          "start_page": 237,
+          "end_page": 239,
+          "printed_page": "452",
+          "resumes_unit_key": "5",
+          "issue": {
+            "number": "15",
+            "date": "1894-04-14"
+          }
+        }
+      ],
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "2",
+          "printed_title": "Zweiter Vortrag",
+          "source_page": 15,
+          "printed_page": "7",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "3",
+          "printed_title": "Dritter Vortrag",
+          "source_page": 60,
+          "printed_page": "97",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.main.unit-3.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "4",
+          "printed_title": "Vierter Vortrag",
+          "source_page": 92,
+          "printed_page": "161",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.main.unit-4.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "5",
+          "printed_title": "Fünfter Vortrag",
+          "source_page": 211,
+          "printed_page": "399",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.main.unit-5.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "vorrede",
+      "series_sequence": 2,
+      "label_kind": "printed_title",
+      "start_page": 305,
+      "end_page": 306,
+      "instalments": [
+        {
+          "start_page": 305,
+          "end_page": 306,
+          "printed_page": "587",
+          "issue": {
+            "number": "19",
+            "date": "1894-05-12"
+          }
+        }
+      ],
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Vorrede",
+          "source_page": 305,
+          "printed_page": "587",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.vorrede.unit-1.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "Columns 582 to 587, scan pages 302 to 305",
+      "reason": "They hold the afterword by Nietzsche's sister and, in it, two plans for a sixth lecture."
+    }
+  ],
+  "summary": {
+    "series_count": 2,
+    "unit_count": 5
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/structure/provenance.ueber-die-zukunft-unserer-bildungsanstalten.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.jahrgang-63.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

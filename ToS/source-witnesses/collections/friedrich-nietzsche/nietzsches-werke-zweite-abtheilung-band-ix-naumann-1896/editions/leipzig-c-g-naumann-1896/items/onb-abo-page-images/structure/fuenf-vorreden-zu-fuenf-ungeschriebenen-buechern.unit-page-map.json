@@ -1,0 +1,122 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-naumann-1896-volume-9-prefaces-2-4-5",
+  "work_ref": "tos.work.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+  "expression_ref": "tos.expression.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-naumann-1896-volume-9-prefaces-2-4-5",
+  "edition_ref": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1896",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1896.onb-abo-page-images",
+    "container": "page_files",
+    "inventory_profile": "jpeg_page_v1",
+    "page_count": 448,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/resource-inventory.json",
+      "sha256": "7cb2bad6590f2aa2e8e68638897266990ad9defa29c578ffd4d26800c9ffc666"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/rights.json",
+      "sha256": "e1bcd10ca4ae7fbeca02c85b2060b95279ece9f02ce1602785e5fd78beda734d"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 253,
+    "end_page": 425,
+    "basis": "The three prefaces stand on printed pages 197 to 208, 219 to 222 and 365 to 369."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "homers-wettkampf",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 253,
+      "end_page": 264,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Der Wettkampf bei den Griechen",
+          "source_page": 253,
+          "file_ref": "tos.file.sha256.f721177598fdfdc30f8fc53fe8ed7996a81673e6e2f15a5314e7f3d393f47371",
+          "printed_page": "197",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-naumann-1896-volume-9-prefaces-2-4-5.homers-wettkampf.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "zukunft-unserer-bildungsanstalten",
+      "series_sequence": 2,
+      "label_kind": "printed_title",
+      "start_page": 275,
+      "end_page": 278,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Vorrede",
+          "source_page": 275,
+          "file_ref": "tos.file.sha256.c1903f86953703c787b477bc81ff7241a0940d51d29b079368128a0db3d36d64",
+          "printed_page": "219",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-naumann-1896-volume-9-prefaces-2-4-5.zukunft-unserer-bildungsanstalten.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "schopenhauerische-philosophie",
+      "series_sequence": 3,
+      "label_kind": "printed_title",
+      "start_page": 421,
+      "end_page": 425,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Das Verhältniss der Schopenhauerischen Philosophie zu einer deutschen Cultur",
+          "source_page": 421,
+          "file_ref": "tos.file.sha256.7f73bd33f7d91d99a8c133156744c215b33d558fdb534e06872919d24c948697",
+          "printed_page": "365",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-naumann-1896-volume-9-prefaces-2-4-5.schopenhauerische-philosophie.unit-1.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The words before the title on printed page 197",
+      "reason": "They count the piece as a third one and call it a first draft of a second chapter. The volume's own afterword takes this back."
+    },
+    {
+      "part": "The title leaf on image 419",
+      "reason": "It repeats the title that stands over the text on image 421."
+    }
+  ],
+  "summary": {
+    "series_count": 3,
+    "unit_count": 3
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/structure/provenance.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-naumann-1896-volume-9-prefaces-2-4-5.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}
