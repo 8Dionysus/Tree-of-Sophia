@@ -208,6 +208,14 @@ The stand quotes a claim's warning word for word. It does not change the quotati
 own remark follows it and names the words it answers. When the Tree corrects the claim,
 planting stops until the remark is removed, so the remark cannot outlive its reason.
 
+### The corrected claim about *Der Antichrist* (2026-12-26)
+
+The Tree now corrects that claim with a later one, and the July claim stays as recorded
+([TOS-D-0113](TOS-D-0113-corrections-of-first-publication-claims.md)). The stand dates
+*Der Antichrist* by the new claim, which names the edition. The remark is gone, and so
+is the code for remarks: a stand that finds an error in a claim asks the Tree to
+correct it. Planting stops when a route names a claim that another one corrects.
+
 ## Options Considered
 
 Planting the core of the thought straight from a search for *Erkennende* would

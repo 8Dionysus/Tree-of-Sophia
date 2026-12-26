@@ -127,6 +127,9 @@ export function witnessOf(siglum,work,route,{claims,editions,revision,readMap=pa
   if(route.open)return {witness:{state:'open',...route.open}};
   const claim=claims[route.claim];
   if(!claim)throw new Error(`${siglum}: the Tree has no claim ${route.claim}`);
+  // A corrected claim stays in the Tree as recorded, so the stand has to take the one that stands (TOS-D-0113).
+  const correction=Object.values(claims).find(item=>item.supersedes_claim_ref===route.claim);
+  if(correction)throw new Error(`${siglum}: ${correction.claim_id} corrects ${route.claim}; name the claim that stands`);
   if(claim.subject_ref!==`tos.work.${AGENT}.${work.work}`)throw new Error(`${siglum}: ${route.claim} is a claim about ${claim.subject_ref}`);
   if(!editions[route.edition])throw new Error(`${siglum}: the Tree holds no edition ${route.edition}`);
   const stages=claim.object?.stages??[],stage=route.stage?stages.find(item=>item.stage===route.stage):null;
@@ -177,29 +180,19 @@ export function stratumOf(siglum,work,route,{first,editions,revision,readMap=pat
   return {witness:{state:'mapped',...witness},addresses:addressesOf({siglum,stratum:route.id,route,revision,digest,map,series:parts,witness,claim}),claim};
 }
 
-/**
- * The stand's remark on a claim whose warning the Tree has to correct. The claim keeps its words in the note, and the
- * remark follows them. It names the words it answers (`on`); once the claim no longer has them, planting stops
- * until the remark is taken out of the catalogue.
- */
-export function remarkOn(siglum,claim,remark){
-  if(remark&&!claim.object.ordering_warning.includes(remark.on))throw new Error(`${siglum}: ${claim.claim_id} no longer says “${remark.on}”; take the remark out of the catalogue`);
-  return remark;
-}
-
 /** The situation of a work's first publication, as the Tree's claim (and the stage for the work's part) states it. */
-function firstPublication(siglum,work,{claim,stage},{warning,remark,source}){
+function firstPublication(siglum,work,{claim,stage},{warning,source}){
   const value=stage?stage.date:claim.object.interval.start===claim.object.interval.end?claim.object.interval.start:null;
   if(!value)throw new Error(`${siglum}: ${claim.claim_id} dates a sequence, and no stage is named for this part`);
-  const private_=stage?.availability==='private';
+  const private_=stage?.availability==='private',corrects=claim.supersedes_claim_ref;
   return {
     type:'historical-event',
     label:{ru:`Первая публикация: ${work.title.ru}`,en:`First publication: ${work.title.en}`},
     dating:{kind:'date-assertion',role:'historical-time',calendar:null,year_numbering:'astronomical',certainty:'exact',value,source_wording:{text:value,language:null}},
     statement:{
-      ru:`Утверждение Древа ${claim.claim_id}${stage?`, этап ${stage.stage}`:''}: ${value}${private_?', частная печать':''}. Утверждение не проверено человеком.`,
-      en:`The Tree's claim ${claim.claim_id}${stage?`, stage ${stage.stage}`:''}: ${value}${private_?', a private print':''}. No person has reviewed the claim.`},
-    note:remark?{ru:`${warning} ${remark.ru}`,en:`${claim.object.ordering_warning} ${remark.en}`}:{ru:warning,en:claim.object.ordering_warning},
+      ru:`Утверждение Древа ${claim.claim_id}${stage?`, этап ${stage.stage}`:''}: ${value}${private_?', частная печать':''}. ${corrects?`Оно исправляет утверждение ${corrects}. `:''}Утверждение не проверено человеком.`,
+      en:`The Tree's claim ${claim.claim_id}${stage?`, stage ${stage.stage}`:''}: ${value}${private_?', a private print':''}. ${corrects?`It corrects the claim ${corrects}. `:''}No person has reviewed the claim.`},
+    note:{ru:warning,en:claim.object.ordering_warning},
     sources:[source],footing:'medium',epistemic:'reported',
   };
 }
@@ -283,7 +276,7 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
         if(held.dating){
           const warning=route.warnings_ru[item.work],key=`tos.historical-event.${AGENT}.first-publication-${siglum.toLowerCase()}`;
           if(!warning)throw new Error(`${siglum}: the claim's warning has no Russian wording`);
-          workSituations[key]=firstPublication(siglum,item,held.dating,{warning,remark:remarkOn(siglum,held.dating.claim,route.remarks?.[item.work]),source:claimSource[held.dating.claim.claim_id]});
+          workSituations[key]=firstPublication(siglum,item,held.dating,{warning,source:claimSource[held.dating.claim.claim_id]});
           item.dating=key;
         }
         return item;

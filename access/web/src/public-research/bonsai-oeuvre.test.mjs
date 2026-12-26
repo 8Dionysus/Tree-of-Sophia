@@ -5,7 +5,7 @@ import {FORM_CLASSES,knowerForm} from '../../../../bonsai/review/knower/forms.mj
 import {readContents} from '../../../../bonsai/review/knower/observe.mjs';
 import {mappedStarts,readingCounts,readingIssues,seedPlaces,seedReading,wordsOf} from '../../../../bonsai/review/knower/seed.mjs';
 import manifest from '../../../../bonsai/knower/bonsai.json' with {type:'json'};
-import {mapUnits,numberingRuns,plantedDifferences,remarkOn,stratumOf,witnessOf} from '../../../../bonsai/review/knower/plant.mjs';
+import {mapUnits,numberingRuns,plantedDifferences,stratumOf,witnessOf} from '../../../../bonsai/review/knower/plant.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 const {modules}=loadBonsai(root,'knower'),{oeuvre,chronology,identities}=modules;
@@ -83,9 +83,9 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     // The first print of part IV was private (1885); the stand keeps the first public edition of 1891.
     expect(oeuvre.works['Za-IV'].witness).toMatchObject({first:false,stage:'part_iv_private_print',edition:'tos.edition.friedrich-nietzsche.also-sprach-zarathustra.leipzig-naumann-1891-part-4'});
   });
-  it('matches the first prints of the Genealogie and the Antichrist, which the claims name in words alone, by the year on the title page',()=>{
+  it('matches the first print of the Genealogie, which the claim names in words alone, by the year on the title page',()=>{
     expect(oeuvre.works.GM.witness).toMatchObject({first:true,stage:'naumann_first_print_e40',title_page:'tos.claim.edition.zur-genealogie-der-moral.leipzig-c-g-naumann-1887.title-page-year'});
-    expect(Object.values(oeuvre.works).filter(work=>work.witness?.title_page).map(work=>work.work)).toEqual(['zur-genealogie-der-moral','der-antichrist']);
+    expect(Object.values(oeuvre.works).filter(work=>work.witness?.title_page).map(work=>work.work)).toEqual(['zur-genealogie-der-moral']);
     const claim='tos.claim.work.x.first-publication-chronology',own='tos.claim.edition.x.a.title-page-year',edition='tos.edition.a';
     const route={claim,stage:'first',edition,title_page:own},editions={[edition]:{expressions:[],home:'a'}};
     const claimed=stage=>({[claim]:{claim_id:claim,subject_ref:'tos.work.friedrich-nietzsche.x',object:{stages:[{stage:'first',date:'1887',...stage}]}}});
@@ -155,7 +155,7 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     expect(oeuvre.works.DD.dating).toBeUndefined();
     // Every batch of claims is a source of its own.
     expect(new Set(Object.values(oeuvre.works).filter(work=>work.dating).map(work=>chronology.situations[work.dating].sources[0])))
-      .toEqual(new Set(['tree-first-publication','tree-first-publication-2026-12-24','tree-first-publication-2026-12-24-munich','tree-first-publication-2026-12-25','tree-first-publication-2026-12-25-human-all-too-human','tree-first-publication-2026-12-25-vienna']));
+      .toEqual(new Set(['tree-first-publication','tree-first-publication-2026-12-24','tree-first-publication-2026-12-24-munich','tree-first-publication-2026-12-25','tree-first-publication-2026-12-25-human-all-too-human','tree-first-publication-2026-12-25-vienna','tree-first-publication-2026-12-25-antichrist-correction']));
     expect(chronology.situations[oeuvre.works.GM.dating].note.en).toMatch(/1892 second-edition/);
   });
   it('addresses two works one volume printed first, each from its own map, and a chapter without numbers as one unit (TOS-D-0112)',()=>{
@@ -166,12 +166,16 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     expect(planted.NW.units.filter(unit=>/apostel|antipoden/.test(unit))).toEqual(['NW-wir-antipoden-1','NW-wagner-als-apostel-der-keuschheit-1','NW-wagner-als-apostel-der-keuschheit-2','NW-wagner-als-apostel-der-keuschheit-3']);
     expect(planted.IM.units).toEqual(Array.from({length:8},(_,index)=>`IM-${index+1}`));
   });
-  it('quotes a claim\'s warning whole, puts the stand\'s correction after it, and drops the correction once the claim changes',()=>{
-    const note=chronology.situations[oeuvre.works.AC.dating].note,remark={on:'is posthumous',ru:'р',en:'r'},claim=ordering_warning=>({claim_id:'c',object:{ordering_warning}});
-    expect(note.en).toMatch(/^The 1895 first print is posthumous .* critical text\. The stand's correction: Nietzsche was alive in 1895/);
-    expect(remarkOn('X',claim('The print is posthumous.'),remark)).toBe(remark);
-    expect(remarkOn('X',claim('The print is posthumous.'),undefined)).toBeUndefined();
-    expect(()=>remarkOn('X',claim('The editor cut it.'),remark)).toThrow('X: c no longer says “is posthumous”; take the remark out of the catalogue');
+  it('quotes the warning of the claim that stands, and refuses a claim another corrects (TOS-D-0113)',()=>{
+    const {statement,note}=chronology.situations[oeuvre.works.AC.dating];
+    expect(note.en).toMatch(/Nietzsche was alive but ill .* critical text\.$/);
+    expect(statement.en).toMatch(/It corrects the claim tos\.claim\.work\.der-antichrist\.first-publication-chronology\. No person/);
+    expect(Object.values(chronology.situations).filter(item=>/It corrects/.test(item.statement?.en))).toHaveLength(1);
+    const claim=(claim_id,more)=>({[claim_id]:{claim_id,subject_ref:'tos.work.friedrich-nietzsche.x',object:{stages:[{stage:'first',date:'1895',edition_ref:'tos.edition.a'}]},...more}});
+    const claims={...claim('one'),...claim('two',{supersedes_claim_ref:'one'})},editions={'tos.edition.a':{expressions:[],home:'a'}};
+    const witness=name=>witnessOf('X',{work:'x'},{claim:name,stage:'first',edition:'tos.edition.a'},{claims,editions,revision:'0'.repeat(40)}).witness;
+    expect(witness('two')).toMatchObject({first:true,claim:'two'});
+    expect(()=>witness('one')).toThrow('X: two corrects one; name the claim that stands');
   });
   it('addresses the parts a later edition printed first from that edition, and dates them by its own claim (TOS-D-0111)',()=>{
     const [stratum,...rest]=oeuvre.works.FW.strata,file=planted['FW-1887'];
