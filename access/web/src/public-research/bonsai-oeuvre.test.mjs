@@ -5,7 +5,7 @@ import {FORM_CLASSES,knowerForm} from '../../../../bonsai/review/knower/forms.mj
 import {readContents} from '../../../../bonsai/review/knower/observe.mjs';
 import {mappedStarts,readingCounts,readingIssues,seedPlaces,seedReading,wordsOf} from '../../../../bonsai/review/knower/seed.mjs';
 import manifest from '../../../../bonsai/knower/bonsai.json' with {type:'json'};
-import {mapUnits,numberingRuns,plantedDifferences,stratumOf,witnessOf} from '../../../../bonsai/review/knower/plant.mjs';
+import {mapUnits,numberingRuns,plantedDifferences,printsOf,stratumOf,witnessOf} from '../../../../bonsai/review/knower/plant.mjs';
 
 const root=new URL('../../../../',import.meta.url).pathname;
 const {modules}=loadBonsai(root,'knower'),{oeuvre,chronology,identities}=modules;
@@ -76,6 +76,9 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
   const states=()=>Object.fromEntries(Object.entries(oeuvre.works).filter(([,work])=>work.witness).map(([siglum,work])=>[siglum,work.witness.state]));
   it('says what the Tree holds of each work it has a witness for',()=>{
     expect(states()).toEqual({GT:'mapped',DS:'mapped',HL:'mapped',SE:'mapped',WB:'mapped',NJ:'held','MA-I':'mapped',IM:'mapped',M:'mapped',FW:'mapped','Za-I':'stand','Za-II':'stand','Za-III':'stand','Za-IV':'stand',JGB:'mapped',GM:'mapped',WA:'mapped',GD:'mapped',SGT:'held',NW:'mapped',AC:'mapped',EH:'mapped',PHG:'mapped',WL:'mapped'});
+    // A work that came out in parts says it print by print, and has no witness of its own.
+    expect(Object.entries(oeuvre.works).filter(([,work])=>work.prints).map(([siglum,work])=>[siglum,work.witness,...work.prints.map(print=>print.witness.state)])).toEqual([
+      ['BA',undefined,'mapped','mapped'],['CV',undefined,'mapped','mapped','mapped']]);
     expect(oeuvre.works['Za-I'].witness).toMatchObject({stand:'zarathustra',part:'I',chapters:23,first:true});
   });
   it('reads whether an edition is the first from the Tree\'s claim of first publication',()=>{
@@ -110,7 +113,7 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     const later={...planted['MA-II-VM'],witness:{...planted['MA-II-VM'].witness,first:false}};
     expect(changed(()=>{},{...planted,'MA-II-VM':later})).toContain('work MA-II: part MA-II-VM: addresses: tos.edition.friedrich-nietzsche.vermischte-meinungen-und-sprueche.chemnitz-schmeitzner-1879 is not a first edition');
     // A work with its parts counts once, and the units of its parts are its units.
-    expect(addressCoverage(oeuvre,planted).works).toEqual({all:33,observed:19,units:3234});
+    expect(addressCoverage(oeuvre,planted).works).toEqual({all:33,observed:21,units:3246});
   });
   it('addresses the first editions read on page images, series by series, and lists the numbers a map leaves open',()=>{
     expect(Object.fromEntries(['GT','DS','HL','SE'].map(siglum=>[siglum,planted[siglum].units.length]))).toEqual({GT:25,DS:12,HL:10,SE:8});
@@ -141,21 +144,24 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     expect(planted.EH.units.slice(0,5)).toEqual(['EH-preface-1','EH-preface-2','EH-preface-3','EH-preface-4','EH-warum-ich-so-weise-bin-1']);
     expect(planted.EH.units).toHaveLength(73);
     for(const siglum of ['WA','GD','EH'])expect(planted[siglum]).toMatchObject({covers:'numbered',review:{human:false},witness:{edition:oeuvre.works[siglum].witness.edition,first:true}});
-    expect(Object.values(planted).reduce((sum,file)=>sum+file.units.length,0)).toBe(3234);
+    expect(Object.values(planted).reduce((sum,file)=>sum+file.units.length,0)).toBe(3246);
     expect(mapUnits('X',[{name:'main',starts:[{sequence:2,unit_key:'2'},{sequence:1,unit_key:'1'},{sequence:3,unit_key:'2a'},{sequence:4,unit_key:'5'}]},{name:'b',starts:[{sequence:1,unit_key:'1'}]}]))
       .toEqual({units:['X-1','X-2','X-2a','X-5','X-b-1'],skipped:['X-3','X-4']});
+    // A series that goes on from another print counts on from its last unit.
+    expect(mapUnits('X',[{name:'main',after:1,starts:[{sequence:1,unit_key:'2'},{sequence:2,unit_key:'3'}]}])).toEqual({units:['X-2','X-3'],skipped:[]});
+    expect(mapUnits('X',[{name:'main',after:1,starts:[{sequence:1,unit_key:'4'}]}]).skipped).toEqual(['X-2','X-3']);
     expect(addressesIssues({...planted.GD,skipped:['GD-sprueche-und-pfeile-25']},{siglum:'GD',kind:'work'})).toEqual(['skipped: GD-sprueche-und-pfeile-25 is not a unit of GD left out of the list']);
   });
   it('dates a work by its first publication where the Tree claims one, a part by its stage',()=>{
     const value=siglum=>chronology.situations[oeuvre.works[siglum].dating].dating.value;
-    expect(Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[])]).filter(item=>item.dating)).toHaveLength(26);
+    expect(Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[])]).filter(item=>item.dating)).toHaveLength(28);
     expect([value('Za-I'),value('Za-III'),value('Za-IV'),value('WA'),value('GD'),value('GM'),value('AC')]).toEqual(['1883','1884','1885','1888-09-22','1889-01','1887','1895']);
     expect(chronology.situations[oeuvre.works.SGT.dating].statement.en).toMatch(/1871, a private print/);
     expect([value('WB'),value('MA-I'),value('IM'),value('FW'),value('NW'),value('PHG'),value('WL')]).toEqual(['1876','1878','1882','1882','1895','1896','1896']);
     expect(oeuvre.works.DD.dating).toBeUndefined();
     // Every batch of claims is a source of its own.
     expect(new Set(Object.values(oeuvre.works).filter(work=>work.dating).map(work=>chronology.situations[work.dating].sources[0])))
-      .toEqual(new Set(['tree-first-publication','tree-first-publication-2026-12-24','tree-first-publication-2026-12-24-munich','tree-first-publication-2026-12-25','tree-first-publication-2026-12-25-human-all-too-human','tree-first-publication-2026-12-25-vienna','tree-first-publication-2026-12-25-antichrist-correction','tree-first-publication-2026-12-26-vienna']));
+      .toEqual(new Set(['tree-first-publication','tree-first-publication-2026-12-24','tree-first-publication-2026-12-24-munich','tree-first-publication-2026-12-25','tree-first-publication-2026-12-25-human-all-too-human','tree-first-publication-2026-12-25-vienna','tree-first-publication-2026-12-25-antichrist-correction','tree-first-publication-2026-12-26-vienna','tree-first-publication-2026-12-26-in-parts']));
     expect(chronology.situations[oeuvre.works.GM.dating].note.en).toMatch(/1892 second-edition/);
   });
   it('addresses two works one volume printed first, each from its own map, and a chapter without numbers as one unit (TOS-D-0112)',()=>{
@@ -179,6 +185,46 @@ describe('the first-edition route of the addresses (TOS-D-0106)',()=>{
     const witness=name=>witnessOf('X',{work:'x'},{claim:name,stage:'first',edition:'tos.edition.a'},{claims,editions,revision:'0'.repeat(40)}).witness;
     expect(witness('two')).toMatchObject({first:true,claim:'two'});
     expect(()=>witness('one')).toThrow('X: two corrects one; name the claim that stands');
+  });
+  it('addresses a work that first came out in parts print by print, each with its own date (TOS-D-0114)',()=>{
+    const dating=item=>{const {value,interval}=chronology.situations[item.dating].dating;return value??[interval.start,interval.end];};
+    const listed=siglum=>oeuvre.works[siglum].prints.map(print=>[print.id,dating(print),planted[`${siglum}-${print.id}`].units]);
+    // The first lecture stands in two volumes of the journal; its address is the print it began in.
+    expect(listed('BA')).toEqual([['1893','1893-12-30',['BA-1']],['1894',['1894-01-06','1894-05-12'],['BA-2','BA-3','BA-4','BA-5','BA-vorrede-1']]]);
+    expect(listed('CV')).toEqual([['1895','1895-03-30',['CV-der-griechische-staat-1']],
+      ['1896','1896',['CV-homers-wettkampf-1','CV-zukunft-unserer-bildungsanstalten-1','CV-schopenhauerische-philosophie-1']],['1921','1921',['CV-pathos-der-wahrheit-1']]]);
+    // The work's own dating runs from the first print to the last; what was added later is a stratum beside it.
+    expect([dating(oeuvre.works.BA),dating(oeuvre.works.CV)]).toEqual([['1893-12-30','1894-05-12'],['1895-03-30','1921']]);
+    expect(oeuvre.works.BA.strata.map(stratum=>[stratum.id,dating(stratum),planted['BA-1903'].units])).toEqual([['1903','1903',['BA-einleitung-1']]]);
+    for(const siglum of ['BA','CV'])for(const key of ['witness','addresses'])expect(oeuvre.works[siglum][key]).toBeUndefined();
+    expect(planted['BA-1894']).toMatchObject({siglum:'BA',print:'1894',covers:'headed',review:{authority:'proposed_unreviewed',human:false},witness:{first:true}});
+    expect(planted['BA-1894'].skipped).toBeUndefined();
+  });
+  it('names what is wrong with a print: its year, claim, dating, units, and a witness beside it',()=>{
+    const file=planted['BA-1894'];
+    expect(changed(()=>{},{...planted,'BA-1894':{...file,units:['BA-1',...file.units]}})).toEqual(['work BA: print 1894: BA-1 already has a first print']);
+    expect(changed(()=>{},{...planted,'BA-1903':{...planted['BA-1903'],units:['BA-5']}})).toEqual(['work BA: stratum 1903: BA-5 already has a first print']);
+    expect(changed(()=>{},{...planted,'BA-1894':{...file,print:'1895'}})).toEqual(['work BA: print 1894: addresses: print 1895 is not 1894']);
+    expect(changed(copy=>{delete copy.works.BA.prints[0].dating;})).toEqual(['work BA: print 1893: needs its dating']);
+    expect(changed(copy=>{copy.works.BA.prints.push(copy.works.BA.prints[1]);})).toContain('work BA: print 1894: id');
+    expect(changed(copy=>{copy.works.BA.prints[0].witness.claim=copy.works.BA.strata[0].witness.claim;})).toContain('work BA: print 1893: witness: a print cites the claim of the work’s first publication');
+    expect(changed(copy=>{copy.works.CV.witness=copy.works.CV.prints[0].witness;})).toContain('work CV: witness beside prints that have their own');
+    expect(changed(copy=>{copy.works.CV.prints=[];})).toContain('work CV: prints: a list, or absent');
+  });
+  it('plants the prints a claim names, all of them, in its order, and lets a series go on only from a print before it',()=>{
+    const unit=(unit_key,index)=>({unit_key,unit_sequence:index+1,sequence:index+1,source_page:index+1});
+    const mapped=(name,keys,run={})=>({schema_version:'tos_source_unit_page_map_v1',map_id:`tos.map.${name}`,work_ref:'tos.work.friedrich-nietzsche.x',edition_ref:`tos.edition.${name}`,witness:{item_ref:`tos.item.${name}`},status:'proposed',review_status:'unreviewed',method:{human_repeat_performed:false},
+      series:[{series_key:'main',series_sequence:1,label_kind:'printed_title',unit_starts:keys.map(unit),...run}]});
+    const maps={'a.json':mapped('a',['1']),'b.json':mapped('b',['2','3'],{continues_map_ref:'tos.map.a'})};
+    const stages=[{stage:'begins',date:'1893-12-30',edition_ref:'tos.edition.a'},{stage:'goes_on',date:'1894-01-06',edition_ref:'tos.edition.b'},{stage:'ends',date:'1894-05-12',edition_ref:'tos.edition.b'}];
+    const prints=[{id:'1893',edition:'tos.edition.a',map:'a.json'},{id:'1894',edition:'tos.edition.b',map:'b.json'}],editions={'tos.edition.a':{home:'a'},'tos.edition.b':{home:'b'}};
+    const plantIt=({route=prints,claimed=stages,read=maps}={})=>printsOf('X',{work:'x'},{claim:'c',prints:route},{claims:{c:{claim_id:'c',subject_ref:'tos.work.friedrich-nietzsche.x',object:{stages:claimed}}},editions,revision:'0'.repeat(40),readMap:path=>JSON.stringify(read[path])});
+    expect(plantIt().prints.map(print=>[print.id,print.witness.stages,print.addresses.units,print.addresses.skipped])).toEqual([['1893',['begins'],['X-1'],undefined],['1894',['goes_on','ends'],['X-2','X-3'],undefined]]);
+    expect(()=>plantIt({route:prints.slice(0,1)})).toThrow('X: the stages of c name tos.edition.a, tos.edition.b, the route tos.edition.a');
+    expect(()=>plantIt({route:[...prints].reverse()})).toThrow('the route tos.edition.b, tos.edition.a');
+    expect(()=>plantIt({route:[prints[0],{...prints[1],id:'1895'}]})).toThrow('X, 1895: the stages of tos.edition.b are dated 1894-01-06, 1894-05-12');
+    expect(()=>plantIt({read:{...maps,'b.json':mapped('b',['2'],{continues_map_ref:'tos.map.z'})}})).toThrow('goes on from tos.map.z, and the route names no such map before it');
+    expect(()=>plantIt({read:{...maps,'b.json':{...maps['b.json'],work_ref:'tos.work.friedrich-nietzsche.y'}}})).toThrow('b.json maps tos.work.friedrich-nietzsche.y');
   });
   it('addresses the parts a later edition printed first from that edition, and dates them by its own claim (TOS-D-0111)',()=>{
     const [stratum,...rest]=oeuvre.works.FW.strata,file=planted['FW-1887'];
@@ -280,10 +326,10 @@ describe('the reading of the seed in the first editions the Tree maps',()=>{
   const first=unit=>reading.places.findIndex(place=>place.unit===unit);
   it('keeps to the criterion, the addresses and the structure maps',()=>{
     expect(readingIssues(reading)).toEqual([]);
-    expect(Object.keys(reading.witnesses)).toEqual(['GT','PHG','WL','DS','HL','SE','WB','MA-I','MA-II-VM','MA-II-WS','M','IM','FW','JGB','MA-I-1886','GT-1886','M-1887','FW-1887','GM','WA','GD','AC','EH','NW']);
+    expect(Object.keys(reading.witnesses)).toEqual(['GT','BA-1893','BA-1894','BA-1903','CV-1895','CV-1896','CV-1921','PHG','WL','DS','HL','SE','WB','MA-I','MA-II-VM','MA-II-WS','M','IM','FW','JGB','MA-I-1886','GT-1886','M-1887','FW-1887','GM','WA','GD','AC','EH','NW']);
   });
   it('reads every work whose units the stand addresses from the Tree, in the order they were written',()=>{
-    const mapped=Object.entries(oeuvre.works).flatMap(([siglum,work])=>work.parts?.map(part=>[part.prefix,part])??[[siglum,work],...(work.strata??[]).map(stratum=>[`${siglum}-${stratum.id}`,stratum])])
+    const mapped=Object.entries(oeuvre.works).flatMap(([siglum,work])=>work.parts?.map(part=>[part.prefix,part])??[[siglum,work],...[...(work.prints??[]),...(work.strata??[])].map(piece=>[`${siglum}-${piece.id}`,piece])])
       .filter(([,work])=>work.witness?.state==='mapped').map(([siglum])=>siglum);
     expect([...Object.keys(reading.witnesses)].sort()).toEqual([...mapped].sort());
     const order=Object.keys(reading.witnesses);
@@ -292,7 +338,7 @@ describe('the reading of the seed in the first editions the Tree maps',()=>{
   it('counts where the word stands as a participle or an agent noun, and where it only recognises',()=>{
     const counts=readingCounts(reading);
     expect(Object.fromEntries(Object.entries(counts).map(([siglum,senses])=>[siglum,senses.knowing?.figure??0])))
-      .toEqual({GT:0,PHG:0,WL:0,DS:0,HL:1,SE:0,WB:2,'MA-I':7,'MA-II-VM':2,'MA-II-WS':1,M:3,IM:0,FW:14,JGB:6,'MA-I-1886':0,'GT-1886':0,'M-1887':0,'FW-1887':6,GM:6,WA:0,GD:2,AC:2,EH:0,NW:0});
+      .toEqual({GT:0,'BA-1893':0,'BA-1894':0,'BA-1903':0,'CV-1895':0,'CV-1896':0,'CV-1921':1,PHG:0,WL:0,DS:0,HL:1,SE:0,WB:2,'MA-I':7,'MA-II-VM':2,'MA-II-WS':1,M:3,IM:0,FW:14,JGB:6,'MA-I-1886':0,'GT-1886':0,'M-1887':0,'FW-1887':6,GM:6,WA:0,GD:2,AC:2,EH:0,NW:0});
     expect(counts.JGB.recognising).toEqual({act:5});
   });
   it('refuses a unit that cannot stand on the page, an unknown unit, an ungathered word and another scan',()=>{
@@ -316,6 +362,19 @@ describe('the reading of the seed in the first editions the Tree maps',()=>{
     expect(readingIssues(change(at,{unit:'FW-342',page:270})).join()).toMatch(/FW-342.*is not addressed/);
     // The pages of books I–IV, printed before, were not read again in this edition.
     expect(readingIssues(change(at,{page:100})).join()).toMatch(/outside the pages read/);
+  });
+  it('reads a unit printed in instalments on the pages of each, and never on the pages between them',()=>{
+    const {starts,addressed}=mappedStarts('BA-1894'),at=unit=>starts.filter(([name])=>name===unit).map(([,from,to])=>[from,to]);
+    // The first lecture began in the volume before and is addressed there; this volume holds its end.
+    expect([at('BA-1'),at('BA-2'),at('BA-4')]).toEqual([[[12,17]],[[15,17],[35,36],[44,46]],[[92,94],[145,149]]]);
+    expect([planted['BA-1894'].units.includes('BA-1'),addressed.has('BA-1')]).toEqual([false,true]);
+    const place=first('BA-4');
+    expect(reading.places[place]).toMatchObject({siglum:'BA-1894',page:93});
+    expect(readingIssues(change(place,{page:62})).join()).toMatch(/BA-4.*does not stand on this page/);
+    expect(readingIssues(change(place,{page:100})).join()).toMatch(/outside the pages read/);
+    expect(readingIssues(change(first('BA-1'),{page:16})).join()).toMatch(/BA-1, page 16.*does not stand on this page/);
+    // The one place of the figure in these two works: the animal that knows, in the first preface.
+    expect(reading.places.filter(item=>/^(BA|CV)/.test(item.siglum)&&item.words.some(word=>knowerForm(word)==='figure'))).toEqual([{siglum:'CV-1921',unit:'CV-pathos-der-wahrheit-1',page:160,words:['erkennendes'],sense:'knowing'}]);
   });
   it('names an unnumbered piece by its heading, and never a place with neither unit nor piece',()=>{
     expect([...new Set(reading.places.filter(place=>place.piece).map(place=>`${place.siglum}: ${place.piece}`))]).toEqual([
