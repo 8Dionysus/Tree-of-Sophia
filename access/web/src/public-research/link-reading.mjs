@@ -174,7 +174,7 @@ function followGrounds(box,cases,fragments,locale,link){
       chosen[at]=lists[at].indexOf(matches[0]);original=!!saved.original;
       active=null;choose(at,false);
     }
-    if(saved.reveal){active.reveal='words';link.reveal?.(active);}
+    if(saved.reveal){active.reveal=saved.reveal==='layout'?'layout':'words';link.reveal?.(active);}
     return true;
   },snapshot(){return {token:active.token,original};}};
 }

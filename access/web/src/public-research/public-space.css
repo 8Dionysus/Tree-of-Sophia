@@ -1034,10 +1034,12 @@
 #tree button:is(.ps-link-row-verb,.ps-link-row-end):hover{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#d6b37a88}
 #tree button:is(.ps-link-row-verb,.ps-link-row-end):focus-visible{outline:2px solid #d6b37a;outline-offset:2px}
 @media(min-width:761px) and (max-width:1100px){
-  #tree .ps-bench{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1.3fr) minmax(0,1fr)}
+  #tree .ps-bench[data-card=node]{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1.3fr) minmax(0,1fr)}
   #tree .ps-bench-step[data-step=comparison]{grid-column:1/-1;border-top:1px solid var(--ps-line);border-right:0}
 }
-@media(max-width:760px){
+/* With little vertical room the title and index can consume a whole
+   column. Let the text and its heading scroll together. */
+@media(max-width:760px),(max-height:640px){
   #tree.pr-public-space[data-bench=true] .ps-column{top:calc(var(--rb-h,56px) + 6px);left:6px;right:6px;bottom:6px;max-height:none;overflow-y:auto}
   #tree .ps-column[data-bench=true]>.ps-panel-content{overflow:visible}
   #tree .ps-bench,#tree .ps-bench[data-card=edge]{display:block;height:auto}
@@ -1524,6 +1526,7 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
 /* On a phone the Tree's strip (sound, help, decisions: shell.mjs) docks in the tool bar, beside the fold, rather than
    floating over the map as a fourth band; the shell sizes this place to itself through --tos-strip-w. */
 #tree .ps-footer .ps-strip-dock{display:none}
+#tree .reading-top>.ps-strip-dock{flex:none;width:var(--tos-strip-w,0px);height:var(--tos-tap)}
 @media(max-width:760px){
   #tree .ps-footer:is(*,[data-open=true]) .footer-tools>.ps-strip-dock.ps-strip-dock{display:block;order:3;flex:none;width:var(--tos-strip-w,0px);height:var(--tos-tap);padding:0;margin-left:auto}
   #tree .ps-footer .footer-tools>.ps-strip-dock~.ps-tools-more{margin-left:0}

@@ -2294,17 +2294,23 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         if(linkReading?.current!==focus||destroyed||reading.hidden||!columnOpen||selectedEdge!==id)return;
         const section=panelContent.querySelector('.ps-grounded'),quote=section?.querySelector('.ps-fragment-text');
         if(!quote)return;
-        const inset=8,top=panelTop.getBoundingClientRect().bottom,bottom=reading.getBoundingClientRect().bottom-inset;
+        const tray=section.closest('.ps-bench-tray');
+        const view=tray&&getComputedStyle(tray).overflowY==='auto'?tray:reading;
+        const inset=8,frame=view.getBoundingClientRect(),bottom=frame.bottom-inset;
+        const top=view===reading?panelTop.getBoundingClientRect().bottom:frame.top;
         const start=section.getBoundingClientRect().top;
         const excerpt=quote.getBoundingClientRect(),room=bottom-top;
         const end=section.querySelector('.ps-fragment-map')?.getBoundingClientRect().bottom??excerpt.bottom;
-        if(end<=bottom||start<top)return;
+        const refit=focus.reveal==='layout';
+        followOnTurn=true;
+        if(start>=top&&end<=bottom)return;
+        if(!refit&&start<top)return;
         const claim=section.closest('.ps-link-reading').getBoundingClientRect().top;
         // Switching readings asks for the argument. A step or a saved link asks for
         // the words. Measure the passage so two phrases in it share a stable row.
         const argument=focus.reveal==='claim';
         const height=argument?start-claim:excerpt.bottom-start;
-        if(height>room&&!desktop()&&!sheetFull){
+        if(height>room&&!bench&&!desktop()&&!sheetFull){
           raiseSheet(true);
           reveal(focus);
           return;
@@ -2314,9 +2320,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
           const words=quote.querySelector('mark')?.getBoundingClientRect()??excerpt;
           anchor=(words.bottom-start<=room?start:words.top)-inset;
         }
-        if(anchor-top<1)return;
-        followingGround=true;
-        reading.scrollBy({top:anchor-top,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        const delta=anchor-top;
+        if((refit?Math.abs(delta):delta)<1)return;
+        followingGround=view===reading;
+        const instant=refit||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        view.scrollBy({top:delta,behavior:instant?'instant':'smooth'});
       });
       const point=(focus,stars)=>{
         if(linkReading?.current!==focus||selectedEdge!==id||destroyed)return;
@@ -2634,10 +2642,29 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   // The card of a chosen star or link expands over the whole space (space-bench.mjs): the source, its reading and its
   // comparison side by side, the reader's own work with the comparison. The workbench itself lives in bench/.
-  let bench=false;
+  let bench=false,foldedLink=null;
   // The open card folds back to the sky; the folded one spreads over the whole space.
   const benchIcon=open=>iconMarkup(open?'benchClose':'benchOpen',18);
-  function toggleBench(open=!bench){bench=open;renderColumn();panelBench.focus({preventScroll:true});sky?.refresh();}
+  function toggleBench(open=!bench){
+    // The wide view inserts two whole cards around a link. Only follow the
+    // citation into it if the reader was actually looking at those words.
+    const focus=linkReading?.current;
+    const quote=open&&focus&&panelContent.querySelector('.ps-grounded .ps-fragment-text');
+    const words=quote&&(quote.querySelector('mark')??quote).getBoundingClientRect();
+    const visible=!!words&&words.bottom>panelTop.getBoundingClientRect().bottom&&words.top<reading.getBoundingClientRect().bottom;
+    const same=!open&&focus&&foldedLink&&foldedLink.token===focus.token&&foldedLink.original===focus.original&&
+      foldedLink.width===shell.clientWidth&&foldedLink.height===shell.clientHeight;
+    if(open&&focus)foldedLink={...linkReading.snapshot(),visible,scroll:reading.scrollTop,width:shell.clientWidth,height:shell.clientHeight};
+    bench=open;
+    renderColumn(open?visible:!same);
+    if(!open&&focus){
+      followingGround=true;
+      reading.scrollTop=same?foldedLink.scroll:0;
+      if(same)followOnTurn=foldedLink.visible;
+      foldedLink=null;
+    }
+    panelBench.focus({preventScroll:true});sky?.refresh();
+  }
   // A card drawn again for the same star keeps each tray where the reader left it.
   const benchTrays=()=>new Map([...panelContent.querySelectorAll('.ps-bench-tray')].map(tray=>[tray.parentElement.dataset.step,tray.scrollTop]));
   // One end of a link on the bench: the star itself, in its own words, beside the other end.
@@ -2737,13 +2764,14 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     }
     trailBar.append(step('←',t('trailBackWord'),t('trailBack'),-1),crumbs,step('→',t('trailForwardWord'),t('trailForward'),1));
   }
-  function renderColumn(){
+  function renderColumn(revealWords=false){
     if(destroyed)return;
     pointFromCard(null);
     const mode=columnMode(),wide=desktop();shell.dataset.column=mode;reading.dataset.mode=mode;
     // A card for another star or link opens at its top, however it was chosen: from the map, a search, a route or a card.
     const subject=mode==='node'?`node:${selected}`:mode==='edge'?`edge:${selectedEdge}`:mode;
     const subjectChanged=subject!==columnSubject;
+    if(subjectChanged)foldedLink=null;
     if(subject!==columnSubject){const fresh=columnSubject&&(mode==='node'||mode==='edge');columnSubject=subject;if(fresh){reading.scrollTop=0;requestAnimationFrame(()=>{if(columnSubject===subject)reading.scrollTop=0;});}}
     if(mode==='personal'){shell.dataset.bench='false';reading.hidden=true;columnTab.hidden=true;shell.dataset.reading='true';shell.dataset.columnOpen='true';return;}
     // A wide screen shows the column or a tab to reopen it; a narrow screen always keeps the sheet's top bar.
@@ -2763,13 +2791,17 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     for(const [node,key] of [[panelCompare,'compareWith'],[panelConnect,'connectWith']]){node.setAttribute('aria-label',t(key));setHint(node,t(key));}
     shell.dataset.bench=String(bench);reading.dataset.bench=String(bench);panelBench.hidden=!benchable;panelBench.innerHTML=benchIcon(bench);panelAdd.hidden=!benchable;paintBenchAdd();
     panelBench.setAttribute('aria-pressed',String(bench));panelBench.setAttribute('aria-label',t(bench?'closeBench':'openBench'));setHint(panelBench,t(bench?'closeBench':'openBench'),'F');
+    // Keep sound and help off the text of the middle column.
+    const dock=bench&&wide?panelTop:footerTools;
+    if(stripDock.parentNode!==dock)dock.insertBefore(stripDock,dock===panelTop?panelTools:toolsMore);
     const trays=bench&&!subjectChanged?benchTrays():null;
     delete panelContent.dataset.termWorks;delete panelContent.dataset.termNode;
     renderRoutes();renderLensControls(mode);
     const saved=!subjectChanged&&linkReading?.snapshot();
+    followOnTurn=!!saved&&revealWords;
     linkReading=null;
     if(mode==='overview')renderWelcome();else if(mode==='route')renderStepNode();else if(mode==='node'){renderNode(selected);paintAgentsHere(selected);}else if(mode==='edge')renderEdge(selectedEdge);else if(mode==='measure')renderMeasure();
-    if(saved)linkReading?.restore(saved);
+    if(saved)linkReading?.restore({...saved,reveal:revealWords?'layout':false});
     if(bench)openBench(mode,trays);
     // The scale of time shows the chosen move's author's life, so a new choice redraws its strip.
     if(measuredLens(lens)&&scaleChoice!==selected)refreshSky();
@@ -2792,13 +2824,16 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function toggleSheet(){if(desktop()){reading.scrollTo?.({top:0,behavior:'smooth'});return;}if(sheetFull){sheetFull=false;reading.scrollTop=0;renderColumn();return;}const wasOpen=columnOpen;columnOpen=!columnOpen;renderColumn();refitAfter(wasOpen);}
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
-  let sheetFull=false,followingGround=false;
+  let sheetFull=false,followingGround=false,followOnTurn=false;
   // A guided scroll must not change the sheet height midway to its destination.
-  const releaseGround=()=>{followingGround=false;};
+  const releaseGround=event=>{
+    followingGround=false;
+    if(event.type!=='scrollend')followOnTurn=false;
+  };
   for(const event of ['pointerdown','keydown','wheel','scrollend'])
     reading.addEventListener(event,releaseGround,{capture:true,passive:true});
   reading.addEventListener('scroll',()=>{
-    if(followingGround||sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;
+    if(bench||followingGround||sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;
     // Auto-expansion is part of the scroll. Keep the text under the finger:
     // a moving button can otherwise deliver a tap to the illustration below.
     const top=reading.getBoundingClientRect().top,scroll=reading.scrollTop;
@@ -3027,7 +3062,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // The map opens at its full width: the column comes with a chosen star, link or route, and the routes wait behind their tab.
   function syncInitialRouteDock(){
     for(const bar of [lensRail,footer,mapTools])bar.toggleAttribute('data-app-keep-out',!desktop());
-    columnOpen=columnMode()!=='overview';renderColumn();sky?.refresh();
+    columnOpen=columnMode()!=='overview';renderColumn(followOnTurn);sky?.refresh();
   }
   function startRoute(item){measureOpen=false;
     routeDockTouched=true;browsingRoutes=false;personal.hidden=true;columnOpen=true;
@@ -3444,7 +3479,16 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   };
   const openLaneByKey=event=>{if((event.key==='Enter'||event.key===' ')&&event.target.closest?.('.tree-cluster[data-ref]')){event.preventDefault();openLane(event);}};
   shell.addEventListener('click',openLane);shell.addEventListener('keydown',openLaneByKey);
-  let refitFrame=0;const refitScale=()=>{placeControls();if(!measuredLens(lens))return;cancelAnimationFrame(refitFrame);refitFrame=requestAnimationFrame(frameSky);};
+  let refitFrame=0,portrait=innerHeight>=innerWidth;
+  const refitScale=()=>{
+    placeControls();
+    if(portrait!==(innerHeight>=innerWidth)){
+      portrait=!portrait;
+      if(followOnTurn&&linkReading)linkReading.restore({...linkReading.snapshot(),reveal:'layout'});
+    }
+    if(!measuredLens(lens))return;
+    cancelAnimationFrame(refitFrame);refitFrame=requestAnimationFrame(frameSky);
+  };
   window.addEventListener('resize',refitScale);
   const viewParams=new URLSearchParams(location.search),savedRoute=viewParams.get('treeRoute'),savedStep=Number(viewParams.get('treeStep'));
   const restoredRoute=routeItems().find(item=>`${item.source}:${item.id}`===savedRoute);
