@@ -193,6 +193,21 @@ epilogue of two poems, which are its stratum. Fifteen first editions are now map
 the stand has 3121 units, and twenty-two works and parts are dated. The second
 volume of 1886 has a preface of its own, which stays without an address.
 
+### *Idyllen aus Messina*, *Der Antichrist*, *Nietzsche contra Wagner* (2026-12-25)
+
+The Austrian National Library shows the journal volume of 1882 and volume VIII of the
+works of 1895. The second is the first edition of *Der Antichrist* and the first one of
+*Nietzsche contra Wagner* on sale; how the Tree holds such a volume is
+[TOS-D-0112](TOS-D-0112-volumes-that-first-print-several-works.md). The three works add
+8, 63 and 18 units. Eighteen first editions are now mapped, the stand has 3210 units,
+and twenty-four works and parts are dated. No work rests on a later edition alone any
+more.
+
+The Tree's claim of July calls the print of 1895 posthumous, and Nietzsche died in 1900.
+The stand quotes a claim's warning word for word. It does not change the quotation; its
+own remark follows it and names the words it answers. When the Tree corrects the claim,
+planting stops until the remark is removed, so the remark cannot outlive its reason.
+
 ## Options Considered
 
 Planting the core of the thought straight from a search for *Erkennende* would
@@ -324,6 +339,14 @@ with the page images. The book adds 96 places with 135 words, of which 116 name
 knowing. The preface of 1886 has one place, in its fourth section, and the epilogue
 none. The record now holds 545 places with 739 words.
 
+The volume of 1895 and the pages of the *Idyllen* were read on the same day with two
+passes, which agree on every one of the words. *Der Antichrist* adds 17 places with 19
+words, of which 14 name knowing. *Nietzsche contra Wagner* adds three words, all
+*Erkenntniss*, and each stands in a chapter taken from an earlier book. The eight poems
+hold none. Both places of the figure, the five words that only recognise and the three
+of *Nietzsche contra Wagner* were compared with the page images. The record now holds
+565 places with 761 words.
+
 What the record shows is an order in time, not yet a reading. In the works read,
 *der Erkennende* names a person first in *Richard Wagner in Bayreuth* (5, 10),
 five years before *Morgenröthe* (450, 459, 550), where the twelve works read
@@ -336,9 +359,10 @@ the two: the figure is a person twice (107, 252) and five times a participle
 beside another noun (18, a quotation; 32, 251, 254, 618). Of the mapped works *Die
 fröhliche Wissenschaft* names the figure most often: fourteen times in eleven
 sections, one of them beside another noun (107). Its parts of 1887 add six in five
-sections (343, 344, 351, 355, 380). The order can still change: the first edition
-of IM is missing, and the notebooks have no first editions. No person has reviewed
-the reading.
+sections (343, 344, 351, 355, 380). *Der Antichrist* names a person twice (13, 38),
+the second time counting Nietzsche among all who know. Of the books Nietzsche
+put on sale, only the preface to the second volume of *Menschliches* is unread; the
+notebooks have no first editions. No person has reviewed the reading.
 
 ## Source Surfaces
 
@@ -346,7 +370,7 @@ the reading.
 - `bonsai/knower/`, including `addresses/JGB.json`
 - read from the Tree: `ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl`,
   the edition records under `ToS/source-witnesses/`, the structure maps of the
-  fifteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
+  eighteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
   (1908), and of the later editions of *Die Geburt der Tragödie* (1886),
   *Menschliches, Allzumenschliches* I (1886), *Morgenröthe* (1887) and
   *Die fröhliche Wissenschaft* (1887),

@@ -1,0 +1,37 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "IM",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.source-unit-page-map.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882",
+   "path": "ToS/source-witnesses/works/friedrich-nietzsche/idyllen-aus-messina/expressions/de-internationale-monatsschrift-1882/editions/internationale-monatsschrift-1-chemnitz-schmeitzner-1882/items/onb-abo-page-images/structure/unit-page-map.json",
+   "sha256": "5241804bbbd5a07dc24b9203af4fed0c45827bcb5bd92c48a80a9dbe13a7b4d5",
+   "revision": "bdf0105e9c5e90ac79c9ac21678b4e0b57a3b2d8"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882",
+  "first": true,
+  "claim": "tos.claim.work.idyllen-aus-messina.first-publication-chronology",
+  "stage": "schmeitzner_journal_print",
+  "item": "tos.item.friedrich-nietzsche.idyllen-aus-messina.de-internationale-monatsschrift-1882.onb-abo-page-images",
+  "epistemic_status": "reported",
+  "review_status": "unreviewed"
+ },
+ "covers": "headed",
+ "review": {
+  "authority": "proposed_unreviewed",
+  "human": false
+ },
+ "units": [
+  "IM-1",
+  "IM-2",
+  "IM-3",
+  "IM-4",
+  "IM-5",
+  "IM-6",
+  "IM-7",
+  "IM-8"
+ ]
+}

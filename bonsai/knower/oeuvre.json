@@ -1716,9 +1716,18 @@
    },
    "work": "idyllen-aus-messina",
    "placement": {
-    "ru": "Напечатаны в журнале в 1882 г.",
-    "en": "Printed in a journal in 1882."
-   }
+    "ru": "Восемь стихотворений, напечатаны в «Internationale Monatsschrift» в 1882 г.",
+    "en": "Eight poems, printed in the Internationale Monatsschrift in 1882."
+   },
+   "witness": {
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.idyllen-aus-messina.internationale-monatsschrift-1-chemnitz-schmeitzner-1882",
+    "first": true,
+    "claim": "tos.claim.work.idyllen-aus-messina.first-publication-chronology",
+    "stage": "schmeitzner_journal_print"
+   },
+   "addresses": "addresses/IM.json",
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-im"
   },
   "FW": {
    "category": "published",
@@ -1982,9 +1991,18 @@
    },
    "work": "nietzsche-contra-wagner",
    "placement": {
-    "ru": "Составлено в конце 1888 г.; частный тираж не был разослан.",
-    "en": "Compiled at the end of 1888; the private print was not sent out."
-   }
+    "ru": "Составлено в конце 1888 г.; частный тираж не был разослан. В продаже впервые в 1895 г., в одном томе с «Антихристом».",
+    "en": "Compiled at the end of 1888; the private print was not sent out. First sold in 1895, in one volume with The Antichrist."
+   },
+   "witness": {
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895",
+    "first": true,
+    "claim": "tos.claim.work.nietzsche-contra-wagner.first-publication-chronology",
+    "stage": "koegel_naumann_first_public_print"
+   },
+   "addresses": "addresses/NW.json",
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-nw"
   },
   "AC": {
    "category": "authorized-manuscript",
@@ -1996,15 +2014,18 @@
    },
    "work": "der-antichrist",
    "placement": {
-    "ru": "Завершено в 1888 г.; издано посмертно.",
-    "en": "Completed in 1888; published posthumously."
+    "ru": "Завершено в 1888 г.; первое издание — 1895 г., подготовлено Фрицем Кёгелем, который опустил несколько слов и строк.",
+    "en": "Completed in 1888; first edition 1895, prepared by Fritz Koegel, who left out a few words and lines."
    },
    "witness": {
-    "state": "later",
-    "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1906",
-    "first": false,
-    "claim": "tos.claim.work.der-antichrist.first-publication-chronology"
+    "state": "mapped",
+    "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895",
+    "first": true,
+    "claim": "tos.claim.work.der-antichrist.first-publication-chronology",
+    "stage": "koegel_naumann_first_print",
+    "title_page": "tos.claim.edition.nietzsches-werke-band-8-naumann-1895.title-page-year"
    },
+   "addresses": "addresses/AC.json",
    "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ac"
   },
   "EH": {
