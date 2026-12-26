@@ -3479,11 +3479,12 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   };
   const openLaneByKey=event=>{if((event.key==='Enter'||event.key===' ')&&event.target.closest?.('.tree-cluster[data-ref]')){event.preventDefault();openLane(event);}};
   shell.addEventListener('click',openLane);shell.addEventListener('keydown',openLaneByKey);
-  let refitFrame=0,portrait=innerHeight>=innerWidth;
+  let refitFrame=0,portrait=window.innerHeight>=window.innerWidth;
   const refitScale=()=>{
     placeControls();
-    if(portrait!==(innerHeight>=innerWidth)){
-      portrait=!portrait;
+    const upright=window.innerHeight>=window.innerWidth;
+    if(portrait!==upright){
+      portrait=upright;
       if(followOnTurn&&linkReading)linkReading.restore({...linkReading.snapshot(),reveal:'layout'});
     }
     if(!measuredLens(lens))return;
