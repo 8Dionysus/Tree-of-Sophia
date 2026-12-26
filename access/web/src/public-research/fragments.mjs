@@ -275,7 +275,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     close.addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{
       if(!reader||dialog.open)return;
-      chapterRequests.cancel();reader.voice.stop();reader.releasePlace?.();reader.current=null;
+      reader.voice.stop();reader.releasePlace?.();reader.current=null;
     });
     reader={dialog,titles,body,foot,previous,next,close,listen,pace,voiceLine,current:null,data:null,voice:null};
     reader.voice=createChapterVoice({...androidBuild&&localChapterSpeech(),light:sentence=>lightSentence(reader,sentence),onState:value=>paintVoice(reader,value)});
@@ -313,8 +313,11 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     view.voiceLine.textContent=state==='idle'?'':`${words('voiceSentence').replace('{0}',String(index+1)).replace('{1}',String(total))}${voiced?(androidBuild?` · ${words('voiceSynthetic')}`:''):` · ${words('voiceSilent')}`}`;
   }
   async function showChapter(key,cite=null,reading=null){
-    const view=parallel(),current=chapterRequests.begin(),[data,info]=await Promise.all([chapter(key),witnesses()]);
-    if(!current()||reader!==view||reading&&!reading.active())return;
+    const view=parallel(),navigating=view.dialog.open,current=chapterRequests.begin();
+    const [data,info]=await Promise.all([chapter(key),witnesses()]);
+    // The open flag changes immediately. By the time the close event fires a
+    // cached chapter may have resolved or the reader may have requested a new one.
+    if(!current()||reader!==view||(navigating&&!view.dialog.open)||(reading&&!reading.active()))return;
     if(cite?.q)cite=locateQuotation(cite,data)??cite;
     view.current={key,cite,reading};view.data=data;
     // The translation chosen on the reading map follows the reader across chapters.
