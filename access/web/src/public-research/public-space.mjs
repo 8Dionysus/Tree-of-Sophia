@@ -1,6 +1,6 @@
 import {touchControls} from '../view-gestures.mjs';
 import {preparedFog} from './map-preparation.mjs';
-import {downloadText} from '../platform/android.mjs';
+import {copyText,downloadText,shareableUrl} from '../platform/android.mjs';
 import {PUBLIC_LOCALES,LOCALE_NAMES,resolveLocale,copyLocale,localeText,localeValue} from './locale.mjs';
 import {mountConstructorSky} from '../../constructor/sky.mjs';
 import {LENSES, RELATIONS, lensHasStars, makeLensView, shortestPath} from '../../constructor/atlas-view.mjs';
@@ -129,7 +129,7 @@ export function toggleResearchFullscreen(host,doc=document){
 }
 
 /** A public adapter over the existing constructor scene and its Rust graph owner. */
-export async function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',library,bindings=new Map(),documentBindings=new Map(),groundTargets=()=>[],routeGroundTargets=()=>null,graphPredecessors=[],api,workspace,shelf,question,saveState,status,personalOwnerRoot,agentOwnerRoot,journeys=[],index=null,controlPrefs=null}={}){
+export async function mountPublicResearchSpace({host,header,profile,locale=()=> 'ru',library,bindings=new Map(),documentBindings=new Map(),groundTargets=()=>[],routeGroundTargets=()=>null,graphPredecessors=[],api,workspace,shelf,question,addToQuestion,saveState,status,personalOwnerRoot,agentOwnerRoot,journeys=[],index=null,controlPrefs=null}={}){
   if(!host||!library||!api)throw new TypeError('The public space needs a host, library, and reader API.');
   // Antiquity calls its authored routes branches, as the earlier tree did.
   const profileWords={antiquity:{ru:{routes:'Ветви',stepName:'Ход',backToRoute:'назад к ветви',routeNext:'Следующий ход',routePrevious:'Предыдущий ход'},en:{routes:'Branches',stepName:'Move',backToRoute:'back to the branch',routeNext:'Next move',routePrevious:'Previous move'}}}[profile]??{};
@@ -145,9 +145,10 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   api.reader?.setSelectionActions?.(standOrigin?.readerActions??[]);
   const materials=materialMap(library),atlas=library.atlas??{},routes=library.space?.routes??atlas.routes??[];
   const mediaView=createMediaView({t,locale,hint:(element,text)=>setHint(element,text)});
-  const core=library.space?.core,coreView=core?createCoreView({core,renderings:bonsaiFor(profile)?.renderings,locale,fragments,signOf:materialId=>signOf(previewMaterials.get(materialId)),hint:(element,text)=>setHint(element,text),onNode:id=>previewMaterial(id),onRelation:id=>selectEdge(drawnRelation(id)),onAction:detail=>coreAction(detail),onRoute:id=>{const item=routeItems().find(item=>item.id===id);if(item)startRoute(item);}}):null;
+  const materialTitle=id=>materials.get(id)?.title;
+  const core=library.space?.core,coreView=core?createCoreView({core,materialTitle,renderings:bonsaiFor(profile)?.renderings,locale,fragments,signOf:materialId=>signOf(previewMaterials.get(materialId)),hint:(element,text)=>setHint(element,text),onNode:id=>previewMaterial(id),onRelation:id=>selectEdge(drawnRelation(id)),onAction:detail=>coreAction(detail),onRoute:id=>{const item=routeItems().find(item=>item.id===id);if(item)startRoute(item);}}):null;
   // The book reads the same core: its own words lead and the book's places stand beside them.
-  const coreBook=core?createCoreView({core,renderings:bonsaiFor(profile)?.renderings,locale,fragments,signOf:materialId=>signOf(previewMaterials.get(materialId)),hint:(element,text)=>setHint(element,text),onNode:id=>openInBook(index?.resolveId?.(id)??id),onRelation:id=>openInBook(id),onAction:detail=>shell.dispatchEvent(new CustomEvent('public-research-action',{bubbles:true,detail})),onRoute:id=>openInBook(String(id).replace(/^core:/,'')),book:true}):null;
+  const coreBook=core?createCoreView({core,materialTitle,renderings:bonsaiFor(profile)?.renderings,locale,fragments,signOf:materialId=>signOf(previewMaterials.get(materialId)),hint:(element,text)=>setHint(element,text),onNode:id=>openInBook(index?.resolveId?.(id)??id),onRelation:id=>openInBook(id),onAction:detail=>shell.dispatchEvent(new CustomEvent('public-research-action',{bubbles:true,detail})),onRoute:id=>openInBook(String(id).replace(/^core:/,'')),book:true}):null;
   const collectionMaterials=new Map((library.space?.collection??[]).map(item=>[item.materialId??item.id,{...item,id:item.materialId??item.id,kind:({author:'figure',school:'tradition'})[item.kind]??item.kind}]));
   const previewMaterials=new Map([...collectionMaterials,...materials]);
   const entryByLegacyId=new Map([...previewMaterials.values()].map(item=>[item.legacyId??item.id,item]));
@@ -344,7 +345,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // The reading column holds the space's overview, an open branch or route, or the chosen star.
   // On a narrow screen it becomes a sheet whose top bar always stays in reach.
   const reading=el('aside','reading ps-panel ps-column');reading.hidden=true;
-  touchControls(reading,'.ps-column-title,button[data-layer-close],.ps-trail-step,.ps-card-navigation summary,.ps-link-row-verb,.ps-link-row-end,.ps-link-end');
+  touchControls(reading,'.ps-column-title,button[data-layer-close],.ps-trail-step,.ps-card-navigation summary,.ps-link-row-verb,.ps-link-row-end,.ps-link-end,.ps-reading-options button,.ps-ground-step,.ps-grounded .ps-fragment-tools button');
   const panelTop=el('div','reading-top'),panelTitle=button('','eyebrow ps-column-title'),panelClose=button('×','icon');panelClose.setAttribute('aria-label',t('close'));panelClose.dataset.layerClose='';
   // The card of a star or a link expands over the whole screen and folds back beside the sky.
   const panelBench=button('','icon ps-bench-toggle'),panelTools=el('div','ps-column-tools');panelBench.hidden=true;panelBench.addEventListener('click',()=>toggleBench());
@@ -356,7 +357,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   panelTools.append(panelCompare,panelConnect,panelAdd,panelBench,panelClose);panelTop.append(panelTitle,panelTools);
   const panelContent=el('div','ps-panel-content');
   // A card points at the live map. Only a click follows the link or changes the camera.
-  let cardPoint=null;
+  let cardPoint=null,linkReading=null;
   function pointFromCard(target){
     const next=target?.closest?.('[data-card-edge]')??null;
     if(next===cardPoint)return;
@@ -379,10 +380,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     const row=event.target.closest('[data-card-edge]');
     if(!row||!trail?.entry||interaction)return;
     cardVisits.set(trail.entry,{subject:columnSubject,lens,edge:row.dataset.cardEdge,star:row.dataset.cardStar,
+      filter:row.closest('details')?.querySelector('.ps-card-filter')?.value,
       top:row.getBoundingClientRect().top-reading.getBoundingClientRect().top,
       width:shell.clientWidth,height:shell.clientHeight,sheetFull,
       pose:treeView()?sky.capturePose():null,open:!!row.closest('details[open]'),
-      counter:!!panelContent.querySelector('.ps-reading-options button:last-child[aria-pressed=true]'),
+      counter:!linkReading&&!!panelContent.querySelector('.ps-reading-options button:last-child[aria-pressed=true]'),
       keyboard:event.detail===0,verb:!!event.target.closest('.ps-link-row-verb')});
   },true);
   reading.append(panelTop,trailBar,lensControls,deck,panelContent);
@@ -1655,23 +1657,25 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // local to this stand instance, separate from the saved graph and the learning mode.
   let readingView;
   async function openReading(selection){
+    const current=()=>!destroyed&&!shell.classList.contains('experience-space-inactive')&&
+      (!selection.ground||columnOpen&&linkReading?.current===selection.ground);
     try{
       const {createReadingView}=await import('./reading-view.mjs');
-      if(destroyed||shell.classList.contains('experience-space-inactive'))return;
+      if(!current())return;
       readingView??=createReadingView({host:shell,core,locale,fragments,bench:benchView,controlPrefs,contextActions,
         crossings:bonsaiFor(profile)?.crossings?.items,
         onVisibility:open=>pauseMap('reader',open),
         openMaterial:id=>previewMaterial(id),routes,material:id=>previewMaterials.get(id),stepMaterial,stepWitnesses});
-      await readingView.open(selection);
-    }catch{notify(t('unavailable'));}
+      await readingView.open(selection,current);
+    }catch{if(current())notify(t('unavailable'));}
   }
   const readingName=()=>contextLabel('Карта чтения','Reading map');
   // The card opens its argument. A citation opens these exact words, even
   // when the displayed translation spans a longer sentence.
-  function cardPassage(object,cite,chapter,tools,whole){
-    if(!core?.records[object])return;
-    const address=passageAddress(cite,chapter),go=()=>void openReading({object,passage:cite});
-    const link=button(readingName()+' · '+address,'text-button ps-fragment-map');
+  function cardPassage(object,cite,chapter,tools,whole,ground){
+    if(!core?.records[object]&&!ground)return;
+    const address=passageAddress(cite,chapter),go=()=>void openReading(ground?{ground,passage:cite}:{object,passage:cite});
+    const link=button(ground?readingName():readingName()+' · '+address,'text-button ps-fragment-map');
     link.addEventListener('click',go);
     whole.setAttribute('aria-label',t('fragmentWhole'));
     whole.textContent='↗ '+contextLabel('Глава','Chapter');
@@ -1679,6 +1683,28 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       const text=wordsOf(cite,chapter),swap=tools.querySelector('.ps-fragment-swap');
       const actions=[{label:readingName(),run:go},{label:t('fragmentWhole'),run:()=>whole.click()}];
       if(swap)actions.push({label:swap.textContent,run:()=>swap.click()});
+      if(ground){
+        const current=()=>!destroyed&&linkReading?.current===ground&&tools.isConnected;
+        const run=fn=>()=>void fn().catch(()=>{if(current())notify(t('unavailable'));});
+        if(index?.get(ground.id))actions.push({label:readingWord('copyPlace',locale()),run:run(async()=>{
+          const url=new URL(location.pathname,location.origin);
+          url.search=new URLSearchParams({lang:resolveLocale(locale()),experience:'original',item:ground.id,
+            revision:index.revision,ground:ground.token+(ground.original?'-de':'')});
+          await copyText(shareableUrl(url));notify(contextLabel('Ссылка скопирована','Link copied'));
+        })});
+        if(benchView&&current())actions.push({label:readingWord('think',locale()),run:run(async()=>{
+          const language=tools.parentElement.querySelector('blockquote')?.lang;
+          const opened=await benchView.thinkAt(cite,language,api.getQuestion?.()??'',current);
+          if(!opened&&current())notify(t('unavailable'));
+        })});
+        if(addToQuestion&&current())actions.push({label:readingWord('ask',locale()),run:run(async()=>{
+          const range=await fragments.sourceSelection(cite);
+          const title=[ground.title,ground.label,address].join(' · ');
+          if(!current()||!await addToQuestion(range,{title,current}))return;
+          if(personal.hidden)togglePersonal();
+          personal.scrollTop=0;question?.querySelector('textarea')?.focus({preventScroll:true});
+        })});
+      }
       return {caption:address+' · DE',title:chapterName(chapter,locale()),
         detail:text.length>160?text.slice(0,160).replace(/\s+\S*$/,'')+'…':text,actions};
     },{split:true});
@@ -1853,12 +1879,46 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   function addBasisPreview(row,verb,edge){
     const basis=linkBasis(edge);
     if(!basis)return;
+    if(basis.alternative)row.dataset.counter='';
     const line=[basis.kind,basis.reason].filter(part=>part&&part!==verb.textContent).join(' · ');
     if(!line)return;
     const note=el('label','ps-link-note',line);
     note.htmlFor=verb.id='ps-link-why-'+(++basisSerial);
     verb.setAttribute('aria-description',line);
     row.append(note);
+  }
+  // Count the directed links in this view, including multiple arguments for
+  // the same neighbour. Filtering the list leaves the map and camera alone.
+  function narrowConnections(list,nodes){
+    const rows=[...list.querySelectorAll('.ps-link-row[data-card-star]')];
+    const counts=new Map();
+    let two=0;
+    for(const {dataset} of rows){
+      counts.set(dataset.cardStar,(counts.get(dataset.cardStar)??0)+1);
+      if(dataset.counter!==undefined)two++;
+    }
+    const compare=two>0&&two<rows.length;
+    if(counts.size<2&&!compare)return;
+    const select=el('select','ps-card-filter');
+    select.setAttribute('aria-label',readingLabel(compare?'filter':'allEnds'));
+    select.append(new Option(readingLabel('allEnds'),''));
+    if(compare)select.append(new Option(readingLabel('two')+' · '+two,'two'));
+    const ends=[...counts].map(([id,n])=>[nodeName(nodes.get(id)),id,n]);
+    const order=new Intl.Collator(resolveLocale(locale()));
+    ends.sort(([a],[b])=>order.compare(a,b));
+    for(const [name,id,n] of ends)select.append(new Option(name+' · '+n,'node:'+id));
+    select.addEventListener('change',()=>{
+      const value=select.value;
+      pointFromCard(null);
+      list.classList.toggle('is-single',value==='two'?two===1:counts.get(value.slice(5))===1);
+      for(const row of rows)row.hidden=value==='two'?row.dataset.counter===undefined:!!value&&value!=='node:'+row.dataset.cardStar;
+      for(const group of list.querySelectorAll('.ps-relation-group')){
+        const n=group.querySelectorAll('.ps-link-row:not([hidden])').length;
+        group.hidden=!n;
+        group.querySelector('.ps-relation-kind span').textContent=String(n);
+      }
+    });
+    list.querySelector('summary').after(select);
   }
   // Reuse the map's directed edges, including projected branch steps. Don't build a
   // button and a context menu for every neighbour until the reader asks for them.
@@ -1881,7 +1941,8 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       for(const [key,items] of groups){
         const group=el('div','ps-relation-group');
         lineStyle(group,items[0]);
-        group.append(el('h3','ps-relation-kind',key+' · '+items.length));
+        const heading=el('h3','ps-relation-kind',key+' · ');
+        heading.append(el('span','',String(items.length)));group.append(heading);
         for(const edge of items){
           const incoming=edge.to===id,otherId=incoming?edge.from:edge.to,other=nodes.get(otherId);
           const name=nodeName(other),caption=humanEdgeLabel(edge)||humanEdgeLabel(atlasEdgeFor(edge.id));
@@ -1908,6 +1969,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         }
         list.append(group);
       }
+      if(folded&&onMap)narrowConnections(list,nodes);
     }
     if(!folded){list.append(el('h2','minor-title',t('connections')));fill();into.append(list);return;}
     const summary=el('summary','',t('connections'));
@@ -2227,7 +2289,33 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     const record=edge.coreRecord??cardSource(edge).coreRecord;
     if(record&&coreView){
       const end=coreId=>previewMaterials.get(core?.materialIds?.[coreId]??coreId);
-      (pane?paneCore(pane):coreView).link(into,record,{routeTitle:edge.routeStep?.title,bench:pane?false:bench,sentence:drawn&&!bench&&!pane?sentence:null,media:box=>appendLinkMedia(box,{own:record.id??null,ends:[end(record.from),end(record.to)]})});
+      // Reveal the words inside the sheet without moving the camera.
+      const reveal=focus=>requestAnimationFrame(()=>{
+        if(linkReading?.current!==focus||destroyed||reading.hidden||!columnOpen||selectedEdge!==id)return;
+        const section=panelContent.querySelector('.ps-grounded'),quote=section?.querySelector('.ps-fragment-text');
+        if(!quote)return;
+        const top=panelTop.getBoundingClientRect().bottom,bottom=reading.getBoundingClientRect().bottom-8;
+        const start=section.getBoundingClientRect().top;
+        const line=quote.querySelector('mark')??quote;
+        const last=section.querySelector('.ps-fragment-map')??line;
+        const end=last.getBoundingClientRect().bottom;
+        if(end<=bottom||start<top)return;
+        const claim=panelContent.querySelector('.ps-reading-options')?.getBoundingClientRect().top??start;
+        const needed=line.getBoundingClientRect().bottom-bottom;
+        const room=(needed<=claim-top?claim:start)-top;
+        if(room>0)reading.scrollBy({top:Math.min(room,end-bottom),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      });
+      const point=(focus,stars)=>{
+        if(linkReading?.current!==focus||selectedEdge!==id||destroyed)return;
+        sky?.showGround?.(id,stars.map(graphIdForMaterial));
+        if(focus.reveal)reveal(focus);
+      };
+      const change=focus=>{
+        if(linkReading?.current===focus&&selectedEdge===id&&!destroyed)
+          shell.dispatchEvent(new CustomEvent('public-research-ground',{bubbles:true,detail:linkReading.snapshot()}));
+      };
+      const reader=(pane?paneCore(pane):coreView).link(into,record,{point,change,reveal,routeTitle:edge.routeStep?.title,bench:pane?false:bench,sentence:drawn&&!bench&&!pane?sentence:null,media:box=>appendLinkMedia(box,{own:record.id??null,ends:[end(record.from),end(record.to)]})});
+      if(!pane)linkReading=reader;
       appendResearchReferences(into,record.id??edge.routeStep?.move?.edgeId??id);return true;
     }
     const atlasEdge=atlasEdgeFor(id);
@@ -2472,7 +2560,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   // A card on the workbench is the same card; what it names opens on the bench.
   function paneCore(pane){
-    return createCoreView({core,locale,fragments,signOf:materialId=>signOf(previewMaterials.get(materialId)),hint:(element,text)=>setHint(element,text),
+    return createCoreView({core,materialTitle,locale,fragments,signOf:materialId=>signOf(previewMaterials.get(materialId)),hint:(element,text)=>setHint(element,text),
       onNode:id=>pane.subject({kind:'node',id:graphIdForMaterial(id)}),onRelation:id=>pane.subject({kind:'edge',id:drawnRelation(id)}),
       onAction:detail=>paneAction(detail,pane),onRoute:id=>{const item=routeItems().find(item=>item.id===id);if(item){benchView?.hide();startRoute(item);}}});
   }
@@ -2606,6 +2694,10 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       if(destroyed||trail?.entry!==next.entry||columnSubject!==visit.subject)return;
       const row=panelContent.querySelector('[data-card-edge="'+CSS.escape(visit.edge)+'"][data-card-star="'+CSS.escape(visit.star)+'"]');
       if(!row)return;
+      const select=visit.filter&&row.closest('details')?.querySelector('.ps-card-filter');
+      if(select&&[...select.options].some(option=>option.value===visit.filter)){
+        select.value=visit.filter;select.dispatchEvent(new Event('change'));
+      }
       const box=row.getBoundingClientRect(),top=reading.getBoundingClientRect().top;
       const offset=Math.max(panelTop.offsetHeight,Math.min(visit.top,reading.clientHeight-box.height));
       reading.scrollTop+=box.top-top-offset;
@@ -2661,7 +2753,10 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     const trays=bench&&!subjectChanged?benchTrays():null;
     delete panelContent.dataset.termWorks;delete panelContent.dataset.termNode;
     renderRoutes();renderLensControls(mode);
+    const saved=!subjectChanged&&linkReading?.snapshot();
+    linkReading=null;
     if(mode==='overview')renderWelcome();else if(mode==='route')renderStepNode();else if(mode==='node'){renderNode(selected);paintAgentsHere(selected);}else if(mode==='edge')renderEdge(selectedEdge);else if(mode==='measure')renderMeasure();
+    if(saved)linkReading?.restore(saved);
     if(bench)openBench(mode,trays);
     // The scale of time shows the chosen move's author's life, so a new choice redraws its strip.
     if(measuredLens(lens)&&scaleChoice!==selected)refreshSky();
@@ -3026,6 +3121,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function toggleFullscreen(){return toggleResearchFullscreen(host);}
   function keyboard(event){
+    if(readingView?.isOpen())return;
     // The sheets of the action layer, the desk and the trail keep their own keys: Escape there closes the sheet only.
     if(benchView?.isOpen()||dialog.open||event.target.closest('input,textarea,select,[contenteditable="true"],.ps-personal,.al-palette,.al-capabilities,.al-settings,.ad-sheet'))return;
     const key=event.key.toLowerCase();if((event.ctrlKey||event.metaKey)&&key==='z'){event.preventDefault();event.shiftKey?model.redo():model.undo();checkGraphPersistence();}
@@ -3172,12 +3268,15 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     const column=wide?[reading,personal].find(visible):null,tab=wide&&visible(columnTab)?rect(columnTab):null;
     // The map tools stand over the map, and the stars keep clear of them: on a wide screen at its right, on a narrow one below it.
     const tools=visible(mapTools)?rect(mapTools):null;
-    const right=Math.min(column?rect(column).left-20:tab?tab.left-16:width-16,wide&&tools&&!scale?tools.left-14:Infinity);
+    // With an open phone card the controls run down the right side, not
+    // across the bottom. Using their top here would discard the free area.
+    const beside=tools&&!scale&&(wide||tools.left>width/2&&tools.bottom-tools.top>tools.right-tools.left);
+    const right=Math.min(column?rect(column).left-20:tab?tab.left-16:width-16,beside?tools.left-14:Infinity);
     const below=(visible(heading)?rect(heading).bottom:0)+14;let top=below+(scale&&layoutStrip()?layoutStrip()+4:0);
     const floors=[height-16];
     for(const node of [footer,relationBar])if(visible(node))floors.push(rect(node).top-12);
     // On a narrow screen the scale of time ends above the map's tools, so no row runs under them.
-    if(!wide&&tools)floors.push(tools.top-10);
+    if(!wide&&tools&&!beside)floors.push(tools.top-10);
     if(!wide)for(const node of [reading,personal,compareBar])if(visible(node))floors.push(rect(node).top-14);
     const bottom=Math.min(...floors);
     // Under an open sheet the scale's strip has no room: its stars keep below the heading and its labels wait.
@@ -3360,6 +3459,6 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     atlasEdgeById.clear();for(const edge of [...(atlas.edges??[]),...(core?.edges??[])])atlasEdgeById.set(bareEdgeId(edge.id),edge);
     gatherNearEdges();
     refreshSky();
-  },selection:researchSelection,actions:actionApi,sky:()=>sky,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
+  },selection:researchSelection,restoreGround:saved=>linkReading?.restore(saved),actions:actionApi,sky:()=>sky,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
     destroy(){if(destroyed)return;destroyed=true;contextActions.dispose();readingView?.dispose();endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }

@@ -1,6 +1,7 @@
-import {appendReading,distinctPlaces,placeKey,readingWord} from './link-reading.mjs';
+import {appendReading,distinctPlaces,placeKey,readingGrounds,readingWord} from './link-reading.mjs';
+import {locateQuotation,nearness,rangeOf} from './bench/place.mjs';
 import {keepQuotesOnce} from './quote-once.mjs';
-import {localeValue,resolveLocale,shownLanguages} from './locale.mjs';
+import {hasLocaleForm,localeValue,resolveLocale,shownLanguages} from './locale.mjs';
 import {chapterName as nameOfChapter} from './fragments.mjs';
 import witnessManifest from '../../../../bonsai/zarathustra/witnesses.json' with {type:'json'};
 import {conceptRenderings,renderRenderings,translationLanguage} from './renderings-view.mjs';
@@ -45,13 +46,23 @@ const occurrenceFiles=import.meta.glob('../../../../bonsai/zarathustra/core/occu
 const HERE={speaks:'hereSpeaks',acts:'hereActs','spoken-of':'hereSpokenOf',addressed:'hereAddressed'};
 
 /** Every quoted word is rendered by the existing aligned-witness reader. */
-export function createCoreView({core,renderings=null,locale,fragments,signOf,hint,onNode,onRoute,onRelation,onAction,book=false}){
+export function createCoreView({core,materialTitle,renderings=null,locale,fragments,signOf,hint,onNode,onRoute,onRelation,onAction,book=false}){
   let serial=0;
   const tr=value=>localeValue(value,locale());
   const t=key=>words[key]?.[Math.max(0,langs.indexOf(resolveLocale(locale())))]??key;
-  const name=id=>tr(core.records[id]?.title)||(id==='narrator'?t('narrator'):id);
+  // Some atlas names have a translated form where the shorter core title
+  // has none. Resolve the very same material before falling back to English.
+  const titleOf=id=>{
+    const title=core.records[id]?.title,language=resolveLocale(locale());
+    if(materialTitle&&title&&!hasLocaleForm(title,language)){
+      const mapped=materialTitle(core.materialIds?.[id]);
+      if(hasLocaleForm(mapped,language))return tr(mapped);
+    }
+    return tr(title);
+  };
+  const name=id=>titleOf(id)||(id==='narrator'?t('narrator'):id);
   // A voice is named by its figure; a voice the core does not name speaks without a label.
-  const speakerName=id=>tr(core.records[id]?.title)||(id==='narrator'?t('narrator'):'');
+  const speakerName=id=>titleOf(id)||(id==='narrator'?t('narrator'):'');
   const status=(parent,value)=>{if(value)parent.append(el('small','ps-core-status',t(value)));};
   // The words an article of the book has already said: a claim made again in the same words stands once.
   let said=null;const spoken=new Map();
@@ -172,7 +183,9 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     const note=resolveLocale(locale())==='ru'?tr(record.assessment?.reason):'';
     const review=!reason&&!!note;
     const kind=record.admission==='rejected'?'rejected':record.status;
-    return {reason:reason||note,kind:review?readingWord('review',locale()):kind?t(kind):'',review,note:reason&&note!==reason?note:''};
+    const other=tr(record.assessment?.counter_reading);
+    return {reason:reason||note,kind:review?readingWord('review',locale()):kind?t(kind):'',review,
+      note:reason&&note!==reason?note:'',alternative:other!==(reason||note)?other:''};
   }
   // A path's intermediate terms and its actual places travel together. The
   // subject and object alone are already named by the sentence above it.
@@ -198,7 +211,7 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     if(title!==t('path'))path.children[0].setAttribute('aria-label',t('path')+' · '+title);
     return holder;
   }
-  function link(parent,record,{bench=false,media=null,sentence=null,routeTitle=null}={}){
+  function link(parent,record,{bench=false,media=null,sentence=null,routeTitle=null,point,change,reveal}={}){
     // The link reads as a sentence of the book: subject, the book's verb, object. Its registry family and type are provenance.
     const box=el('section','ps-core-link'),ends=sentence?sentence(tr(record.verb)):el('div','edge-endpoints ps-link-sentence');
     if(!sentence){
@@ -211,23 +224,38 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
     box.append(kindLine,ends);
     voice(box,record.voice);
     const answer=tr(record.answer),other=record.assessment?.counter_reading;
-    const {reason,kind,review,note}=linkPreview(record);
-    const places=distinctPlaces(record.cite,record.grounds,record.sense?.cite,answer===reason?record.answer?.cite:null);
-    const counter=other&&tr(other)&&tr(other)!==reason?{
-      text:tr(other),places:distinctPlaces(other.cite,other.grounds),
+    const {reason,kind,review,note,alternative}=linkPreview(record);
+    const places=readingGrounds(record.cite,record.grounds,record.sense?.cite,answer===reason?record.answer?.cite:null);
+    const counter=alternative?{
+      text:alternative,places:readingGrounds(other.cite,other.grounds),
       lang:!other.en&&other.ru?'ru':null,
     }:null;
     let activePlaces=places;
-    appendReading(box,{reason,places,counter,title:review?kind:null,review:note,path:linkPath(record),
+    const context=(cite,chapter)=>{
+      const here=rangeOf(cite,chapter);
+      const meets=c=>c?.u&&nearness(here,rangeOf(c,chapter))==='exact';
+      // Voice segments describe a passage. Several speakers can share it.
+      const voices=(core.voices?.[cite.c]??[]).filter(v=>meets({u:v.u})).map(v=>speakerName(v.speaker)).filter(Boolean);
+      const steps=(record.path??[]).filter(step=>citesOf(step.cite).some(c=>
+        c.w===cite.w&&c.c===cite.c&&meets(c.q?locateQuotation(c,chapter):c)));
+      const ids=[...new Set(steps.flatMap(step=>step.id?[step.id]:[step.from,step.to]).filter(Boolean))];
+      const stars=ids.map(id=>core.materialIds[id]).filter(Boolean);
+      const terms=ids.length&&record.path.length>2?t('path')+' · '+ids.map(name).join(', '):'';
+      return {stars,terms,voice:[...new Set(voices)].join(', ')};
+    };
+    const reading=appendReading(box,{reason,places,counter,title:review?kind:null,review:note,path:linkPath(record),
+      link:{context,point,change,reveal,limit:tr(record.scope),id:relationId(record),title:name(record.from)+' → '+name(record.to)},
       onChoose:shown=>{activePlaces=shown;}},fragments,locale());
     media?.(box);
-    actions(box,record,'relation',null,{bench,readFrom:()=>activePlaces[0]});
+    const readFrom=()=>reading?.current.cite??activePlaces[0];
+    actions(box,record,'relation',null,{bench,readFrom});
     section(box,'question',record.question);
     if(record.answer&&answer!==reason)section(box,'answer',record.answer,new Set(places.map(placeKey)));
     for(const field of ['scope','conditions'])if(record[field])section(box,field,record[field]);
     methodTransfer(box,record);
     if(record.relation_family)fold(box,t('family'),body=>relationFamily(body,record));
-    history(box,record);personal(box,record,'relation');parent.append(box);
+    history(box,record);personal(box,record,'relation',readFrom);parent.append(box);
+    return reading;
   }
   function methodTransfer(parent,record){
     const method=record.method_transfer;if(!method)return;
@@ -289,15 +317,15 @@ export function createCoreView({core,renderings=null,locale,fragments,signOf,hin
       if(bench&&action==='continue')continue;
       bar.append(button(t(action),()=>{
         if(action==='links'&&selectLinks&&!onAction){selectLinks();return;}
-        onAction?.({action,recordId:recordKind==='relation'?relationId(record):record.id,kind:recordKind,record,cite:action==='read'&&readFrom?readFrom():firstCite(record,recordKind)});
+        onAction?.({action,recordId:recordKind==='relation'?relationId(record):record.id,kind:recordKind,record,cite:readFrom?readFrom():firstCite(record,recordKind)});
       },'ps-kernel-action'));
     }
     parent.append(bar);
   }
-  function personal(parent,record,recordKind){
+  function personal(parent,record,recordKind,readFrom){
     if(!onAction)return;
     const box=el('section','ps-kernel-personal');box.append(el('h3','minor-title',t('myWork')),el('p','muted',t('workHelp')));
-    box.append(button(t('continue'),()=>onAction({action:'continue',recordId:recordKind==='relation'?relationId(record):record.id,kind:recordKind,record,cite:firstCite(record,recordKind)}),'ps-kernel-action'));parent.append(box);
+    box.append(button(t('continue'),()=>onAction({action:'continue',recordId:recordKind==='relation'?relationId(record):record.id,kind:recordKind,record,cite:readFrom?readFrom():firstCite(record,recordKind)}),'ps-kernel-action'));parent.append(box);
   }
   // What a record was before review changed it: the review itself, earlier senses, titles, readings and families.
   function hasHistory(record){

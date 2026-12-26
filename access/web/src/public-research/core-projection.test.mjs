@@ -99,13 +99,15 @@ test('a place label exposes exactly the materials counted there',()=>{
   expect(map.labels('en').find(label=>label.ref==='athens').title).toBe('Athens · 2');
 });
 
+class Element{
+  constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.className='';this.textContent='';this.dataset={};}
+  append(...children){this.children.push(...children);}
+  replaceChildren(...children){this.children=children;}
+  setAttribute(){}
+  addEventListener(type,handler){this.listeners[type]=handler;}
+}
+
 test('link paths show their actual endpoints, verbs and cited places for both recorded shapes',()=>{
-  class Element{
-    constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.className='';this.textContent='';}
-    append(...children){this.children.push(...children);}
-    setAttribute(){}
-    addEventListener(type,handler){this.listeners[type]=handler;}
-  }
   vi.stubGlobal('document',{createElement:tag=>new Element(tag)});
   try{
     const projection=make().space.core,onNode=vi.fn(),fragment=vi.fn(cite=>Object.assign(new Element('cite'),{cite}));
@@ -132,12 +134,6 @@ test('link paths show their actual endpoints, verbs and cited places for both re
 });
 
 test('relation actions and reference view retain the precise record and source',()=>{
-  class Element{
-    constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.className='';this.textContent='';}
-    append(...children){this.children.push(...children);}
-    addEventListener(type,handler){this.listeners[type]=handler;}
-    setAttribute(){}
-  }
   vi.stubGlobal('document',{createElement:tag=>new Element(tag)});
   try{
     const projection=make().space.core,onAction=vi.fn(),fragments={fragment:cite=>Object.assign(new Element('cite'),{cite}),render:vi.fn()};

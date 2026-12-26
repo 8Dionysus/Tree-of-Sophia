@@ -78,7 +78,21 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   const chosen=event=>{if(menuOpen&&event.target?.closest?.('button,a')&&!copy.contains(event.target))setMenu(false);};
   const escape=event=>{if(event.key!=='Escape'||!(menuOpen||modesOpen))return;const owner=menuOpen?more:modeCurrent;setMenu(false);setModes(false);owner.focus?.();event.preventDefault();event.stopImmediatePropagation();};
   document.addEventListener?.('pointerdown',outside,true);document.addEventListener?.('keydown',escape,true);bar.addEventListener('click',chosen);
-  const cleanEntry=entry=>entry&&typeof entry.id==='string'?{id:entry.id,revision:typeof entry.revision==='string'?entry.revision:index.revision,scroll:Number.isFinite(entry.scroll)?entry.scroll:0}:null;
+  const validGround=value=>typeof value==='string'&&/^[01]-[0-9a-f]{8}(?:-de)?$/.test(value);
+  function groundOf(entry){return entry&&entry.id===state.id&&entry.revision===state.revision&&validGround(entry.ground)?entry.ground:null;}
+  // A reader may have reached the same link several times from different
+  // nodes. A URL for one of those visits must not overwrite a sibling.
+  function visitFromUrl(params){
+    if(!state.id)return;
+    const value=params.get('ground'),ground=validGround(value)?value:undefined;
+    const matches=entry=>entry?.id===state.id&&entry.revision===state.revision&&entry.ground===ground;
+    if(matches(state.stack[state.cursor]))return;
+    const at=state.stack.findLastIndex(matches);
+    if(at>=0){state.cursor=at;return;}
+    state.stack.push({id:state.id,revision:state.revision,scroll:0,...(ground?{ground}:{})});
+    state.stack=state.stack.slice(-80);state.cursor=state.stack.length-1;
+  }
+  const cleanEntry=entry=>entry&&typeof entry.id==='string'?{id:entry.id,revision:typeof entry.revision==='string'?entry.revision:index.revision,scroll:Number.isFinite(entry.scroll)?entry.scroll:0,...(validGround(entry.ground)?{ground:entry.ground}:{})}:null;
   const cleanSaved=value=>({mode:validMode(value?.mode),id:typeof value?.id==='string'?value.id:null,revision:typeof value?.revision==='string'?value.revision:index.revision,stack:Array.isArray(value?.stack)?value.stack.map(cleanEntry).filter(Boolean).slice(-80):[],cursor:Number.isInteger(value?.cursor)?value.cursor:-1,pins:Array.isArray(value?.pins)?value.pins.map(cleanEntry).filter(Boolean).slice(0,2):[],question:typeof value?.question==='string'?value.question:''});
   function snapshot(){return {...state,question:api?.getQuestion?.()??state.question};}
   function save(){
@@ -101,35 +115,34 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
         const requested=state;state=cleanSaved(saved);
         state.cursor=Math.min(state.cursor,state.stack.length-1);
         if(url.searchParams.has('experience'))state.mode=requested.mode;
-        if(urlId){
-          state.id=urlId;state.revision=urlRevision||index.revision;
-          const at=state.stack.findIndex(entry=>entry.id===state.id&&entry.revision===state.revision);
-          if(at>=0)state.cursor=at;
-          else{state.stack.push({id:state.id,revision:state.revision,scroll:0});state.cursor=state.stack.length-1;}
-        }
-        writeUrl(false);
+        if(urlId){state.id=urlId;state.revision=urlRevision||index.revision;}
       }
-      if(state.id&&!state.stack.length){state.stack=[{id:state.id,revision:state.revision,scroll:0}];state.cursor=0;}
+      if(urlId||!state.stack.length)visitFromUrl(url.searchParams);
+      if(saved)writeUrl(false);
       if(state.id&&state.mode==='original'&&state.revision===index.revision){
         suppressSelection=true;try{space.openResearch?.(state.id);}finally{suppressSelection=false;}
       }
-      render();
+      render(true);
       if(state.mode==='reference'&&state.cursor>=0)requestAnimationFrame(()=>window.scrollTo(0,state.stack[state.cursor]?.scroll??0));
     }catch{if(!disposed)message.textContent=t('saveError');}
   })();
-  function writeUrl(push){const next=new URL(location.href);next.searchParams.set('experience',state.mode);if(state.id){next.searchParams.set('item',state.id);next.searchParams.set('revision',state.revision??index.revision);}else{next.searchParams.delete('item');next.searchParams.delete('revision');}window.history[push?'pushState':'replaceState'](window.history.state,'',next);}
+  function writeUrl(push){const next=new URL(location.href);next.searchParams.set('experience',state.mode);if(state.id){next.searchParams.set('item',state.id);next.searchParams.set('revision',state.revision??index.revision);}else{next.searchParams.delete('item');next.searchParams.delete('revision');}
+    const ground=groundOf(state.stack[state.cursor]);
+    if(ground)next.searchParams.set('ground',ground);else next.searchParams.delete('ground');
+    window.history[push?'pushState':'replaceState'](window.history.state,'',next);
+  }
   function rememberScroll(){if(state.cursor>=0&&state.stack[state.cursor])state.stack[state.cursor].scroll=state.mode==='reference'?window.scrollY:(space.selection?.()?.scroll??0);}
   function setMode(mode,{push=true,persist=true}={}){
     mode=validMode(mode);if(mode===state.mode)return;rememberScroll();state.mode=mode;
     if(mode==='original'&&state.id&&state.revision===index.revision){suppressSelection=true;try{space.openResearch?.(state.id);}finally{suppressSelection=false;}}
-    writeUrl(push);render();if(persist)save();onCognitive({action:'mode',mode,id:state.id});
+    writeUrl(push);render(true);if(persist)save();onCognitive({action:'mode',mode,id:state.id});
   }
   // History moves record the scroll of the entry they leave before they move the cursor; `remember:false` keeps the destination's own.
   function open(id,{revision=index.revision,push=true,record=true,show=true,remember=true}={}){
     if(!id)return false;if(revision===index.revision)id=index.resolveId?.(id)??id;if(remember)rememberScroll();state.id=id;state.revision=revision||index.revision;
     if(record){state.stack=state.stack.slice(0,state.cursor+1);const previous=state.stack.at(-1);if(!previous||previous.id!==id||previous.revision!==state.revision)state.stack.push({id,revision:state.revision,scroll:0});state.stack=state.stack.slice(-80);state.cursor=state.stack.length-1;}
     if(show&&state.mode==='original'&&state.revision===index.revision){suppressSelection=true;try{space.openResearch?.(id);}finally{suppressSelection=false;}}
-    writeUrl(push);render();save();onCognitive({action:'open',id,revision:state.revision});return true;
+    writeUrl(push);render(show);save();onCognitive({action:'open',id,revision:state.revision});return true;
   }
   function navigate(delta){const next=state.cursor+delta;if(next<0||next>=state.stack.length)return;rememberScroll();state.cursor=next;const entry=state.stack[next];open(entry.id,{revision:entry.revision,record:false,remember:false});requestAnimationFrame(()=>{if(state.mode==='reference')window.scrollTo(0,entry.scroll);});}
   function togglePin(){if(!state.id)return;const at=state.pins.findIndex(item=>item.id===state.id&&item.revision===state.revision);if(at>=0)state.pins.splice(at,1);else{if(state.pins.length===2)state.pins.shift();state.pins.push({id:state.id,revision:state.revision,scroll:0});}render();save();}
@@ -240,11 +253,13 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   // The book's path and its first crumb lead back to the contents, to the part the reader came from.
   let contentsFocus=null;
   function toContents(focus=null){rememberScroll();state.id=null;contentsFocus=focus;writeUrl(true);render();save();if(!focus)window.scrollTo(0,0);}
-  function render(){
+  function render(reveal=false){
     if(disposed)return;const token=++renderToken;const selected=state.id?index.get?.(state.id):null;onTitleChange(selected?title(selected):null);
     for(const [mode,btn] of modeButtons){btn.replaceChildren(make('span','rb-mode-name',t(mode)),make('span','rb-mode-note',t(`${mode}Note`)));btn.title=t(`${mode}Note`);btn.setAttribute('aria-pressed',String(mode===state.mode));}
     modeCurrent.textContent=t(state.mode);modeCurrent.setAttribute('aria-label',`${t('mode')}: ${t(state.mode)}`);more.setAttribute('aria-label',t('more'));more.title=t('more');header.dataset.mode=state.mode;
     back.replaceChildren(make('span','rb-glyph','←'),make('span','rb-label',t('back')));forward.replaceChildren(make('span','rb-label',t('forward')),make('span','rb-glyph','→'));back.title=t('back');forward.title=t('forward');back.disabled=state.cursor<=0;forward.disabled=state.cursor>=state.stack.length-1;
+    const ground=groundOf(state.stack[state.cursor]);
+    if(ground&&state.mode==='original'&&state.revision===index.revision)space.restoreGround?.({token:ground.slice(0,10),original:ground.endsWith('-de'),reveal});
     space.setTrail?.({items:state.stack.map(entry=>({id:entry.id,title:localeValue(index.get?.(entry.id)?.title,locale())||entry.id})),cursor:state.cursor,entry:state.stack[state.cursor],go:navigate});
     pin.textContent=t(state.pins.some(item=>item.id===state.id&&item.revision===state.revision)?'unpin':'pin');pin.disabled=!state.id;pin.hidden=!state.id;copy.textContent=t('copy');calculation.textContent=t('operations');calculation.setAttribute('aria-pressed',String(opsVisible));
     toolbar.setAttribute('aria-label',t('researchModes'));
@@ -277,6 +292,18 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   // The space tells what it has open. A star or link the reader closes on the map leaves the address and the saved
   // state as well, so the next visit opens on the tree as it was left; the trail of what was read stays.
   let shown=null;
+  // A change of emphasis belongs to this visit. Keep Back for the preceding
+  // subject, and omit all private text from a link copied to another reader.
+  const groundEvent=event=>{
+    const {token,original}=event.detail??{};
+    const id=space.selection?.()?.id;
+    if(!id||!validGround(token)||state.mode!=='original')return;
+    if(state.id!==id)open(id,{show:false,push:false});
+    const entry=state.stack[state.cursor];
+    if(!entry||entry.id!==state.id||state.revision!==index.revision)return;
+    entry.ground=token+(original?'-de':'');
+    writeUrl(false);save();
+  };
   const selectionEvent=event=>{
     const was=shown;shown=event.detail?.id??null;if(suppressSelection)return;
     if(shown){open(shown,{show:false});return;}
@@ -287,10 +314,13 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   const contentsEvent=event=>{const detail=event.detail??{};if(detail.tab){const url=new URL(location.href);if(detail.tab==='contents')url.searchParams.delete('book');else url.searchParams.set('book',detail.tab);window.history.replaceState(window.history.state,'',url);}toContents(detail.key??null);};
   // An article's figure of the tree opens the space at its star.
   const placeEvent=event=>{const id=event.detail?.id;if(!id)return;open(id,{show:false});setMode('original');};
-  const popEvent=()=>{const params=new URL(location.href).searchParams;state.mode=validMode(params.get('experience'));state.id=params.get('item');state.revision=params.get('revision')||index.revision;const at=state.stack.findLastIndex(entry=>entry.id===state.id&&entry.revision===state.revision);if(at>=0)state.cursor=at;if(state.id&&state.mode==='original'&&state.revision===index.revision){suppressSelection=true;try{space.openResearch?.(state.id);}finally{suppressSelection=false;}}render();save();};
+  const popEvent=()=>{const params=new URL(location.href).searchParams;state.mode=validMode(params.get('experience'));state.id=params.get('item');state.revision=params.get('revision')||index.revision;
+    visitFromUrl(params);
+    if(state.id&&state.mode==='original'&&state.revision===index.revision){suppressSelection=true;try{space.openResearch?.(state.id);}finally{suppressSelection=false;}}render(true);save();};
+  root.addEventListener('public-research-ground',groundEvent);
   root.addEventListener('public-research-selection',selectionEvent);root.addEventListener('public-research-open',openEvent);root.addEventListener('public-research-action',actionEvent);root.addEventListener('public-research-contents',contentsEvent);root.addEventListener('public-research-place',placeEvent);window.addEventListener('popstate',popEvent);
   let scrollTimer;const scrollEvent=()=>{if(state.mode!=='reference'||state.cursor<0)return;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{rememberScroll();save();},350);};window.addEventListener('scroll',scrollEvent,{passive:true});
   const unsubscribe=api?.subscribeQuestion?.(()=>{const value=api.getQuestion();if(value===state.question)return;state.question=value;render();save();});
   render();
-  return {getState:()=>clone(snapshot()),versionContext,peekVersionContext,setMode,open,cognitiveRoot,refreshLocale(){render();ops?.refreshLocale();fitBar();},destroy(){disposed=true;phone?.removeEventListener?.('change',fitBar);if(language&&language.parentNode!==bar)bar.append(language);unsubscribe?.();ops?.destroy();root.removeEventListener('public-research-selection',selectionEvent);root.removeEventListener('public-research-open',openEvent);root.removeEventListener('public-research-action',actionEvent);root.removeEventListener('public-research-contents',contentsEvent);root.removeEventListener('public-research-place',placeEvent);window.removeEventListener('popstate',popEvent);window.removeEventListener('scroll',scrollEvent);window.removeEventListener('scroll',tocScroll);globalThis.cancelAnimationFrame?.(tocFrame);clearTimeout(scrollTimer);space.root.classList.remove('experience-space-inactive');document.removeEventListener?.('pointerdown',outside,true);document.removeEventListener?.('keydown',escape,true);clearTimeout(copiedTimer);toolbar.remove();tools.remove();more.remove();versionNotice.remove();pane.remove();}};
+  return {getState:()=>clone(snapshot()),versionContext,peekVersionContext,setMode,open,cognitiveRoot,refreshLocale(){render();ops?.refreshLocale();fitBar();},destroy(){disposed=true;phone?.removeEventListener?.('change',fitBar);if(language&&language.parentNode!==bar)bar.append(language);unsubscribe?.();ops?.destroy();root.removeEventListener('public-research-ground',groundEvent);root.removeEventListener('public-research-selection',selectionEvent);root.removeEventListener('public-research-open',openEvent);root.removeEventListener('public-research-action',actionEvent);root.removeEventListener('public-research-contents',contentsEvent);root.removeEventListener('public-research-place',placeEvent);window.removeEventListener('popstate',popEvent);window.removeEventListener('scroll',scrollEvent);window.removeEventListener('scroll',tocScroll);globalThis.cancelAnimationFrame?.(tocFrame);clearTimeout(scrollTimer);space.root.classList.remove('experience-space-inactive');document.removeEventListener?.('pointerdown',outside,true);document.removeEventListener?.('keydown',escape,true);clearTimeout(copiedTimer);toolbar.remove();tools.remove();more.remove();versionNotice.remove();pane.remove();}};
 }

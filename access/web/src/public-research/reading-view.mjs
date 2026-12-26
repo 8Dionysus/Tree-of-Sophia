@@ -51,6 +51,7 @@ function listOf(parent,items,render,more,reveal=-1){
 }
 
 function sameSelection(a,b){
+  if(a.ground||b.ground)return a.ground&&b.ground&&a.ground.id===b.ground.id&&a.ground.side===b.ground.side;
   if(a.cite||b.cite)return a.cite&&b.cite&&citationId(a.cite)===citationId(b.cite);
   return a.branch===b.branch&&a.object===b.object;
 }
@@ -399,10 +400,10 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
       // infer a preferred argument from a quotation in the study.
       const key=citationId(passage);
       const last=history[cursor];
-      if(last?.cardPassage&&citationId(last.cardPassage)===key){
+      if(last?.cardPassage&&citationId(last.cardPassage)===key&&(!selection.ground||last.i===selection.ground.i)){
         visit(last,false);focusSource();return;
       }
-      const i=index.focused?.steps.findIndex(s=>citationId(s.cites[0])===key)??-1;
+      const i=selection.ground?.i??index.focused?.steps.findIndex(s=>citationId(s.cites[0])===key)??-1;
       const place=i<0?{inspect:passage,detached:true,order:'steps',filter:-1,side:'paths'}:state(index.focused.id,i);
       visit({...place,cardPassage:passage,pane:'text',toSource:true});
       return;
@@ -540,7 +541,7 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
     path.append(line);
     const change=order=>{current.order=order;drawMain();};
     const head=block('rm-line',headline(r.collection?say('Места в книге','Places in the book'):say('Карта чтения','Reading map')));
-    if(core&&!r.collection)head.append(tabs([['steps',say('Ход мысли','Argument')],['text',say('Порядок книги','Book order')]],current.order,change));
+    if(core&&(!r.collection||r.grounds))head.append(tabs([['steps',say('Ход мысли','Argument')],['text',say('Порядок книги','Book order')]],current.order,change));
     const goBy=d=>{
       const key=action(d<0?'‹':'›',()=>go(list[pos+d]),'rm-icon',d<0?say('Назад','Back'):say('Дальше','Next'));
       key.disabled=!list[pos+d];return key;
@@ -651,7 +652,7 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
     const r=route(),s=step(),e=entry();
     const lead=e?.lead||r.question||r.conclusion,titleText=e?.title??r.title;
     const headingText=lead===titleText+'?'?lead:titleText;
-    const heading=block('rm-heading',label([e?.kind,badge()].filter(Boolean).join(' · ')),
+    const heading=block('rm-heading',label([e?.kind,r.label,badge()].filter(Boolean).join(' · ')),
       el('h1','',headingText),lead&&lead!==headingText&&el('p','rm-lead',lead));
     const related=index.byTopic.get(r.id)??[];
     if(current.lookup)heading.append(block('rm-row',returnSearch(current.lookup),occurrenceLink()));
@@ -670,9 +671,10 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
     }
     const content=block('rm-content');
     const tabsHere=[['step',r.collection?say('Место','Place'):say('Шаг','Step')],['bounds',say('Вывод и границы','Reading and scope')]];
+    if(r.grounds&&!r.alternative&&!r.limit)tabsHere.pop();
     if(e?.review||s.previous||Object.keys(r.previous??{}).length)tabsHere.push(['review',say('Сверка','Compare versions')]);
     if(!tabsHere.some(([key])=>key===current.panel))current.panel='step';
-    content.append(tabs(tabsHere,current.panel,k=>{current.panel=k;drawMain();}));
+    if(tabsHere.length>1)content.append(tabs(tabsHere,current.panel,k=>{current.panel=k;drawMain();}));
     const add=(...parts)=>content.append(...parts.filter(Boolean));
     if(current.panel==='step'){
       const title=titleFor(r,current.i);
@@ -780,9 +782,13 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
       el('small','rm-voices',voices(chapter,cite)));
     const part=fragmentOf(cite,chapter,'de');
     const quote=el('blockquote','rm-original');quote.lang='de';
+    const uncertain=cite.q&&selection.ground&&!locateQuotation(cite,chapter);
+    if(uncertain)box.append(el('small','rm-voices',selection.ground.word('uncertain')+' · «'+cite.q+'»'));
     for(const u of part.units){
       const line=el('p');line.dataset.unit=u.index;
-      line.append(u.text.slice(0,u.from),el('mark','',u.text.slice(u.from,u.to)),u.text.slice(u.to));quote.append(line);
+      if(uncertain)line.textContent=u.text;
+      else line.append(u.text.slice(0,u.from),el('mark','',u.text.slice(u.from,u.to)),u.text.slice(u.to));
+      quote.append(line);
     }
     const voice=listenButton(words(cite),'de',locale,'rm-link');
     const languages=[['ru','RU'],['en','EN'],['de','DE']];
@@ -1143,8 +1149,15 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
       if(side.index!==index||side.route!==route()||side.detached!==current.detached||side.study!==study){
         side.replaceChildren(menu());side.index=index;side.route=route();side.detached=current.detached;side.study=study;
       }
+      const onChart=document.activeElement?.closest?.('.rm-stop');
       drawMain();drawRight();
       if(!core)drawNav(0);
+      // Replacing the active step drops keyboard focus onto the page body.
+      // Keep arrow keys and Escape in this reader, even during a redraw.
+      if(!popup.open&&document.activeElement===document.body){
+        const stop=onChart&&main.querySelector('.rm-stop[aria-current]');
+        (stop?.offsetWidth?stop:dialog).focus({preventScroll:true});
+      }
       dialog.dataset.reading=index===study?'study':'base';
       scrollers().forEach((part,i)=>{part.scrollTop=current.scroll?.[i]??0;});
       if(current.toSource&&!current.scroll)focusSource();
@@ -1170,7 +1183,14 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
     const result=standReading(core,tr,crossings);
     // A card can have places without being part of an authored route. They are
     // offered separately, never counted as a new route or a conceptual link.
-    if(selection.object||selection.cite){
+    if(selection.ground){
+      const {id,side,title,claim,places,label,alternative,limit}=selection.ground;
+      const steps=places.map(source=>{
+        const chapter=books.get(source.c),cite=locateQuotation(source,chapter)??source;
+        return {title:excerpt(words(cite),64),reading:claim,cites:[cite]};
+      });
+      result.focused={id:'link:'+id+':'+side,collection:true,grounds:true,title,steps,label,alternative,limit};
+    }else if(selection.object||selection.cite){
       const obj=core.records[selection.object],about=obj?.conception??obj?.essence;
       const list=new Map();
       function add(cite,title,reading){
@@ -1201,6 +1221,7 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
     request++;loadId++;
     releaseReadingSearch(index);
     if(current){
+      if(route()?.grounds&&!current.inspect)selection.ground?.returnTo(current.i);
       const benchCite=dialog.returnValue==='workbench'?here():null;
       resume={selection,locale:locale(),...position(),private:index===study,benchCite,...handOff};
     }
@@ -1254,26 +1275,29 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
     }
   });
   return {
+    isOpen:()=>dialog.open,
     returnFromStar:id=>(handOff??resume)?.star===id,
     resumeSpace(){if(resume?.star)return this.open(resume.selection);},
-    async open(start){
+    async open(start,stillSelected=()=>true){
+      const ticket=++request;
       const last=resume?.locale===locale()?resume:null;
       const returning=last?.benchCite&&start.cite?sameSelection({cite:last.benchCite},start)
         :last&&sameSelection(last.selection,start);
       // Rebuild a card's own collection from the card, even when its exact
       // quotation brought us back from a different window on the workbench.
       const {passage,...origin}=start;
-      selection=returning?last.selection:origin;
+      const target=returning&&!start.ground?last.selection:origin;
+      const chapters=target.ground?target.ground.places.map(c=>c.c):[passage?.c??start.cite?.c].filter(Boolean);
+      const [manifest]=await Promise.all([core?witnessManifest():null,...[...new Set(chapters)].map(book)]);
+      if(ticket!==request||!dialog.isConnected||host.classList.contains('experience-space-inactive')||!stillSelected())return;
+      selection=target;witnesses=manifest;
       lang=copyLocale(locale)==='ru'?'ru':'en';
-      if(core)witnesses=await witnessManifest();
-      if(passage||start.cite)await book((passage??start.cite).c);
-      if(!dialog.isConnected||host.classList.contains('experience-space-inactive'))return;
       base=makeBase();dialog.returnValue='';dialog.showModal();
       onVisibility?.(true);
       document.addEventListener('selectionchange',onSelection);
       resume=null;
       if(!returning)parked=null;
-      const next=returning&&!last.private?base:study??base;
+      const next=start.ground||returning&&!last.private?base:study??base;
       const saved=returning?last:null;
       if(passage&&next===study&&!study.places.has(passage.u[0])){
         const other=parked;

@@ -38,3 +38,17 @@ it('stops a late touch click on the layer underneath, until a new press begins',
     nativeClick();expect(follow).toHaveBeenCalledOnce();
   }finally{control.remove();under.remove();}
 });
+
+it('does not follow the row under a swipe that began on its description, even if WebView skipped touchmove',()=>{
+  const sheet=document.createElement('aside'),text=document.createElement('label'),row=document.createElement('button'),follow=vi.fn();
+  sheet.append(text,row);document.body.append(sheet);
+  touchControls(sheet,'button');row.addEventListener('click',follow);
+  const click=()=>row.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,pointerType:'touch',detail:1}));
+  const point=y=>({identifier:1,clientX:20,clientY:y});
+  try{
+    text.dispatchEvent(Object.assign(new Event('touchstart',{bubbles:true}),{touches:[point(629)]}));
+    text.dispatchEvent(Object.assign(new Event('touchend',{bubbles:true}),{touches:[],changedTouches:[point(401)]}));
+    click();expect(follow).not.toHaveBeenCalled();
+    row.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));click();expect(follow).toHaveBeenCalledOnce();
+  }finally{sheet.remove();}
+});

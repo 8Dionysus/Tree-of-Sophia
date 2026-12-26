@@ -6,7 +6,7 @@ import {createBenchStore} from './store.mjs';
 import {mountBench} from './view.mjs';
 import {benchWords} from './words.mjs';
 import {chapterOfUnit,hasWitnesses,loadChapter} from './witnesses.mjs';
-import {inTray,putFragment,subjectKey,trayAdd} from './model.mjs';
+import {inTray,putFragment,putThought,subjectKey,trayAdd} from './model.mjs';
 import {PIVOT,citeOfSelection,fingerprintOf,labelOf,rawOffset,snapToWords,witnessWords} from './place.mjs';
 import {fragmentOf} from '../../../../../bonsai/lib/witnesses.mjs';
 import {receiveOnBench} from './bridge.mjs';
@@ -47,6 +47,18 @@ export function createBench({host,profile,locale,stand,onOpenChange}){
       if(a===b&&!(e>s))return null;
       const made=citeOfSelection(chapter,language,{index:a,offset:s},{index:b,offset:e});if(!made)return null;
       return put(made,chapter);
+    },
+    /** Resume an unfinished note on these words, leaving other drafts intact. */
+    async thinkAt(cite,language,question,current){
+      const placed=await layCite(cite,language);
+      if(!placed||!current())return null;
+      let id;
+      await store.update(state=>{
+        const draft=Object.values(state.thoughts).find(t=>!t.saved&&t.grounds.length===1&&t.grounds[0]===placed.id);
+        if(draft){id=draft.id;return state;}
+        const next=putThought(state,{grounds:[placed.id],question});id=next.id;return next.state;
+      });
+      return id&&current()?bench.ctx.open({kind:'thought',id}):null;
     },
     key:subjectKey,
     dispose(){stopReceiving();bench.dispose();store.dispose();},

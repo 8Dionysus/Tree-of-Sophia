@@ -21,6 +21,9 @@
 /* The class is doubled so this rule outweighs the night's halo turned by the theme build, which would else smudge the name in grey ink. */
 :root[data-site-theme="noon"] #tree :is(.tree-star.tree-star span,.tree-dot-label.tree-dot-label){text-shadow:0 0 2px #f4efe4,0 0 5px #f4efe4,0 0 9px #f4efe4d0}
 :root[data-site-theme="noon"] #tree[data-bonsai] .tree-star:is([data-active=true],:hover,:focus-visible) span{color:color-mix(in srgb,var(--star-color),#261a10 56%)}
+/* The endpoints of an inspected link are not individual selections. Keep
+   the names and cited steps legible against the daylight sky as well. */
+:root[data-site-theme="noon"] #tree[data-bonsai][data-column=edge] .tree-star[data-dim=false] span{color:color-mix(in srgb,var(--star-color),#261a10 68%)}
 :root[data-site-theme="noon"] #tree[data-bonsai] .edge-label,
 :root[data-site-theme="noon"] #tree[data-bonsai] .edge-tag{color:color-mix(in srgb,var(--edge-color),#231708 66%)!important}
 :root[data-site-theme="noon"] #tree[data-bonsai] .edge-label{background:#fbf7ef;border-color:color-mix(in srgb,var(--edge-color),#533b23 36%);box-shadow:0 2px 6px #25190910}

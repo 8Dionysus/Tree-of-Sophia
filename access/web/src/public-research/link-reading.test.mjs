@@ -1,0 +1,71 @@
+// @vitest-environment happy-dom
+import {expect,it,vi} from 'vitest';
+import {loadChapter} from './bench/witnesses.mjs';
+import {WORK} from './bench/place.mjs';
+import {createFragments} from './fragments.mjs';
+import {appendReading,readingGrounds} from './link-reading.mjs';
+import {createReadingView} from './reading-view.mjs';
+import {mountContextActions} from './context-actions.mjs';
+
+it('keeps two quotations from one paragraph distinct across readings, book order and return',async()=>{
+  const chapter=await loadChapter('I.07');
+  const unit=chapter.units.de.find(u=>u.raw.includes('ihm zum Wesen'));
+  const place={w:WORK,c:chapter.key,u:[unit.id,unit.id]};
+  const who={...place,q:'ihm'},what={...place,q:'die Ausnahme'};
+  const locale=()=>'ru',host=document.createElement('div');
+  document.body.append(host);
+  const fragments=createFragments({locale,t:key=>key}),contextActions=mountContextActions(host,()=>'Actions');
+  const map=createReadingView({host,locale,core:{records:{}},contextActions});
+  const card=()=>appendReading(host,{
+    reason:'A',places:[who],counter:{text:'B',places:readingGrounds(who,what,{...what,q:'die  Ausnahme'})},
+    link:{id:'question',title:'A / B',context:()=>({})}
+  },fragments,locale);
+  const mark=()=>host.querySelector('.ps-grounded [lang=de] mark')?.textContent;
+  try{
+    const view=card();
+    await vi.waitFor(()=>expect(host.querySelector('.ps-fragment-swap')).toBeTruthy());
+    host.querySelector('.ps-fragment-swap').click();
+    expect(mark()).toBe('ihm');
+    host.querySelector('.ps-reading-options button:last-child').click();
+    await vi.waitFor(()=>expect(mark()).toBe('ihm'));
+    const steps=host.querySelectorAll('.ps-ground-step');
+    expect(steps.length).toBe(2);
+    expect(steps[0].hasAttribute('data-shared')).toBe(true);
+    expect(steps[1].hasAttribute('data-shared')).toBe(false);
+    steps[1].click();
+    await vi.waitFor(()=>expect(mark()).toBe('die Ausnahme'));
+    const saved=view.snapshot();
+    expect(saved.token).toMatch(/^1-[0-9a-f]{8}$/);
+    await map.open({ground:view.current,passage:view.current.cite},()=>false);
+    expect(map.isOpen()).toBe(false);
+    await map.open({ground:view.current,passage:view.current.cite});
+    const order=()=>[...host.querySelectorAll('.rm-stop b')].map(b=>b.textContent);
+    expect(order()).toEqual(['1','2']);
+    const bookOrder=[...host.querySelectorAll('.rm-main button')].find(b=>b.textContent==='Порядок книги');
+    bookOrder.click();
+    expect(order()).toEqual(['2','1']);
+    expect(host.querySelector('.rm-original mark').textContent).toBe('die Ausnahme');
+    host.querySelectorAll('.rm-stop')[1].click();
+    host.querySelector('.rm-reader').close();
+    await vi.waitFor(()=>expect(mark()).toBe('ihm'));
+    host.querySelector('.ps-link-reading').remove();
+    const back=card();
+    expect(back.restore(saved)).toBe(true);
+    await vi.waitFor(()=>expect(mark()).toBe('die Ausnahme'));
+    expect(back.restore({token:'1-invalid'})).toBe(false);
+    expect(back.current.i).toBe(1);
+  }finally{map.dispose();contextActions.dispose();fragments.dispose();host.remove();}
+});
+
+it('does not choose one occurrence of repeated words without a source offset',async()=>{
+  const chapter=await loadChapter('I.01'),q='Beides';
+  const unit=chapter.units.de.find(u=>u.raw.includes(q)&&u.raw.indexOf(q)!==u.raw.lastIndexOf(q));
+  const cite={w:WORK,c:chapter.key,u:[unit.id,unit.id],q};
+  const locale=()=>'de',fragments=createFragments({locale,t:key=>key});
+  try{
+    const figure=fragments.fragment(cite,{word:key=>key,resolved:vi.fn()});
+    await vi.waitFor(()=>expect(figure.querySelector('.ps-ground-uncertain q')?.textContent).toBe(q));
+    expect(figure.querySelector('mark')).toBeNull();
+    expect(figure.querySelector('.ps-fragment-text').textContent.split(q).length).toBeGreaterThan(2);
+  }finally{fragments.dispose();}
+});

@@ -5,6 +5,8 @@ import {kindLabel, displayPublicError} from './presentation-i18n.mjs';
 import {referenceKey, validateReference} from '../corpus-reader/model.mjs';
 import {editorialLabel} from '../corpus-reader/editorial.mjs';
 import {describeSourceReference, ensureSourceRecord} from './source-address.mjs';
+import {readSelectedUnits} from './corpus-fragment-range.mjs';
+import {selectedSourceContext} from '../corpus-reader/source-context.mjs';
 import {WORKSPACE_KEY} from './workspace-view.mjs';
 import './agent-bridge.css';
 
@@ -262,7 +264,7 @@ async function fingerprint(sources) {
   return `sha256:${[...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
-export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, locale = 'ru'} = {}) {
+export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, questionLabel, locale = 'ru'} = {}) {
   if (!root || !api || !notebook || !workspace || !shelf) throw new TypeError('The public agent bridge requires its shell, reader API, notebook, shared workspace, and research shelf.');
   const english = () => (copyLocale(typeof locale === 'function' ? locale() : locale)==='en');
   const words = () => english() ? localeLabels({
@@ -290,6 +292,20 @@ export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, l
   const sourceHeading = text('h3', '', t().sourceCount);
   const basketHint = text('p', 'pr-agent-empty', english() ? localeText('This temporary selection stays in this tab across profile changes; it is not part of the complete research export until used in a saved thought or task.',locale) : 'Временная подборка остаётся в этой вкладке при смене профиля; в полный экспорт она попадёт после сохранения мысли или задания.');
   const sourceList = text('div', 'pr-agent-sources');
+  // Keep the selected words in sight while the reader formulates a question.
+  // This is a shortcut into the same temporary basket, not a second copy.
+  const preview = questionLabel && button('', 'pr-question-source');
+  let recentKey;
+  if (preview) {
+    questionLabel.after(preview);
+    preview.addEventListener('click', () => {
+      section.open = true;
+      const row = sourceList.children[chosen.findIndex(source => source.key === recentKey)] ?? sourceList.lastElementChild;
+      row.tabIndex = -1;
+      row.focus({preventScroll:true});
+      row.scrollIntoView({block:'center'});
+    });
+  }
   const addSource = button(t().add, 'pr-agent-button');
   const taskButtons = text('div', 'pr-agent-buttons');
   const exportButton = button(t().export, 'pr-agent-button pr-agent-primary');
@@ -432,6 +448,16 @@ export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, l
   };
   const renderSources = () => {
     sourceList.replaceChildren();
+    if (preview) {
+      const current = chosen.find(source => source.key === recentKey) ?? chosen.at(-1);
+      preview.hidden = !current;
+      preview.replaceChildren();
+      if (current) {
+        const quote = text('span', '', current.quote || sourceTitle(current));
+        if (current.language) quote.lang = current.language;
+        preview.append(text('small', '', t().sourceCount + ' · ' + chosen.length + ' ↗'), quote);
+      }
+    }
     if (!chosen.length) sourceList.append(text('p', 'pr-agent-empty', english() ? localeText('No exact passage selected yet.',locale) : 'Точные фрагменты ещё не выбраны.'));
     chosen.forEach((source, index) => {
       const row = text('article', 'pr-agent-source');
@@ -482,17 +508,35 @@ export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, l
         contextTruncated:selected.contextTruncated ?? (start > 0 || end < chars.length),
         editorialAnnotations:selected.editorialAnnotations ?? [], ...(selected.sourceLayerKind ? {sourceLayerKind:selected.sourceLayerKind} : {}),
         language:bounded(selected.language || '', 64, 'Language', {empty:true}), versionLabel:bounded(selected.versionLabel || '', 512, 'Edition label', {empty:true})});
-      chosen.push({...source,key:checked.key}); persistBasket(); renderSources(); notifySources();
+      chosen.push({...source,key:checked.key}); recentKey=checked.key; persistBasket(); renderSources(); notifySources();
       message((english() ? localeText('Exact passage selected.',locale) : 'Точный фрагмент выбран.') + (!basketSaved
         ? (english() ? localeText(' This selection cannot be retained in this tab; save or copy it before leaving.',locale) : ' Подборку не удалось сохранить во вкладке; сохраните или скопируйте её перед уходом.') : '')); return true;
     } catch (error) { message(displayPublicError(error, locale)); return false; }
   };
-  const importSources = incoming => {
+  const importSources = (incoming,focusKey) => {
     if (!basketWritable) throw new Error('The earlier source selection could not be restored; it has not been overwritten.');
     const merged = mergeSourceBasket(chosen, incoming, sourceSequence);
+    recentKey=focusKey;
     chosen = merged.sources; sourceSequence = merged.sequence; persistBasket(); renderSources(); notifySources();
     return merged.mapping;
   };
+
+  // Add all units of the chosen original together or none at all. No task
+  // is created until the reader edits the question and explicitly exports.
+  async function addGround(range,{title,current}){
+    if(!range.selections.length||range.selections.length>MAX_SOURCES)throw new RangeError('Choose a shorter passage.');
+    const units=await readSelectedUnits(api.provider,range,{limit:MAX_SOURCES});
+    if(!current())return false;
+    const sources=units.map((unit,i)=>{
+      const reference=unit.exactReference;
+      const context=selectedSourceContext({unit,version:range.version,reference,limit:MAX_QUOTE});
+      if(!context)throw new TypeError('The cited witness could not be reproduced.');
+      return {id:'ground'+i,title,reference,quote:unit.selection.text,language:'de',versionLabel:range.version.label||range.versionId,...context};
+    });
+    importSources(sources.filter(source=>!chosen.some(old=>old.key===referenceKey(source.reference))),referenceKey(sources[0].reference));
+    section.open=true;
+    return true;
+  }
 
   const restoreTasks = async () => {
     try {
@@ -752,12 +796,12 @@ export function mountPublicAgentBridge({root, api, notebook, workspace, shelf, l
   const tasksReady = restoreTasks();
   renderSources();
   let destroyed = false;
-  const destroy = () => { if (destroyed) return; destroyed = true; window.removeEventListener('pagehide', pageHide); unsubscribeQuestion?.(); unsubscribeWorkspace?.(); sourceListeners.clear(); section.remove(); };
+  const destroy = () => { if (destroyed) return; destroyed = true; window.removeEventListener('pagehide', pageHide); unsubscribeQuestion?.(); unsubscribeWorkspace?.(); sourceListeners.clear(); preview?.remove(); section.remove(); };
   const pageHide = event => { if (!event.persisted) destroy(); };
   window.addEventListener('pagehide', pageHide);
   const refreshLocale = () => { heading.textContent=t().heading; intro.textContent=t().intro; sourceHeading.textContent=t().sourceCount; addSource.textContent=t().add; exportButton.textContent=t().export; copyButton.textContent=t().copy; copySnapshotButton.textContent=english()?localeText('Copy displayed saved task',locale):'Копировать показанное задание'; importHeading.textContent=t().import; importLabelText.textContent=t().import; previewButton.textContent=t().preview; applyButton.textContent=t().apply; taskText.setAttribute('aria-label', english() ? localeText('Agent task JSON',locale) : 'JSON задания агенту'); responseText.setAttribute('aria-label', english() ? localeText('Agent response JSON',locale) : 'JSON ответа агента'); fileInput.setAttribute('aria-label', t().file); status.textContent=t().status; updateBasketHint(); renderSources(); renderTaskHistory(); updateTaskNotice(); if (activeResponse) void renderReview(); };
   refreshLocale();
-  return {destroy, refreshLocale, addSelectedSource, importSources, exportTask: createTask,
+  return {destroy, refreshLocale, addSelectedSource, addGround, importSources, exportTask: createTask,
     selectedSources: () => chosen.map(source => copy(source)),
     hasUnsavedSources: () => chosen.length > 0 && !basketSaved,
     subscribeSources(listener) { if (typeof listener !== 'function') throw new TypeError('A source listener is required.'); sourceListeners.add(listener); listener(chosen.map(source => copy(source))); return () => sourceListeners.delete(listener); }};

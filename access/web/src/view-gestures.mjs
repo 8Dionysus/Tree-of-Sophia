@@ -47,32 +47,38 @@ function blockTouchClick(event){
   if(!event.detail||!(event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents))return;
   event.preventDefault();event.stopImmediatePropagation();clearTouchClick();
 }
+function guardTouchClick(){
+  window.addEventListener('click',blockTouchClick,true);
+  window.addEventListener('pointerdown',clearTouchClick,true);
+}
 
 // A busy WebView can omit click after a valid tap, or deliver it to the
 // page behind a disappearing control. Only take over the final, unmoved
 // touch. Native scrolling, pinch, mouse and keyboard keep their own paths.
 export function touchControls(root,selector,{signal,hold,preventDrag=false}={}){
   let press=null;
-  const cancel=()=>{if(press){press=null;hold?.(false);}};
+  const cancel=()=>{const control=press?.control;press=null;if(control)hold?.(false);};
   const within=touch=>touch&&touch.identifier===press.id&&Math.hypot(touch.clientX-press.x,touch.clientY-press.y)<8;
   root.addEventListener('touchstart',event=>{
     cancel();
     if(event.touches.length!==1||event.defaultPrevented)return;
-    const control=event.target.closest(selector);
-    if(!control||control.matches(':disabled'))return;
+    // A swipe can start on plain text and end over another row. WebView
+    // sometimes synthesizes a click there even without an intervening move.
+    const target=event.target.closest(selector);
+    const control=target?.matches(':disabled')?null:target;
     const touch=event.touches[0];
-    if(preventDrag&&event.cancelable)event.preventDefault();
+    if(control&&preventDrag&&event.cancelable)event.preventDefault();
     press={control,id:touch.identifier,x:touch.clientX,y:touch.clientY};
-    hold?.(true);
+    if(control)hold?.(true);
   },{passive:!preventDrag,signal});
   root.addEventListener('touchmove',event=>{
-    if(press&&(event.touches.length!==1||!within(event.touches[0])))cancel();
+    if(press&&(event.touches.length!==1||!within(event.touches[0]))){guardTouchClick();cancel();}
   },{passive:true,signal});
   for(const type of ['touchcancel','pointercancel'])root.addEventListener(type,cancel,{passive:true,signal});
   root.addEventListener('contextmenu',event=>{
     // Android can report a long press while a stationary tap waits in the
     // event queue. Only a control that actually offers a menu hands it over.
-    if(!press)return;
+    if(!press?.control)return;
     if(press.control.matches('[aria-haspopup=menu]'))cancel();
     else event.preventDefault();
   },{signal});
@@ -80,10 +86,10 @@ export function touchControls(root,selector,{signal,hold,preventDrag=false}={}){
     if(!press)return;
     const {control}=press,touch=event.changedTouches[0];
     try{
-      if(event.touches.length||!within(touch)||event.defaultPrevented)return;
+      if(event.touches.length||!within(touch)){guardTouchClick();return;}
+      if(!control||event.defaultPrevented)return;
       if(event.cancelable)event.preventDefault();
-      window.addEventListener('click',blockTouchClick,true);
-      window.addEventListener('pointerdown',clearTouchClick,true);
+      guardTouchClick();
       if(!root.contains(control)||control.matches(':disabled'))return;
       // A positive detail keeps the card's return position out of keyboard focus mode.
       control.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:touch.clientX,clientY:touch.clientY}));

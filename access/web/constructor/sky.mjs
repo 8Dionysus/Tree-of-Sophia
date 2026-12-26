@@ -233,6 +233,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
   // chooses its id, as choosing a star does, and the page may then give it a star. A view without dots draws none.
   let dots=[],dotX=new Float32Array(0),dotY=new Float32Array(0),dotShown=new Uint8Array(0),hoverDot=-1;
   const dotLabel=document.createElement('span');dotLabel.className='tree-dot-label';dotLabel.hidden=true;Object.assign(dotLabel.style,{position:'absolute',left:'0',top:'0',pointerEvents:'none'});layer.append(dotLabel);
+  let groundStars=null;
   let viewport={left:0,right:1,top:0,bottom:1},targetViewport={...viewport},uiObstacles=[];
   let canvasRect=null; // the canvas's place on the page, read once per layout (see pointer())
   const colorOf=n=>hex(n.color,({work:'#a8cde5',part:'#88aaca',chapter:'#b2aedc',fragment:'#dac697',dossier:'#c7a5e6',concept:'#f4cf87',interpretation:'#ba9be5',question:'#83cec7',note:'#b9c7d5',excerpt:'#dfc18e',figure:'#b9c9e5',symbol:'#91ccc5',tradition:'#b5abd3'}[n.kind]||'#bdcfdf'));
@@ -255,7 +256,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       return {...item,el,color:hex(item.color,relationColors[item.kind]??relationColors.relates)};
     });oldEdges.forEach(e=>e.el.remove());
     if(bonsai)separateLinks(edges);
-    if('selectedEdgeId' in state)selectedEdgeId=state.selectedEdgeId;
+    if('selectedEdgeId' in state){if(state.selectedEdgeId!==selectedEdgeId)groundStars=null;selectedEdgeId=state.selectedEdgeId;}
     // An aspect's stars are what a framing fits; the stars stepped back stay out of its measure.
     aspectIds=Array.isArray(state.aspect?.ids)&&state.aspect.ids.length?new Set(state.aspect.ids):null;
     nodes=state.nodes.map(item=>{
@@ -1038,6 +1039,9 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     }
     // An aspect's names take their own rows first; a name whose row is taken, and every other kept name, looks along its link after.
     const deferred=new Set();
+    // The open card already states its predicate. Never force a second copy
+    // on top of a star or its name when the free area is too small.
+    const inCard=bonsai&&root.dataset.columnOpen==='true'&&root.dataset.column==='edge'?selectedEdgeId:null;
     const placeKept=(e,rowOnly,roomOnly=false)=>{
       const hit=edgeHits.find(item=>item.id===e.id);if(!hit)return;
       // The part of the link inside the free area carries its whole name, however short the link is.
@@ -1093,7 +1097,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       const hot=e.id===selectedEdgeId||e.id===hoverEdge,name=`${e.from===selectedId?e.from:e.to===selectedId?e.to:''}|${e.el.textContent}`,again=keptNames.has(name);
       if(!hot&&keptShown>=10)continue;
       const forced=!again&&keptForced<4;
-      if(placeKept(e,false,!forced&&!hot)){keptNames.add(name);keptShown++;if(forced)keptForced++;}
+      if(placeKept(e,false,e.id===inCard||!forced&&!hot)){keptNames.add(name);keptShown++;if(forced)keptForced++;}
     }
     for(const n of ordered){
       if((kept.has(n.id)||bonsai&&n.id===hover)&&!n.el.hidden)continue;
@@ -1137,6 +1141,7 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       let chosen=null,compact=false;
       for(const t of [.5,.35,.65]){const x=a.x+dx*t,y=a.y+dy*t,area=box(x-e.labelWidth/2,y-e.labelHeight/2,e.labelWidth,e.labelHeight);if(inView(area)&&!occupied.some(o=>overlaps(area,o))&&!meetsStar(nodeObstacles,area,5)){chosen=area;break;}}
       if(!chosen&&e.tag&&e.compactWidth)for(const t of [.5,.4,.6,.3,.7]){const x=a.x+dx*t,y=a.y+dy*t,area=box(x-e.compactWidth/2,y-e.compactHeight/2,e.compactWidth,e.compactHeight);if(inView(area)&&!occupied.some(o=>overlaps(area,o,2))&&!meetsStar(nodeObstacles,area,2)){chosen=area;compact=true;break;}}
+      if(!chosen&&e.id===inCard)continue;
       if(!chosen&&hot){for(const offset of [0,24,-24]){const area=box((a.x+b.x)/2-dy/Math.max(1,length)*offset-e.labelWidth/2,(a.y+b.y)/2+dx/Math.max(1,length)*offset-e.labelHeight/2,e.labelWidth,e.labelHeight);if(inView(area)&&!uiObstacles.some(o=>overlaps(area,o))&&!meetsStar(nodeObstacles,area,5)&&!nodes.some(n=>(n.id===selectedId||n.id===hover)&&n.labelBox&&overlaps(area,n.labelBox))){chosen=area;break;}}}
       if(!chosen&&hot&&e.tag&&e.compactWidth)for(const offset of [16,-16,30,-30]){const cx=(a.x+b.x)/2-dy/Math.max(1,length)*offset,cy=(a.y+b.y)/2+dx/Math.max(1,length)*offset,area=box(cx-e.compactWidth/2,cy-e.compactHeight/2,e.compactWidth,e.compactHeight);if(inView(area)&&!uiObstacles.some(o=>overlaps(area,o))&&!meetsStar(nodeObstacles,area,2)){chosen=area;compact=true;break;}}
       // A hovered or chosen link always names its kind, even where the stars leave no free gap.
@@ -1304,6 +1309,10 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     const kept=new Set(),keptEdges=new Set();
     if(selectedId&&byId.has(selectedId)){kept.add(selectedId);for(const edge of edges)if(!edge.muted&&(edge.from===selectedId||edge.to===selectedId)&&byId.has(edge.from)&&byId.has(edge.to)){kept.add(edge.from);kept.add(edge.to);keptEdges.add(edge.id);}}
     if(selectedEdge&&!selectedEdge.muted&&byId.has(selectedEdge.from)&&byId.has(selectedEdge.to)){kept.add(selectedEdge.from);kept.add(selectedEdge.to);keptEdges.add(selectedEdge.id);}
+    // A passage can light intermediate terms explicitly cited on the selected
+    // path. It neither adds links nor changes the camera's framing target.
+    const grounded=selectedEdge&&groundStars?.edge===selectedEdge.id?groundStars.ids:null;
+    if(grounded)for(const id of grounded)if(byId.has(id))kept.add(id);
     // A chosen star in a space read in depth gathers the view to itself: every star outside it and its neighbours steps
     // back, nameless and out of reach, with the links and lines that do not touch it, until the star is let go. A chosen
     // link does the same for its own two stars.
@@ -1349,7 +1358,8 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
     const warmBy=settle?1:1-Math.exp(-dt*16),haloBy=settle?1:1-Math.exp(-dt*10),orbitBy=settle?1:1-Math.exp(-dt*5.5);
     const toward=(value,target,by)=>{if(value==null)return target;const next=value+(target-value)*by;if(Math.abs(next-target)<.01)return target;layoutMoving=true;return next;};
     for(const n of nodes){
-      const warmNow=n.id===selectedId||n.id===hover||(holdToMove>0&&n.dragging),ringed=n.id===selectedId||n.id===linkFrom;
+      const litHere=grounded?.has(n.id);
+      const warmNow=litHere||n.id===selectedId||n.id===hover||(holdToMove>0&&n.dragging),ringed=litHere||n.id===selectedId||n.id===linkFrom;
       n.warm=toward(n.warm,warmNow?1:0,warmBy);n.halo=toward(n.halo,ringed?1:0,haloBy);n.orbit=toward(n.orbit,ringed?1:0,orbitBy);
       if(!bonsai||!n.glyph||!inViewport(viewport,n.screen,28)){n.detail=0;continue;}
       const room=clamp((n.screen.clearance-17)/8,0,1);
@@ -2027,7 +2037,8 @@ export function mountConstructorSky(root, {preparedFog=null,onSelect, onMove, on
       if(!id&&typeof neighbourhoodPending==='string')neighbourhoodPending=null;
       kick();
     },
-    selectEdge(id){rememberOverview(id);const changed=id!==selectedEdgeId;selectedEdgeId=id;if(changed&&id){neighbourhoodPending={edge:id};edgeChosenAt=performance.now();}kick()},
+    selectEdge(id){rememberOverview(id);const changed=id!==selectedEdgeId;if(changed)groundStars=null;selectedEdgeId=id;if(changed&&id){neighbourhoodPending={edge:id};edgeChosenAt=performance.now();}kick()},
+    showGround(edge,ids){if(edge!==selectedEdgeId)return;groundStars=ids.length?{edge,ids:new Set(ids)}:null;kick();},
     // Point from a reading card without moving the camera or choosing a new subject.
     // An exact edge takes precedence over other links between the same two stars.
     previewCard(edge,star){
