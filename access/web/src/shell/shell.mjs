@@ -186,7 +186,8 @@ export async function mountTreeShell({acts = null, desk = null, locale = () => d
   const dockWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => liftSoon()) : null;
   if (dockWatch) observers.push(dockWatch);
   function dock() {
-    const place = topModal() ? null : document.querySelector('[data-app-dock]');
+    const modal = topModal();
+    const place = modal ? modal.querySelector('[data-app-dock]') : document.querySelector('[data-app-dock]:not(dialog *)');
     if (place !== docked) { if (docked) dockWatch?.unobserve(docked); docked = place; if (place) dockWatch?.observe(place); }
     if (!place?.getClientRects().length) { delete host.dataset.docked; return false; }
     // Docked, the strip shows its signs and counts (names stay for the screen reader). If even so it would push the

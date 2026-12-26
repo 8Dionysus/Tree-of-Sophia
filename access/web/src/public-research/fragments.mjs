@@ -496,7 +496,8 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
       whole.addEventListener('click',()=>void showChapter(cite.c,cite).catch(error=>onError?.(error)));
       tools.append(whole);benchTool(tools,cite,showing.find(language=>language!=='de')??'de');copyTool(figure,tools);
       const card=figure.closest('.ps-column .ps-core-card[data-core-id]');
-      if(card||ground&&figure.closest('.ps-column'))cardPassage?.(card?.dataset.coreId,cite,data,tools,whole,ground);
+      if(card||ground&&figure.closest('.ps-column'))cardPassage?.(card?.dataset.coreId,cite,data,tools,whole,ground,
+        {context:!!(cited&&source.q&&!exact),original:ground?.original??!!(alternate&&showing.includes(alternate))});
       figure.append(tools);painted(figure);
     };
     paint();

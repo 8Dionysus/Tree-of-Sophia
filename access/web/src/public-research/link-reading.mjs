@@ -1,9 +1,20 @@
 // The argument, its places, and a competing reading belong to the link.
 // A neighbouring node's quotations do not establish a relation by themselves.
 import {resolveLocale} from './locale.mjs';
-import {fingerprintOf,locateQuotation,passageAddress,rangeOf,WORK} from './bench/place.mjs';
+import {fingerprintOf,locateQuotation,nearness,passageAddress,rangeOf,WORK} from './bench/place.mjs';
 
 const words={
+  thesis:['Моя гипотеза','My hypothesis','Mi hipótesis','Meine Hypothese','我的假设'],
+  objection:['Возражение','Objection','Objeción','Einwand','异议'],
+  revision:['Пересмотр','Revision','Revisión','Überarbeitung','修订'],
+  objected:['вызывает возражение','is challenged by','recibe una objeción','erhält einen Einwand','受到质疑'],
+  revised:['ведёт к пересмотру','leads to a revision','da lugar a una revisión','führt zur Überarbeitung','引出修订'],
+  hypothesis:['Гипотеза','Hypothesis','Hipótesis','Hypothese','假设'],
+  collect:['К гипотезе','Add evidence','Añadir prueba','Als Beleg','加入依据'],
+  respond:['К возражению','To objection','A la objeción','Zum Einwand','加入异议'],
+  revise:['К пересмотру','To revision','A la revisión','Zur Revision','加入修订'],
+  thread:['Ход мысли','My reasoning','Mi razonamiento','Mein Gedankengang','我的思路'],
+  inquiries:['Мои гипотезы','My hypotheses','Mis hipótesis','Meine Hypothesen','我的假设'],
   why:['Почему связаны','Why they are linked','Por qué se relacionan','Warum sie zusammenhängen','关联缘由'],
   counter:['Другое прочтение','Another reading','Otra lectura','Andere Lesart','另一种解读'],
   otherGrounds:['Другие опоры','Other passages','Otros pasajes','Andere Belege','其他依据'],
@@ -92,14 +103,53 @@ function savedStep(lists,token){
   return matches.length===1?matches[0]:null;
 }
 const alignedCases=cases=>cases.every(c=>c.places.length&&c.places.every(p=>p.w===WORK&&p.c&&p.u));
-export function readingVisit({places,counter},ground){
+function stepsFor({places,counter}){
   const cases=counter?.text?[{places},counter]:[{places}];
-  if(!ground||!alignedCases(cases))return null;
-  const lists=readingSteps(cases),step=savedStep(lists,ground.replace(/-de$/,''));
+  return alignedCases(cases)?readingSteps(cases):[];
+}
+export function readingVisit({places,counter},ground){
+  if(!ground)return null;
+  const lists=stepsFor({places,counter}),step=savedStep(lists,ground.replace(/-de$/,''));
   if(!step)return null;
   const twin=lists[1-step.side]?.[step.i];
   const sameLabel=twin?.key===step.key||!!step.cite.q&&step.cite.q===twin?.cite.q;
   return {...step,total:lists[step.side].length,original:ground.endsWith('-de'),sameLabel,label:step.side?counter.label:null};
+}
+
+// Give the reader another place to check. A competing reading or a
+// neighbouring quotation need not contradict the reader's hypothesis.
+export function readingChecks(data,token){
+  const lists=stepsFor(data),step=savedStep(lists,token);
+  if(!step)return [];
+  const other=lists[1-step.side]??[];
+  const near=[...lists[step.side],...other].filter(g=>g.key!==step.key&&placeKey(g.cite)===placeKey(step.cite));
+  const next=other.find(g=>!lists[step.side].some(s=>s.key===g.key))??other.find(g=>g.key!==step.key)??other[0];
+  return uniqueBy(g=>g.key,[near.slice(0,1),next?[next]:[]]).map(g=>({
+    token:g.token,cite:g.cite,side:g.side,shared:g.key===step.key,other:g.side!==step.side,
+  }));
+}
+
+// Find the closest claim of this link to a node quotation. Sharing a
+// chapter alone says nothing about these words. An unlocated quotation
+// only points to the paragraph, even if the addresses are identical.
+export function readingOverlap(data,cite,chapter){
+  const home=rangeOf(cite,chapter);
+  let best=null;
+  for(const step of stepsFor(data).flat()){
+    if(step.cite.c!==cite.c)continue;
+    const exact=locateQuotation(step.cite,chapter);
+    const target=rangeOf(exact??step.cite,chapter);
+    const near=nearness(home,target);
+    if(!near||near==='chapter')continue;
+    const words=near==='exact'&&(exact||!step.cite.q);
+    const same=words&&home.a===target.a&&home.b===target.b&&home.s===target.s&&home.e===target.e;
+    const span=target.b-target.a;
+    const rank=same?0:words?span?2:1:3;
+    if(!best||rank<best.rank||rank===best.rank&&span<best.span){
+      best={...step,rank,span,near:words?span?'episode':'overlap':'paragraph'};
+    }
+  }
+  return best;
 }
 
 const el=(tag,cls,text)=>{
@@ -134,7 +184,8 @@ function followGrounds(box,cases,fragments,locale,link){
   const steps=el('nav','ps-ground-steps'),meta=el('div','ps-ground-meta'),body=el('div','ps-ground-body');
   steps.setAttribute('aria-label',word('check'));
   meta.setAttribute('aria-live','polite');
-  section.append(steps,meta,body);box.append(section);
+  const head=el('div','ps-ground-head');
+  head.append(steps);section.append(head,meta,body);box.append(section);
   const lists=readingSteps(cases);
   const chosen=lists.map(list=>list[0]);
   const sameClaim=cases.length===2&&cases[1].text===cases[0].text;
@@ -174,10 +225,12 @@ function followGrounds(box,cases,fragments,locale,link){
     chosen[side]=ground;
     for(const g of list)g.button.setAttribute('aria-pressed',String(g===step));
     const label=el('span','ps-ground-role',role(step));
+    head.replaceChildren(steps);
     const address=el('span','ps-ground-address',ground.cite.c);
     meta.replaceChildren(address,label);
     const places=list.map(g=>(g===step?ground:g).cite);
     const point={side,i,reveal,cite:ground.cite,claim:cases[side].text,places,original,within:ground.whole?step.cite:null,
+      actions:head,
       id:link.id,title:link.title,label:cases[side].label||word(side?'counter':'why'),
       alternative:sameClaim?'':cases[1-side]?.text,limit:side?'':link.limit,
       returnTo(index){if(point===active&&list[index]&&i!==index)focus(list[index]);},
@@ -227,7 +280,7 @@ function followGrounds(box,cases,fragments,locale,link){
         group.append(el('span','',cite.c));steps.append(group);
       }
       const button=el('button','ps-ground-step',String(i+1));button.type='button';
-      ground.button=button;
+      ground.button=button;button.dataset.token=ground.token;
       describe(ground);
       button.addEventListener('click',()=>{
         if(chosen[side]!==ground)focus(ground);

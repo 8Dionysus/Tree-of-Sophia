@@ -54,6 +54,19 @@ function proposalFromPacket(item:any):ResearchProposal {
     ...(item.review_requirement?{reviewRequirement:item.review_requirement}:{}),canon:false};
 }
 
+const hypothesisPacket=(input:Omit<ResearchHypothesis,'posture'>)=>({id:input.id.trim(),title:input.title.trim(),body:input.body.trim(),...optional('kind',trim(input.kind)),
+  ...optional('target_id',trim(input.targetId)),...optional('from_id',trim(input.fromId)),
+  ...optional('to_id',trim(input.toId)),...optional('predicate_label',trim(input.predicateLabel)),
+  posture:{session_hypothesis:true,source:false,reviewed:false,canon:false}});
+const proposalPacket=(input:ResearchProposalInput)=>({id:input.id.trim(),kind:input.kind,parent_hypothesis_id:input.parentHypothesisId.trim(),
+  ...optional('target_id',trim(input.targetId)),...optional('from_id',trim(input.fromId)),...optional('to_id',trim(input.toId)),
+  statement:input.statement.trim(),source_refs:input.sourceRefs.map(ref=>ref.trim()),
+  evidence_refs:input.evidenceRefs.map(ref=>ref.trim()),confidence_posture:input.confidencePosture,
+  actor_origin:input.actorOrigin,base_page_revision:input.basePageRevision,
+  base_workspace_revision:input.baseWorkspaceRevision,data_fingerprint:input.dataFingerprint.trim(),
+  created_at:input.createdAt??new Date().toISOString(),local_only:true,review_status:'pending_review',
+  review_requirement:'human_or_authorized_agent',canon:false});
+
 export function createBrowserResearchWorkspace(options:ResearchWorkspaceOptions={}) {
   if(!browserMachine)throw new Error('research workspace WASM session is unavailable');
   const machine=new browserMachine(options.sessionId??'local',options.historyLimit??50);
@@ -90,10 +103,7 @@ export function createBrowserResearchWorkspace(options:ResearchWorkspaceOptions=
     excludeEdge:(id:string)=>apply('edge.exclude','edge_id',id.trim()).state,
     includeEdge:(id:string)=>apply('edge.include','edge_id',id.trim()).state,
     addHypothesis:(input:Omit<ResearchHypothesis,'posture'>):ResearchHypothesis=>{
-      const value=apply('hypothesis.add','hypothesis',{id:input.id.trim(),title:input.title.trim(),body:input.body.trim(),...optional('kind',trim(input.kind)),
-        ...optional('target_id',trim(input.targetId)),...optional('from_id',trim(input.fromId)),
-        ...optional('to_id',trim(input.toId)),...optional('predicate_label',trim(input.predicateLabel)),
-        posture:{session_hypothesis:true,source:false,reviewed:false,canon:false}}).value;
+      const value=apply('hypothesis.add','hypothesis',hypothesisPacket(input)).value;
       return fromPacket({schema:'tos_research_workspace_session_v1',version:1,session_id:'',revision:0,
         selected_lens:null,excluded_edge_ids:[],route_snapshots:[],hypotheses:[value],proposals:[],notes:[],journal:[]}).hypotheses[0];
     },
@@ -107,17 +117,10 @@ export function createBrowserResearchWorkspace(options:ResearchWorkspaceOptions=
     updateNote:(input:{id:string;body:string;targetId?:string})=>apply('note.update','note',{id:input.id.trim(),body:input.body.trim(),
       ...optional('target_id',trim(input.targetId))}).state,
     removeNote:(id:string)=>apply('note.remove','id',id.trim()).state,
-    stageProposal:(input:ResearchProposalInput):ResearchProposal=>{
-      const value=apply('proposal.stage','proposal',{id:input.id.trim(),kind:input.kind,parent_hypothesis_id:input.parentHypothesisId.trim(),
-        ...optional('target_id',trim(input.targetId)),...optional('from_id',trim(input.fromId)),...optional('to_id',trim(input.toId)),
-        statement:input.statement.trim(),source_refs:input.sourceRefs.map(ref=>ref.trim()),
-        evidence_refs:input.evidenceRefs.map(ref=>ref.trim()),confidence_posture:input.confidencePosture,
-        actor_origin:input.actorOrigin,base_page_revision:input.basePageRevision,
-        base_workspace_revision:input.baseWorkspaceRevision,data_fingerprint:input.dataFingerprint.trim(),
-        created_at:input.createdAt??new Date().toISOString(),local_only:true,review_status:'pending_review',
-        review_requirement:'human_or_authorized_agent',canon:false}).value;
-      return proposalFromPacket(value);
-    },
+    stageProposal:(input:ResearchProposalInput):ResearchProposal=>
+      proposalFromPacket(apply('proposal.stage','proposal',proposalPacket(input)).value),
+    addGroundedHypothesis:(hypothesis:Omit<ResearchHypothesis,'posture'>,proposal:ResearchProposalInput):ResearchProposal=>
+      proposalFromPacket(apply('hypothesis.ground','step',{hypothesis:hypothesisPacket(hypothesis),proposal:proposalPacket(proposal)}).value),
     canUndo:()=>machine.can_undo(),canRedo:()=>machine.can_redo(),
     undo:()=>{const result=machine.undo();if(result)changed();return result;},
     redo:()=>{const result=machine.redo();if(result)changed();return result;},

@@ -621,7 +621,7 @@
   #tree .ps-lens-divider{flex:none;width:1px;height:auto;margin:10px 3px;background:#8ea2ba38}
   #tree.pr-public-space .ps-orientation{top:calc(var(--rb-h,56px) + 8px);left:calc(16px + var(--ps-safe-l));right:calc(16px + var(--ps-safe-r))}
   #tree.pr-public-space .ps-orientation .ps-space-title{flex:0 1 auto;min-width:0;overflow:hidden;font-size:21px;white-space:nowrap;text-overflow:ellipsis}
-  #tree .ps-crumb.ps-crumb-root{display:block;max-width:none;font:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #tree .ps-crumb.ps-crumb-root{display:block;max-width:100%;font:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   #tree .ps-orientation .view-kicker{font-size:11px;margin-bottom:4px}
   #tree .ps-crumb-row{flex-wrap:nowrap;overflow:hidden}
   #tree .ps-crumb-list{flex-wrap:nowrap;min-width:0;overflow:hidden}
@@ -1274,7 +1274,8 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree .ps-column .reading-top .ps-column-title{min-width:0;min-height:44px;overflow:hidden}
 }
 /* Leave room for all six controls even when the workbench adds its action. */
-@media(max-width:385px) and (pointer:coarse),(min-width:761px) and (max-width:1100px) and (pointer:coarse){
+@media(max-width:385px) and (pointer:coarse),(min-width:761px) and (max-width:1100px) and (pointer:coarse),
+      (min-width:520px) and (max-width:760px) and (max-height:500px){
   #tree .ps-column .reading-top .ps-column-title{flex:1;display:flex;align-items:center;justify-content:center;font-size:0;letter-spacing:0;gap:0}
   #tree .ps-column .reading-top .ps-column-title::after{margin:0;padding:0;font-size:16px}
 }
@@ -1339,8 +1340,9 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
   #tree.pr-public-space .ps-column{top:calc(var(--rb-h) + 4px);bottom:6px}
 }
 @media(max-height:500px) and (max-width:760px){
-  #tree.pr-public-space .ps-panel:has(.ps-reading-open) h1{margin:2px 0 5px}
-  #tree .ps-column>.ps-panel-content:has(.ps-reading-open){padding-top:4px}
+  #tree.pr-public-space .ps-panel:has(.ps-reading-open,.eyebrow>.ps-inquiry-list) h1{margin:2px 0 5px}
+  #tree .ps-column>.ps-panel-content:has(.ps-reading-open,.eyebrow>.ps-inquiry-list){padding-top:4px}
+  #tree .ps-column[data-mode=node]>.ps-panel-content>.eyebrow:first-child:has(>.ps-inquiry-list){margin:0}
   #tree.pr-public-space[data-sheet=open] .ps-column:has(.ps-reading-open){max-height:calc(100dvh - var(--rb-h) - var(--ps-nav) - 12px)}
   #tree.pr-public-space[data-sheet=open]:has(.ps-reading-open) .ps-map-tools{visibility:hidden}
 }
@@ -1464,6 +1466,19 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
 #tree .ps-grounded{margin:12px 0 6px;border-block:1px solid var(--ps-line);padding:6px 0 3px}
 #tree .ps-ground-steps:not([hidden]),#tree .ps-ground-group,#tree .ps-ground-meta{display:flex;align-items:center;flex-wrap:wrap}
 #tree .ps-ground-steps{gap:4px 12px}
+#tree .ps-ground-head{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}
+#tree .ps-ground-step.ps-cited::after{content:"";position:absolute;right:4px;top:5px;width:6px;height:6px;border-radius:50%;background:#a0dbc2;box-shadow:0 0 0 2px #0b1626}
+#tree .ps-inquiry-list,#tree .ps-inquiry-trigger{
+  box-sizing:border-box;max-width:100%;min-height:var(--tos-tap,40px);border:0;background:none;
+  padding:4px 2px;color:#a7dbc4;font:550 13px/1.35 var(--ps-sans);cursor:pointer;overflow-wrap:anywhere
+}
+#tree .ps-ground-head>.ps-inquiry-trigger{margin-inline-start:auto}
+#tree .ps-inquiry-list{display:block;text-align:start;color:var(--ps-gold);font-size:15px}
+#tree .eyebrow>.ps-inquiry-list{margin-inline-start:auto;font-size:13px;text-transform:none;letter-spacing:normal}
+#tree .ps-inquiry-trigger[data-held=true]{color:#a7dbc4}
+#tree .ps-inquiry-trigger[aria-busy=true]{opacity:.65}
+#tree .ps-inquiry-trigger:is(:hover,:focus-visible),#tree .ps-inquiry-list:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+#tree .ps-column .ps-fragment .ps-fragment-tools>.ps-inquiry-trigger{opacity:1;order:-2}
 #tree .ps-ground-group{gap:2px}
 #tree .ps-ground-group>span,#tree .ps-ground-meta,#tree .ps-ground-uncertain{
   font:12px/1.45 var(--ps-sans);font-variant-numeric:tabular-nums;color:var(--ps-muted)
@@ -1553,10 +1568,33 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
 /* On a phone held upright the map's tools leave their band above the tool bar and stand in a column at the map's right
    edge, above the collecting button, as a map's controls stand at its edge: the bottom keeps one bar and the lens bar.
    While a card peeks or stands open, the column keeps the four tools of moving the map and folds the rare ones away.
-   A shorter screen keeps them in their row, where all seven fit. */
+   On a short screen the same four tools stay beside an open card. */
 @media(max-width:760px) and (min-height:680px){
   #tree.pr-public-space .ps-map-tools,
   #tree.pr-public-space[data-sheet=peek][data-column=overview] .ps-map-tools{grid-auto-flow:row;right:calc(10px + var(--ps-safe-r));translate:none;bottom:calc(182px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
   #tree.pr-public-space[data-sheet=peek]:not([data-column=overview]) .ps-map-tools{bottom:calc(238px + max(var(--ps-safe-b,0px),var(--ps-nav,0px)))}
   #tree.pr-public-space:is([data-sheet=peek]:not([data-column=overview]),[data-sheet=open]) .ps-map-tools :is([data-tool=cosmos],[data-tool=fullscreen],.ps-controls-tool){display:none}
+}
+@media(max-width:760px) and (max-height:679px){
+  #tree.pr-public-space[data-sheet=open]:not([data-scale]):is([data-column=node],[data-column=edge]) .ps-map-tools{
+    grid-auto-flow:row;right:calc(var(--ps-side-card,0px) + 12px + var(--ps-safe-r));translate:none;
+    --floor:calc(var(--ps-tools-floor,16px + var(--ps-card-height)) + var(--ps-nav));
+    bottom:var(--floor);max-height:calc(100dvh - var(--floor) - var(--rb-h,56px) - 6px);overflow:auto
+  }
+  #tree.pr-public-space[data-sheet=open]:not([data-scale]):is([data-column=node],[data-column=edge]) .ps-map-tools :is([data-tool=cosmos],[data-tool=fullscreen],.ps-controls-tool){display:none}
+}
+/* A landscape phone can fit a card next to the map. A sheet below it
+   would leave the selected step and its neighbour behind the card. */
+@media(min-width:520px) and (max-width:760px) and (max-height:500px){
+  #tree.pr-public-space[data-sheet=open][data-bench=false]:not([data-scale]):is([data-column=node],[data-column=edge]){
+    --ps-side-card:clamp(312px,48vw,356px);--ps-tools-floor:8px;
+    --ps-card-height:calc(100dvh - var(--ps-nav) - var(--rb-h,56px) - 14px)
+  }
+  #tree.pr-public-space[data-sheet=open][data-bench=false]:not([data-scale]):is([data-column=node],[data-column=edge]) .ps-column{
+    left:auto;width:var(--ps-side-card);top:calc(var(--rb-h,56px) + 6px)
+  }
+  #tree.pr-public-space[data-sheet=open][data-bench=false]:not([data-scale]):is([data-column=node],[data-column=edge]) .ps-orientation{
+    right:calc(var(--ps-side-card) + 72px + var(--ps-safe-r))
+  }
+  #tree .ps-column .reading-top{gap:0;padding-inline:1px}
 }

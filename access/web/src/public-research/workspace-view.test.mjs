@@ -4,6 +4,8 @@ import {createBrowserResearchWorkspace} from '../research-workspace-rust.ts';
 import {createCorpusNotebook} from '../corpus-reader/notebook.mjs';
 import {createReference} from '../corpus-reader/model.mjs';
 import {createResearchShelfStore} from '../research-shelf/storage.mjs';
+import {thoughtThreads} from './personal-kind.mjs';
+import {saveGroundedSteps} from './workspace-view.mjs';
 import {PUBLIC_WORKSPACE_SCHEMA, PUBLIC_WORKSPACE_VERSION, changeResearchHistory, importAvailability, planNotebookImport, savePublicThought, validateAggregate, workspaceEmpty} from './workspace-view.mjs';
 
 it('does not treat a workspace with only undo history as empty during import', () => {
@@ -123,7 +125,7 @@ it('undoes and redoes a newly saved thought together while keeping source notes'
     expect(saved.hypotheses.map(item=>item.kind)).toEqual(['interpretation','interpretation','interpretation']);
     // Existing API callers that omit revisionSources retain the old fallback.
     expect(saved.proposals[2].sourceRefs).toEqual(saved.proposals[1].sourceRefs);
-    const undone=changeResearchHistory(workspace,'undo',{state:'applied',revision:workspace.summary().revision,actions:6});
+    const undone=changeResearchHistory(workspace,'undo',{state:'applied',revision:workspace.summary().revision,actions:3});
     expect(undone.grouped).toBe(true); expect(workspace.getState().hypotheses).toHaveLength(0); expect(workspace.getState().proposals).toHaveLength(0);
     expect((await notebook.exportPacket()).notes).toEqual(notes);
     const redone=changeResearchHistory(workspace,'redo',undone.group);
@@ -155,6 +157,20 @@ it('requires an explicit reply source in the new form path and stores a distinct
     const objectionRecord=await shelf.get(objection.sourceRefs[0].slice('research-shelf:'.length));
     expect(replyRecord.target.reference).toEqual(sources[2].reference);
     expect(objectionRecord.target.reference).toEqual(sources[1].reference);
+    // Replying to a previous step creates a sibling, preserving the earlier
+    // revision. Every step and its own evidence travel and undo together.
+    const copy=createBrowserResearchWorkspace({persistence:false});
+    try{
+      const id=await saveGroundedSteps({workspace,api,shelf,steps:[{role:'revision',body:'A second answer',
+        parentId:objection.fromId,sources:[sources[0],sources[0]]}]});
+      expect(workspace.undo()).toBe(true);
+      expect(workspace.getState().proposals).toEqual(proposals);
+      expect(workspace.redo()).toBe(true);
+      copy.importPacket(workspace.exportPacket());
+      const {threads,steps}=thoughtThreads(copy.getState());
+      expect(threads.map(t=>t.map(s=>s.parent?.number))).toEqual([[undefined,1,2,1]]);
+      expect(steps.get(id).proposal.sourceRefs).toEqual([proposals[0].sourceRefs[0]]);
+    }finally{copy.dispose();}
     const notes=(await notebook.exportPacket()).notes;
     expect(notes).toHaveLength(2);
     for (const note of notes) {

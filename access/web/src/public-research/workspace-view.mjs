@@ -190,6 +190,72 @@ async function sourceFingerprint(locators) {
   return `sha256:${[...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
+const toRefs = sources => sources.map(source => {
+  if (!source || typeof source !== 'object') throw new TypeError('An exact source selection is invalid.');
+  const reference = validateReference(source.reference);
+  return {reference, key: referenceKey(reference), source};
+});
+
+const stepPrefixes = {thesis:'', objection:OBJECTION_PREFIX, revision:REVISION_PREFIX};
+export const stepLimit = role => MAX_NOTE_TEXT - stepPrefixes[role].length;
+
+function currentWorkspace(workspace) {
+  if (!workspace.persistenceEnabled?.()) return;
+  const stored = globalThis.localStorage.getItem(WORKSPACE_KEY);
+  if (workspace.persistenceError() || (stored !== null && stored !== workspace.exportPacket())) {
+    throw Object.assign(new Error('The research workspace changed in another tab.'), {code:'workspace-conflict'});
+  }
+}
+
+// Prepare all references before touching the journal. The old form submits
+// one chain. A reader can also respond later to a specific step of a chain.
+export async function saveGroundedSteps({api, workspace, shelf, steps, current=()=>true}) {
+  currentWorkspace(workspace);
+  const refs = new Map();
+  const prepared = steps.map(({role, body, title, sources, ...step})=>{
+    if (!Object.hasOwn(stepPrefixes, role) || !body.trim() || body.length > stepLimit(role) || !sources.length) {
+      throw new TypeError('A grounded step needs a claim and a source.');
+    }
+    const keys = new Set();
+    for (const item of toRefs(sources)) {
+      refs.set(item.key, item);
+      keys.add(item.key);
+    }
+    return {...step, role, body:body.trim(), title, keys};
+  });
+  for (const {reference, key} of refs.values()) {
+    const result = await api.provider.resolve({reference});
+    if (result.status !== 'exact' || referenceKey(result.reference) !== key) {
+      throw new Error('Cannot save stale source references.');
+    }
+  }
+  const locators = new Map();
+  for (const {key, reference, source} of refs.values()) {
+    locators.set(key, await ensureSourceRecord(shelf, reference, source.title));
+  }
+  for (const step of prepared) {
+    step.sourceRefs = [...step.keys].map(key=>locators.get(key));
+    step.dataFingerprint = await sourceFingerprint(step.sourceRefs);
+  }
+
+  let previous;
+  for (const {role, body, title, targetId, parentId, sourceRefs, dataFingerprint} of prepared) {
+    currentWorkspace(workspace);
+    if (!current()) throw new Error('The draft changed while its sources were being checked.');
+    const id = makeId(role), fromId = parentId || previous;
+    const label = role==='objection' ? 'Objection: ' : role==='revision' ? 'Reply or revised thesis: ' : '';
+    const link = role==='thesis' ? {kind:'interpretation', targetId:id} : {kind:'relation', fromId, toId:id};
+    workspace.addGroundedHypothesis({id, kind:'interpretation', title:thoughtTitle(title || label+body), body, targetId}, {
+      id:makeId(fromId ? role+'-link' : 'ground'), parentHypothesisId:id, ...link, statement:stepPrefixes[role]+body,
+      sourceRefs, evidenceRefs:sourceRefs, confidencePosture:{value:'unknown', meaning:'maker_declared_uncertainty_not_truth_probability'},
+      actorOrigin:'human', basePageRevision:0, baseWorkspaceRevision:workspace.summary().revision, dataFingerprint,
+    });
+    currentWorkspace(workspace);
+    previous = id;
+  }
+  return previous;
+}
+
 /** Check generated proposal statements before saving the thought to its existing owners. */
 export async function savePublicThought({thesis, grounds, objection, objectionSources, revision, revisionSources, api, workspace, shelf, notebook, labels: t}) {
   const inputText = (value, limit, field) => {
@@ -213,11 +279,6 @@ export async function savePublicThought({thesis, grounds, objection, objectionSo
   for (const [field, value] of [['the thesis proposal', claim], ['the objection proposal', objectionStatement], ['the revision proposal', revisionStatement]]) {
     if (value.length > MAX_NOTE_TEXT) throw new TypeError(`${field} exceeds the 4,000-character workspace statement limit.`);
   }
-  const toRefs = sources => sources.map(source => {
-    if (!source || typeof source !== 'object') throw new TypeError('An exact source selection is invalid.');
-    const reference = validateReference(source.reference);
-    return {reference, locator: JSON.stringify(reference), key: referenceKey(reference), source};
-  });
   const groundRefs = toRefs(grounds), objectionRefs = objectionText ? toRefs(objectionSources) : [];
   // Existing programmatic callers without the new argument keep their old
   // fallback; the UI always supplies an explicit selection for a reply.
@@ -233,42 +294,11 @@ export async function savePublicThought({thesis, grounds, objection, objectionSo
   const noteText = `${summaryLabel}\n\n${t().thesis}: ${claim}\n${sourceLabel}: ${describeRefs(groundRefs)}`
     + (objectionText ? `\n\n${t().objection}: ${objectionText}\n${sourceLabel}: ${describeRefs(objectionRefs)}` : '')
     + (revisionText ? `\n\n${t().revision}: ${revisionText}\n${sourceLabel}: ${describeRefs(revisionRefs)}` : '');
-  for (const item of [...groundRefs, ...objectionRefs, ...revisionRefs]) {
-    const result = await api.provider.resolve({reference: item.reference});
-    if (result.status !== 'exact') throw new Error(t().open + ': stale source references cannot be retargeted.');
-  }
-
-  const thesisId = makeId('thesis');
-  const objectionId = objectionText ? makeId('objection') : null;
-  const revisionId = revisionText ? makeId('revision') : null;
-  const title = thoughtTitle(`${api.getQuestion().trim() || t().thesis}: ${claim}`);
-
-  const sourceLocators = new Map();
-  for (const item of [...groundRefs, ...objectionRefs, ...revisionRefs]) {
-    if (!sourceLocators.has(item.key)) sourceLocators.set(item.key, await ensureSourceRecord(shelf, item.reference, item.source.title));
-  }
-  const compactRefs = sources => [...new Set(sources.map(item => sourceLocators.get(item.key)))];
-  const fingerprints = {
-    grounds: await sourceFingerprint(compactRefs(groundRefs)),
-    ...(objectionText ? {objection: await sourceFingerprint(compactRefs(objectionRefs))} : {}),
-    ...(revisionText ? {revision: await sourceFingerprint(compactRefs(revisionRefs))} : {}),
-  };
-  const stage = ({id, kind, targetId, fromId, toId, statement, refs, dataFingerprint}) => {
-    const sourceRefs = compactRefs(refs);
-    workspace.stageProposal({id, kind, parentHypothesisId: thesisId, ...(targetId ? {targetId} : {}), ...(fromId ? {fromId} : {}), ...(toId ? {toId} : {}),
-      statement, sourceRefs, evidenceRefs: [...sourceRefs], confidencePosture: {value: 'unknown', meaning: 'maker_declared_uncertainty_not_truth_probability'},
-      actorOrigin: 'human', basePageRevision: 0, baseWorkspaceRevision: workspace.summary().revision, dataFingerprint});
-  };
-  workspace.addHypothesis({id: thesisId, kind:'interpretation', title, body: claim});
-  stage({id: makeId('ground'), kind: 'interpretation', targetId: thesisId, statement: claim, refs: groundRefs, dataFingerprint: fingerprints.grounds});
-  if (objectionId) {
-    workspace.addHypothesis({id: objectionId, kind:'interpretation', title: thoughtTitle(`Objection: ${objectionText}`), body: objectionText});
-    stage({id: makeId('objection-link'), kind: 'relation', fromId: thesisId, toId: objectionId, statement: objectionStatement, refs: objectionRefs, dataFingerprint: fingerprints.objection});
-  }
-  if (revisionId) {
-    workspace.addHypothesis({id: revisionId, kind:'interpretation', title: thoughtTitle(`Reply or revised thesis: ${revisionText}`), body: revisionText});
-    stage({id: makeId('revision-link'), kind: 'relation', fromId: objectionId || thesisId, toId: revisionId, statement: revisionStatement, refs: revisionRefs, dataFingerprint: fingerprints.revision});
-  }
+  await saveGroundedSteps({api, workspace, shelf, steps:[
+    {role:'thesis', body:claim, title:`${api.getQuestion().trim() || t().thesis}: ${claim}`, sources:grounds},
+    ...(objectionText ? [{role:'objection', body:objectionText, sources:objectionSources}] : []),
+    ...(revisionText ? [{role:'revision', body:revisionText, sources:revisionRefs.map(item=>item.source)}] : []),
+  ]});
   for (const item of groundRefs) await notebook.putNote({id: makeId('research-ground'), kind: 'note', reference: item.reference,
     quote: item.source.quote || undefined, text: noteText});
 }
@@ -396,15 +426,11 @@ export function mountPublicWorkspaceView({root, api, notebook, workspace, shelf,
 
   async function saveThought({thesis, grounds, objection, objectionSources, revision, revisionSources}) {
     if (api.ensureCurrentQuestion && !(await api.ensureCurrentQuestion())) throw new Error('The research question has unsaved changes or changed in another tab.');
-    const storedWorkspace = globalThis.localStorage.getItem(WORKSPACE_KEY);
-    if (workspace.persistenceError?.() || (storedWorkspace !== null && storedWorkspace !== workspace.exportPacket())) {
-      throw new Error('The research workspace changed in another tab. Review the saved state before continuing.');
-    }
     await savePublicThought({thesis, grounds, objection, objectionSources, revision, revisionSources, api, workspace, shelf, notebook, labels: t});
     await api.reader?.refreshNotebook?.();
     if (workspace.persistenceError?.()) throw new Error('The research workspace changed in another tab. Export your unsaved workspace draft before reloading.');
     lastThoughtGroup = {state:'applied', revision:workspace.summary().revision,
-      actions:2 + (objection.trim() ? 2 : 0) + (revision.trim() ? 2 : 0)};
+      actions:1 + (objection.trim() ? 1 : 0) + (revision.trim() ? 1 : 0)};
     render(); message(isEnglish(locale) ? localeText('Saved locally. Earlier hypotheses remain in history; proposals are pending review.',locale) : 'Сохранено на этом устройстве. Прежние гипотезы остаются в журнале; предложения ожидают проверки.');
   }
 
