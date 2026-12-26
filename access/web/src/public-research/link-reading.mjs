@@ -99,17 +99,17 @@ function followGrounds(box,cases,fragments,locale,link){
     if(others.some(g=>g.key===ground.key))return word('both');
     return others.some(g=>placeKey(g.cite)===placeKey(ground.cite))?word('same'):word('only');
   }
-  function focus(i,notify){
+  function focus(i,reveal='words'){
     const list=lists[side],ground=list[i];
     chosen[side]=i;
     for(const g of list)g.button.setAttribute('aria-pressed',String(g===ground));
     const shared=role(ground),label=el('span','ps-ground-role',shared);
     const address=el('span','ps-ground-address',ground.cite.c);
     meta.replaceChildren(address,label);
-    const point={side,i,reveal:notify,cite:ground.cite,claim:cases[side].text,places:cases[side].places,original,
+    const point={side,i,reveal,cite:ground.cite,claim:cases[side].text,places:cases[side].places,original,
       id:link.id,title:link.title,label:side?word('counter'):word('why'),
       alternative:cases[1-side]?.text,limit:side?'':link.limit,
-      returnTo(index){if(point===active&&list[index]&&i!==index)focus(index,true);},
+      returnTo(index){if(point===active&&list[index]&&i!==index)focus(index);},
       token:ground.token,word,
       resolved(cite,chapter){
         if(active!==point)return;
@@ -124,7 +124,7 @@ function followGrounds(box,cases,fragments,locale,link){
     };
     active=point;
     body.replaceChildren(fragments.fragment(point.cite,point));
-    if(notify)link.change?.(point);
+    if(reveal)link.change?.(point);
   }
   function select(at,notify){
     const list=lists[at];
@@ -153,14 +153,14 @@ function followGrounds(box,cases,fragments,locale,link){
       button.setAttribute('aria-label',name);button.title=name;
       if(role(ground)===word('both'))button.dataset.shared='';
       button.addEventListener('click',()=>{
-        if(chosen[side]!==i)focus(i,true);
-        else{active.reveal=true;link.reveal?.(active);link.change?.(active);}
+        if(chosen[side]!==i)focus(i);
+        else{active.reveal='words';link.reveal?.(active);link.change?.(active);}
       });
       ground.button=button;
       group.append(button);
     });
     steps.hidden=list.length===1;
-    focus(chosen[side],notify);
+    focus(chosen[side],notify?'claim':null);
   }
   // Shared links contain only a selector for this revision's authored words.
   // Never use a reader's note, a translated string or an ordinal as identity.
@@ -173,7 +173,7 @@ function followGrounds(box,cases,fragments,locale,link){
       chosen[at]=lists[at].indexOf(matches[0]);original=!!saved.original;
       active=null;choose(at,false);
     }
-    if(saved.reveal){active.reveal=true;link.reveal?.(active);}
+    if(saved.reveal){active.reveal='words';link.reveal?.(active);}
     return true;
   },snapshot(){return {token:active.token,original};}};
 }
