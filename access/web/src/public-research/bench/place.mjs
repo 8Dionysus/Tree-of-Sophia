@@ -86,6 +86,29 @@ export function wordsOf(cite,chapter,language=PIVOT){
   if(!part||part.omitted)return '';
   return part.units.map(unit=>unit.text.slice(unit.from,unit.to)).join(' ').replace(/\s+/g,' ').trim();
 }
+// A quotation can be shorter than the cited grounds. Resolve it for navigation
+// only, within those grounds. Keep the original address if the text repeats.
+export function locateQuotation(cite,chapter){
+  if(Number.isInteger(cite.s)&&Number.isInteger(cite.e))return cite;
+  const phrase=cite.q?.replace(/\s+/g,' ').trim();
+  if(!phrase)return null;
+  const units=fragmentOf(cite,chapter,'de')?.units;
+  if(!units)return null;
+  // displayText keeps verse breaks as a single newline. Preserve its offsets.
+  const text=units.map(u=>u.text.slice(u.from,u.to)).join(' ').replace(/\n/g,' ');
+  if(text===phrase)return cite;
+  const at=text.indexOf(phrase);
+  if(at<0||at!==text.lastIndexOf(phrase))return null;
+  function point(pos){
+    for(const {index,from,to} of units){
+      if(pos<=to-from)return {index,offset:rawOffset(chapter.units.de[index],from+pos)};
+      pos-=to-from+1;
+    }
+  }
+  const found=citeOfSelection(chapter,'de',point(at),point(at+phrase.length)).cite;
+  return wordsOf(found,chapter)===phrase?found:null;
+}
+
 /** The words of the witness the selection was made in, from its own offsets. */
 export function witnessWords(fragment,chapter){
   const w=fragment.witness;

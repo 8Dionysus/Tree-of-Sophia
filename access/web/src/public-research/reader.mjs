@@ -575,6 +575,7 @@ async function start() {
   publicOwners = createPublicResearchOwners();
   spaceView = await mountPublicResearchSpace({host:readerRoot,header,profile,locale:()=>locale,library:publicSpace.library,
     bindings:publicSpace.bindings,documentBindings:publicSpace.documentBindings,groundTargets:publicSpace.groundTargets,routeGroundTargets:publicSpace.routeGroundTargets,graphPredecessors:publicSpace.graphPredecessors,api:window.tosPublicResearch,
+    addToQuestion:(range,options)=>agentBridge.addGround(range,options),
     workspace:publicOwners.workspace,shelf:publicOwners.shelf,question:questionLabel,saveState,status,journeys:profileInfo?.journeys??[],index:publicSpace.index,controlPrefs});
   if(appDisposed){spaceView.destroy();return;}
   // A frame before the toolbar, reading column and restored camera are
@@ -584,7 +585,7 @@ async function start() {
   if(appDisposed)return;
   saveState.after(resolveQuestionConflict, questionHistory);
   header.addEventListener('public-space-locale',onPublicSpaceLocale);
-  agentBridge = mountPublicAgentBridge({root:spaceView.agentRoot, api:window.tosPublicResearch, notebook:entry.notebook,
+  agentBridge = mountPublicAgentBridge({root:spaceView.agentRoot, questionLabel, api:window.tosPublicResearch, notebook:entry.notebook,
     workspace:publicOwners.workspace, shelf:publicOwners.shelf, locale:()=>locale});
   workspaceView = mountPublicWorkspaceView({root:spaceView.workspaceRoot, api:window.tosPublicResearch, notebook:entry.notebook,
     workspace:publicOwners.workspace, shelf:publicOwners.shelf, locale:()=>locale,

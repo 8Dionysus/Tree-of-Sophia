@@ -10,6 +10,7 @@ import {sourceOffset} from './source-offset.mjs';
 // chapter, original beside translation, and from there in the corpus reader.
 
 import {benchListens,layOnBench} from './bench/bridge.mjs';
+import {locateQuotation} from './bench/place.mjs';
 import {chapterTitle} from './chapter-title.mjs';
 import {readChapter,fragmentOf,displayText} from '../../../../bonsai/lib/witnesses.mjs';
 import {fragmentMayShow} from '../../../../bonsai/lib/fragments.mjs';
@@ -101,7 +102,7 @@ export function chapterName(chapter,locale){
 // What a reader sees of a text in a language: Russian printed before 1918 in today's spelling. The place is cut
 // from the source first, so citation offsets keep counting the source's own characters.
 const shownIn=(language,text)=>language==='ru'?modernRussian(text):text;
-function fragmentNodes(fragment,language,chapterKey=null){
+function fragmentNodes(fragment,language,chapterKey=null,focus=null){
   const nodes=[];
   for(const unit of fragment.units){
     const slice=unit.text.slice(unit.from,unit.to),source=slice.trim();
@@ -110,7 +111,14 @@ function fragmentNodes(fragment,language,chapterKey=null){
     if(!text)continue;
     const node=el('p',unit.kind==='v'?'ps-fragment-line is-verse':'ps-fragment-line',text);
     // The witness unit a line shows, so that a selected word finds its reading in the word layer.
-    if(chapterKey&&unit.id){node.dataset.chapter=chapterKey;node.dataset.unit=unit.id;node.dataset.offset=String(unit.from+slice.length-slice.trimStart().length);node.witnessOffsets=map?.toSource;}
+    const offset=unit.from+slice.length-slice.trimStart().length;
+    if(chapterKey&&unit.id){node.dataset.chapter=chapterKey;node.dataset.unit=unit.id;node.dataset.offset=String(offset);node.witnessOffsets=map?.toSource;}
+    const span=focus?.units.find(part=>part.index===unit.index);
+    if(span){
+      const a=Math.max(0,span.from-offset),b=Math.min(source.length,span.to-offset);
+      const from=map?.toDisplay[a]??a,to=map?.toDisplay[b]??b;
+      if(to>from)node.replaceChildren(text.slice(0,from),el('mark','ps-ground-mark',text.slice(from,to)),text.slice(to));
+    }
     nodes.push(node);
   }
   return nodes;
@@ -193,7 +201,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     const doc=await provider.document({documentId,versionId,revision,signal});
     const version=doc.versions?.find(value=>value.id===versionId&&value.revision===revision);
     if(!version?.source)throw new TypeError('The exact witness version is unavailable.');
-    return {documentId,versionId,revision,source:version.source,selections};
+    return {documentId,versionId,revision,source:version.source,version,selections};
   }
   const words=key=>t(key);
   // A quotation is taken away with its source: the words shown, in each language shown, and the line naming where they stand.
@@ -204,7 +212,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     const copy=button(words('fragmentCopy'),'text-button ps-fragment-copy');
     copy.addEventListener('click',()=>{
       const [open,close]=String(locale()).startsWith('ru')?['«','»']:['“','”'],sources=[...figure.querySelectorAll('.ps-fragment-source')];
-      const text=[...figure.querySelectorAll('.ps-fragment-text')].map((quote,index)=>{let content=quote.innerText;for(const emphasis of quote.querySelectorAll('em')){const words=emphasis.textContent,at=content.indexOf(words);if(at>=0&&at===content.lastIndexOf(words))content=content.slice(0,at)+`*${words}*`+content.slice(at+words.length);}const source=sources[index],notes=[...figure.querySelectorAll('.ps-fragment-note')].filter(note=>note.dataset.language===quote.lang).map(note=>`${note.dataset.position} — ${note.textContent.trim()} ${note.href}`);return `${open}${content.trim()}${close}${source?`\n— ${source.textContent.trim()}`:''}${notes.length?`\n${notes.join('\n')}`:''}`;}).join('\n\n');
+      const text=[...figure.querySelectorAll('.ps-fragment-text')].map((quote,index)=>{const marks=[...quote.querySelectorAll('.ps-ground-mark')];let content=marks.length?marks.map(m=>m.textContent).join('\n'):quote.innerText;for(const emphasis of quote.querySelectorAll('em')){const words=emphasis.textContent,at=content.indexOf(words);if(at>=0&&at===content.lastIndexOf(words))content=content.slice(0,at)+`*${words}*`+content.slice(at+words.length);}const source=sources[index],notes=[...figure.querySelectorAll('.ps-fragment-note')].filter(note=>note.dataset.language===quote.lang).map(note=>`${note.dataset.position} — ${note.textContent.trim()} ${note.href}`);return `${open}${content.trim()}${close}${source?`\n— ${source.textContent.trim()}`:''}${notes.length?`\n${notes.join('\n')}`:''}`;}).join('\n\n');
       void copyText(text).then(()=>{copy.textContent=words('fragmentCopied');setTimeout(()=>{copy.textContent=words('fragmentCopy');},1600);}).catch(()=>{});
     });
     tools.append(copy);
@@ -307,6 +315,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   async function showChapter(key,cite=null,reading=null){
     const view=parallel(),current=chapterRequests.begin(),[data,info]=await Promise.all([chapter(key),witnesses()]);
     if(!current()||reader!==view||reading&&!reading.active())return;
+    if(cite?.q)cite=locateQuotation(cite,data)??cite;
     view.current={key,cite,reading};view.data=data;
     // The translation chosen on the reading map follows the reader across chapters.
     const {primary,alternate}=readingLanguages(locale());
@@ -395,18 +404,34 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     const part=chapterData.key?.split('.')[0],year=language==='de'?witness?.years?.[part]:null;
     return [chapterTitle(chapterData,language),[short,year].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
   }
-  async function fillZarathustra(figure,cite){
-    const [data,info]=await Promise.all([chapter(cite.c),witnesses()]);
+  async function fillZarathustra(figure,source,focus){
+    const [data,info]=await Promise.all([chapter(source.c),witnesses()]);
+    const exact=focus&&source.q?locateQuotation(source,data):null;
+    const cite=exact??source;
+    focus?.resolved(cite,data);
     const {primary,alternate}=readingLanguages(locale());
     let showing=[...primary];
     const omitted=showing.filter(language=>language!=='de'&&fragmentOf(cite,data,language)?.omitted);
     if(omitted.length)showing=showing.filter(language=>!omitted.includes(language)).concat(showing.includes('de')?[]:['de']);
+    else if(focus?.original&&alternate)showing=[alternate];
     const paint=()=>{
       figure.replaceChildren();
+      if(focus&&source.q&&!exact){
+        const phrase=el('q','',source.q);phrase.lang='de';
+        const note=el('p','ps-ground-uncertain',focus.word('uncertain')+' · ');note.append(phrase);figure.append(note);
+      }
+      if(focus&&omitted.length)figure.append(el('p','ps-ground-uncertain',focus.word('omitted')));
       for(const language of showing){
         const fragment=fragmentOf(cite,data,language);if(!fragment)continue;
+        if(focus&&fragment.partial)figure.append(el('p','ps-ground-uncertain',focus.word('partial')));
         const quote=el('blockquote','ps-fragment-text');quote.lang=language;
-        const {nodes}=clip(fragmentNodes(fragment,language,cite.c));quote.append(...nodes);
+        // Keep the paragraph still while the emphasis moves. The translation
+        // follows the aligned sentence or row, never a guessed word match.
+        if(exact){
+          const context=fragmentOf(source,data,language);
+          const short=context?.units.reduce((n,u)=>n+u.to-u.from,0)<=LIMIT;
+          quote.append(...fragmentNodes(short?context:fragment,language,cite.c,fragment));
+        }else quote.append(...clip(fragmentNodes(fragment,language,cite.c)).nodes);
         const caption=el('figcaption','ps-fragment-cite');caption.append(el('span','ps-fragment-source',captionFor(data,language,info)));
         figure.append(quote,caption);
       }
@@ -415,15 +440,15 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
       if(other){
         const swap=button(showing.includes(alternate)?words('fragmentTranslation'):words('fragmentOriginal'),'text-button ps-fragment-swap');
         swap.setAttribute('aria-pressed',String(showing.includes(alternate)));
-        swap.addEventListener('click',()=>{showing=other;paint();figure.querySelector('.ps-fragment-swap')?.focus({preventScroll:true});});
+        swap.addEventListener('click',()=>{showing=other;focus?.swap(showing.includes(alternate));paint();figure.querySelector('.ps-fragment-swap')?.focus({preventScroll:true});});
         tools.append(swap);
       }
-      if(omitted.length){const absent=el('span','ps-fragment-absent','∅');absent.setAttribute('aria-label',words('fragmentOmitted'));hint?.(absent,words('fragmentOmitted'));tools.append(absent);}
+      if(!focus&&omitted.length){const absent=el('span','ps-fragment-absent','∅');absent.setAttribute('aria-label',words('fragmentOmitted'));hint?.(absent,words('fragmentOmitted'));tools.append(absent);}
       const whole=button(`↗ ${words('fragmentWhole')}`,'text-button ps-fragment-whole');
       whole.addEventListener('click',()=>void showChapter(cite.c,cite).catch(error=>onError?.(error)));
       tools.append(whole);benchTool(tools,cite,showing.find(language=>language!=='de')??'de');copyTool(figure,tools);
       const card=figure.closest('.ps-column .ps-core-card[data-core-id]');
-      if(card)cardPassage?.(card.dataset.coreId,cite,data,tools,whole);
+      if(card||focus&&figure.closest('.ps-column'))cardPassage?.(card?.dataset.coreId,cite,data,tools,whole,focus);
       figure.append(tools);painted(figure);
     };
     paint();
@@ -617,10 +642,10 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     figures.forEach((figure,at)=>{const own=sourceOf(figure),before=figures[at-1];figure.parentElement.classList.toggle('is-same-source',!!own&&!!before&&own===sourceOf(before));});
   }
   /** One cited place as a figure, filled when its text arrives. */
-  function fragment(cite){
+  function fragment(cite,focus=null){
     const figure=el('figure','ps-fragment');figure.dataset.work=cite.w;figure.setAttribute('aria-busy','true');
     figure.append(el('p','ps-fragment-wait','…'));
-    const fill=cite.w===ZARATHUSTRA&&cite.c?fillZarathustra(figure,cite):cite.loc?fillPlace(figure,cite):Array.isArray(cite.u)?fillCorpus(figure,cite):Promise.reject(new Error(`No witness for ${cite.w}`));
+    const fill=cite.w===ZARATHUSTRA&&cite.c?fillZarathustra(figure,cite,focus):cite.loc?fillPlace(figure,cite):Array.isArray(cite.u)?fillCorpus(figure,cite):Promise.reject(new Error(`No witness for ${cite.w}`));
     fill.then(()=>figure.removeAttribute('aria-busy')).catch(error=>{figure.removeAttribute('aria-busy');figure.replaceChildren(el('p','ps-fragment-wait',words('fragmentUnavailable')));onError?.(error);});
     return figure;
   }

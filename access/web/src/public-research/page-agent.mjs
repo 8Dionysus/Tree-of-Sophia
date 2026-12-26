@@ -11,7 +11,8 @@ const SPACE_LIMITS=deployment.web;
 import {chordLabel,chordText,keymapScopes,parseChord,pressChord,remapped} from '../keymap.mjs';
 import {createSpaceAgent} from './space-agent.mjs';
 import {createOperatorMode,modeFromAddress} from './operator-mode.mjs';
-import {createReference,validateReference,referenceDocumentId,referenceVersionId} from '../corpus-reader/model.mjs';
+import {readSelectedUnits} from './corpus-fragment-range.mjs';
+import {validateReference,referenceDocumentId,referenceVersionId} from '../corpus-reader/model.mjs';
 
 const SOURCE_CURSOR='tos-bonsai-source-1.';
 
@@ -40,17 +41,7 @@ export async function readResearchSource({index,provider,fragments,published=fal
       offset=saved.offset;
     }catch{throw new TypeError('The source cursor belongs to another citation or revision.');}
   }
-  const units=[];
-  for(const selected of range.selections.slice(offset,offset+limit)){
-    const page=await provider.window({documentId:range.documentId,versionId:range.versionId,revision:range.revision,unitId:selected.unitId,limit:1,signal});
-    const unit=page.units?.[0];
-    if(page.documentId!==range.documentId||page.versionId!==range.versionId||page.revision!==range.revision||unit?.id!==selected.unitId
-      ||unit.text!==selected.raw)throw new TypeError('The cited witness words changed; this selection cannot be reproduced.');
-    const chars=Array.from(unit.text);
-    if(selected.start<0||selected.end<selected.start||selected.end>chars.length)throw new TypeError('The citation range is outside its exact source.');
-    units.push({...unit,selection:{start:selected.start,end:selected.end,text:chars.slice(selected.start,selected.end).join('')},
-      exactReference:createReference({source:range.source,versionId:range.versionId,unitId:unit.id,start:selected.start,end:selected.end})});
-  }
+  const units=await readSelectedUnits(provider,range,{offset,limit,signal});
   const next=offset+units.length,complete=next===range.selections.length;
   const address=published&&await publicRange(range);
   if(address)for(const unit of units){
