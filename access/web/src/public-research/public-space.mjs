@@ -12,7 +12,7 @@ import {upgradePublicGraph} from './graph-transfer.mjs';
 import {localizePublicJourney} from './journey-i18n.mjs';
 import {displayPublicError,hypothesisTitle,proposalDisplay} from './presentation-i18n.mjs';
 import {describeSourceLocator} from './source-address.mjs';
-import {personalKind,readPersonalKinds} from './personal-kind.mjs';
+import {personalKind,readPersonalKinds,thoughtThreads} from './personal-kind.mjs';
 import {isAuthoredTransition,ladderRung,nodeForm,partName,relationStyle,routeVoices,searchScore,sourceLine,stepWitness} from './space-legibility.mjs';
 import {antiquityTimeline,aestheticsTimeline,formatDating,formatYears,stepTimeline,trajectory,zarathustraTimeline} from './space-timeline.mjs';
 import {bonsaiFor,depthOf,lensPositions,loadMedia} from './bonsai.mjs';
@@ -46,6 +46,7 @@ import {mountHints,setHint} from './space-hints.mjs';
 import {mountContextActions} from './context-actions.mjs';
 import {layBench} from './space-bench.mjs';
 import {createBench} from './bench/index.mjs';
+import {sameSelection} from './bench/model.mjs';
 import {signElement,starKind,starGlyph} from './space-glyphs.mjs';
 import {controlsDismissed,controlsShouldOpen,mountControls} from './space-controls.mjs';
 import {besidePosition,disputes,ownTitle,readingsAround,restsOn,routeStars,routeWithRecords,threadsIntoDark,pathThrough} from './space-play.mjs';
@@ -345,7 +346,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // The reading column holds the space's overview, an open branch or route, or the chosen star.
   // On a narrow screen it becomes a sheet whose top bar always stays in reach.
   const reading=el('aside','reading ps-panel ps-column');reading.hidden=true;
-  touchControls(reading,'.ps-column-title,button[data-layer-close],.ps-trail-step,.ps-card-navigation summary,.ps-link-row-verb,.ps-link-row-end,.ps-link-end,.ps-reading-options button,.ps-ground-step,.ps-grounded .ps-fragment-tools button');
+  touchControls(reading,'.ps-column-title,button[data-layer-close],.ps-trail-step,.ps-card-navigation summary,.ps-link-row-verb,.ps-link-row-end,.ps-link-end,.ps-reading-options button,.ps-ground-step,.ps-inquiry-trigger,.ps-grounded .ps-fragment-tools button');
   const panelTop=el('div','reading-top'),panelTitle=button('','eyebrow ps-column-title'),panelClose=button('×','icon');panelClose.setAttribute('aria-label',t('close'));panelClose.dataset.layerClose='';
   // The card of a star or a link expands over the whole screen and folds back beside the sky.
   const panelBench=button('','icon ps-bench-toggle'),panelTools=el('div','ps-column-tools');panelBench.hidden=true;panelBench.addEventListener('click',()=>toggleBench());
@@ -392,6 +393,12 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   const personal=el('aside','reading ps-panel ps-personal');personal.hidden=true;
   const personalTop=el('div','reading-top');const personalClose=button('×','icon');personalClose.setAttribute('aria-label',t('close'));personalClose.dataset.layerClose='';personalTop.append(el('span','eyebrow',t('research')),personalClose);
   const personalContent=el('div','ps-personal-content');
+  const canInquire=profile==='zarathustra'&&!!(core&&index&&workspace&&shelf);
+  const inquiryList=button('','ps-inquiry-list'),inquiryMenu=button('','experience-button ps-inquiry-menu');
+  if(canInquire){
+    for(const entry of [inquiryList,inquiryMenu])entry.addEventListener('click',()=>void openThoughtInquiry({list:true},entry));
+    personalContent.append(inquiryList);
+  }
   if(question)personalContent.append(question);
   if(saveState)personalContent.append(saveState);
   if(status)personalContent.append(status);
@@ -437,6 +444,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     for(const b of menuFiles)b.textContent=t(b.dataset.fileAction);
     clearTimeout(notify.timer);notify.timer=null;statusLabel.textContent=savedStatus();
     personalTop.querySelector('.eyebrow').textContent=t('research');
+    inquiryMenu.textContent=readingWord('inquiries',locale());inquiryList.textContent=inquiryMenu.textContent+' →';
     panelClose.setAttribute('aria-label',t('close'));personalClose.setAttribute('aria-label',t('close'));
     controls?.refresh();hints?.hide();
     modeCancel.textContent=t('modeCancel');voiceCache.clear();paintLenses();paintRelations();if(searchValue)renderSearch();if(!compareBar.hidden)renderComparison();reflect();
@@ -721,6 +729,10 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     if(!ownerId)return [];
     return (workspace?.getState?.()?.proposals??personalState?.proposals??[]).filter(item=>item.parentHypothesisId===ownerId||item.targetId===ownerId||item.fromId===ownerId||item.toId===ownerId);
   }
+  function appendThread(parent,id){
+    const thread=button(readingWord('thread',locale())+' →','ps-inquiry-list');
+    thread.addEventListener('click',()=>void openThoughtInquiry({saved:id},thread));parent.append(thread);
+  }
   function appendPersonalGrounds(parent,proposals,heading='personalGrounds'){
     const refs=[...new Set(proposals.flatMap(item=>[...(item.sourceRefs??[]),...(item.evidenceRefs??[])]))];
     if(!refs.length)return;
@@ -763,11 +775,16 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       const mapped=materializedHypotheses.get(ownerId);
       return mapped&&stored.has(mapped)?mapped:stored.has(ownerId)?ownerId:`personal:${ownerId}`;
     };
-    const materialNodes=[];
+    const materialNodes=[],steps=canInquire?thoughtThreads(ownerState).steps:null;
     for(const hypothesis of byOwnerId.values()){
       const id=graphId(hypothesis.id),saved=stored.get(id);
       const position=personalPositions.get(id)??personalPositions.get(`personal:${hypothesis.id}`)??saved?.position??[((materialNodes.length%5)-2)*130,240+Math.floor(materialNodes.length/5)*115,25];
-      materialNodes.push({...saved,id,kind:personalKind(hypothesis,boundKinds,saved?.kind),title:hypothesisTitle(hypothesis,locale()),rawTitle:hypothesis.title,body:hypothesis.body,sourceIds:saved?.sourceIds??[],position,localOnly:true,workspaceHypothesisId:hypothesis.id,ownerType:'personal-hypothesis',major:true,color:'#b3d9c4'});
+      const role=steps?.get(hypothesis.id)?.role;
+      const color=role==='objection'?'#f0ac9c':role==='thesis'?'#e7c880':'#a7dbc4';
+      const title=role&&role!=='thesis'?readingWord(role,locale())+' · '+hypothesis.body:hypothesisTitle(hypothesis,locale());
+      materialNodes.push({...saved,id,kind:personalKind(hypothesis,boundKinds,saved?.kind),title,rawTitle:hypothesis.title,
+        body:hypothesis.body,sourceIds:saved?.sourceIds??[],position,localOnly:true,workspaceHypothesisId:hypothesis.id,
+        ownerType:'personal-hypothesis',major:true,color:role?color:'#b3d9c4',personalRole:role,personalTarget:hypothesis.targetId});
     }
     const extraEdges=[];
     const resolve=id=>!id?null:byOwnerId.has(id)?graphId(id):state.nodes.find(node=>node.id===id||node.materialId===id)?.id;
@@ -789,6 +806,14 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       if(proposal.kind!=='relation')continue;
       const from=resolve(proposal.fromId),to=resolve(proposal.toId);
       if(!from||!to||from===to)continue;
+      const step=steps?.get(proposal.toId);
+      if(step?.proposal===proposal){
+        const objection=step.role==='objection';
+        extraEdges.push({id:'personal-proposal:'+proposal.id,from,to,kind:'relates',
+          label:readingWord(objection?'objected':'revised',locale()),proposalId:proposal.id,
+          color:objection?'#f0ac9c':'#a7dbc4',ownerType:'personal-hypothesis'});
+        continue;
+      }
       const revision=proposal.id.startsWith('revision-link');
       const objection=proposal.id.startsWith('objection-link'),kind='relates';
       extraEdges.push({id:`personal-proposal:${proposal.id}`,from,to,kind,label:copyLocale(locale)==='en'?(revision?'Receives a reply or revision':objection?'Has an objection':'Personal relation'):(revision?'Получает ответ или пересмотр':objection?'Имеет возражение':'Личная связь'),body:proposalDisplay(proposal,locale()),proposalId:proposal.id,color:RELATIONS[kind].color,ownerType:'personal-hypothesis'});
@@ -1126,14 +1151,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // A form is a view as well: stars take its places, and its links wait until one of their stars is reached, except those
   // the form is about: the concepts' own links in the shells of meaning, the images' in their dome.
   function applyGathering(projected,gathering){
-    const placed=new Map();
-    for(const node of projected.nodes){const at=node.materialId?gathering.positions.get(node.materialId):null;if(at)placed.set(node.id,at);}
-    const beside=new Map();
-    for(const node of projected.nodes){
-      if(placed.has(node.id)||!(node.ownerType==='personal-hypothesis'||String(node.id).startsWith('personal:')))continue;
-      const edge=projected.edges.find(item=>(item.from===node.id&&placed.has(item.to))||(item.to===node.id&&placed.has(item.from))),anchor=edge?placed.get(edge.from===node.id?edge.to:edge.from):null;
-      if(anchor){const n=beside.get(anchor)??0;beside.set(anchor,n+1);placed.set(node.id,[anchor[0]+22+n*14,anchor[1]-22-n*12,anchor[2]]);}
-    }
+    const placed=placeRecords(projected,gathering.positions);
     const roleOf=id=>treeLayout.roles.get(id),tierOf=id=>GATHER_TIER[roleOf(id)]??0;
     const about=gathering.kind==='meaning'?(a,b)=>tierOf(a)>=2&&tierOf(b)>=2:gathering.kind==='images'?(a,b)=>roleOf(a)==='image'||roleOf(b)==='image':()=>false;
     projected.nodes=projected.nodes.filter(node=>placed.has(node.id)).map(node=>{const role=roleOf(node.materialId);return {...node,position:[...placed.get(node.id)],...(role?{labelFrom:gathering.lead?.has(node.materialId)?0:TREE_LABEL_FROM[role]??0,major:['author','figure','concept','branch','era','image'].includes(role)}:{})};});
@@ -1207,18 +1225,36 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   const treeBackdrop=()=>treeLines??=treeLayout.lines.map(line=>({...TREE_LINES[line.tone],...(line.color?{color:line.color}:{}),points:line.points}));
   // Noon is the night turned over; its links and lines are inked stronger, so that they stand as clearly on the day's paper.
   const inkTheme=()=>sky?.setInk?.(THEMES.find(theme=>theme.id===currentTheme())?.dark?1:1.7);
-  function applyTree(projected){
-    projected.bonsai=true;
-    const placed=new Map();
-    for(const node of projected.nodes){const at=node.materialId?treeLayout.positions.get(node.materialId):null;if(at)placed.set(node.id,at);}
-    // A record of the reader's own stands beside the star it is about, else on the ground at the right of the roots.
-    const beside=new Map();let free=0;
+  // A reader may address a link as a whole. Anchor the note between
+  // its visible endpoints without asserting two new relations to them.
+  function placeRecords(projected,positions,atRoots=false){
+    const placed=new Map(),centres=new Map(),beside=new Map();
+    for(const node of projected.nodes){
+      const at=node.materialId&&positions.get(node.materialId);
+      if(at)placed.set(node.id,at);
+    }
+    let free=0;
     for(const node of projected.nodes){
       if(placed.has(node.id)||!(node.ownerType==='personal-hypothesis'||String(node.id).startsWith('personal:')))continue;
-      const edge=projected.edges.find(item=>(item.from===node.id&&placed.has(item.to))||(item.to===node.id&&placed.has(item.from))),anchor=edge?placed.get(edge.from===node.id?edge.to:edge.from):null;
-      if(anchor){const n=beside.get(anchor)??0;beside.set(anchor,n+1);placed.set(node.id,[anchor[0]+22+n*14,anchor[1]-22-n*12,0]);}
-      else placed.set(node.id,[treeLayout.bounds.x[1]-90,-70-34*free++,0]);
+      const edge=projected.edges.find(item=>(item.from===node.id&&placed.has(item.to))||(item.to===node.id&&placed.has(item.from)));
+      let anchor=edge?placed.get(edge.from===node.id?edge.to:edge.from):null;
+      const target=!anchor&&node.personalTarget&&index?.get(node.personalTarget);
+      if(target?.kind==='relation'){
+        const a=placed.get(graphIdForMaterial(coreMaterial(target.record.from)));
+        const b=placed.get(graphIdForMaterial(coreMaterial(target.record.to)));
+        if(a&&b&&!centres.has(target.id))centres.set(target.id,a.map((x,i)=>(x+b[i])/2));
+        anchor=centres.get(target.id);
+      }
+      if(anchor){
+        const n=beside.get(anchor)??0;beside.set(anchor,n+1);
+        placed.set(node.id,[anchor[0]+22+n*14,anchor[1]-22-n*12,atRoots?0:anchor[2]]);
+      }else if(atRoots)placed.set(node.id,[treeLayout.bounds.x[1]-90,-70-34*free++,0]);
     }
+    return placed;
+  }
+  function applyTree(projected){
+    projected.bonsai=true;
+    const placed=placeRecords(projected,treeLayout.positions,true);
     projected.nodes=projected.nodes.filter(node=>placed.has(node.id)).map(node=>{
       const role=treeLayout.roles.get(node.materialId),side=treeLayout.sides.get(node.materialId);
       const glyph=starGlyph(kindOfStar(matForNode(node),node));
@@ -1672,8 +1708,9 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   const readingName=()=>contextLabel('Карта чтения','Reading map');
   // The card opens its argument. A citation opens these exact words, even
   // when the displayed translation spans a longer sentence.
-  function cardPassage(object,cite,chapter,tools,whole,ground){
+  function cardPassage(object,cite,chapter,tools,whole,ground,options){
     if(!core?.records[object]&&!ground)return;
+    const origin={item:ground?.id??object,token:ground?.token??'',revision:index?.revision,...options};
     const address=passageAddress(cite,chapter),go=()=>void openReading(ground?{ground,passage:cite}:{object,passage:cite});
     const link=button(ground?readingName():readingName()+' · '+address,'text-button ps-fragment-map');
     link.addEventListener('click',go);
@@ -1694,7 +1731,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         })});
         if(benchView&&current())actions.push({label:readingWord('think',locale()),run:run(async()=>{
           const language=tools.parentElement.querySelector('blockquote')?.lang;
-          const opened=await benchView.thinkAt(cite,language,api.getQuestion?.()??'',current);
+          const opened=await benchView.thinkAt(cite,language,api.getQuestion?.()??'',current,origin);
           if(!opened&&current())notify(t('unavailable'));
         })});
         if(addToQuestion&&current())actions.push({label:readingWord('ask',locale()),run:run(async()=>{
@@ -1709,6 +1746,28 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         detail:text.length>160?text.slice(0,160).replace(/\s+\S*$/,'')+'…':text,actions};
     },{split:true});
     tools.prepend(group,whole);
+    if(canInquire&&benchView&&(!ground||linkReading?.current===ground)){
+      const action=button('','ps-inquiry-trigger');
+      action.addEventListener('click',()=>void openThoughtInquiry({cite,origin},action));
+      const host=ground?.actions??tools;
+      host.querySelector('.ps-inquiry-trigger')?.remove();
+      host.append(action);
+      inquiryActions.set(action,{cite,origin});
+      paintInquiryAction(action);
+      if(!ground&&returnPlace?.item===origin.item&&sameSelection(returnPlace.cite,cite)){
+        const pending=returnPlace;
+        requestAnimationFrame(()=>{
+          if(!action.isConnected||returnPlace!==pending)return;
+          if(pending.original!==origin.original&&tools.querySelector('.ps-fragment-swap')){
+            tools.querySelector('.ps-fragment-swap').click();return;
+          }
+          returnPlace=null;
+          const part=tools.closest('.ps-fragment');
+          for(let group=part?.closest('details');group;group=group.parentElement?.closest('details'))group.open=true;
+          part?.scrollIntoView?.({block:'center',behavior:'instant'});
+        });
+      }
+    }
   }
   function readingButton(parent,selection){
     const go=button(readingName()+' →','ps-reading-open');
@@ -1993,8 +2052,10 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     // A Population star says what kind of entry it is (an author, a research node, a region), not a step of reading.
     const peopled=profile==='population'&&!!material;
     const nodeTitle=nodeName(node),part=partName(profile,material,locale(),{moveIds});
+    const step=node.personalRole&&ownerHyp&&thoughtThreads(personalState).steps.get(ownerHyp.id);
     const heading=peopled?populationEyebrow(material,value=>tr(value,locale())):kindLine(material,node);
-    const title=el('h1','',keepDots(node.ownerType==='personal-hypothesis'&&nodeTitle.length>120?kindName(node.kind):nodeTitle));
+    const personalTitle=step&&(step.role!=='thesis'||ownerHyp.body.startsWith(ownerHyp.title))?readingWord(step.role,locale()):nodeTitle;
+    const title=el('h1','',keepDots(node.ownerType==='personal-hypothesis'&&personalTitle.length>120?kindName(node.kind):personalTitle));
     into.append(heading,title);
     // A move names its author, work and place right under its title.
     const witness=part&&!material?.route&&!peopled?sourceLine(material,{materials:previewMaterials,entryByLegacyId:collectionByLegacyId,locale:locale()}):'';if(witness)into.append(el('p','ps-source-line',witness));
@@ -2007,15 +2068,29 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       appendDating(into,material?.id);appendPlace(into,material?.id);
     }
     if(lens==='proximity'&&proximityLens)appendDistance(into,material?.id);
-    if(!peopled&&!compact){into.append(ladderLine(ladderRung({material,node})));appendPaths(into,material);}
+    if(!peopled&&!compact&&!step){into.append(ladderLine(ladderRung({material,node})));appendPaths(into,material);}
     const branchRoute=profile!=='zarathustra'?routeItems().find(item=>item.source==='atlas'&&(item.id===material?.route?.id||`${profile}:route:${item.id}`===material?.id)):null;
     if(branchRoute?.steps?.length&&!pane)readingButton(into,{branch:branchRoute.id});
-    if(branchRoute&&!pane){const walk=button(`${t('walkBranch')} · ${countMoves(branchRoute.steps?.length??0)} →`,'primary ps-walk-branch');walk.addEventListener('click',()=>{closePanel();startRoute(branchRoute);});into.append(walk);}if(node.ownerType==='personal-hypothesis'&&nodeTitle.length>120)into.append(el('p','ps-personal-title',nodeTitle));
+    if(branchRoute&&!pane){const walk=button(`${t('walkBranch')} · ${countMoves(branchRoute.steps?.length??0)} →`,'primary ps-walk-branch');walk.addEventListener('click',()=>{closePanel();startRoute(branchRoute);});into.append(walk);}if(node.ownerType==='personal-hypothesis'&&personalTitle.length>120)into.append(el('p','ps-personal-title',personalTitle));
     if(node.ownerType==='personal-hypothesis'){
       if(node.body)into.append(el('p','body',node.body));
-      if(ownerHyp?.targetId)into.append(el('p','muted',`${t('related')}: ${ownerHyp.targetId}`));
+      if(ownerHyp?.targetId){
+        const item=index?.get(ownerHyp.targetId);
+        if(item){
+          const name=key=>tr(index.get(key)?.title,locale());
+          const text=item.kind==='relation'?[name(item.record.from),name(item.record.to)].filter(Boolean).join(' → '):tr(item.title,locale());
+          const go=button((text||t('related'))+' ↗','text-button');
+          go.addEventListener('click',()=>openResearch(item.id));into.append(go);
+        }else into.append(el('p','muted',`${t('related')}: ${ownerHyp.targetId}`));
+      }
       const proposals=personalProposals(ownerHyp?.id??node.workspaceHypothesisId);
-      appendPersonalProposals(into,proposals);
+      if(step){
+        appendThread(into,step.id);
+        into.append(el('p','posture',proposalStatus(step.proposal)));
+        appendPersonalGrounds(into,[step.proposal]);
+        const inThread=new Set(step.thread.map(row=>row.proposal.id));
+        appendPersonalProposals(into,proposals.filter(p=>!inThread.has(p.id)));
+      }else appendPersonalProposals(into,proposals);
     }else if(material?.coreId&&coreView){
       const reading=compact?(box,context)=>{
         const record=core.records[material.coreId],title=tr(record.title,locale());
@@ -2405,11 +2480,19 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     if(!from?.ownerType&&!to?.ownerType)appendLinkMedia(into,{ends:[matForNode(from),matForNode(to)].filter(Boolean)});
     if(!edge.ownerType&&edge.kind!=='contains'&&!isBasedOn(edge)&&!edge.routeStep)into.append(ladderLine('comparison'));
     const proposal=(workspace?.getState?.()?.proposals??[]).find(item=>item.id===edge.proposalId);
-    if(proposal){into.append(el('p','posture',proposalStatus(proposal)));appendPersonalGrounds(into,[proposal],'proposalGrounds');}
+    const thread=canInquire&&proposal&&thoughtThreads(personalState).steps.get(proposal.toId);
+    if(proposal){
+      if(thread)appendThread(into,thread.id);
+      into.append(el('p','posture',proposalStatus(proposal)));appendPersonalGrounds(into,[proposal],'proposalGrounds');
+    }
     for(const endpoint of [from,to]){
       if(endpoint?.ownerType==='personal-hypothesis'){
         const section=el('section','ps-endpoint-source');section.dataset.end=endpoint===from?'from':'to';section.append(el('h2','minor-title',`${t('endpointRelatedSources')}: ${label(endpoint)}`));
-        appendPersonalGrounds(section,personalProposals(endpoint.workspaceHypothesisId));into.append(section);continue;
+        if(thread&&thread.proposal.id===proposal.id){
+          if(endpoint===to)continue;
+          appendPersonalGrounds(section,[thread.parent.proposal]);
+        }else appendPersonalGrounds(section,personalProposals(endpoint.workspaceHypothesisId));
+        into.append(section);continue;
       }
       const source=sourceForMaterial(matForNode(endpoint),endpoint);
       if(!source)continue;
@@ -2600,12 +2683,82 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       const saved=workspace?.addHypothesis?.({id:`bench-${fragment.id}`,kind:'excerpt',title:(fragment.label||words).slice(0,480),body,targetId:citationId(fragment.cite)});
       notify(t('saved'));return saved?.id??null;}catch(error){notify(displayPublicError(error,locale));return null;}
   }
-  function saveBenchThought(thought,grounds){
-    try{const lines=grounds.map(item=>`— ${item.label} (${item.cite.c}; ${citationId(item.cite)})`).join('\n');
-      const title=(thought.question||thought.thesis||'').trim().slice(0,480)||t('new');
-      const body=[thought.thesis.trim(),lines].filter(Boolean).join('\n\n').slice(0,3800);
-      const saved=workspace?.addHypothesis?.({id:`bench-${thought.id}-${Date.now().toString(36)}`,kind:'thought',title,body});
-      notify(t('saved'));return saved?.id??null;}catch(error){notify(displayPublicError(error,locale));return null;}
+  // The active collector is tab-local. Only a draft id travels between
+  // cards. A personal claim never enters the public reading URL.
+  const inquiryActions=new WeakMap(),draftKey='tos.inquiry.draft.'+profile;
+  let draftId='',inquiryDesk=null,loadingInquiry=false,returnPlace=null;
+  try{if(canInquire)draftId=sessionStorage.getItem(draftKey)||'';}catch{}
+  function pickDraft(id){
+    draftId=id||'';
+    try{if(id)sessionStorage.setItem(draftKey,id);else sessionStorage.removeItem(draftKey);}catch{}
+    for(const action of panelContent.querySelectorAll('.ps-inquiry-trigger'))paintInquiryAction(action);
+  }
+  function paintInquiryAction(action){
+    const address=inquiryActions.get(action);
+    if(!address||!benchView)return;
+    const {cite,origin}=address,{thoughts,fragments}=benchView.store.state;
+    const draft=thoughts[draftId],active=draft?.inquiry&&!draft.saved?draft:null;
+    const saved=new Set(personalState?.hypotheses?.map(h=>h.id));
+    const records=Object.values(thoughts).filter(t=>t.inquiry&&(!t.saved||saved.has(t.saved)));
+    const belongs=t=>t.inquiry&&t.grounds.some(id=>sameSelection(fragments[id]?.cite,cite));
+    const held=active?belongs(active):records.some(belongs);
+    const key=held?'thread':active?({thesis:'collect',objection:'respond',revision:'revise'})[active.inquiry.role]:'hypothesis';
+    action.textContent=(held?'✓ ':'+ ')+readingWord(key,locale());
+    action.dataset.held=String(held);
+    if(origin.token){
+      const tokens=new Set();
+      for(const record of records)for(const o of record.inquiry.origins){
+        if(o.item===origin.item&&o.revision===origin.revision)tokens.add(o.token);
+      }
+      for(const step of action.parentElement.querySelectorAll('.ps-ground-step')){
+        const has=tokens.has(step.dataset.token);
+        step.classList.toggle('ps-cited',has);
+        if(has)step.setAttribute('aria-description',readingWord('thread',locale()));else step.removeAttribute('aria-description');
+      }
+    }
+  }
+  function returnToCard(origin,cite){
+    if(!origin||origin.revision!==index.revision||!index.get(origin.item)||shell.classList.contains('experience-space-inactive'))return false;
+    if(!origin.token){
+      returnPlace={...origin,cite};
+      if(openResearch(origin.item))return true;
+      returnPlace=null;return false;
+    }
+    if(!personal.hidden||!columnOpen||researchSelection()?.id!==origin.item){
+      if(!openResearch(origin.item))return false;
+    }
+    if(linkReading?.current?.id!==origin.item||!linkReading.restore({...origin,reveal:true}))return false;
+    shell.dispatchEvent(new CustomEvent('public-research-ground',{bubbles:true,detail:linkReading.snapshot()}));
+    return true;
+  }
+  async function openThoughtInquiry(request,trigger){
+    if(loadingInquiry||destroyed)return;
+    loadingInquiry=true;trigger.setAttribute('aria-busy','true');
+    try{
+      const {mountInquiry}=await import('./inquiry.mjs');
+      if(destroyed||!trigger.isConnected)return;
+      inquiryDesk??=mountInquiry({shell,locale,api,workspace,shelf,fragments,bench:benchView,index,coreView,returnToCard,
+        openPublicAddress,pickDraft,active:()=>draftId,visibility:open=>pauseMap('inquiry',open),notify,
+        showStep:id=>{
+          const node=shownView?.nodes?.find(n=>n.workspaceHypothesisId===id);
+          if(!node||shell.classList.contains('experience-space-inactive'))return null;
+          return ()=>selectActual(node.id,{reveal:true});
+        }});
+      await inquiryDesk.open(request,trigger);
+    }catch{if(!destroyed)notify(t('unavailable'));}
+    finally{loadingInquiry=false;trigger.removeAttribute('aria-busy');}
+  }
+  async function saveBenchThought(thought,grounds,current){
+    try{
+      if(!canInquire){
+        const body=[thought.thesis.trim(),...grounds.map(item=>`— ${item.label} (${item.cite.c}; ${citationId(item.cite)})`)].join('\n').slice(0,3800);
+        const title=(thought.question||thought.thesis).trim().slice(0,480)||t('new');
+        return workspace?.addHypothesis?.({id:`bench-${thought.id}-${Date.now().toString(36)}`,kind:'thought',title,body})?.id??null;
+      }
+      const {saveBenchStep}=await import('./inquiry-model.mjs');
+      const id=await saveBenchStep({thought,grounds,fragments,api,workspace,shelf,current});
+      notify(t('saved'));return id;
+    }catch(error){notify(displayPublicError(error,locale));return null;}
   }
   const benchTerms=new Map();
   function termsOfLanguage(language){if(!benchTerms.has(language)){const forms=termForms(bonsai?.terms,language),lower=new Map();for(const [form,term]of forms)if(!lower.has(form.toLocaleLowerCase(language)))lower.set(form.toLocaleLowerCase(language),term);benchTerms.set(language,{lower,matcher:termMatcher(forms,{greek:language==='grc'})});}return benchTerms.get(language);}
@@ -3209,7 +3362,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function toggleFullscreen(){return toggleResearchFullscreen(host);}
   function keyboard(event){
-    if(readingView?.isOpen())return;
+    if(inquiryDesk?.isOpen()||readingView?.isOpen())return;
     // The sheets of the action layer, the desk and the trail keep their own keys: Escape there closes the sheet only.
     if(benchView?.isOpen()||dialog.open||event.target.closest('input,textarea,select,[contenteditable="true"],.ps-personal,.al-palette,.al-capabilities,.al-settings,.ad-sheet'))return;
     const key=event.key.toLowerCase();if((event.ctrlKey||event.metaKey)&&key==='z'){event.preventDefault();event.shiftKey?model.redo():model.undo();checkGraphPersistence();}
@@ -3546,7 +3699,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     ownSky:()=>({available:Boolean(ownSky?.known.size),on:ownSkyOn,opened:ownSky?.known.size??0}),toggleOwnSky:force=>setOwnSky(force??!ownSkyOn),
     connectFrom:id=>{beginConnect(graphIdForMaterial(index?.get(id)?.materialId??id));return true;},
     // A route starts at its beginning, or at a given step (1-based), as a workplace returns it (workplaces.mjs).
-    startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools,menuActions:()=>menuFiles};
+    startRoute:(id,step=null)=>{const item=routes.find(entry=>entry.id===id)??journeyList.find(entry=>entry.id===id);if(!item)return false;startRoute(item);const at=Number.isSafeInteger(step)?Math.max(0,Math.min((item.steps?.length??1)-1,step-1)):0;if(at>0){if(item.source==='atlas'||routes.includes(item))goRouteStep(at);else goJourneyStep(at);}return true;},focusSearch:()=>search.focus(),layOnBench:()=>layOnBench(),canLayOnBench:()=>!panelAdd.hidden,columnTools:panelTools,menuActions:()=>canInquire?[inquiryMenu,...menuFiles]:menuFiles};
   return {root:shell,index,coverMap,branchLines:()=>treeView()?treeBackdrop():[],refreshAtlas:()=>{
     if(destroyed)return;
     // The atlas's links changed (accepted links, TOS-D-0089): what was derived from them is derived again.
@@ -3555,5 +3708,5 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     gatherNearEdges();
     refreshSky();
   },selection:researchSelection,restoreGround:saved=>linkReading?.restore(saved),actions:actionApi,sky:()=>sky,openBench:()=>benchView?.show(),bench:()=>benchView,setTrail,openResearch,renderResearch,renderContents,markTerms:node=>terms.mark(node),readingPrompt,fragments,coreView,timeOf:id=>timeline?.spanOf?.(index?.get(id)?.materialId??id)??null,placeOf:id=>placeOf(index?.get(id)?.materialId??id),openPersonal:()=>{if(personal.hidden)togglePersonal();},compare:id=>beginCompare(graphIdForMaterial(index?.get(id)?.materialId??id)),pristineGraphs,openCollection,personalRoot:personalContent,workspaceRoot,agentRoot,refreshLocale,restoreFocus,refreshJourneys(items){journeyList=Array.isArray(items)?items:[];if(route)renderRoutes();},renderJourneys:renderRoutes,model,
-    destroy(){if(destroyed)return;destroyed=true;contextActions.dispose();readingView?.dispose();endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
+    destroy(){if(destroyed)return;destroyed=true;inquiryDesk?.dispose();contextActions.dispose();readingView?.dispose();endLensMotion(lensMotion);coverWatch?.disconnect();columnWatch?.disconnect();window.removeEventListener('resize',coverage);window.removeEventListener('site-theme',themeEvent);window.removeEventListener('resize',refitScale);cancelAnimationFrame(refitFrame);shell.removeEventListener('click',openLane);shell.removeEventListener('keydown',openLaneByKey);unsubscribeModel?.();unsubscribeWorkspace?.();workspaceRoot.removeEventListener('public-research-import-result',showImportResult);workspaceRoot.removeEventListener('public-research-workspace-history',researchHistory);document.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',foldOutside,true);document.removeEventListener('pointerdown',foldToolsOutside,true);window.removeEventListener('click',swallowDragClick,true);window.removeEventListener('pointermove',moveSheetDrag);window.removeEventListener('pointerup',endSheetDrag);window.removeEventListener('pointercancel',endSheetDrag);document.removeEventListener('pointerdown',leaveSearch,true);document.removeEventListener('pointerdown',notePress,{capture:true});clearTimeout(controlsTimer);shell.removeEventListener('pointerdown',notePointer,{capture:true});hints?.dispose();controls?.dispose();fragments.dispose();standOrigin?.dispose();api.reader?.setSelectionActions?.([]);desktopMode.removeEventListener('change',syncInitialRouteDock);benchView?.dispose();benchButton?.remove();sky?.dispose();model.dispose();shell.remove();header?.remove();terms.dispose();}};
 }

@@ -11,17 +11,26 @@ const DRAG='application/x-tos-bench';
 export function thoughtView({root,windowId,ctx}){
   const {t}=ctx;
   const body=el('div','bn-thought');root.append(body);
-  let win=null,mark='',timer=null;
+  let win=null,mark='',timer=null,flush=()=>{},pending;
   const record=()=>ctx.state().thoughts[win?.subject.id]??null;
   const change=(fn,history=false)=>ctx.commit(s=>updateThought(s,win.subject.id,fn),{history});
   const addGround=id=>change(thought=>({grounds:[...thought.grounds,id],saved:null}),true);
 
   function render(){
+    flush();
     const thought=record();body.replaceChildren();if(!thought)return;
     mark=JSON.stringify([thought.grounds,thought.saved,thought.grounds.map(id=>ctx.state().fragments[id]?.label),ctx.bench().tray.map(item=>subjectKey(item.subject))]);
     const question=el('input','bn-input bn-thought-question');question.type='text';question.maxLength=4000;question.placeholder=t('thoughtQuestion');question.setAttribute('aria-label',t('thoughtQuestion'));question.value=thought.question;
     const thesis=el('textarea','bn-input bn-thought-thesis');thesis.rows=3;thesis.maxLength=4000;thesis.placeholder=t('thesisPlaceholder');thesis.setAttribute('aria-label',t('thoughtThesis'));thesis.value=thought.thesis;
-    const save=()=>{clearTimeout(timer);timer=setTimeout(()=>change(()=>({question:question.value,thesis:thesis.value,saved:null})),400);};
+    const fields=()=>({question:question.value,thesis:thesis.value});
+    flush=()=>{
+      if(!timer)return pending;
+      clearTimeout(timer);timer=null;
+      const value=fields();
+      pending=ctx.commit(s=>updateThought(s,thought.id,()=>({...value,saved:null})),{history:false});
+      return pending;
+    };
+    const save=()=>{keep.disabled=false;keep.textContent=t('saveResearch');clearTimeout(timer);timer=setTimeout(flush,300);};
     question.addEventListener('input',save);thesis.addEventListener('input',save);
     body.append(question,thesis);
     const grounds=section(t('grounds'),'bn-grounds');
@@ -47,11 +56,22 @@ export function thoughtView({root,windowId,ctx}){
     body.append(grounds);
     const keep=btn(thought.saved?`✓ ${t('savedResearch')}`:t('saveResearch'),'bn-action bn-primary');keep.disabled=!!thought.saved;
     const need=el('p','bn-muted');
-    keep.addEventListener('click',()=>{
-      const current=record(),fragments=current.grounds.map(id=>ctx.state().fragments[id]).filter(Boolean);
-      if(!fragments.length){need.textContent=t('groundsNeed');return;}
-      const id=ctx.saveThought?.({...current,question:question.value,thesis:thesis.value},fragments);
-      if(id){clearTimeout(timer);keep.disabled=true;change(()=>({question:question.value,thesis:thesis.value,saved:id}),true);}
+    keep.addEventListener('click',async()=>{
+      keep.disabled=true;
+      await flush();
+      const current=record();
+      if(current?.id!==thought.id||current.saved||timer)return;
+      if(!thesis.value.trim()){need.textContent=t('thesisPlaceholder');keep.disabled=false;return;}
+      const fragments=current.grounds.map(id=>ctx.state().fragments[id]).filter(Boolean);
+      if(!fragments.length){need.textContent=t('groundsNeed');keep.disabled=false;return;}
+      need.textContent=t('loading');
+      const unchanged=()=>!timer&&JSON.stringify(record())===JSON.stringify(current);
+      const id=await ctx.saveThought?.(current,fragments,unchanged);
+      if(id&&unchanged()){
+        await ctx.commit(s=>JSON.stringify(s.thoughts[current.id])===JSON.stringify(current)
+          ?updateThought(s,current.id,()=>({saved:id})):s,{history:false});
+        keep.textContent='✓ '+t('savedResearch');need.textContent='';
+      }else{keep.disabled=false;need.textContent=t('unavailable');}
     });
     body.append(keep,need);
   }
@@ -74,6 +94,6 @@ export function thoughtView({root,windowId,ctx}){
     title:w=>{const thought=ctx.state().thoughts[w.subject.id];const line=(thought?.question||thought?.thesis||'').trim();return line?(line.length>40?`${line.slice(0,39)}…`:line):t('view_thought');},
     sign:()=>'personal',
     measure:ch=>measureOf('thought',{ch}),
-    dispose(){clearTimeout(timer);},
+    dispose(){flush();},
   };
 }

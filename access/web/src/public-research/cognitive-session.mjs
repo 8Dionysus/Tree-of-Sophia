@@ -34,10 +34,28 @@ export function mountCognitiveSession({root,notebook,index,api,locale=()=> 'ru',
   controls.append(level,roleSelect,connect,pause,newStep);form.append(answer,send);root.append(title,intro,controls,status,launch,copy,question,saveQuestion,selection,log,form,message,trace);
   const notify=()=>{for(const wake of waiters)wake();};
   const selectedState=()=>{const selected=getSelection();return {id:typeof selected==='string'?selected:selected?.id,revision:selected?.revision??index.revision};};
+  // Two first visits may start at the very same time. Claim the active
+  // id first, then initialise its header once. Either tab can finish the
+  // second write if the other closes between them.
+  async function initialise(slot,value,previous){
+    try{
+      await notebook.setPreference(slot,value,{expectedValue:previous});
+      return value;
+    }catch(error){
+      if(error.code!=='conflict')throw error;
+      const winner=await notebook.getPreference(slot);
+      if(!winner)throw error;
+      return winner;
+    }
+  }
   const ready=(async()=>{
-    const active=await notebook.getPreference(key);let id=typeof active==='string'?active:null;
-    if(id)header=await notebook.getPreference(sessionKey(id));
-    if(!header){id=uid();header={schema:'tos_cognitive_session_v1',id,profile,help:'light',sequence:0,last_ack:null,paused:false,connected_at:null,question_revision:0,question:api.getQuestion(),created_at:new Date().toISOString()};await notebook.setPreference(sessionKey(id),header,{expectedValue:undefined});await notebook.setPreference(key,id,{expectedValue:active});}
+    const active=await notebook.getPreference(key);
+    const id=typeof active==='string'&&active?active:await initialise(key,uid(),active);
+    const slot=sessionKey(id);
+    header=await notebook.getPreference(slot);
+    if(!header)header=await initialise(slot,{schema:'tos_cognitive_session_v1',id,profile,help:'light',
+      sequence:0,last_ack:null,paused:false,connected_at:null,question_revision:0,
+      question:api.getQuestion(),created_at:new Date().toISOString()},header);
     expected=clone(header);
     readPacket(await notebook.exportPacket());
     render();return header;

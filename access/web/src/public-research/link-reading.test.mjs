@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import {expect,it,vi} from 'vitest';
 import {loadChapter} from './bench/witnesses.mjs';
-import {WORK} from './bench/place.mjs';
+import {locateQuotation,WORK} from './bench/place.mjs';
 import {createFragments} from './fragments.mjs';
 import {createCoreView} from './core-view.mjs';
-import {appendReading,readingGrounds,readingVisit} from './link-reading.mjs';
+import {appendReading,readingChecks,readingGrounds,readingOverlap,readingVisit} from './link-reading.mjs';
 import {createReadingView} from './reading-view.mjs';
 import {mountContextActions} from './context-actions.mjs';
 
@@ -40,6 +40,11 @@ it('keeps two quotations from one paragraph distinct across readings, book order
     expect(saved.token).toMatch(/^1-[0-9a-f]{8}$/);
     const visit=readingVisit(reading,saved.token);
     expect(visit).toMatchObject({cite:what,i:1,side:1,total:2,original:false});
+    const match=readingOverlap(reading,locateQuotation(what,chapter),chapter);
+    expect(match).toMatchObject({near:'overlap',token:saved.token});
+    expect(readingOverlap({places:[who]},locateQuotation(what,chapter),chapter)?.near).toBe('paragraph');
+    expect(readingChecks(reading,saved.token)).toMatchObject([{cite:who,other:false,shared:false}]);
+    expect(readingChecks(reading,'unknown')).toEqual([]);
     expect((await fragments.visitWords(visit)).translation).toBeTruthy();
     expect((await fragments.visitWords(readingVisit(reading,saved.token+'-de'))).translation).toBe('');
     expect(readingVisit({...reading,counter:null},saved.token)).toBeNull();

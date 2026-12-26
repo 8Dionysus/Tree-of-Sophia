@@ -256,6 +256,7 @@ export function inTray(state,subject,benchId=null){const bench=state.benches.fin
 const cleanCite=value=>{
   if(!object(value)||!text(value.c,16)||!Array.isArray(value.u)||!value.u.length||value.u.some(unit=>!text(unit,200)))return null;
   const cite={w:text(value.w,120)||'also-sprach-zarathustra',c:text(value.c,16),u:value.u.slice(0,2).map(unit=>text(unit,200))};
+  for(const field of ['documentId','versionId','revision'])if(value[field])cite[field]=text(value[field],256);
   if(Number.isInteger(value.s)&&value.s>=0)cite.s=value.s;if(Number.isInteger(value.e)&&value.e>=0)cite.e=value.e;
   return cite;
 };
@@ -284,9 +285,15 @@ export function cleanFragment(value){
     links:(Array.isArray(value.links)?value.links:[]).map(cleanLink).filter(Boolean).slice(0,MAX_NOTES),
     saved:text(value.saved,120)||null,at:text(value.at,40)||new Date().toISOString()};
 }
+// Two translations can lead to one piece of evidence. Keep both tray
+// entries, but count their original selection only once in a thought.
+export function sameSelection(a,b){
+  return !!a&&!!b&&a.w===b.w&&a.c===b.c&&a.u[0]===b.u[0]&&a.u.at(-1)===b.u.at(-1)
+    &&a.s===b.s&&a.e===b.e&&(!a.revision||!b.revision||a.revision===b.revision);
+}
 export function putFragment(state,fragment){
   const clean=cleanFragment(fragment);if(!clean)return {state,id:null};
-  const next=clone(state),same=Object.values(next.fragments).find(item=>item.cite.c===clean.cite.c&&item.cite.u.join()===clean.cite.u.join()&&item.cite.s===clean.cite.s&&item.cite.e===clean.cite.e&&item.witness.language===clean.witness.language);
+  const next=clone(state),same=Object.values(next.fragments).find(item=>sameSelection(item.cite,clean.cite)&&item.witness.language===clean.witness.language);
   if(same)return {state,id:same.id};
   if(Object.keys(next.fragments).length>=MAX_FRAGMENTS)return {state,id:null};
   next.fragments[clean.id]=clean;return {state:next,id:clean.id};
@@ -298,8 +305,22 @@ export function updateFragment(state,id,change){
 }
 export function cleanThought(value){
   if(!object(value))return null;
+  const grounds=[...new Set((Array.isArray(value.grounds)?value.grounds:[]).map(item=>text(item,80)).filter(Boolean))].slice(0,40);
+  // A card address is only a way back. The fragment and its verified
+  // corpus selection, never the address or the label, supply the evidence.
+  let inquiry;
+  const route=value.inquiry;
+  if(object(route)&&['thesis','objection','revision'].includes(route.role)){
+    const origins=[];
+    for(const ref of Array.isArray(route.origins)?route.origins.slice(0,40):[]){
+      if(!object(ref)||!grounds.includes(ref.fragment)||!text(ref.item,256)||!text(ref.revision,128))continue;
+      origins.push({fragment:ref.fragment,item:text(ref.item,256),revision:text(ref.revision,128),
+        token:text(ref.token,64),original:ref.original===true,context:ref.context===true});
+    }
+    inquiry={role:route.role,parentId:text(route.parentId,256),origins};
+  }
   return {id:text(value.id,80)||makeId('thought'),question:text(value.question,4000),thesis:text(value.thesis,4000),
-    grounds:[...new Set((Array.isArray(value.grounds)?value.grounds:[]).map(item=>text(item,80)).filter(Boolean))].slice(0,40),
+    grounds,...(inquiry?{inquiry}:{}),
     saved:text(value.saved,120)||null,at:text(value.at,40)||new Date().toISOString()};
 }
 export function putThought(state,thought){
