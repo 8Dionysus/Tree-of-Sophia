@@ -59,9 +59,9 @@ export function linkGroups({own=[],ends=[]}){
 /** A IIIF Image API 3 request for the whole image fitted into a square of `box` pixels. */
 export const fittedImage=(service,box)=>`${service}/full/!${box},${box}/0/default.jpg`;
 
-/** The size a whole image takes when fitted into a square of `box` pixels, never larger than it is. */
-export function fittedSize({width,height},box=CARD_BOX){
-  const scale=Math.min(1,box/width,box/height);
+/** Fit the whole image inside its bounds without enlarging it. */
+export function fittedSize({width,height},maxWidth=CARD_BOX,maxHeight=maxWidth){
+  const scale=Math.min(1,maxWidth/width,maxHeight/height);
   return {width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale))};
 }
 
@@ -161,7 +161,8 @@ export function createMediaView({t,locale,hint=()=>{}}){
 
   // A small copy in a link's strip: the work's title and date as its hint, the viewer on a click.
   function thumb(item){
-    const {image,work}=item,size=fittedSize(image,STRIP_BOX),sources=imageSources(image,{box:STRIP_BOX});
+    // Reserve the final strip size even when a folded card's offscreen images stay lazy.
+    const {image,work}=item,size=fittedSize(image,STRIP_BOX,120),sources=imageSources(image,{box:STRIP_BOX});
     const name=workName(item,locale()).text,when=work.dating?formatDating(work.dating,locale()):'';
     const open=el('button','ps-media-thumb');open.type='button';open.setAttribute('aria-label',`${t('mediaOpen')}: ${name}`);hint(open,[name,when].filter(Boolean).join(' · '));
     const picture=el('img');if(sources.crossOrigin)picture.crossOrigin=sources.crossOrigin;
