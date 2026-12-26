@@ -165,6 +165,15 @@ test('test_fragment_reader_close_navigation_and_disposal', {timeout:90000}, asyn
     await page.evaluate(()=>window.fragmentReader.showChapter('I.04'));await dialog.waitFor({state:'visible'});
     releaseOld();await page.evaluate(()=>window.fragmentPending);
     assert.equal(await page.evaluate(()=>window.fragmentReader.reader.current.key),'I.04');
+    // A cached chapter can resolve before the browser dispatches the close event.
+    assert.equal(await page.evaluate(async()=>{
+      const fragments=window.fragmentReader,pending=fragments.showChapter('I.03');
+      fragments.reader.close.click();
+      await pending;
+      return fragments.reader.dialog.open;
+    }),false);
+    await page.evaluate(()=>window.fragmentReader.showChapter('I.04'));
+    await dialog.waitFor({state:'visible'});
     const releaseDisposed=await hold('I.05');
     await page.evaluate(()=>window.fragmentReader.dispose());releaseDisposed();await page.evaluate(()=>window.fragmentPending);
     assert.equal(await page.locator('.ps-parallel').count(),0);
