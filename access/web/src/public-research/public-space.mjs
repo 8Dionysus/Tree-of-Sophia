@@ -2294,16 +2294,29 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         if(linkReading?.current!==focus||destroyed||reading.hidden||!columnOpen||selectedEdge!==id)return;
         const section=panelContent.querySelector('.ps-grounded'),quote=section?.querySelector('.ps-fragment-text');
         if(!quote)return;
-        const top=panelTop.getBoundingClientRect().bottom,bottom=reading.getBoundingClientRect().bottom-8;
+        const inset=8,top=panelTop.getBoundingClientRect().bottom,bottom=reading.getBoundingClientRect().bottom-inset;
         const start=section.getBoundingClientRect().top;
-        const line=quote.querySelector('mark')??quote;
-        const last=section.querySelector('.ps-fragment-map')??line;
-        const end=last.getBoundingClientRect().bottom;
+        const excerpt=quote.getBoundingClientRect(),room=bottom-top;
+        const end=section.querySelector('.ps-fragment-map')?.getBoundingClientRect().bottom??excerpt.bottom;
         if(end<=bottom||start<top)return;
-        const claim=panelContent.querySelector('.ps-reading-options')?.getBoundingClientRect().top??start;
-        const needed=line.getBoundingClientRect().bottom-bottom;
-        const room=(needed<=claim-top?claim:start)-top;
-        if(room>0)reading.scrollBy({top:Math.min(room,end-bottom),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        const claim=section.closest('.ps-link-reading').getBoundingClientRect().top;
+        // Switching readings asks for the argument. A step or a saved link asks for
+        // the words. Measure the passage so two phrases in it share a stable row.
+        const argument=focus.reveal==='claim';
+        const height=argument?start-claim:excerpt.bottom-start;
+        if(height>room&&!desktop()&&!sheetFull){
+          raiseSheet(true);
+          reveal(focus);
+          return;
+        }
+        let anchor=claim;
+        if(!argument&&excerpt.bottom-claim>room){
+          const words=quote.querySelector('mark')?.getBoundingClientRect()??excerpt;
+          anchor=(words.bottom-start<=room?start:words.top)-inset;
+        }
+        if(anchor-top<1)return;
+        followingGround=true;
+        reading.scrollBy({top:anchor-top,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       });
       const point=(focus,stars)=>{
         if(linkReading?.current!==focus||selectedEdge!==id||destroyed)return;
@@ -2779,22 +2792,30 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   }
   function toggleSheet(){if(desktop()){reading.scrollTo?.({top:0,behavior:'smooth'});return;}if(sheetFull){sheetFull=false;reading.scrollTop=0;renderColumn();return;}const wasOpen=columnOpen;columnOpen=!columnOpen;renderColumn();refitAfter(wasOpen);}
   // On a phone the open sheet leaves the upper map in view; reading on down its card raises it to the whole height, and its title lowers it again.
-  let sheetFull=false;
+  let sheetFull=false,followingGround=false;
+  // A guided scroll must not change the sheet height midway to its destination.
+  const releaseGround=()=>{followingGround=false;};
+  for(const event of ['pointerdown','keydown','wheel','scrollend'])
+    reading.addEventListener(event,releaseGround,{capture:true,passive:true});
   reading.addEventListener('scroll',()=>{
-    if(sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;
+    if(followingGround||sheetFull||desktop()||!columnOpen||reading.scrollTop<28)return;
     // Auto-expansion is part of the scroll. Keep the text under the finger:
     // a moving button can otherwise deliver a tap to the illustration below.
     const top=reading.getBoundingClientRect().top,scroll=reading.scrollTop;
     // A short scroll may not yet have enough text above it to fill the
     // extra space. The sheet can grow at most to the top or its content.
     if(scroll<Math.min(top,reading.scrollHeight-reading.clientHeight))return;
-    sheetFull=true;shell.dataset.sheet='full';
-    reading.getAnimations?.().find(a=>a.transitionProperty==='max-height')?.finish();
+    raiseSheet(true);
     reading.scrollTop=Math.max(0,scroll+reading.getBoundingClientRect().top-top);
   },{passive:true});
   // The sheet also follows the finger by its top bar, as a bottom sheet does: a pull up raises it one step, a pull down lowers it one.
   // The title's tap does the same for a pointer that does not drag, and for the keyboard.
-  function raiseSheet(){if(!columnOpen){toggleSheet();return;}if(!sheetFull){sheetFull=true;shell.dataset.sheet='full';}}
+  function raiseSheet(immediate=false){
+    if(!columnOpen){toggleSheet();return;}
+    if(sheetFull)return;
+    sheetFull=true;shell.dataset.sheet='full';
+    if(immediate)reading.getAnimations?.().find(a=>a.transitionProperty==='max-height')?.finish();
+  }
   function lowerSheet(){if(sheetFull||columnOpen)toggleSheet();}
   // The finger is followed over the whole window: a quick pull leaves the top bar before its first move arrives.
   let sheetDrag=null,dragClick=false;
