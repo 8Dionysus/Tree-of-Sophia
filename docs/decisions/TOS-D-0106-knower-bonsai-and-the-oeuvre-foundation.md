@@ -216,6 +216,18 @@ The Tree now corrects that claim with a later one, and the July claim stays as r
 is the code for remarks: a stand that finds an error in a claim asks the Tree to
 correct it. Planting stops when a route names a claim that another one corrects.
 
+### *Die Philosophie im tragischen Zeitalter der Griechen* and *Über Wahrheit und Lüge* (2026-12-26)
+
+Volume X of the works of 1896 printed both texts whole for the first time. They were
+written about 1873, and Nietzsche left them unpublished. Under
+[TOS-D-0112](TOS-D-0112-volumes-that-first-print-several-works.md) the volume needs no
+new rule. The two works add 21 and 3 units. Twenty first editions are now mapped, the
+stand has 3234 units, and twenty-six works and parts are dated. *Die Philosophie* has a
+second preface in this edition, which dates it to the end of 1879; it is a unit of its
+own, and the date stays a statement of the edition. Two parts had stood in a journal
+before. The Tree does not hold those issues, so the work keeps the date of the whole
+and the claim's warning names them.
+
 ## Options Considered
 
 Planting the core of the thought straight from a search for *Erkennende* would
@@ -355,6 +367,18 @@ hold none. Both places of the figure, the five words that only recognise and the
 of *Nietzsche contra Wagner* were compared with the page images. The record now holds
 565 places with 761 words.
 
+The two texts of 1896 were read on 2026-12-26 with two passes, which differ on one
+letter. *Die Philosophie* adds 30 places with 38 words, of which 32 name knowing; four
+of the 38 are cited from Schopenhauer, Kant, African Spir and the saying of Delphi.
+*Über Wahrheit und Lüge* adds five places with seven words, and all name knowing. The
+words that only recognise, the cited ones and the words broken by the end of a page were
+compared with the page images. The record now holds 600 places with 806 words.
+
+Two words of these texts had first been missed: one was broken by the end of a page, the
+other had a stray mark after its hyphen. The rule that joins broken words was made
+stricter and run once more over the recognition of the earlier first editions. It found
+no word missing from the record.
+
 What the record shows is an order in time, not yet a reading. In the works read,
 *der Erkennende* names a person first in *Richard Wagner in Bayreuth* (5, 10),
 five years before *Morgenröthe* (450, 459, 550), where the twelve works read
@@ -362,15 +386,17 @@ before had put its first place. The earlier *Historie* (1) has a participle besi
 another noun, as have *Vermischte Meinungen* (98, 170), where it belongs to wisdom
 and not to a person; the *Erkenner* belongs to the Shadow's speech that opens *Der
 Wanderer*. *Geburt*, *David Strauss* and *Schopenhauer als Erzieher* name only
-knowledge and the act. *Menschliches* I (1878), read after them, stands between
+knowledge and the act, and so do the two unpublished texts of about 1873.
+*Menschliches* I (1878), read after them, stands between
 the two: the figure is a person twice (107, 252) and five times a participle
 beside another noun (18, a quotation; 32, 251, 254, 618). Of the mapped works *Die
 fröhliche Wissenschaft* names the figure most often: fourteen times in eleven
 sections, one of them beside another noun (107). Its parts of 1887 add six in five
 sections (343, 344, 351, 355, 380). *Der Antichrist* names a person twice (13, 38),
 the second time counting Nietzsche among all who know. Of the books Nietzsche
-put on sale, only the preface to the second volume of *Menschliches* is unread; the
-notebooks have no first editions. No person has reviewed the reading.
+put on sale, only the preface to the second volume of *Menschliches* is unread. Of those
+he left unpublished, the lectures, the *Fünf Vorreden* and the smaller early pieces are
+unread, and the notebooks have no first editions. No person has reviewed the reading.
 
 ## Source Surfaces
 
@@ -378,7 +404,7 @@ notebooks have no first editions. No person has reviewed the reading.
 - `bonsai/knower/`, including `addresses/JGB.json`
 - read from the Tree: `ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/work-chronology-claims.jsonl`,
   the edition records under `ToS/source-witnesses/`, the structure maps of the
-  eighteen mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
+  twenty mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
   (1908), and of the later editions of *Die Geburt der Tragödie* (1886),
   *Menschliches, Allzumenschliches* I (1886), *Morgenröthe* (1887) and
   *Die fröhliche Wissenschaft* (1887),

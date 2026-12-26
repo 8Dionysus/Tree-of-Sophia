@@ -13,7 +13,7 @@ this folder; the core of the thought will grow on it.
 | `observe.mjs` | reads a saved copy of the contents page and writes `edition-contents.json` |
 | `plant.mjs` | writes `bonsai/knower/oeuvre.json`, `chronology.json`, `identities.json` and `addresses/<siglum>.json` from the two files above and the Tree records the route names; `--check` reports a file that differs |
 | `forms.mjs` | the lexical criterion of the seed: which words count as the thought's words, in which class |
-| `seed-reading.json` | the places of those words in the eighteen first editions the Tree maps, and in the parts later editions printed first (`MA-I-1886`, `GT-1886`, `M-1887`, `FW-1887`), read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-25 for WB, MA-I, IM, FW, AC, NW and the four later editions, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
+| `seed-reading.json` | the places of those words in the twenty first editions the Tree maps, and in the parts later editions printed first (`MA-I-1886`, `GT-1886`, `M-1887`, `FW-1887`), read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-25 for WB, MA-I, IM, FW, AC, NW and the four later editions, 2026-12-26 for PHG and WL, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
 | `seed.mjs` | lists the places of the thought's words: anew over the witnesses the stands keep, and from `seed-reading.json` for the mapped first editions, checked against the criterion, the addresses and the structure maps; a reading list, not the core |
 
 ```sh
@@ -69,7 +69,7 @@ node bonsai/review/knower/seed.mjs
 
   | State | Works | What it gives |
   | --- | --- | --- |
-  | `mapped` | GT (Fritzsch 1872, and Fritzsch 1886 for the part printed first there), DS (Fritzsch 1873), HL (Fritzsch 1874), SE (Schmeitzner 1874), WB (Schmeitzner 1876), MA-I (Schmeitzner 1878, and Fritzsch 1886 for the parts printed first there), MA-II as its two books VM (Schmeitzner 1879) and WS (Schmeitzner 1880), IM (*Internationale Monatsschrift*, Schmeitzner 1882), M (Schmeitzner 1881, and Fritzsch 1887 for the part printed first there), FW (Schmeitzner 1882, and Fritzsch 1887 for the parts first printed there), JGB (Naumann 1886), GM (Naumann 1887), WA (Naumann 1888), GD (Naumann 1889), AC and NW (Naumann 1895, one volume), EH (Insel 1908) | 3210 units from the Tree's structure maps (25 and 7, 12, 10, 8, 11, 638 and 10, 408, 350, 8, 572 and 5, 405 and 59, 299, 78, 12, 139, 63 and 18, 73), read by models and by no person; unnumbered pieces open; M skips 306–308 (their page is absent from the mapped scan); FW has the prelude 1–63 and books I–IV, 1–342, from 1882, and the preface 1–4, book V, 343–383, and the songs 1–14 from 1887; GD’s “Sprüche und Pfeile” skips 26–27 (absent) and 28–36 (only on a leaf from another setting) |
+  | `mapped` | GT (Fritzsch 1872, and Fritzsch 1886 for the part printed first there), DS (Fritzsch 1873), HL (Fritzsch 1874), SE (Schmeitzner 1874), WB (Schmeitzner 1876), MA-I (Schmeitzner 1878, and Fritzsch 1886 for the parts printed first there), MA-II as its two books VM (Schmeitzner 1879) and WS (Schmeitzner 1880), IM (*Internationale Monatsschrift*, Schmeitzner 1882), M (Schmeitzner 1881, and Fritzsch 1887 for the part printed first there), FW (Schmeitzner 1882, and Fritzsch 1887 for the parts first printed there), JGB (Naumann 1886), GM (Naumann 1887), WA (Naumann 1888), GD (Naumann 1889), AC and NW (Naumann 1895, one volume), PHG and WL (Naumann 1896, one volume), EH (Insel 1908) | 3234 units from the Tree's structure maps (25 and 7, 12, 10, 8, 11, 638 and 10, 408, 350, 8, 572 and 5, 405 and 59, 299, 78, 12, 139, 63 and 18, 21 and 3, 73), read by models and by no person; unnumbered pieces open; M skips 306–308 (their page is absent from the mapped scan); FW has the prelude 1–63 and books I–IV, 1–342, from 1882, and the preface 1–4, book V, 343–383, and the songs 1–14 from 1887; GD’s “Sprüche und Pfeile” skips 26–27 (absent) and 28–36 (only on a leaf from another setting) |
   | `stand` | Za-I–Za-IV | the Zarathustra stand keeps the DTA first editions chapter by chapter; part IV's witness is the first public edition of 1891, after a private print of 1885 |
   | `held` | NJ (*Musikalisches Wochenblatt*, 1873), SGT (Basel 1871, private print) | the first print, which carries no numbered sections to map |
   | `later` | none now | a later edition alone gives no addresses, by the operator's answer of 2026-12-08 (first editions only) |
@@ -80,7 +80,7 @@ node bonsai/review/knower/seed.mjs
   book has its own Tree work, witness, dating and address file (`MA-II-VM`,
   `MA-II-WS`, as the edition's sigla have it). The preface added in 1886 stands
   in neither first edition and stays open.
-- Twenty-four works and parts are dated by first publication from the same claims, and
+- Twenty-six works and parts are dated by first publication from the same claims, and
   the four strata from their editions' claims, each with its claim's warning; Wikidata's
   values were not taken, since for the posthumous works they confuse completion with
   publication.
@@ -94,11 +94,12 @@ were downloaded on 2026-12-23, six volumes and three single pages of the
 Bavarian State Library on 2026-12-24, and on 2026-12-25 (UTC) one PDF each of the
 TU Wien and the Zentralbibliothek Zürich, two scans of the Internet Archive, two
 volumes of the Basel University Library, and one volume and nine single pages of the
-Austrian National Library. Sixteen first editions read from them are now in the Tree:
-SGT, GT, DS, HL, SE, NJ, WB, MA-I, VM, WS, IM, M, FW, GM, AC and NW. The later
-editions of GT, MA-I, M and FW are there too, for the parts they printed first. Still
-missing are the preface to MA-II and the first prints of the writings published after
-Nietzsche's death.
+Austrian National Library. Volumes IX and X of the works of 1896 followed from the
+same library on 2026-12-26 (UTC). Eighteen first editions read from these scans are now
+in the Tree: SGT, GT, DS, HL, SE, NJ, WB, MA-I, VM, WS, IM, M, FW, GM, AC, NW, PHG and
+WL. The later editions of GT, MA-I, M and FW are there too, for the parts they printed
+first. Still missing are the preface to MA-II and the first prints of the other
+writings that Nietzsche left unpublished.
 
 ### Five scans read
 
@@ -221,7 +222,7 @@ by one from the site's image service. The digest is that of the list of all file
 
 ### Vienna page images read
 
-The Austrian National Library shows both volumes at `data.onb.ac.at/rep/<object>`;
+The Austrian National Library shows the three volumes at `data.onb.ac.at/rep/<object>`;
 Google made the scans, and the library allows non-commercial use. The pages were taken
 one by one from its image service. The digest is that of the list of all files.
 
@@ -230,11 +231,17 @@ one by one from its image service. The digest is that of the list of all files.
 | IM | `131CEE14`, shelfmark 248671-B.1882,1 | *Internationale Monatsschrift*, volume I, Chemnitz, Ernst Schmeitzner 1882 | 9 of 810: title page, contents, printed 269–275 | 8 titled poems | `20e06d37a04b919b60ea7b60d0e9a976cf71b4a2bc08c38b1e08e0b075e3e5f8` |
 | AC | `1322FB9A`, shelfmark 392167-B.8 | *Nietzsche's Werke*, first division, volume VIII, Leipzig, C. G. Naumann 1895 | 410; printed 1–378 are 17–394 | 63: preface, 1–62 | `9a54f98e8720ffce63d758302b3734753c64860707631c5bad23a33433d373db` |
 | NW | the same volume | the same | the same | 18 in 11 chapters | the same |
+| PHG | `1322FB9C`, shelfmark 392167-B.10 | *Nietzsche's Werke*, second division, volume X, Leipzig, C. G. Naumann 1896 | 504; printed 1–478 are 19–496 | 21: two prefaces, 1–19 | `bd72e8a11359982a549eeffb9e8c3129098ddab45fe49a5cdbf71c9f807f2796` |
+| WL | the same volume | the same | the same | 3 | the same |
 
 - The volume is the first edition of AC and the first of NW on sale. Its editor, Fritz
   Koegel, says in a postscript what he left out of AC, and from which earlier books the
   chapters of NW were taken. The Tree's record of the volume keeps both.
 - IM was held before from the scan on Commons, without the volume's title page.
+- PHG is an unfinished manuscript. The volume dates its second preface to the end of 1879
+  and prints it after the first. By the editor's postscript *Die Zukunft* had printed the
+  introduction in 1894 and the chapter on Heraclitus in 1895. The Tree does not hold these
+  issues.
 
 ### Copies found
 
@@ -265,6 +272,8 @@ statement NoC-NC: no copyright, non-commercial use only).
 | AC | Naumann 1895, *Werke* VIII | ÖNB `1322FB9A`; HathiTrust 011986751, `coo.31924024495412` | held; the year of the HathiTrust copy is not read. The Internet Archive's `werkeniet08niet` is the printing of 1899 |
 | DD | appendix to *Zarathustra* IV, Naumann 1891 | in the Tree already: the DTA text of that edition holds six of the poems | no download needed |
 | NW | Naumann 1895, *Werke* VIII; before it a private print, dated 1889 in catalogues and never sold | ÖNB `1322FB9A`; of the private print none open to an automated reader, Princeton `pudl0106` says it holds every first edition | held. The Bavarian union catalogue calls *Werke* VIII of 1895 the first edition of NW, AC and the poems |
+| PHG | Naumann 1896, *Werke* X; before it two parts in *Die Zukunft*, 3 November 1894 and 5 October 1895 | ÖNB `1322FB9C`; BSB `bsb11821577` | held; the two issues are not in the Tree |
+| WL | Naumann 1896, *Werke* X | the same volume | held |
 
 - HathiTrust and Princeton answer an automated reader with a check for robots,
   and e-rara's `robots.txt` closes the site to general clients. A person opens
@@ -275,11 +284,15 @@ statement NoC-NC: no copyright, non-commercial use only).
   images carry the same NoC-NC statement and are served one by one.
 - The Internet Archive dates `bub_gb_VaA7AAAAYAAJ` to 1872, but the scan holds
   the preface added in 1886.
-- Of the writings published after Nietzsche's death, *Werke* X (1896, BSB
-  `bsb11821577`) names PHG and WL on its title page. *Werke* IX (1896, BSB
-  `bsb11821576`) gives only thoughts and fragments of GMD and ST. Whether these
-  are the first prints is not settled, and BA, CV, GG, DW and MD were not
-  searched one by one. The notebooks have no first editions.
+- The first prints of the other writings that Nietzsche left unpublished were searched
+  on 2026-12-25 in the postscripts of *Werke* IX and X and in library catalogues. BA
+  came out in *Das Magazin für Litteratur* from December 1893 on, then in *Werke* IX of
+  1896, which leaves out repeated passages. CV 3 stands in *Die Zukunft* of 30 March
+  1895, and CV 2, 4 and 5 in *Werke* IX, with no earlier print named. MD is in Elisabeth
+  Förster-Nietzsche's *Das Leben Friedrich Nietzsche's* II/1 of 1897. Catalogues give
+  Leipzig prints by Hadl for GMD (1926), ST (1927) and DW (1928); *Werke* IX has only
+  parts of them, and no open copy of the three was found. The first prints of CV 1 and
+  GG are not settled. The notebooks have no first editions.
 - Google Books, the K10plus catalogue and the full-text search of the Internet
   Archive did not answer on that day.
 
@@ -289,7 +302,7 @@ statement NoC-NC: no copyright, non-commercial use only).
    source-witness route and mapped by the same method. The preface
    of 1886 to MA-II is a stratum of the same kind as those of GT, MA-I, M and FW.
 2. The seed of the thought from `forms.mjs` over every work, in the order the
-   works were written. The eighteen mapped works and *Zarathustra* are read. Of
+   works were written. The twenty mapped works and *Zarathustra* are read. Of
    the books Nietzsche put on sale only the preface to MA-II is unread.
 3. The first conceptions of the core, which rest on places from the whole oeuvre.
 4. A person's review of the maps; the unnumbered pieces of the mapped works and
