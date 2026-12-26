@@ -1,16 +1,22 @@
 import {readFileSync} from 'node:fs';
-import {expect,it} from 'vitest';
-import * as rules from '../../../deploy/cloudflare-worker/generated/tos_web_rules.js';
-import {installPublicReaderRules} from './bootstrap.mjs';
+import {expect,it,vi} from 'vitest';
+import {initializePublicReaderRules} from './bootstrap.mjs';
 import {createBrowserResearchWorkspace} from '../research-workspace-rust.ts';
 import {createCorpusNotebook} from '../corpus-reader/notebook.mjs';
 import {createResearchShelfStore} from '../research-shelf/storage.mjs';
 import {PUBLIC_WORKSPACE_SCHEMA,PUBLIC_WORKSPACE_VERSION,validateAggregate} from './workspace-view.mjs';
 
-it('installs the full public runtime needed for a saved lens and an ordinary backup',async()=>{
+it('recovers a dropped rules stream once for all callers and opens a saved lens and backup',async()=>{
   const bytes=readFileSync(new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm',import.meta.url));
-  rules.initSync({module:new WebAssembly.Module(bytes)});
-  installPublicReaderRules(rules);
+  const headers={'Content-Type':'application/wasm'};
+  const cut=new ReadableStream({start(controller){controller.error(new TypeError('connection interrupted'));}});
+  const load=vi.spyOn(globalThis,'fetch')
+    .mockResolvedValueOnce(new Response(cut,{headers}))
+    .mockResolvedValueOnce(new Response(bytes,{headers}));
+  try {
+    await Promise.all([initializePublicReaderRules(),initializePublicReaderRules()]);
+    expect(load).toHaveBeenCalledTimes(2);
+  } finally { load.mockRestore(); }
   const workspace=createBrowserResearchWorkspace({persistence:false});
   const notebook=createCorpusNotebook({adapter:'memory'}),shelf=createResearchShelfStore({adapter:'memory'});
   try {
