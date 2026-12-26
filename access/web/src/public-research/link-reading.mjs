@@ -10,6 +10,7 @@ const words={
   allEnds:['Все связанные узлы','All connected nodes','Todos los nodos relacionados','Alle verbundenen Knoten','所有关联节点'],
   filter:['Выбрать узел или показать связи с двумя прочтениями','Choose a node or show links with two readings','Elegir un nodo o ver relaciones con dos lecturas','Knoten wählen oder Verbindungen mit zwei Lesarten anzeigen','选择节点或查看有两种解读的关联'],
   check:['Проверить по тексту','Check the text','Comprobar en el texto','Am Text prüfen','核对原文'],
+  exactWords:['Точные слова · DE','Exact words · DE','Cita exacta · DE','Wortlaut · DE','德语原文'],
   more:['Ещё фрагменты','More passages','Más pasajes','Weitere Stellen','更多段落'],
   context:['Контекст узлов','Node context','Contexto de los nodos','Kontext der Knoten','节点语境'],
   gap:['Основание этой связи пока не указано.','No basis is recorded for this link yet.','Aún no se indica el fundamento de esta relación.','Für diese Verbindung ist noch keine Begründung angegeben.','尚未注明这条关联的依据。'],
@@ -110,7 +111,7 @@ function followGrounds(box,cases,fragments,locale,link){
       id:link.id,title:link.title,label:side?word('counter'):word('why'),
       alternative:cases[1-side]?.text,limit:side?'':link.limit,
       returnTo(index){if(point===active&&list[index]&&i!==index)focus(index);},
-      token:ground.token,word,
+      token:ground.token,
       resolved(cite,chapter){
         if(active!==point)return;
         point.cite=cite;
@@ -123,7 +124,7 @@ function followGrounds(box,cases,fragments,locale,link){
       swap(value){point.original=original=value;link.change?.(point);}
     };
     active=point;
-    body.replaceChildren(fragments.fragment(point.cite,point));
+    body.replaceChildren(fragments.fragment(point.cite,{ground:point}));
     if(reveal)link.change?.(point);
   }
   function select(at,notify){

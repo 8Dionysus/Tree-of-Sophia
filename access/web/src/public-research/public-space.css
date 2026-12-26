@@ -1476,14 +1476,14 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
 #tree .ps-grounded .ps-fragment{margin-bottom:4px}
 #tree .ps-grounded .cx-split{display:inline-flex;max-width:100%;align-items:stretch}
 #tree .ps-grounded .cx-split button.cx-more{display:flex;min-width:var(--tos-tap,40px);padding:0 7px;font-size:18px}
-#tree .ps-grounded .ps-fragment-text:has(mark){color:var(--ps-muted)}
-#tree .ps-grounded .ps-fragment-text mark{
+#tree .ps-fragment-text:has(.ps-ground-mark){color:var(--ps-muted)}
+#tree .ps-fragment-text .ps-ground-mark{
   background:color-mix(in srgb,var(--ps-gold) 10%,transparent);color:var(--ps-ink);border-radius:2px;
   box-shadow:0 1px 0 var(--ps-gold-line);padding:1px 0;box-decoration-break:clone
 }
 @media(prefers-reduced-motion:no-preference){
   #tree .ps-ground-step::before{transition:background-color .16s,border-color .16s}
-  #tree .ps-grounded mark{animation:ground-emphasis .32s ease-out}
+  #tree .ps-fragment-text .ps-ground-mark{animation:ground-emphasis .32s ease-out}
 }
 @keyframes ground-emphasis{from{background:color-mix(in srgb,var(--ps-gold) 29%,transparent)}}
 #tree .ps-column .ps-link-reading .ps-fragment .ps-fragment-tools .ps-fragment-swap{opacity:1;order:-2}

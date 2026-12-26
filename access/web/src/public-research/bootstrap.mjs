@@ -37,7 +37,15 @@ export function installPublicReaderRules(runtime) {
 
 export function initializePublicReaderRules() {
   ready ??= (async () => {
-    await initRules({module_or_path: new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm', import.meta.url)});
+    const url=new URL('../../../deploy/cloudflare-worker/generated/tos_web_rules_bg.wasm',import.meta.url);
+    try {
+      await initRules({module_or_path:url});
+    } catch (error) {
+      // Fetch can fail after the headers, while the browser is compiling the
+      // stream. Share one fresh request without restarting the reader.
+      if (!(error instanceof TypeError)) throw error;
+      await initRules({module_or_path:await fetch(url,{cache:'reload'})});
+    }
     installPublicReaderRules(rules);
   })();
   return ready;

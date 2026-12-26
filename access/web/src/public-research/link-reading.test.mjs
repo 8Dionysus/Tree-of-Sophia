@@ -3,6 +3,7 @@ import {expect,it,vi} from 'vitest';
 import {loadChapter} from './bench/witnesses.mjs';
 import {WORK} from './bench/place.mjs';
 import {createFragments} from './fragments.mjs';
+import {createCoreView} from './core-view.mjs';
 import {appendReading,readingGrounds} from './link-reading.mjs';
 import {createReadingView} from './reading-view.mjs';
 import {mountContextActions} from './context-actions.mjs';
@@ -57,13 +58,38 @@ it('keeps two quotations from one paragraph distinct across readings, book order
   }finally{map.dispose();contextActions.dispose();fragments.dispose();host.remove();}
 });
 
+it('shows the words cited by a node inside their paragraph and passes the same words to its reading map',async()=>{
+  const chapter=await loadChapter('I.07'),q='die Ausnahme';
+  const unit=chapter.units.de.find(u=>u.raw.includes('ihm zum Wesen'));
+  const cite={w:WORK,c:chapter.key,u:[unit.id,unit.id],q};
+  const card=document.createElement('div'),locale=()=>'ru',cardPassage=vi.fn();
+  card.className='ps-column';card.innerHTML='<article class="ps-core-card" data-core-id="figure"></article>';
+  const fragments=createFragments({locale,t:key=>key,cardPassage});
+  const core={records:{figure:{essence:{formula:{cite}}}}};
+  try{
+    const view=createCoreView({core,fragments,locale});
+    view.brief(card.firstChild,'figure');
+    await vi.waitFor(()=>expect(card.querySelector('.ps-fragment-swap')).toBeTruthy());
+    card.querySelector('.ps-fragment-swap').click();
+    const quote=card.querySelector('[lang=de]');
+    expect(quote.textContent).toContain('ihm zum Wesen');
+    expect(quote.querySelector('mark')?.textContent).toBe(q);
+    const [id,place]=cardPassage.mock.lastCall;
+    expect(id).toBe('figure');
+    expect(unit.raw.slice(place.s,place.e)).toBe(q);
+    card.firstChild.replaceChildren();
+    view.brief(card.firstChild,'figure');
+    await vi.waitFor(()=>expect(card.querySelector('[lang=de] mark')?.textContent).toBe(q));
+  }finally{fragments.dispose();}
+});
+
 it('does not choose one occurrence of repeated words without a source offset',async()=>{
   const chapter=await loadChapter('I.01'),q='Beides';
   const unit=chapter.units.de.find(u=>u.raw.includes(q)&&u.raw.indexOf(q)!==u.raw.lastIndexOf(q));
   const cite={w:WORK,c:chapter.key,u:[unit.id,unit.id],q};
   const locale=()=>'de',fragments=createFragments({locale,t:key=>key});
   try{
-    const figure=fragments.fragment(cite,{word:key=>key,resolved:vi.fn()});
+    const figure=fragments.fragment(cite,{formula:true});
     await vi.waitFor(()=>expect(figure.querySelector('.ps-ground-uncertain q')?.textContent).toBe(q));
     expect(figure.querySelector('mark')).toBeNull();
     expect(figure.querySelector('.ps-fragment-text').textContent.split(q).length).toBeGreaterThan(2);
