@@ -33,6 +33,30 @@
     "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 1.5 of the scan size"
    ]
   },
+  "PHG": {
+   "read_on": "2026-12-26",
+   "inventory_sha256": "040b2c2de98956d794b0ca10594e43d1acf1f2f442ae5b7dd06fc816e3fcf352",
+   "pages": [
+    19,
+    107
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size, the paper evened out",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 1.5 of the scan size"
+   ]
+  },
+  "WL": {
+   "read_on": "2026-12-26",
+   "inventory_sha256": "040b2c2de98956d794b0ca10594e43d1acf1f2f442ae5b7dd06fc816e3fcf352",
+   "pages": [
+    179,
+    197
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size, the paper evened out",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 1.5 of the scan size"
+   ]
+  },
   "DS": {
    "read_on": "2026-12-24",
    "inventory_sha256": "d44c727519c815066df48ead1b1ba6e19c3ac0cad81ff6b5a56702288577e45e",
@@ -365,6 +389,41 @@
   {"siglum":"GT","unit":"GT-23","page":142,"words":["Erkenntniss"],"sense":"knowing"},
   {"siglum":"GT","unit":"GT-23","page":144,"words":["erkennen"],"sense":"recognising"},
   {"siglum":"GT","unit":"GT-24","page":148,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"PHG","unit":"PHG-vorwort-1","page":20,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-1","page":24,"words":["Erkennen"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-1","page":25,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-1","page":26,"words":["erkenne"],"sense":"recognising"},
+  {"siglum":"PHG","unit":"PHG-2","page":31,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-3","page":35,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-3","page":36,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"PHG","unit":"PHG-3","page":37,"words":["erkennen","Erkenntnisse","Erkenntnisstriebes","Erkenntniss","Erkenntnissgrade"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-4","page":40,"words":["erkennt"],"sense":"recognising"},
+  {"siglum":"PHG","unit":"PHG-5","page":47,"words":["erkannte","erkannte"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-5","page":48,"words":["erkannt"],"sense":"knowing","voice":{"ru":"Шопенгауэр, которого Ницше цитирует","en":"Schopenhauer, quoted by Nietzsche"}},
+  {"siglum":"PHG","unit":"PHG-5","page":49,"words":["erkennen"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-6","page":52,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-7","page":57,"words":["erkennen"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-8","page":59,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-8","page":60,"words":["Erkenntnisse"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-8","page":60,"words":["Erkenne"],"sense":"knowing","voice":{"ru":"дельфийское изречение, которое Ницше приводит","en":"the Delphic saying, as Nietzsche cites it"}},
+  {"siglum":"PHG","unit":"PHG-9","page":62,"words":["erkennt"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-10","page":69,"words":["Erkenntniss","Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-10","page":70,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-10","page":71,"words":["Erkenntnissapparats"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-11","page":74,"words":["Erkenntniss","erkannt"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-11","page":74,"words":["Erkenntniss"],"sense":"knowing","voice":{"ru":"Кант, которого Ницше пересказывает","en":"Kant, reported by Nietzsche"}},
+  {"siglum":"PHG","unit":"PHG-11","page":75,"words":["erkennen","Erkennen"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-15","page":90,"words":["Erkenntnisstheorie"],"sense":"knowing","voice":{"ru":"Африкан Шпир, которого Ницше цитирует","en":"African Spir, quoted by Nietzsche"}},
+  {"siglum":"PHG","unit":"PHG-15","page":90,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"PHG","unit":"PHG-15","page":92,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"PHG","unit":"PHG-16","page":95,"words":["erkennt"],"sense":"recognising"},
+  {"siglum":"PHG","unit":"PHG-19","page":105,"words":["erkannten"],"sense":"recognising"},
+  {"siglum":"PHG","unit":"PHG-19","page":106,"words":["Erkennen"],"sense":"knowing"},
+  {"siglum":"WL","unit":"WL-1","page":179,"words":["Erkennen"],"sense":"knowing"},
+  {"siglum":"WL","unit":"WL-1","page":180,"words":["Erkennens","Erkennen","Erkennen"],"sense":"knowing"},
+  {"siglum":"WL","unit":"WL-1","page":182,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"WL","unit":"WL-1","page":183,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"WL","unit":"WL-2","page":188,"words":["Erkennen"],"sense":"knowing"},
   {"siglum":"DS","unit":"DS-1","page":8,"words":["erkannt"],"sense":"recognising"},
   {"siglum":"DS","unit":"DS-1","page":9,"words":["erkannt"],"sense":"recognising"},
   {"siglum":"DS","unit":"DS-2","page":12,"words":["Selbsterkenntniss"],"sense":"knowing"},
