@@ -4,8 +4,12 @@
 //! routes. A later batch lies in a directory named by its date, beside its own
 //! provenance journal. It names its own maker and rests on the title pages of
 //! editions the Tree holds.
+//!
+//! A later batch can also correct a claim. The corrected claim stays as recorded,
+//! and the Work keeps naming the claim that opened its chronology.
 
 use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
 
 const HOME: &str = "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/";
 const CLAIMS: &str = "work-chronology-claims.jsonl";
@@ -155,6 +159,109 @@ pub(crate) fn undated_stage<'c>(
     (!dated).then_some("chronology stage date is absent from its edition's publication claims")
 }
 
+/// The earlier claim a claim corrects.
+pub(crate) fn corrected_claim(claim: &Value) -> Option<&str> {
+    text(claim, "supersedes_claim_ref")
+}
+
+/// What a claim lacks that corrects another, or carries without correcting one.
+pub(crate) fn correction_form(batch: ChronologyBatch<'_>, claim: &Value) -> Option<&'static str> {
+    let reason = text(&claim["qualifiers"], "correction_reason")
+        .is_some_and(|reason| !reason.trim().is_empty());
+    match (corrected_claim(claim).is_some(), reason) {
+        (true, _) if batch.is_first() => Some("the first chronology batch corrects no claim"),
+        (true, false) => Some("chronology correction gives no reason"),
+        (false, true) => Some("chronology correction reason names no corrected claim"),
+        _ => None,
+    }
+}
+
+/// One claim as the corrections between batches see it.
+pub(crate) struct Dated {
+    path: String,
+    subject: String,
+    corrects: Option<String>,
+}
+
+impl Dated {
+    pub(crate) fn new(path: &str, subject: &str, claim: &Value) -> Self {
+        Self {
+            path: path.to_owned(),
+            subject: subject.to_owned(),
+            corrects: corrected_claim(claim).map(str::to_owned),
+        }
+    }
+
+    pub(crate) fn subject(&self) -> &str {
+        &self.subject
+    }
+
+    pub(crate) fn state_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self.path.len()
+            + self.subject.len()
+            + self.corrects.as_ref().map_or(0, String::len)
+    }
+
+    /// Whether this claim's batch can correct a claim of the other's.
+    fn follows(&self, earlier: &Self) -> bool {
+        match (
+            ChronologyBatch::of_claims(&self.path),
+            ChronologyBatch::of_claims(&earlier.path),
+        ) {
+            (Some(later), Some(earlier)) => later != earlier && later.0[..10] >= earlier.0[..10],
+            _ => false,
+        }
+    }
+}
+
+/// The faults of all corrections, each with the path of the correcting claim.
+/// Without a fault, the claims of one Work form one chain from the claim it
+/// names to the claim that stands.
+pub(crate) fn correction_faults(claims: &BTreeMap<String, Dated>) -> Vec<(&str, String)> {
+    let mut corrected = BTreeSet::new();
+    let mut faults = Vec::new();
+    for (id, claim) in claims {
+        let Some(earlier_id) = &claim.corrects else {
+            continue;
+        };
+        let fault = match claims.get(earlier_id) {
+            None => Some("corrected chronology claim is absent"),
+            Some(earlier) if earlier.subject != claim.subject => {
+                Some("chronology correction is about another Work")
+            }
+            Some(earlier) if !claim.follows(earlier) => {
+                Some("chronology correction must lie in a later batch than its claim")
+            }
+            Some(_) if !corrected.insert(earlier_id) => {
+                Some("chronology claim is corrected more than once")
+            }
+            Some(_) if circles(claims, id) => Some("chronology corrections form a circle"),
+            Some(_) => None,
+        };
+        if let Some(fault) = fault {
+            faults.push((
+                claim.path.as_str(),
+                format!("{fault}: {id} -> {earlier_id}"),
+            ));
+        }
+    }
+    faults
+}
+
+/// Batches of one day have no order of their own, so their corrections could circle.
+fn circles(claims: &BTreeMap<String, Dated>, start: &str) -> bool {
+    let mut passed = BTreeSet::from([start]);
+    let mut claim = claims.get(start);
+    while let Some(earlier) = claim.and_then(|claim| claim.corrects.as_deref()) {
+        if !passed.insert(earlier) {
+            return true;
+        }
+        claim = claims.get(earlier);
+    }
+    false
+}
+
 fn sole_agent(event: &Value) -> Option<&str> {
     match event["agent_refs"].as_array()?.as_slice() {
         [agent] => agent.as_str(),
@@ -171,7 +278,7 @@ pub(crate) mod fixture;
 
 #[cfg(test)]
 mod tests {
-    use super::fixture::Corpus;
+    use super::fixture::{Corpus, correction};
     use super::*;
     use crate::item_rules::{ItemLimits, ItemRefusal};
     use crate::layer_family_rules::LayerFamilySource;
@@ -423,5 +530,77 @@ mod tests {
                 "{expected}: {issues:#?}"
             );
         }
+    }
+
+    const OPENING: &str = "tos.claim.work.aurora.chronology";
+    const MIDDLE: &str = "tos.claim.work.aurora.chronology.2026-12-24";
+    const LAST: &str = "tos.claim.work.aurora.chronology.2026-12-24-again";
+
+    /// A claim corrected on the next day, and its correction corrected in turn.
+    fn corrected_twice_over(draft: &mut Value) {
+        draft["corrections"] = json!([
+            correction("2026-12-24", OPENING),
+            correction("2026-12-24-again", MIDDLE),
+        ]);
+    }
+
+    #[test]
+    fn a_later_batch_corrects_a_claim_and_leaves_the_work_alone() {
+        let corpus = Corpus::new(corrected_twice_over);
+        assert_eq!(chronology_issues(&corpus), Vec::<String>::new());
+        let work = &corpus.records()["tos.work.aurora"].value;
+        assert_eq!(work["chronology_claim_refs"], json!([OPENING]));
+
+        type Edit = fn(&mut Value);
+        let faults: [(&str, Edit); 9] = [
+            ("corrected chronology claim is absent", |claims| {
+                claims[0]["claim"]["supersedes_claim_ref"] = json!("tos.claim.work.lost");
+            }),
+            ("correction is about another Work", |claims| {
+                claims[0]["claim"]["supersedes_claim_ref"] =
+                    json!("tos.claim.work.work-2.chronology");
+            }),
+            ("corrected more than once", |claims| {
+                claims[1]["claim"]["supersedes_claim_ref"] = json!(OPENING);
+            }),
+            ("corrections form a circle", |claims| {
+                claims[0]["claim"]["supersedes_claim_ref"] = json!(LAST);
+            }),
+            ("must lie in a later batch", |claims| {
+                claims[0]["claim"]["supersedes_claim_ref"] = json!(MIDDLE);
+            }),
+            ("must lie in a later batch", |claims| {
+                claims[0] = correction("2026-12-22", OPENING);
+            }),
+            ("gives no reason", |claims| {
+                claims[0]["claim"]["qualifiers"] = json!({"correction_reason":" "});
+            }),
+            ("names no corrected claim", |claims| {
+                claims[0]["claim"]["supersedes_claim_ref"] = Value::Null;
+            }),
+            // A correction rests on the same evidence as any later claim.
+            ("stage date is absent", |claims| {
+                claims[0]["claim"]["object"]["stages"][0]["date"] = json!("1880");
+            }),
+        ];
+        for (expected, edit) in faults {
+            let issues = chronology_issues(&Corpus::new(|draft| {
+                corrected_twice_over(draft);
+                edit(&mut draft["corrections"]);
+            }));
+            assert!(
+                issues.iter().any(|issue| issue.contains(expected)),
+                "{expected}: {issues:#?}"
+            );
+        }
+        let first_batch = chronology_issues(&Corpus::new(|draft| {
+            draft["first"][1]["supersedes_claim_ref"] = json!("tos.claim.work.work-1.chronology");
+        }));
+        assert!(
+            first_batch
+                .iter()
+                .any(|issue| issue.contains("first chronology batch corrects no claim")),
+            "{first_batch:#?}"
+        );
     }
 }

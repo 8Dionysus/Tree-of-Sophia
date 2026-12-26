@@ -1,0 +1,183 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.friedrich-nietzsche-life-dates.2026-12-25",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "work",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche",
+      "tos.work.friedrich-nietzsche.der-antichrist"
+    ],
+    "description": "The year of Friedrich Nietzsche's death. The claim of 2026-07-31 about the first publication of Der Antichrist calls the edition of 1895 posthumous, so the Tree needs a record that says whether Nietzsche was alive in that year.",
+    "required_properties": [
+      "year of death",
+      "record named by a stable identifier"
+    ],
+    "acceptable_substitutions": [
+      "a record that names its own sources for the date"
+    ],
+    "formats": [
+      "metadata"
+    ],
+    "languages": [
+      "de",
+      "en"
+    ],
+    "purpose_ref": "ToS/contracts/first-publication-chronology.schema.json"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "NID=118587943",
+      "queried_at": "2026-12-25T23:37:31Z",
+      "elapsed_seconds": 1.21853,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-118587943",
+          "rank": 1,
+          "title_as_displayed": "Nietzsche, Friedrich",
+          "result_url": "https://d-nb.info/gnd/118587943",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "118587943"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The authority record the Tree's agent already names. It gives the birth as 1844-10-15 and the death as 1900-08-15. It places a mental breakdown in 1889, then care by the mother in Jena and Naumburg, and a move to the sister in Weimar in 1897.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-wikidata",
+      "sequence": 2,
+      "channel_type": "identifier-registry",
+      "role": "scholarly-index",
+      "source_name": "Wikidata",
+      "endpoint_url": "https://www.wikidata.org/w/api.php",
+      "interface_type": "api",
+      "interface_version": "MediaWiki API, wbgetclaims",
+      "exact_query": "action=wbgetclaims&entity=Q9358&property=P570&format=json",
+      "queried_at": "2026-12-25T23:40:30Z",
+      "elapsed_seconds": 0.264598,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.wikidata-q9358",
+          "rank": 1,
+          "title_as_displayed": "Q9358",
+          "result_url": "https://www.wikidata.org/wiki/Q9358",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Wikidata",
+              "value": "Q9358"
+            }
+          ],
+          "available_formats": [
+            "JSON"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "A second record. It gives the death as 1900-08-25 with references of its own, and names the same GND identifier.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "adequate",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.21853,
+      "notes": "The day of death, 15 August 1900, differs from the other record by ten days. The year is the same."
+    },
+    {
+      "channel_id": "channel-wikidata",
+      "completeness": "adequate",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.264598,
+      "notes": "The day of death is 25 August 1900. Which day is right was not examined; only the year is used."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-118587943",
+    "tos-discovery-result.wikidata-q9358"
+  ],
+  "rejected_result_ids": [],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-25T23:37:31Z",
+  "ended_at": "2026-12-25T23:41:08Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.friedrich-nietzsche-life-dates.2026-12-25"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}

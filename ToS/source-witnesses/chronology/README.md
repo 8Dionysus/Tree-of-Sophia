@@ -4,8 +4,8 @@
 does not own one universal timeline.
 
 The bounded profile lives in `friedrich-nietzsche/first-publication/`. Each
-current Nietzsche Work points to one `first_publication_chronology` claim. The
-claim keeps an interval, its boundary meaning, the publication sequence, and
+current Nietzsche Work points to one `first_publication_chronology` claim. A later
+claim can [correct](#corrections) it. The claim keeps an interval, its boundary meaning, the publication sequence, and
 an ordering warning together. A downstream list may order by the beginning or
 end of that interval only when it names that facet; it may not silently call
 either value “the date of the work.”
@@ -44,6 +44,9 @@ beside the `provenance.jsonl` of its own event.
 - The batch of [2026-12-25-vienna](friedrich-nietzsche/first-publication/2026-12-25-vienna/work-chronology-claims.jsonl)
   holds two Works read from page images of the Austrian National Library:
   *Idyllen aus Messina* and *Nietzsche contra Wagner*.
+- The batch of [2026-12-25-antichrist-correction](friedrich-nietzsche/first-publication/2026-12-25-antichrist-correction/work-chronology-claims.jsonl)
+  corrects the July claim about *Der Antichrist*, which calls the edition of 1895
+  posthumous.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:
@@ -78,6 +81,22 @@ came out in 1895, when Nietzsche was ill; an earlier print that was never sold i
 named in the claim's warning.
 
 A Work whose first edition the Tree does not hold waits for that edition.
+
+## Corrections
+
+A wrong claim is not rewritten. A later batch holds a new claim that corrects it:
+
+- its own ID, and in `supersedes_claim_ref` the ID of the claim it corrects;
+- in `qualifiers.correction_reason`, what was wrong;
+- the whole chronology as it should read, on the evidence every later batch needs.
+
+The corrected claim stays as recorded, and the Work keeps pointing to the claim that
+opened its chronology. To read what stands, start there and look for the claim that
+corrects it, then for the one that corrects that, until none does. A claim has at
+most one correction, always in another batch of the same day or a later one, about
+the same Work ([TOS-D-0113](../../../docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md)).
+
+A correction changes what the Tree claims. It is not a review of either claim.
 
 The authored JSONL and its digest-bound provenance event are source authority.
 The catalog and graph are rebuildable navigation.

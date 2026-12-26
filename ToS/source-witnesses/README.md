@@ -571,9 +571,11 @@ title-page dating, private issue, public sale, reception, and digitization
 remain distinct chronologies. The staged *Zarathustra* profile preserves the
 1883–1884 public parts and the private 1885 fourth part; *Götzen-Dämmerung*
 keeps 1888 production separate from its 1889 public release; *Der Antichrist*
-and *Ecce Homo* remain posthumous editorial publications; *Sokrates und die
-griechische Tragoedie* was printed privately in 1871. All of these claims are
-model-made, `public_metadata_only`, and `unreviewed`.
+was prepared by others in 1895, while Nietzsche was alive but ill; *Ecce Homo* is
+a posthumous editorial publication; *Sokrates und die griechische Tragoedie* was
+printed privately in 1871. All of these claims are model-made,
+`public_metadata_only`, and `unreviewed`. A wrong claim stays as recorded, and a
+later one [corrects it](chronology/README.md#corrections).
 
 An Edition may route its `publication_claim_refs` to a sibling
 `publication-claims.jsonl`. Every row remains an evidence-bearing

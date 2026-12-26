@@ -3,7 +3,8 @@
 //! existing bounded worker. Reconstructed historical compounds remain mechanical
 //! observations and never confer current publication or source admission.
 use crate::first_publication_chronology::{
-    ChronologyBatch, discovery_receipt, made_by, publication_claims_beside,
+    ChronologyBatch, corrected_claim, correction_form, discovery_receipt, made_by,
+    publication_claims_beside,
 };
 use crate::item_rules::{ItemLimits, ItemRefusal};
 use crate::native_compound::{
@@ -3582,9 +3583,11 @@ fn inspect_claim_inner(
             )? {
                 rules.issue("chronology-object-schema", &location)?;
             }
-            let first_batch =
-                ChronologyBatch::of_claims(&claim.path).is_none_or(ChronologyBatch::is_first);
-            chronology(row, first_batch, records, rules, &location)?;
+            let batch = ChronologyBatch::of_claims(&claim.path).unwrap_or(ChronologyBatch::FIRST);
+            chronology(row, batch.is_first(), records, rules, &location)?;
+            if correction_form(batch, row).is_some() {
+                rules.issue("chronology-correction-form", &location)?;
+            }
         }
         if basename == "responsibility-claims.jsonl" {
             let matching_event = match s(row, "provenance_event_ref") {
@@ -3961,7 +3964,10 @@ fn closure_field(row: &BiblioClaim) -> Option<&'static str> {
     match s(&row.value, "predicate") {
         Some("contains_work") => Some("membership_claim_refs"),
         Some(p) if RESPONSIBILITY.contains(&p) => Some("responsibility_claim_refs"),
-        Some("first_publication_chronology") => Some("chronology_claim_refs"),
+        // The Work names the claim that opened its chronology, not a correction.
+        Some("first_publication_chronology") => corrected_claim(&row.value)
+            .is_none()
+            .then_some("chronology_claim_refs"),
         Some("provision_activity") => Some("provision_activity_claim_refs"),
         Some("is_derivative_of") => Some("derivation_claim_refs"),
         Some("described_by" | "metadata_at" | "downloadable_at" | "rights_statement_at") => {
@@ -5038,6 +5044,34 @@ mod tests {
         for (code, edit) in faults {
             assert!(codes(edit).contains(code), "{code}: {:?}", codes(edit));
         }
+    }
+    #[test]
+    fn a_work_names_the_claim_that_opened_its_chronology() {
+        use crate::first_publication_chronology::fixture::{Corpus, correction};
+        let opening = "tos.claim.work.aurora.chronology";
+        let corpus = Corpus::new(|draft| {
+            draft["corrections"] = json!([correction("2026-12-24", opening)]);
+        });
+        let findings = |records: &BTreeMap<String, BiblioCurrentRecord>| -> Vec<String> {
+            let cancelled = AtomicBool::new(false);
+            let mut found = rules(&cancelled);
+            inspect_closure(records, &corpus.claims(), "invented", &mut found).unwrap();
+            let issues = found.shadow.issues.iter();
+            issues
+                .map(|issue| format!("{} {}", issue.code, issue.location))
+                .filter(|issue| issue.contains("chronology"))
+                .collect()
+        };
+        let mut records = corpus.records();
+        assert_eq!(findings(&records), Vec::<String>::new());
+
+        let work = records.get_mut("tos.work.aurora").unwrap();
+        work.value["chronology_claim_refs"] = json!([format!("{opening}.2026-12-24")]);
+        let refused = findings(&records);
+        assert!(
+            refused.iter().any(|issue| issue.contains("aurora")),
+            "{refused:?}"
+        );
     }
     #[test]
     fn a_volume_of_several_works_keeps_its_links_beside_itself() {
