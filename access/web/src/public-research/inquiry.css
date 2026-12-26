@@ -97,7 +97,8 @@
   #tree .iq .iq-foot button{font-size:clamp(13px,3.75vw,14px);padding-inline:6px}
 }
 @media (prefers-reduced-motion:no-preference){
-  #tree .iq[open]{animation:iq-show .18s ease-out}
+  /* The shell measures its place in the fixed header as the sheet opens. */
+  #tree .iq[open] .iq-content{animation:iq-show .18s ease-out}
   #tree .iq .iq-detail{animation:iq-show .14s ease-out}
   @keyframes iq-show{from{transform:translateY(8px);opacity:.4}}
 }

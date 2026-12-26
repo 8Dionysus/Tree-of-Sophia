@@ -764,6 +764,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     parent.append(list);
   }
   function matForNode(node){return node?.materialId?previewMaterials.get(node.materialId):null;}
+  const thoughtInk=role=>role==='objection'?'#f0ac9c':role==='thesis'?'#e7c880':'#a7dbc4';
   function liveWorkspaceNodes(){
     const ownerState=workspace?.getState?.()??personalState;
     personalState=ownerState;
@@ -779,12 +780,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     for(const hypothesis of byOwnerId.values()){
       const id=graphId(hypothesis.id),saved=stored.get(id);
       const position=personalPositions.get(id)??personalPositions.get(`personal:${hypothesis.id}`)??saved?.position??[((materialNodes.length%5)-2)*130,240+Math.floor(materialNodes.length/5)*115,25];
-      const role=steps?.get(hypothesis.id)?.role;
-      const color=role==='objection'?'#f0ac9c':role==='thesis'?'#e7c880':'#a7dbc4';
+      const step=steps?.get(hypothesis.id),role=step?.role;
       const title=role&&role!=='thesis'?readingWord(role,locale())+' · '+hypothesis.body:hypothesisTitle(hypothesis,locale());
       materialNodes.push({...saved,id,kind:personalKind(hypothesis,boundKinds,saved?.kind),title,rawTitle:hypothesis.title,
         body:hypothesis.body,sourceIds:saved?.sourceIds??[],position,localOnly:true,workspaceHypothesisId:hypothesis.id,
-        ownerType:'personal-hypothesis',major:true,color:role?color:'#b3d9c4',personalRole:role,personalTarget:hypothesis.targetId});
+        ownerType:'personal-hypothesis',major:true,color:role?thoughtInk(role):'#b3d9c4',personalRole:role,personalStep:step?.number,personalTarget:hypothesis.targetId});
     }
     const extraEdges=[];
     const resolve=id=>!id?null:byOwnerId.has(id)?graphId(id):state.nodes.find(node=>node.id===id||node.materialId===id)?.id;
@@ -811,7 +811,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         const objection=step.role==='objection';
         extraEdges.push({id:'personal-proposal:'+proposal.id,from,to,kind:'relates',
           label:readingWord(objection?'objected':'revised',locale()),proposalId:proposal.id,
-          color:objection?'#f0ac9c':'#a7dbc4',ownerType:'personal-hypothesis'});
+          personalRole:step.role,color:thoughtInk(step.role),ownerType:'personal-hypothesis'});
         continue;
       }
       const revision=proposal.id.startsWith('revision-link');
@@ -888,6 +888,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     const clusterNames=profile==='antiquity'?{routes:{title:{ru:'Ветви',en:'Branches'},subtitle:{ru:'Вопросы, с которых начинается исследование',en:'Questions where an inquiry begins'}}}:{};
     projected.clusters=(projected.clusters??[]).map(cluster=>({...cluster,title:tr(clusterNames[cluster.id]?.title??cluster.title,locale()),subtitle:tr(clusterNames[cluster.id]?.subtitle??cluster.subtitle,locale())}));
     projected.edges=projected.edges.map(edge=>{
+      if(edge.personalRole)return {...edge,color:thoughtInk(edge.personalRole)};
       const next={...edge,label:isBasedOn(edge)?relationName(edge):humanEdgeLabel(edge)||humanEdgeLabel(atlasEdgeFor(edge.id))||relationName(edge)};
       const style=styleOf(edge.kind),word=relationWord(edge.kind);
       // Core verbs are the authored relation. A neutral visual family must
@@ -905,6 +906,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     const routeIds=new Set(route?.path?.nodeIds??[]),selectedIds=new Set([selected].filter(Boolean));
     projected.nodes=projected.nodes.map(node=>{
       const material=matForNode(node);
+      if(node.personalRole)return {...node,form:'personal',color:thoughtInk(node.personalRole),accessibilityLabel:node.title};
       if(node.ownerType==='personal-hypothesis')return {...node,title:node.title,body:node.body,form:'personal'};
       const next={...node,title:label(material)??node.title,color:node.color??material?.color,form:nodeForm({material,node})};
       // A move names its witness; in the crowded overview only the chosen move does.
@@ -1247,6 +1249,14 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       }
       if(anchor){
         const n=beside.get(anchor)??0;beside.set(anchor,n+1);
+        // Turning to face a star hides radial offsets. Let a personal thread
+        // grow across the line of sight, with siblings on alternate sides.
+        if(node.personalRole){
+          const yaw=Math.atan2(anchor[0],anchor[2]),side=n%2?-1:1;
+          const across=side*(96+Math.floor(n/2)*42);
+          placed.set(node.id,[anchor[0]+across*Math.cos(yaw),anchor[1]-64,anchor[2]-across*Math.sin(yaw)]);
+          continue;
+        }
         placed.set(node.id,[anchor[0]+22+n*14,anchor[1]-22-n*12,atRoots?0:anchor[2]]);
       }else if(atRoots)placed.set(node.id,[treeLayout.bounds.x[1]-90,-70-34*free++,0]);
     }
@@ -1464,7 +1474,8 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       // An aspect is read straight on; letting it go returns the space to its resting turn.
       if(aspect){sky.faceFront();if(hadOpenRows)view=visibleState(current);}else if(was)sky.turnToRest();}
     shownView=withAgents(withHighlight(withTrialLens(withOwnSky(view))));
-    sky.update(shownView,Object.fromEntries(current.nodes.map(node=>[node.id,label(matForNode(node)??node)])));
+    sky.update(shownView,Object.fromEntries(current.nodes.map(node=>[node.id,
+      node.personalStep>1?node.personalStep+' · '+readingWord(node.personalRole,locale()):label(matForNode(node)??node)])));
     rising.clear();sky.select(selected);sky.selectEdge(selectedEdge);
     if(changed&&aspect)sky.revealAll(aspect.ids);
   }
@@ -2085,7 +2096,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
       }
       const proposals=personalProposals(ownerHyp?.id??node.workspaceHypothesisId);
       if(step){
-        appendThread(into,step.id);
+        appendThread(heading,step.id);
         into.append(el('p','posture',proposalStatus(step.proposal)));
         appendPersonalGrounds(into,[step.proposal]);
         const inThread=new Set(step.thread.map(row=>row.proposal.id));
@@ -2553,7 +2564,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     if(changed&&(profile==='population'||(!measuredLens(lens)&&(core||lens!=='tree'))))refreshSky();
     sky?.setCloseIn?.(treeView()||gatherView());sky?.select(id,treeView()?{frame:changed}:undefined);sky?.selectEdge(null);renderColumn();
     // On the tree a chosen star turns to face the reader, with what grew from it and what it grew from.
-    if(changed&&(treeView()||gatherView())){const at=shownView?.nodes?.find(node=>node.id===id)?.position;if(at&&Math.hypot(at[0],at[2])>1)sky?.turnTo?.(Math.atan2(at[0],at[2]));}
+    if(changed&&(treeView()||gatherView())){
+      const node=shownView?.nodes?.find(node=>node.id===id),at=node?.position;
+      if(at&&Math.hypot(at[0],at[2])>1)sky?.turnTo?.(Math.atan2(at[0],at[2]));
+      if(node?.personalRole)sky?.revealAll([id,...linksOf(id).map(e=>e.from===id?e.to:e.from)]);
+    }
     // A newly chosen star's card opens at its beginning, not where the previous card was scrolled to.
     if(changed){reading.scrollTop=0;panelContent.scrollTop=0;}
     renderOrientation();sky?.refresh();if(reveal||!desktop()||treeView()&&changed)sky?.reveal(id);}
@@ -3498,7 +3513,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   // The free area is what the panel, route dock, heading and toolbars leave visible.
   // On a wide screen the panel column is always reserved, so opening it never moves the map.
   function freeArea({width,height}){
-    const box=shell.getBoundingClientRect(),visible=node=>node&&!node.hidden&&getComputedStyle(node).display!=='none';
+    const box=shell.getBoundingClientRect(),visible=node=>{
+      if(!node||node.hidden)return false;
+      const style=getComputedStyle(node);
+      return style.display!=='none'&&style.visibility!=='hidden';
+    };
     const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left-box.left,right:r.right-box.left,top:r.top-box.top,bottom:r.bottom-box.top};};
     const wide=desktopMode.matches,rail=wide&&visible(lensRail)?rect(lensRail):null;
     // The Time lens keeps a strip above the map for its scale, and one at its left for the rows' names.
@@ -3506,19 +3525,21 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     // A map of places names its parallels in a narrow strip at its left.
     const left=(rail?rail.right+24:16)+laneStrip()+(lens==='space'&&geography?58:0);
     // On a wide screen the open column is the map's right edge; a collapsed column gives the map its width back.
-    const column=wide?[reading,personal].find(visible):null,tab=wide&&visible(columnTab)?rect(columnTab):null;
+    const panel=[reading,personal].find(visible),card=panel?rect(panel):null;
+    const column=card&&(wide||card.left>width/4),tab=wide&&visible(columnTab)?rect(columnTab):null;
     // The map tools stand over the map, and the stars keep clear of them: on a wide screen at its right, on a narrow one below it.
     const tools=visible(mapTools)?rect(mapTools):null;
     // With an open phone card the controls run down the right side, not
     // across the bottom. Using their top here would discard the free area.
-    const beside=tools&&!scale&&(wide||tools.left>width/2&&tools.bottom-tools.top>tools.right-tools.left);
-    const right=Math.min(column?rect(column).left-20:tab?tab.left-16:width-16,beside?tools.left-14:Infinity);
+    const beside=tools&&!scale&&(wide||(column||tools.left>width/2)&&tools.bottom-tools.top>tools.right-tools.left);
+    const right=Math.min(column?card.left-20:tab?tab.left-16:width-16,beside?tools.left-14:Infinity);
     const below=(visible(heading)?rect(heading).bottom:0)+14;let top=below+(scale&&layoutStrip()?layoutStrip()+4:0);
     const floors=[height-16];
     for(const node of [footer,relationBar])if(visible(node))floors.push(rect(node).top-12);
     // On a narrow screen the scale of time ends above the map's tools, so no row runs under them.
     if(!wide&&tools&&!beside)floors.push(tools.top-10);
-    if(!wide)for(const node of [reading,personal,compareBar])if(visible(node))floors.push(rect(node).top-14);
+    if(card&&!wide)floors.push(column?card.bottom:card.top-14);
+    if(!wide&&visible(compareBar))floors.push(rect(compareBar).top-14);
     const bottom=Math.min(...floors);
     // Under an open sheet the scale's strip has no room: its stars keep below the heading and its labels wait.
     if(scale&&bottom-top<120)top=below;
