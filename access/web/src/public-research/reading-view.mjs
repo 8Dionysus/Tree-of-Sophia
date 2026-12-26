@@ -1,5 +1,6 @@
 import {iconElement} from './space-icons.mjs';
 import {keyLabel} from './control-prefs.mjs';
+import {readingWord} from './link-reading.mjs';
 import {btn,el,offsetIn} from './bench/views/dom.mjs';
 import {copyLocale,localeValue,localeText} from './locale.mjs';
 import {fragmentOf} from '../../../../bonsai/lib/witnesses.mjs';
@@ -782,8 +783,8 @@ export function createReadingView({host,core,crossings,locale,fragments,bench,co
       el('small','rm-voices',voices(chapter,cite)));
     const part=fragmentOf(cite,chapter,'de');
     const quote=el('blockquote','rm-original');quote.lang='de';
-    const uncertain=cite.q&&selection.ground&&!locateQuotation(cite,chapter);
-    if(uncertain)box.append(el('small','rm-voices',selection.ground.word('uncertain')+' · «'+cite.q+'»'));
+    const uncertain=cite.q&&!locateQuotation(cite,chapter);
+    if(uncertain)box.append(el('small','rm-voices',readingWord('uncertain',locale())+' · «'+cite.q+'»'));
     for(const u of part.units){
       const line=el('p');line.dataset.unit=u.index;
       if(uncertain)line.textContent=u.text;

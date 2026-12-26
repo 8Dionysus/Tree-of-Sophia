@@ -170,7 +170,7 @@ export function createCoreView({core,materialTitle,renderings=null,locale,fragme
   function formula(parent,item,lead=null){
     if(!item)return;
     const box=el('section','ps-core-formula');voice(box,item.voice??{speaker:item.speaker});
-    if(item.cite)box.append(fragments.fragment(item.cite));
+    if(item.cite)box.append(fragments.fragment(item.cite,{formula:true}));
     // After review replaced a formula, its why is the reviewer's note on that choice and lives in the history.
     // The explanation can cite the very passage just shown. Keep its other grounds.
     if(item.why&&item.assessment?.reason!==item.why.ru&&!alike(tr(item.why),lead))form(box,item.why,item.cite?.u?.length?new Set([placeKey(item.cite)]):null);
