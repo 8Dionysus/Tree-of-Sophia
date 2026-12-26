@@ -4,8 +4,8 @@
  "author": "friedrich-nietzsche",
  "checked": "2026-12-07",
  "posture": {
-  "ru": "Основа бонсая «Познающий»: всё, что написал Ницше, так, как его делит справочное издание, — произведения по категориям издания, группы посмертных записей, письма и то, чего издание не держит, — каждое со своей сиглой. Сигла — локатор: модуль не держит текста. Ветви — серии нумерации групп записей; место произведения на ветви — предложение стенда. У произведения указано, что держит Древо: первое издание с картой его разделов, первое издание, которое целиком держит другой стенд, первое издание без карты, только позднее издание или найденный открытый свидетель. Если произведение составлено из книг, вышедших порознь, это указано у каждой книги. Адреса единиц читаются только по картам первых изданий; остальные адреса и адреса групп записей открыты.",
-  "en": "The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Where a work was joined from books that came out apart, each book says this for itself. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open."
+  "ru": "Основа бонсая «Познающий»: всё, что написал Ницше, так, как его делит справочное издание, — произведения по категориям издания, группы посмертных записей, письма и то, чего издание не держит, — каждое со своей сиглой. Сигла — локатор: модуль не держит текста. Ветви — серии нумерации групп записей; место произведения на ветви — предложение стенда. У произведения указано, что держит Древо: первое издание с картой его разделов, первое издание, которое целиком держит другой стенд, первое издание без карты, только позднее издание или найденный открытый свидетель. Если произведение составлено из книг, вышедших порознь, это указано у каждой книги; если оно впервые вышло частями — у каждой печати. Адреса единиц читаются только по картам первых изданий; остальные адреса и адреса групп записей открыты.",
+  "en": "The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Where a work was joined from books that came out apart, each book says this for itself; where it first came out in parts, each print does. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open."
  },
  "first_edition_route": {
   "ru": "Путь адресов, который выбрал оператор 2026-12-08 (TOS-D-0106): единицы опубликованных произведений адресуются по свидетелям первых изданий, которые держит Древо, а не по страницам eKGWB. Первое ли издание держит Древо, решает не стенд, а утверждение Древа о первой публикации произведения: издание первое, если утверждение называет его своим этапом. Если утверждение называет первую печать только словами, без записи издания, первым считается издание, у которого собственное утверждение о годе на титуле даёт тот же год; это вывод стенда, и он указан у свидетеля. Позднее издание адресов не даёт: оператор подтвердил это 2026-12-08, и адреса произведения, первого издания которого Древо не держит, ждут этого издания. Части, которых в первом издании нет, адресуются по тому изданию, где они напечатаны впервые: его собственное утверждение в Древе называет их и более ранние издания без них (TOS-D-0111). У тетрадей посмертных записей первых изданий нет, их адреса остаются открытыми.",
@@ -2131,7 +2131,73 @@
    "placement": {
     "ru": "Базельские доклады 1872 г.",
     "en": "Basel lectures of 1872."
-   }
+   },
+   "prints": [
+    {
+     "id": "1893",
+     "label": {
+      "ru": "начало первой лекции",
+      "en": "the beginning of the first lecture"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.das-magazin-fuer-litteratur.jahrgang-62.berlin-1893",
+      "first": true,
+      "claim": "tos.claim.work.ueber-die-zukunft-unserer-bildungsanstalten.first-publication-chronology",
+      "stages": [
+       "lecture_1_begins"
+      ]
+     },
+     "addresses": "addresses/BA-1893.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ba-1893"
+    },
+    {
+     "id": "1894",
+     "label": {
+      "ru": "лекции до конца и предисловие",
+      "en": "the lectures to their end, and the preface"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.das-magazin-fuer-litteratur.jahrgang-63.berlin-1894",
+      "first": true,
+      "claim": "tos.claim.work.ueber-die-zukunft-unserer-bildungsanstalten.first-publication-chronology",
+      "stages": [
+       "lecture_1_ends_lecture_2_begins",
+       "lecture_2_goes_on",
+       "lecture_2_ends",
+       "lecture_3_begins",
+       "lecture_3_ends",
+       "lecture_4_begins",
+       "lecture_4_ends",
+       "lecture_5_begins",
+       "lecture_5_goes_on",
+       "lecture_5_ends",
+       "preface_first_print"
+      ]
+     },
+     "addresses": "addresses/BA-1894.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ba-1894"
+    }
+   ],
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ba",
+   "strata": [
+    {
+     "id": "1903",
+     "label": {
+      "ru": "планировавшееся введение",
+      "en": "the planned introduction"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1903",
+      "first": true,
+      "claim": "tos.claim.edition.nietzsches-werke-band-9-naumann-1903.first-publication-of-parts"
+     },
+     "addresses": "addresses/BA-1903.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-ba-1903"
+    }
+   ]
   },
   "CV": {
    "category": "posthumous-writing",
@@ -2145,7 +2211,66 @@
    "placement": {
     "ru": "Написано в 1872 г.",
     "en": "Written in 1872."
-   }
+   },
+   "prints": [
+    {
+     "id": "1895",
+     "label": {
+      "ru": "третье предисловие",
+      "en": "the third preface"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.die-zukunft.band-10.berlin-o-haering-1895",
+      "first": true,
+      "claim": "tos.claim.work.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.first-publication-chronology",
+      "stages": [
+       "preface_3_first_print"
+      ]
+     },
+     "addresses": "addresses/CV-1895.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-cv-1895"
+    },
+    {
+     "id": "1896",
+     "label": {
+      "ru": "второе, четвёртое и пятое предисловия",
+      "en": "the second, fourth and fifth prefaces"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1896",
+      "first": true,
+      "claim": "tos.claim.work.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.first-publication-chronology",
+      "stages": [
+       "preface_2_first_print",
+       "preface_4_first_print",
+       "preface_5_first_print"
+      ]
+     },
+     "addresses": "addresses/CV-1896.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-cv-1896"
+    },
+    {
+     "id": "1921",
+     "label": {
+      "ru": "первое предисловие",
+      "en": "the first preface"
+     },
+     "witness": {
+      "state": "mapped",
+      "edition": "tos.edition.friedrich-nietzsche.gesammelte-werke-band-4.muenchen-musarion-1921",
+      "first": true,
+      "claim": "tos.claim.work.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.first-publication-chronology",
+      "stages": [
+       "preface_1_first_print"
+      ]
+     },
+     "addresses": "addresses/CV-1921.json",
+     "dating": "tos.historical-event.friedrich-nietzsche.first-publication-cv-1921"
+    }
+   ],
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-cv"
   },
   "PHG": {
    "category": "posthumous-writing",

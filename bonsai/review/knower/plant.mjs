@@ -17,7 +17,8 @@
 //   identities.json   the graft map: the Tree work each entry stands for, resolved or to mint
 //   addresses/<siglum>.json  the units of a work, or of a book a work was joined from, whose first
 //                     edition the Tree has mapped
-//   addresses/<siglum>-<year>.json  the units a later edition of the work printed first (TOS-D-0111)
+//   addresses/<siglum>-<year>.json  the units of one print of a work that first came out in parts (TOS-D-0114),
+//                     or the units a later edition of the work printed first (TOS-D-0111)
 //
 // The branches are the numbering runs of the notebook groups: the edition numbers the groups from 1 and
 // starts again at 1 several times, and each run is a branch. Nothing about the branches is authored but
@@ -28,7 +29,7 @@ import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {basename,dirname,join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {ADDRESSES_SCHEMA,groupOf,OEUVRE_SCHEMA,stratumKey} from '../../lib/oeuvre.mjs';
+import {ADDRESSES_SCHEMA,groupOf,OEUVRE_SCHEMA,yearKey} from '../../lib/oeuvre.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url));
 const ROOT=join(HERE,'..','..','..');
@@ -65,8 +66,9 @@ const readStand=id=>read(join(ROOT,'bonsai',id,'witnesses.json'));
 /**
  * The series of a structure map, each with its unit starts: a flat map is one series; a hierarchical map
  * (chapters numbered each from 1) has its own, in their order. A series named `main` is the work itself.
+ * `continues` names the map of an earlier volume from which a series goes on (TOS-D-0114).
  */
-const seriesInOrder=map=>[...map.series].sort((a,b)=>a.series_sequence-b.series_sequence).map(series=>({name:series.series_key,starts:series.unit_starts,titled:series.label_kind==='printed_title'}));
+const seriesInOrder=map=>[...map.series].sort((a,b)=>a.series_sequence-b.series_sequence).map(series=>({name:series.series_key,starts:series.unit_starts,titled:series.label_kind==='printed_title',...(series.continues_map_ref?{continues:series.continues_map_ref}:{})}));
 const MAP_SERIES={
   tos_numbered_unit_page_map_v1:map=>[{name:'main',starts:map.unit_starts}],
   tos_hierarchical_source_numbered_unit_page_map_v1:seriesInOrder,
@@ -85,11 +87,19 @@ function mapOf(siglum,route,readMap){
   return {digest:sha256(bytes),map,series};
 }
 
-/** The address file read from a map: where it was read, by which witness and claim, and its units. */
-function addressesOf({siglum,stratum,route,revision,digest,map,series,witness,claim}){
-  const {units,skipped}=mapUnits(siglum,series);
+/**
+ * The address file read from a map: where it was read, by which witness and claim, and its units. `begun` holds the
+ * last unit of every series in the maps read before, by map; a series that goes on from one of them is counted on from there.
+ */
+function addressesOf({siglum,print,stratum,route,revision,digest,map,series,witness,claim,begun={}}){
+  const {units,skipped}=mapUnits(siglum,series.map(item=>{
+    if(!item.continues)return item;
+    const after=begun[item.continues]?.[item.name];
+    if(after===undefined)throw new Error(`${siglum}: series ${item.name} of ${route.map} goes on from ${item.continues}, and the route names no such map before it`);
+    return {...item,after};
+  }));
   return {
-    schema:ADDRESSES_SCHEMA,siglum,...(stratum?{stratum}:{}),kind:'work',
+    schema:ADDRESSES_SCHEMA,siglum,...(print?{print}:{}),...(stratum?{stratum}:{}),kind:'work',
     source:{tree:{record:map.map_id,path:route.map,sha256:digest,revision}},
     witness:{...witness,item:mapItem(map),epistemic_status:claim.epistemic_status,review_status:claim.review_status},
     covers:series.some(item=>item.titled)?'headed':'numbered',
@@ -99,12 +109,12 @@ function addressesOf({siglum,stratum,route,revision,digest,map,series,witness,cl
   };
 }
 
-/** The units of a map in order, `<siglum>[-<series>]-<unit>`, and the numbers a series skips between two of its units. */
+/** The units of a map in order, `<siglum>[-<series>]-<unit>`, and the numbers a series skips between two of its units, or after the unit it goes on from. */
 export function mapUnits(siglum,series){
   const key=(name,unit)=>name==='main'?`${siglum}-${unit}`:`${siglum}-${name}-${unit}`;
   const units=[],skipped=[];
-  for(const {name,starts} of series){
-    let last=null;
+  for(const {name,starts,after=null} of series){
+    let last=after;
     for(const start of [...starts].sort((a,b)=>a.sequence-b.sequence)){
       const number=Number.parseInt(start.unit_key,10);
       if(last!==null&&number>last+1)for(let gap=last+1;gap<number;gap++)skipped.push(key(name,gap));
@@ -113,6 +123,17 @@ export function mapUnits(siglum,series){
     }
   }
   return {units,skipped};
+}
+
+/** The claim of first publication a route names: about this work, and corrected by no other. */
+function claimOf(siglum,work,route,claims){
+  const claim=claims[route.claim];
+  if(!claim)throw new Error(`${siglum}: the Tree has no claim ${route.claim}`);
+  // A corrected claim stays in the Tree as recorded, so the stand has to take the one that stands (TOS-D-0113).
+  const correction=Object.values(claims).find(item=>item.supersedes_claim_ref===route.claim);
+  if(correction)throw new Error(`${siglum}: ${correction.claim_id} corrects ${route.claim}; name the claim that stands`);
+  if(claim.subject_ref!==`tos.work.${AGENT}.${work.work}`)throw new Error(`${siglum}: ${route.claim} is a claim about ${claim.subject_ref}`);
+  return claim;
 }
 
 /**
@@ -125,12 +146,7 @@ export function mapUnits(siglum,series){
  */
 export function witnessOf(siglum,work,route,{claims,editions,revision,readMap=path=>readFileSync(join(ROOT,path)),stand=readStand,editionClaims=readEditionClaims}){
   if(route.open)return {witness:{state:'open',...route.open}};
-  const claim=claims[route.claim];
-  if(!claim)throw new Error(`${siglum}: the Tree has no claim ${route.claim}`);
-  // A corrected claim stays in the Tree as recorded, so the stand has to take the one that stands (TOS-D-0113).
-  const correction=Object.values(claims).find(item=>item.supersedes_claim_ref===route.claim);
-  if(correction)throw new Error(`${siglum}: ${correction.claim_id} corrects ${route.claim}; name the claim that stands`);
-  if(claim.subject_ref!==`tos.work.${AGENT}.${work.work}`)throw new Error(`${siglum}: ${route.claim} is a claim about ${claim.subject_ref}`);
+  const claim=claimOf(siglum,work,route,claims);
   if(!editions[route.edition])throw new Error(`${siglum}: the Tree holds no edition ${route.edition}`);
   const stages=claim.object?.stages??[],stage=route.stage?stages.find(item=>item.stage===route.stage):null;
   if(route.stage&&!stage)throw new Error(`${siglum}: ${route.claim} has no stage ${route.stage}`);
@@ -157,16 +173,40 @@ export function witnessOf(siglum,work,route,{claims,editions,revision,readMap=pa
 }
 
 /**
+ * What the Tree holds of a work that first came out in parts (TOS-D-0114). Its claim dates a sequence, and every
+ * stage names an edition; the route's `prints` name each of these editions once, in the order of the stages, with its
+ * map and the year of the print. A print is a first edition of the parts its stages name.
+ */
+export function printsOf(siglum,work,route,{claims,editions,revision,readMap=path=>readFileSync(join(ROOT,path))}){
+  const claim=claimOf(siglum,work,route,claims),stages=claim.object?.stages??[];
+  const staged=[...new Set(stages.map(stage=>stage.edition_ref))],named=route.prints.map(print=>print.edition);
+  if(staged.join()!==named.join())throw new Error(`${siglum}: the stages of ${route.claim} name ${staged.join(', ')}, the route ${named.join(', ')}`);
+  const begun={};
+  const prints=route.prints.map(print=>{
+    const at=`${siglum}, ${print.id}`,own=stages.filter(stage=>stage.edition_ref===print.edition);
+    if(!editions[print.edition])throw new Error(`${at}: the Tree holds no edition ${print.edition}`);
+    if(!own.every(stage=>stage.date.startsWith(print.id.slice(0,4))))throw new Error(`${at}: the stages of ${print.edition} are dated ${own.map(stage=>stage.date).join(', ')}`);
+    const {digest,map,series}=mapOf(at,print,readMap);
+    if(map.work_ref!==claim.subject_ref)throw new Error(`${at}: ${print.map} maps ${map.work_ref}`);
+    const witness={edition:print.edition,first:true,claim:route.claim,stages:own.map(stage=>stage.stage)};
+    const addresses=addressesOf({siglum,print:print.id,route:print,revision,digest,map,series,witness,claim,begun});
+    begun[map.map_id]=Object.fromEntries(series.map(item=>[item.name,Math.max(...item.starts.map(start=>Number.parseInt(start.unit_key,10)))]));
+    return {id:print.id,label:print.label,witness:{state:'mapped',...witness},addresses,stages:own};
+  });
+  return {claim,prints};
+}
+
+/**
  * What the Tree holds of the parts a later edition of a work printed first (TOS-D-0111). The edition states
  * them in its own claim, as ranges of units in its map, and names the earlier editions without them; the
- * work's first edition must be among these. The stratum lists those units and no other.
+ * work's first edition, or every edition of its prints, must be among these. The stratum lists those units and no other.
  */
 export function stratumOf(siglum,work,route,{first,editions,revision,readMap=path=>readFileSync(join(ROOT,path)),editionClaims=readEditionClaims}){
   const at=`${siglum}, ${route.id}`,edition=editions[route.edition];
   if(!edition)throw new Error(`${at}: the Tree holds no edition ${route.edition}`);
   const claim=editionClaims(edition.home)[route.claim];
   if(claim?.subject_ref!==route.edition||claim.predicate!=='first_publication_of_parts')throw new Error(`${at}: ${route.claim} is no claim of the parts ${route.edition} printed first`);
-  if(!claim.object.earlier_edition_refs.includes(first))throw new Error(`${at}: ${route.claim} does not set the parts against ${first}`);
+  for(const edition of [first].flat())if(!claim.object.earlier_edition_refs.includes(edition))throw new Error(`${at}: ${route.claim} does not set the parts against ${edition}`);
   if(!claim.evidence_refs.includes(route.map))throw new Error(`${at}: ${route.claim} does not cite ${route.map}`);
   const {digest,map,series}=mapOf(at,route,readMap);
   if(map.work_ref!==`tos.work.${AGENT}.${work.work}`)throw new Error(`${at}: ${route.map} maps ${map.work_ref}`);
@@ -178,6 +218,44 @@ export function stratumOf(siglum,work,route,{first,editions,revision,readMap=pat
   });
   const witness={edition:route.edition,first:true,claim:route.claim};
   return {witness:{state:'mapped',...witness},addresses:addressesOf({siglum,stratum:route.id,route,revision,digest,map,series:parts,witness,claim}),claim};
+}
+
+/** A date, or the span between two: `{text, dating}`. */
+function when(start,end=start){
+  const one=start===end,text=one?start:`${start} – ${end}`;
+  return {text,dating:{kind:one?'date-assertion':'interval-assertion',role:'historical-time',calendar:null,year_numbering:'astronomical',certainty:'exact',...(one?{value:start}:{interval:{start,end}}),source_wording:{text,language:null}}};
+}
+
+/** The situation of the first publication of a work that came out in parts: from its first print to its last. */
+function printsPublication(work,claim,{warning,source}){
+  const {start,end}=claim.object.interval,{text,dating}=when(start,end);
+  return {
+    type:'historical-event',
+    label:{ru:`Первая публикация: ${work.title.ru}`,en:`First publication: ${work.title.en}`},
+    dating,
+    statement:{
+      ru:`Утверждение Древа ${claim.claim_id}: по частям, ${text}. Утверждение не проверено человеком.`,
+      en:`The Tree's claim ${claim.claim_id}: in parts, ${text}. No person has reviewed the claim.`},
+    note:{ru:warning,en:claim.object.ordering_warning},
+    sources:[source],footing:'medium',epistemic:'reported',
+  };
+}
+
+/** The situation of one print of such a work, as the stages of the claim that name its edition date it. */
+function printPublication(work,{label,stages},claim,source){
+  const {text,dating}=when(stages[0].date,stages.at(-1).date),names=stages.map(stage=>stage.stage).join(', ');
+  return {
+    type:'historical-event',
+    label:{ru:`Первая публикация: ${work.title.ru} (${label.ru})`,en:`First publication: ${work.title.en} (${label.en})`},
+    dating,
+    statement:{
+      ru:`Утверждение Древа ${claim.claim_id}, ${stages.length>1?'этапы':'этап'} ${names}: ${text}. Утверждение не проверено человеком.`,
+      en:`The Tree's claim ${claim.claim_id}, ${stages.length>1?'stages':'stage'} ${names}: ${text}. No person has reviewed the claim.`},
+    note:{
+      ru:'Дата относится к этой печати. Произведение вышло по частям, и его собственная дата идёт от первой печати до последней.',
+      en:'The date is that of this print. The work came out in parts, and its own dating runs from the first print to the last.'},
+    sources:[source],footing:'medium',epistemic:'reported',
+  };
 }
 
 /** The situation of a work's first publication, as the Tree's claim (and the stage for the work's part) states it. */
@@ -269,14 +347,31 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
       if(!branches[authored.branch])throw new Error(`${entry.siglum}: branch ${authored.branch} is no numbering run`);
       const work={category:entry.category,branch:authored.branch,title:{de:entry.label,ru:authored.title.ru,en:authored.title.en},work:authored.work,placement:authored.placement};
       // What the Tree holds of a work, or of one of the books it was joined from: each has a siglum of its own.
+      const situation=siglum=>`tos.historical-event.${AGENT}.first-publication-${siglum.toLowerCase()}`;
+      const warningOf=(siglum,item)=>{
+        const warning=route.warnings_ru[item.work];
+        if(!warning)throw new Error(`${siglum}: the claim's warning has no Russian wording`);
+        return warning;
+      };
       const hold=(siglum,item)=>{
+        if(route.works[siglum]?.prints){
+          const {claim,prints}=printsOf(siglum,item,route.works[siglum],{claims,editions,revision}),source=claimSource[claim.claim_id];
+          workSituations[situation(siglum)]=printsPublication(item,claim,{warning:warningOf(siglum,item),source});
+          item.prints=prints.map(({id,label,witness,addresses,stages})=>{
+            const key=yearKey(siglum,{id});
+            addressFiles[`addresses/${key}`]=addresses;
+            workSituations[situation(key)]=printPublication(item,{label,stages},claim,source);
+            return {id,label,witness,addresses:`addresses/${key}.json`,dating:situation(key)};
+          });
+          item.dating=situation(siglum);
+          return item;
+        }
         const held=route.works[siglum]?witnessOf(siglum,item,route.works[siglum],{claims,editions,revision}):{};
         if(held.witness)item.witness=held.witness;
         if(held.addresses){item.addresses=`addresses/${siglum}.json`;addressFiles[`addresses/${siglum}`]=held.addresses;}
         if(held.dating){
-          const warning=route.warnings_ru[item.work],key=`tos.historical-event.${AGENT}.first-publication-${siglum.toLowerCase()}`;
-          if(!warning)throw new Error(`${siglum}: the claim's warning has no Russian wording`);
-          workSituations[key]=firstPublication(siglum,item,held.dating,{warning,source:claimSource[held.dating.claim.claim_id]});
+          const key=situation(siglum);
+          workSituations[key]=firstPublication(siglum,item,held.dating,{warning:warningOf(siglum,item),source:claimSource[held.dating.claim.claim_id]});
           item.dating=key;
         }
         return item;
@@ -284,7 +379,7 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
       hold(entry.siglum,work);
       // Parts a later edition printed first keep their own witness, dating and addresses (TOS-D-0111).
       for(const stratum of route.strata?.[entry.siglum]??[]){
-        const held=stratumOf(entry.siglum,work,stratum,{first:work.witness?.edition,editions,revision}),key=stratumKey(entry.siglum,stratum);
+        const held=stratumOf(entry.siglum,work,stratum,{first:work.prints?.map(print=>print.witness.edition)??work.witness?.edition,editions,revision}),key=yearKey(entry.siglum,stratum);
         const source=`tree-first-publication-parts-${key.toLowerCase()}`,dating=`tos.historical-event.${AGENT}.first-publication-parts-${key.toLowerCase()}`;
         claimSources[source]={short:'ToS',title:`Tree of Sophia: claims of the edition that first printed the parts of ${key}`,url:`${REPOSITORY}/${revision}/${editions[stratum.edition].home}/publication-claims.jsonl`};
         workSituations[dating]=partsPublication(work,stratum,held.claim,source);
@@ -317,8 +412,8 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
   const oeuvre={
     schema:OEUVRE_SCHEMA,bonsai:STAND,author:catalogue.author,checked,
     posture:{
-      ru:'Основа бонсая «Познающий»: всё, что написал Ницше, так, как его делит справочное издание, — произведения по категориям издания, группы посмертных записей, письма и то, чего издание не держит, — каждое со своей сиглой. Сигла — локатор: модуль не держит текста. Ветви — серии нумерации групп записей; место произведения на ветви — предложение стенда. У произведения указано, что держит Древо: первое издание с картой его разделов, первое издание, которое целиком держит другой стенд, первое издание без карты, только позднее издание или найденный открытый свидетель. Если произведение составлено из книг, вышедших порознь, это указано у каждой книги. Адреса единиц читаются только по картам первых изданий; остальные адреса и адреса групп записей открыты.',
-      en:'The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Where a work was joined from books that came out apart, each book says this for itself. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open.'},
+      ru:'Основа бонсая «Познающий»: всё, что написал Ницше, так, как его делит справочное издание, — произведения по категориям издания, группы посмертных записей, письма и то, чего издание не держит, — каждое со своей сиглой. Сигла — локатор: модуль не держит текста. Ветви — серии нумерации групп записей; место произведения на ветви — предложение стенда. У произведения указано, что держит Древо: первое издание с картой его разделов, первое издание, которое целиком держит другой стенд, первое издание без карты, только позднее издание или найденный открытый свидетель. Если произведение составлено из книг, вышедших порознь, это указано у каждой книги; если оно впервые вышло частями — у каждой печати. Адреса единиц читаются только по картам первых изданий; остальные адреса и адреса групп записей открыты.',
+      en:'The foundation of the Knower bonsai: everything Nietzsche wrote, as the reference edition divides it — works by the edition’s categories, the notebook groups of the papers he left, the letters and what the edition does not hold — each with its siglum. A siglum is a locator: the module holds no text. The branches are the numbering runs of the notebook groups; a work’s place on a branch is the stand’s proposal. A work says what the Tree holds of it: a first edition with a map of its sections, a first edition another stand keeps whole, a first edition without a map, only a later edition, or an open witness found. Where a work was joined from books that came out apart, each book says this for itself; where it first came out in parts, each print does. Addresses of units are read only from the maps of first editions; the other addresses and those of the notebook groups stay open.'},
     first_edition_route:route.posture,
     edition:{...catalogue.edition,contents:{source:contents.source,entries}},
     placement_posture:catalogue.placement_posture,
@@ -374,10 +469,10 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   for(const name of differs)console.log(`${name} differs from what the review folder gives`);
   if(!check)for(const [name,module] of Object.entries(planted)){mkdirSync(dirname(join(HOME,name)),{recursive:true});writeFileSync(join(HOME,`${name}.json`),format(module));}
   const {oeuvre}=planted,states={};
-  const items=Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[]),...(work.strata??[])]);
+  const items=Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[])].flatMap(item=>[item,...(item.prints??[]),...(item.strata??[])]));
   for(const {witness} of items)if(witness)states[witness.state]=(states[witness.state]??0)+1;
   const units=Object.entries(planted).filter(([name])=>name.startsWith('addresses/')).reduce((sum,[,file])=>sum+file.units.length,0);
   console.log(`${Object.keys(oeuvre.works).length} works, ${Object.keys(oeuvre.nachlass).length} notebook groups, ${Object.keys(oeuvre.branches).length} branches, ${Object.values(oeuvre.rings).reduce((sum,ring)=>sum+(ring.sigla?.length??0),0)} sigla in declared rings`);
-  console.log(`witnesses: ${Object.entries(states).map(([state,count])=>`${state} ${count}`).join(', ')}; ${units} units addressed; ${items.filter(item=>item.dating).length} works, parts and strata dated by first publication`);
+  console.log(`witnesses: ${Object.entries(states).map(([state,count])=>`${state} ${count}`).join(', ')}; ${units} units addressed; ${items.filter(item=>item.dating).length} works, parts, prints and strata dated by first publication`);
   process.exit(differs.length?1:0);
 }
