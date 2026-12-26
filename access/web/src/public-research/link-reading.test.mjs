@@ -4,7 +4,7 @@ import {loadChapter} from './bench/witnesses.mjs';
 import {WORK} from './bench/place.mjs';
 import {createFragments} from './fragments.mjs';
 import {createCoreView} from './core-view.mjs';
-import {appendReading,readingGrounds} from './link-reading.mjs';
+import {appendReading,readingGrounds,readingVisit} from './link-reading.mjs';
 import {createReadingView} from './reading-view.mjs';
 import {mountContextActions} from './context-actions.mjs';
 
@@ -17,10 +17,11 @@ it('keeps two quotations from one paragraph distinct across readings, book order
   document.body.append(host);
   const fragments=createFragments({locale,t:key=>key}),contextActions=mountContextActions(host,()=>'Actions');
   const map=createReadingView({host,locale,core:{records:{}},contextActions});
-  const card=()=>appendReading(host,{
+  const reading={
     reason:'A',places:[who],counter:{text:'B',places:readingGrounds(who,what,{...what,q:'die  Ausnahme'})},
     link:{id:'question',title:'A / B',context:()=>({})}
-  },fragments,locale);
+  };
+  const card=()=>appendReading(host,reading,fragments,locale);
   const mark=()=>host.querySelector('.ps-grounded [lang=de] mark')?.textContent;
   try{
     const view=card();
@@ -37,6 +38,15 @@ it('keeps two quotations from one paragraph distinct across readings, book order
     await vi.waitFor(()=>expect(mark()).toBe('die Ausnahme'));
     const saved=view.snapshot();
     expect(saved.token).toMatch(/^1-[0-9a-f]{8}$/);
+    const visit=readingVisit(reading,saved.token);
+    expect(visit).toMatchObject({cite:what,i:1,side:1,total:2,original:false});
+    expect((await fragments.visitWords(visit)).translation).toBeTruthy();
+    expect((await fragments.visitWords(readingVisit(reading,saved.token+'-de'))).translation).toBe('');
+    expect(readingVisit({...reading,counter:null},saved.token)).toBeNull();
+    expect(readingVisit({...reading,counter:{text:'B',places:[what,what]}},saved.token)).toBeNull();
+    const shared=readingVisit({...reading,places:[what]},saved.token.replace(/^1-/,'0-'));
+    expect(shared).toMatchObject({side:0,shared:false});
+    expect(readingVisit({places:[what],counter:{text:'B',places:[what]}},saved.token).shared).toBe(true);
     await map.open({ground:view.current,passage:view.current.cite},()=>false);
     expect(map.isOpen()).toBe(false);
     await map.open({ground:view.current,passage:view.current.cite});

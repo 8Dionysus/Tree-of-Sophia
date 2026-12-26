@@ -58,6 +58,28 @@ function focusKey(cite){
 }
 export const readingGrounds=(...groups)=>uniqueBy(focusKey,groups);
 
+// A saved visit and the card must agree on the exact authored words. The
+// ordinal is only for display, and two matching selectors are ambiguous.
+function readingSteps(cases){
+  return cases.map(({places},side)=>places.map((cite,i)=>{
+    const key=focusKey(cite),token=side+'-'+fingerprintOf(key).split(':')[1].padStart(8,'0');
+    return {cite,key,token,side,i};
+  }));
+}
+function savedStep(lists,token){
+  const matches=lists.flat().filter(g=>g.token===token);
+  return matches.length===1?matches[0]:null;
+}
+const alignedCases=cases=>cases.every(c=>c.places.length&&c.places.every(p=>p.w===WORK&&p.c&&p.u));
+export function readingVisit({places,counter},ground){
+  const cases=counter?.text?[{places},counter]:[{places}];
+  if(!ground||!alignedCases(cases))return null;
+  const lists=readingSteps(cases),step=savedStep(lists,ground.replace(/-de$/,''));
+  if(!step)return null;
+  const twin=lists[1-step.side]?.[step.i];
+  return {...step,total:lists[step.side].length,original:ground.endsWith('-de'),shared:twin?.key===step.key};
+}
+
 const el=(tag,cls,text)=>{
   const node=document.createElement(tag);node.className=cls;
   if(text)node.textContent=text;
@@ -91,7 +113,7 @@ function followGrounds(box,cases,fragments,locale,link){
   steps.setAttribute('aria-label',word('check'));
   meta.setAttribute('aria-live','polite');
   section.append(steps,meta,body);box.append(section);
-  const lists=cases.map(({places})=>places.map(cite=>({cite,key:focusKey(cite)})));
+  const lists=readingSteps(cases);
   const chosen=[0,0];
   let side,active,original=false;
   function role(ground){
@@ -163,16 +185,12 @@ function followGrounds(box,cases,fragments,locale,link){
     steps.hidden=list.length===1;
     focus(chosen[side],notify?'claim':null);
   }
-  // Shared links contain only a selector for this revision's authored words.
-  // Never use a reader's note, a translated string or an ordinal as identity.
-  lists.forEach((list,at)=>list.forEach(g=>{g.token=at+'-'+fingerprintOf(g.key).split(':')[1].padStart(8,'0');}));
   return {select,get current(){return active;},restore(saved,choose){
-    const matches=lists.flat().filter(g=>g.token===saved?.token);
-    if(matches.length!==1)return false;
+    const step=savedStep(lists,saved?.token);
+    if(!step)return false;
     if(active?.token!==saved.token||original!==!!saved.original){
-      const at=lists.findIndex(list=>list.includes(matches[0]));
-      chosen[at]=lists[at].indexOf(matches[0]);original=!!saved.original;
-      active=null;choose(at,false);
+      chosen[step.side]=step.i;original=!!saved.original;
+      active=null;choose(step.side,false);
     }
     if(saved.reveal){active.reveal=saved.reveal==='layout'?'layout':'words';link.reveal?.(active);}
     return true;
@@ -187,7 +205,7 @@ export function appendReading(parent,{reason,places=[],counter,path,review,title
   if(reason)main.append(el('p','ps-reading-claim',reason));
   const cases=[{text:reason,places}];
   if(counter?.text)cases.push(counter);
-  const aligned=link&&cases.every(c=>c.places.length&&c.places.every(p=>p.w===WORK&&p.c&&p.u));
+  const aligned=link&&alignedCases(cases);
   const notes=aligned?el('div','ps-ground-notes'):main;
   if(review){
     const note=el('details','ps-link-review');

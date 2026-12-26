@@ -211,6 +211,15 @@ export function createCoreView({core,materialTitle,renderings=null,locale,fragme
     if(title!==t('path'))path.children[0].setAttribute('aria-label',t('path')+' · '+title);
     return holder;
   }
+  function linkReadings(record){
+    const preview=linkPreview(record),other=record.assessment?.counter_reading,answer=tr(record.answer);
+    const places=readingGrounds(record.cite,record.grounds,record.sense?.cite,answer===preview.reason?record.answer?.cite:null);
+    const counter=preview.alternative?{
+      text:preview.alternative,places:readingGrounds(other.cite,other.grounds),
+      lang:!other.en&&other.ru?'ru':null,
+    }:null;
+    return {...preview,places,counter,answer};
+  }
   function link(parent,record,{bench=false,media=null,sentence=null,routeTitle=null,point,change,reveal}={}){
     // The link reads as a sentence of the book: subject, the book's verb, object. Its registry family and type are provenance.
     const box=el('section','ps-core-link'),ends=sentence?sentence(tr(record.verb)):el('div','edge-endpoints ps-link-sentence');
@@ -223,13 +232,7 @@ export function createCoreView({core,materialTitle,renderings=null,locale,fragme
     if(routeTitle)kindLine.append(el('span','ps-core-route',tr(routeTitle)));
     box.append(kindLine,ends);
     voice(box,record.voice);
-    const answer=tr(record.answer),other=record.assessment?.counter_reading;
-    const {reason,kind,review,note,alternative}=linkPreview(record);
-    const places=readingGrounds(record.cite,record.grounds,record.sense?.cite,answer===reason?record.answer?.cite:null);
-    const counter=alternative?{
-      text:alternative,places:readingGrounds(other.cite,other.grounds),
-      lang:!other.en&&other.ru?'ru':null,
-    }:null;
+    const {reason,kind,review,note,places,counter,answer}=linkReadings(record);
     let activePlaces=places;
     const context=(cite,chapter)=>{
       const here=rangeOf(cite,chapter);
@@ -601,5 +604,5 @@ export function createCoreView({core,materialTitle,renderings=null,locale,fragme
     const key=witnessed?'witnesses':'history',part=el('section','rb-section rb-apparatus-part');part.dataset.part=key;part.append(el('h2','rb-section-title',t(key)),content);parent.append(part);return true;
   }
 
-  return {node,link,linkPreview,brief,glimpse,renderReference,lead,epigraph,question,kindWord,statusWord,title,ends,bookBody,bookApparatus};
+  return {node,link,linkPreview,linkReadings,brief,glimpse,renderReference,lead,epigraph,question,kindWord,statusWord,title,ends,bookBody,bookApparatus};
 }

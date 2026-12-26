@@ -10,7 +10,7 @@ import {sourceOffset} from './source-offset.mjs';
 // chapter, original beside translation, and from there in the corpus reader.
 
 import {benchListens,layOnBench} from './bench/bridge.mjs';
-import {locateQuotation} from './bench/place.mjs';
+import {locateQuotation,passageAddress,wordsOf} from './bench/place.mjs';
 import {readingWord} from './link-reading.mjs';
 import {chapterTitle} from './chapter-title.mjs';
 import {readChapter,fragmentOf,displayText} from '../../../../bonsai/lib/witnesses.mjs';
@@ -410,6 +410,16 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   }
   // Keep a node's language across a trip to a link, within this reader only.
   const originalFormulas=new WeakSet();
+  // Naming a visit never loads a chapter. Only use the card's own aligned
+  // sentence if that chapter is already open or being read.
+  function visitWords({cite,original}){
+    const lang=original?'de':readingLanguages(locale()).primary[0];
+    return chapters.get(cite.c)?.then(data=>{
+      const exact=cite.q&&locateQuotation(cite,data);
+      return {address:passageAddress(exact||cite,data),
+        translation:exact&&lang!=='de'?shownIn(lang,wordsOf(exact,data,lang)):''};
+    });
+  }
   async function fillZarathustra(figure,source,{ground,formula=false}={}){
     const [data,info]=await Promise.all([chapter(source.c),witnesses()]);
     // A node and a link can quote different words in the same paragraph.
@@ -703,7 +713,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   async function placeLabel(cite){const data=await externalPlaces();return localeValue(data.places?.[cite?.w]?.[cite?.loc]?.label,locale());}
   /** Begin loading the chapters these places stand in, so opening them later is immediate. Failures wait for the real read. */
   function preload(cites=[]){if(profile!=='zarathustra')return;void witnesses().catch(()=>{});for(const key of new Set(cites.map(cite=>cite?.c).filter(value=>typeof value==='string')))void chapter(key).catch(()=>{});}
-  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();if(androidBuild)window.removeEventListener('tos-android-inactive',pauseChapter);reader?.releasePlace?.();reader?.voice.dispose();reader?.dialog.remove();reader=null;}};
+  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,visitWords,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();if(androidBuild)window.removeEventListener('tos-android-inactive',pauseChapter);reader?.releasePlace?.();reader?.voice.dispose();reader?.dialog.remove();reader=null;}};
 }
 
 export {CHAPTER_KEYS,copyLocale};
