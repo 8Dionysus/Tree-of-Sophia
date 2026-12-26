@@ -1,6 +1,7 @@
 import {localeText,localeValue,resolveLocale} from './locale.mjs';
 import {copyText,shareableUrl} from '../platform/android.mjs';
 import {createCoreView} from './core-view.mjs';
+import {readingVisit,readingWord} from './link-reading.mjs';
 import {citationId,createResearchIndex} from './research-index.mjs';
 import {loadResearchVersion} from './research-history.mjs';
 import {mountResearchOperations} from './operation-view.mjs';
@@ -253,6 +254,32 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
   // The book's path and its first crumb lead back to the contents, to the part the reader came from.
   let contentsFocus=null;
   function toContents(focus=null){rememberScroll();state.id=null;contentsFocus=focus;writeUrl(true);render();save();if(!focus)window.scrollTo(0,0);}
+  // A trail can contain several visits to one relation. Name the destination
+  // from its own revision, never from the current note or the last open card.
+  function visitLabel(entry,show){
+    if(!entry.ground||entry.revision!==index.revision)return;
+    const item=index.get?.(entry.id);
+    if(item?.kind!=='relation'||item.owner!=='bonsai/core'||!space.coreView?.linkReadings)return;
+    const visit=readingVisit(space.coreView.linkReadings(item.record),entry.ground);
+    if(!visit)return;
+    const {side,i,total,cite}=visit,word=key=>readingWord(key,locale()),step=(i+1)+'/'+total;
+    const reading=visit.label||word(side?'counter':'why');
+    const label=({address=cite.c,translation}={})=>{
+      const text=visit.whole?word('expandPassage'):translation||(cite.q?'DE · '+cite.q:'');
+      const excerpt=text?claimLine(text.trim().replace(/\s+/g,' '),112):'';
+      const line=total===1?[address,excerpt].filter(Boolean).join(' · '):step+' · '+(excerpt||address);
+      // Both readings can start with exactly the same words.
+      const display=visit.sameLabel?reading+' · '+line:line;
+      show(display,[word('ground')+' '+display,!visit.sameLabel&&reading,total>1&&text&&address,title(item)].filter(Boolean).join(' · '));
+    };
+    label();
+    space.fragments?.visitWords?.(visit)?.then(label,()=>{}); // Keep the authored wording if the chapter failed.
+  }
+  function setTrail(){
+    const items=state.stack.map(entry=>({id:entry.id,title:title(index.get?.(entry.id))||entry.id,
+      describe:entry.ground?show=>visitLabel(entry,show):null}));
+    space.setTrail?.({items,cursor:state.cursor,entry:state.stack[state.cursor],go:navigate});
+  }
   function render(reveal=false){
     if(disposed)return;const token=++renderToken;const selected=state.id?index.get?.(state.id):null;onTitleChange(selected?title(selected):null);
     for(const [mode,btn] of modeButtons){btn.replaceChildren(make('span','rb-mode-name',t(mode)),make('span','rb-mode-note',t(`${mode}Note`)));btn.title=t(`${mode}Note`);btn.setAttribute('aria-pressed',String(mode===state.mode));}
@@ -260,7 +287,7 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
     back.replaceChildren(make('span','rb-glyph','←'),make('span','rb-label',t('back')));forward.replaceChildren(make('span','rb-label',t('forward')),make('span','rb-glyph','→'));back.title=t('back');forward.title=t('forward');back.disabled=state.cursor<=0;forward.disabled=state.cursor>=state.stack.length-1;
     const ground=groundOf(state.stack[state.cursor]);
     if(ground&&state.mode==='original'&&state.revision===index.revision)space.restoreGround?.({token:ground.slice(0,10),original:ground.endsWith('-de'),reveal});
-    space.setTrail?.({items:state.stack.map(entry=>({id:entry.id,title:localeValue(index.get?.(entry.id)?.title,locale())||entry.id})),cursor:state.cursor,entry:state.stack[state.cursor],go:navigate});
+    setTrail();
     pin.textContent=t(state.pins.some(item=>item.id===state.id&&item.revision===state.revision)?'unpin':'pin');pin.disabled=!state.id;pin.hidden=!state.id;copy.textContent=t('copy');calculation.textContent=t('operations');calculation.setAttribute('aria-pressed',String(opsVisible));
     toolbar.setAttribute('aria-label',t('researchModes'));
     versionNotice.hidden=!(state.mode==='original'&&state.id&&state.revision!==index.revision);versionNotice.textContent=resolveLocale(locale())==='ru'?'Карта показывает текущую версию. Сохранённая версия предмета доступна в справочном режиме.':localeText('The map shows the current version. The retained item version is available in reference mode.',locale());
@@ -273,9 +300,21 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
     if(state.mode==='reference'){
       if(state.id){if(!space.renderContents||state.revision!==index.revision)body.append(action(`← ${t('toContents')}`,()=>toContents(),'experience-back'));const toc=make('nav','experience-toc'),article=make('article','experience-article');toc.hidden=true;body.append(toc,article);void renderItem(article,state.id,state.revision).then(()=>{if(token!==renderToken)return;if(state.revision===index.revision&&!article.classList?.contains?.('rb-article'))renderRefs(article,state.id);contentsOf(toc,article);placeSearch();space.markTerms?.(article);});}else if(!space.renderContents?.(body,{focus:contentsFocus,onTab:placeSearch}))body.append(make('p','experience-empty',t('empty')));contentsFocus=null;placeSearch();
       if(state.pins.length){comparison.append(make('h2','',state.pins.length===2?t('compare'):t('pins')));const grid=make('div','experience-pin-grid');for(const entry of state.pins){const card=make('article','experience-pin');card.append(action(t('remove'),()=>{state.pins=state.pins.filter(item=>item!==entry);render();save();}));grid.append(card);void renderItem(card,entry.id,entry.revision);}comparison.append(grid);}
-      if(!state.stack.length)historyBody.append(make('p','',t('noHistory')));for(const [i,entry] of state.stack.entries()){const item=index.get(entry.id),btn=action(`${title(item)||entry.id} · ${entry.revision===index.revision?t('current'):entry.revision.slice(0,12)}`,()=>{rememberScroll();state.cursor=i;open(entry.id,{revision:entry.revision,record:false,remember:false});requestAnimationFrame(()=>{if(state.mode==='reference')window.scrollTo(0,entry.scroll??0);});},'experience-result');if(i===state.cursor)btn.setAttribute('aria-current','true');historyBody.append(btn);}
+      renderHistory();
     }
   }
+  function renderHistory(){
+    if(!history.open||state.mode!=='reference'||historyBody.childElementCount)return;
+    if(!state.stack.length)historyBody.append(make('p','',t('noHistory')));
+    for(const [i,entry] of state.stack.entries()){
+      const item=index.get(entry.id),version=entry.revision===index.revision?t('current'):entry.revision.slice(0,12);
+      const btn=action(`${title(item)||entry.id} · ${version}`,()=>navigate(i-state.cursor),'experience-result');
+      visitLabel(entry,(_,description)=>{btn.textContent=description+' · '+version;});
+      if(i===state.cursor)btn.setAttribute('aria-current','true');
+      historyBody.append(btn);
+    }
+  }
+  history.addEventListener('toggle',renderHistory);
   search.addEventListener('input',()=>{searchText=search.value;renderSearch();});
   operationDetails.addEventListener('toggle',()=>{if(!operationDetails.open&&opsVisible){opsVisible=false;render();}if(operationDetails.open&&opsVisible)void renderOperations();});
   function handleAction(detail){
@@ -301,8 +340,10 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
     if(state.id!==id)open(id,{show:false,push:false});
     const entry=state.stack[state.cursor];
     if(!entry||entry.id!==state.id||state.revision!==index.revision)return;
-    entry.ground=token+(original?'-de':'');
-    writeUrl(false);save();
+    const ground=token+(original?'-de':'');
+    if(entry.ground===ground)return;
+    entry.ground=ground;
+    writeUrl(false);setTrail();save();
   };
   const selectionEvent=event=>{
     const was=shown;shown=event.detail?.id??null;if(suppressSelection)return;

@@ -14,6 +14,8 @@
 .experience-search input{box-sizing:border-box;width:100%;padding:.7rem;background:#101d2a;color:#edf4ff;border:1px solid #849bb65c;border-radius:.4rem;font:inherit}
 .experience-search-results,.experience-reference-list,.experience-history{display:grid;gap:.35rem;margin:.7rem 0}
 .experience-result{display:block;text-align:left;padding:.5rem .65rem;font-size:.85rem;line-height:1.35}
+.experience-history .experience-result{margin-top:.4rem;width:100%;min-height:2.5rem}
+.experience-history .experience-result[aria-current=true]{border-color:#d6b37a;color:#f3dfbd}
 .experience-body{max-width:76rem}.experience-article{min-width:0;max-width:72ch}
 .experience-comparison{border-top:1px solid #879eb62b;margin-top:1.5rem;padding-top:1rem}
 .experience-comparison:empty{display:none}

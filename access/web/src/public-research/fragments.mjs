@@ -10,7 +10,7 @@ import {sourceOffset} from './source-offset.mjs';
 // chapter, original beside translation, and from there in the corpus reader.
 
 import {benchListens,layOnBench} from './bench/bridge.mjs';
-import {locateQuotation} from './bench/place.mjs';
+import {locateQuotation,passageAddress,wordsOf} from './bench/place.mjs';
 import {readingWord} from './link-reading.mjs';
 import {chapterTitle} from './chapter-title.mjs';
 import {readChapter,fragmentOf,displayText} from '../../../../bonsai/lib/witnesses.mjs';
@@ -410,12 +410,23 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   }
   // Keep a node's language across a trip to a link, within this reader only.
   const originalFormulas=new WeakSet();
+  // Naming a visit never loads a chapter. Only use the card's own aligned
+  // sentence if that chapter is already open or being read.
+  function visitWords({cite,original}){
+    const lang=original?'de':readingLanguages(locale()).primary[0];
+    return chapters.get(cite.c)?.then(data=>{
+      const exact=cite.q&&locateQuotation(cite,data);
+      return {address:passageAddress(exact||cite,data),
+        translation:exact&&lang!=='de'?shownIn(lang,wordsOf(exact,data,lang)):''};
+    });
+  }
   async function fillZarathustra(figure,source,{ground,formula=false}={}){
     const [data,info]=await Promise.all([chapter(source.c),witnesses()]);
     // A node and a link can quote different words in the same paragraph.
     // Only the link owns steps. Both pass their own range to the reader.
     const cited=formula||!!ground;
     const exact=cited&&source.q?locateQuotation(source,data):null;
+    const within=ground?.within&&locateQuotation(ground.within,data);
     const cite=exact??source;
     ground?.resolved(cite,data);
     const {primary,alternate}=readingLanguages(locale());
@@ -430,6 +441,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         const note=el('p','ps-ground-uncertain',readingWord('uncertain',locale())+' · ');note.append(phrase);figure.append(note);
       }
       if(cited&&omitted.length)figure.append(el('p','ps-ground-uncertain',readingWord('omitted',locale())));
+      let moreContext=false;
       for(const language of showing){
         const fragment=fragmentOf(cite,data,language);if(!fragment)continue;
         if(cited&&fragment.partial)figure.append(el('p','ps-ground-uncertain',readingWord('partial',locale())));
@@ -439,12 +451,29 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         if(exact){
           const context=fragmentOf(source,data,language);
           const short=context?.units.reduce((n,u)=>n+u.to-u.from,0)<=LIMIT;
+          if(!short&&exact!==source)moreContext=true;
           quote.append(...fragmentNodes(short?context:fragment,language,cite.c,fragment));
-        }else quote.append(...clip(fragmentNodes(fragment,language,cite.c)).nodes);
+        }else if(ground?.within){
+          // A legacy whole-passage link still opens without emphasis when
+          // the quotation fills that entire passage.
+          const highlight=within&&within!==ground.within?fragmentOf(within,data,language):null;
+          quote.append(...fragmentNodes(fragment,language,cite.c,highlight));
+        }else{
+          const nodes=fragmentNodes(fragment,language,cite.c);
+          const excerpt=clip(nodes);
+          if(excerpt.clipped)moreContext=true;
+          quote.append(...excerpt.nodes);
+        }
         const caption=el('figcaption','ps-fragment-cite');caption.append(el('span','ps-fragment-source',captionFor(data,language,info)));
         figure.append(quote,caption);
       }
       const tools=el('div','ps-fragment-tools');
+      if(ground?.togglePassage&&(ground.within||moreContext)){
+        const toggle=button(readingWord(ground.within?'toQuote':'expandPassage',locale()),'text-button ps-fragment-context');
+        toggle.addEventListener('click',ground.togglePassage);
+        figure.prepend(toggle);
+        if(ground.reveal==='context')toggle.focus({preventScroll:true});
+      }
       const other=alternate&&!omitted.length?(showing.includes(alternate)?primary:[alternate]):null;
       if(other){
         const original=exact&&exact!==source?readingWord('exactWords',locale()):words('fragmentOriginal');
@@ -703,7 +732,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
   async function placeLabel(cite){const data=await externalPlaces();return localeValue(data.places?.[cite?.w]?.[cite?.loc]?.label,locale());}
   /** Begin loading the chapters these places stand in, so opening them later is immediate. Failures wait for the real read. */
   function preload(cites=[]){if(profile!=='zarathustra')return;void witnesses().catch(()=>{});for(const key of new Set(cites.map(cite=>cite?.c).filter(value=>typeof value==='string')))void chapter(key).catch(()=>{});}
-  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();if(androidBuild)window.removeEventListener('tos-android-inactive',pauseChapter);reader?.releasePlace?.();reader?.voice.dispose();reader?.dialog.remove();reader=null;}};
+  return {render,fragment,showChapter,sourceSelection,placeLabel,citesOf,preload,visitWords,hasAuthored:value=>hasAuthored(value,locale()),get reader(){return reader;},dispose(){chapterRequests.cancel();if(androidBuild)window.removeEventListener('tos-android-inactive',pauseChapter);reader?.releasePlace?.();reader?.voice.dispose();reader?.dialog.remove();reader=null;}};
 }
 
 export {CHAPTER_KEYS,copyLocale};

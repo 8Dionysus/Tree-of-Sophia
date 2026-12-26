@@ -2301,7 +2301,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         const start=section.getBoundingClientRect().top;
         const excerpt=quote.getBoundingClientRect(),room=bottom-top;
         const end=section.querySelector('.ps-fragment-map')?.getBoundingClientRect().bottom??excerpt.bottom;
-        const refit=focus.reveal==='layout';
+        const refit=focus.reveal==='layout'||focus.reveal==='context';
         followLayout=true;
         if(start>=top&&end<=bottom)return;
         if(!refit&&start<top)return;
@@ -2764,17 +2764,34 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
   function renderTrail(){
     const mode=columnMode(),items=trail?.items??[],cursor=trail?.cursor??-1;trailBar.replaceChildren();
     trailBar.hidden=!(mode==='node'||mode==='edge')||!reading.isConnected||items.length<2||cursor<0;if(trailBar.hidden)return;
-    const step=(glyph,label,word,delta)=>{const go=button('','ps-trail-step'),mark=el('span','ps-trail-glyph',glyph),name=el('span','ps-trail-word',label);go.append(...(delta<0?[mark,name]:[name,mark]));go.dataset.way=delta<0?'back':'forward';go.setAttribute('aria-label',word);setHint(go,word);go.disabled=!items[cursor+delta];go.addEventListener('click',()=>trail?.go?.(delta));return go;};
+    const hint=(node,text)=>{node.setAttribute('aria-label',text);setHint(node,text);};
+    const step=(glyph,label,word,delta)=>{
+      const go=button('','ps-trail-step'),mark=el('span','ps-trail-glyph',glyph),name=el('span','ps-trail-word',label);
+      go.append(...(delta<0?[mark,name]:[name,mark]));go.dataset.way=delta<0?'back':'forward';
+      hint(go,word);go.disabled=!items[cursor+delta];go.addEventListener('click',()=>trail?.go?.(delta));
+      return go;
+    };
+    const back=step('←',t('trailBackWord'),t('trailBack'),-1),forward=step('→',t('trailForwardWord'),t('trailForward'),1);
     const crumbs=el('ol','ps-trail-crumbs');
-    for(let index=Math.max(0,cursor-4);index<=cursor;index++){
+    // At the start the only destination is ahead. Show it beside the forward arrow.
+    const end=cursor===0&&items[1]?.describe?1:cursor;
+    if(end===cursor)items[cursor+1]?.describe?.((_,note)=>hint(forward,t('trailForward')+' · '+note));
+    for(let index=Math.max(0,cursor-4);index<=end;index++){
       const item=el('li','ps-trail-crumb'),{title,id}=items[index];
       const name=title&&title!==id?title:humanEdgeLabel(shownView?.edges.find(edge=>edge.id===id))||humanEdgeLabel(atlasEdgeFor(id))||nameOfNode(id);
-      item.dataset.near=index===cursor?'current':index===cursor-1?'previous':'far';
+      item.dataset.near=index>cursor?'next':index===cursor?'current':index===cursor-1?'previous':'far';
       if(index===cursor){const here=el('span','',name);here.setAttribute('aria-current','true');item.append(here);}
       else{const go=button(name,'ps-trail-go');go.addEventListener('click',()=>trail?.go?.(index-cursor));item.append(go);}
+      const target=item.children[0];
+      items[index].describe?.((label,note)=>{
+        item.dataset.ground='true';target.textContent=label;hint(target,note);
+        if(index===cursor-1)hint(back,t('trailBack')+' · '+note);
+        if(index===cursor+1)hint(forward,t('trailForward')+' · '+note);
+      });
       crumbs.append(item);
     }
-    trailBar.append(step('←',t('trailBackWord'),t('trailBack'),-1),crumbs,step('→',t('trailForwardWord'),t('trailForward'),1));
+    trailBar.append(back,crumbs,forward);
+    if(bench&&!desktop()&&cursor>1)requestAnimationFrame(()=>{if(crumbs.isConnected)crumbs.scrollLeft=crumbs.scrollWidth;});
   }
   function renderColumn(revealWords=false){
     if(destroyed)return;
