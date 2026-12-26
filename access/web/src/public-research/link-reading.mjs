@@ -140,11 +140,15 @@ function followGrounds(box,cases,fragments,locale,link){
   const sameClaim=cases.length===2&&cases[1].text===cases[0].text;
   const common=word(sameClaim?'sharedSource':'both');
   const matches=(a,b)=>a.key===b.key||a.position&&a.position===b.position;
+  const sameWords=(a,b)=>a.cite.q&&a.cite.c===b.cite.c&&a.cite.q===b.cite.q;
+  const repeated=lists[1]?lists.flat().filter(step=>
+    lists[1-step.side].some(g=>g.key!==step.key&&sameWords(step,g))):[];
   let side,active,original=false;
   function role(ground){
     const others=lists[1-side];
     if(!others?.length)return '';
     if(others.some(g=>matches(g,ground)))return common;
+    if(others.some(g=>sameWords(g,ground)&&(!g.position||!ground.position)))return '';
     return others.some(g=>placeKey(g.cite)===placeKey(ground.cite))?word('same'):word(sameClaim?'onlyHere':'only');
   }
   function describe(g){
@@ -154,16 +158,16 @@ function followGrounds(box,cases,fragments,locale,link){
     if(label===common)g.button.dataset.shared='';
     return label;
   }
-  // Equal words may occur twice. Only agree across different source ranges
-  // once each quotation resolves to the same offsets in the original.
-  function align(step,chapter){
-    if(!step.cite.q||!lists[1-side]||step.position)return;
-    const candidates=lists[1-side].filter(g=>g.key!==step.key&&g.cite.c===step.cite.c&&g.cite.q===step.cite.q);
-    if(!candidates.length)return;
-    for(const g of [step,...candidates]){
+  // A chapter can arrive after a different step was selected. Compare all
+  // its matching phrases by position before updating the visible buttons.
+  function align(chapter){
+    let changed=false;
+    for(const g of repeated){
+      if(g.position||g.cite.c!==chapter.key)continue;
       const exact=locateQuotation(g.cite,chapter),range=exact&&rangeOf(exact,chapter);
-      if(range)g.position=JSON.stringify([g.cite.c,range]);
+      if(range){g.position=JSON.stringify([g.cite.c,range]);changed=true;}
     }
+    if(changed)for(const g of lists[side])if(g.cite.c===chapter.key)describe(g);
   }
   function focus(ground,reveal='words'){
     const list=lists[side],{i}=ground,step=list[i];
@@ -180,10 +184,10 @@ function followGrounds(box,cases,fragments,locale,link){
       togglePassage:step.passage?()=>{if(point===active)focus(ground.whole?step:step.passage,'context');}:null,
       token:ground.token,
       resolved(cite,chapter){
+        align(chapter);
         if(active!==point)return;
         point.cite=cite;
-        align(step,chapter);
-        if(step.position)label.textContent=describe(step);
+        if(step.position)label.textContent=role(step);
         address.textContent=passageAddress(cite,chapter);
         const {voice,stars,terms}=link.context(cite,chapter);
         if(voice)meta.append(el('span','ps-ground-voice',word('voices')+' · '+voice));

@@ -100,6 +100,29 @@ it('keeps a whole passage address inside one step and recognises the same words 
   }finally{fragments.dispose();host.remove();}
 });
 
+it('compares a late chapter for other steps without replacing the selected passage',async()=>{
+  const chapter=await loadChapter('I.07'),units=chapter.units.de,q='die Ausnahme';
+  const unit=units.find(u=>u.raw.includes(q));
+  const quote={w:WORK,c:chapter.key,u:[units[0].id,units.at(-1).id],q};
+  const narrow={...quote,u:[unit.id,unit.id]};
+  const next=await loadChapter('III.13'),id=next.units.de[0].id,other={w:WORK,c:next.key,u:[id,id]};
+  const loads=[],host=document.createElement('div');
+  const fragments={fragment(cite,{ground}){loads.push(ground);return document.createElement('figure');}};
+  const reader=appendReading(host,{places:[quote,other],counter:{text:'B',places:[narrow]},
+    link:{context:()=>({})}},fragments,'en');
+  const [first,second]=host.querySelectorAll('.ps-ground-step');
+  second.click();
+  loads[1].resolved(other,next);
+  const chosen=reader.current,caption=host.querySelector('.ps-ground-meta').textContent;
+  expect(first.title).not.toMatch(/Only in|Both readings/i);
+  loads[0].resolved(quote,chapter);
+  expect(first.hasAttribute('data-shared')).toBe(true);
+  expect(first.getAttribute('aria-label')).toContain('In both readings');
+  expect(second.hasAttribute('data-shared')).toBe(false);
+  expect(reader.current).toBe(chosen);
+  expect(host.querySelector('.ps-ground-meta').textContent).toBe(caption);
+});
+
 it('shows the words cited by a node inside their paragraph and passes the same words to its reading map',async()=>{
   const chapter=await loadChapter('I.07'),q='die Ausnahme';
   const unit=chapter.units.de.find(u=>u.raw.includes('ihm zum Wesen'));
