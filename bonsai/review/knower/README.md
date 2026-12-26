@@ -55,13 +55,13 @@ node bonsai/review/knower/seed.mjs
   E 40") and no edition record. The stand takes the held Naumann edition of 1887
   as that print because the edition's own claim gives 1887 as the year on its
   title page. This is the stand's inference. The witness names that claim as
-  `title_page`, and `plant.mjs` fails when the two years differ. AC, whose claim
-  names "Koegel-edited Naumann volume VIII first print", is read the same way.
-- The claim for AC also calls that print posthumous. Nietzsche died in 1900. The
-  stand quotes a claim's warning word for word, so its own correction follows the
-  quotation. It stands under `remarks` in `catalogue.json` and names the words it
-  answers. Once the Tree corrects the claim, `plant.mjs` stops until the remark
-  is taken out.
+  `title_page`, and `plant.mjs` fails when the two years differ.
+- The Tree can correct a claim of first publication with a later one, and the
+  corrected claim stays as recorded
+  ([TOS-D-0113](../../../docs/decisions/TOS-D-0113-corrections-of-first-publication-claims.md)).
+  A route names the claim that stands. `plant.mjs` fails when another claim it
+  reads corrects the named one, and the stand says which claim was corrected. AC
+  is dated this way: the July claim calls the print of 1895 posthumous.
 - A chapter of NW without numbers has one unit, the chapter itself
   (`NW-wir-antipoden-1`). The poems of IM carry titles, so a poem's unit is its
   place in the row (`IM-1` to `IM-8`).

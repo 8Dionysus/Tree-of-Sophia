@@ -109,7 +109,8 @@
    "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-24-munich/work-chronology-claims.jsonl",
    "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25/work-chronology-claims.jsonl",
    "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25-human-all-too-human/work-chronology-claims.jsonl",
-   "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25-vienna/work-chronology-claims.jsonl"
+   "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25-vienna/work-chronology-claims.jsonl",
+   "ToS/source-witnesses/chronology/friedrich-nietzsche/first-publication/2026-12-25-antichrist-correction/work-chronology-claims.jsonl"
   ],
   "works": {
    "GT": {"claim": "tos.claim.work.die-geburt-der-tragoedie-aus-dem-geiste.first-publication-chronology", "stage": "fritzsch_first_print", "edition": "tos.edition.friedrich-nietzsche.die-geburt-der-tragoedie-aus-dem-geiste.leipzig-e-w-fritzsch-1872", "map": "ToS/source-witnesses/works/friedrich-nietzsche/die-geburt-der-tragoedie-aus-dem-geiste/expressions/de-fritzsch-1872/editions/leipzig-e-w-fritzsch-1872/items/mdz-bsb-page-images/structure/numbered-unit-page-map.json"},
@@ -134,7 +135,7 @@
    "GD": {"claim": "tos.claim.work.goetzen-daemmerung.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.goetzen-daemmerung.leipzig-c-g-naumann-1889", "map": "ToS/source-witnesses/works/friedrich-nietzsche/goetzen-daemmerung/expressions/de-naumann-1889/editions/leipzig-c-g-naumann-1889/items/mdz-bsb-scan-pdf/structure/hierarchical-numbered-unit-page-map.json"},
    "SGT": {"claim": "tos.claim.work.sokrates-und-die-griechische-tragoedie.first-publication-chronology", "stage": "basel_private_print", "edition": "tos.edition.friedrich-nietzsche.sokrates-und-die-griechische-tragoedie.basel-1871"},
    "NW": {"claim": "tos.claim.work.nietzsche-contra-wagner.first-publication-chronology", "stage": "koegel_naumann_first_public_print", "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895", "map": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/structure/nietzsche-contra-wagner.unit-page-map.json"},
-   "AC": {"claim": "tos.claim.work.der-antichrist.first-publication-chronology", "stage": "koegel_naumann_first_print", "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895", "title_page": "tos.claim.edition.nietzsches-werke-band-8-naumann-1895.title-page-year", "map": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/structure/der-antichrist.unit-page-map.json"},
+   "AC": {"claim": "tos.claim.work.der-antichrist.first-publication-chronology.correction-2026-12-25", "stage": "koegel_naumann_first_print", "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-8.leipzig-c-g-naumann-1895", "map": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-erste-abtheilung-band-viii-naumann-1895/editions/leipzig-c-g-naumann-1895/items/onb-abo-page-images/structure/der-antichrist.unit-page-map.json"},
    "EH": {"claim": "tos.claim.work.ecce-homo.first-publication-chronology", "edition": "tos.edition.friedrich-nietzsche.ecce-homo.leipzig-insel-verlag-1908", "map": "ToS/source-witnesses/works/friedrich-nietzsche/ecce-homo/expressions/de-richter-insel-1908/editions/leipzig-insel-verlag-1908/items/wikimedia-commons-getty-scan-pdf/structure/hierarchical-numbered-unit-page-map.json"}
   },
   "strata": {
@@ -154,7 +155,7 @@
   "warnings_ru": {
    "also-sprach-zarathustra": "1883 — самая ранняя открытая часть; 1885 замыкает историческую частную последовательность из четырёх частей и не означает, что все четыре части тогда стали общедоступны.",
    "david-strauss-der-bekenner-und-der-schriftsteller": "Год — это год на титуле одного лишь первого выпуска. Он не датирует ни серию в целом, ни её поздние собрания.",
-   "der-antichrist": "Первая печать 1895 года посмертна и прошла через вмешательство редактора; её дата не указывает на текст, одобренный автором, или на критический текст.",
+   "der-antichrist": "Год — это год на титуле; по словам издателя, печать закончилась в конце октября 1894 года, день поступления в продажу не выяснен. Ницше был жив, но болен, и в издании не участвовал. Текст подготовили другие, поэтому дата не говорит об одобренном автором или критическом тексте.",
    "der-fall-wagner": "Дата официальной публикации не сводит в одно событие более ранние этапы рукописи, дополнений, корректуры, печати и номинального выпуска.",
    "der-wanderer-und-sein-schatten": "Год — это год на титуле. Отчёт издателя, переплетённый вместе с экземпляром, датирован декабрём 1879 года и говорит, что книга выходит из печати вместе с ним, так что она могла продаваться до 1880 года. Продажа до 1880 года не утверждается: датированного извещения о продаже не найдено.",
    "die-froehliche-wissenschaft": "Год датирует пролог и книги I–IV. Он не датирует предисловие, пятую книгу и песни: они впервые напечатаны в 1887 году.",
@@ -173,9 +174,6 @@
    "vermischte-meinungen-und-sprueche": "Год датирует отдельную книгу 1879 года. Он не датирует ни первую часть «Человеческого, слишком человеческого», ни поздний второй том, принявший этот текст.",
    "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben": "Год — это год на титуле одного лишь второго выпуска. Он не датирует ни серию в целом, ни её поздние собрания.",
    "zur-genealogie-der-moral": "Первая печать 1887 года отлична от точного локального экземпляра второго издания 1892 года и от хронологии рукописи, корректурных листов и критического текста."
-  },
-  "remarks": {
-   "der-antichrist": {"on": "is posthumous", "ru": "Поправка стенда: в 1895 году Ницше был жив, он умер в 1900-м; он был болен и в издании не участвовал.", "en": "The stand's correction: Nietzsche was alive in 1895 and died in 1900; he was ill and took no part in the edition."}
   }
  }
 }
