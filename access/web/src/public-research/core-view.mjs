@@ -1,7 +1,7 @@
 import {appendReading,distinctPlaces,placeKey,readingGrounds,readingWord} from './link-reading.mjs';
 import {locateQuotation,nearness,rangeOf} from './bench/place.mjs';
 import {keepQuotesOnce} from './quote-once.mjs';
-import {localeValue,resolveLocale,shownLanguages} from './locale.mjs';
+import {hasLocaleForm,localeValue,resolveLocale,shownLanguages} from './locale.mjs';
 import {chapterName as nameOfChapter} from './fragments.mjs';
 import witnessManifest from '../../../../bonsai/zarathustra/witnesses.json' with {type:'json'};
 import {conceptRenderings,renderRenderings,translationLanguage} from './renderings-view.mjs';
@@ -46,13 +46,23 @@ const occurrenceFiles=import.meta.glob('../../../../bonsai/zarathustra/core/occu
 const HERE={speaks:'hereSpeaks',acts:'hereActs','spoken-of':'hereSpokenOf',addressed:'hereAddressed'};
 
 /** Every quoted word is rendered by the existing aligned-witness reader. */
-export function createCoreView({core,renderings=null,locale,fragments,signOf,hint,onNode,onRoute,onRelation,onAction,book=false}){
+export function createCoreView({core,materialTitle,renderings=null,locale,fragments,signOf,hint,onNode,onRoute,onRelation,onAction,book=false}){
   let serial=0;
   const tr=value=>localeValue(value,locale());
   const t=key=>words[key]?.[Math.max(0,langs.indexOf(resolveLocale(locale())))]??key;
-  const name=id=>tr(core.records[id]?.title)||(id==='narrator'?t('narrator'):id);
+  // Some atlas names have a translated form where the shorter core title
+  // has none. Resolve the very same material before falling back to English.
+  const titleOf=id=>{
+    const title=core.records[id]?.title,language=resolveLocale(locale());
+    if(materialTitle&&title&&!hasLocaleForm(title,language)){
+      const mapped=materialTitle(core.materialIds?.[id]);
+      if(hasLocaleForm(mapped,language))return tr(mapped);
+    }
+    return tr(title);
+  };
+  const name=id=>titleOf(id)||(id==='narrator'?t('narrator'):id);
   // A voice is named by its figure; a voice the core does not name speaks without a label.
-  const speakerName=id=>tr(core.records[id]?.title)||(id==='narrator'?t('narrator'):'');
+  const speakerName=id=>titleOf(id)||(id==='narrator'?t('narrator'):'');
   const status=(parent,value)=>{if(value)parent.append(el('small','ps-core-status',t(value)));};
   // The words an article of the book has already said: a claim made again in the same words stands once.
   let said=null;const spoken=new Map();
