@@ -368,6 +368,7 @@ describe('a medium on a card',()=>{
   it('asks the image service for a small whole copy in the image\'s own proportions',()=>{
     expect(fittedImage('https://iiif.micr.io/qnEHd',480)).toBe('https://iiif.micr.io/qnEHd/full/!480,480/0/default.jpg');
     expect(fittedSize({width:2748,height:4044})).toEqual({width:326,height:480});
+    expect(fittedSize({width:1201,height:1600},160,120)).toEqual({width:90,height:120});
     expect(fittedSize({width:300,height:200})).toEqual({width:300,height:200});
   });
   it('says what the image is for and when the work was made, then the work in the reader\'s language, then its sources',()=>{
