@@ -1,0 +1,101 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne.de-naumann-1896-volume-10",
+  "work_ref": "tos.work.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne",
+  "expression_ref": "tos.expression.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne.de-naumann-1896-volume-10",
+  "edition_ref": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-10.leipzig-c-g-naumann-1896",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.nietzsches-werke-band-10.leipzig-c-g-naumann-1896.onb-abo-page-images",
+    "container": "page_files",
+    "inventory_profile": "jpeg_page_v1",
+    "page_count": 504,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-x-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/resource-inventory.json",
+      "sha256": "040b2c2de98956d794b0ca10594e43d1acf1f2f442ae5b7dd06fc816e3fcf352"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-x-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/rights.json",
+      "sha256": "50e398d12f137dc7559de236ffaf796e37180d1ccd9ef635318437977e1b82b3"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 179,
+    "end_page": 197,
+    "basis": "The treatise runs from its heading on image 179, printed page 161, to its end on image 197, printed page 179. Its title leaf is image 177."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "label_kind": "printed_number",
+      "start_page": 179,
+      "end_page": 197,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 179,
+          "file_ref": "tos.file.sha256.3e0bdd7eb32a10c4e1332e66f81e09d7671245c533d448ff6c1bd031884d8e99",
+          "printed_page": "161",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne.de-naumann-1896-volume-10.main.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 186,
+          "file_ref": "tos.file.sha256.12de5708802fc527af9d62034816225fb8994886f7f0979026da968363a3735c",
+          "printed_page": "168",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne.de-naumann-1896-volume-10.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 192,
+          "file_ref": "tos.file.sha256.1a4853c84d449b3884c11ec8a22e7d8fb4bc70bd058d55290a6070c1bf99c59e",
+          "printed_page": "174",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne.de-naumann-1896-volume-10.main.unit-3.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The title leaf on image 177",
+      "reason": "It heads this Work and two further pieces and is no unit of it."
+    },
+    {
+      "part": "Printed pages 180 to 198, images 198 to 216",
+      "reason": "They hold thoughts and drafts that the editor put together from the first notes."
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "unit_count": 3
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-x-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/structure/provenance.ueber-wahrheit-und-luege-im-aussermoralischen-sinne.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.ueber-wahrheit-und-luege-im-aussermoralischen-sinne.de-naumann-1896-volume-10.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

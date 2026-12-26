@@ -1,0 +1,305 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.nietzsches-werke-band-10-1896.2026-12-26",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche"
+    ],
+    "description": "The first edition of Über Wahrheit und Lüge im aussermoralischen Sinne and the first whole print of Die Philosophie im tragischen Zeitalter der Griechen, both in volume X of Nietzsche's Werke, C. G. Naumann, Leipzig 1896. The Tree held neither Work.",
+    "required_properties": [
+      "whole volume",
+      "title page visible in the scan",
+      "exact file identity",
+      "declared rights of the images"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same volume with a visible title page"
+    ],
+    "formats": [
+      "metadata",
+      "JPEG",
+      "PDF"
+    ],
+    "languages": [
+      "de"
+    ],
+    "purpose_ref": "ToS/contracts/first-publication-chronology.schema.json"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "WOE=\"Wahrheit und Lüge im außermoralischen Sinn\" and BBG=Tu*; then WOE=\"Philosophie im tragischen Zeitalter\" and BBG=Tu*",
+      "queried_at": "2026-12-26T05:21:57Z",
+      "elapsed_seconds": 1.674355,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-4469917-7",
+          "rank": 1,
+          "title_as_displayed": "Über Wahrheit und Lüge im außermoralischen Sinn",
+          "result_url": "https://d-nb.info/gnd/4469917-7",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4469917-7"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The record of the work itself.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.gnd-1149417102",
+          "rank": 2,
+          "title_as_displayed": "Die Philosophie im tragischen Zeitalter der Griechen",
+          "result_url": "https://d-nb.info/gnd/1149417102",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "1149417102"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The record of the work itself.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-b3kat",
+      "sequence": 2,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "B3Kat, union catalogue of Bavaria, Berlin and Brandenburg",
+      "endpoint_url": "http://bvbr.bib-bvb.de:5661/bvb01sru",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, marcxml",
+      "exact_query": "marcxml.creator=nietzsche and marcxml.date=1896",
+      "queried_at": "2026-12-26T05:22:15Z",
+      "elapsed_seconds": 2.858332,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.b3kat-bv013545239",
+          "rank": 1,
+          "title_as_displayed": "Nietzsche's Werke, 10 = Abth. 2, Nachgelassene Werke ; Bd. 2",
+          "result_url": "https://lod.b3kat.de/title/BV013545239",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV013545239"
+            },
+            {
+              "scheme": "OCLC",
+              "value": "633077948"
+            }
+          ],
+          "available_formats": [
+            "MARC21-xml"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The record of the volume: Leipzig, C. G. Naumann, 1896, IV and 478 pages. It lists both Works among the contents.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-onb",
+      "sequence": 3,
+      "channel_type": "national-catalog",
+      "role": "mixed",
+      "source_name": "Austrian National Library, catalogue and viewer",
+      "endpoint_url": "https://viewer.onb.ac.at/",
+      "interface_type": "iiif",
+      "interface_version": "SRU 1.2, marcxml; IIIF Presentation 3",
+      "exact_query": "alma.other_system_number=AC03856658; then the manifest of the digital object 1322FB9C; then its 504 page images by IIIF",
+      "queried_at": "2026-12-26T05:22:11Z",
+      "elapsed_seconds": 4.1665,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.onb-1322fb9c",
+          "rank": 1,
+          "title_as_displayed": "Nietzsche's Werke. Zweite Abtheilung, Band X: Schriften und Entwürfe 1872 bis 1876",
+          "result_url": "https://viewer.onb.ac.at/1322FB9C",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Digital object of the Austrian National Library",
+              "value": "1322FB9C"
+            },
+            {
+              "scheme": "Barcode",
+              "value": "+Z280653404"
+            },
+            {
+              "scheme": "Catalogue number",
+              "value": "AC03856658"
+            }
+          ],
+          "available_formats": [
+            "JPEG by IIIF",
+            "OCR text",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "No Copyright - Non-Commercial Use Only 1.0",
+            "scope": "digital-object",
+            "evidence_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "iiif",
+          "decision": "select",
+          "rationale": "The volume prints both Works from the manuscripts. For Über Wahrheit und Lüge the editor's afterword names no earlier print, and the German National Library gives 1896 as the year of publication. For Die Philosophie im tragischen Zeitalter der Griechen the afterword names two parts that had come out in the journal Die Zukunft, the introduction on 3 November 1894 and the chapter on Heraclitus on 5 October 1895. The whole appeared here for the first time.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-26T03:04:25Z",
+            "byte_size": 193693295,
+            "sha256": "bd72e8a11359982a549eeffb9e8c3129098ddab45fe49a5cdbf71c9f807f2796",
+            "event_ref": "tos.event.acquisition.nietzsches-werke-band-10-naumann-1896.onb-abo-page-images.2026-12-26"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "34634cd1c41bf1c92c0df7ade38a48965495d20496c4cf0c69f5dcbdbfc27866",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page. The digest of the acquisition is that of the Item's fixity list."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "adequate",
+      "metadata_precision": "limited",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 1.674355,
+      "notes": "The record of Über Wahrheit und Lüge gives 1872 for the writing and 1896 for the print. The record of Die Philosophie im tragischen Zeitalter der Griechen gives 1873 for the writing and 1996 for the print; the second year cannot be the first print, because this volume carries the text a century earlier."
+    },
+    {
+      "channel_id": "channel-b3kat",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 2.858332,
+      "notes": "Eight records. Four are other volumes of the same edition, three are books by Jacob Burckhardt; they are not listed."
+    },
+    {
+      "channel_id": "channel-onb",
+      "completeness": "strong",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 4.1665,
+      "notes": "The record names the volume and its extent, which the pages confirm. The library holds a second digitized copy, 595168-B.2,10; it was not opened."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4469917-7",
+    "tos-discovery-result.gnd-1149417102",
+    "tos-discovery-result.b3kat-bv013545239",
+    "tos-discovery-result.onb-1322fb9c"
+  ],
+  "rejected_result_ids": [],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-26T05:21:57Z",
+  "ended_at": "2026-12-26T05:22:38Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.nietzsches-werke-band-10-1896.2026-12-26"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}

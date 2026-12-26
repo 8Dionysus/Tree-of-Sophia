@@ -1,0 +1,269 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10",
+  "work_ref": "tos.work.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen",
+  "expression_ref": "tos.expression.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10",
+  "edition_ref": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-10.leipzig-c-g-naumann-1896",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.nietzsches-werke-band-10.leipzig-c-g-naumann-1896.onb-abo-page-images",
+    "container": "page_files",
+    "inventory_profile": "jpeg_page_v1",
+    "page_count": 504,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-x-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/resource-inventory.json",
+      "sha256": "040b2c2de98956d794b0ca10594e43d1acf1f2f442ae5b7dd06fc816e3fcf352"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-x-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/rights.json",
+      "sha256": "50e398d12f137dc7559de236ffaf796e37180d1ccd9ef635318437977e1b82b3"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 19,
+    "end_page": 107,
+    "basis": "The Work runs from its title leaf on image 17 to image 107, printed page 89, where a printed note says that the manuscript ends. The first unit begins on image 19."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "vorwort",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 19,
+      "end_page": 20,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Vorwort",
+          "source_page": 19,
+          "file_ref": "tos.file.sha256.0f889d4db7de9c91f921e7b75d6c411bd94057f1622a03f83cabf08f60610dac",
+          "printed_page": "1",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.vorwort.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "spaetere-fassung-des-vorworts",
+      "series_sequence": 2,
+      "label_kind": "printed_title",
+      "start_page": 20,
+      "end_page": 20,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Spätere Fassung des Vorworts",
+          "source_page": 20,
+          "file_ref": "tos.file.sha256.98a170a80ebd068e0f6ddb77bf846e21c6f9cee5a73721ba085bbd8fc3bbaa60",
+          "printed_page": "2",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.spaetere-fassung-des-vorworts.unit-1.source-start-page"
+        }
+      ]
+    },
+    {
+      "series_key": "main",
+      "series_sequence": 3,
+      "label_kind": "printed_number",
+      "start_page": 21,
+      "end_page": 107,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "source_page": 21,
+          "file_ref": "tos.file.sha256.f3793a5223f6fb10f8466dc3558a6773f478295eec54d1df5cfa07ad4ae164cc",
+          "printed_page": "3",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-1.source-start-page"
+        },
+        {
+          "sequence": 2,
+          "unit_key": "2",
+          "source_page": 27,
+          "file_ref": "tos.file.sha256.9510416af171e916864682a76817570afa9731a9ceecb5de7a5489722e439f91",
+          "printed_page": "9",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-2.source-start-page"
+        },
+        {
+          "sequence": 3,
+          "unit_key": "3",
+          "source_page": 32,
+          "file_ref": "tos.file.sha256.5854c3ed84254ed02fb1745f548fe212e48776e1e5ae727e7ae925f77d9d021e",
+          "printed_page": "14",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-3.source-start-page"
+        },
+        {
+          "sequence": 4,
+          "unit_key": "4",
+          "source_page": 39,
+          "file_ref": "tos.file.sha256.cda467deeeddd70c34c3509d0014db14dce4c8506e9556bf246e5f0297c82251",
+          "printed_page": "21",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-4.source-start-page"
+        },
+        {
+          "sequence": 5,
+          "unit_key": "5",
+          "source_page": 45,
+          "file_ref": "tos.file.sha256.37905dcf9f09f9ef9f181ed9762162830265de8543b429173c3cd790d475496b",
+          "printed_page": "27",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-5.source-start-page"
+        },
+        {
+          "sequence": 6,
+          "unit_key": "6",
+          "source_page": 50,
+          "file_ref": "tos.file.sha256.4b97ba92c0aa8a1ec9f968787193fde5e66618684aec223c6a6523afb0938e98",
+          "printed_page": "32",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-6.source-start-page"
+        },
+        {
+          "sequence": 7,
+          "unit_key": "7",
+          "source_page": 55,
+          "file_ref": "tos.file.sha256.433696597171618fb0c4672bef2dc01d077afc6691a1f0a6b4501cf597f4d5b2",
+          "printed_page": "37",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-7.source-start-page"
+        },
+        {
+          "sequence": 8,
+          "unit_key": "8",
+          "source_page": 58,
+          "file_ref": "tos.file.sha256.81a3ab65b6cd115d1e2477e60950ed60caf9d1baab0b8f9d28dc2621e0af0c52",
+          "printed_page": "40",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-8.source-start-page"
+        },
+        {
+          "sequence": 9,
+          "unit_key": "9",
+          "source_page": 62,
+          "file_ref": "tos.file.sha256.8cad3cf558f8b90359f3ad24f366ddcf66ea8288b6a1207f43d6dab1442a0abe",
+          "printed_page": "44",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-9.source-start-page"
+        },
+        {
+          "sequence": 10,
+          "unit_key": "10",
+          "source_page": 67,
+          "file_ref": "tos.file.sha256.4e5c1da95f8b11716af4bdcfc5cdd47b0a16dd375497214409d50759091b0937",
+          "printed_page": "49",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-10.source-start-page"
+        },
+        {
+          "sequence": 11,
+          "unit_key": "11",
+          "source_page": 72,
+          "file_ref": "tos.file.sha256.1962a3fbaf217a491b1fbc54edc84716c9b8ac48126089291e5ca6c9219864e7",
+          "printed_page": "54",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-11.source-start-page"
+        },
+        {
+          "sequence": 12,
+          "unit_key": "12",
+          "source_page": 76,
+          "file_ref": "tos.file.sha256.d9d67664d153099da655a6ac5b0251f11ff9ac5a92175c3db876396627270f8a",
+          "printed_page": "58",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-12.source-start-page"
+        },
+        {
+          "sequence": 13,
+          "unit_key": "13",
+          "source_page": 79,
+          "file_ref": "tos.file.sha256.c31a12b13e4d049a6406a2595859ec01cdd4aa804e25255337974be14b604da0",
+          "printed_page": "61",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-13.source-start-page"
+        },
+        {
+          "sequence": 14,
+          "unit_key": "14",
+          "source_page": 82,
+          "file_ref": "tos.file.sha256.c8368221390cd97595c4c7d92d492f15c8edaf6928ad08c91a3288694ca836be",
+          "printed_page": "64",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-14.source-start-page"
+        },
+        {
+          "sequence": 15,
+          "unit_key": "15",
+          "source_page": 87,
+          "file_ref": "tos.file.sha256.aaddc30c7106317cbbeeb5d93c13351f942652bf636c7e776cc8156ab5d81aae",
+          "printed_page": "69",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-15.source-start-page"
+        },
+        {
+          "sequence": 16,
+          "unit_key": "16",
+          "source_page": 93,
+          "file_ref": "tos.file.sha256.89044c72bfaafb515ea9115acc839bbe5e6e2cfa5a629aae356cb0f51b0a64ca",
+          "printed_page": "75",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-16.source-start-page"
+        },
+        {
+          "sequence": 17,
+          "unit_key": "17",
+          "source_page": 97,
+          "file_ref": "tos.file.sha256.0d1688dddb1cacc00e64a2933953e1d715e9ae7ebd6614acf80825aec6899c49",
+          "printed_page": "79",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-17.source-start-page"
+        },
+        {
+          "sequence": 18,
+          "unit_key": "18",
+          "source_page": 101,
+          "file_ref": "tos.file.sha256.833c53a48b841ae54936c9c66a2e4b3596a4508309848d3cde3a8f264949dc23",
+          "printed_page": "83",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-18.source-start-page"
+        },
+        {
+          "sequence": 19,
+          "unit_key": "19",
+          "source_page": 102,
+          "file_ref": "tos.file.sha256.b3922bb3d615410793db5dc2c1347dd1ea1ac6c85b14f8fff911c8a74a0924f4",
+          "printed_page": "84",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.main.unit-19.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The title leaf on image 17",
+      "reason": "It heads the whole Work and is no unit of it."
+    },
+    {
+      "part": "The chapter titles Einleitung, Thales, Anaximander, Heraklit, Parmenides and Anaxagoras",
+      "reason": "Each stands over the first of its numbered sections. The numbers go on from chapter to chapter, so the sections are one series."
+    },
+    {
+      "part": "Printed pages 90 to 157, images 108 to 175",
+      "reason": "They come after the end of the manuscript: drafts for its continuation, parts of a lecture notebook of 1872 and later plans, put in order by the editor."
+    }
+  ],
+  "summary": {
+    "series_count": 3,
+    "unit_count": 21
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-x-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/structure/provenance.die-philosophie-im-tragischen-zeitalter-der-griechen.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.die-philosophie-im-tragischen-zeitalter-der-griechen.de-naumann-1896-volume-10.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}
