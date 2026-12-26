@@ -77,6 +77,9 @@
   .al-tray{bottom:calc(110px + var(--ps-nav,0px))}
   #tree[data-sheet=peek]:not([data-column=overview]) .al-tray{bottom:calc(170px + var(--ps-nav,0px))}
   #tree[data-sheet=open] .al-tray{bottom:calc(120px + min(44dvh,420px) + var(--ps-nav,0px))}
+  /* A finished background read need not cover a name above the card.
+     Leave running work, failures and the opened task list in reach. */
+  #tree[data-sheet=open]:is([data-column=node],[data-column=edge]) .al-tray[data-running=false]:has(.al-tray-list[hidden]):not(:has([data-state=failed])){display:none}
   #tree:is([data-sheet=full],[data-column=personal]) .al-tray{bottom:calc(64px + var(--ps-nav,0px))}
   #tree:is([data-sheet=full],[data-column=personal]) .al-tray[data-running=false]{display:none}
 }
