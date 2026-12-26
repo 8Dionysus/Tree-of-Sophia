@@ -1,0 +1,92 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-die-zukunft-1895-preface-3",
+  "work_ref": "tos.work.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+  "expression_ref": "tos.expression.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-die-zukunft-1895-preface-3",
+  "edition_ref": "tos.edition.die-zukunft.band-10.berlin-o-haering-1895",
+  "witness": {
+    "item_ref": "tos.item.die-zukunft.band-10.berlin-o-haering-1895.internet-archive-google-michigan-scan-pdf",
+    "file_ref": "tos.file.sha256.bf8ccf8b16a5952574b1505f34390ee93104feb84ae52d10550cf9593ab3e6e9",
+    "container": "paged_file",
+    "inventory_profile": "pdf_pages_v1",
+    "page_count": 642,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/resource-inventory.json",
+      "sha256": "55016bd11d3782d8ba50067f376d295c990170f7a24ddfa5f9d3d16b11540c2b"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/rights.json",
+      "sha256": "7b02930c7998d6f088c5f398bc48d5b0852bfb0fba4286b53abffde82d7fe80e"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 617,
+    "end_page": 626,
+    "basis": "The preface runs from its title on printed page 599 to the author's name on page 608."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "der-griechische-staat",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 617,
+      "end_page": 626,
+      "instalments": [
+        {
+          "start_page": 617,
+          "end_page": 626,
+          "printed_page": "599",
+          "issue": {
+            "date": "1895-03-30"
+          }
+        }
+      ],
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Der griechische Staat",
+          "source_page": 617,
+          "printed_page": "599",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-die-zukunft-1895-preface-3.der-griechische-staat.unit-1.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "The note at the foot of printed page 599",
+      "reason": "It is by the journal and says what the essay belongs to."
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "unit_count": 1
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/structure/provenance.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-die-zukunft-1895-preface-3.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

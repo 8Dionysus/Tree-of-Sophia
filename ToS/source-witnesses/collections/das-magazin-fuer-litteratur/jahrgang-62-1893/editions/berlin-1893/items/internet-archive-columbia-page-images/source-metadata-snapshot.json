@@ -1,0 +1,71 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-26T18:42:29Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Internet Archive metadata, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; Poppler 26.08.0"
+  },
+  "target": "Das Magazin für Litteratur, 62. Jahrgang, Berlin 1893",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4676251-6",
+    "gnd": "4676251-6",
+    "metadata_license": "CC0 1.0"
+  },
+  "internet_archive_record": {
+    "identifier": "ldpd_11897896_062",
+    "identifier_ark": "ark:/13960/t4qk22s05",
+    "item_page_url": "https://archive.org/details/ldpd_11897896_062",
+    "metadata_url": "https://archive.org/metadata/ldpd_11897896_062",
+    "metadata_response_sha256": "8efe5d2b2cf852219e85fa30741898d9f44d1761cbb9aaf9cda88aa80f9592bc",
+    "public_date": "2016-05-04 21:23:12",
+    "title": "Das Magazin: monatsschrift für literatur, kunst und kultur",
+    "date_as_catalogued": "1893",
+    "contributor": "Columbia University Libraries",
+    "image_count": 856,
+    "declared_source": null,
+    "declared_rights": null,
+    "declared_rights_url": null,
+    "image_url": "https://archive.org/download/ldpd_11897896_062/page/n{image}.jpg"
+  },
+  "copy_in_hand": {
+    "library": "Columbia University Libraries",
+    "library_evidence": "contributor field of the Internet Archive's record; the head of the issue carries the stamp of the library of the German casino in Prague"
+  },
+  "files_held": {
+    "images": 5,
+    "first_image": 836,
+    "last_image": 840,
+    "byte_size": 25344553,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "d84ad5680b9280676f57261c1e0f682326f511910252f8e50f8247a88f555f68",
+    "every_image_decoded": true
+  },
+  "title_page_as_read": {
+    "image": 836,
+    "what_it_is": "Head of the issue",
+    "lines": [
+      "Das Magazin für Litteratur",
+      "1832 begründet von Joseph Lehmann",
+      "Herausgegeben von Otto Neumann-Hofer",
+      "Union Deutsche Verlags-Gesellschaft Berlin u. Stuttgart",
+      "62. Jahrgang.",
+      "Berlin, den 30. Dezember 1893.",
+      "Nr. 52."
+    ],
+    "year": "1893",
+    "year_read_from": "head of issue 52, 30 December 1893; the title page of the volume is not held"
+  },
+  "issues_as_read": [
+    {
+      "number": "52",
+      "date": "1893-12-30"
+    }
+  ],
+  "layout": {
+    "image_minus_printed_page": 11,
+    "missing_printed_pages": []
+  },
+  "limits": "The title page, the heads of the issues and the layout were read by a model. No page image and no text of the work is kept here."
+}
