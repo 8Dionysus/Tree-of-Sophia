@@ -1,0 +1,98 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-26T05:22:38Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Library manifest, viewer, catalogue record and a reading of the page images",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow"
+  },
+  "target": "Nietzsche's Werke, Zweite Abtheilung, Band X, Leipzig, C. G. Naumann, 1896",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/1149417102 and https://d-nb.info/gnd/4469917-7",
+    "gnd": "1149417102; 4469917-7",
+    "metadata_license": "CC0 1.0"
+  },
+  "library_record": {
+    "holding_institution": "Wien, Österreichische Nationalbibliothek",
+    "shelfmark": "392167-B.10 NEU MAG",
+    "digital_object": "1322FB9C",
+    "barcode": "+Z280653404",
+    "catalogue_number": "AC03856658",
+    "title_as_displayed": "Nietzsche's Werke. Zweite Abtheilung, Band X: Schriften und Entwürfe 1872 bis 1876",
+    "published": "Leipzig, C. G. Naumann, 1896",
+    "extent": "IV, 478 S.",
+    "viewer_url": "https://viewer.onb.ac.at/1322FB9C",
+    "citation_url": "https://data.onb.ac.at/rep/1322FB9C",
+    "manifest_url": "https://api.onb.ac.at/iiif/presentation/v3/manifest/1322FB9C",
+    "manifest_sha256": "e3b6a1c95ce5cb747fde0c99b6fd28e65afca76306360442f0ba64c38c24473a",
+    "image_url": "https://iiif.onb.ac.at/images/ABO/Z280653404/{image:08d}/full/full/0/native.jpg",
+    "images_in_volume": 504,
+    "digitized_by": "Google, for the Austrian National Library"
+  },
+  "declared_rights": {
+    "statement": "No Copyright - Non-Commercial Use Only",
+    "statement_url": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+    "stated_in": "https://api.onb.ac.at/iiif/presentation/v3/manifest/1322FB9C",
+    "commercial_restriction_ends": "2040-11-10"
+  },
+  "files_held": {
+    "images": 504,
+    "first_image": 1,
+    "last_image": 504,
+    "byte_size": 193693295,
+    "media_type": "image/jpeg",
+    "fixity_list_sha256": "bd72e8a11359982a549eeffb9e8c3129098ddab45fe49a5cdbf71c9f807f2796",
+    "every_image_decoded": true,
+    "pixel_sizes_equal_manifest": true
+  },
+  "title_page_as_read": {
+    "image": 9,
+    "lines": [
+      "Friedrich Nietzsche",
+      "Werke, Band X.",
+      "Schriften und Entwürfe",
+      "1872 bis 1876:",
+      "Die Philosophie im tragischen Zeitalter der Griechen.",
+      "Über Wahrheit und Lüge im aussermoralischen Sinne. Der Philosoph.",
+      "Die Philosophie in Bedrängniss.",
+      "Nachträge und Vorarbeiten zu den Unzeitgemässen Betrachtungen.",
+      "Prometheus.",
+      "Einzelne Gedanken und Entwürfe.",
+      "LEIPZIG",
+      "Druck und Verlag von C. G. Naumann",
+      "1896."
+    ]
+  },
+  "layout": {
+    "image_minus_printed_page": 18,
+    "missing_printed_pages": []
+  },
+  "editor_postscript_as_read": {
+    "images": [
+      471,
+      496
+    ],
+    "signed": "Fritz Koegel, Naumburg, end of October 1895",
+    "editor_of_the_volume": "Fritz Koegel",
+    "sources_the_editor_names": {
+      "Die Philosophie im tragischen Zeitalter der Griechen": {
+        "pages 3 to 89": "Nietzsche's own fair copy, worked out in the first months of 1873, compared with a copy by Baumgartner that Nietzsche corrected",
+        "page 1": "a first preface of autumn 1875, written into Baumgartner's copy",
+        "page 2": "a later preface, dictated to his mother in the winter of 1879/80",
+        "pages 90 to 94, 105 to 106 and 132 to 133": "beginnings, thoughts and plans of 1873 for the philosophers after Anaxagoras",
+        "pages 94 to 131": "the lecture notebook of summer 1872, put in by the editor for the chapters Nietzsche did not write, with some of its passages left out",
+        "pages 133 to 157": "thoughts of 1872 to 1873 and drafts of autumn 1875"
+      },
+      "Über Wahrheit und Lüge im aussermoralischen Sinne": {
+        "pages 161 to 179": "the first draft of early 1873, compared with a fair copy by another hand that Nietzsche looked through",
+        "pages 180 to 198": "notes of the first stage, put together by the editor after Nietzsche's plan"
+      }
+    },
+    "first_prints_the_editor_names": {
+      "the introduction to Die Philosophie im tragischen Zeitalter der Griechen": "Die Zukunft, 3 November 1894",
+      "its chapter on Heraclitus": "Die Zukunft, 5 October 1895"
+    }
+  },
+  "limits": "The title page and the layout were read by a model. No page image and no text of the work is kept here."
+}

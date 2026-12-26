@@ -47,6 +47,10 @@ beside the `provenance.jsonl` of its own event.
 - The batch of [2026-12-25-antichrist-correction](friedrich-nietzsche/first-publication/2026-12-25-antichrist-correction/work-chronology-claims.jsonl)
   corrects the July claim about *Der Antichrist*, which calls the edition of 1895
   posthumous.
+- The batch of [2026-12-26-vienna](friedrich-nietzsche/first-publication/2026-12-26-vienna/work-chronology-claims.jsonl)
+  holds two Works read from page images of the Austrian National Library:
+  *Die Philosophie im tragischen Zeitalter der Griechen* and *Über Wahrheit und
+  Lüge im aussermoralischen Sinne*, both from volume X of the works, 1896.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:
