@@ -183,9 +183,16 @@ export function createCoreView({core,materialTitle,renderings=null,locale,fragme
     const note=resolveLocale(locale())==='ru'?tr(record.assessment?.reason):'';
     const review=!reason&&!!note;
     const kind=record.admission==='rejected'?'rejected':record.status;
-    const other=tr(record.assessment?.counter_reading);
+    const counter=record.assessment?.counter_reading,other=tr(counter);
+    // The same sentence can be supported by a different selection of places.
+    let alternative=other;
+    if(other&&other===(reason||note)){
+      const first=readingGrounds(record.cite,record.grounds,record.sense?.cite);
+      const second=readingGrounds(counter.cite,counter.grounds);
+      if(!second.length||first.length===second.length&&readingGrounds(first,second).length===first.length)alternative='';
+    }
     return {reason:reason||note,kind:review?readingWord('review',locale()):kind?t(kind):'',review,
-      note:reason&&note!==reason?note:'',alternative:other!==(reason||note)?other:''};
+      note:reason&&note!==reason?note:'',alternative};
   }
   // A path's intermediate terms and its actual places travel together. The
   // subject and object alone are already named by the sentence above it.
@@ -216,6 +223,7 @@ export function createCoreView({core,materialTitle,renderings=null,locale,fragme
     const places=readingGrounds(record.cite,record.grounds,record.sense?.cite,answer===preview.reason?record.answer?.cite:null);
     const counter=preview.alternative?{
       text:preview.alternative,places:readingGrounds(other.cite,other.grounds),
+      label:preview.reason===preview.alternative?readingWord('otherGrounds',locale()):null,
       lang:!other.en&&other.ru?'ru':null,
     }:null;
     return {...preview,places,counter,answer};

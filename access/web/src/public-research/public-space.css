@@ -1481,6 +1481,7 @@ body:has(:is(.rm-reader,.ps-media-viewer)[open]) #tos-app-shell{--tos-strip-visi
 #tree .ps-ground-step[aria-pressed=true]::before{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
 #tree .ps-ground-meta{gap:2px 10px;margin:5px 0 0}
 #tree .ps-ground-address{color:var(--ps-gold)}
+#tree .ps-fragment-context{min-height:32px;padding:2px 0;color:var(--ps-gold-soft);font:13px/1.4 var(--ps-sans);text-decoration:underline;text-underline-offset:3px}
 #tree .ps-ground-voice{color:var(--ps-text)}
 #tree .ps-ground-terms{color:var(--ps-gold-soft);margin-inline-start:auto}
 #tree .ps-grounded .ps-fragment{margin-bottom:4px}

@@ -1,11 +1,16 @@
 // The argument, its places, and a competing reading belong to the link.
 // A neighbouring node's quotations do not establish a relation by themselves.
 import {resolveLocale} from './locale.mjs';
-import {fingerprintOf,passageAddress,WORK} from './bench/place.mjs';
+import {fingerprintOf,locateQuotation,passageAddress,rangeOf,WORK} from './bench/place.mjs';
 
 const words={
   why:['Почему связаны','Why they are linked','Por qué se relacionan','Warum sie zusammenhängen','关联缘由'],
   counter:['Другое прочтение','Another reading','Otra lectura','Andere Lesart','另一种解读'],
+  otherGrounds:['Другие опоры','Other passages','Otros pasajes','Andere Belege','其他依据'],
+  sharedSource:['Общая опора','Shared passage','Pasaje común','Gemeinsamer Beleg','共同依据'],
+  onlyHere:['Только здесь','Only here','Sólo aquí','Nur hier','仅此处'],
+  expandPassage:['Весь отрывок','Full passage','Pasaje completo','Ganze Textstelle','完整段落'],
+  toQuote:['К цитате','Back to quote','Volver a la cita','Zum Zitat','返回引文'],
   two:['Два прочтения','Two readings','Dos lecturas','Zwei Lesarten','两种解读'],
   allEnds:['Все связанные узлы','All connected nodes','Todos los nodos relacionados','Alle verbundenen Knoten','所有关联节点'],
   filter:['Выбрать узел или показать связи с двумя прочтениями','Choose a node or show links with two readings','Elegir un nodo o ver relaciones con dos lecturas','Knoten wählen oder Verbindungen mit zwei Lesarten anzeigen','选择节点或查看有两种解读的关联'],
@@ -61,13 +66,29 @@ export const readingGrounds=(...groups)=>uniqueBy(focusKey,groups);
 // A saved visit and the card must agree on the exact authored words. The
 // ordinal is only for display, and two matching selectors are ambiguous.
 function readingSteps(cases){
-  return cases.map(({places},side)=>places.map((cite,i)=>{
-    const key=focusKey(cite),token=side+'-'+fingerprintOf(key).split(':')[1].padStart(8,'0');
-    return {cite,key,token,side,i};
-  }));
+  return cases.map(({places},side)=>{
+    const entries=places.map(cite=>{
+      const key=focusKey(cite),token=side+'-'+fingerprintOf(key).split(':')[1].padStart(8,'0');
+      return {cite,key,token,side};
+    });
+    // The answer can cite the whole paragraph that supplies a quotation.
+    // Keep its address, but count it once. Never choose between two quotes.
+    const steps=entries.filter(entry=>{
+      if(entry.cite.q)return true;
+      const quotes=entries.filter(g=>g.cite.q&&placeKey(g.cite)===entry.key);
+      if(quotes.length!==1)return true;
+      quotes[0].passage=entry;
+      return false;
+    });
+    steps.forEach((g,i)=>{
+      g.i=i;
+      if(g.passage){g.passage.i=i;g.passage.whole=true;}
+    });
+    return steps;
+  });
 }
 function savedStep(lists,token){
-  const matches=lists.flat().filter(g=>g.token===token);
+  const matches=lists.flat().flatMap(g=>g.passage?[g,g.passage]:[g]).filter(g=>g.token===token);
   return matches.length===1?matches[0]:null;
 }
 const alignedCases=cases=>cases.every(c=>c.places.length&&c.places.every(p=>p.w===WORK&&p.c&&p.u));
@@ -77,7 +98,8 @@ export function readingVisit({places,counter},ground){
   const lists=readingSteps(cases),step=savedStep(lists,ground.replace(/-de$/,''));
   if(!step)return null;
   const twin=lists[1-step.side]?.[step.i];
-  return {...step,total:lists[step.side].length,original:ground.endsWith('-de'),shared:twin?.key===step.key};
+  const sameLabel=twin?.key===step.key||!!step.cite.q&&step.cite.q===twin?.cite.q;
+  return {...step,total:lists[step.side].length,original:ground.endsWith('-de'),sameLabel,label:step.side?counter.label:null};
 }
 
 const el=(tag,cls,text)=>{
@@ -114,29 +136,54 @@ function followGrounds(box,cases,fragments,locale,link){
   meta.setAttribute('aria-live','polite');
   section.append(steps,meta,body);box.append(section);
   const lists=readingSteps(cases);
-  const chosen=[0,0];
+  const chosen=lists.map(list=>list[0]);
+  const sameClaim=cases.length===2&&cases[1].text===cases[0].text;
+  const common=word(sameClaim?'sharedSource':'both');
+  const matches=(a,b)=>a.key===b.key||a.position&&a.position===b.position;
   let side,active,original=false;
   function role(ground){
     const others=lists[1-side];
     if(!others?.length)return '';
-    if(others.some(g=>g.key===ground.key))return word('both');
-    return others.some(g=>placeKey(g.cite)===placeKey(ground.cite))?word('same'):word('only');
+    if(others.some(g=>matches(g,ground)))return common;
+    return others.some(g=>placeKey(g.cite)===placeKey(ground.cite))?word('same'):word(sameClaim?'onlyHere':'only');
   }
-  function focus(i,reveal='words'){
-    const list=lists[side],ground=list[i];
-    chosen[side]=i;
-    for(const g of list)g.button.setAttribute('aria-pressed',String(g===ground));
-    const shared=role(ground),label=el('span','ps-ground-role',shared);
+  function describe(g){
+    const label=role(g);
+    const name=[word('ground')+' '+(g.i+1)+' / '+lists[side].length,g.cite.c,label,g.cite.q].filter(Boolean).join(' · ');
+    g.button.setAttribute('aria-label',name);g.button.title=name;
+    if(label===common)g.button.dataset.shared='';
+    return label;
+  }
+  // Equal words may occur twice. Only agree across different source ranges
+  // once each quotation resolves to the same offsets in the original.
+  function align(step,chapter){
+    if(!step.cite.q||!lists[1-side]||step.position)return;
+    const candidates=lists[1-side].filter(g=>g.key!==step.key&&g.cite.c===step.cite.c&&g.cite.q===step.cite.q);
+    if(!candidates.length)return;
+    for(const g of [step,...candidates]){
+      const exact=locateQuotation(g.cite,chapter),range=exact&&rangeOf(exact,chapter);
+      if(range)g.position=JSON.stringify([g.cite.c,range]);
+    }
+  }
+  function focus(ground,reveal='words'){
+    const list=lists[side],{i}=ground,step=list[i];
+    chosen[side]=ground;
+    for(const g of list)g.button.setAttribute('aria-pressed',String(g===step));
+    const label=el('span','ps-ground-role',role(step));
     const address=el('span','ps-ground-address',ground.cite.c);
     meta.replaceChildren(address,label);
-    const point={side,i,reveal,cite:ground.cite,claim:cases[side].text,places:cases[side].places,original,
-      id:link.id,title:link.title,label:side?word('counter'):word('why'),
-      alternative:cases[1-side]?.text,limit:side?'':link.limit,
-      returnTo(index){if(point===active&&list[index]&&i!==index)focus(index);},
+    const places=list.map(g=>(g===step?ground:g).cite);
+    const point={side,i,reveal,cite:ground.cite,claim:cases[side].text,places,original,within:ground.whole?step.cite:null,
+      id:link.id,title:link.title,label:cases[side].label||word(side?'counter':'why'),
+      alternative:sameClaim?'':cases[1-side]?.text,limit:side?'':link.limit,
+      returnTo(index){if(point===active&&list[index]&&i!==index)focus(list[index]);},
+      togglePassage:step.passage?()=>{if(point===active)focus(ground.whole?step:step.passage,'context');}:null,
       token:ground.token,
       resolved(cite,chapter){
         if(active!==point)return;
         point.cite=cite;
+        align(step,chapter);
+        if(step.position)label.textContent=describe(step);
         address.textContent=passageAddress(cite,chapter);
         const {voice,stars,terms}=link.context(cite,chapter);
         if(voice)meta.append(el('span','ps-ground-voice',word('voices')+' · '+voice));
@@ -152,14 +199,18 @@ function followGrounds(box,cases,fragments,locale,link){
   function select(at,notify){
     const list=lists[at];
     if(side!==at&&active){
-      const previous=lists[side][chosen[side]];
-      const same=list.findIndex(g=>g.key===previous.key);
-      if(same>=0)chosen[at]=same;
+      const previous=lists[side][chosen[side].i];
+      const same=list.find(g=>matches(g,previous));
+      if(same)chosen[at]=same;
       else{
         // If this reading quotes other words of the same passage, show
         // them directly. Several possible matches need the reader's choice.
         const beside=list.filter(g=>placeKey(g.cite)===placeKey(previous.cite));
-        if(beside.length===1)chosen[at]=list.indexOf(beside[0]);
+        if(beside.length===1)chosen[at]=beside[0];
+        else if(sameClaim&&!beside.length){
+          const chapter=list.filter(g=>g.cite.c===previous.cite.c);
+          if(chapter.length===1)chosen[at]=chapter[0];
+        }
       }
     }
     side=at;
@@ -172,14 +223,12 @@ function followGrounds(box,cases,fragments,locale,link){
         group.append(el('span','',cite.c));steps.append(group);
       }
       const button=el('button','ps-ground-step',String(i+1));button.type='button';
-      const name=[word('ground')+' '+(i+1)+' / '+list.length,cite.c,role(ground),cite.q].filter(Boolean).join(' · ');
-      button.setAttribute('aria-label',name);button.title=name;
-      if(role(ground)===word('both'))button.dataset.shared='';
+      ground.button=button;
+      describe(ground);
       button.addEventListener('click',()=>{
-        if(chosen[side]!==i)focus(i);
+        if(chosen[side]!==ground)focus(ground);
         else{active.reveal='words';link.reveal?.(active);link.change?.(active);}
       });
-      ground.button=button;
       group.append(button);
     });
     steps.hidden=list.length===1;
@@ -189,7 +238,7 @@ function followGrounds(box,cases,fragments,locale,link){
     const step=savedStep(lists,saved?.token);
     if(!step)return false;
     if(active?.token!==saved.token||original!==!!saved.original){
-      chosen[step.side]=step.i;original=!!saved.original;
+      chosen[step.side]=step;original=!!saved.original;
       active=null;choose(step.side,false);
     }
     if(saved.reveal){active.reveal=saved.reveal==='layout'?'layout':'words';link.reveal?.(active);}
@@ -218,7 +267,7 @@ export function appendReading(parent,{reason,places=[],counter,path,review,title
   if(counter?.text){
     const options=el('div','ps-reading-options'),other=el('div','ps-reading-case');
     const language=counter.lang&&counter.lang!==resolveLocale(locale)?' · '+counter.lang.toUpperCase():'';
-    const buttons=[heading,readingWord('counter',locale)+language].map(label=>el('button','',label));
+    const buttons=[heading,(counter.label||readingWord('counter',locale))+language].map(label=>el('button','',label));
     const claim=el('p','ps-reading-claim',counter.text);
     if(counter.lang)claim.lang=counter.lang;
     other.append(claim);

@@ -426,6 +426,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
     // Only the link owns steps. Both pass their own range to the reader.
     const cited=formula||!!ground;
     const exact=cited&&source.q?locateQuotation(source,data):null;
+    const within=ground?.within&&locateQuotation(ground.within,data);
     const cite=exact??source;
     ground?.resolved(cite,data);
     const {primary,alternate}=readingLanguages(locale());
@@ -440,6 +441,7 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         const note=el('p','ps-ground-uncertain',readingWord('uncertain',locale())+' · ');note.append(phrase);figure.append(note);
       }
       if(cited&&omitted.length)figure.append(el('p','ps-ground-uncertain',readingWord('omitted',locale())));
+      let moreContext=false;
       for(const language of showing){
         const fragment=fragmentOf(cite,data,language);if(!fragment)continue;
         if(cited&&fragment.partial)figure.append(el('p','ps-ground-uncertain',readingWord('partial',locale())));
@@ -449,12 +451,29 @@ export function createFragments({profile='zarathustra',locale,t,provider=null,op
         if(exact){
           const context=fragmentOf(source,data,language);
           const short=context?.units.reduce((n,u)=>n+u.to-u.from,0)<=LIMIT;
+          if(!short&&exact!==source)moreContext=true;
           quote.append(...fragmentNodes(short?context:fragment,language,cite.c,fragment));
-        }else quote.append(...clip(fragmentNodes(fragment,language,cite.c)).nodes);
+        }else if(ground?.within){
+          // A legacy whole-passage link still opens without emphasis when
+          // the quotation fills that entire passage.
+          const highlight=within&&within!==ground.within?fragmentOf(within,data,language):null;
+          quote.append(...fragmentNodes(fragment,language,cite.c,highlight));
+        }else{
+          const nodes=fragmentNodes(fragment,language,cite.c);
+          const excerpt=clip(nodes);
+          if(excerpt.clipped)moreContext=true;
+          quote.append(...excerpt.nodes);
+        }
         const caption=el('figcaption','ps-fragment-cite');caption.append(el('span','ps-fragment-source',captionFor(data,language,info)));
         figure.append(quote,caption);
       }
       const tools=el('div','ps-fragment-tools');
+      if(ground?.togglePassage&&(ground.within||moreContext)){
+        const toggle=button(readingWord(ground.within?'toQuote':'expandPassage',locale()),'text-button ps-fragment-context');
+        toggle.addEventListener('click',ground.togglePassage);
+        figure.prepend(toggle);
+        if(ground.reveal==='context')toggle.focus({preventScroll:true});
+      }
       const other=alternate&&!omitted.length?(showing.includes(alternate)?primary:[alternate]):null;
       if(other){
         const original=exact&&exact!==source?readingWord('exactWords',locale()):words('fragmentOriginal');

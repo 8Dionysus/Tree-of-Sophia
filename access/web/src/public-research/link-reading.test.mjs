@@ -45,8 +45,8 @@ it('keeps two quotations from one paragraph distinct across readings, book order
     expect(readingVisit({...reading,counter:null},saved.token)).toBeNull();
     expect(readingVisit({...reading,counter:{text:'B',places:[what,what]}},saved.token)).toBeNull();
     const shared=readingVisit({...reading,places:[what]},saved.token.replace(/^1-/,'0-'));
-    expect(shared).toMatchObject({side:0,shared:false});
-    expect(readingVisit({places:[what],counter:{text:'B',places:[what]}},saved.token).shared).toBe(true);
+    expect(shared).toMatchObject({side:0,sameLabel:false});
+    expect(readingVisit({places:[what],counter:{text:'B',places:[what]}},saved.token).sameLabel).toBe(true);
     await map.open({ground:view.current,passage:view.current.cite},()=>false);
     expect(map.isOpen()).toBe(false);
     await map.open({ground:view.current,passage:view.current.cite});
@@ -66,6 +66,38 @@ it('keeps two quotations from one paragraph distinct across readings, book order
     expect(back.restore({token:'1-invalid'})).toBe(false);
     expect(back.current.i).toBe(1);
   }finally{map.dispose();contextActions.dispose();fragments.dispose();host.remove();}
+});
+
+it('keeps a whole passage address inside one step and recognises the same words in narrower grounds',async()=>{
+  const chapter=await loadChapter('I.07'),units=chapter.units.de,q='die Ausnahme';
+  const unit=units.find(u=>u.raw.includes(q));
+  const passage={w:WORK,c:chapter.key,u:[units[0].id,units.at(-1).id]};
+  const quote={...passage,q},narrow={...quote,u:[unit.id,unit.id]};
+  const locale=()=>'de',fragments=createFragments({locale,t:key=>key}),host=document.createElement('div');
+  const link={context:()=>({})};
+  document.body.append(host);
+  try{
+    const old=appendReading(host,{places:[passage],link},fragments,locale).snapshot();
+    host.replaceChildren();
+    const basis={places:[quote,passage],counter:{text:'B',places:[narrow]},link};
+    const reader=appendReading(host,basis,fragments,locale);
+    const toggle=()=>host.querySelector('.ps-fragment-context');
+    await vi.waitFor(()=>expect(toggle()).toBeTruthy());
+    expect(reader.current.places).toEqual([quote]);
+    expect(host.querySelector('.ps-ground-step').hasAttribute('data-shared')).toBe(true);
+    const exact=reader.snapshot();
+    expect(readingVisit(basis,old.token)).toMatchObject({whole:true,i:0,total:1});
+    toggle().click();
+    expect(reader.snapshot()).toEqual(old);
+    await vi.waitFor(()=>expect(host.querySelector('.ps-fragment-text mark')?.textContent).toBe(q));
+    expect(host.querySelector('.ps-fragment-text').textContent.length).toBeGreaterThan(720);
+    toggle().click();
+    expect(reader.snapshot()).toEqual(exact);
+    expect(reader.restore(old)).toBe(true);
+    expect(reader.current.places).toEqual([passage]);
+    host.querySelector('.ps-reading-options button:last-child').click();
+    expect(reader.current.places).toEqual([narrow]);
+  }finally{fragments.dispose();host.remove();}
 });
 
 it('shows the words cited by a node inside their paragraph and passes the same words to its reading map',async()=>{

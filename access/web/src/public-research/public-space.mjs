@@ -2301,7 +2301,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
         const start=section.getBoundingClientRect().top;
         const excerpt=quote.getBoundingClientRect(),room=bottom-top;
         const end=section.querySelector('.ps-fragment-map')?.getBoundingClientRect().bottom??excerpt.bottom;
-        const refit=focus.reveal==='layout';
+        const refit=focus.reveal==='layout'||focus.reveal==='context';
         followLayout=true;
         if(start>=top&&end<=bottom)return;
         if(!refit&&start<top)return;

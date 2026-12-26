@@ -263,12 +263,14 @@ export function mountResearchExperience({root,header,profile,locale=()=> 'ru',in
     const visit=readingVisit(space.coreView.linkReadings(item.record),entry.ground);
     if(!visit)return;
     const {side,i,total,cite}=visit,word=key=>readingWord(key,locale()),step=(i+1)+'/'+total;
-    const reading=word(side?'counter':'why');
+    const reading=visit.label||word(side?'counter':'why');
     const label=({address=cite.c,translation}={})=>{
-      const text=translation||(cite.q?'DE · '+cite.q:'');
-      const line=step+' · '+(text?claimLine(text.trim().replace(/\s+/g,' '),112):address);
+      const text=visit.whole?word('expandPassage'):translation||(cite.q?'DE · '+cite.q:'');
+      const excerpt=text?claimLine(text.trim().replace(/\s+/g,' '),112):'';
+      const line=total===1?[address,excerpt].filter(Boolean).join(' · '):step+' · '+(excerpt||address);
       // Both readings can start with exactly the same words.
-      show(visit.shared?reading+' · '+line:line,[word('ground')+' '+line,reading,text&&address,title(item)].filter(Boolean).join(' · '));
+      const display=visit.sameLabel?reading+' · '+line:line;
+      show(display,[word('ground')+' '+display,!visit.sameLabel&&reading,total>1&&text&&address,title(item)].filter(Boolean).join(' · '));
     };
     label();
     space.fragments?.visitWords?.(visit)?.then(label,()=>{}); // Keep the authored wording if the chapter failed.
