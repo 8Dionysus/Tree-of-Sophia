@@ -1,0 +1,30 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "BA",
+ "stratum": "1903",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-naumann-1903-volume-9",
+   "path": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1903/editions/leipzig-c-g-naumann-1903/items/internet-archive-dli-osmania-scan-pdf/structure/ueber-die-zukunft-unserer-bildungsanstalten.unit-page-map.json",
+   "sha256": "9ec2bf16d6ed4bd19b23b0ab8c9568e70bbbb5bb91975a7999336bca30a904e0",
+   "revision": "5bf7fbb863f88062dc24305d6f8c4eb4ca108003"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1903",
+  "first": true,
+  "claim": "tos.claim.edition.nietzsches-werke-band-9-naumann-1903.first-publication-of-parts",
+  "item": "tos.item.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1903.internet-archive-dli-osmania-scan-pdf",
+  "epistemic_status": "inferred",
+  "review_status": "unreviewed"
+ },
+ "covers": "headed",
+ "review": {
+  "authority": "proposed_unreviewed",
+  "human": false
+ },
+ "units": [
+  "BA-einleitung-1"
+ ]
+}

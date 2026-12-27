@@ -1,0 +1,47 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "BA",
+ "print": "1894",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.jahrgang-63",
+   "path": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/structure/ueber-die-zukunft-unserer-bildungsanstalten.unit-page-map.json",
+   "sha256": "df392c8390810cb0a5200b9c414698292e70a9c721edb596aa54d0bba97d2e66",
+   "revision": "5bf7fbb863f88062dc24305d6f8c4eb4ca108003"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.das-magazin-fuer-litteratur.jahrgang-63.berlin-1894",
+  "first": true,
+  "claim": "tos.claim.work.ueber-die-zukunft-unserer-bildungsanstalten.first-publication-chronology",
+  "stages": [
+   "lecture_1_ends_lecture_2_begins",
+   "lecture_2_goes_on",
+   "lecture_2_ends",
+   "lecture_3_begins",
+   "lecture_3_ends",
+   "lecture_4_begins",
+   "lecture_4_ends",
+   "lecture_5_begins",
+   "lecture_5_goes_on",
+   "lecture_5_ends",
+   "preface_first_print"
+  ],
+  "item": "tos.item.das-magazin-fuer-litteratur.jahrgang-63.berlin-1894.internet-archive-google-princeton-scan-pdf",
+  "epistemic_status": "reported",
+  "review_status": "unreviewed"
+ },
+ "covers": "headed",
+ "review": {
+  "authority": "proposed_unreviewed",
+  "human": false
+ },
+ "units": [
+  "BA-2",
+  "BA-3",
+  "BA-4",
+  "BA-5",
+  "BA-vorrede-1"
+ ]
+}

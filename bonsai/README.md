@@ -492,12 +492,18 @@ the Tree's claim of first publication names that edition as a stage — and its
 first print in words alone, the witness also gives `title_page`, the edition's
 own claim of its title-page year by which the stand matched the two. A work
 joined from books printed apart lists them as `parts`, each with a siglum of its
-own (`MA-II-VM`), its Tree work, witness, dating and addresses. Parts that a later
+own (`MA-II-VM`), its Tree work, witness, dating and addresses. A work that first
+came out in parts, in the issues of a journal or one piece at a time, lists the
+editions that printed them as `prints`
+([TOS-D-0114](../docs/decisions/TOS-D-0114-works-first-printed-in-parts.md)): each has
+the year of the print as its `id`, a label, a witness that cites the work's claim of
+first publication with the stages it stands for, a dating and an address file. The
+work then has only a dating, from the first print to the last. Parts that a later
 edition printed first are the work's `strata`: each has the year of that print as
 its `id`, a label, a witness that cites the edition's own claim of those parts
 ([TOS-D-0111](../docs/decisions/TOS-D-0111-unit-maps-and-parts-printed-first-later.md)),
-a dating and the address file `addresses/<siglum>-<id>.json`. A unit stands in one
-list only. `nachlass` keys
+a dating and an address file. The address file of a print or a stratum is
+`addresses/<siglum>-<id>.json`. A unit stands in one list only. `nachlass` keys
 each notebook group (`NF-1881,11`) with its year, number, branch and dating; `rings` hold what the stand keeps apart: a declared ring
 names its sigla, a gap says what the edition does not hold, an exclusion says
 why. `branches` are derived from the edition's own divisions, for Nietzsche the

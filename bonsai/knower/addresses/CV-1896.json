@@ -1,0 +1,37 @@
+{
+ "schema": "tos.bonsai.oeuvre.addresses.v1",
+ "siglum": "CV",
+ "print": "1896",
+ "kind": "work",
+ "source": {
+  "tree": {
+   "record": "tos.source-unit-page-map.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-naumann-1896-volume-9-prefaces-2-4-5",
+   "path": "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/structure/fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.unit-page-map.json",
+   "sha256": "5f8e4c3e9567b67eaf6d3468c9718c9a256709690a05fc138cda6e220fdd05dc",
+   "revision": "5bf7fbb863f88062dc24305d6f8c4eb4ca108003"
+  }
+ },
+ "witness": {
+  "edition": "tos.edition.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1896",
+  "first": true,
+  "claim": "tos.claim.work.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.first-publication-chronology",
+  "stages": [
+   "preface_2_first_print",
+   "preface_4_first_print",
+   "preface_5_first_print"
+  ],
+  "item": "tos.item.friedrich-nietzsche.nietzsches-werke-band-9.leipzig-c-g-naumann-1896.onb-abo-page-images",
+  "epistemic_status": "reported",
+  "review_status": "unreviewed"
+ },
+ "covers": "headed",
+ "review": {
+  "authority": "proposed_unreviewed",
+  "human": false
+ },
+ "units": [
+  "CV-homers-wettkampf-1",
+  "CV-zukunft-unserer-bildungsanstalten-1",
+  "CV-schopenhauerische-philosophie-1"
+ ]
+}

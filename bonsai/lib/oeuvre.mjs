@@ -23,6 +23,11 @@
 // A work the author joined from books printed apart (Menschliches II) lists them as `parts`, each with a
 // siglum of its own (`MA-II-VM`), its Tree work, witness, dating and address file; the whole then has none.
 //
+// A work that first came out in parts (the lectures in the issues of a journal, the five prefaces one by one)
+// lists the editions that printed them as `prints` (TOS-D-0114). A print is named by its year and has its own
+// witness, dating and address file (`addresses/<siglum>-<id>.json`). The work then has a dating, the span from the
+// first print to the last, and no witness or address file beside its prints.
+//
 // Parts a later edition printed first (the fifth book, the preface and the songs of Die fröhliche
 // Wissenschaft, 1887) are the work's `strata`. A stratum has its own witness, dating and address file
 // (`addresses/<siglum>-<id>.json`), and its witness cites the edition's own claim of the parts it printed
@@ -49,8 +54,8 @@ const SIGLUM=/^[A-Z][A-Za-z]*(?:-[A-Z][A-Za-z]*)*$/;
 const GROUP=/^NF-(\d{4}),(\d{1,2})$/;
 const ENTRY=/^[A-Z][A-Za-z]*(?:-[A-Za-z0-9]+)*(?:,\d{1,2})?$/;
 const ID=/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/;
-/** A stratum is named by the year of its first print. */
-const STRATUM=/^\d{4}[a-z]?$/;
+/** A print and a stratum are named by the year they came out. */
+const YEAR=/^\d{4}[a-z]?$/;
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 const SHA256=/^[0-9a-f]{64}$/;
 const REVISION=/^[0-9a-f]{40}$/;
@@ -76,15 +81,16 @@ export function fragmentNumber(group,unit){
 /** Where the edition opens a unit: the locator with its siglum in place. */
 export const locate=(oeuvre,siglum)=>oeuvre.edition.locator.replace('{siglum}',siglum);
 
-/** The key of a stratum's address file: the work's siglum and the stratum's id. */
-export const stratumKey=(siglum,stratum)=>`${siglum}-${stratum?.id}`;
+/** The key of the address file of a print or a stratum: the work's siglum and the year that names it. */
+export const yearKey=(siglum,item)=>`${siglum}-${item?.id}`;
 
-/** Problems of one address file; `kind`, `siglum` and `stratum` say what the oeuvre expects it to list. */
-export function addressesIssues(file,{siglum,kind,stratum}){
+/** Problems of one address file; `kind`, `siglum`, `print` and `stratum` say what the oeuvre expects it to list. */
+export function addressesIssues(file,{siglum,kind,print,stratum}){
   if(!object(file))return ['not an object'];
   const problems=[];
   if(file.schema!==ADDRESSES_SCHEMA)problems.push('schema');
   if(file.siglum!==siglum)problems.push(`siglum ${file.siglum} is not ${siglum}`);
+  if(file.print!==print)problems.push(`print ${file.print} is not ${print}`);
   if(file.stratum!==stratum)problems.push(`stratum ${file.stratum} is not ${stratum}`);
   if(file.kind!==kind)problems.push(`kind ${file.kind} is not ${kind}`);
   const source=file.source;
@@ -209,7 +215,7 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
     for(const issue of addressesIssues(addresses[key],{siglum:key,...expected}))problems.push(`${at}: addresses: ${issue}`);
   };
 
-  // What the Tree holds of a work, of a part or of a stratum: its witness, addresses and dating.
+  // What the Tree holds of a work, of a part, of a print or of a stratum: its witness, addresses and dating.
   const held=(at,key,item,expected)=>{
     addressFile(at,key,item?.addresses,expected);
     if(item?.witness!==undefined)for(const issue of witnessIssues(item.witness,{addresses:item.addresses,file:addresses[key]}))problems.push(`${at}: witness: ${issue}`);
@@ -218,11 +224,31 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
     if(file?.source?.tree&&file.witness?.first!==true)problems.push(`${at}: addresses: ${file.witness?.edition} is not a first edition`);
     if(item?.dating!==undefined)dated(at,item.dating);
   };
+  // The prints of a work that first came out in parts, or its strata: each named by its year, with a witness, a dating and
+  // units of its own. A unit has one first print, so none is in `printed`, the units listed before, already.
+  const pieces=(at,siglum,items,kind,claim,cites,printed)=>{
+    const years=new Set();
+    for(const item of items){
+      const here=`${at}: ${kind} ${item?.id}`,key=yearKey(siglum,item);
+      if(!YEAR.test(item?.id??'')||years.has(item.id))problems.push(`${here}: id`);years.add(item?.id);
+      if(!bilingual(item?.label))problems.push(`${here}: label needs ru and en`);
+      if(!object(item?.witness))problems.push(`${here}: needs its witness`);
+      else if(item.witness.claim!==undefined&&!`${item.witness.claim}`.startsWith(claim))problems.push(`${here}: witness: ${cites}`);
+      if(!text(item?.dating))problems.push(`${here}: needs its dating`);
+      held(here,key,item,{siglum,kind:'work',[kind]:item?.id});
+      for(const unit of addresses[key]?.units??[]){if(printed.has(unit))problems.push(`${here}: ${unit} already has a first print`);printed.add(unit);}
+    }
+  };
   // A work, and a part that is a book of its own, also names its work in the graft map.
   const holding=(at,siglum,item)=>{
     if(!ID.test(item?.work??''))problems.push(`${at}: names no work of the graft map`);
     else if(identities&&!identities.works?.[item.work])problems.push(`${at}: work ${item.work} is not in the graft map`);
     held(at,siglum,item,{kind:'work'});
+    if(item?.prints===undefined)return;
+    if(!Array.isArray(item.prints)||!item.prints.length)problems.push(`${at}: prints: a list, or absent`);
+    else pieces(at,siglum,item.prints,'print','tos.claim.work.','a print cites the claim of the work’s first publication',new Set());
+    for(const key of ['witness','addresses'])if(item[key]!==undefined)problems.push(`${at}: ${key} beside prints that have their own`);
+    if(!text(item.dating))problems.push(`${at}: needs the dating of its prints together`);
   };
 
   const works=object(module.works)?module.works:{};
@@ -243,19 +269,10 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
       if(part?.work!==undefined)holding(`${at}: part ${part.prefix}`,part.prefix,part);
     }
     // A part that is a book of its own answers for itself, and the whole then holds nothing beside it.
-    if((work?.parts??[]).some(part=>part?.work!==undefined))for(const key of ['witness','addresses','dating'])if(work[key]!==undefined)problems.push(`${at}: ${key} beside parts that are books of their own`);
-    // A unit has one first print: a stratum lists none that the work's own first edition or another stratum lists.
-    const printed=new Set(addresses[siglum]?.units??[]),strata=new Set();
-    for(const stratum of work?.strata??[]){
-      const here=`${at}: stratum ${stratum?.id}`,key=stratumKey(siglum,stratum);
-      if(!STRATUM.test(stratum?.id??'')||strata.has(stratum.id))problems.push(`${here}: id`);strata.add(stratum?.id);
-      if(!bilingual(stratum?.label))problems.push(`${here}: label needs ru and en`);
-      if(!object(stratum?.witness))problems.push(`${here}: needs its witness`);
-      else if(stratum.witness.claim!==undefined&&!`${stratum.witness.claim}`.startsWith('tos.claim.edition.'))problems.push(`${here}: witness: a stratum cites its edition's claim of the parts it printed first`);
-      if(!text(stratum?.dating))problems.push(`${here}: needs its dating`);
-      held(here,key,stratum,{siglum,kind:'work',stratum:stratum?.id});
-      for(const unit of addresses[key]?.units??[]){if(printed.has(unit))problems.push(`${here}: ${unit} already has a first print`);printed.add(unit);}
-    }
+    if((work?.parts??[]).some(part=>part?.work!==undefined))for(const key of ['witness','addresses','dating','prints'])if(work[key]!==undefined)problems.push(`${at}: ${key} beside parts that are books of their own`);
+    // A stratum lists no unit that the work's own first edition, one of its prints or another stratum lists.
+    const printed=new Set(addressKeys(siglum,{...work,parts:[],strata:[]}).flatMap(key=>addresses[key]?.units??[]));
+    pieces(at,siglum,work?.strata??[],'stratum','tos.claim.edition.','a stratum cites its edition\'s claim of the parts it printed first',printed);
     holding(at,siglum,work);
   }
 
@@ -290,23 +307,32 @@ export function oeuvreIssues(module,{addresses={},chronology=null,identities=nul
   return problems;
 }
 
+/** The keys of every address file a work can have: its own, those of its prints and strata, and those of its parts. */
+export const addressKeys=(siglum,work)=>[
+  siglum,
+  ...(work?.prints??[]).map(print=>yearKey(siglum,print)),
+  ...(work?.strata??[]).map(stratum=>yearKey(siglum,stratum)),
+  ...(work?.parts??[]).flatMap(part=>addressKeys(part?.prefix,part)),
+];
+
 /** The address files an oeuvre names, loaded from the bonsai's home; a missing file stays absent and the check reports it. */
 export function loadAddresses(home,module){
   const files={};
   const read=(siglum,path)=>{if(typeof path==='string'&&existsSync(join(home,path)))files[siglum]=JSON.parse(readFileSync(join(home,path),'utf8'));};
-  for(const [siglum,work] of Object.entries(module?.works??{})){
-    read(siglum,work?.addresses);
-    for(const part of work?.parts??[])read(part?.prefix,part?.addresses);
-    for(const stratum of work?.strata??[])read(stratumKey(siglum,stratum),stratum?.addresses);
-  }
+  const load=(siglum,item)=>{
+    read(siglum,item?.addresses);
+    for(const piece of [...item?.prints??[],...item?.strata??[]])read(yearKey(siglum,piece),piece?.addresses);
+    for(const part of item?.parts??[])load(part?.prefix,part);
+  };
+  for(const [siglum,work] of Object.entries(module?.works??{}))load(siglum,work);
   for(const [key,group] of Object.entries(module?.nachlass??{}))read(key,group?.addresses);
   return files;
 }
 
-/** How much of the oeuvre's address space is observed: works (whole, by their parts and with their strata) and groups with their units listed, and the units. */
+/** How much of the oeuvre's address space is observed: works (whole, by their parts or prints and with their strata) and groups with their units listed, and the units. */
 export function addressCoverage(module,addresses){
   const count=(entries)=>{
-    const all=Object.entries(entries??{}).map(([siglum,entry])=>[siglum,...(entry?.parts??[]).map(part=>part.prefix),...(entry?.strata??[]).map(stratum=>stratumKey(siglum,stratum))].filter(key=>addresses[key]));
+    const all=Object.entries(entries??{}).map(([siglum,entry])=>addressKeys(siglum,entry).filter(key=>addresses[key]));
     return {all:all.length,observed:all.filter(keys=>keys.length).length,units:all.flat().reduce((sum,key)=>sum+addresses[key].units.length,0)};
   };
   return {works:count(module?.works),groups:count(module?.nachlass)};
