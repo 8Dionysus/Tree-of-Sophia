@@ -9,7 +9,8 @@
 - Tree classes: none
 - Guard families: source-first authority, review separation
 - Posture: accepted by the operator's choice of the first circle and of exact
-  phrases
+  phrases; extended on 2026-12-26 to several circles by the operator's choice of the
+  second
 
 ## Context
 
@@ -26,20 +27,27 @@ and exact German phrases from the first editions as the formulas.
 ## Decision
 
 **A thought has a core of its own form,** `tos.bonsai.thought.v1`, checked by
-`bonsai/lib/thought.mjs`. It holds one concept, one conception for each place, and
-links between conceptions. The statuses, verdicts and admissions are those of the
+`bonsai/lib/thought.mjs`. It holds the thought's concepts, one conception for each
+place, and links between conceptions. The statuses, verdicts and admissions are those of the
 field, and the check of them is shared.
 
-**A circle is complete.** The core names the class of the seed's words it takes.
-Every place of that class has a conception or a written reason why it has none, and
+**A circle is complete.** It names the classes of the seed's words it takes. Every
+place of the circle has a conception or a written reason why it has none, and
 the books read without such a place are listed. A gap can then be told from silence.
+
+**A core grows circle by circle.** Each circle belongs to one concept and has a rule
+that a machine can apply: which words count, how many of them a section needs, and up
+to which year it was written. A place belongs to the first circle whose rule takes it,
+so a new circle changes nothing in the ones before. The first circle's concept is the
+knower; the second's is knowledge, and a link may cross from one to the other. The
+second circle is read in parts, the early works first.
 
 **A place has two times.** `dating` is the first print, from the Tree's claim.
 `written` is the interval the records leave for the writing: the years of the work's
 branch and no later than the first print, or the year the print itself names. A part
 added in a later edition belongs to the branch whose years hold that edition. The
 core is ordered by the second. The preface *Ueber das Pathos der Wahrheit*, first
-printed in 1921 with the year 1872 under its title, stands first.
+printed in 1921 with the year 1872 under its title, stands before the books of 1874.
 
 **A link leads from the later place to the earlier** by one of the registry's five
 developments: expands, narrows, redefines, inverts, rejects. The registry asks for the
@@ -64,6 +72,8 @@ derived from both.
   thoughts they came before.
 - A core of every place about knowing at once. The operator chose the
   figure first; the other places make the second circle.
+- A rule for the second circle by judgement, taking the sections that matter most. No
+  one could check what was left out. A count of words and a year can be recomputed.
 - Locators without phrases. A reader of the core could not check a thesis against the
   words.
 
@@ -86,14 +96,14 @@ reader is the meaning.
 
 - `bonsai/CORE.md`, "A core of a thought"
 - `bonsai/lib/thought.mjs`, `bonsai/lib/graft.mjs`, `bonsai/lib/field.mjs`
-- `bonsai/review/knower/thought.json`, `bonsai/review/knower/readings/`,
+- `bonsai/review/knower/claims/`, `bonsai/review/knower/readings/`,
   `bonsai/review/knower/thought.mjs`
 - `bonsai/knower/thought.json`, `bonsai/knower/fragments.json`
 
 ## Follow-Up Route
 
-The second circle, a person's review of the readings, and the export of admitted
-conceptions through the source owners' routes.
+The later places of the second circle, a person's review of the readings, and the
+export of admitted conceptions through the source owners' routes.
 
 ## Verification
 

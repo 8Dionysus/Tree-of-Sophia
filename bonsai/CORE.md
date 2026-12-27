@@ -224,8 +224,8 @@ On the foundation stands the core:
 
 | Object | Minimal data | Invariants | Tree type |
 | --- | --- | --- | --- |
-| Concept | id, title, terms of the original, the question it asks, what joins a conception to it | one; the continuity is a mark in the place's own words | crosscutting concept |
-| Circle | the class of the seed's words it takes, its basis, its places, the books read that have none | every place has a conception or the reason it has none; where the thought goes silent is a result of the reading | — |
+| Concept | id, title, terms of the original, the question it asks, what joins a conception to it | the first is the thought's own, the others are what it speaks of; the continuity is a mark in the place's own words | crosscutting concept |
+| Circle | the concept it belongs to, its rule (which words of the seed count, how many a section needs, the last year of writing), its basis, its places, the texts read that have none | the core grows circle by circle; a place stands in one circle, the first whose rule takes it; every place has a conception or the reason it has none; where the thought goes silent is a result of the reading | — |
 | Conception | place, voice, dating, the years it was written in, formula (whole sentences of the first edition), thesis, status, reading, admission | one per place; the thesis is one line; the order and the years come from the oeuvre | conception |
 | Link | from the later place to the earlier, relation and verb, in what respect they are compared, what became different, status, reading, admission | leads only backwards in time; on the map only between two conceptions on the map | the registry's `conception-*` |
 

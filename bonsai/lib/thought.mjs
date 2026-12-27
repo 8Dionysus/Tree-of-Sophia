@@ -5,8 +5,8 @@
 // numbered unit of a first edition, a piece the edition leaves unnumbered, or a chapter another stand keeps. A
 // conception says what one place makes of the thought, in whose voice, on exact sentences of the original. The
 // conceptions stand in the order the places were written, as far as the records reach, and a link leads from a
-// later place to an earlier one and says how the thought was moved. The circle lists every place the core set
-// out to read: each has a conception or the reason it has none.
+// later place to an earlier one and says how the thought was moved. The core grows in circles. A circle belongs to
+// one concept of the thought and lists every place it set out to read: each has a conception or the reason it has none.
 //
 // What the oeuvre already says is derived here and checked against the module: the dating of a place, the years
 // it was written in, and its position. Claims, verdicts and admissions follow CORE.md, "Statuses".
@@ -51,6 +51,10 @@ export function textOf(oeuvre,{siglum,stratum,print}={}){
   }
   return null;
 }
+
+/** Every text of the oeuvre by the key of its address file, each with the address that `textOf` reads. */
+export const textsOf=oeuvre=>Object.fromEntries(Object.entries(oeuvre.works).flatMap(([name,work])=>[[name,work],...(work.parts??[]).map(part=>[part.prefix,part])].flatMap(([siglum,held])=>[
+  [siglum,{siglum}],...(held.strata??[]).map(item=>[yearKey(siglum,item),{siglum,stratum:item.id}]),...(held.prints??[]).map(item=>[yearKey(siglum,item),{siglum,print:item.id}])])));
 
 const printedOn=(chronology,text)=>{const dating=chronology?.situations?.[text?.item?.dating]?.dating;return dating?.value??dating?.interval?.start??null;};
 
@@ -110,16 +114,33 @@ export function thoughtIssues(module,{oeuvre,chronology,addresses={},registry=nu
   if(module?.schema!==THOUGHT_SCHEMA)problems.push(`schema is not ${THOUGHT_SCHEMA}`);
   if(!bilingual(module?.posture))problems.push('no posture in both languages');
   if(module?.author!==oeuvre?.author)problems.push(`author ${module?.author}: not the oeuvre's`);
-  const concept=module?.concept??{};
-  if(!ID.test(concept.id??''))problems.push('concept: no id');
-  if(concept.type!==CONCEPT_TYPE)problems.push(`concept: type is not ${CONCEPT_TYPE}`);
-  for(const field of ['title','question','continuity'])if(!bilingual(concept[field]))problems.push(`concept: no ${field} in both languages`);
-  if(!concept.terms?.length)problems.push('concept: no terms of the original');
+  const concepts=new Set();
+  for(const concept of module?.concepts??[]){
+    const at=`concept ${concept.id}`;
+    if(!ID.test(concept.id??'')||concepts.has(concept.id))problems.push(`${at}: missing or duplicate id`);
+    concepts.add(concept.id);
+    if(concept.type!==CONCEPT_TYPE)problems.push(`${at}: type is not ${CONCEPT_TYPE}`);
+    for(const field of ['title','question','continuity'])if(!bilingual(concept[field]))problems.push(`${at}: no ${field} in both languages`);
+    if(!concept.terms?.length)problems.push(`${at}: no terms of the original`);
+  }
+  if(!concepts.size)problems.push('names no concept');
   for(const type of [CONCEPT_TYPE,CONCEPTION_TYPE])if(registry&&!registry.hasType(type))problems.push(`${type} is not in the Tree's entity registry`);
   const readers=new Set((module?.readers??[]).map(({id})=>id));
   for(const {id,model,date,read,record} of [...module?.makers??[],...module?.readers??[]])if(!ID.test(id??'')||!model||!/^\d{4}-\d{2}-\d{2}$/.test(date??'')||!bilingual(read)||!record)problems.push(`${id}: a maker or reader needs its model, day, what it read and its record`);
   if(!module?.makers?.length)problems.push('names no maker');
   for(const {id} of module?.makers??[])if(readers.has(id))problems.push(`${id}: reads its own claims`);
+
+  // A place belongs to one circle, and the circle to one concept; a conception of the place is a conception of that.
+  const circles=new Set(),circled=new Map();
+  for(const circle of module?.circles??[]){
+    const at=`circle ${circle.id}`;
+    if(!ID.test(circle.id??'')||circles.has(circle.id))problems.push(`${at}: missing or duplicate id`);
+    circles.add(circle.id);
+    if(!concepts.has(circle.of))problems.push(`${at}: ${circle.of} is no concept of the core`);
+    if(!bilingual(circle.basis))problems.push(`${at}: no basis in both languages`);
+    if(!circle.places?.length)problems.push(`${at}: lists no place`);
+    for(const key of circle.places??[]){if(circled.has(key))problems.push(`${at}: ${key} is listed in circle ${circled.get(key).id} already`);else circled.set(key,circle);}
+  }
 
   const conceptions=new Map(),answered=new Map();
   const answer=(at,where)=>{const key=placeKey(at);if(answered.has(key))problems.push(`${where}: ${key} is answered by ${answered.get(key)} already`);answered.set(key,where);};
@@ -129,7 +150,8 @@ export function thoughtIssues(module,{oeuvre,chronology,addresses={},registry=nu
     if(!ID.test(conception.id??'')||conceptions.has(conception.id))problems.push(`${at}: missing or duplicate id`);
     conceptions.set(conception.id,conception);answer(conception.at,at);
     if(conception.type!==CONCEPTION_TYPE)problems.push(`${at}: type is not ${CONCEPTION_TYPE}`);
-    if(!same(conception.of,[concept.id]))problems.push(`${at}: is not a conception of ${concept.id}`);
+    const circle=circled.get(placeKey(conception.at));
+    if(circle&&!same(conception.of,[circle.of]))problems.push(`${at}: is not a conception of ${circle.of}, which its circle belongs to`);
     if(!VOICES.includes(conception.voice?.kind)||!bilingual(conception.voice?.name))problems.push(`${at}: whose voice it is, in both languages`);
     if(!line(conception.thesis))problems.push(`${at}: the thesis is not one line in both languages`);
     problems.push(...assessmentIssues(at,conception,readers));
@@ -157,11 +179,8 @@ export function thoughtIssues(module,{oeuvre,chronology,addresses={},registry=nu
     if(!line(reason))problems.push(`${where}: no reason in both languages`);
   }
 
-  const circle=module?.circle??{},places=new Set(circle.places??[]);
-  if(!bilingual(circle.basis))problems.push('circle: no basis in both languages');
-  if(places.size!==circle.places?.length)problems.push('circle: a place is listed twice, or none is');
-  for(const key of places)if(!answered.has(key))problems.push(`circle: ${key} has neither a conception nor a reason`);
-  for(const [key,where] of answered)if(!places.has(key))problems.push(`${where}: ${key} is not in the circle`);
+  for(const [key,{id}] of circled)if(!answered.has(key))problems.push(`circle ${id}: ${key} has neither a conception nor a reason`);
+  for(const [key,where] of answered)if(!circled.has(key))problems.push(`${where}: ${key} is in no circle`);
 
   const order=[...conceptions.keys()],pairs=new Set();
   for(const link of module?.links??[]){

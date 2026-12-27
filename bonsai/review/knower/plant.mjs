@@ -483,6 +483,6 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   console.log(`${Object.keys(oeuvre.works).length} works, ${Object.keys(oeuvre.nachlass).length} notebook groups, ${Object.keys(oeuvre.branches).length} branches, ${Object.values(oeuvre.rings).reduce((sum,ring)=>sum+(ring.sigla?.length??0),0)} sigla in declared rings`);
   console.log(`witnesses: ${Object.entries(states).map(([state,count])=>`${state} ${count}`).join(', ')}; ${units} units addressed; ${items.filter(item=>item.dating).length} works, parts, prints and strata dated by first publication`);
   const admitted=claims=>Object.entries(Object.groupBy(claims,({admission})=>admission)).map(([admission,list])=>`${admission} ${list.length}`).join(', ');
-  console.log(`thought: ${thought.circle.places.length} places, ${thought.conceptions.length} conceptions (${admitted(thought.conceptions)}), ${thought.links.length} links (${admitted(thought.links)})`);
+  console.log(`thought: ${thought.circles.map(({id,places})=>`circle ${id} ${places.length} places`).join(', ')}; ${thought.conceptions.length} conceptions (${admitted(thought.conceptions)}), ${thought.links.length} links (${admitted(thought.links)})`);
   process.exit(differs.length?1:0);
 }

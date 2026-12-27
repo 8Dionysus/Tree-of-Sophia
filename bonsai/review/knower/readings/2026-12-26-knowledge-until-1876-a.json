@@ -1,0 +1,164 @@
+{
+ "schema": "tos.bonsai.review.thought-reading.v1",
+ "reader": {
+  "id": "claude-2026-12-26-knowledge-reader-a",
+  "model": "claude-opus-5-6",
+  "effort": "high",
+  "date": "2026-12-26",
+  "read": {
+   "ru": "Каждый из 19 разделов целиком по-немецки; каждая приведённая фраза сверена со снимком страницы первого издания; оба конца 10 связей, другой конец — по распознанному тексту. Доводов составителя читатель не видел.",
+   "en": "Each of the 19 sections whole in German; every cited sentence compared with the page image of the first edition; both ends of the 10 links, the other end in the recognised text. The reader did not see the maker’s reasons."
+  }
+ },
+ "conceptions": {
+  "gt-1": {
+   "verdict": "revise",
+   "note": "The horror is reported from Schopenhauer: „hat uns Schopenhauer das ungeheure Grausen geschildert“; Nietzsche's own step is to add the rapture, „Wenn wir zu diesem Grausen die wonnevolle Verzückung hinzunehmen … so thun wir einen Blick in das Wesen des Dionysischen“. The forms do not simply fail: the human being „irre wird“ at them because the principle of reason „eine Ausnahme zu erleiden scheint“. The German agrees with the image.",
+   "revised": {
+    "thesis": {
+     "ru": "Шопенгауэр описал ужас, который охватывает человека, когда он вдруг теряет доверие к формам познания явления; Ницше добавляет к этому ужасу восторг, рождённый тем же разрывом, и вместе они дают заглянуть в сущность дионисийского.",
+     "en": "Schopenhauer described the horror that seizes a human being who suddenly loses trust in the forms in which appearance is known; Nietzsche adds to this horror the rapture born of the same breach, and together they give a glimpse into the essence of the Dionysian."
+    }
+   }
+  },
+  "gt-4": {
+   "verdict": "confirmed",
+   "note": "„sein ganzes Dasein mit aller Schönheit und Mässigung ruhte auf einem verhüllten Untergrunde des Leidens und der Erkenntniss, der ihm wieder durch jenes Dionysische aufgedeckt wurde“; „er“ is the „apollinischen Griechen“ of the sentence before. The German agrees with the image."
+  },
+  "gt-7": {
+   "verdict": "confirmed",
+   "note": "„Die Erkenntniss tödtet das Handeln, zum Handeln gehört das Umschleiertsein durch die Illusion“, and „der Einblick in die grauenhafte Wahrheit überwiegt jedes zum Handeln antreibende Motiv, bei Hamlet sowohl als bei dem dionysischen Menschen“. The German agrees with the image."
+  },
+  "gt-8": {
+   "verdict": "confirmed",
+   "note": "„Somit ist das Drama die apollinische Versinnlichung dionysischer Erkenntnisse und Wirkungen“; the section leads to it with the chorus that „sich immer von neuem wieder in einer apollinischen Bilderwelt entladet“. The German agrees with the image."
+  },
+  "gt-9": {
+   "verdict": "confirmed",
+   "note": "Nietzsche reads the myth in his own voice, „Diese Erkenntniss sehe ich in jener entsetzlichen Dreiheit der Oedipusschicksale ausgeprägt“, and the hedge of the second half is kept: „der Mythus scheint uns zuraunen zu wollen … auch an sich selbst die Auflösung der Natur zu erfahren habe“. The German agrees with the image."
+  },
+  "gt-10": {
+   "verdict": "confirmed",
+   "note": "„Die dionysische Wahrheit übernimmt das gesammte Bereich des Mythus als Symbolik ihrer Erkenntnisse“ and utters them „theils in dem öffentlichen Cultus der Tragödie, theils in den geheimen Begehungen dramatischer Mysterienfeste, aber immer unter der alten mythischen Hülle“. The German agrees with the image, where „ihrer“ is in italics."
+  },
+  "gt-15": {
+   "verdict": "confirmed",
+   "note": "At the limits of science, where „die Logik sich an diesen Grenzen um sich selbst ringelt und endlich sich in den Schwanz beisst“, „da bricht die neue Form der Erkenntniss durch, die tragische Erkenntniss, die, um nur ertragen zu werden, als Schutz und Heilmittel die Kunst braucht“. The German agrees with the image."
+  },
+  "gt-16": {
+   "verdict": "confirmed",
+   "note": "The conclusion is Nietzsche's own, though drawn from Schopenhauer's teaching on music: „erschliesse ich die Befähigung der Musik, den Mythus … zu gebären und gerade den tragischen Mythus: den Mythus, der von der dionysischen Erkenntniss in Gleichnissen redet“. The German agrees with both images."
+  },
+  "gt-17": {
+   "verdict": "revise",
+   "note": "The subject of the sentence is the cheerfulness: „die Heiterkeit des theoretischen Menschen … an eine Correctur der Welt durch das Wissen … glaubt und auch wirklich im Stande ist, den einzelnen Menschen in einen allerengsten Kreis von lösbaren Aufgaben zu bannen“. The thesis makes the belief the ground of the cheerfulness, drops „wirklich“ and „den einzelnen Menschen“, and „весел верой“ is not natural Russian. The German agrees with the image.",
+   "revised": {
+    "thesis": {
+     "ru": "Весёлость теоретического человека верит, что знание исправит мир, и в самом деле способна запереть отдельного человека в теснейшем круге решаемых задач, где он весело говорит жизни: «Я хочу тебя: ты стоишь того, чтобы тебя познать».",
+     "en": "The cheerfulness of the theoretical man believes that knowledge will correct the world, and it is indeed able to confine the individual in the narrowest circle of solvable tasks, where he cheerfully says to life: “I want you: you are worth being known.”"
+    }
+   }
+  },
+  "gt-18": {
+   "verdict": "confirmed",
+   "note": "„Diesen fesselt die sokratische Lust des Erkennens und der Wahn, durch dasselbe die ewige Wunde des Daseins heilen zu können“ is the first of the means by which „der gierige Wille“ holds „seine Geschöpfe im Leben“; the next page counts it among „Jene drei Illusionsstufen“. The German agrees with the image."
+  },
+  "gt-19": {
+   "verdict": "revise",
+   "note": "Two limits of the place are lost: the question asks what this Socratism can do „günstigsten Falls“, and the formula will not be found „Weder von dem Zacken- und Arabeskenwerk der Opernmelodie aus, noch mit Hülfe des arithmetischen Rechenbretts der Fuge und der contrapunktischen Dialektik“. „Сократика“ for „Sokratik“ also reads oddly in Russian. The German agrees with the image; „derem“ is the reading of the print, with a reader's pencil stroke through the m.",
+   "revised": {
+    "thesis": {
+     "ru": "Что в лучшем случае может поделать жадный до познания сократизм наших дней с демоном немецкой музыки? Ни мелодия оперы, ни арифметика фуги и контрапункта не дают формулы, которая подчинила бы его и заставила говорить.",
+     "en": "What, at best, can the knowledge-craving Socratism of our day do with the daemon of German music? Neither the melody of opera nor the arithmetic of fugue and counterpoint yields the formula that would subdue it and force it to speak."
+    }
+   }
+  },
+  "phg-1": {
+   "verdict": "confirmed",
+   "note": "„sollen wir von unsern Nachbarn lernen, zum Leben, nicht zum gelehrtenhaften Erkennen“; „der ungebändigte Wissenstrieb“ barbarises „ebenso … als der Wissenshass“, and the Greeks tamed theirs „durch die Rücksicht auf das Leben“. The German agrees with the image."
+  },
+  "phg-3": {
+   "verdict": "confirmed",
+   "note": "Science acts „in der blinden Begierde, alles um jeden Preis erkennen zu wollen“; philosophy: „Durch den Begriff der Grösse bändigt sie diesen Trieb: und am meisten dadurch, dass sie die grösste Erkenntniss, vom Wesen und Kern der Dinge, als erreichbar und als erreicht betrachtet“. The German agrees with both images."
+  },
+  "phg-5": {
+   "verdict": "confirmed",
+   "note": "„Das Volk meint zwar, etwas Starres, Fertiges, Beharrendes zu erkennen: in Wahrheit ist in jedem Augenblick Licht und Dunkel, Bitter und Süss … an einander geheftet, wie zwei Ringende“. Nietzsche reports Heraclitus here („nach Heraklit“ in the next sentence), and the thesis says so. The German agrees with the image."
+  },
+  "phg-8": {
+   "verdict": "confirmed",
+   "note": "The hedge „An sich scheint“ is kept, and „niemand, wenn er nicht durch die Historie belehrt ist“ will believe in the „Überzeugtheit, der einzige beglückte Freier der Wahrheit zu sein“; the sentence before names „den Stolz des Heraklit“. The German agrees with the image."
+  },
+  "phg-10": {
+   "verdict": "confirmed",
+   "note": "„die überaus wichtige, wenn auch noch so unzulängliche und in ihren Folgen verhängnissvolle erste Kritik des Erkenntnissapparats“: he tore senses and reason „jäh“ apart and encouraged the „gänzlich irrthümlichen Scheidung von „Geist“ und „Körper““. The judgement is Nietzsche's own. The German agrees with the image."
+  },
+  "phg-11": {
+   "verdict": "confirmed",
+   "note": "„Es ist unbedingt für das Subject unmöglich, über sich selbst hinaus etwas sehen und erkennen zu wollen, so unmöglich, dass Erkennen und Sein die sich widersprechendsten aller Sphären sind“; Nietzsche says it himself, against Parmenides. The German agrees with the image."
+  },
+  "wl-1": {
+   "verdict": "confirmed",
+   "note": "„kluge Thiere das Erkennen erfanden“ stands in the fable („So könnte jemand eine Fabel erfinden“), which the thesis marks; the „Hochmuth … täuscht sie also über den Werth des Daseins, dadurch dass er über das Erkennen selbst die schmeichelhafteste Werthschätzung in sich trägt“. The German agrees with the images."
+  },
+  "gt-5": {
+   "verdict": "revise",
+   "note": "„Nur soweit der Genius … verschmilzt, weiss er etwas“ sets a measure, only so far as he merges; „лишь гений“ / “only the genius” turns it into a privilege of the person. „völlig“ is lost, and “its creator” can be taken for the human artist, while the place means the being that is „einziger Schöpfer und Zuschauer jener Kunstkomödie“. The status is `text`: the two sentences of p. 25 say the whole thesis outright, and the sentence of p. 19 on the aim of the inquiry adds nothing to it. The voice is right, and the German of all three sentences agrees with the images.",
+   "revised": {
+    "thesis": {
+     "ru": "Всё наше знание об искусстве в основе своей совершенно иллюзорно, потому что как знающие мы не едины с тем существом, которое одно и творит искусство, и созерцает его; гений знает что-то о вечной сущности искусства лишь в той мере, в какой он в акте творчества сливается с этим первохудожником мира.",
+     "en": "All our knowledge of art is at bottom completely illusory, because as knowers we are not one with the being that alone both creates art and beholds it; the genius knows something of the eternal essence of art only so far as, in the act of artistic creation, he merges with this primal artist of the world."
+    },
+    "status": "text"
+   }
+  }
+ },
+ "links": {
+  "gt-15:gt-7": {
+   "verdict": "confirmed",
+   "note": "Both places speak of a knowledge that only art makes bearable: § 7 „In diesem Sinne hat der dionysische Mensch Aehnlichkeit mit Hamlet“, and against the disgust comes art „als rettende, heilkundige Zauberin“; § 15 the science that hurries „bis zu ihren Grenzen“, where the tragic knowledge „als Schutz und Heilmittel die Kunst braucht“. The second source is an addition, and the comparison is ours."
+  },
+  "cv-1:gt-7": {
+   "verdict": "confirmed",
+   "note": "§ 7: „Die Erkenntniss tödtet das Handeln“; the preface: the truth „würde ihn zur Verzweiflung und zur Vernichtung treiben“, „wenn er eben nur ein erkennendes Thier wäre“. The effect reaches further and the condition is kept in the change."
+  },
+  "wl-1:cv-1": {
+   "verdict": "revise",
+   "note": "The fable does return almost word for word, but WL does not speak of despair, and the preface itself already says what protects man: „der Glaube an die erreichbare Wahrheit“, „ein fortwährendes Getäuschtwerden“. What WL adds is the intellect given „um sie eine Minute im Dasein festzuhalten“ and the „mit dem Erkennen und Empfinden verbundene Hochmuth“, which „täuscht sie also über den Werth des Daseins“. The fable is repeated without a reference to the preface, so the status can stay.",
+   "revised": {
+    "change": {
+     "ru": "Та же басня повторена почти слово в слово. В предисловии животные, поняв, что познали всё ложно, умирают с проклятием истине; здесь добавлено, что интеллект удерживает людей в существовании, а гордость познанием обманывает их о его ценности.",
+     "en": "The same fable is repeated almost word for word. In the preface the animals, finding that they had known everything falsely, die cursing the truth; here it is added that the intellect holds human beings in existence and the pride in knowing deceives them about its value."
+    }
+   }
+  },
+  "wl-1:gt-18": {
+   "verdict": "confirmed",
+   "note": "GT § 18: the illusions, the „Lust des Erkennens“ among them, are „nur für die edler ausgestatteten Naturen“ (p. 100); WL: the intellect is given „um sie eine Minute im Dasein festzuhalten“, and the pride in knowing lays its mist „über die Augen und Sinne der Menschen“. The scope is widened."
+  },
+  "phg-3:phg-1": {
+   "verdict": "confirmed",
+   "note": "The same drive and the same verb: § 1 „durch die Rücksicht auf das Leben … ihren an sich unersättlichen Wissenstrieb gebändigt“; § 3 „Durch den Begriff der Grösse bändigt sie diesen Trieb“, said of philosophy. § 3 does not refer back, so the status is right."
+  },
+  "phg-11:gt-7": {
+   "verdict": "confirmed",
+   "note": "GT § 7: „beide haben einmal einen wahren Blick in das Wesen der Dinge gethan, sie haben erkannt“; PHG § 11 rejects an „Organ der Erkenntniss …, das in’s Wesen der Dinge reicht“ and finds it „unbedingt für das Subject unmöglich, über sich selbst hinaus etwas sehen und erkennen zu wollen“. § 11 argues against Parmenides and not against GT, so it stays a hypothesis."
+  },
+  "ma-i-252:gt-18": {
+   "verdict": "confirmed",
+   "note": "Kept is the pleasure of knowing („sokratische Lust des Erkennens“, „Die Lust am Erkennen“); changed is its explanation: there the „gierige Wille“ uses it as an illusion, here „weil man sich dabei seiner Kraft bewusst wird“, because one „Sieger wird“ or believes it, and because we feel „über Alle erhaben“."
+  },
+  "fw-110:phg-10": {
+   "verdict": "confirmed",
+   "note": "Kept is that the Eleatic error sets reason apart; changed is from what: PHG § 10 Parmenides tore „die Sinne“ and „die Vernunft“ apart; FW 110 the Eleatics had to „sich über ihren eigenen Zustand täuschen“ and „die Gewalt der Triebe im Erkennen leugnen“, taking reason as „völlig freie, sich selbst entsprungene Activität“."
+  },
+  "fw-300:gt-9": {
+   "verdict": "confirmed",
+   "note": "Both places speak of the knower through Prometheus: GT § 9 the higher wisdom that he „durch ewiges Leiden zu büssen gezwungen war“ and „Weisheit ist ein Verbrechen an der Natur“; FW 300 asks whether he had first to „wähnen, das Licht gestohlen zu haben und dafür büssen, — um endlich zu entdecken, dass er das Licht geschaffen habe“. „Быть может“ keeps the question."
+  },
+  "gm-iii-12:phg-11": {
+   "verdict": "confirmed",
+   "note": "Kept is that no one knows from outside a view of their own; changed is what follows: PHG § 11 „Erkennen und Sein die sich widersprechendsten aller Sphären“; GM III 12 „nur ein perspektivisches „Erkennen““, and with more affects and eyes „um so vollständiger wird … unsre „Objektivität“ sein“."
+  }
+ }
+}

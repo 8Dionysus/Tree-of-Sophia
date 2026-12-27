@@ -6,116 +6,212 @@
   "ru": "Предложение стенда: трактовки одной мысли по местам, в порядке, в каком места написаны, и связи от позднего места к раннему. В Древо не записывается.",
   "en": "The stand’s proposal: conceptions of one thought place by place, in the order the places were written, and links from a later place to an earlier one. Never written into the Tree."
  },
- "concept": {
-  "id": "der-erkennende",
-  "type": "tos.entity.crosscutting-concept",
-  "title": {
-   "ru": "Познающий",
-   "en": "The Knower"
+ "concepts": [
+  {
+   "id": "der-erkennende",
+   "type": "tos.entity.crosscutting-concept",
+   "title": {
+    "ru": "Познающий",
+    "en": "The Knower"
+   },
+   "terms": [
+    "der Erkennende",
+    "die Erkennenden",
+    "wir Erkennenden",
+    "erkennendes Wesen",
+    "erkennendes Thier",
+    "die Rein-Erkennenden",
+    "der Erkenner"
+   ],
+   "question": {
+    "ru": "Кем становится тот, кто познаёт?",
+    "en": "What becomes of the one who knows?"
+   },
+   "continuity": {
+    "ru": "Трактовку к понятию относит слово самого места: оно называет того, кто познаёт, причастием «erkennend» о человеке или существе либо именем «Erkenner».",
+    "en": "What joins a conception to the concept is the place’s own word: it names the one who knows, by the participle “erkennend” said of a man or a being, or by the noun “Erkenner”."
+   }
   },
-  "terms": [
-   "der Erkennende",
-   "die Erkennenden",
-   "wir Erkennenden",
-   "erkennendes Wesen",
-   "erkennendes Thier",
-   "die Rein-Erkennenden",
-   "der Erkenner"
-  ],
-  "question": {
-   "ru": "Кем становится тот, кто познаёт?",
-   "en": "What becomes of the one who knows?"
-  },
-  "continuity": {
-   "ru": "Трактовку к понятию относит слово самого места: оно называет того, кто познаёт, причастием «erkennend» о человеке или существе либо именем «Erkenner».",
-   "en": "What joins a conception to the concept is the place’s own word: it names the one who knows, by the participle “erkennend” said of a man or a being, or by the noun “Erkenner”."
+  {
+   "id": "erkenntniss",
+   "type": "tos.entity.crosscutting-concept",
+   "title": {
+    "ru": "Познание",
+    "en": "Knowledge"
+   },
+   "terms": [
+    "Erkenntniss",
+    "das Erkennen",
+    "erkennen",
+    "Selbsterkenntniss",
+    "Erkenntnisstrieb",
+    "Lust des Erkennens"
+   ],
+   "question": {
+    "ru": "Что познание делает с жизнью и чему служит?",
+    "en": "What does knowledge do to life, and what does it serve?"
+   },
+   "continuity": {
+    "ru": "Трактовку к понятию относит слово самого места: «Erkenntniss» или глагол «erkennen» в смысле познания, а не узнавания; того, кто познаёт, место не называет.",
+    "en": "What joins a conception to the concept is the place’s own word: “Erkenntniss”, or the verb “erkennen” in the sense of knowing, not of recognising; the place does not name the one who knows."
+   }
   }
- },
- "circle": {
-  "form": "figure",
-  "basis": {
-   "ru": "Первый круг: каждый раздел прочитанных книг, где стоит слово класса «figure» из forms.mjs. Места о познании без познающего составят второй круг.",
-   "en": "The first circle: every section of the books read where a word of the class “figure” of forms.mjs stands. Places about knowledge without the knower will make the second circle."
+ ],
+ "circles": [
+  {
+   "id": "figure",
+   "of": "der-erkennende",
+   "rule": {
+    "forms": [
+     "figure"
+    ]
+   },
+   "basis": {
+    "ru": "Первый круг: каждый раздел прочитанных книг, где стоит слово класса «figure» из forms.mjs.",
+    "en": "The first circle: every section of the books read where a word of the class “figure” of forms.mjs stands."
+   },
+   "places": [
+    "CV-pathos-der-wahrheit-1",
+    "HL-1",
+    "WB-5",
+    "WB-10",
+    "MA-I-18",
+    "MA-I-32",
+    "MA-I-107",
+    "MA-I-251",
+    "MA-I-252",
+    "MA-I-254",
+    "MA-I-618",
+    "MA-II-VM-98",
+    "MA-II-VM-170",
+    "MA-II-WS [Gespräch zu Beginn]",
+    "M-450",
+    "M-459",
+    "M-550",
+    "FW-37",
+    "FW-44",
+    "FW-54",
+    "FW-107",
+    "FW-110",
+    "FW-249",
+    "FW-280",
+    "FW-283",
+    "FW-296",
+    "FW-300",
+    "FW-324",
+    "JGB-26",
+    "JGB-71",
+    "JGB-101",
+    "JGB-205",
+    "JGB-229",
+    "JGB-230",
+    "FW-343",
+    "FW-344",
+    "FW-351",
+    "FW-355",
+    "FW-380",
+    "GM-preface-1",
+    "GM-preface-3",
+    "GM-essay-3-12",
+    "GM-essay-3-24",
+    "GD-streifzuege-eines-unzeitgemaessen-46",
+    "AC-13",
+    "AC-38",
+    "Za-I I.04",
+    "Za-I I.14",
+    "Za-I I.23",
+    "Za-II II.02",
+    "Za-II II.03",
+    "Za-II II.08",
+    "Za-II II.12",
+    "Za-II II.15",
+    "Za-III III.01",
+    "Za-III III.12",
+    "Za-IV IV.04"
+   ],
+   "silent": [
+    "GT",
+    "BA-1893",
+    "BA-1894",
+    "BA-1903",
+    "CV-1895",
+    "CV-1896",
+    "PHG",
+    "WL",
+    "DS",
+    "SE",
+    "IM",
+    "MA-I-1886",
+    "GT-1886",
+    "M-1887",
+    "WA",
+    "EH",
+    "NW"
+   ]
   },
-  "places": [
-   "CV-pathos-der-wahrheit-1",
-   "HL-1",
-   "WB-5",
-   "WB-10",
-   "MA-I-18",
-   "MA-I-32",
-   "MA-I-107",
-   "MA-I-251",
-   "MA-I-252",
-   "MA-I-254",
-   "MA-I-618",
-   "MA-II-VM-98",
-   "MA-II-VM-170",
-   "MA-II-WS [Gespräch zu Beginn]",
-   "M-450",
-   "M-459",
-   "M-550",
-   "FW-37",
-   "FW-44",
-   "FW-54",
-   "FW-107",
-   "FW-110",
-   "FW-249",
-   "FW-280",
-   "FW-283",
-   "FW-296",
-   "FW-300",
-   "FW-324",
-   "JGB-26",
-   "JGB-71",
-   "JGB-101",
-   "JGB-205",
-   "JGB-229",
-   "JGB-230",
-   "FW-343",
-   "FW-344",
-   "FW-351",
-   "FW-355",
-   "FW-380",
-   "GM-preface-1",
-   "GM-preface-3",
-   "GM-essay-3-12",
-   "GM-essay-3-24",
-   "GD-streifzuege-eines-unzeitgemaessen-46",
-   "AC-13",
-   "AC-38",
-   "Za-I I.04",
-   "Za-I I.14",
-   "Za-I I.23",
-   "Za-II II.02",
-   "Za-II II.03",
-   "Za-II II.08",
-   "Za-II II.12",
-   "Za-II II.15",
-   "Za-III III.01",
-   "Za-III III.12",
-   "Za-IV IV.04"
-  ],
-  "silent": [
-   "GT",
-   "BA-1893",
-   "BA-1894",
-   "BA-1903",
-   "CV-1895",
-   "CV-1896",
-   "PHG",
-   "WL",
-   "DS",
-   "SE",
-   "IM",
-   "MA-I-1886",
-   "GT-1886",
-   "M-1887",
-   "WA",
-   "EH",
-   "NW"
-  ]
- },
+  {
+   "id": "knowledge-until-1876",
+   "of": "erkenntniss",
+   "rule": {
+    "forms": [
+     "knowledge",
+     "act"
+    ],
+    "least": 2,
+    "until": 1876
+   },
+   "basis": {
+    "ru": "Второй круг, первая часть: разделы, написанные не позже 1876 года, где слова классов «knowledge» и «act» из forms.mjs стоят в смысле познания два раза или больше. Разделы первого круга сюда не входят. Более поздние места и места с одним словом ещё не читались.",
+    "en": "The second circle, first part: sections written no later than 1876 where words of the classes “knowledge” and “act” of forms.mjs stand twice or more in the sense of knowing. Sections of the first circle are not repeated. Later places and places with a single word are not read yet."
+   },
+   "places": [
+    "GT-1",
+    "GT-4",
+    "GT-5",
+    "GT-7",
+    "GT-8",
+    "GT-9",
+    "GT-10",
+    "GT-15",
+    "GT-16",
+    "GT-17",
+    "GT-18",
+    "GT-19",
+    "BA-1",
+    "BA-4",
+    "BA-5",
+    "CV-der-griechische-staat-1",
+    "CV-schopenhauerische-philosophie-1",
+    "PHG-1",
+    "PHG-3",
+    "PHG-5",
+    "PHG-8",
+    "PHG-10",
+    "PHG-11",
+    "PHG-15",
+    "WL-1",
+    "DS-3",
+    "HL-3",
+    "HL-4",
+    "HL-6",
+    "HL-7",
+    "HL-8",
+    "HL-9",
+    "HL-10",
+    "SE-2",
+    "SE-4",
+    "SE-5",
+    "SE-6",
+    "WB-4",
+    "WB-9"
+   ],
+   "silent": [
+    "BA-1893",
+    "BA-1903",
+    "CV-1921"
+   ]
+  }
+ ],
  "makers": [
   {
    "id": "claude-2026-12-26",
@@ -125,7 +221,17 @@
     "ru": "Каждый раздел прочитан целиком: книги по снимкам страниц первых изданий и их распознанному тексту, «Заратустра» по тексту стенда. Фразы списаны и сверены со снимками построчно.",
     "en": "Every section was read whole: the books on the page images of the first editions and their recognised text, Zarathustra in the stand’s text. The phrases were transcribed and compared with the images line by line."
    },
-   "record": "bonsai/review/knower/thought.json"
+   "record": "bonsai/review/knower/claims/1-figure.json"
+  },
+  {
+   "id": "claude-2026-12-26-second-circle",
+   "model": "claude-opus-5-6",
+   "date": "2026-12-26",
+   "read": {
+    "ru": "Три чтения одной модели прошли каждый раздел целиком по снимкам страниц и распознанному тексту и предложили фразы и тезисы. Составитель сверил фразы со снимками, перечитал места вокруг них, исправил тезисы и связал их между собой и с первым кругом.",
+    "en": "Three readings by one model went through every section whole, on the page images and the recognised text, and proposed phrases and theses. The maker compared the phrases with the images, reread the passages around them, corrected the theses and linked them with one another and with the first circle."
+   },
+   "record": "bonsai/review/knower/claims/2-knowledge-until-1876.json"
   }
  ],
  "readers": [
@@ -150,9 +256,759 @@
     "en": "Each of the 18 sections whole in German; every cited sentence compared with the page image of the first edition; for the 20 links the 15 earlier places were read as well. The reader did not see the maker’s reasons."
    },
    "record": "bonsai/review/knower/readings/2026-12-26-first-circle-b.json"
+  },
+  {
+   "id": "claude-2026-12-26-knowledge-reader-a",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "date": "2026-12-26",
+   "read": {
+    "ru": "Каждый из 19 разделов целиком по-немецки; каждая приведённая фраза сверена со снимком страницы первого издания; оба конца 10 связей, другой конец — по распознанному тексту. Доводов составителя читатель не видел.",
+    "en": "Each of the 19 sections whole in German; every cited sentence compared with the page image of the first edition; both ends of the 10 links, the other end in the recognised text. The reader did not see the maker’s reasons."
+   },
+   "record": "bonsai/review/knower/readings/2026-12-26-knowledge-until-1876-a.json"
+  },
+  {
+   "id": "claude-2026-12-26-knowledge-reader-b",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "date": "2026-12-26",
+   "read": {
+    "ru": "Каждый из 18 разделов целиком по-немецки; каждая приведённая фраза сверена с первым изданием: в журналах, набранных фрактурой, по снимкам, в остальных книгах по распознанному тексту, решающие места большей частью и по снимкам; оба конца 14 связей. Доводов составителя читатель не видел.",
+    "en": "Each of the 18 sections whole in German; every cited sentence compared with the first edition: in the journals set in Fraktur on the images, in the other books in the recognised text, most of the deciding passages also on the images; both ends of the 14 links. The reader did not see the maker’s reasons."
+   },
+   "record": "bonsai/review/knower/readings/2026-12-26-knowledge-until-1876-b.json"
   }
  ],
  "conceptions": [
+  {
+   "id": "gt-1",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-1/1"
+     },
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-1/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Шопенгауэр описал ужас, который охватывает человека, когда он вдруг теряет доверие к формам познания явления; Ницше добавляет к этому ужасу восторг, рождённый тем же разрывом, и вместе они дают заглянуть в сущность дионисийского.",
+    "en": "Schopenhauer described the horror that seizes a human being who suddenly loses trust in the forms in which appearance is known; Nietzsche adds to this horror the rapture born of the same breach, and together they give a glimpse into the essence of the Dionysian."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "revise",
+    "note": "The horror is reported from Schopenhauer: „hat uns Schopenhauer das ungeheure Grausen geschildert“; Nietzsche's own step is to add the rapture, „Wenn wir zu diesem Grausen die wonnevolle Verzückung hinzunehmen … so thun wir einen Blick in das Wesen des Dionysischen“. The forms do not simply fail: the human being „irre wird“ at them because the principle of reason „eine Ausnahme zu erleiden scheint“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-4",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-4"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-4"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Всё существование аполлонического грека с его красотой и мерой покоилось на скрытой подпочве страдания и познания, и дионисийское снова открыло её перед ним.",
+    "en": "The whole existence of the Apollonian Greek, with all its beauty and moderation, rested on a veiled ground of suffering and knowledge, which the Dionysian uncovered to him again."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„sein ganzes Dasein mit aller Schönheit und Mässigung ruhte auf einem verhüllten Untergrunde des Leidens und der Erkenntniss, der ihm wieder durch jenes Dionysische aufgedeckt wurde“; „er“ is the „apollinischen Griechen“ of the sentence before. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-5",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-5"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-5/1"
+     },
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-5/2"
+     },
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-5/3"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Всё наше знание об искусстве в основе своей совершенно иллюзорно, потому что как знающие мы не едины с тем существом, которое одно и творит искусство, и созерцает его; гений знает что-то о вечной сущности искусства лишь в той мере, в какой он в акте творчества сливается с этим первохудожником мира.",
+    "en": "All our knowledge of art is at bottom completely illusory, because as knowers we are not one with the being that alone both creates art and beholds it; the genius knows something of the eternal essence of art only so far as, in the act of artistic creation, he merges with this primal artist of the world."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "revise",
+    "note": "„Nur soweit der Genius … verschmilzt, weiss er etwas“ sets a measure, only so far as he merges; „лишь гений“ / “only the genius” turns it into a privilege of the person. „völlig“ is lost, and “its creator” can be taken for the human artist, while the place means the being that is „einziger Schöpfer und Zuschauer jener Kunstkomödie“. The status is `text`: the two sentences of p. 25 say the whole thesis outright, and the sentence of p. 19 on the aim of the inquiry adds nothing to it. The voice is right, and the German of all three sentences agrees with the images."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-7",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-7"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-7"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познание убивает действие, которому нужен покров иллюзии: у Гамлета и у дионисийского человека взгляд в ужасную истину перевешивает всякое побуждение действовать.",
+    "en": "Knowledge kills action, which needs the veil of illusion: in Hamlet and in the Dionysian man the insight into the terrible truth outweighs every motive to act."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„Die Erkenntniss tödtet das Handeln, zum Handeln gehört das Umschleiertsein durch die Illusion“, and „der Einblick in die grauenhafte Wahrheit überwiegt jedes zum Handeln antreibende Motiv, bei Hamlet sowohl als bei dem dionysischen Menschen“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-8",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-8"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-8"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Драма придаёт дионисийским познаниям и воздействиям зримый аполлонический облик.",
+    "en": "Drama gives Dionysian insights and effects a visible Apollonian form."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„Somit ist das Drama die apollinische Versinnlichung dionysischer Erkenntnisse und Wirkungen“; the section leads to it with the chorus that „sich immer von neuem wieder in einer apollinischen Bilderwelt entladet“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-9",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-9"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-9/1"
+     },
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-9/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Судьба Эдипа показывает Ницше, что разгадавший загадку природы должен нарушить и её священнейшие порядки; миф, кажется, нашёптывает, что губящий природу своим знанием испытает её распад и на себе.",
+    "en": "The fate of Oedipus shows Nietzsche that whoever solves the riddle of nature must also break her most sacred orders; the myth seems to whisper that whoever destroys nature by his knowledge must suffer her dissolution in himself."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "Nietzsche reads the myth in his own voice, „Diese Erkenntniss sehe ich in jener entsetzlichen Dreiheit der Oedipusschicksale ausgeprägt“, and the hedge of the second half is kept: „der Mythus scheint uns zuraunen zu wollen … auch an sich selbst die Auflösung der Natur zu erfahren habe“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-10",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-10"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-10"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Дионисийская истина берёт всю область мифа как символику своих познаний и высказывает их в трагедии и в мистериях всегда под старым мифическим покровом.",
+    "en": "Dionysian truth takes over the whole realm of myth as the symbolism of its insights and utters them in tragedy and in the mysteries always under the old mythical veil."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„Die dionysische Wahrheit übernimmt das gesammte Bereich des Mythus als Symbolik ihrer Erkenntnisse“ and utters them „theils in dem öffentlichen Cultus der Tragödie, theils in den geheimen Begehungen dramatischer Mysterienfeste, aber immer unter der alten mythischen Hülle“. The German agrees with the image, where „ihrer“ is in italics."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-15",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-15"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-15/1"
+     },
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-15/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Там, где наука доходит до своих границ и логика кусает себя за хвост, прорывается новая форма познания, трагическое познание, которому искусство нужно как защита и лекарство, чтобы его вообще можно было вынести.",
+    "en": "Where science reaches its limits and logic bites its own tail, a new form of knowledge breaks through, tragic knowledge, which needs art as protection and remedy merely to be endured."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "At the limits of science, where „die Logik sich an diesen Grenzen um sich selbst ringelt und endlich sich in den Schwanz beisst“, „da bricht die neue Form der Erkenntniss durch, die tragische Erkenntniss, die, um nur ertragen zu werden, als Schutz und Heilmittel die Kunst braucht“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-16",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-16"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-16"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Музыка способна родить трагический миф, который говорит о дионисийском познании притчами.",
+    "en": "Music is able to give birth to the tragic myth, which speaks of Dionysian knowledge in parables."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "The conclusion is Nietzsche's own, though drawn from Schopenhauer's teaching on music: „erschliesse ich die Befähigung der Musik, den Mythus … zu gebären und gerade den tragischen Mythus: den Mythus, der von der dionysischen Erkenntniss in Gleichnissen redet“. The German agrees with both images."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-17",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-17"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-17"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Весёлость теоретического человека верит, что знание исправит мир, и в самом деле способна запереть отдельного человека в теснейшем круге решаемых задач, где он весело говорит жизни: «Я хочу тебя: ты стоишь того, чтобы тебя познать».",
+    "en": "The cheerfulness of the theoretical man believes that knowledge will correct the world, and it is indeed able to confine the individual in the narrowest circle of solvable tasks, where he cheerfully says to life: “I want you: you are worth being known.”"
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "revise",
+    "note": "The subject of the sentence is the cheerfulness: „die Heiterkeit des theoretischen Menschen … an eine Correctur der Welt durch das Wissen … glaubt und auch wirklich im Stande ist, den einzelnen Menschen in einen allerengsten Kreis von lösbaren Aufgaben zu bannen“. The thesis makes the belief the ground of the cheerfulness, drops „wirklich“ and „den einzelnen Menschen“, and „весел верой“ is not natural Russian. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-18",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-18"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-18/1"
+     },
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-18/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Сократовская радость познания вместе с заблуждением, будто познанием можно исцелить вечную рану бытия, — одна из иллюзий, которыми жадная воля удерживает свои создания в жизни.",
+    "en": "The Socratic delight in knowing, with the delusion that knowing can heal the eternal wound of existence, is one of the illusions by which the greedy will keeps its creatures in life."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„Diesen fesselt die sokratische Lust des Erkennens und der Wahn, durch dasselbe die ewige Wunde des Daseins heilen zu können“ is the first of the means by which „der gierige Wille“ holds „seine Geschöpfe im Leben“; the next page counts it among „Jene drei Illusionsstufen“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gt-19",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "GT",
+    "unit": "GT-19"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gt",
+   "written": {
+    "from": 1869,
+    "to": 1872
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-19/1"
+     },
+     {
+      "w": "die-geburt-der-tragoedie-aus-dem-geiste",
+      "loc": "GT-19/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Что в лучшем случае может поделать жадный до познания сократизм наших дней с демоном немецкой музыки? Ни мелодия оперы, ни арифметика фуги и контрапункта не дают формулы, которая подчинила бы его и заставила говорить.",
+    "en": "What, at best, can the knowledge-craving Socratism of our day do with the daemon of German music? Neither the melody of opera nor the arithmetic of fugue and counterpoint yields the formula that would subdue it and force it to speak."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "revise",
+    "note": "Two limits of the place are lost: the question asks what this Socratism can do „günstigsten Falls“, and the formula will not be found „Weder von dem Zacken- und Arabeskenwerk der Opernmelodie aus, noch mit Hülfe des arithmetischen Rechenbretts der Fuge und der contrapunktischen Dialektik“. „Сократика“ for „Sokratik“ also reads oddly in Russian. The German agrees with the image; „derem“ is the reading of the print, with a reader's pencil stroke through the m."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ba-4",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "BA",
+    "print": "1894",
+    "unit": "BA-4"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "старый философ",
+     "en": "the old philosopher"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ba-1894",
+   "written": {
+    "from": 1872,
+    "to": 1872,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком лекции «Gehalten am 5. März 1872».",
+     "en": "The first print puts “Gehalten am 5. März 1872” under the lecture’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "ueber-die-zukunft-unserer-bildungsanstalten",
+      "loc": "BA-4/1"
+     },
+     {
+      "w": "ueber-die-zukunft-unserer-bildungsanstalten",
+      "loc": "BA-4/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Кто должен учиться покорять природу, вооружается удивительными познаниями естествознания и теряет инстинктивное, истинное и единственное понимание природы: его место занимает умное вычисление и перехитривание её.",
+    "en": "Whoever must learn to subjugate nature arms himself with the astonishing knowledge of natural science and loses the instinctive, true and only understanding of nature: a clever calculating and outwitting of her takes its place."
+   },
+   "status": "reconstruction",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "revise",
+    "note": "The philosopher honours the schools („ich ehre die Stätten“) and calls the knowledge itself „erstaunlichen“; the loss comes „durch diese neue angezwungene Betrachtungsart“ and befalls those who must learn „wie man die Natur sich unterjocht“, while the truly educated can stay true „den beschaulichen Instinkten seiner Kindheit“. The thesis made it a general price already paid and moved the respect onto the weapon; voice and status are right."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ba-5",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "BA",
+    "print": "1894",
+    "unit": "BA-5"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "спутник философа",
+     "en": "the philosopher’s companion"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ba-1894",
+   "written": {
+    "from": 1872,
+    "to": 1872,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком лекции «Gehalten am 23. März 1872».",
+     "en": "The first print puts “Gehalten am 23. März 1872” under the lecture’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "ueber-die-zukunft-unserer-bildungsanstalten",
+      "loc": "BA-5"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Самые поучительные переживания — повседневные: огромная загадка лежит у всех перед глазами, посреди проезжей дороги, и лишь очень немногие видят в ней загадку; немногие настоящие философы бережно поднимают такие проблемы, и с тех пор они светят драгоценными камнями познания.",
+    "en": "The most instructive experiences are the everyday ones: the enormous riddle lies before everyone’s eyes, in the middle of the road, and very few see a riddle in it; the few true philosophers carefully pick such problems up, and from then on they shine as gems of knowledge."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "revise",
+    "note": "What is most instructive are „Erfahrungen und Erlebnisse“, and these are „die alltäglichen“; the riddle is „ungeheures“, and it is understood as a riddle „von den wenigsten“. The thesis ran the two together into “most instructive riddles” and left out both the everyday and the not seeing; voice (the companion, „aus Ihrem Umgange gelernt“) and status are right."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "cv-3",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "CV",
+    "print": "1895",
+    "unit": "CV-der-griechische-staat-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-cv-1895",
+   "written": {
+    "from": 1872,
+    "to": 1872,
+    "basis": {
+     "ru": "Примечание первой печати говорит, что Ницше написал пять предисловий в конце 1872 года.",
+     "en": "A note in the first print says that Nietzsche wrote the five prefaces at the end of 1872."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+      "loc": "CV-der-griechische-staat-1/1"
+     },
+     {
+      "w": "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+      "loc": "CV-der-griechische-staat-1/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Плод с древа познания уничтожил невинность раба: теперь ему приходится день за днём держаться прозрачной ложью о равноправии, правах человека и достоинстве труда.",
+    "en": "The fruit of the tree of knowledge has destroyed the slave’s innocence: now he has to keep going from day to day on transparent lies about equal rights, the rights of man and the dignity of labour."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "The image has both sentences as quoted: the seducers have destroyed „den Unschuldstand des Sklaven durch die Frucht vom Baume der Erkenntniß“, and he must now „mit solchen durchsichtigen Lügen von einem Tage zum anderen hinhalten“. The thesis leaves the „Unselige Verführer“ unnamed, which does not change the point."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "cv-4",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "CV",
+    "print": "1896",
+    "unit": "CV-schopenhauerische-philosophie-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-cv-1896",
+   "written": {
+    "from": 1872,
+    "to": 1872,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком предисловия «(Ende 1872.)».",
+     "en": "The first print puts “(Ende 1872.)” under the preface’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+      "loc": "CV-schopenhauerische-philosophie-1"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "В Германии побуждение к безграничному познанию, если взглянуть вблизи, похоже скорее на нехватку, чем на избыток сил: почти следствие скудной, безжизненной жизни и даже бегство от нравственной мелочности и злобы.",
+    "en": "In Germany the motive that drives to unlimited knowing looks, seen from close by, more like a lack than an excess of strength: almost the consequence of a meagre, lifeless life and even a flight from moral pettiness and malice."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "The hedges are kept: „aus der Nähe betrachtet sieht das zu unbeschränktem Erkennen antreibende Motiv in Deutschland einem Mangel … viel ähnlicher als einem Überfluss von Kräften, fast wie die Folge eines dürftigen formlosen unlebendigen Lebens und selbst wie eine Flucht“."
+   },
+   "admission": "map"
+  },
   {
    "id": "cv-1",
    "type": "tos.entity.conception",
@@ -197,6 +1053,386 @@
     "reader": "claude-2026-12-26-reader-a",
     "verdict": "revise",
     "note": "German agrees with the image. The truth is „ewig zur Unwahrheit verdammt zu sein“: the Russian loses „verdammt“ (it speaks of a truth about eternal untruth), the English loses „ewig“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ds-3",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "DS",
+    "unit": "DS-3"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ds",
+   "written": {
+    "from": 1869,
+    "to": 1873
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "david-strauss-der-bekenner-und-der-schriftsteller",
+      "loc": "DS-3"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Учёный остаётся в своих границах, пока говорит о научных познаниях; заговорив вместо них о своей вере, он их досадно переступает.",
+    "en": "A scholar stays within his bounds as long as he speaks of his scientific knowledge; speaking of his faith instead, he annoyingly oversteps them."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "Said of Ranke and Mommsen and turned on Strauss: „sobald sie uns von ihrem Glauben und nicht von ihren wissenschaftlichen Erkenntnissen unterhalten wollten, in ärgerlicher Weise ihre Schranken überschreiten würden. Dies aber thut Strauss“. The general form is fair."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-1",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "PHG",
+    "unit": "PHG-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-phg",
+   "written": {
+    "from": 1873,
+    "to": 1873,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком сочинения «(Fragment, Anfang 1873.)».",
+     "en": "The first print puts “(Fragment, Anfang 1873.)” under the work’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-1/1"
+     },
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-1/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Учиться надо, как греки, для жизни, а не для учёного познания: необузданное влечение к знанию ведёт к варварству так же, как ненависть к знанию, и греки обуздали его заботой о жизни.",
+    "en": "One should learn as the Greeks did, for life and not for scholarly knowing: the unbridled drive for knowledge barbarises as much as the hatred of knowledge, and the Greeks tamed it through regard for life."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„sollen wir von unsern Nachbarn lernen, zum Leben, nicht zum gelehrtenhaften Erkennen“; „der ungebändigte Wissenstrieb“ barbarises „ebenso … als der Wissenshass“, and the Greeks tamed theirs „durch die Rücksicht auf das Leben“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-3",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "PHG",
+    "unit": "PHG-3"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-phg",
+   "written": {
+    "from": 1873,
+    "to": 1873,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком сочинения «(Fragment, Anfang 1873.)».",
+     "en": "The first print puts “(Fragment, Anfang 1873.)” under the work’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-3/1"
+     },
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-3/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Наука слепо хочет познать всё любой ценой, а философия обуздывает это влечение понятием великого, и сильнее всего тем, что считает величайшее познание, о сущности вещей, достижимым и достигнутым.",
+    "en": "Science blindly wants to know everything at any price, while philosophy tames this drive through the concept of greatness, most of all by regarding the greatest knowledge, that of the essence of things, as attainable and attained."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "Science acts „in der blinden Begierde, alles um jeden Preis erkennen zu wollen“; philosophy: „Durch den Begriff der Grösse bändigt sie diesen Trieb: und am meisten dadurch, dass sie die grösste Erkenntniss, vom Wesen und Kern der Dinge, als erreichbar und als erreicht betrachtet“. The German agrees with both images."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-5",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "PHG",
+    "unit": "PHG-5"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-phg",
+   "written": {
+    "from": 1873,
+    "to": 1873,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком сочинения «(Fragment, Anfang 1873.)».",
+     "en": "The first print puts “(Fragment, Anfang 1873.)” under the work’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-5"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "По Гераклиту, люди думают, будто познают нечто неподвижное, готовое и постоянное, а на деле в каждое мгновение противоположности сцеплены, как два борца.",
+    "en": "According to Heraclitus, people think they know something rigid, finished and lasting, while in truth at every moment opposites are locked together like two wrestlers."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„Das Volk meint zwar, etwas Starres, Fertiges, Beharrendes zu erkennen: in Wahrheit ist in jedem Augenblick Licht und Dunkel, Bitter und Süss … an einander geheftet, wie zwei Ringende“. Nietzsche reports Heraclitus here („nach Heraklit“ in the next sentence), and the thesis says so. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-8",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "PHG",
+    "unit": "PHG-8"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-phg",
+   "written": {
+    "from": 1873,
+    "to": 1873,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком сочинения «(Fragment, Anfang 1873.)».",
+     "en": "The first print puts “(Fragment, Anfang 1873.)” under the work’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-8/1"
+     },
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-8/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Всякое стремление к познанию кажется по самой своей сути вечно неудовлетворённым и не дающим удовлетворения; лишь история убеждает, что Гераклит чувствовал себя единственным счастливым женихом истины.",
+    "en": "Every striving for knowledge seems by its very nature eternally unsatisfied and unsatisfying; only history convinces us that Heraclitus felt himself the one happy suitor of truth."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "The hedge „An sich scheint“ is kept, and „niemand, wenn er nicht durch die Historie belehrt ist“ will believe in the „Überzeugtheit, der einzige beglückte Freier der Wahrheit zu sein“; the sentence before names „den Stolz des Heraklit“. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-10",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "PHG",
+    "unit": "PHG-10"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-phg",
+   "written": {
+    "from": 1873,
+    "to": 1873,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком сочинения «(Fragment, Anfang 1873.)».",
+     "en": "The first print puts “(Fragment, Anfang 1873.)” under the work’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-10"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Парменид первым подверг критике познавательный аппарат, крайне важно, но недостаточно и с роковыми последствиями: он оторвал чувства от разума и подтолкнул к ошибочному разделению «духа» и «тела».",
+    "en": "Parmenides made the first critique of the apparatus of knowledge, most important yet inadequate and fateful in its consequences: he tore the senses away from reason and encouraged the erroneous division of “spirit” and “body”."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„die überaus wichtige, wenn auch noch so unzulängliche und in ihren Folgen verhängnissvolle erste Kritik des Erkenntnissapparats“: he tore senses and reason „jäh“ apart and encouraged the „gänzlich irrthümlichen Scheidung von „Geist“ und „Körper““. The judgement is Nietzsche's own. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-11",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "PHG",
+    "unit": "PHG-11"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-phg",
+   "written": {
+    "from": 1873,
+    "to": 1873,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком сочинения «(Fragment, Anfang 1873.)».",
+     "en": "The first print puts “(Fragment, Anfang 1873.)” under the work’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-philosophie-im-tragischen-zeitalter-der-griechen",
+      "loc": "PHG-11"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Субъект никак не может увидеть и познать что-либо за пределами самого себя: познание и бытие — самые противоречащие друг другу из всех сфер.",
+    "en": "The subject can in no way see and know anything beyond itself: knowing and being are the most contradictory of all spheres."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„Es ist unbedingt für das Subject unmöglich, über sich selbst hinaus etwas sehen und erkennen zu wollen, so unmöglich, dass Erkennen und Sein die sich widersprechendsten aller Sphären sind“; Nietzsche says it himself, against Parmenides. The German agrees with the image."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wl-1",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "WL",
+    "unit": "WL-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-wl",
+   "written": {
+    "from": 1873,
+    "to": 1873,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком сочинения «(Frühjahr 1873.)».",
+     "en": "The first print puts “(Frühjahr 1873.)” under the work’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "ueber-wahrheit-und-luege-im-aussermoralischen-sinne",
+      "loc": "WL-1/1"
+     },
+     {
+      "w": "ueber-wahrheit-und-luege-im-aussermoralischen-sinne",
+      "loc": "WL-1/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познание, как в басне, придумали умные животные на одну минуту мировой истории; высокомерие, связанное с ним, обманывает людей о ценности существования, потому что несёт в себе самую лестную оценку самого познания.",
+    "en": "As in a fable, clever animals invented knowing for one minute of world history; the pride bound up with it deceives people about the value of existence, because it carries within it the most flattering estimate of knowing itself."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "„kluge Thiere das Erkennen erfanden“ stands in the fable („So könnte jemand eine Fabel erfinden“), which the thesis marks; the „Hochmuth … täuscht sie also über den Werth des Daseins, dadurch dass er über das Erkennen selbst die schmeichelhafteste Werthschätzung in sich trägt“. The German agrees with the images."
    },
    "admission": "map"
   },
@@ -247,6 +1483,546 @@
    "admission": "map"
   },
   {
+   "id": "hl-3",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-3"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-3/1"
+     },
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-3/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Когда мы осуждаем прошлое, из которого вышли, наше познание в лучшем случае спорит с унаследованной природой; слишком часто хорошее лишь познают, но не делают.",
+    "en": "When we condemn the past we come from, our knowledge at best quarrels with our inherited nature; too often the good is only known and not done."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„im besten Falle zu einem Widerstreite der ererbten, angestammten Natur und unserer Erkenntniss“ and „Es bleibt zu häufig bei einem Erkennen des Guten, ohne es zu thun“; “too often” leaves room for the victories the section also grants."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-4",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-4"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-4"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Людям и народам знание прошлого нужно всегда лишь ради жизни и под её верховным руководством; умножение познания само служит целью отдельным людям, жадным до знания.",
+    "en": "People and peoples need knowledge of the past always only for the sake of life and under its supreme guidance; the increase of knowledge is itself the goal of single individuals greedy to know."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„immer nur zum Zweck des Lebens und also auch unter der Herrschaft und obersten“ guidance of life, against „wissensgierige, durch Wissen allein zu befriedigende Einzelne, denen Vermehrung der Erkenntniss das Ziel selbst ist“; both halves of the thesis stand in the sentence."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-6",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-6"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-6/1"
+     },
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-6/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Стремление к истине велико лишь тогда, когда растёт из безусловной воли быть справедливым; «чистое, не имеющее последствий» познание ищут те, у кого нет ни воли, ни силы судить.",
+    "en": "The striving for truth is great only where it grows from the unconditional will to be just; “pure knowledge without consequences” is sought by those who have neither the will nor the strength to judge."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„Nur insofern der Wahrhafte den unbedingten Willen hat, gerecht zu sein“ is there something great in the striving for truth, and „die „reine, folgenlose“ Erkenntniss“ is sought by those „die weder den Willen noch die Kraft zu richten besitzen“. The German puts only „reine, folgenlose“ in quotation marks, as the Russian does; the English includes the noun."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-7",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-7"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-7/1"
+     },
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-7/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Религия, которую хотят насквозь познать научно, в конце этого пути уничтожена; и не губит ли до срока живое или хотя бы не сковывает его тот, кто ищет задач для познания там, где следовало бы учиться жить?",
+    "en": "A religion that is to be known scientifically through and through is destroyed at the end of that path; and does not whoever looks for problems of knowledge where one should learn to live do away with living things before their time, or at least cripple them?"
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "revise",
+    "note": "The question reads „zur Unzeit abgethan oder mindestens gelähmt“; the thesis dropped the second, milder half. The first half is exact: „eine Religion, die durch und durch wissenschaftlich erkannt werden soll, ist am Ende dieses Weges zugleich vernichtet“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-8",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-8"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-8"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Происхождение исторической образованности само должно быть познано исторически, и знание должно обратить жало против себя: таков приказ духа «нового времени», если в этом времени и вправду есть что-то новое и обещающее жизнь.",
+    "en": "The origin of historical culture must itself be known historically, and knowledge must turn its sting against itself: such is the imperative of the spirit of the “new age”, if that age really holds something new that promises life."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„dieser Ursprung muss selbst wieder historisch erkannt werden … das Wissen muss seinen Stachel gegen sich selbst kehren“; the condition „falls in ihr wirklich etwas Neues, Mächtiges, Lebenverheissendes und Ursprüngliches ist“ is kept."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-9",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-9"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-9/1"
+     },
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-9/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Знание гордого европейца девятнадцатого века убивает его собственную природу: опорой его жизни остались паутинки, и каждый новый захват его познания их разрывает.",
+    "en": "The knowledge of the proud European of the nineteenth century kills his own nature: his life has only spider’s threads left for support, and every new grasp of his knowledge tears them apart."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„Dein Wissen vollendet nicht die Natur, sondern tödtet nur deine eigene“ and „nur noch Spinnefäden, die jeder neue Griff deiner Erkenntniss auseinanderreisst“. The address „Ueberstolzer Europäer des neunzehnten Jahrhunderts“ is a little stronger than “proud”."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-10",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-10"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-10/1"
+     },
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-10/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Жизнь выше познания и правит им: познание предполагает жизнь и, уничтожив её, уничтожило бы и себя, а потому само заинтересовано в её сохранении.",
+    "en": "Life is higher than knowing and rules it: knowing presupposes life and, had it destroyed life, would have destroyed itself too, and so it has its own interest in life’s preservation."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„das Leben ist die höhere, die herrschende Gewalt, denn ein Erkennen, welches das Leben vernichtete, würde sich selbst mit vernichtet haben“; the ground follows: „Das Erkennen setzt das Leben voraus“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "se-2",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "SE",
+    "unit": "SE-2"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-se",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "schopenhauer-als-erzieher",
+      "loc": "SE-2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Современный человек мечется между христианским и античным; его бессильное познание шатается между хорошим и лучшим и вместе с другими причинами делает его душу бесплодной и безрадостной.",
+    "en": "Modern man is tossed between the Christian and the ancient; his powerless knowing reels between the good and the better and, along with other causes, makes his soul barren and joyless."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„die Ohnmacht seines Erkennens, das zwischen dem Guten und dem Besseren hin und her taumelt“ is one cause among several („alles dies erzeugt“), and the thesis says so."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "se-4",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "SE",
+    "unit": "SE-4"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-se",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "schopenhauer-als-erzieher",
+      "loc": "SE-4/1"
+     },
+     {
+      "w": "schopenhauer-als-erzieher",
+      "loc": "SE-4/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Шопенгауэровский человек хочет познать всё и познаёт с сильным пожирающим огнём, далёкий от холодной нейтральности так называемого научного человека; первой жертвой познанной истине он приносит самого себя.",
+    "en": "The Schopenhauerian man wants to know everything and knows with a strong consuming fire, far from the cold neutrality of the so-called scientific man; the first sacrifice he brings to the truth he has come to know is himself."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„in seinem Erkennen voll starken verzehrenden Feuers und weit entfernt von der kalten und verächtlichen Neutralität“, „sich selbst immer als erstes Opfer der erkannten Wahrheit preisgebend“, „Auch er will alles erkennen“. The print has the misprint „Mench“, and the claim reproduces it."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "se-5",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "SE",
+    "unit": "SE-5"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-se",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "schopenhauer-als-erzieher",
+      "loc": "SE-5/1"
+     },
+     {
+      "w": "schopenhauer-als-erzieher",
+      "loc": "SE-5/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Природа нуждается в познании и страшится того познания, которое ей по-настоящему нужно; философ и художник нужны ей, чтобы она познала саму себя.",
+    "en": "Nature needs knowledge and dreads the very knowledge she really needs; she needs the philosopher and the artist in order to come to know herself."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„sie braucht Erkenntniss, und ihr graut vor der Erkenntniss, die ihr eigentlich Noth thut“; philosopher and artist serve „ihrer eignen Aufklärung über sich selbst“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "se-6",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "SE",
+    "unit": "SE-6"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-se",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "schopenhauer-als-erzieher",
+      "loc": "SE-6/1"
+     },
+     {
+      "w": "schopenhauer-als-erzieher",
+      "loc": "SE-6/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Влечения к холодному, чистому познанию без последствий едва ли может быть; учёного, который ему служит, создаёт сплав множества мелких, очень человеческих влечений.",
+    "en": "There can hardly be a drive to cold, pure knowledge without consequences; the scholar who serves it is made by fusing a multitude of small, very human drives."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "„wie sollte es überhaupt einen Trieb nach der kalten, reinen, folgenlosen Erkenntniss geben können!“ and „eine Menge kleiner sehr menschlicher Triebe und Triebchen zusammengegossen wird“. The print has „folgelosen“ in the second sentence, as the claim gives it."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wb-4",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "WB",
+    "unit": "WB-4"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-wb",
+   "written": {
+    "from": 1875,
+    "to": 1876
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "richard-wagner-in-bayreuth",
+      "loc": "WB-4/1"
+     },
+     {
+      "w": "richard-wagner-in-bayreuth",
+      "loc": "WB-4/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Чем труднее становится познать законы жизни, тем горячее мы жаждем видимости упрощения и тем сильнее натянут лук между общим познанием вещей и духовно-нравственными силами человека; искусство существует, чтобы этот лук не сломался.",
+    "en": "The harder the laws of life become to know, the more ardently we desire the semblance of simplification and the tighter the bow is drawn between the general knowledge of things and a person’s spiritual and moral powers; art is there so that this bow does not break."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "revise",
+    "note": "„Damit der Bogen nicht breche, ist die Kunst da“: the Russian «чтобы он не сломался» can be read of the human being, so the bow has to be named; „Je schwieriger die Erkenntniss … wird“ is a growing difficulty, “become”."
+   },
+   "admission": "map"
+  },
+  {
    "id": "wb-5",
    "type": "tos.entity.conception",
    "of": [
@@ -285,6 +2061,48 @@
     "reader": "claude-2026-12-26-reader-a",
     "verdict": "confirmed",
     "note": "German agrees with the image. „immer besteht die Vereinfachung der Welt darin, dass der Blick des Erkennenden … Herr geworden ist, und Das in Eins zusammendrängt“: said generally of the knower, with Wagner as the case."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wb-9",
+   "type": "tos.entity.conception",
+   "of": [
+    "erkenntniss"
+   ],
+   "at": {
+    "siglum": "WB",
+    "unit": "WB-9"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-wb",
+   "written": {
+    "from": 1875,
+    "to": 1876
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "richard-wagner-in-bayreuth",
+      "loc": "WB-9"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Драма Вагнера даёт зрителю совершенно новое понимание, как если бы всё, что жаждет в человеке познания, вдруг стало свободным и блаженным в ликовании познавания.",
+    "en": "Wagner’s drama gives the spectator a wholly new understanding, as if everything in a human being that thirsts for knowledge were suddenly free and blissful in a jubilation of knowing."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "The effects „zwingen Den, welchem ein solches Drama vorgeführt wird, zu einem ganz neuen Verstehen und Miterleben“, and the „als ob“ before „in einem Jubel des Erkennens frei und selig befände“ is kept."
    },
    "admission": "map"
   },
@@ -2374,6 +4192,481 @@
  ],
  "links": [
   {
+   "id": "gt-15:gt-7",
+   "from": "gt-15",
+   "to": "gt-7",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Откуда приходит познание, которое не вынести без искусства",
+    "en": "Where the knowledge comes from that cannot be borne without art"
+   },
+   "change": {
+    "ru": "В § 7 его даёт дионисийский экстаз; здесь к нему приходит и сама наука, когда логика доходит до своих границ.",
+    "en": "In § 7 Dionysian ecstasy gives it; here science itself also arrives at it when logic reaches its limits."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "Both places speak of a knowledge that only art makes bearable: § 7 „In diesem Sinne hat der dionysische Mensch Aehnlichkeit mit Hamlet“, and against the disgust comes art „als rettende, heilkundige Zauberin“; § 15 the science that hurries „bis zu ihren Grenzen“, where the tragic knowledge „als Schutz und Heilmittel die Kunst braucht“. The second source is an addition, and the comparison is ours."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "cv-1:gt-7",
+   "from": "cv-1",
+   "to": "gt-7",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Что познание делает с тем, кто познал",
+    "en": "What knowledge does to the one who has come to know"
+   },
+   "change": {
+    "ru": "В «Рождении трагедии» взгляд в истину убивает действие; здесь истина довела бы до уничтожения самого человека, будь он только познающим.",
+    "en": "In The Birth of Tragedy the look into the truth kills action; here the truth would drive the human being itself to destruction, were it only a knower."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "§ 7: „Die Erkenntniss tödtet das Handeln“; the preface: the truth „würde ihn zur Verzweiflung und zur Vernichtung treiben“, „wenn er eben nur ein erkennendes Thier wäre“. The effect reaches further and the condition is kept in the change."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-3:phg-1",
+   "from": "phg-3",
+   "to": "phg-1",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Что обуздывает влечение к познанию",
+    "en": "What tames the drive for knowledge"
+   },
+   "change": {
+    "ru": "В § 1 его обуздывает забота греков о жизни; здесь ещё и сама философия понятием великого.",
+    "en": "In § 1 the Greeks’ regard for life tames it; here philosophy itself does so too, through the concept of greatness."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "The same drive and the same verb: § 1 „durch die Rücksicht auf das Leben … ihren an sich unersättlichen Wissenstrieb gebändigt“; § 3 „Durch den Begriff der Grösse bändigt sie diesen Trieb“, said of philosophy. § 3 does not refer back, so the status is right."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "phg-11:gt-7",
+   "from": "phg-11",
+   "to": "gt-7",
+   "relation": "tos.relation.conception-rejects",
+   "verb": {
+    "ru": "отвергает",
+    "en": "rejects"
+   },
+   "dimension": {
+    "ru": "Достигает ли познание сущности вещей",
+    "en": "Whether knowing reaches the essence of things"
+   },
+   "change": {
+    "ru": "В «Рождении трагедии» Гамлет и дионисийский человек однажды истинно заглянули в сущность вещей; здесь субъект не может познать ничего за пределами самого себя.",
+    "en": "In The Birth of Tragedy Hamlet and the Dionysian man have once truly looked into the essence of things; here the subject can know nothing beyond itself."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "GT § 7: „beide haben einmal einen wahren Blick in das Wesen der Dinge gethan, sie haben erkannt“; PHG § 11 rejects an „Organ der Erkenntniss …, das in’s Wesen der Dinge reicht“ and finds it „unbedingt für das Subject unmöglich, über sich selbst hinaus etwas sehen und erkennen zu wollen“. § 11 argues against Parmenides and not against GT, so it stays a hypothesis."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wl-1:gt-18",
+   "from": "wl-1",
+   "to": "gt-18",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Каким обманом познание удерживает в жизни",
+    "en": "By what deception knowing holds beings in life"
+   },
+   "change": {
+    "ru": "В «Рождении трагедии» иллюзия познания удерживает лишь более благородные натуры; здесь интеллект и гордость познанием обманывают людей вообще.",
+    "en": "In The Birth of Tragedy the illusion of knowing holds only the nobler natures; here the intellect and the pride in knowing deceive human beings at large."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "GT § 18: the illusions, the „Lust des Erkennens“ among them, are „nur für die edler ausgestatteten Naturen“ (p. 100); WL: the intellect is given „um sie eine Minute im Dasein festzuhalten“, and the pride in knowing lays its mist „über die Augen und Sinne der Menschen“. The scope is widened."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wl-1:cv-1",
+   "from": "wl-1",
+   "to": "cv-1",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Чего стоит познание, придуманное умными животными",
+    "en": "What the knowing invented by clever animals is worth"
+   },
+   "change": {
+    "ru": "Та же басня повторена почти слово в слово. В предисловии животные, поняв, что познали всё ложно, умирают с проклятием истине; здесь добавлено, что интеллект удерживает людей в существовании, а гордость познанием обманывает их о его ценности.",
+    "en": "The same fable is repeated almost word for word. In the preface the animals, finding that they had known everything falsely, die cursing the truth; here it is added that the intellect holds human beings in existence and the pride in knowing deceives them about its value."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "revise",
+    "note": "The fable does return almost word for word, but WL does not speak of despair, and the preface itself already says what protects man: „der Glaube an die erreichbare Wahrheit“, „ein fortwährendes Getäuschtwerden“. What WL adds is the intellect given „um sie eine Minute im Dasein festzuhalten“ and the „mit dem Erkennen und Empfinden verbundene Hochmuth“, which „täuscht sie also über den Werth des Daseins“. The fable is repeated without a reference to the preface, so the status can stay."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-4:phg-1",
+   "from": "hl-4",
+   "to": "phg-1",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Ради чего народу знание",
+    "en": "What a people needs knowledge for"
+   },
+   "change": {
+    "ru": "Там так учились греки, и нам следует учиться, как они; здесь подчинение знания жизни названо естественным отношением каждого народа к прошлому.",
+    "en": "There the Greeks learned so, and we should learn as they did; here the rule of life over knowledge is called every people’s natural relation to the past."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "PHG § 1 has the Greeks as the model for learning „zum Leben, nicht zum gelehrtenhaften Erkennen“; HL § 4 says it of „jeder Mensch und jedes Volk“ and calls it „die natürliche Beziehung einer Zeit, einer Cultur, eines Volkes zur Historie“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-7:gt-7",
+   "from": "hl-7",
+   "to": "gt-7",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Зачем живущему покров иллюзии",
+    "en": "Why whoever lives needs the veil of illusion"
+   },
+   "change": {
+    "ru": "Там иллюзия нужна, чтобы действовать; здесь она нужна всему, что хочет жить, и научное познание её рассеивает.",
+    "en": "There illusion is needed in order to act; here everything that wants to live needs it, and scientific knowledge dispels it."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "GT § 7: „zum Handeln gehört das Umschleiertsein durch die Illusion“; HL § 7: the „Illusions-Stimmung, in der Alles, was leben will, allein leben kann“ is scattered („zerstiebt“) by the historical reckoning. From acting to living is a real extension."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-10:hl-4",
+   "from": "hl-10",
+   "to": "hl-4",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Что стоит выше, познание или жизнь",
+    "en": "Which stands higher, knowing or life"
+   },
+   "change": {
+    "ru": "В § 4 жизни подчинено знание прошлого; здесь господство жизни распространено на познание вообще и получает основание: познание предполагает жизнь.",
+    "en": "In § 4 knowledge of the past is placed under life; here life’s rule is extended to knowing as such and is given a ground: knowing presupposes life."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "In § 4 it is „Historie“ that stands „unter der Herrschaft“ of life; in § 10 „das Leben ist die höhere, die herrschende Gewalt“ over „ein Erkennen“ as such, with the ground „Das Erkennen setzt das Leben voraus“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "se-5:gt-9",
+   "from": "se-5",
+   "to": "gt-9",
+   "relation": "tos.relation.conception-inverts",
+   "verb": {
+    "ru": "переворачивает",
+    "en": "inverts"
+   },
+   "dimension": {
+    "ru": "Чем познание становится для природы",
+    "en": "What knowledge is for nature"
+   },
+   "change": {
+    "ru": "Там мудрость, как шепчет миф, — преступление против природы; здесь природа сама нуждается в познании, хоть и страшится его.",
+    "en": "There wisdom, as the myth whispers, is a crime against nature; here nature herself needs knowledge, though she dreads it."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "The valuation is reversed: the myth calls out „Weisheit ist ein Verbrechen an der Natur“, while in SE § 5 nature „braucht Erkenntniss, und ihr graut vor der Erkenntniss, die ihr eigentlich Noth thut“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "se-6:cv-4",
+   "from": "se-6",
+   "to": "cv-4",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Что побуждает учёного к познанию",
+    "en": "What drives the scholar to knowing"
+   },
+   "change": {
+    "ru": "Там за познанием немецкого учёного видна нехватка; здесь учёный вообще разобран на множество мелких влечений.",
+    "en": "There a lack is seen behind the German scholar’s knowing; here the scholar as such is taken apart into a multitude of small drives."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "Preface 4 sees „in Deutschland einem Mangel, einem Defecte, einer Lücke“ behind boundless knowing; SE § 6 takes „der Gelehrte“ apart into „eine Menge kleiner sehr menschlicher Triebe und Triebchen“. The question is the same, the scope and the list wider."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "se-6:hl-6",
+   "from": "se-6",
+   "to": "hl-6",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Откуда берётся чистое познание без последствий",
+    "en": "Where pure knowledge without consequences comes from"
+   },
+   "change": {
+    "ru": "Там его ищут те, у кого нет ни воли, ни силы судить; здесь сомнительно и само влечение к нему, и учёного собирают из посторонних влечений.",
+    "en": "There it is sought by those who have neither the will nor the strength to judge; here the very drive to it is doubted, and the scholar is put together from drives of other kinds."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "The two share the phrase: „reine, folgenlose“ Erkenntniss sought by those with „weder den Willen noch die Kraft zu richten“, and then „wie sollte es überhaupt einen Trieb nach der kalten, reinen, folgenlosen Erkenntniss geben können!“ HL § 6 already names some of the foreign drives („Neugier, Furcht vor der Langeweile, Missgunst, Eitelkeit“); SE § 6 makes the scholar out of them."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wb-4:gt-15",
+   "from": "wb-4",
+   "to": "gt-15",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Зачем познанию искусство",
+    "en": "Why knowledge needs art"
+   },
+   "change": {
+    "ru": "Там искусство защищает того, кто дошёл до границ науки; здесь оно нужно каждому, кто страдает от жизни, чем труднее познать её законы.",
+    "en": "There art protects the one who has come to the limits of science; here everyone who suffers from life needs it, the more so the harder life’s laws are to know."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "GT § 15: tragic knowledge „als Schutz und Heilmittel die Kunst braucht“ at the limits of science; WB § 4: „Niemand, der am Leben leidet, kann diesen Schein entbehren“, and „Je schwieriger die Erkenntniss von den Gesetzen des Lebens wird, um so inbrünstiger“ the desire."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wb-5:ba-5",
+   "from": "wb-5",
+   "to": "ba-5",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Что познающий поднимает там, где прочие проходят мимо",
+    "en": "What the knower picks up where others walk past"
+   },
+   "change": {
+    "ru": "Там проблемы под ногами толпы поднимают немногие философы; здесь тот же камень поднимает художник, Вагнер, увидев связь музыки и жизни.",
+    "en": "There the few philosophers pick up the problems under the feet of the crowd; here an artist, Wagner, picks up the same stone by seeing how music and life belong together."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "The same image in both: problems „unter den Füßen der Menge“ picked up „als Edelsteine der Erkenntnis“, and „vor Jedermanns Füssen: so wie immer das grosse Problem dem edlen Gesteine gleicht, über welches Tausende hinwegschreiten, bis endlich Einer es aufhebt“. The one who picks it up is now Wagner, who found the relation „zwischen Musik und Leben“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wb-5:wb-4",
+   "from": "wb-5",
+   "to": "wb-4",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Что такое упрощение мира",
+    "en": "What the simplification of the world is"
+   },
+   "change": {
+    "ru": "В § 4 это видимость, которой мы жаждем хотя бы на мгновения; здесь — дело взгляда познающего, который овладел кажущимся хаосом и свёл разрозненное в одно.",
+    "en": "In § 4 it is a semblance we desire if only for moments; here it is the work of the knower’s glance, which has mastered an apparent chaos and brought scattered things into one."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "revise",
+    "note": "The relation holds: „dem Scheine jener Vereinfachung, wenn auch nur für Augenblicke“ becomes the work of „der Blick des Erkennenden“. But the chaos he masters is „eines scheinbaren Chaos“, an apparent one, and the change has to keep that word."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ma-i-252:gt-18",
+   "from": "ma-i-252",
+   "to": "gt-18",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Откуда радость познания",
+    "en": "Where the joy of knowing comes from"
+   },
+   "change": {
+    "ru": "Там она — иллюзия, которой воля удерживает в жизни; здесь она объяснена сознанием своей силы, победой и чувством превосходства.",
+    "en": "There it is an illusion by which the will holds beings in life; here it is explained by the consciousness of one’s own strength, by victory and by a sense of superiority."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "Kept is the pleasure of knowing („sokratische Lust des Erkennens“, „Die Lust am Erkennen“); changed is its explanation: there the „gierige Wille“ uses it as an illusion, here „weil man sich dabei seiner Kraft bewusst wird“, because one „Sieger wird“ or believes it, and because we feel „über Alle erhaben“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ma-i-252:se-6",
+   "from": "ma-i-252",
+   "to": "se-6",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Из каких влечений возникает учёный",
+    "en": "From what drives the scholar arises"
+   },
+   "change": {
+    "ru": "Афоризм сам ссылается на сочинение о Шопенгауэре и повторяет его слова о влечениях, из которых слит учёный; теперь это верно и для художника, философа и морального гения.",
+    "en": "The aphorism itself refers to the essay on Schopenhauer and repeats its words on the drives of which the scholar is fused; now this holds for the artist, the philosopher and the moral genius too."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "revise",
+    "note": "The aphorism names „meine paraenetische Schrift über Schopenhauer“ and quotes it, so status `text` and the change are right. What it extends is „Entstehung und Wesen des Künstlers, Philosophen, moralischen Genie’s“, as before „zum Entstehen des Gelehrten“: the question is what a person arises from, and “the striving for knowledge” does not fit the artist and the moral genius."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ma-ii-vm-98:se-6",
+   "from": "ma-ii-vm-98",
+   "to": "se-6",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Может ли влечь само чистое познание",
+    "en": "Whether pure knowledge itself can attract"
+   },
+   "change": {
+    "ru": "Там под сомнением, может ли вообще быть влечение к чистому познанию; здесь сказано прямо: чисто познающему существу познание было бы безразлично, а нас к науке влекут радость познания, польза и немного веры, любви и надежды.",
+    "en": "There it is doubted whether there can be a drive to pure knowledge at all; here it is said outright: to a purely knowing being knowledge would be indifferent, and what draws us to science is the pleasure of knowing, its use and a little faith, love and hope."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "revise",
+    "note": "SE § 6 already asks in general „wie sollte es überhaupt einen Trieb nach der kalten, reinen, folgenlosen Erkenntniss geben können!“, so the scope is not what grows. New is the flat statement „für ein rein erkennendes Wesen wäre die Erkenntniss gleichgültig“ and the naming of what draws us: „Lust der Erkenntniss“, „Nutzen des Erkannten“, „ein wenig Glaube, Liebe und Hoffnung“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "m-459:se-4",
+   "from": "m-459",
+   "to": "se-4",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Как мыслитель приносит себя в жертву познанию",
+    "en": "How the thinker sacrifices himself to knowledge"
+   },
+   "change": {
+    "ru": "Там жертва героична и полна страдания; здесь она великодушие, иногда пристыженное, иногда с насмешкой и улыбкой, а жизнь самого Шопенгауэра с его познанием не ладила.",
+    "en": "There the sacrifice is heroic and full of suffering; here it is magnanimity, sometimes ashamed, sometimes mocking and smiling, and Schopenhauer’s own life was out of tune with his knowledge."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "SE § 4: „sich selbst immer als erstes Opfer der erkannten Wahrheit preisgebend“, with the sufferings that must follow; M § 459 keeps the sacrifice and makes it „die Grossmüthigkeit“, „oftmals beschämt, oftmals mit erhabenem Spotte und lächelnd“, and says of Rousseau and Schopenhauer „dass ihr Leben neben ihrer Erkenntniss nebenherlief wie ein launischer Bass“."
+   },
+   "admission": "map"
+  },
+  {
    "id": "m-550:ma-i-252",
    "from": "m-550",
    "to": "ma-i-252",
@@ -2420,6 +4713,31 @@
     "reader": "claude-2026-12-26-reader-a",
     "verdict": "revise",
     "note": "The reversal holds: „zur Vernichtung treiben“ against „ein Mittel …, den irdischen Tanz in die Länge zu ziehen“. But CV is conditional („würde“, „wenn er eben nur ein erkennendes Thier wäre“), while the change reports it as something that happened."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-110:phg-10",
+   "from": "fw-110",
+   "to": "phg-10",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "В чём ошиблись элеаты",
+    "en": "Where the Eleatics went wrong"
+   },
+   "change": {
+    "ru": "Там Парменид оторвал чувства от разума; здесь элеаты обманулись в самих себе, отрицая силу влечений в познании.",
+    "en": "There Parmenides tore the senses away from reason; here the Eleatics deceived themselves about themselves, denying the force of the drives in knowing."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "Kept is that the Eleatic error sets reason apart; changed is from what: PHG § 10 Parmenides tore „die Sinne“ and „die Vernunft“ apart; FW 110 the Eleatics had to „sich über ihren eigenen Zustand täuschen“ and „die Gewalt der Triebe im Erkennen leugnen“, taking reason as „völlig freie, sich selbst entsprungene Activität“."
    },
    "admission": "map"
   },
@@ -2474,6 +4792,31 @@
    "admission": "map"
   },
   {
+   "id": "fw-300:gt-9",
+   "from": "fw-300",
+   "to": "gt-9",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "В чём трагедия познавшего",
+    "en": "Wherein the tragedy of the one who knows lies"
+   },
+   "change": {
+    "ru": "Там разгадавший тайну природы платит за преступление; здесь вина и кара, быть может, лишь путь к открытию, что свет он создал сам.",
+    "en": "There whoever has solved nature’s riddle pays for a crime; here guilt and penance are perhaps only the way to discovering that he made the light himself."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "Both places speak of the knower through Prometheus: GT § 9 the higher wisdom that he „durch ewiges Leiden zu büssen gezwungen war“ and „Weisheit ist ein Verbrechen an der Natur“; FW 300 asks whether he had first to „wähnen, das Licht gestohlen zu haben und dafür büssen, — um endlich zu entdecken, dass er das Licht geschaffen habe“. „Быть может“ keeps the question."
+   },
+   "admission": "map"
+  },
+  {
    "id": "fw-324:hl-1",
    "from": "fw-324",
    "to": "hl-1",
@@ -2495,6 +4838,31 @@
     "reader": "claude-2026-12-26-reader-a",
     "verdict": "confirmed",
     "note": "Both speak of knowing and the wish to live: „gar keine Verführung mehr zum Weiterleben“ against „Von Jahr zu Jahr finde ich es vielmehr … begehrenswerther“, since the thought of life as an experiment came. The direction is reversed; the comparison is ours, so hypothesis is right."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-324:hl-10",
+   "from": "fw-324",
+   "to": "hl-10",
+   "relation": "tos.relation.conception-inverts",
+   "verb": {
+    "ru": "переворачивает",
+    "en": "inverts"
+   },
+   "dimension": {
+    "ru": "Что служит чему, жизнь или познание",
+    "en": "Which serves which, life or knowledge"
+   },
+   "change": {
+    "ru": "Там жизнь выше познания и правит им; здесь жизнь — средство познания, и с этим можно весело жить.",
+    "en": "There life is higher than knowing and rules it; here life is a means of knowledge, and with that one can live gladly."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "The order is reversed: „das Leben ist die höhere, die herrschende Gewalt“ in HL § 10, „Das Leben ein Mittel der Erkenntniss“ in FW § 324, with which one can „sogar fröhlich leben“."
    },
    "admission": "map"
   },
@@ -2949,6 +5317,31 @@
    "admission": "map"
   },
   {
+   "id": "fw-355:wb-9",
+   "from": "fw-355",
+   "to": "wb-9",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Что значит ликование познания",
+    "en": "What the jubilation of knowing means"
+   },
+   "change": {
+    "ru": "Там в нём словно освобождается жажда познания; здесь это, быть может, лишь вернувшееся чувство безопасности.",
+    "en": "There the thirst for knowledge is, as it were, set free in it; here it is perhaps only the sense of security regained."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-b",
+    "verdict": "confirmed",
+    "note": "More than a shared word: in WB § 9 the „Jubel des Erkennens“ goes with „einem ganz neuen Verstehen“ and is a being „frei und selig“; in FW § 355 „das Frohlocken des Erkennenden“ is asked to be „das Frohlocken des wieder erlangten Sicherheitsgefühls“, a return to the known. Both the „als ob“ and the question are kept."
+   },
+   "admission": "map"
+  },
+  {
    "id": "fw-355:ma-i-252",
    "from": "fw-355",
    "to": "ma-i-252",
@@ -3045,6 +5438,31 @@
     "reader": "claude-2026-12-26-reader-b",
     "verdict": "confirmed",
     "note": "Both speak of the knowers’ happiness. In M 550 discovery gave it „immer“ („deren Entdeckung ihm immer Glück gab“); here it stands under „vorausgesetzt, dass wir nur lange genug zu schweigen wissen“, which is a narrowing."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-iii-12:phg-11",
+   "from": "gm-iii-12",
+   "to": "phg-11",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Может ли познающий выйти за пределы своего взгляда",
+    "en": "Whether the knower can get beyond his own view"
+   },
+   "change": {
+    "ru": "Там это невозможно, и познание противоречит бытию; здесь взгляд всегда чей-то, но чем больше глаз и аффектов допущено, тем полнее объективность.",
+    "en": "There it is impossible, and knowing contradicts being; here a view is always someone’s, but the more eyes and affects are let in, the fuller the objectivity."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-knowledge-reader-a",
+    "verdict": "confirmed",
+    "note": "Kept is that no one knows from outside a view of their own; changed is what follows: PHG § 11 „Erkennen und Sein die sich widersprechendsten aller Sphären“; GM III 12 „nur ein perspektivisches „Erkennen““, and with more affects and eyes „um so vollständiger wird … unsre „Objektivität“ sein“."
    },
    "admission": "map"
   },
@@ -3243,6 +5661,27 @@
    "reason": {
     "ru": "Причастие определяет существование, условием которого служит заблуждение, а не того, кто познаёт.",
     "en": "The participle qualifies an existence whose condition is error, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "BA",
+    "print": "1893",
+    "unit": "BA-1"
+   },
+   "reason": {
+    "ru": "Слово стоит дважды, и оба раза в догме политэкономов, которую спутник философа пересказывает и отвергает: «как можно больше познания и образования — как можно больше производства»; речь там об образовании.",
+    "en": "The word stands twice, both times in the economists’ dogma that the philosopher’s companion reports and rejects: “as much knowledge and education as possible, hence as much production as possible”; the matter there is education."
+   }
+  },
+  {
+   "at": {
+    "siglum": "PHG",
+    "unit": "PHG-15"
+   },
+   "reason": {
+    "ru": "«Erkenntnisstheorie» стоит в цитате из Шпира, а «eine herrliche Erkenntniss!» — ироничный возглас о том, что Анаксагор приписал духу произвол; о самом познании раздел ничего своего не говорит.",
+    "en": "“Erkenntnisstheorie” stands in a quotation from Spir, and “eine herrliche Erkenntniss!” is an ironic exclamation at Anaxagoras' granting the mind free choice; the section says nothing of its own about knowledge."
    }
   }
  ]
