@@ -31,3 +31,25 @@ export function personalKind(hypothesis, evidence, currentKind = null) {
   if (known.has(currentKind) && currentKind !== 'thought') kinds.add(currentKind);
   return kinds.size === 1 ? [...kinds][0] : 'thought';
 }
+
+export function thoughtThreads({hypotheses=[],proposals=[]}){
+  const byId=new Map(hypotheses.map(h=>[h.id,h])),steps=new Map(),threads=[];
+  // Include earlier personal forms. Only the proposal that records this
+  // step owns its evidence. A later reply cites its own passages.
+  for(const proposal of proposals){
+    if(proposal.actorOrigin!=='human')continue;
+    const root=proposal.kind==='interpretation'&&proposal.id.startsWith('ground-');
+    const role=root?'thesis':proposal.kind!=='relation'?null:
+      proposal.id.startsWith('objection-link-')?'objection':proposal.id.startsWith('revision-link-')?'revision':null;
+    const id=root?proposal.targetId:proposal.toId,thought=byId.get(id);
+    if(!role||!thought||steps.has(id))continue;
+    const parent=root?null:steps.get(proposal.fromId);
+    if(!root&&!parent)continue;
+    const thread=parent?.thread??[];
+    if(root)threads.push(thread);
+    const step={id,role,thought,proposal,thread,parent,number:thread.length+1};
+    thread.push(step);
+    steps.set(id,step);
+  }
+  return {steps,threads};
+}

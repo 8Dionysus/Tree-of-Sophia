@@ -1,0 +1,104 @@
+/* A private reading, alongside its sources. The line joins saved steps only. */
+#tree .ps-dialog.iq{
+  --iq-mint:#a7dbc4;--iq-rose:#f0ac9c;--iq-gap:clamp(16px,2vw,26px);
+  box-sizing:border-box;width:min(526px,calc(100vw - 30px));max-width:100%;max-height:min(88dvh,850px);
+  margin:auto;padding:0;overflow:hidden;background:#0b1626;color:var(--ps-ink);
+  border:1px solid var(--ps-line-strong);border-radius:12px;
+  font:14px/1.45 var(--ps-sans);text-align:start;overflow-wrap:anywhere
+}
+#tree .iq[open]{display:flex;flex-direction:column}
+.ps-dialog.iq::backdrop{background:#030812a6;backdrop-filter:none}
+#tree .iq *{box-sizing:border-box}
+#tree .iq :is(h2,h3,p,blockquote){margin:0}
+#tree .iq button{
+  display:block;min-height:42px;max-width:100%;padding:6px 0;
+  background:none;border:0;color:var(--ps-gold);font:550 14px/1.4 var(--ps-sans);
+  text-align:inherit;cursor:pointer;overflow-wrap:anywhere;touch-action:manipulation
+}
+#tree .iq button:disabled{color:var(--ps-muted);cursor:default}
+#tree .iq button:focus-visible{outline:2px solid var(--ps-gold);outline-offset:1px}
+#tree .iq button:enabled:hover{color:var(--ps-ink)}
+#tree .iq :is(.iq-bar,.iq-foot,.iq-grounds,.iq-actions,.iq-source-head){display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tree .iq :is(.iq-bar,.iq-foot,.iq-status){flex:none;padding:0 var(--iq-gap)}
+#tree .iq .iq-bar{border-bottom:1px solid var(--ps-line);min-height:50px}
+#tree .iq .iq-dock{flex:0 0 var(--tos-strip-w,0px);height:44px;margin-left:auto}
+#tree .iq .iq-all{min-width:0;font-size:13px;letter-spacing:.04em}
+#tree .iq .iq-bar:focus{outline:none}
+#tree .iq :is(.iq-close,.iq-remove){flex:none;min-width:42px;text-align:center;font-size:21px;font-weight:400;margin-inline-end:-10px;color:var(--ps-text)}
+#tree .iq .iq-content{padding:18px var(--iq-gap) 6px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tree .iq .iq-title{font:400 calc(23px * var(--ui-text-scale,1))/1.24 var(--ps-serif);color:var(--ps-ink);margin-block-end:14px;text-wrap:pretty}
+#tree .iq :is(.iq-question,.iq-body){
+  display:block;width:100%;margin-bottom:10px;border:1px solid var(--ps-line-strong);border-radius:6px;
+  padding:12px 14px;background:#07111f;color:var(--ps-ink);font:calc(17px * var(--ui-text-scale,1))/1.45 var(--ps-serif)
+}
+#tree .iq .iq-question{font:16px/1.4 var(--ps-sans)}
+#tree .iq .iq-body{resize:vertical;min-height:92px;max-height:42dvh}
+#tree .iq :is(.iq-question,.iq-body):focus{outline:1px solid var(--ps-gold);outline-offset:-1px}
+#tree .iq :is(.iq-question,.iq-body)::placeholder{color:var(--ps-muted)}
+#tree .iq .iq-label{display:block;font:550 12px/1.5 var(--ps-sans);color:var(--ps-muted);letter-spacing:.035em}
+#tree .iq :is(.iq-choose,.iq-take){color:var(--iq-mint);font-size:13px}
+#tree .iq .iq-source{padding:0 0 4px;border-top:1px solid var(--ps-line)}
+#tree .iq .iq-address{font-size:13px;font-variant-numeric:tabular-nums}
+#tree .iq .iq-words{font:calc(16.5px * var(--ui-text-scale,1))/1.52 var(--ps-serif);border-inline-start:2px solid var(--ps-gold-line);padding-inline-start:13px;color:var(--ps-ink)}
+#tree .iq .iq-toggle{font-size:12px;padding:6px 0;color:var(--ps-text)}
+#tree .iq .iq-tag{font-size:12px;color:var(--iq-mint);margin-bottom:6px}
+#tree .iq .iq-checks{padding:14px 0 0;border-top:1px solid var(--ps-line)}
+#tree .iq .iq-check{padding-bottom:12px}
+#tree .iq .iq-extract,#tree .iq .iq-help{color:var(--ps-text);font:calc(15px * var(--ui-text-scale,1))/1.5 var(--ps-serif)}
+#tree .iq .iq-help{padding:8px 0 15px}
+#tree .iq .iq-reuse{border-top:1px solid var(--ps-line);padding:4px 0}
+#tree .iq .iq-extract+.iq-extract{margin-top:8px;padding-inline-start:12px;border-inline-start:2px solid var(--ps-gold-line)}
+#tree .iq .iq-reuse .iq-extract{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#tree .iq .iq-actions{margin-top:8px}
+#tree .iq .iq-discard{font-size:12px;color:var(--ps-muted)}
+#tree .iq .iq-status{color:var(--ps-muted);font-size:12px;line-height:1.45;padding-top:10px;border-top:1px solid var(--ps-line)}
+#tree .iq :is(.iq-status[data-error=true],.iq-warning){color:var(--iq-rose)}
+#tree .iq .iq-foot{padding-block:8px 14px}
+#tree .iq .iq-foot button{
+  flex:1 1 auto;padding:9px 12px;min-height:45px;text-align:center;
+  border-radius:6px;border:1px solid var(--ps-line-strong);color:var(--ps-text)
+}
+#tree .iq .iq-foot .iq-save:enabled,#tree .iq .iq-foot .iq-revise{background:#a7dbc419;border-color:#a7dbc475;color:var(--iq-mint)}
+#tree .iq .iq-foot .iq-save:disabled{opacity:.63}
+#tree .iq .iq-foot .iq-object{color:var(--iq-rose);border-color:#f0ac9c66}
+#tree .iq .iq-foot button:enabled:hover{border-color:currentColor}
+#tree .iq [data-role=thesis]{--tone:var(--ps-gold)}
+#tree .iq [data-role=objection]{--tone:var(--iq-rose)}
+#tree .iq [data-role=revision]{--tone:var(--iq-mint)}
+#tree .iq .iq-title[data-role]{color:var(--tone)}
+#tree .iq .iq-trail{position:relative}
+#tree .iq .iq-step{position:relative;padding:0 0 0 38px}
+#tree .iq .iq-step:not(:last-child)::before{content:"";position:absolute;top:35px;bottom:-7px;left:13px;border-left:1px solid var(--ps-line-strong)}
+#tree .iq .iq-step-head{display:block;width:100%;padding:4px 0;color:var(--tone)}
+#tree .iq .iq-step-head[aria-current]{cursor:default}
+#tree .iq .iq-step-head:not([aria-current])::after{content:"›";float:right;font-size:16px}
+#tree .iq .iq-step-label{font-size:13px}
+#tree .iq .iq-number{position:absolute;top:7px;left:0;display:grid;place-content:center;font:13px var(--ps-sans);width:27px;height:27px;border-radius:50%;border:1px solid currentColor}
+#tree .iq .iq-step-head[aria-current] .iq-number{background:color-mix(in srgb,currentColor 13%,transparent)}
+#tree .iq .iq-statement{padding:0 0 12px;font:calc(18px * var(--ui-text-scale,1))/1.4 var(--ps-serif);color:var(--ps-ink);white-space:pre-wrap}
+#tree .iq .iq-entry-text{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--ps-text);font:calc(16px * var(--ui-text-scale,1))/1.45 var(--ps-serif)
+}
+#tree .iq .iq-before{display:block;width:100%;padding:6px 0 11px;color:var(--ps-text);font:calc(15px * var(--ui-text-scale,1))/1.5 var(--ps-serif)}
+#tree .iq .iq-entry{display:block;width:100%;border-bottom:1px solid var(--ps-line);padding:12px 0}
+#tree .iq .iq-entry-text{padding-top:4px;color:var(--ps-ink)}
+@media (min-width:1040px) and (min-height:531px){
+  #tree .ps-dialog.iq{margin-inline:clamp(18px,calc(14vw - 130px),140px) auto;width:clamp(428px,39vw,526px)}
+  #tree .ps-dialog.iq::backdrop{background:#03081268}
+}
+@media (max-width:650px),(max-height:530px){
+  #tree .ps-dialog.iq{
+    width:100%;max-height:calc(100dvh - var(--ps-safe-t,0px));margin:auto 0 0;
+    padding:0 var(--ps-safe-r) var(--ps-safe-b) var(--ps-safe-l);border-radius:14px 14px 0 0
+  }
+  #tree .iq .iq-content{padding-top:13px}
+  #tree .iq .iq-title{font-size:calc(21px * var(--ui-text-scale,1));margin-bottom:10px}
+  #tree .iq .iq-foot button{font-size:clamp(13px,3.75vw,14px);padding-inline:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+  /* The shell measures its place in the fixed header as the sheet opens. */
+  #tree .iq[open] .iq-content{animation:iq-show .18s ease-out}
+  #tree .iq .iq-detail{animation:iq-show .14s ease-out}
+  @keyframes iq-show{from{transform:translateY(8px);opacity:.4}}
+}

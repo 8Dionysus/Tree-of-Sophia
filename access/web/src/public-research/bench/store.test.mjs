@@ -1,5 +1,6 @@
 import {expect,test} from 'vitest';
-import {activeBench,openSubject,trayAdd} from './model.mjs';
+import {activeBench,openSubject,putFragment,trayAdd,updateThought} from './model.mjs';
+import {collectGround,draftAt,finishDraft} from '../inquiry-model.mjs';
 import {benchKey,createBenchStore} from './store.mjs';
 
 const memory=()=>{const map=new Map();return {getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,String(value)),map};};
@@ -20,6 +21,33 @@ test('the way back and forward',()=>{
   store.undo();expect(activeBench(store.state).tray).toHaveLength(1);
   store.redo();expect(activeBench(store.state).tray).toHaveLength(2);
   store.dispose();
+});
+
+test('a tray undo keeps the inquiry and the original offsets behind two translations',()=>{
+  const profile='zarathustra',storage=memory(),store=createBenchStore({profile,storage});
+  const cite={w:'also-sprach-zarathustra',c:'III.13',u:['p','p'],s:5,e:12,revision:'v1'};
+  const origin={item:'link',revision:'a',token:'1-x'};
+  let id;
+  for(const [language,s] of [['de',5],['ru',5],['de',1]]){
+    const fragment=putFragment(store.state,{cite:{...cite,s},witness:{language}});
+    store.update(()=>fragment.state);
+    store.update(state=>{
+      const result=collectGround(state,id,fragment.id,origin);
+      id=result.id;return result.state;
+    },{history:false});
+  }
+  const draft=draftAt(store.state,cite);
+  expect(draft.grounds).toHaveLength(2);
+  store.update(s=>updateThought(s,id,()=>({thesis:'Edited'})),{history:false});
+  expect(finishDraft(store.state,draft,'late')).toBe(store.state);
+  store.undo();
+  const copy=createBenchStore({profile,storage});
+  const saved=copy.state.thoughts[id];
+  expect(saved.thesis).toBe('Edited');
+  expect(saved.grounds.map(k=>copy.state.fragments[k].cite.s)).toEqual([5,1]);
+  expect(saved.inquiry.origins.map(o=>o.fragment)).toEqual(saved.grounds);
+  expect(draftAt(copy.state,{...cite,revision:'v2'})).toBeUndefined();
+  store.dispose();copy.dispose();
 });
 
 test('a change made in another tab first is kept: the operation runs again on it',()=>{

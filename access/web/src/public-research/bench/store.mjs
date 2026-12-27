@@ -40,7 +40,15 @@ export function createBenchStore({profile,locks=globalThis.navigator?.locks,stor
     if(refresh()){notify();return state;}
     if(!from.length)return state;
     const previous=from.pop();to.push(state);
-    state={...previous,revision:state.revision+1};write(state);notify();return state;
+    // Layout history predates the sheet. Undoing the tray gesture must
+    // neither erase a draft nor revive one the reader already discarded.
+    const thoughts={...previous.thoughts},fragments={...previous.fragments};
+    for(const item of Object.values(thoughts))if(item.inquiry)delete thoughts[item.id];
+    for(const item of Object.values(state.thoughts))if(item.inquiry){
+      thoughts[item.id]=item;
+      for(const id of item.grounds)if(state.fragments[id])fragments[id]??=state.fragments[id];
+    }
+    state={...previous,thoughts,fragments,revision:state.revision+1};write(state);notify();return state;
   }
   const onStorage=event=>{
     if(event.key!==key||event.storageArea!==storage)return;
@@ -49,6 +57,7 @@ export function createBenchStore({profile,locks=globalThis.navigator?.locks,stor
   globalThis.addEventListener?.('storage',onStorage);
   return {
     get state(){return state;},
+    persistent:!!locks,
     get error(){return error;},
     update:(op,options)=>serialize(()=>update(op,options)),
     undo:()=>serialize(()=>step(undo,redo)),redo:()=>serialize(()=>step(redo,undo)),

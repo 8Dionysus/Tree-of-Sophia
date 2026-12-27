@@ -34,6 +34,13 @@ function fixture(onHelpChange=()=>{}){
   return {saved,api,index,mount,notebook,setReady:value=>{questionReady=value;},setSaveAllowed:value=>{saveAllowed=value;}};
 }
 
+test('simultaneous first visits share one active session and one header',async()=>{
+  const f=fixture(),tabs=[f.mount(),f.mount(),f.mount()];
+  const headers=await Promise.all(tabs.map(t=>t.session.ready));
+  expect(new Set(headers.map(h=>h.id)).size).toBe(1);
+  expect([...f.saved.keys()].filter(k=>k.includes(':session:'))).toHaveLength(1);
+});
+
 test('queues research requests while preserving navigation as a separate trace, and resumes exact replies',async()=>{
   const f=fixture(),first=f.mount();await first.session.ready;
   await first.session.record('open',{id:'one'});await first.session.record('mode');

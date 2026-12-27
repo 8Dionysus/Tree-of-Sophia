@@ -592,6 +592,56 @@ fn command_id<'a>(command: &'a JsonValue, name: &str) -> Result<&'a str, Workspa
         Err(invalid_command())
     }
 }
+
+fn add_hypothesis(next: &mut JsonValue, item: &JsonValue) -> Result<String, WorkspaceMachineError> {
+    if !validate_hypothesis(item) {
+        return Err(invalid_command());
+    }
+    let id = str_field(item, "id").unwrap();
+    let items = array_mut(next, "hypotheses");
+    if items
+        .iter()
+        .any(|existing| str_field(existing, "id") == Some(id))
+    {
+        return Err(err(WorkspaceMachineErrorCode::Conflict));
+    }
+    items.push(item.clone());
+    Ok(id.to_owned())
+}
+
+// A personal reading and its grounds are one undoable step. Only add to
+// the pending state and leave proposal validation and signing to the same
+// path as a standalone proposal. Replies point back to an existing step.
+fn grounded_step<'a>(
+    next: &mut JsonValue,
+    step: &'a JsonValue,
+) -> Result<&'a JsonValue, WorkspaceMachineError> {
+    if !exact(step, &["hypothesis", "proposal"], &[]) {
+        return Err(invalid_command());
+    }
+    let proposal = get(step, "proposal").unwrap();
+    let id = add_hypothesis(next, get(step, "hypothesis").unwrap())?;
+    let owner = Some(id.as_str());
+    let attached = match str_field(proposal, "kind") {
+        Some("interpretation") => str_field(proposal, "target_id") == owner,
+        Some("relation") => {
+            let from = command_id(proposal, "from_id")?;
+            from != id
+                && str_field(proposal, "to_id") == owner
+                && get(next, "hypotheses")
+                    .and_then(JsonValue::as_array)
+                    .unwrap()
+                    .iter()
+                    .any(|h| str_field(h, "id") == Some(from))
+        }
+        _ => false,
+    };
+    if !attached || str_field(proposal, "parent_hypothesis_id") != owner {
+        return Err(invalid_command());
+    }
+    Ok(proposal)
+}
+
 fn command_apply(
     machine: &mut Machine,
     command: &JsonValue,
@@ -601,6 +651,7 @@ fn command_apply(
         "lens.select" => "selection",
         "edge.exclude" | "edge.include" => "edge_id",
         "hypothesis.add" => "hypothesis",
+        "hypothesis.ground" => "step",
         "hypothesis.remove" | "route.remove" | "note.remove" => "id",
         "route.snapshot" => "route",
         "note.add" | "note.update" => "note",
@@ -644,19 +695,7 @@ fn command_apply(
         }
         "hypothesis.add" => {
             let item = get(command, "hypothesis").ok_or_else(invalid_command)?;
-            if !validate_hypothesis(item) {
-                return Err(invalid_command());
-            }
-            let id = str_field(item, "id").unwrap().to_owned();
-            let items = array_mut(&mut next, "hypotheses");
-            if items
-                .iter()
-                .any(|existing| str_field(existing, "id") == Some(id.as_str()))
-            {
-                return Err(err(WorkspaceMachineErrorCode::Conflict));
-            }
-            items.push(item.clone());
-            target = Some(id);
+            target = Some(add_hypothesis(&mut next, item)?);
             result = item.clone();
         }
         "hypothesis.remove" => {
@@ -726,8 +765,12 @@ fn command_apply(
             changed = items.len() != before;
             target = Some(id);
         }
-        "proposal.stage" => {
-            let item = get(command, "proposal").ok_or_else(invalid_command)?;
+        "proposal.stage" | "hypothesis.ground" => {
+            let item = if action == "hypothesis.ground" {
+                grounded_step(&mut next, get(command, "step").unwrap())?
+            } else {
+                get(command, "proposal").unwrap()
+            };
             let ids: Vec<_> = get(&next, "hypotheses")
                 .and_then(JsonValue::as_array)
                 .unwrap()
@@ -1259,13 +1302,34 @@ mod tests {
             "apply",
             Some(object(vec![
                 ("kind", text("hypothesis.add")),
-                ("hypothesis", hypothesis),
+                ("hypothesis", hypothesis.clone()),
             ])),
         );
         let proposal = parse_json(
             br#"{"id":"proposal:one","kind":"interpretation","parent_hypothesis_id":"hyp:one","target_id":"edge:one","statement":"Another reading.","source_refs":["source:one"],"evidence_refs":["evidence:one"],"confidence_posture":{"value":"low","meaning":"maker_declared_uncertainty_not_truth_probability"},"actor_origin":"agent","base_page_revision":7,"base_workspace_revision":1,"data_fingerprint":"sha256:fixture","created_at":"2026-09-23T12:00:00.000Z","local_only":true,"review_status":"pending_review","review_requirement":"human_or_authorized_agent","canon":false}"#,
             JsonMode::RequestLastWins, JsonLimits::default(),
         ).unwrap().into_root();
+        let mut ground = proposal.clone();
+        set(&mut ground, "base_workspace_revision", integer(0));
+        set(&mut ground, "target_id", text("hyp:one"));
+        let step = object(vec![("hypothesis", hypothesis), ("proposal", ground)]);
+        let paired = next(
+            get(&created, "machine").unwrap(),
+            "apply",
+            Some(object(vec![
+                ("kind", text("hypothesis.ground")),
+                ("step", step),
+            ])),
+        );
+        let undone = next(get(&paired, "machine").unwrap(), "undo", None);
+        let redone = next(get(&undone, "machine").unwrap(), "redo", None);
+        for (transition, count) in [(&paired, 1), (&undone, 0), (&redone, 1)] {
+            let state = get(get(transition, "machine").unwrap(), "state").unwrap();
+            for field in ["hypotheses", "proposals"] {
+                assert_eq!(get(state, field).unwrap().as_array().unwrap().len(), count);
+            }
+        }
+
         let staged = next(
             get(&added, "machine").unwrap(),
             "apply",

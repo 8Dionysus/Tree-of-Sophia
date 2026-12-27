@@ -5,7 +5,7 @@
 import {createBenchStore} from './store.mjs';
 import {mountBench} from './view.mjs';
 import {benchWords} from './words.mjs';
-import {chapterOfUnit,hasWitnesses,loadChapter} from './witnesses.mjs';
+import {chapterOfUnit,hasWitnesses,loadChapter,witnessManifest} from './witnesses.mjs';
 import {inTray,putFragment,putThought,subjectKey,trayAdd} from './model.mjs';
 import {PIVOT,citeOfSelection,fingerprintOf,labelOf,rawOffset,snapToWords,witnessWords} from './place.mjs';
 import {fragmentOf} from '../../../../../bonsai/lib/witnesses.mjs';
@@ -49,14 +49,15 @@ export function createBench({host,profile,locale,stand,onOpenChange}){
       return put(made,chapter);
     },
     /** Resume an unfinished note on these words, leaving other drafts intact. */
-    async thinkAt(cite,language,question,current){
+    async thinkAt(cite,language,question,current,origin){
       const placed=await layCite(cite,language);
       if(!placed||!current())return null;
       let id;
       await store.update(state=>{
-        const draft=Object.values(state.thoughts).find(t=>!t.saved&&t.grounds.length===1&&t.grounds[0]===placed.id);
+        const draft=Object.values(state.thoughts).find(t=>!t.saved&&(!t.inquiry||t.inquiry.role==='thesis')&&t.grounds.length===1&&t.grounds[0]===placed.id);
         if(draft){id=draft.id;return state;}
-        const next=putThought(state,{grounds:[placed.id],question});id=next.id;return next.state;
+        const inquiry=origin?{role:'thesis',origins:[{...origin,fragment:placed.id}]}:undefined;
+        const next=putThought(state,{grounds:[placed.id],question,inquiry});id=next.id;return next.state;
       });
       return id&&current()?bench.ctx.open({kind:'thought',id}):null;
     },
@@ -66,8 +67,10 @@ export function createBench({host,profile,locale,stand,onOpenChange}){
   /** The fragment goes into the tray, labelled with the words of the witness it was read in. */
   async function put(made,chapter){
     const words=witnessWords(made,chapter),label=labelOf(words);
+    const {corpus}=await witnessManifest(),{versionId,revision}=corpus.dta;
+    const cite={documentId:corpus.documentId,versionId,revision,...made.cite};
     let id=null;
-    await store.update(state=>{const next=putFragment(state,{...made,label,fingerprint:fingerprintOf(words)});id=next.id;return id?trayAdd(next.state,{kind:'fragment',id},{title:label}):next.state;});
+    await store.update(state=>{const next=putFragment(state,{...made,cite,label,fingerprint:fingerprintOf(words)});id=next.id;return id?trayAdd(next.state,{kind:'fragment',id},{title:label}):next.state;});
     return id?{id,label}:null;
   }
   /** A quotation the stand cites in the original, read in `language` where that witness has the place. */
