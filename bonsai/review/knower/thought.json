@@ -1,0 +1,1939 @@
+{
+ "schema": "tos.bonsai.review.thought.v1",
+ "maker": {
+  "id": "claude-2026-12-26",
+  "model": "claude-opus-5-6",
+  "date": "2026-12-26",
+  "read": {
+   "ru": "Каждый раздел прочитан целиком: книги по снимкам страниц первых изданий и их распознанному тексту, «Заратустра» по тексту стенда. Фразы списаны и сверены со снимками построчно.",
+   "en": "Every section was read whole: the books on the page images of the first editions and their recognised text, Zarathustra in the stand’s text. The phrases were transcribed and compared with the images line by line."
+  }
+ },
+ "concept": {
+  "id": "der-erkennende",
+  "type": "tos.entity.crosscutting-concept",
+  "title": {
+   "ru": "Познающий",
+   "en": "The Knower"
+  },
+  "terms": [
+   "der Erkennende",
+   "die Erkennenden",
+   "wir Erkennenden",
+   "erkennendes Wesen",
+   "erkennendes Thier",
+   "die Rein-Erkennenden",
+   "der Erkenner"
+  ],
+  "question": {
+   "ru": "Кем становится тот, кто познаёт?",
+   "en": "What becomes of the one who knows?"
+  },
+  "continuity": {
+   "ru": "Трактовку к понятию относит слово самого места: оно называет того, кто познаёт, причастием «erkennend» о человеке или существе либо именем «Erkenner».",
+   "en": "What joins a conception to the concept is the place’s own word: it names the one who knows, by the participle “erkennend” said of a man or a being, or by the noun “Erkenner”."
+  }
+ },
+ "circle": {
+  "form": "figure",
+  "basis": {
+   "ru": "Первый круг: каждый раздел прочитанных книг, где стоит слово класса «figure» из forms.mjs. Места о познании без познающего составят второй круг.",
+   "en": "The first circle: every section of the books read where a word of the class “figure” of forms.mjs stands. Places about knowledge without the knower will make the second circle."
+  }
+ },
+ "conceptions": [
+  {
+   "id": "cv-1",
+   "at": {
+    "siglum": "CV",
+    "print": "1921",
+    "unit": "CV-pathos-der-wahrheit-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+     "loc": "CV-pathos-der-wahrheit-1"
+    }
+   ],
+   "thesis": {
+    "ru": "Будь человек только познающим животным, истина о вечной неистине довела бы его до отчаяния и гибели.",
+    "en": "Were man only a knowing animal, the truth of being condemned to untruth would drive him to despair and destruction."
+   },
+   "status": "text",
+   "written": {
+    "year": 1872,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком предисловия «(1872)».",
+     "en": "The first print puts “(1872)” under the preface’s title."
+    }
+   }
+  },
+  {
+   "id": "hl-1",
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+     "loc": "HL-1/1"
+    },
+    {
+     "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+     "loc": "HL-1/2"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающее существо, вдохнувшее неисторическую атмосферу великих событий, поднимается на надысторическую точку зрения, где ничто больше не соблазняет жить дальше и участвовать в истории.",
+    "en": "A knowing being that has breathed the unhistorical atmosphere of great events rises to a supra-historical standpoint, where nothing any longer tempts it to live on and take part in history."
+   },
+   "status": "text"
+  },
+  {
+   "id": "wb-5",
+   "at": {
+    "siglum": "WB",
+    "unit": "WB-5"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "richard-wagner-in-bayreuth",
+     "loc": "WB-5"
+    }
+   ],
+   "thesis": {
+    "ru": "Взгляд познающего упрощает мир: овладевает полнотой кажущегося хаоса и сводит в одно то, что лежало порознь.",
+    "en": "The knower’s look simplifies the world: it masters the fullness of an apparent chaos and presses into one what lay apart."
+   },
+   "status": "text"
+  },
+  {
+   "id": "wb-10",
+   "at": {
+    "siglum": "WB",
+    "unit": "WB-10"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "richard-wagner-in-bayreuth",
+     "loc": "WB-10"
+    }
+   ],
+   "thesis": {
+    "ru": "Художник, который свидетельствует о рождении искусства, и спотыкаясь как познающий, высекает огонь.",
+    "en": "The artist who bears witness to the birth of art strikes fire even when he stumbles as a knower."
+   },
+   "status": "text"
+  },
+  {
+   "id": "ma-i-107",
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-107"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "menschliches-allzumenschliches",
+     "loc": "MA-I-107"
+    }
+   ],
+   "thesis": {
+    "ru": "Самая горькая капля для познающего — полная безответственность человека за его поступки и существо.",
+    "en": "The bitterest drop the knower must swallow is man’s complete lack of responsibility for his actions and his nature."
+   },
+   "status": "text"
+  },
+  {
+   "id": "ma-i-252",
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-252"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "menschliches-allzumenschliches",
+     "loc": "MA-I-252/1"
+    },
+    {
+     "w": "menschliches-allzumenschliches",
+     "loc": "MA-I-252/2"
+    }
+   ],
+   "thesis": {
+    "ru": "Радость познания идёт прежде всего от сознания собственной силы, а дальше зависит от натуры познающего.",
+    "en": "The pleasure of knowing comes first of all from awareness of one’s own strength, and beyond that depends on the knower’s nature."
+   },
+   "status": "text"
+  },
+  {
+   "id": "ma-ii-vm-98",
+   "at": {
+    "siglum": "MA-II-VM",
+    "unit": "MA-II-VM-98"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "vermischte-meinungen-und-sprueche",
+     "loc": "MA-II-VM-98"
+    }
+   ],
+   "thesis": {
+    "ru": "Чисто познающему существу познание было бы безразлично: к науке влечёт нечто, что само не познание.",
+    "en": "To a purely knowing being knowledge would be indifferent: what draws us to science is something other than knowing."
+   },
+   "status": "text"
+  },
+  {
+   "id": "ma-ii-ws-gespraech",
+   "at": {
+    "siglum": "MA-II-WS",
+    "piece": "[Gespräch zu Beginn]"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Тень, собеседница Странника",
+     "en": "the Shadow, speaking with the Wanderer"
+    }
+   },
+   "cite": [
+    {
+     "w": "der-wanderer-und-sein-schatten",
+     "loc": "[Gespräch zu Beginn]"
+    }
+   ],
+   "thesis": {
+    "ru": "Люди любезны Тени как ученики света, неутомимые познающие; сама она — та тень, которую отбрасывают вещи под солнцем познания.",
+    "en": "The Shadow loves men as disciples of light, untiring knowers; it is itself the shadow that things cast in the sunshine of knowledge."
+   },
+   "status": "text"
+  },
+  {
+   "id": "m-450",
+   "at": {
+    "siglum": "M",
+    "unit": "M-450"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "morgenroethe",
+     "loc": "M-450"
+    }
+   ],
+   "thesis": {
+    "ru": "Счастье познающих манит страстные души так сильно, что они, вероятно, становятся фантазёрами, а в лучшем случае поэтами.",
+    "en": "The happiness of the knowers lures passionate spirits so strongly that they probably become fantasts, or at best poets."
+   },
+   "status": "text"
+  },
+  {
+   "id": "m-459",
+   "at": {
+    "siglum": "M",
+    "unit": "M-459"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "morgenroethe",
+     "loc": "M-459"
+    }
+   ],
+   "thesis": {
+    "ru": "Великодушие великого мыслителя в том, что он как познающий приносит в жертву себя и свою жизнь.",
+    "en": "The great thinker’s magnanimity is that, as a knower, he offers himself and his life in sacrifice."
+   },
+   "status": "text"
+  },
+  {
+   "id": "m-550",
+   "at": {
+    "siglum": "M",
+    "unit": "M-550"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "morgenroethe",
+     "loc": "M-550"
+    }
+   ],
+   "thesis": {
+    "ru": "Счастье познающих прибавляет миру красоты: познание со временем вкладывает её в сами вещи.",
+    "en": "The happiness of the knowers increases the beauty of the world: in time, knowledge lays beauty into things themselves."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-37",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-37"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-37"
+    }
+   ],
+   "thesis": {
+    "ru": "Спиноза чувствовал себя как познающий божественным, потому что принял науку за нечто бескорыстное и невинное, — и это одно из трёх заблуждений, которыми наука росла.",
+    "en": "Spinoza felt divine as a knower because he took science for something selfless and innocent, one of three errors by which science grew."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-44",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-44"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-44"
+    }
+   ],
+   "thesis": {
+    "ru": "Для познающего вера людей в мотивы их поступков, быть может, важнее самих мотивов.",
+    "en": "For the knower, what people have believed their motives to be is perhaps more essential than the motives themselves."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-54",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-54"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-54"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий знает, что всё вокруг видимость, и танцует внутри этого сна: он средство продлить земной танец.",
+    "en": "The knower knows that all around is appearance and dances within this dream: he is a means of prolonging the earthly dance."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-110",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-110"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-110"
+    }
+   ],
+   "thesis": {
+    "ru": "Кто приписывает познающему безличность, ошибается в его существе и отрицает силу влечений в познании, — так сделали элеаты.",
+    "en": "Whoever ascribes impersonality to the knower mistakes his nature and denies the force of the drives in knowing, as the Eleatics did."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-249",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-249"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "познающий, чей вздох передаёт и толкует Ницше",
+     "en": "the knower, whose sigh Nietzsche reports and comments on"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-249/1"
+    },
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-249/2"
+    }
+   ],
+   "thesis": {
+    "ru": "В душе познающего живёт всежелающее Я, которое хочет видеть глазами многих и ничего не потерять; это и есть его страсть.",
+    "en": "In the knower’s soul lives an all-desiring self that wants to see through many eyes and lose nothing; this is his passion."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-280",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-280"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-280/1"
+    },
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-280/2"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающим нужны свои места для раздумья: безбожники хотят видеть в камне и растениях самих себя, а не церковь.",
+    "en": "Knowers need places of their own for reflection: the godless want to find themselves, not the church, in stone and plant."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-283",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-283"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-283"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающие призваны быть разбойниками и завоевателями, пока познание само не захочет властвовать и владеть.",
+    "en": "The knowers are called to be robbers and conquerors until knowledge itself wants to rule and possess."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-296",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-296"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-296/1"
+    },
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-296/2"
+    }
+   ],
+   "thesis": {
+    "ru": "Добрая воля познающего идти против собственного мнения слывёт дурной: общество чтит твёрдую репутацию, и познание тысячелетиями жило с нечистой совестью.",
+    "en": "The knower’s good will to turn against his own opinion is in ill repute: society honours a fixed reputation, and for millennia knowledge lived with a bad conscience."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-300",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-300"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-300"
+    }
+   ],
+   "thesis": {
+    "ru": "Быть может, такова трагедия всех познающих: как Прометей, верить, что украл свет, и лишь потом узнать, что сам создал его своим желанием.",
+    "en": "Perhaps this is the tragedy of all knowers: like Prometheus, to believe they stole the light, and only later to find that they made it by desiring it."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-324",
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-324"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-324"
+    }
+   ],
+   "thesis": {
+    "ru": "Освободила мысль, что жизнь может быть опытом познающего, а не долгом, роком или обманом.",
+    "en": "What set him free was the thought that life may be an experiment of the knower, and not a duty, a fatality or a deceit."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-i-04",
+   "at": {
+    "siglum": "Za-I",
+    "chapter": "I.04"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "I.04",
+     "u": [
+      "tos.text-unit.sid-98fc22062837d7dcfe619e6916c9fa33",
+      "tos.text-unit.sid-98fc22062837d7dcfe619e6916c9fa33"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Богоискатели и сочинители запредельного ненавидят познающего и младшую из добродетелей, честность.",
+    "en": "Those who invent and crave a god hate the knower and the youngest of the virtues, honesty."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-i-14",
+   "at": {
+    "siglum": "Za-I",
+    "chapter": "I.14"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "I.14",
+     "u": [
+      "tos.text-unit.sid-af57c675fbba47024cf2f407b2d8dd98",
+      "tos.text-unit.sid-af57c675fbba47024cf2f407b2d8dd98"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий неохотно входит в воду истины, когда она мелка, а не когда грязна.",
+    "en": "The knower steps unwillingly into the water of truth when it is shallow, not when it is dirty."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-i-23",
+   "at": {
+    "siglum": "Za-I",
+    "chapter": "I.23"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "I.23",
+     "u": [
+      "tos.text-unit.sid-046de9779194ba07629c4987ae50a03a",
+      "tos.text-unit.sid-046de9779194ba07629c4987ae50a03a"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Знание очищает и возвышает тело: у познающего все влечения становятся священными.",
+    "en": "Knowing purifies and raises the body: to the knower all drives become holy."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-ii-02",
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.02"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.02",
+     "u": [
+      "tos.text-unit.sid-5c28fc26dac0adc962b474a1ef0fa873",
+      "tos.text-unit.sid-dfae702f4722f72e13406646a8af0c8f"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Познающие должны сами создать то, что называли миром; без этой надежды им не вынести жизни.",
+    "en": "The knowers are to create for themselves what they called world; without this hope they could not bear life."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-ii-03",
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.03"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра, передающий речь познающего",
+     "en": "Zarathustra, reporting the knower’s speech"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.03",
+     "u": [
+      "tos.text-unit.sid-9ffd430990a47fec0782005be899ad40",
+      "tos.text-unit.sid-1922efe46eee549ec504737fa3eb084c"
+     ]
+    },
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.03",
+     "u": [
+      "tos.text-unit.sid-4dbb6b811ac6207e22bfb0f6a12c67a3",
+      "tos.text-unit.sid-4dbb6b811ac6207e22bfb0f6a12c67a3"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий ходит среди людей как среди зверей: человек для него — краснеющее животное, а история человека — стыд.",
+    "en": "The knower walks among men as among animals: man is to him the animal with red cheeks, and man’s history is shame."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-ii-08",
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.08"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.08",
+     "u": [
+      "tos.text-unit.sid-211e0d2793721331b0e4a6b0efbce302",
+      "tos.text-unit.sid-211e0d2793721331b0e4a6b0efbce302"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Познающему предстоит научиться строить горами: сдвинуть гору для духа ещё мало.",
+    "en": "The knower is to learn to build with mountains: for the spirit, moving a mountain is little."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-ii-12",
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.12"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Жизнь, чью речь передаёт Заратустра",
+     "en": "Life, whose speech Zarathustra reports"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.12",
+     "u": [
+      "tos.text-unit.sid-9f14b172fc411bbe735c4b96e119a54c",
+      "tos.text-unit.sid-9f14b172fc411bbe735c4b96e119a54c"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий со своей волей к истине — лишь тропа, по которой идёт воля к власти.",
+    "en": "The knower with his will to truth is only a path on which the will to power walks."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-ii-15",
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.15"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.15",
+     "u": [
+      "tos.text-unit.sid-d61aa973b3711b7a314c84591a993676",
+      "tos.text-unit.sid-d61aa973b3711b7a314c84591a993676"
+     ]
+    },
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.15",
+     "u": [
+      "tos.text-unit.sid-269939e8717d453fb8de4eabd32b8366",
+      "tos.text-unit.sid-269939e8717d453fb8de4eabd32b8366"
+     ]
+    },
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "II.15",
+     "u": [
+      "tos.text-unit.sid-cdcf4ec14c7053aeb4fde9700a4fceae",
+      "tos.text-unit.sid-cdcf4ec14c7053aeb4fde9700a4fceae"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "«Чисто познающие» прячут вожделение за созерцанием и потому никогда не родят; Заратустра сам когда-то видел в них божественную душу.",
+    "en": "The “purely knowing” hide desire behind contemplation and so will never give birth; Zarathustra himself once saw a god’s soul in them."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-iii-01",
+   "at": {
+    "siglum": "Za-III",
+    "chapter": "III.01"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра, обращаясь к себе",
+     "en": "Zarathustra, addressing himself"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "III.01",
+     "u": [
+      "tos.text-unit.sid-8a7616e52d6477506710bdbcd87fc7a1",
+      "tos.text-unit.sid-8a7616e52d6477506710bdbcd87fc7a1"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий с навязчивым взглядом видит только передний план вещей: чтобы видеть много, надо научиться не смотреть на себя.",
+    "en": "A knower with an intrusive eye sees only the foregrounds of things: to see much one must learn to look away from oneself."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-iii-12",
+   "at": {
+    "siglum": "Za-III",
+    "chapter": "III.12"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "III.12",
+     "u": [
+      "tos.text-unit.sid-1e53ac745cf51546c7d11acd1d55857d",
+      "tos.text-unit.sid-1e53ac745cf51546c7d11acd1d55857d"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Всякое знание росло рядом с нечистой совестью, и познающие призваны разбить старые скрижали.",
+    "en": "All knowledge has grown beside the bad conscience, and the knowers are called to break the old tables."
+   },
+   "status": "text"
+  },
+  {
+   "id": "za-iv-04",
+   "at": {
+    "siglum": "Za-IV",
+    "chapter": "IV.04"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра спрашивает, Добросовестный духом отвечает",
+     "en": "Zarathustra asks, the Conscientious in Spirit answers"
+    }
+   },
+   "cite": [
+    {
+     "w": "also-sprach-zarathustra",
+     "c": "IV.04",
+     "u": [
+      "tos.text-unit.sid-7343d9c62e8e6524222d04f7058201ce",
+      "tos.text-unit.sid-73841b7b7b0b8809cf30d9ec599cbf8f"
+     ]
+    }
+   ],
+   "thesis": {
+    "ru": "Добросовестный духом отказывается зваться познавшим всю пиявку: он знает только её мозг, и это его мир.",
+    "en": "The conscientious in spirit declines to be called the knower of the leech: he knows only its brain, and that is his world."
+   },
+   "status": "text"
+  },
+  {
+   "id": "jgb-26",
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-26"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "jenseits-von-gut-und-boese",
+     "loc": "JGB-26"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающего в великом смысле более сильный инстинкт толкает из убежища избранных к правилу «человек».",
+    "en": "A stronger instinct drives the knower in the great sense out of the refuge of the select, toward the rule “man”."
+   },
+   "status": "text"
+  },
+  {
+   "id": "jgb-71",
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-71"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "jenseits-von-gut-und-boese",
+     "loc": "JGB-71"
+    }
+   ],
+   "thesis": {
+    "ru": "Взгляда познающего нет, пока звёзды ощущаются как нечто «над тобой».",
+    "en": "The knower’s look is missing as long as the stars are felt as something “above you”."
+   },
+   "status": "text"
+  },
+  {
+   "id": "jgb-101",
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-101"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "jenseits-von-gut-und-boese",
+     "loc": "JGB-101"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий сегодня легко мог бы почувствовать себя богом, который становится животным.",
+    "en": "A knower today might easily feel himself as God becoming animal."
+   },
+   "status": "text"
+  },
+  {
+   "id": "jgb-205",
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-205"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "jenseits-von-gut-und-boese",
+     "loc": "JGB-205"
+    }
+   ],
+   "thesis": {
+    "ru": "Кто потерял уважение к себе, тот и как познающий больше не повелевает и не ведёт.",
+    "en": "Whoever has lost reverence for himself no longer commands or leads as a knower either."
+   },
+   "status": "text"
+  },
+  {
+   "id": "jgb-229",
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-229"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "jenseits-von-gut-und-boese",
+     "loc": "JGB-229"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий, заставляя дух познавать против желаний сердца, действует как художник и преобразитель жестокости.",
+    "en": "By forcing his spirit to know against the wishes of his heart, the knower acts as an artist and transfigurer of cruelty."
+   },
+   "status": "text"
+  },
+  {
+   "id": "jgb-230",
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-230"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "jenseits-von-gut-und-boese",
+     "loc": "JGB-230"
+    }
+   ],
+   "thesis": {
+    "ru": "Возвышенная склонность познающего брать вещи глубоко и многосторонне противится воле духа к упрощению и поверхности.",
+    "en": "The knower’s sublime inclination to take things deeply and from many sides works against the spirit’s will to simplification and surface."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-343",
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-343"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-343"
+    }
+   ],
+   "thesis": {
+    "ru": "Весть о смерти старого Бога возвращает познающему право на всякий риск: море снова открыто.",
+    "en": "The news that the old God is dead gives every venture back to the knower: the sea lies open again."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-344",
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-344"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-344"
+    }
+   ],
+   "thesis": {
+    "ru": "Безбожные познающие тоже берут свой огонь от веры, что истина божественна: их вера в науку метафизична.",
+    "en": "Godless knowers too still take their fire from the belief that truth is divine: their faith in science is metaphysical."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-351",
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-351"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-351"
+    }
+   ],
+   "thesis": {
+    "ru": "Великая страсть познающего живёт в грозовой туче высших проблем и ответственности, а не в позе зрителя.",
+    "en": "The knower’s great passion lives in the thundercloud of the highest problems and responsibilities, not in a spectator’s stance."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-355",
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-355"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-355"
+    }
+   ],
+   "thesis": {
+    "ru": "Ликование познающего — быть может, ликование вернувшегося чувства безопасности: познавать велит страх.",
+    "en": "The knower’s jubilation may be the jubilation of regained security: it is fear that bids us know."
+   },
+   "status": "text"
+  },
+  {
+   "id": "fw-380",
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-380"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Странник",
+     "en": "the Wanderer"
+    }
+   },
+   "cite": [
+    {
+     "w": "die-froehliche-wissenschaft",
+     "loc": "FW-380"
+    }
+   ],
+   "thesis": {
+    "ru": "У познающих тоже есть свои причуды «несвободной воли»: их тянет за пределы морали их времени, и вопрос в том, могут ли они туда подняться.",
+    "en": "Knowers too have their idiosyncrasies of the “unfree will”: they are drawn beyond the morality of their time, and the question is whether they can get up there."
+   },
+   "status": "text"
+  },
+  {
+   "id": "gm-v-1",
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-preface-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "zur-genealogie-der-moral",
+     "loc": "GM-preface-1/1"
+    },
+    {
+     "w": "zur-genealogie-der-moral",
+     "loc": "GM-preface-1/2"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающие неизвестны самим себе: для себя они не «познающие».",
+    "en": "The knowers are unknown to themselves: with regard to themselves they are no “knowers”."
+   },
+   "status": "text"
+  },
+  {
+   "id": "gm-v-3",
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-preface-3"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "zur-genealogie-der-moral",
+     "loc": "GM-preface-3"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающие счастливы, если умеют достаточно долго молчать.",
+    "en": "The knowers are happy, provided they know how to be silent long enough."
+   },
+   "status": "text"
+  },
+  {
+   "id": "gm-iii-12",
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-essay-3-12"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "zur-genealogie-der-moral",
+     "loc": "GM-essay-3-12/1"
+    },
+    {
+     "w": "zur-genealogie-der-moral",
+     "loc": "GM-essay-3-12/2"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающий учится видеть иначе: познание всегда перспективно, и чем больше глаз и аффектов допущено к вещи, тем полнее объективность.",
+    "en": "The knower learns to see differently: knowing is always perspectival, and the more eyes and affects are brought to a thing, the fuller the objectivity."
+   },
+   "status": "text"
+  },
+  {
+   "id": "gm-iii-24",
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-essay-3-24"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "zur-genealogie-der-moral",
+     "loc": "GM-essay-3-24/1"
+    },
+    {
+     "w": "zur-genealogie-der-moral",
+     "loc": "GM-essay-3-24/2"
+    }
+   ],
+   "thesis": {
+    "ru": "«Познающие» не доверяют никакой сильной вере, и воля к истине сама требует критики.",
+    "en": "The “knowers” distrust every strong faith, and the will to truth itself needs a critique."
+   },
+   "status": "text"
+  },
+  {
+   "id": "gd-46",
+   "at": {
+    "siglum": "GD",
+    "unit": "GD-streifzuege-eines-unzeitgemaessen-46"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "goetzen-daemmerung",
+     "loc": "GD-streifzuege-eines-unzeitgemaessen-46/1"
+    },
+    {
+     "w": "goetzen-daemmerung",
+     "loc": "GD-streifzuege-eines-unzeitgemaessen-46/2"
+    }
+   ],
+   "thesis": {
+    "ru": "У познающего есть вежливость, которая лжёт, и любовь, ради которой он, быть может, жертвует своей человечностью.",
+    "en": "The knower has a politeness that lies, and a love for which he perhaps sacrifices his humanity."
+   },
+   "status": "text"
+  },
+  {
+   "id": "ac-13",
+   "at": {
+    "siglum": "AC",
+    "unit": "AC-13"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "der-antichrist",
+     "loc": "AC-13"
+    }
+   ],
+   "thesis": {
+    "ru": "Люди требовали от познающего живописного действия на чувства, и дольше всего их вкусу противна была его скромность.",
+    "en": "Mankind demanded of the knower a picturesque effect on the senses, and his modesty offended its taste the longest."
+   },
+   "status": "text"
+  },
+  {
+   "id": "ac-38",
+   "at": {
+    "siglum": "AC",
+    "unit": "AC-38"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "cite": [
+    {
+     "w": "der-antichrist",
+     "loc": "AC-38/1"
+    },
+    {
+     "w": "der-antichrist",
+     "loc": "AC-38/2"
+    }
+   ],
+   "thesis": {
+    "ru": "Познающие терпимы к прошлому: они не винят человечество за его душевные болезни; к своему времени этой терпимости нет.",
+    "en": "Knowers are tolerant of the past and do not hold mankind responsible for its sicknesses of mind; toward their own time this tolerance ends."
+   },
+   "status": "text"
+  }
+ ],
+ "links": [
+  {
+   "from": "m-550",
+   "to": "ma-i-252",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Что даёт радость познания",
+    "en": "What the joy of knowing gives"
+   },
+   "change": {
+    "ru": "Радость шла от собственной силы познающего; теперь она прибавляет красоты самому миру.",
+    "en": "The joy came from the knower’s own strength; now it adds beauty to the world itself."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-54",
+   "to": "cv-1",
+   "relation": "tos.relation.conception-inverts",
+   "dimension": {
+    "ru": "Что делает с познающим знание о неистине",
+    "en": "What knowing of untruth does to the knower"
+   },
+   "change": {
+    "ru": "Знание о вечной неистине гнало к гибели; здесь познающий знает, что всё видимость, и этим продолжает танец.",
+    "en": "Knowing of untruth drove man to destruction; here the knower knows that all is appearance and by this keeps the dance going."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-110",
+   "to": "fw-37",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Кто отрицает влечения в познании",
+    "en": "Who denies the drives in knowing"
+   },
+   "change": {
+    "ru": "От одного Спинозы — к элеатам и к причине: только так им удавалось жить своим учением.",
+    "en": "From Spinoza alone to the Eleatics and to the reason: only so could they live by their teaching."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-249",
+   "to": "fw-37",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Бескорыстие познающего",
+    "en": "The knower’s selflessness"
+   },
+   "change": {
+    "ru": "Там бескорыстие названо заблуждением; здесь названо то, что стоит на его месте, — всежелающее Я.",
+    "en": "There selflessness is called an error; here what stands in its place is named: the all-desiring self."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-324",
+   "to": "hl-1",
+   "relation": "tos.relation.conception-inverts",
+   "dimension": {
+    "ru": "Что познание делает с желанием жить",
+    "en": "What knowing does to the wish to live"
+   },
+   "change": {
+    "ru": "Надысторическое познание снимало соблазн жить дальше; опыт познающего делает жизнь из года в год желаннее.",
+    "en": "Supra-historical knowing removed the temptation to live on; the knower’s experiment makes life more desirable year by year."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-324",
+   "to": "ma-i-107",
+   "relation": "tos.relation.conception-inverts",
+   "dimension": {
+    "ru": "Чем оборачивается для познающего утрата долга",
+    "en": "What the loss of duty turns into for the knower"
+   },
+   "change": {
+    "ru": "Утрата ответственности и долга была самой горькой каплей; жизнь без долга здесь — освобождение.",
+    "en": "Losing responsibility and duty was the bitterest drop; here a life that is no duty is a liberation."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-324",
+   "to": "m-459",
+   "relation": "tos.relation.conception-redefines",
+   "dimension": {
+    "ru": "Как жизнь служит познанию",
+    "en": "How life serves knowledge"
+   },
+   "change": {
+    "ru": "Сохранено: жизнь отдана познанию. Изменено: она уже не жертва, а опыт.",
+    "en": "Kept: life is given to knowledge. Changed: it is no longer a sacrifice but an experiment."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "za-i-23",
+   "to": "fw-110",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Влечения в познающем",
+    "en": "The drives in the knower"
+   },
+   "change": {
+    "ru": "Там сила влечений признана; здесь они у познающего становятся священными.",
+    "en": "There the force of the drives is acknowledged; here, in the knower, they become holy."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "za-ii-02",
+   "to": "fw-300",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Что создаёт познающий",
+    "en": "What the knower creates"
+   },
+   "change": {
+    "ru": "От света, о котором он узнаёт задним числом, — к целому миру, который ещё предстоит создать.",
+    "en": "From a light he recognises as his own afterwards to a whole world still to be created."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "za-ii-15",
+   "to": "ma-ii-vm-98",
+   "relation": "tos.relation.conception-redefines",
+   "dimension": {
+    "ru": "Чистое познание",
+    "en": "Pure knowing"
+   },
+   "change": {
+    "ru": "Сохранено: познание без влечения ничем не движимо. Изменено: «чисто познающий» — не мыслимое существо, а маска вожделения.",
+    "en": "Kept: knowing without a drive is moved by nothing. Changed: the “purely knowing” is no imagined being but a mask of desire."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "za-iii-12",
+   "to": "fw-296",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Нечистая совесть знания",
+    "en": "The bad conscience of knowledge"
+   },
+   "change": {
+    "ru": "К истории нечистой совести прибавлен призыв: разбить старые скрижали.",
+    "en": "To the history of the bad conscience a call is added: break the old tables."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "za-iv-04",
+   "to": "fw-249",
+   "relation": "tos.relation.conception-narrows",
+   "dimension": {
+    "ru": "Сколько хочет познающий",
+    "en": "How much the knower wants"
+   },
+   "change": {
+    "ru": "От Я, которое хочет иметь всё, — к одному предмету: дальше мозга пиявки Добросовестный духом знать не хочет.",
+    "en": "From a self that wants everything to a single object: beyond the leech’s brain the Conscientious wants to know nothing."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-26",
+   "to": "za-ii-03",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Познающий и люди",
+    "en": "The knower and men"
+   },
+   "change": {
+    "ru": "От хождения среди людей как среди зверей — к инстинкту, который гонит изучать само правило «человек».",
+    "en": "From walking among men as among animals to an instinct that drives him to study the rule “man” itself."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-71",
+   "to": "za-iii-01",
+   "relation": "tos.relation.conception-redefines",
+   "dimension": {
+    "ru": "Взгляд познающего и звёзды",
+    "en": "The knower’s look and the stars"
+   },
+   "change": {
+    "ru": "Сохранено: своё «над собой» надо превзойти. Изменено: звёзды внизу были целью Заратустры, теперь это признак самого взгляда познающего.",
+    "en": "Kept: one’s own “above” must be surpassed. Changed: having the stars below was Zarathustra’s goal; now it marks the knower’s look itself."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-101",
+   "to": "fw-37",
+   "relation": "tos.relation.conception-inverts",
+   "dimension": {
+    "ru": "Познающий и божественное",
+    "en": "The knower and the divine"
+   },
+   "change": {
+    "ru": "Спиноза как познающий чувствовал себя божественным; теперь в познающем бог становится животным.",
+    "en": "Spinoza felt divine as a knower; now in the knower God becomes animal."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-205",
+   "to": "fw-283",
+   "relation": "tos.relation.conception-narrows",
+   "dimension": {
+    "ru": "Право познающего повелевать",
+    "en": "The knower’s right to command"
+   },
+   "change": {
+    "ru": "Властвовать будет познание, но ведёт только тот познающий, кто сохранил уважение к себе.",
+    "en": "Knowledge will rule, but only a knower who has kept reverence for himself leads."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-229",
+   "to": "fw-296",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Познающий против себя",
+    "en": "The knower against himself"
+   },
+   "change": {
+    "ru": "От доброй воли идти против своего мнения — к жестокости против собственного сердца, которую он преображает.",
+    "en": "From the good will to turn against his opinion to a cruelty against his own heart, which he transfigures."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-230",
+   "to": "wb-5",
+   "relation": "tos.relation.conception-inverts",
+   "dimension": {
+    "ru": "Упрощение мира",
+    "en": "Simplifying the world"
+   },
+   "change": {
+    "ru": "Взгляд познающего упрощал мир; теперь склонность познающего противится воле к упрощению.",
+    "en": "The knower’s look simplified the world; now the knower’s inclination resists the will to simplification."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-230",
+   "to": "za-i-14",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Глубина и поверхность",
+    "en": "Depth and surface"
+   },
+   "change": {
+    "ru": "От нелюбви к мелкой истине — к склонности, которая работает против всей воли духа к поверхности.",
+    "en": "From dislike of shallow truth to an inclination that works against the spirit’s whole will to surface."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "jgb-230",
+   "to": "jgb-229",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Жестокость познающего",
+    "en": "The knower’s cruelty"
+   },
+   "change": {
+    "ru": "Параграф объясняет «основную волю духа» из предыдущего: названо, чему именно противится познающий.",
+    "en": "The section explains the “fundamental will of the spirit” of the one before: it names what the knower resists."
+   },
+   "status": "text"
+  },
+  {
+   "from": "fw-343",
+   "to": "fw-283",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Право познающего на риск",
+    "en": "The knower’s right to risk"
+   },
+   "change": {
+    "ru": "К призыву выходить в неизведанные моря прибавлено, почему это снова позволено: старый Бог мёртв.",
+    "en": "To the call to sail unexplored seas is added why it is allowed again: the old God is dead."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-344",
+   "to": "za-ii-12",
+   "relation": "tos.relation.conception-redefines",
+   "dimension": {
+    "ru": "Откуда воля к истине",
+    "en": "Where the will to truth comes from"
+   },
+   "change": {
+    "ru": "Сохранено: воля к истине не последнее основание. Изменено: за ней стоит не воля к власти, а старая вера в божественность истины.",
+    "en": "Kept: the will to truth is not the last ground. Changed: behind it stands not the will to power but the old belief that truth is divine."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-351",
+   "to": "fw-249",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Страсть познающего",
+    "en": "The knower’s passion"
+   },
+   "change": {
+    "ru": "К желанию иметь всё прибавлены тяжелейшие проблемы и ответственность.",
+    "en": "To the desire to have everything the hardest problems and responsibilities are added."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-355",
+   "to": "ma-i-252",
+   "relation": "tos.relation.conception-redefines",
+   "dimension": {
+    "ru": "Откуда радость познающего",
+    "en": "Where the knower’s joy comes from"
+   },
+   "change": {
+    "ru": "Сохранено: радость не от самой истины. Изменено: её источник не сила, а страх, который отпустил.",
+    "en": "Kept: the joy does not come from truth itself. Changed: its source is not strength but fear that has let go."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "fw-380",
+   "to": "fw-110",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Несвобода познающего",
+    "en": "The knower’s unfreedom"
+   },
+   "change": {
+    "ru": "Там влечения правили познанием элеатов; здесь познающий признаёт такое принуждение за собой: «мы, познающие».",
+    "en": "There drives ruled the knowing of the Eleatics; here the knower admits such compulsion in himself: “we knowers”."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "gm-v-1",
+   "to": "fw-110",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Познающий ошибается в себе",
+    "en": "The knower mistakes himself"
+   },
+   "change": {
+    "ru": "От ошибки элеатов — к необходимости: познающие вообще должны принимать себя за других.",
+    "en": "From an error of the Eleatics to a necessity: knowers as such must mistake themselves."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "gm-v-3",
+   "to": "m-550",
+   "relation": "tos.relation.conception-narrows",
+   "dimension": {
+    "ru": "Счастье познающих",
+    "en": "The happiness of the knowers"
+   },
+   "change": {
+    "ru": "Счастье поставлено под условие: только если они умеют достаточно долго молчать.",
+    "en": "The happiness is put under a condition: only if they can be silent long enough."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "gm-iii-12",
+   "to": "za-ii-15",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Безвольное созерцание",
+    "en": "Contemplation without will"
+   },
+   "change": {
+    "ru": "К обличению «чисто познающих» прибавлено, чем их заменить: многими глазами и аффектами.",
+    "en": "To the exposure of the “purely knowing” is added what replaces them: many eyes and many affects."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "gm-iii-24",
+   "to": "fw-344",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Вера познающих в истину",
+    "en": "The knowers’ faith in truth"
+   },
+   "change": {
+    "ru": "К признанию веры прибавлена задача: подвергнуть волю к истине критике. Место само отсылает к § 344.",
+    "en": "To the admission of the faith a task is added: to put the will to truth to a critique. The place itself refers to § 344."
+   },
+   "status": "text"
+  },
+  {
+   "from": "gd-46",
+   "to": "m-459",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "Чем жертвует познающий",
+    "en": "What the knower sacrifices"
+   },
+   "change": {
+    "ru": "От жертвы собой и своей жизнью — к жертве своей человечностью.",
+    "en": "From the sacrifice of himself and his life to the sacrifice of his humanity."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "ac-13",
+   "to": "fw-351",
+   "relation": "tos.relation.conception-expands",
+   "dimension": {
+    "ru": "За кого люди принимают познающего",
+    "en": "What people take the knower for"
+   },
+   "change": {
+    "ru": "От непонимания его страсти — к требованию эффекта: скромность познающего оскорбляла вкус.",
+    "en": "From not understanding his passion to demanding an effect: the knower’s modesty offended taste."
+   },
+   "status": "hypothesis"
+  },
+  {
+   "from": "ac-38",
+   "to": "ma-i-107",
+   "relation": "tos.relation.conception-narrows",
+   "dimension": {
+    "ru": "Безответственность людей",
+    "en": "Men’s lack of responsibility"
+   },
+   "change": {
+    "ru": "Снисхождение к тем, кто за себя не отвечает, оставлено для прошлого; современности оно не касается.",
+    "en": "Leniency toward those who are not responsible for themselves is kept for the past; it does not reach the present."
+   },
+   "status": "hypothesis"
+  }
+ ],
+ "outside": [
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-18"
+   },
+   "reason": {
+    "ru": "О познающем здесь говорит логик, которого Ницше цитирует, не называя; причастие определяет «субъект» его теории.",
+    "en": "A logician whom Nietzsche quotes without naming speaks here; the participle qualifies the “subject” of his theory."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-32"
+   },
+   "reason": {
+    "ru": "Причастие определяет оценку цели, без которой у человека нет влечения, а не того, кто познаёт.",
+    "en": "The participle qualifies the estimate of a goal without which man has no drive, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-251"
+   },
+   "reason": {
+    "ru": "Причастие определяет науку, которая остужает страсти, а не того, кто познаёт.",
+    "en": "The participle qualifies the science that cools the passions, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-254"
+   },
+   "reason": {
+    "ru": "Причастие определяет влечение, а не того, кто познаёт.",
+    "en": "The participle qualifies a drive, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-618"
+   },
+   "reason": {
+    "ru": "Причастие определяет участие к чужой жизни, а не того, кто познаёт.",
+    "en": "The participle qualifies the sympathy with other lives, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-II-VM",
+    "unit": "MA-II-VM-170"
+   },
+   "reason": {
+    "ru": "Причастие определяет мудрость, «познающую» рядом с художественной, а не того, кто познаёт.",
+    "en": "The participle qualifies wisdom, “knowing” beside artistic, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-107"
+   },
+   "reason": {
+    "ru": "Причастие определяет существование, условием которого служит заблуждение, а не того, кто познаёт.",
+    "en": "The participle qualifies an existence whose condition is error, not the one who knows."
+   }
+  }
+ ]
+}

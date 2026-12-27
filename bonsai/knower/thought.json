@@ -1,0 +1,3249 @@
+{
+ "schema": "tos.bonsai.thought.v1",
+ "spec": "bonsai/CORE.md",
+ "author": "friedrich-nietzsche",
+ "posture": {
+  "ru": "Предложение стенда: трактовки одной мысли по местам, в порядке, в каком места написаны, и связи от позднего места к раннему. В Древо не записывается.",
+  "en": "The stand’s proposal: conceptions of one thought place by place, in the order the places were written, and links from a later place to an earlier one. Never written into the Tree."
+ },
+ "concept": {
+  "id": "der-erkennende",
+  "type": "tos.entity.crosscutting-concept",
+  "title": {
+   "ru": "Познающий",
+   "en": "The Knower"
+  },
+  "terms": [
+   "der Erkennende",
+   "die Erkennenden",
+   "wir Erkennenden",
+   "erkennendes Wesen",
+   "erkennendes Thier",
+   "die Rein-Erkennenden",
+   "der Erkenner"
+  ],
+  "question": {
+   "ru": "Кем становится тот, кто познаёт?",
+   "en": "What becomes of the one who knows?"
+  },
+  "continuity": {
+   "ru": "Трактовку к понятию относит слово самого места: оно называет того, кто познаёт, причастием «erkennend» о человеке или существе либо именем «Erkenner».",
+   "en": "What joins a conception to the concept is the place’s own word: it names the one who knows, by the participle “erkennend” said of a man or a being, or by the noun “Erkenner”."
+  }
+ },
+ "circle": {
+  "form": "figure",
+  "basis": {
+   "ru": "Первый круг: каждый раздел прочитанных книг, где стоит слово класса «figure» из forms.mjs. Места о познании без познающего составят второй круг.",
+   "en": "The first circle: every section of the books read where a word of the class “figure” of forms.mjs stands. Places about knowledge without the knower will make the second circle."
+  },
+  "places": [
+   "CV-pathos-der-wahrheit-1",
+   "HL-1",
+   "WB-5",
+   "WB-10",
+   "MA-I-18",
+   "MA-I-32",
+   "MA-I-107",
+   "MA-I-251",
+   "MA-I-252",
+   "MA-I-254",
+   "MA-I-618",
+   "MA-II-VM-98",
+   "MA-II-VM-170",
+   "MA-II-WS [Gespräch zu Beginn]",
+   "M-450",
+   "M-459",
+   "M-550",
+   "FW-37",
+   "FW-44",
+   "FW-54",
+   "FW-107",
+   "FW-110",
+   "FW-249",
+   "FW-280",
+   "FW-283",
+   "FW-296",
+   "FW-300",
+   "FW-324",
+   "JGB-26",
+   "JGB-71",
+   "JGB-101",
+   "JGB-205",
+   "JGB-229",
+   "JGB-230",
+   "FW-343",
+   "FW-344",
+   "FW-351",
+   "FW-355",
+   "FW-380",
+   "GM-preface-1",
+   "GM-preface-3",
+   "GM-essay-3-12",
+   "GM-essay-3-24",
+   "GD-streifzuege-eines-unzeitgemaessen-46",
+   "AC-13",
+   "AC-38",
+   "Za-I I.04",
+   "Za-I I.14",
+   "Za-I I.23",
+   "Za-II II.02",
+   "Za-II II.03",
+   "Za-II II.08",
+   "Za-II II.12",
+   "Za-II II.15",
+   "Za-III III.01",
+   "Za-III III.12",
+   "Za-IV IV.04"
+  ],
+  "silent": [
+   "GT",
+   "BA-1893",
+   "BA-1894",
+   "BA-1903",
+   "CV-1895",
+   "CV-1896",
+   "PHG",
+   "WL",
+   "DS",
+   "SE",
+   "IM",
+   "MA-I-1886",
+   "GT-1886",
+   "M-1887",
+   "WA",
+   "EH",
+   "NW"
+  ]
+ },
+ "makers": [
+  {
+   "id": "claude-2026-12-26",
+   "model": "claude-opus-5-6",
+   "date": "2026-12-26",
+   "read": {
+    "ru": "Каждый раздел прочитан целиком: книги по снимкам страниц первых изданий и их распознанному тексту, «Заратустра» по тексту стенда. Фразы списаны и сверены со снимками построчно.",
+    "en": "Every section was read whole: the books on the page images of the first editions and their recognised text, Zarathustra in the stand’s text. The phrases were transcribed and compared with the images line by line."
+   },
+   "record": "bonsai/review/knower/thought.json"
+  }
+ ],
+ "readers": [
+  {
+   "id": "claude-2026-12-26-reader-a",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "date": "2026-12-26",
+   "read": {
+    "ru": "Каждый из 32 разделов целиком по-немецки; каждая приведённая фраза сверена со снимком страницы первого издания, а в «Заратустре» — с текстом стенда; оба конца 12 связей. Доводов составителя читатель не видел.",
+    "en": "Each of the 32 sections whole in German; every cited sentence compared with the page image of the first edition, and in Zarathustra with the stand’s text; both ends of the 12 links. The reader did not see the maker’s reasons."
+   },
+   "record": "bonsai/review/knower/readings/2026-12-26-first-circle-a.json"
+  },
+  {
+   "id": "claude-2026-12-26-reader-b",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "date": "2026-12-26",
+   "read": {
+    "ru": "Каждый из 18 разделов целиком по-немецки; каждая приведённая фраза сверена со снимком страницы первого издания; для 20 связей прочитаны и 15 более ранних мест. Доводов составителя читатель не видел.",
+    "en": "Each of the 18 sections whole in German; every cited sentence compared with the page image of the first edition; for the 20 links the 15 earlier places were read as well. The reader did not see the maker’s reasons."
+   },
+   "record": "bonsai/review/knower/readings/2026-12-26-first-circle-b.json"
+  }
+ ],
+ "conceptions": [
+  {
+   "id": "cv-1",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "CV",
+    "print": "1921",
+    "unit": "CV-pathos-der-wahrheit-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-cv-1921",
+   "written": {
+    "from": 1872,
+    "to": 1872,
+    "basis": {
+     "ru": "Первая печать ставит под заголовком предисловия «(1872)».",
+     "en": "The first print puts “(1872)” under the preface’s title."
+    }
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+      "loc": "CV-pathos-der-wahrheit-1"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Будь человек только познающим животным, истина, что он навеки обречён на неистину, довела бы его до отчаяния и гибели.",
+    "en": "Were man only a knowing animal, the truth of being for ever condemned to untruth would drive him to despair and destruction."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the image. The truth is „ewig zur Unwahrheit verdammt zu sein“: the Russian loses „verdammt“ (it speaks of a truth about eternal untruth), the English loses „ewig“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "hl-1",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "HL",
+    "unit": "HL-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-hl",
+   "written": {
+    "from": 1869,
+    "to": 1874
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-1/1"
+     },
+     {
+      "w": "vom-nutzen-und-nachtheil-der-historie-fuer-das-leben",
+      "loc": "HL-1/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Кто сумел бы вдохнуть неисторическую атмосферу великих событий, тот, быть может, поднялся бы как познающее существо на надысторическую точку зрения, где ничто больше не соблазняло бы его жить дальше и участвовать в истории.",
+    "en": "Whoever could breathe the unhistorical atmosphere of great events might perhaps, as a knowing being, rise to a supra-historical standpoint, where nothing would any longer tempt him to live on and take part in history."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the images (in „Fällen“ the type is damaged). The place is hypothetical throughout: „Sollte Einer im Stande sein … so vermöchte ein Solcher vielleicht“, „verspüren könnte“; the thesis states it as fact."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wb-5",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "WB",
+    "unit": "WB-5"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-wb",
+   "written": {
+    "from": 1875,
+    "to": 1876
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "richard-wagner-in-bayreuth",
+      "loc": "WB-5"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Взгляд познающего упрощает мир: овладевает полнотой кажущегося хаоса и сводит в одно то, что лежало порознь.",
+    "en": "The knower’s look simplifies the world: it masters the fullness of an apparent chaos and presses into one what lay apart."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „immer besteht die Vereinfachung der Welt darin, dass der Blick des Erkennenden … Herr geworden ist, und Das in Eins zusammendrängt“: said generally of the knower, with Wagner as the case."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "wb-10",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "WB",
+    "unit": "WB-10"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-wb",
+   "written": {
+    "from": 1875,
+    "to": 1876
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "richard-wagner-in-bayreuth",
+      "loc": "WB-10"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Вагнер в своих сочинениях — великий свидетель рождения художественного произведения: даже спотыкаясь как познающий, он высекает огонь.",
+    "en": "In his writings Wagner is a great witness to the birth of the work of art: even when he stumbles as a knower, he strikes fire."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the images. The sentence is about one man, Wagner as a writer („Einer der ganz Grossen, der hier als Zeuge auftritt“), and the testimony concerns „die Geburt des Kunstwerkes“; the thesis turns him into an unnamed artist and the work into art."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ma-i-107",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-107"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ma-i",
+   "written": {
+    "from": 1875,
+    "to": 1878
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "menschliches-allzumenschliches",
+      "loc": "MA-I-107"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Полная безответственность человека за его поступки и существо — самая горькая капля для познающего, который привык видеть в ответственности и долге дворянскую грамоту своей человечности.",
+    "en": "Man’s complete lack of responsibility for his actions and his nature is the bitterest drop for a knower who was used to seeing in responsibility and duty the patent of nobility of his humanity."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the image. The place sets a condition the thesis drops: „wenn er gewohnt war, in der Verantwortlichkeit und der Pflicht den Adelsbrief seines Menschenthums zu sehen“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ma-i-252",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-252"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ma-i",
+   "written": {
+    "from": 1875,
+    "to": 1878
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "menschliches-allzumenschliches",
+      "loc": "MA-I-252/1"
+     },
+     {
+      "w": "menschliches-allzumenschliches",
+      "loc": "MA-I-252/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Радость познания идёт прежде всего от сознания собственной силы, затем от победы над старыми представлениями и от чувства превосходства над всеми; побочные причины зависят от натуры познающего.",
+    "en": "The pleasure of knowing comes above all from awareness of one’s own strength, then from victory over older ideas and from feeling raised above everyone; the side reasons depend on the knower’s nature."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the image. The section gives three chief reasons (strength, „Sieger wird“, „über Alle erhaben“); only the „Nebengründe“ vary „je nach der Natur des Erkennenden“. The thesis makes everything after the first depend on that nature."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ma-ii-vm-98",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "MA-II-VM",
+    "unit": "MA-II-VM-98"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ma-ii-vm",
+   "written": {
+    "from": 1875,
+    "to": 1879
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "vermischte-meinungen-und-sprueche",
+      "loc": "MA-II-VM-98"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Чисто познающему существу познание было бы безразлично: к науке влечёт нечто, что само не познание.",
+    "en": "To a purely knowing being knowledge would be indifferent: what draws us to science is something other than knowing."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „für ein rein erkennendes Wesen wäre die Erkenntniss gleichgültig“; the second half is carried by the section: „Wenn nicht ein wenig Glaube, Liebe und Hoffnung unsere Seele zur Erkenntniss hinführte“, „unwissenschaftliche Menschen“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ma-ii-ws-gespraech",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "MA-II-WS",
+    "piece": "[Gespräch zu Beginn]"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Тень, собеседница Странника",
+     "en": "the Shadow, speaking with the Wanderer"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ma-ii-ws",
+   "written": {
+    "from": 1875,
+    "to": 1879
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "der-wanderer-und-sein-schatten",
+      "loc": "[Gespräch zu Beginn]"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Тень любит людей как учеников света, неутомимых познающих и открывателей; она также и та тень, которую показывают все вещи под солнцем познания.",
+    "en": "The Shadow loves men as disciples of light, untiring knowers and discoverers; it is also the shadow that all things show in the sunshine of knowledge."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the images; the Shadow speaks. „jener Schatten bin ich auch“: it is that shadow as well (besides the Wanderer’s own), which the thesis turns into a plain identity; „Erkenner und Entdecker“ is shortened."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "m-450",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "M",
+    "unit": "M-450"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-m",
+   "written": {
+    "from": 1880,
+    "to": 1881
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "morgenroethe",
+      "loc": "M-450"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Счастье познающих манит страстные души так сильно, что они, вероятно, становятся фантазёрами, а в лучшем случае поэтами.",
+    "en": "The happiness of the knowers lures passionate spirits so strongly that they probably become fantasts, or at best poets."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „vermuthlich werden sie dabei zu Phantasten und im günstigen Falle zu Dichtern: so heftig ist ihre Begierde nach dem Glück der Erkennenden“; the hedge is kept."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "m-459",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "M",
+    "unit": "M-459"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-m",
+   "written": {
+    "from": 1880,
+    "to": 1881
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "morgenroethe",
+      "loc": "M-459"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Великодушие великого мыслителя в том, что он как познающий приносит в жертву себя и свою жизнь.",
+    "en": "The great thinker’s magnanimity is that, as a knower, he offers himself and his life in sacrifice."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „die Grossmüthigkeit, dass er als Erkennender sich selber und sein Leben … zum Opfer bringt“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "m-550",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "M",
+    "unit": "M-550"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-m",
+   "written": {
+    "from": 1880,
+    "to": 1881
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "morgenroethe",
+      "loc": "M-550"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Счастье познающих прибавляет миру красоты: познание со временем вкладывает её в сами вещи.",
+    "en": "The happiness of the knowers increases the beauty of the world: in time, knowledge lays beauty into things themselves."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „Das Glück der Erkennenden mehrt die Schönheit der Welt“ and „auf die Dauer, in die Dinge“ are both rendered."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-37",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-37"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-37"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Спиноза, чувствовавший себя как познающий божественным, любил в науке нечто бескорыстное и невинное, к чему злые влечения непричастны, — одно из трёх заблуждений, которыми двигали науку.",
+    "en": "Spinoza, who felt divine as a knower, loved in science something selfless and innocent in which the evil drives have no part: one of the three errors by which science was furthered."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the images. The place joins Spinoza’s motive and his feeling by a relative clause („der sich als Erkennender göttlich fühlte“); the thesis adds a „because“ and omits the point that „die bösen Triebe des Menschen überhaupt nicht betheiligt seien“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-44",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-44"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-44"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Для познающего вера людей в мотивы их поступков, быть может, важнее самих мотивов.",
+    "en": "For the knower, what people have believed their motives to be is perhaps more essential than the motives themselves."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „vielleicht ist der Glaube an diese oder jene Motive … etwas noch Wesentlicheres für den Erkennenden“; „vielleicht“ is kept."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-54",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-54"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-54"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий знает, что всё вокруг видимость, и танцует внутри этого сна: он средство продлить земной танец.",
+    "en": "The knower knows that all around is appearance and dances within this dream: he is a means of prolonging the earthly dance."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the images; the end of the sentence, from „aller Erkenntnisse“, stands on FW-084 (p. 79), which the claim’s image list omits. „dass hier Schein … und nichts Mehr ist“, „der Erkennende ein Mittel ist, den irdischen Tanz in die Länge zu ziehen“ carry the thesis."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-110",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-110"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-110"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Элеаты приписали себе безличность, ошиблись в существе познающего и отрицали силу влечений в познании, хотя к своим положениям и сами пришли из жажды покоя, обладания или власти.",
+    "en": "The Eleatics ascribed impersonality to themselves, mistook the nature of the knower and denied the force of the drives in knowing, though they too came to their propositions out of a desire for rest, possession or rule."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the image. The place tells what thinkers like the Eleatics had to do to themselves („sie mussten sich Unpersönlichkeit … andichten“), not a rule for whoever speaks of the knower; and it adds that they too came to their propositions „im Verlangen nach Ruhe oder Alleinbesitz oder Herrschaft“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-249",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-249"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "познающий, чей вздох передаёт и толкует Ницше",
+     "en": "the knower, whose sigh Nietzsche reports and comments on"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-249/1"
+     },
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-249/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "В душе познающего живёт всежелающее Я, которое хочет видеть глазами многих и ничего не потерять; это и есть его страсть.",
+    "en": "In the knower’s soul lives an all-desiring self that wants to see through many eyes and lose nothing; this is his passion."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. The sigh in quotation marks is the knower’s („ein Alles begehrendes Selbst“), the closing sentence on „die Leidenschaft des Erkennenden“ is Nietzsche’s; the voice names both."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-280",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-280"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-280/1"
+     },
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-280/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающим нужны свои места для раздумья: безбожники хотят видеть в камне и растениях самих себя, а не церковь.",
+    "en": "Knowers need places of their own for reflection: the godless want to find themselves, not the church, in stone and plant."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. The title names the knowers, the text says „wir Gottlosen“ and „Wir wollen uns in Stein und Pflanze übersetzt haben“; the contrast with church buildings is in the section."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-283",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-283"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-283"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающие призваны быть разбойниками и завоевателями, пока познание само не захочет властвовать и владеть.",
+    "en": "The knowers are called to be robbers and conquerors until knowledge itself wants to rule and possess."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „Seid Räuber und Eroberer, so lange ihr nicht Herrscher und Besitzer sein könnt, ihr Erkennenden!“ and „sie wird herrschen und besitzen wollen“ are both rendered."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-296",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-296"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-296/1"
+     },
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-296/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Добрая воля познающего идти против собственного мнения осуждена и ославлена: общество чтит твёрдую репутацию, и познание, вероятно, многие тысячелетия жило с нечистой совестью.",
+    "en": "The knower’s good will to turn against his own opinion is condemned and in ill repute: society honours a fixed reputation, and for many millennia knowledge probably lived with a bad conscience."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the image (it has the colon after „Urtheils“; the recognised text errs). „Es ist wahrscheinlich, dass viele Jahrtausende die Erkenntniss mit dem schlechten Gewissen behaftet war“: the thesis drops „wahrscheinlich“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-300",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-300"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-300"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Быть может, такова трагедия всех познающих: как Прометей, верить, что украл свет, и лишь потом узнать, что сам создал его своим желанием.",
+    "en": "Perhaps this is the tragedy of all knowers: like Prometheus, to believe they stole the light, and only later to find that they made it by desiring it."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the image. „erst wähnen, das Licht gestohlen zu haben … um endlich zu entdecken, dass er das Licht geschaffen habe, indem er nach dem Lichte begehrte“, „tragische Prometheia aller Erkennenden?“; „perhaps“ stands rightly for the questions."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-324",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-324"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-fw",
+   "written": {
+    "from": 1880,
+    "to": 1882
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-324"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Великой освободительницей стала мысль, что жизнь может быть опытом познающего, а не долгом, роком или обманом.",
+    "en": "The great liberator was the thought that life may be an experiment of the knower, and not a duty, a fatality or a deceit."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the image. „der grosse Befreier über mich kam, jener Gedanke, dass das Leben ein Experiment des Erkennenden sein dürfe“: right in substance, but the Russian „Освободила мысль“ has no object and reads as „she freed the thought“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-i-04",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-I",
+    "chapter": "I.04"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-i",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "I.04",
+      "u": [
+       "tos.text-unit.sid-98fc22062837d7dcfe619e6916c9fa33",
+       "tos.text-unit.sid-98fc22062837d7dcfe619e6916c9fa33"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Больной люд среди сочинителей и одержимых Богом яростно ненавидит познающего и младшую из добродетелей, честность.",
+    "en": "The sickly folk among those who invent and crave a god furiously hate the knower and the youngest of the virtues, honesty."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the chapter file. The haters are „Vieles krankhafte Volk … unter Denen, welche dichten und gottsüchtig sind“, not all who invent and crave a god; the Russian („сочинители запредельного“) and the English also differ."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-i-14",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-I",
+    "chapter": "I.14"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-i",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "I.14",
+      "u": [
+       "tos.text-unit.sid-af57c675fbba47024cf2f407b2d8dd98",
+       "tos.text-unit.sid-af57c675fbba47024cf2f407b2d8dd98"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий неохотно входит в воду истины, когда она мелка, а не когда грязна.",
+    "en": "The knower steps unwillingly into the water of truth when it is shallow, not when it is dirty."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the chapter file. „Nicht, wenn die Wahrheit schmutzig ist, sondern wenn sie seicht ist, steigt der Erkennende ungern in ihr Wasser“; Zarathustra defends his own talk of dirty things."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-i-23",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-I",
+    "chapter": "I.23"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-i",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "I.23",
+      "u": [
+       "tos.text-unit.sid-046de9779194ba07629c4987ae50a03a",
+       "tos.text-unit.sid-046de9779194ba07629c4987ae50a03a"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Знание очищает и возвышает тело: у познающего все влечения становятся священными.",
+    "en": "Knowing purifies and raises the body: to the knower all drives become holy."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the chapter file. „Wissend reinigt sich der Leib; mit Wissen versuchend erhöht er sich; dem Erkennenden heiligen sich alle Triebe“; Zarathustra speaks to his disciples."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-ii-02",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.02"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-ii",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.02",
+      "u": [
+       "tos.text-unit.sid-5c28fc26dac0adc962b474a1ef0fa873",
+       "tos.text-unit.sid-dfae702f4722f72e13406646a8af0c8f"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающие должны сами создать то, что называли миром; без этой надежды им не вынести жизни.",
+    "en": "The knowers are to create for themselves what they called world; without this hope they could not bear life."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the chapter file. „Und was ihr Welt nanntet, das soll erst von euch geschaffen werden“, „wie wolltet ihr das Leben ertragen ohne diese Hoffnung, ihr Erkennenden?“; the rhetorical question is rendered by its sense."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-ii-03",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.03"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра, передающий речь познающего",
+     "en": "Zarathustra, reporting the knower’s speech"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-ii",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.03",
+      "u": [
+       "tos.text-unit.sid-9ffd430990a47fec0782005be899ad40",
+       "tos.text-unit.sid-1922efe46eee549ec504737fa3eb084c"
+      ]
+     },
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.03",
+      "u": [
+       "tos.text-unit.sid-4dbb6b811ac6207e22bfb0f6a12c67a3",
+       "tos.text-unit.sid-4dbb6b811ac6207e22bfb0f6a12c67a3"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Для познающего ходить среди людей и значит ходить среди зверей: человек для него — животное с красными щеками, а история человека — стыд.",
+    "en": "For the knower, to walk among men is to walk among animals: man is to him the animal with red cheeks, and man’s history is shame."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the chapter file. Zarathustra corrects the mockery „wie unter Thieren“ into „als unter Thieren“: men are animals to the knower. The Russian „как среди зверей“ gives back the mocking „wie“. „das rothe Backen hat“ is red cheeks."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-ii-08",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.08"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-ii",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.08",
+      "u": [
+       "tos.text-unit.sid-211e0d2793721331b0e4a6b0efbce302",
+       "tos.text-unit.sid-211e0d2793721331b0e4a6b0efbce302"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающему предстоит научиться строить горами: сдвинуть гору для духа ещё мало.",
+    "en": "The knower is to learn to build with mountains: for the spirit, moving a mountain is little."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the chapter file. „mit Bergen soll der Erkennende bauen lernen! Wenig ist es, dass der Geist Berge versetzt“; said by Zarathustra to the famous wise."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-ii-12",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.12"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Жизнь, чью речь передаёт Заратустра",
+     "en": "Life, whose speech Zarathustra reports"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-ii",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.12",
+      "u": [
+       "tos.text-unit.sid-9f14b172fc411bbe735c4b96e119a54c",
+       "tos.text-unit.sid-9f14b172fc411bbe735c4b96e119a54c"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий со своей волей к истине — лишь тропа, по которой идёт воля к власти.",
+    "en": "The knower with his will to truth is only a path on which the will to power walks."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the chapter file. „auch du, Erkennender, bist nur ein Pfad und Fusstapfen meines Willens“; Life speaks („Also lehrte mich einst das Leben“), so the voice is right."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-ii-15",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-II",
+    "chapter": "II.15"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-ii",
+   "written": {
+    "from": 1882,
+    "to": 1883
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.15",
+      "u": [
+       "tos.text-unit.sid-d61aa973b3711b7a314c84591a993676",
+       "tos.text-unit.sid-d61aa973b3711b7a314c84591a993676"
+      ]
+     },
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.15",
+      "u": [
+       "tos.text-unit.sid-269939e8717d453fb8de4eabd32b8366",
+       "tos.text-unit.sid-269939e8717d453fb8de4eabd32b8366"
+      ]
+     },
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "II.15",
+      "u": [
+       "tos.text-unit.sid-cdcf4ec14c7053aeb4fde9700a4fceae",
+       "tos.text-unit.sid-cdcf4ec14c7053aeb4fde9700a4fceae"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "«Чисто познающие» прячут вожделение за созерцанием, и проклятие их — никогда не родить; Заратустре самому когда-то мнилась в их игре божественная душа.",
+    "en": "The “purely knowing” hide desire behind contemplation, and their curse is never to give birth; Zarathustra himself once fancied he saw a god’s soul in their play."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the chapter file. „Eines Gottes Seele wähnte ich einst spielen zu sehn“: Zarathustra fancied it and was deceived („der Narr eurer göttlichen Häute“); „saw“ loses this. „nie gebären“ is a curse („das soll euer Fluch sein“)."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-iii-01",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-III",
+    "chapter": "III.01"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра, обращаясь к себе",
+     "en": "Zarathustra, addressing himself"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-iii",
+   "written": {
+    "from": 1882,
+    "to": 1884
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "III.01",
+      "u": [
+       "tos.text-unit.sid-8a7616e52d6477506710bdbcd87fc7a1",
+       "tos.text-unit.sid-8a7616e52d6477506710bdbcd87fc7a1"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий с навязчивым взглядом видит только передний план вещей: чтобы видеть много, надо научиться не смотреть на себя.",
+    "en": "A knower with an intrusive eye sees only the foregrounds of things: to see much one must learn to look away from oneself."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the chapter file. „mit den Augen zudringlich … als Erkennender“, „vorderen Gründe“; the second half rests on unit 14, just before: „Von sich absehn lernen ist nöthig, um Viel zu sehn“. Zarathustra speaks to his heart."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-iii-12",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-III",
+    "chapter": "III.12"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра",
+     "en": "Zarathustra"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-iii",
+   "written": {
+    "from": 1882,
+    "to": 1884
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "III.12",
+      "u": [
+       "tos.text-unit.sid-1e53ac745cf51546c7d11acd1d55857d",
+       "tos.text-unit.sid-1e53ac745cf51546c7d11acd1d55857d"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Всякое знание росло рядом с нечистой совестью, и познающие призваны разбить старые скрижали.",
+    "en": "All knowledge has grown beside the bad conscience, and the knowers are called to break the old tables."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "German agrees with the chapter file. „Neben dem bösen Gewissen wuchs bisher alles Wissen! Zerbrecht, zerbrecht mir, ihr Erkennenden, die alten Tafeln!“; both halves are rendered."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-iv-04",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "Za-IV",
+    "chapter": "IV.04"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Заратустра спрашивает, Добросовестный духом отвечает",
+     "en": "Zarathustra asks, the Conscientious in Spirit answers"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-za-iv",
+   "written": {
+    "from": 1882,
+    "to": 1885
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "also-sprach-zarathustra",
+      "c": "IV.04",
+      "u": [
+       "tos.text-unit.sid-7343d9c62e8e6524222d04f7058201ce",
+       "tos.text-unit.sid-73841b7b7b0b8809cf30d9ec599cbf8f"
+      ]
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Добросовестный духом не смеет назвать себя познающим пиявку до последних оснований: он мастер и знаток её мозга, и это его мир.",
+    "en": "The conscientious in spirit does not dare to call himself the knower of the leech down to its last grounds: he is master and expert of its brain, and that is his world."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "German agrees with the chapter file. Asked whether he is „der Erkenner des Blutegels … bis auf die letzten Gründe“, he answers „wie dürfte ich mich dessen unterfangen!“; the Russian has the whole leech and a completed knowing, the English neither."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-26",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-26"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-jgb",
+   "written": {
+    "from": 1885,
+    "to": 1886
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "jenseits-von-gut-und-boese",
+      "loc": "JGB-26"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающего в великом смысле более сильный инстинкт толкает из убежища избранных к правилу «человек».",
+    "en": "A stronger instinct drives the knower in the great sense out of the refuge of the select, toward the rule “man”."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with the image. „von einem noch stärkeren Instinkte geradewegs auf diese Regel gestossen wird, als Erkennender im grossen und ausnahmsweisen Sinne“ carries the thesis, and the section goes on to „hinab“ and „hinein“, out of the „Burg“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-71",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-71"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-jgb",
+   "written": {
+    "from": 1885,
+    "to": 1886
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "jenseits-von-gut-und-boese",
+      "loc": "JGB-71"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Взгляда познающего нет, пока звёзды ощущаются как нечто «над тобой».",
+    "en": "The knower’s look is missing as long as the stars are felt as something “above you”."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with the image. „So lange du noch die Sterne fühlst als ein „Über-dir“, fehlt dir noch der Blick des Erkennenden“ is rendered exactly."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-101",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-101"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-jgb",
+   "written": {
+    "from": 1885,
+    "to": 1886
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "jenseits-von-gut-und-boese",
+      "loc": "JGB-101"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий сегодня легко мог бы почувствовать себя богом, который становится животным.",
+    "en": "A knower today might easily feel himself as God becoming animal."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with the image. „möchte sich … leicht … fühlen“ is kept as “might easily feel”, and „Thierwerdung Gottes“ as God becoming animal."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-205",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-205"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-jgb",
+   "written": {
+    "from": 1885,
+    "to": 1886
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "jenseits-von-gut-und-boese",
+      "loc": "JGB-205"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Кто потерял уважение к себе, тот и как познающий больше не повелевает и не ведёт, разве что захочет стать великим актёром и соблазнителем умов.",
+    "en": "Whoever has lost reverence for himself no longer commands or leads as a knower either, unless he is willing to become a great actor and seducer of minds."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. The sentence has an exception that the thesis drops: „er müsste denn schon zum grossen Schauspieler werden wollen, … kurz zum Verführer“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-229",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-229"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-jgb",
+   "written": {
+    "from": 1885,
+    "to": 1886
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "jenseits-von-gut-und-boese",
+      "loc": "JGB-229"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий, заставляя свой дух познавать против склонности самого духа, а часто и против желаний сердца, действует как художник и преобразитель жестокости.",
+    "en": "By forcing his spirit to know against the spirit’s own inclination, and often enough against the wishes of his heart, the knower acts as an artist and transfigurer of cruelty."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. The thesis names only the heart, but the text puts first „wider den Hang des Geistes“ (wider is spaced for emphasis) and adds „oft genug auch wider die Wünsche seines Herzens“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-230",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "JGB",
+    "unit": "JGB-230"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-jgb",
+   "written": {
+    "from": 1885,
+    "to": 1886
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "jenseits-von-gut-und-boese",
+      "loc": "JGB-230"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Возвышенная склонность познающего брать вещи глубоко и многосторонне противится воле духа к упрощению и поверхности.",
+    "en": "The knower’s sublime inclination to take things deeply and from many sides works against the spirit’s will to simplification and surface."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with the image. „Diesem Willen … zur Vereinfachung … kurz zur Oberfläche … wirkt jener sublime Hang des Erkennenden entgegen, der die Dinge tief, vielfach, gründlich nimmt“ says what the thesis says."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-343",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-343"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-fw-1887",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-343"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Весть о смерти старого Бога возвращает познающему право на всякий риск: море снова открыто.",
+    "en": "The news that the old God is dead gives every venture back to the knower: the sea lies open again."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with the image. „jedes Wagniss des Erkennenden ist wieder erlaubt, das Meer, unser Meer liegt wieder offen da“, on the news that the „alte Gott todt“ is."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-344",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-344"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-fw-1887",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-344"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "И безбожные познающие всё ещё берут свой огонь от веры, что истина божественна: их вера в науку покоится на метафизической вере.",
+    "en": "Godless knowers too still take their fire from the belief that truth is divine: their faith in science rests on a metaphysical faith."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. The Russian loses „noch“ / „immer noch“, the point of the title „Inwiefern auch wir noch fromm sind“; and it is a „metaphysischer Glaube …, auf dem unser Glaube an die Wissenschaft ruht“, so the faith in science rests on a metaphysical one."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-351",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-351"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-fw-1887",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-351"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий с его великой страстью постоянно живёт и должен жить в грозовой туче высших проблем и тяжелейшей ответственности, а не в стороне, как зритель.",
+    "en": "The knower, in his great passion, constantly lives and must live in the thundercloud of the highest problems and the heaviest responsibilities, not apart from them as a spectator."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. In „von der grossen Leidenschaft des Erkennenden, der beständig in der Gewitterwolke … lebt, leben muss“ the masculine „der“ is the knower: he lives in the cloud, not his passion; „beständig“ and „leben muss“ belong to the point."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-355",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-355"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-fw-1887",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-355"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Быть может, познавать нам велит инстинкт страха, а ликование познающего — это ликование вернувшегося чувства безопасности.",
+    "en": "Perhaps it is the instinct of fear that bids us know, and the knower’s jubilation is the jubilation of a regained sense of security."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. Both halves are questions („Sollte es nicht der Instinkt der Furcht sein …? Sollte das Frohlocken …?“), but the thesis states the second half, that fear bids us know, as a fact."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-380",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "FW",
+    "stratum": "1887",
+    "unit": "FW-380"
+   },
+   "voice": {
+    "kind": "figure",
+    "name": {
+     "ru": "Странник",
+     "en": "the Wanderer"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-parts-fw-1887",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "die-froehliche-wissenschaft",
+      "loc": "FW-380"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "У познающих тоже есть свои причуды «несвободной воли»: их тянет за пределы морали их времени, и вопрос в том, могут ли они туда подняться.",
+    "en": "Knowers too have their idiosyncrasies of the “unfree will”: they are drawn beyond the morality of their time, and the question is whether they can get up there."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with the image. The heading „„Der Wanderer“ redet“ gives the figure’s voice; „auch wir Erkennenden haben unsre Idiosynkrasien des „unfreien Willens“ —: die Frage ist, ob man wirklich dorthinauf kann“ is stated without a hedge, while „vielleicht“ stands only with „eine kleine Tollheit“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-v-1",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-preface-1"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gm",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "zur-genealogie-der-moral",
+      "loc": "GM-preface-1/1"
+     },
+     {
+      "w": "zur-genealogie-der-moral",
+      "loc": "GM-preface-1/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающие неизвестны самим себе: для себя они не «познающие».",
+    "en": "The knowers are unknown to themselves: with regard to themselves they are no “knowers”."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with both images. „Wir sind uns unbekannt, wir Erkennenden“ and „für uns sind wir keine „Erkennenden““ are the thesis almost word for word."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-v-3",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-preface-3"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gm",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "zur-genealogie-der-moral",
+      "loc": "GM-preface-3"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающие счастливы, если умеют достаточно долго молчать.",
+    "en": "The knowers are happy, provided they know how to be silent long enough."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with the image. „glücklich …, vorausgesetzt, dass wir nur lange genug zu schweigen wissen“: the condition is kept."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-iii-12",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-essay-3-12"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gm",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "zur-genealogie-der-moral",
+      "loc": "GM-essay-3-12/1"
+     },
+     {
+      "w": "zur-genealogie-der-moral",
+      "loc": "GM-essay-3-12/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Познающий учится видеть иначе: познание всегда перспективно, и чем больше глаз и аффектов допущено к вещи, тем полнее объективность.",
+    "en": "The knower learns to see differently: knowing is always perspectival, and the more eyes and affects are brought to a thing, the fuller the objectivity."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with both images. „gerade als Erkennende“, „anders-sehn-wollen“ as „Zucht“, „nur ein perspektivisches „Erkennen““ and „je mehr Affekte … je mehr Augen … um so vollständiger“ carry each part of the thesis."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-iii-24",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "GM",
+    "unit": "GM-essay-3-24"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gm",
+   "written": {
+    "from": 1885,
+    "to": 1887
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "zur-genealogie-der-moral",
+      "loc": "GM-essay-3-24/1"
+     },
+     {
+      "w": "zur-genealogie-der-moral",
+      "loc": "GM-essay-3-24/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "«Познающие» не доверяют никакой сильной вере, и воля к истине сама требует критики.",
+    "en": "The “knowers” distrust every strong faith, and the will to truth itself needs a critique."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The German agrees with both images. „Wir „Erkennenden“ sind nachgerade misstrauisch gegen alle Art Gläubige“, above all where „die Stärke eines Glaubens“ comes forward, and „Der Wille zur Wahrheit bedarf einer Kritik“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gd-46",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "GD",
+    "unit": "GD-streifzuege-eines-unzeitgemaessen-46"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-gd",
+   "written": {
+    "from": 1885,
+    "to": 1888
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "goetzen-daemmerung",
+      "loc": "GD-streifzuege-eines-unzeitgemaessen-46/1"
+     },
+     {
+      "w": "goetzen-daemmerung",
+      "loc": "GD-streifzuege-eines-unzeitgemaessen-46/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "У познающего возможна вежливость, которая лжёт, а познающий, который «любит», быть может, жертвует своей человечностью.",
+    "en": "A politeness that lies is possible in the knower, and a knower who “loves” perhaps sacrifices his humanity."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. The text says such a politeness is „möglich“, not that the knower has it; and it is a knower „welcher „liebt““ (in quotation marks) who „opfert vielleicht seine Menschlichkeit“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ac-13",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "AC",
+    "unit": "AC-13"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ac",
+   "written": {
+    "from": 1885,
+    "to": 1888
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "der-antichrist",
+      "loc": "AC-13"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Возможно, дело было во вкусе: человечество требовало от истины живописного эффекта, а от познающего — сильного действия на чувства, и дольше всего ему была не по вкусу скромность познающих.",
+    "en": "It may have been a matter of taste: mankind demanded a picturesque effect of truth and a strong effect on the senses of the knower, and the modesty of the knowers went against its taste the longest."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. The „pittoresken Effekt“ is demanded of truth; of the knower it is demanded „dass er stark auf die Sinne wirke“. The whole is offered as a question („dürfte man … sich fragen, ob es nicht eigentlich ein ästhetischer Geschmack war“)."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ac-38",
+   "type": "tos.entity.conception",
+   "of": [
+    "der-erkennende"
+   ],
+   "at": {
+    "siglum": "AC",
+    "unit": "AC-38"
+   },
+   "voice": {
+    "kind": "author",
+    "name": {
+     "ru": "Ницше",
+     "en": "Nietzsche"
+    }
+   },
+   "dating": "tos.historical-event.friedrich-nietzsche.first-publication-ac",
+   "written": {
+    "from": 1885,
+    "to": 1888
+   },
+   "formula": {
+    "cite": [
+     {
+      "w": "der-antichrist",
+      "loc": "AC-38/1"
+     },
+     {
+      "w": "der-antichrist",
+      "loc": "AC-38/2"
+     }
+    ]
+   },
+   "thesis": {
+    "ru": "Подобно всем познающим, Ницше терпим к прошлому и остерегается винить человечество за его душевные болезни; но на пороге нашего времени, которое уже знает, его чувство резко меняется.",
+    "en": "Like all knowers, Nietzsche is tolerant of the past and takes care not to hold mankind responsible for its sicknesses of mind; but once he enters our own time, which knows, his feeling turns."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The German agrees with the image. Only the tolerance of the past is shared by „allen Erkennenden“; the turn is the author’s own: „Aber mein Gefühl schlägt um … sobald ich in die neuere Zeit, in unsre Zeit eintrete. Unsre Zeit ist wissend“."
+   },
+   "admission": "map"
+  }
+ ],
+ "links": [
+  {
+   "id": "m-550:ma-i-252",
+   "from": "m-550",
+   "to": "ma-i-252",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Чего касается радость познания",
+    "en": "What the joy of knowing concerns"
+   },
+   "change": {
+    "ru": "Там радость касалась самого познающего: его силы, победы и превосходства; здесь она доходит до мира и прибавляет ему красоты.",
+    "en": "There the joy concerned the knower himself, his strength, victory and superiority; here it reaches the world and increases its beauty."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "MA 252 says where the pleasure comes from („Wesshalb ist das Erkennen … mit Lust verknüpft?“), not what it gives, so the dimension fails for it. Both places do say whom or what the joy concerns: the knower himself („seiner Kraft bewusst“, „Sieger“), then „die Schönheit der Welt“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-54:cv-1",
+   "from": "fw-54",
+   "to": "cv-1",
+   "relation": "tos.relation.conception-inverts",
+   "verb": {
+    "ru": "переворачивает",
+    "en": "inverts"
+   },
+   "dimension": {
+    "ru": "Что делает с познающим знание о неистине",
+    "en": "What knowing of untruth does to the knower"
+   },
+   "change": {
+    "ru": "Там истина о неистине погубила бы того, кто был бы только познающим животным; здесь познающий знает, что всё видимость, и служит средством продлить танец.",
+    "en": "There the truth about untruth would destroy one who was only a knowing animal; here the knower knows that all is appearance and is a means of prolonging the dance."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "The reversal holds: „zur Vernichtung treiben“ against „ein Mittel …, den irdischen Tanz in die Länge zu ziehen“. But CV is conditional („würde“, „wenn er eben nur ein erkennendes Thier wäre“), while the change reports it as something that happened."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-110:fw-37",
+   "from": "fw-110",
+   "to": "fw-37",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Кто отрицает влечения в познании",
+    "en": "Who denies the drives in knowing"
+   },
+   "change": {
+    "ru": "От Спинозы — к элеатам и к причине: только так они могли утверждать, что их познание есть и начало жизни.",
+    "en": "From Spinoza to the Eleatics and to the reason: only so could they claim that their knowledge was also the principle of life."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "Both speak of drives denied in knowing („die bösen Triebe … nicht betheiligt“; „die Gewalt der Triebe im Erkennen leugnen“). The reason is misstated: they deceived themselves „Um diess Alles aber behaupten zu können“, to be able to claim that their knowledge is „das Princip des Lebens“, not in order to manage to live by it."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-249:fw-37",
+   "from": "fw-249",
+   "to": "fw-37",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Бескорыстие в познании",
+    "en": "Selflessness in knowing"
+   },
+   "change": {
+    "ru": "Там вера в бескорыстие науки названа заблуждением; здесь названо то, что живёт в душе познающего на его месте, — всежелающее Я.",
+    "en": "There the belief that science is selfless is called an error; here what lives in the knower’s soul in its place is named: an all-desiring self."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "The relation holds, but FW 37 speaks of „etwas Selbstloses“ in science („in der Wissenschaft“), not of a selfless knower; FW 249 speaks of the soul („In dieser Seele wohnt keine Selbstlosigkeit“). Dimension and change should fit both."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-324:hl-1",
+   "from": "fw-324",
+   "to": "hl-1",
+   "relation": "tos.relation.conception-inverts",
+   "verb": {
+    "ru": "переворачивает",
+    "en": "inverts"
+   },
+   "dimension": {
+    "ru": "Что познание делает с желанием жить",
+    "en": "What knowing does to the wish to live"
+   },
+   "change": {
+    "ru": "Надысторическое познание снимало соблазн жить дальше; опыт познающего делает жизнь из года в год желаннее.",
+    "en": "Supra-historical knowing removed the temptation to live on; the knower’s experiment makes life more desirable year by year."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "Both speak of knowing and the wish to live: „gar keine Verführung mehr zum Weiterleben“ against „Von Jahr zu Jahr finde ich es vielmehr … begehrenswerther“, since the thought of life as an experiment came. The direction is reversed; the comparison is ours, so hypothesis is right."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-324:ma-i-107",
+   "from": "fw-324",
+   "to": "ma-i-107",
+   "relation": "tos.relation.conception-inverts",
+   "verb": {
+    "ru": "переворачивает",
+    "en": "inverts"
+   },
+   "dimension": {
+    "ru": "Чем оборачивается для познающего утрата долга",
+    "en": "What the loss of duty turns into for the knower"
+   },
+   "change": {
+    "ru": "Там утрата ответственности и долга — самая горькая капля для того, кто видел в них своё благородство, и боль её утешают как родовую; здесь мысль о жизни без долга приходит великой освободительницей.",
+    "en": "There the loss of responsibility and duty is the bitterest drop for one who saw his nobility in them, a pain consoled as birth pangs; here the thought of a life that is no duty comes as the great liberator."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "The valuation is reversed („der bitterste Tropfen“ against „der grosse Befreier“), and duty stands in both. But MA 107 itself consoles the pain („solche Schmerzen sind Geburtswehen“, „das Reich der Freiheit“), and the drop is bitter for one used to seeing his nobility in duty; the change leaves this out."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-324:m-459",
+   "from": "fw-324",
+   "to": "m-459",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Как жизнь служит познанию",
+    "en": "How life serves knowledge"
+   },
+   "change": {
+    "ru": "Сохранено: жизнь отдана познанию. Изменено: она уже не жертва, а опыт.",
+    "en": "Kept: life is given to knowledge. Changed: it is no longer a sacrifice but an experiment."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "„sich selber und sein Leben … zum Opfer bringt“ against „das Leben ein Experiment des Erkennenden“ and „Das Leben ein Mittel der Erkenntniss“: life serves knowledge in both, and what this service is changes."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-i-23:fw-110",
+   "from": "za-i-23",
+   "to": "fw-110",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Влечения в познающем",
+    "en": "The drives in the knower"
+   },
+   "change": {
+    "ru": "Там сила влечений признана; здесь они у познающего становятся священными.",
+    "en": "There the force of the drives is acknowledged; here, in the knower, they become holy."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "„die Gewalt der Triebe im Erkennen“, which the Eleatics denied and Nietzsche affirms, against „dem Erkennenden heiligen sich alle Triebe“: both speak of the drives in the knower, and the later adds their hallowing."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-ii-02:fw-300",
+   "from": "za-ii-02",
+   "to": "fw-300",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Что создаёт познающий",
+    "en": "What the knower creates"
+   },
+   "change": {
+    "ru": "Там познающий задним числом открывает, что свет, человек и бог были его созданием; здесь создать мир — его задача и надежда.",
+    "en": "There the knower discovers afterwards that light, man and god were his own making; here to create the world is his task and his hope."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "Both speak of the knower as maker. FW 300 already reaches beyond the light: man and „auch der Gott das Werk seiner Hände“, „Alles nur Bilder des Bildners?“. What Zarathustra adds is the task ahead: „das soll erst von euch geschaffen werden“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-ii-15:ma-ii-vm-98",
+   "from": "za-ii-15",
+   "to": "ma-ii-vm-98",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Чистое познание",
+    "en": "Pure knowing"
+   },
+   "change": {
+    "ru": "Сохранено: действительным познающим движет влечение. Изменено: «чисто познающий» там — мыслимое существо, которому познание безразлично, здесь — личина, под которой прячется вожделение.",
+    "en": "Kept: actual knowers are moved by desire. Changed: there the “purely knowing” is an imagined being to whom knowledge is indifferent, here it is a mask under which lust hides."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "revise",
+    "note": "The redefinition holds: „ein rein erkennendes Wesen“ is imagined, the „Rein-Erkennenden“ are hypocrites. But „moved by nothing“ is not in Zarathustra; what both share is that desire is at work in actual knowers („was zöge uns sonst zur Wissenschaft?“; „eure Eingeweide: die aber sind das Stärkste an euch“)."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-iii-12:fw-296",
+   "from": "za-iii-12",
+   "to": "fw-296",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Нечистая совесть знания",
+    "en": "The bad conscience of knowledge"
+   },
+   "change": {
+    "ru": "К истории нечистой совести прибавлен призыв: разбить старые скрижали.",
+    "en": "To the history of the bad conscience a call is added: break the old tables."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "„die Erkenntniss mit dem schlechten Gewissen behaftet“ and „Neben dem bösen Gewissen wuchs bisher alles Wissen“ say the same of the past of knowledge; the call „Zerbrecht … die alten Tafeln!“ is what the later adds."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "za-iv-04:fw-249",
+   "from": "za-iv-04",
+   "to": "fw-249",
+   "relation": "tos.relation.conception-narrows",
+   "verb": {
+    "ru": "сужает",
+    "en": "narrows"
+   },
+   "dimension": {
+    "ru": "Сколько хочет познающий",
+    "en": "How much the knower wants"
+   },
+   "change": {
+    "ru": "От Я, которое хочет иметь всё, — к одному предмету: дальше мозга пиявки Добросовестный духом знать не хочет.",
+    "en": "From a self that wants everything to a single object: beyond the leech’s brain the Conscientious wants to know nothing."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-a",
+    "verdict": "confirmed",
+    "note": "„ein Alles begehrendes Selbst“ against „dass ich Eins weiss und sonst Alles nicht weiss“ and „will auch blind sein“: both say how much the knower wants, and the later sets the boundary at one object. Two different figures, so hypothesis is right."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-26:za-ii-03",
+   "from": "jgb-26",
+   "to": "za-ii-03",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Познающий и люди",
+    "en": "The knower and men"
+   },
+   "change": {
+    "ru": "От хождения среди людей как среди зверей — к инстинкту, который гонит изучать само правило «человек».",
+    "en": "From walking among men as among animals to an instinct that drives him to study the rule “man” itself."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "Both places set the knower among men: „der Erkennende wandelt unter Menschen als unter Thieren“, and here he is pushed „auf diese Regel“ and takes up „Das Studium des durchschnittlichen Menschen“. The instinct and the study are what is added."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-71:za-iii-01",
+   "from": "jgb-71",
+   "to": "za-iii-01",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Взгляд познающего и звёзды",
+    "en": "The knower’s look and the stars"
+   },
+   "change": {
+    "ru": "Сохранено: звёзды должны перестать быть чем-то «над» человеком. Изменено: у Заратустры это последняя вершина, к которой он поднимается через самого себя, а здесь — условие взгляда познающего.",
+    "en": "Kept: the stars must cease to be something “above” one. Changed: for Zarathustra this is the last peak, reached by climbing over himself; here it is the condition of the knower’s look."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "Zarathustra climbs „bis du auch deine Sterne noch unter dir hast“, his „letzter Gipfel“. § 71 only says the stars must not be felt „als ein „Über-dir““; it does not put them below, so “having the stars below … now marks the knower’s look” is too much."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-101:fw-37",
+   "from": "jgb-101",
+   "to": "fw-37",
+   "relation": "tos.relation.conception-inverts",
+   "verb": {
+    "ru": "переворачивает",
+    "en": "inverts"
+   },
+   "dimension": {
+    "ru": "Познающий и божественное",
+    "en": "The knower and the divine"
+   },
+   "change": {
+    "ru": "Спиноза как познающий чувствовал себя божественным; сегодня познающий легко мог бы почувствовать себя богом, который становится животным.",
+    "en": "Spinoza felt divine as a knower; today a knower might easily feel himself as God becoming animal."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The two feelings do reverse each other: Spinoza „sich als Erkennender göttlich fühlte“, and here „Thierwerdung Gottes“. But the later place speaks of what a knower „möchte … leicht … fühlen“, while the change states it as a fact."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-205:fw-283",
+   "from": "jgb-205",
+   "to": "fw-283",
+   "relation": "tos.relation.conception-narrows",
+   "verb": {
+    "ru": "сужает",
+    "en": "narrows"
+   },
+   "dimension": {
+    "ru": "Право познающего повелевать",
+    "en": "The knower’s right to command"
+   },
+   "change": {
+    "ru": "Познание захочет властвовать, и познающие вместе с ним; теперь поставлено условие: повелевает и ведёт как познающий лишь тот, кто сохранил уважение к себе.",
+    "en": "Knowledge will want to rule, and the knowers with it; now a condition is set: only one who has kept reverence for himself commands and leads as a knower."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The restriction holds, but § 283 says knowledge „wird herrschen und besitzen wollen, und ihr mit ihr“: it will want to rule. § 205 sets the condition through „vor sich selbst die Ehrfurcht verloren“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-229:fw-296",
+   "from": "jgb-229",
+   "to": "fw-296",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Познающий против себя",
+    "en": "The knower against himself"
+   },
+   "change": {
+    "ru": "От доброй воли идти против своего мнения — к жестокости против собственного сердца, которую он преображает.",
+    "en": "From the good will to turn against his opinion to a cruelty against his own heart, which he transfigures."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "Both places turn the knower against himself: „unverzagt sich jederzeit gegen seine bisherige Meinung zu erklären“, and here „wider die Wünsche seines Herzens zu erkennen“ as „Künstler und Verklärer der Grausamkeit“. The step from opinion to heart and cruelty is a true extension."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-230:wb-5",
+   "from": "jgb-230",
+   "to": "wb-5",
+   "relation": "tos.relation.conception-inverts",
+   "verb": {
+    "ru": "переворачивает",
+    "en": "inverts"
+   },
+   "dimension": {
+    "ru": "Упрощение мира",
+    "en": "Simplifying the world"
+   },
+   "change": {
+    "ru": "Взгляд познающего упрощал мир; теперь склонность познающего противится воле к упрощению.",
+    "en": "The knower’s look simplified the world; now the knower’s inclination resists the will to simplification."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "WB 5 makes „die Vereinfachung der Welt“ the work of „der Blick des Erkennenden“; § 230 gives „Vereinfachung“ to the will of the spirit, and the „Hang des Erkennenden“ „wirkt … entgegen“. The knower changes sides, so the opposition is reversed."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-230:za-i-14",
+   "from": "jgb-230",
+   "to": "za-i-14",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Глубина и поверхность",
+    "en": "Depth and surface"
+   },
+   "change": {
+    "ru": "От нелюбви к мелкой истине — к склонности, которая работает против всей воли духа к поверхности.",
+    "en": "From dislike of shallow truth to an inclination that works against the spirit’s whole will to surface."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "In both the knower is against the shallow: „wenn sie seicht ist, steigt der Erkennende ungern in ihr Wasser“, and here he takes things „tief, vielfach, gründlich“ against the will „zur Oberfläche“. The scope grows from one kind of truth to a whole will of the spirit."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "jgb-230:jgb-229",
+   "from": "jgb-230",
+   "to": "jgb-229",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Жестокость познающего",
+    "en": "The knower’s cruelty"
+   },
+   "change": {
+    "ru": "Параграф объясняет «основную волю духа» из предыдущего: названо, чему именно противится познающий.",
+    "en": "The section explains the “fundamental will of the spirit” of the one before: it names what the knower resists."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The text joins them itself: „was ich hier von einem „Grundwillen des Geistes“ gesagt habe: man gestatte mir eine Erläuterung“. It then unfolds the will that the knower’s „Art Grausamkeit“ works against."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-343:fw-283",
+   "from": "fw-343",
+   "to": "fw-283",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Риск познающего",
+    "en": "The knower’s risk"
+   },
+   "change": {
+    "ru": "К призыву выходить в неизведанные моря прибавлено, почему это снова позволено: старый Бог мёртв.",
+    "en": "To the call to sail unexplored seas is added why it is allowed again: the old God is dead."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The ships and the sea are common to both („Schickt eure Schiffe in unerforschte Meere!“, „endlich dürfen unsre Schiffe wieder auslaufen“) and the change is right. A right to risk („wieder erlaubt“) is only in § 343; § 283 calls for risk, so the shared dimension is the risk itself."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-344:za-ii-12",
+   "from": "fw-344",
+   "to": "za-ii-12",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Откуда воля к истине",
+    "en": "Where the will to truth comes from"
+   },
+   "change": {
+    "ru": "Сохранено: за волей к истине стоит нечто иное, чем она сама. Изменено: там Жизнь называла волю к власти, здесь названа тысячелетняя вера в то, что истина божественна.",
+    "en": "Kept: something other than itself stands behind the will to truth. Changed: there Life named the will to power; here it is the belief, thousands of years old, that truth is divine."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "Both look behind the will to truth, but § 344 does not speak of the will to power and does not deny it; it finds „ein metaphysischer Glaube“, „dass die Wahrheit göttlich ist“. The “not … but” puts a denial into it."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-351:fw-249",
+   "from": "fw-351",
+   "to": "fw-249",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Страсть познающего",
+    "en": "The knower’s passion"
+   },
+   "change": {
+    "ru": "К желанию иметь всё прибавлена жизнь в грозовой туче высших проблем и тяжелейшей ответственности.",
+    "en": "To the desire to have everything is added a life in the thundercloud of the highest problems and the heaviest responsibilities."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "Both name „die Leidenschaft des Erkennenden“, so the link holds. The adjectives are wrong: the text has „der höchsten Probleme und der schwersten Verantwortlichkeiten“, the highest problems, not the hardest."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-355:ma-i-252",
+   "from": "fw-355",
+   "to": "ma-i-252",
+   "relation": "tos.relation.conception-redefines",
+   "verb": {
+    "ru": "переопределяет",
+    "en": "redefines"
+   },
+   "dimension": {
+    "ru": "Откуда радость познающего",
+    "en": "Where the knower’s joy comes from"
+   },
+   "change": {
+    "ru": "Сохранено: радость познания объясняется тем, что познающий при этом чувствует в себе. Изменено: на месте сознания своей силы стоит, быть может, вернувшееся после страха чувство безопасности.",
+    "en": "Kept: the joy of knowing is explained by what the knower feels in himself. Changed: in place of the awareness of his strength stands, perhaps, a sense of security regained after fear."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "Both ask where the joy of knowing comes from: „weil man sich dabei seiner Kraft bewusst wird“, and here the „wieder erlangten Sicherheitsgefühls“. But § 355 only asks („Sollte … nicht“) and does not deny strength, and neither place says that the joy is not from truth."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "fw-380:fw-110",
+   "from": "fw-380",
+   "to": "fw-110",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Несвобода познающего",
+    "en": "The knower’s unfreedom"
+   },
+   "change": {
+    "ru": "Там влечения правили познанием элеатов; здесь познающий признаёт такое принуждение за собой: «мы, познающие».",
+    "en": "There drives ruled the knowing of the Eleatics; here the knower admits such compulsion in himself: “we knowers”."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "§ 110 has „die Gewalt der Triebe im Erkennen“, which the Eleatics denied by taking reason as „völlig freie“ activity; § 380 says „auch wir Erkennenden haben unsre Idiosynkrasien des „unfreien Willens““. The compulsion is extended to the speaker’s own “we”."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-v-1:fw-110",
+   "from": "gm-v-1",
+   "to": "fw-110",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Познающий ошибается в себе",
+    "en": "The knower mistakes himself"
+   },
+   "change": {
+    "ru": "От элеатов, которым приходилось обманываться насчёт себя ради своего учения, — ко всем «нам, познающим»: они необходимо остаются себе чужими и принимают себя за других.",
+    "en": "From the Eleatics, who had to deceive themselves about their own state to uphold their doctrine, to all of “us knowers”, who necessarily remain strangers to themselves and mistake themselves."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The link holds, but the contrast of error and necessity does not: the Eleatics too „mussten … sich über ihren eigenen Zustand täuschen“, in order to assert their doctrine. What grows is the scope, to „wir Erkennenden“, who „nothwendig“ stay strangers to themselves."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-v-3:m-550",
+   "from": "gm-v-3",
+   "to": "m-550",
+   "relation": "tos.relation.conception-narrows",
+   "verb": {
+    "ru": "сужает",
+    "en": "narrows"
+   },
+   "dimension": {
+    "ru": "Счастье познающих",
+    "en": "The happiness of the knowers"
+   },
+   "change": {
+    "ru": "Счастье поставлено под условие: только если они умеют достаточно долго молчать.",
+    "en": "The happiness is put under a condition: only if they can be silent long enough."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "Both speak of the knowers’ happiness. In M 550 discovery gave it „immer“ („deren Entdeckung ihm immer Glück gab“); here it stands under „vorausgesetzt, dass wir nur lange genug zu schweigen wissen“, which is a narrowing."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-iii-12:za-ii-15",
+   "from": "gm-iii-12",
+   "to": "za-ii-15",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Безвольное созерцание",
+    "en": "Contemplation without will"
+   },
+   "change": {
+    "ru": "К обличению «чисто познающих» прибавлено, чем их заменить: многими глазами и аффектами.",
+    "en": "To the exposure of the “purely knowing” is added what replaces them: many eyes and many affects."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "Both attack the same ideal: „mit erstorbenem Willen“ and „Rein-Erkennenden“ there, „reines, willenloses … Subjekt der Erkenntniss“ here. „je mehr Affekte … je mehr Augen“ is what the later place adds."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gm-iii-24:fw-344",
+   "from": "gm-iii-24",
+   "to": "fw-344",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Вера познающих в истину",
+    "en": "The knowers’ faith in truth"
+   },
+   "change": {
+    "ru": "К признанию веры прибавлена задача: подвергнуть волю к истине критике. Место само отсылает к § 344.",
+    "en": "To the admission of the faith a task is added: to put the will to truth to a critique. The place itself refers to § 344."
+   },
+   "status": "text",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "confirmed",
+    "note": "The text quotes § 344 („vergl. deren fünftes Buch S. 263“) and names its title „Inwiefern auch wir noch fromm sind“ S. 260 ff. The added task is „Der Wille zur Wahrheit bedarf einer Kritik — bestimmen wir hiermit unsre eigene Aufgabe“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "gd-46:m-459",
+   "from": "gd-46",
+   "to": "m-459",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Чем жертвует познающий",
+    "en": "What the knower sacrifices"
+   },
+   "change": {
+    "ru": "От жертвы собой и своей жизнью — к жертве, которую, быть может, приносит познающий, который «любит»: к жертве своей человечностью.",
+    "en": "From the sacrifice of himself and his life to the sacrifice perhaps made by a knower who “loves”: that of his humanity."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "Both speak of what the knower sacrifices („sich selber und sein Leben … zum Opfer bringt“; „opfert vielleicht seine Menschlichkeit“). The change drops „vielleicht“ and the condition „welcher „liebt““."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ac-13:fw-351",
+   "from": "ac-13",
+   "to": "fw-351",
+   "relation": "tos.relation.conception-expands",
+   "verb": {
+    "ru": "расширяет",
+    "en": "expands"
+   },
+   "dimension": {
+    "ru": "Как люди судят о познающем",
+    "en": "How people judge the knower"
+   },
+   "change": {
+    "ru": "К тому, что страсть познающего далека народу, прибавлено требование вкуса: познающий должен сильно действовать на чувства, и его скромность этот вкус оскорбляла.",
+    "en": "To the knower’s passion being far from the people is added a demand of taste: the knower should act strongly on the senses, and his modesty offended that taste."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "In § 351 the people do not take the knower for anything: they honour „eine ganz andere Art Mensch“, and his passion „am fernsten liegt“ to them. The common respect is how people measure the knower; the demand in § 13 is „dass er stark auf die Sinne wirke“."
+   },
+   "admission": "map"
+  },
+  {
+   "id": "ac-38:ma-i-107",
+   "from": "ac-38",
+   "to": "ma-i-107",
+   "relation": "tos.relation.conception-narrows",
+   "verb": {
+    "ru": "сужает",
+    "en": "narrows"
+   },
+   "dimension": {
+    "ru": "Безответственность людей",
+    "en": "Men’s lack of responsibility"
+   },
+   "change": {
+    "ru": "Отказ порицать касался всех человеческих поступков; теперь он оставлен для прошлого, а наше время, которое уже знает, вызывает презрение и отвращение.",
+    "en": "Withholding blame applied to all human actions; now it is kept for the past, while our own time, which knows, meets with contempt and disgust."
+   },
+   "status": "hypothesis",
+   "reading": {
+    "reader": "claude-2026-12-26-reader-b",
+    "verdict": "revise",
+    "note": "The narrowing is right, but MA 107 does not speak of leniency: the knower „darf nicht mehr loben, nicht tadeln“, for all human action. § 38 keeps this for „das Vergangne“ and meets „unsre Zeit“, which is „wissend“, with „Ekel“."
+   },
+   "admission": "map"
+  }
+ ],
+ "outside": [
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-18"
+   },
+   "reason": {
+    "ru": "О познающем здесь говорит логик, которого Ницше цитирует, не называя; причастие определяет «субъект» его теории.",
+    "en": "A logician whom Nietzsche quotes without naming speaks here; the participle qualifies the “subject” of his theory."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-32"
+   },
+   "reason": {
+    "ru": "Причастие определяет оценку цели, без которой у человека нет влечения, а не того, кто познаёт.",
+    "en": "The participle qualifies the estimate of a goal without which man has no drive, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-251"
+   },
+   "reason": {
+    "ru": "Причастие определяет науку, которая остужает страсти, а не того, кто познаёт.",
+    "en": "The participle qualifies the science that cools the passions, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-254"
+   },
+   "reason": {
+    "ru": "Причастие определяет влечение, а не того, кто познаёт.",
+    "en": "The participle qualifies a drive, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-I",
+    "unit": "MA-I-618"
+   },
+   "reason": {
+    "ru": "Причастие определяет участие к чужой жизни, а не того, кто познаёт.",
+    "en": "The participle qualifies the sympathy with other lives, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "MA-II-VM",
+    "unit": "MA-II-VM-170"
+   },
+   "reason": {
+    "ru": "Причастие определяет мудрость, «познающую» рядом с художественной, а не того, кто познаёт.",
+    "en": "The participle qualifies wisdom, “knowing” beside artistic, not the one who knows."
+   }
+  },
+  {
+   "at": {
+    "siglum": "FW",
+    "unit": "FW-107"
+   },
+   "reason": {
+    "ru": "Причастие определяет существование, условием которого служит заблуждение, а не того, кто познаёт.",
+    "en": "The participle qualifies an existence whose condition is error, not the one who knows."
+   }
+  }
+ ]
+}

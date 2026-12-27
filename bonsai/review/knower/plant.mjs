@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Plant the foundation of the Knower bonsai from its review folder.
+// Plant the Knower bonsai from its review folder: the foundation and the core that grows on it.
 //
 //   node bonsai/review/knower/plant.mjs [--check]
 //
@@ -19,6 +19,7 @@
 //                     edition the Tree has mapped
 //   addresses/<siglum>-<year>.json  the units of one print of a work that first came out in parts (TOS-D-0114),
 //                     or the units a later edition of the work printed first (TOS-D-0111)
+//   thought.json      the core of the thought, grown by thought.mjs from its claims and readings (TOS-D-0115)
 //
 // The branches are the numbering runs of the notebook groups: the edition numbers the groups from 1 and
 // starts again at 1 several times, and each run is a branch. Nothing about the branches is authored but
@@ -30,6 +31,7 @@ import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:
 import {basename,dirname,join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ADDRESSES_SCHEMA,groupOf,OEUVRE_SCHEMA,yearKey} from '../../lib/oeuvre.mjs';
+import {growThought} from './thought.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url));
 const ROOT=join(HERE,'..','..','..');
@@ -304,7 +306,7 @@ export function numberingRuns(groups){
 const span=([from,to])=>from===to?`${from}`:`${from}–${to}`;
 const situationOf=key=>`tos.historical-process.${AGENT}.notes-${key.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`;
 
-/** The three modules the review folder gives. */
+/** The foundation the review folder gives: the oeuvre, its chronology, the graft map and the address files. */
 export function plant({contents=read(join(HERE,'edition-contents.json')),catalogue=read(join(HERE,'catalogue.json')),manifest=read(join(HOME,'bonsai.json'))}={}){
   const checked=contents.source.observed;
   const categoryOf=Object.fromEntries(Object.entries(catalogue.categories).map(([id,category])=>[category.edition_label,id]));
@@ -458,21 +460,29 @@ export function plant({contents=read(join(HERE,'edition-contents.json')),catalog
 const stored=name=>{try{return readFileSync(join(HOME,`${name}.json`),'utf8');}catch{return '';}};
 const format=module=>`${JSON.stringify(module,null,1)}\n`;
 
+/** The whole bonsai: the foundation and the core of the thought that stands on it. */
+export function plantAll(foundation=plant()){
+  const {oeuvre,chronology}=foundation,addresses=Object.fromEntries(Object.entries(foundation).filter(([name])=>name.startsWith('addresses/')).map(([name,file])=>[name.slice('addresses/'.length),file]));
+  return {...foundation,thought:growThought({oeuvre,chronology,addresses})};
+}
+
 /** The modules whose stored bytes differ from what the review folder gives; empty when the bonsai is planted from it. */
-export function plantedDifferences(planted=plant()){
+export function plantedDifferences(planted=plantAll()){
   return Object.entries(planted).filter(([name,module])=>stored(name)!==format(module)).map(([name])=>`${name}.json`);
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const check=process.argv.includes('--check'),planted=plant();
+  const check=process.argv.includes('--check'),planted=plantAll();
   const differs=check?plantedDifferences(planted):[];
   for(const name of differs)console.log(`${name} differs from what the review folder gives`);
   if(!check)for(const [name,module] of Object.entries(planted)){mkdirSync(dirname(join(HOME,name)),{recursive:true});writeFileSync(join(HOME,`${name}.json`),format(module));}
-  const {oeuvre}=planted,states={};
+  const {oeuvre,thought}=planted,states={};
   const items=Object.values(oeuvre.works).flatMap(work=>[work,...(work.parts??[])].flatMap(item=>[item,...(item.prints??[]),...(item.strata??[])]));
   for(const {witness} of items)if(witness)states[witness.state]=(states[witness.state]??0)+1;
   const units=Object.entries(planted).filter(([name])=>name.startsWith('addresses/')).reduce((sum,[,file])=>sum+file.units.length,0);
   console.log(`${Object.keys(oeuvre.works).length} works, ${Object.keys(oeuvre.nachlass).length} notebook groups, ${Object.keys(oeuvre.branches).length} branches, ${Object.values(oeuvre.rings).reduce((sum,ring)=>sum+(ring.sigla?.length??0),0)} sigla in declared rings`);
   console.log(`witnesses: ${Object.entries(states).map(([state,count])=>`${state} ${count}`).join(', ')}; ${units} units addressed; ${items.filter(item=>item.dating).length} works, parts, prints and strata dated by first publication`);
+  const admitted=claims=>Object.entries(Object.groupBy(claims,({admission})=>admission)).map(([admission,list])=>`${admission} ${list.length}`).join(', ');
+  console.log(`thought: ${thought.circle.places.length} places, ${thought.conceptions.length} conceptions (${admitted(thought.conceptions)}), ${thought.links.length} links (${admitted(thought.links)})`);
   process.exit(differs.length?1:0);
 }

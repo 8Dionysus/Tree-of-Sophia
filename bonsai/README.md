@@ -18,7 +18,7 @@ routes.
 | [`zarathustra/`](zarathustra/bonsai.json) | `/zarathustra/` | the book's witnesses (German first editions, Common's English, Antonovsky's Russian of 1913) aligned paragraph by paragraph and sentence by sentence, the places of other works its map cites, the alignment of the corpus works it cites, the Tree's object types of its own words, the [philosophical core](CORE.md) of the book, the [word layer, today's spelling and the origin of every lemma](review/philology/README.md#the-word-layer), the chronology of the book's four parts, of the texts its map rests on and of the thought of eternal recurrence, their places, the graft map, images of works sharing its motifs; the map itself is grafted from the [constructor atlas](../access/web/constructor/README.md) |
 | [`aesthetics/`](aesthetics/bonsai.json) | `/aesthetics/` | the [core of the field](CORE.md#a-core-across-works): thirty-six areas with their questions, 407 concepts, the first conceptions read in the works themselves and the links resting on them; the library of the works and authors those conceptions cite; the alignment of the corpus works they cite; the graft map; images of its areas, authors and works, with the copies of their files in its layer store. It grows from the research batches kept under [review/aesthetics/](review/aesthetics/README.md) |
 | [`population/`](population/bonsai.json) | `/population/` | the [core of a population](CORE.md#a-core-of-a-population): every author of the philosophical corpus, from the registers of persons and works, each member grown from the register rows the identity resolution joined, with its kind, names, the registers' statuses and the reader's verdict; their lives and years of activity in the registers' words or as the line's readers gave them; the graft map. It grows from the research layer kept under [review/population/](review/population/README.md) ([TOS-D-0086](../docs/decisions/TOS-D-0086-research-registers-memory-layer-and-claims.md)) |
-| [`knower/`](knower/bonsai.json) | `/knower/`, not open | the foundation of a [core of a thought](CORE.md#a-core-of-a-thought), Nietzsche's *der Erkennende* followed through everything he wrote: the oeuvre as the eKGWB edition divides it — 33 works under the edition's categories, 176 notebook groups, the letters as a declared ring, the early writings as a stated gap — each by its siglum and placed once, on five branches derived from the edition's numbering runs; the lifetime and the notebook groups' datings; the graft map. It is planted from [review/knower/](review/knower/README.md) ([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md)) |
+| [`knower/`](knower/bonsai.json) | `/knower/`, not open | the [core of a thought](CORE.md#a-core-of-a-thought), Nietzsche's *der Erkennende* followed through everything he wrote: what each place that names the knower says of him, in whose voice and when, on exact sentences of the first editions, and how later places move earlier ones; under it the foundation, the oeuvre as the eKGWB edition divides it — 33 works under the edition's categories, 176 notebook groups, the letters as a declared ring, the early writings as a stated gap — each by its siglum and placed once, on five branches derived from the edition's numbering runs; the lifetime and the notebook groups' datings; the graft map. It is planted from [review/knower/](review/knower/README.md) ([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md)) |
 | [`shared/`](shared/coastlines.json) | Antiquity and Zarathustra | Natural Earth coastlines under the map of places |
 
 [`zarathustra/held.json`](zarathustra/held.json) keeps whole the stars and links removed by the strict rebuild of 1 November 2026, together with their texts, verdicts, reasons and places, and the earlier texts of what stays. The audit found 19 of the 128 earlier links grounded in a named place in the book; the remaining readings and comparisons are held to grow together with the operator, and the stand neither shows nor binds them.
@@ -473,6 +473,28 @@ its names, and its card (`population-card.mjs`) shows its names, its years in
 the words of the register or of the line's readers with their source and
 footing, the verdict that is not given, and each register row with its node.
 Its tree in the site's choice is a banyan (`access/web/public/trees/population.svg`).
+
+### Core of a thought (`tos.bonsai.thought.v1`)
+
+`knower/thought.json` follows one thought of one author from place to place, as
+[CORE.md](CORE.md#a-core-of-a-thought) describes it. `concept` names the thought,
+its question and what joins a conception to it. `circle` lists the places the
+core set out to read and, under `silent`, the books read that have none. A
+conception's `at` is its address in the oeuvre: a work's siglum, with the year of
+the `stratum` or `print` where the text has one, and a `unit`, an unnumbered
+`piece` or a `chapter` another stand keeps. Its `formula` cites whole sentences:
+places of `knower/fragments.json` for the first editions the Tree maps, units of
+the Zarathustra stand's witnesses for *Zarathustra*. A link goes from the later
+conception to the earlier; `relation` is one of the registry's five developments,
+`verb` its word, `dimension` says in what respect the two are compared and
+`change` what became different. `outside` gives the reason for every place of the
+circle that has no conception.
+
+The module is grown by [`review/knower/thought.mjs`](review/knower/thought.mjs)
+from the maker's claims (`thought.json` there) and the readers' verdicts
+(`readings/`). Datings, years, order and admissions are derived. The check reads
+the core against the oeuvre, its chronology and addresses, the cited sentences
+and the Tree's registries. Nothing here is admitted to the Tree.
 
 ### The oeuvre of one author (`tos.bonsai.oeuvre.v1`)
 

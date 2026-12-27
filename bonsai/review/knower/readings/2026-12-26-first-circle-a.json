@@ -1,0 +1,327 @@
+{
+ "schema": "tos.bonsai.review.thought-reading.v1",
+ "reader": {
+  "id": "claude-2026-12-26-reader-a",
+  "model": "claude-opus-5-6",
+  "effort": "high",
+  "date": "2026-12-26",
+  "read": {
+   "ru": "Каждый из 32 разделов целиком по-немецки; каждая приведённая фраза сверена со снимком страницы первого издания, а в «Заратустре» — с текстом стенда; оба конца 12 связей. Доводов составителя читатель не видел.",
+   "en": "Each of the 32 sections whole in German; every cited sentence compared with the page image of the first edition, and in Zarathustra with the stand’s text; both ends of the 12 links. The reader did not see the maker’s reasons."
+  }
+ },
+ "conceptions": {
+  "cv-1": {
+   "verdict": "revise",
+   "note": "German agrees with the image. The truth is „ewig zur Unwahrheit verdammt zu sein“: the Russian loses „verdammt“ (it speaks of a truth about eternal untruth), the English loses „ewig“.",
+   "revised": {
+    "thesis": {
+     "ru": "Будь человек только познающим животным, истина, что он навеки обречён на неистину, довела бы его до отчаяния и гибели.",
+     "en": "Were man only a knowing animal, the truth of being for ever condemned to untruth would drive him to despair and destruction."
+    }
+   }
+  },
+  "hl-1": {
+   "verdict": "revise",
+   "note": "German agrees with the images (in „Fällen“ the type is damaged). The place is hypothetical throughout: „Sollte Einer im Stande sein … so vermöchte ein Solcher vielleicht“, „verspüren könnte“; the thesis states it as fact.",
+   "revised": {
+    "thesis": {
+     "ru": "Кто сумел бы вдохнуть неисторическую атмосферу великих событий, тот, быть может, поднялся бы как познающее существо на надысторическую точку зрения, где ничто больше не соблазняло бы его жить дальше и участвовать в истории.",
+     "en": "Whoever could breathe the unhistorical atmosphere of great events might perhaps, as a knowing being, rise to a supra-historical standpoint, where nothing would any longer tempt him to live on and take part in history."
+    }
+   }
+  },
+  "wb-5": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „immer besteht die Vereinfachung der Welt darin, dass der Blick des Erkennenden … Herr geworden ist, und Das in Eins zusammendrängt“: said generally of the knower, with Wagner as the case."
+  },
+  "wb-10": {
+   "verdict": "revise",
+   "note": "German agrees with the images. The sentence is about one man, Wagner as a writer („Einer der ganz Grossen, der hier als Zeuge auftritt“), and the testimony concerns „die Geburt des Kunstwerkes“; the thesis turns him into an unnamed artist and the work into art.",
+   "revised": {
+    "thesis": {
+     "ru": "Вагнер в своих сочинениях — великий свидетель рождения художественного произведения: даже спотыкаясь как познающий, он высекает огонь.",
+     "en": "In his writings Wagner is a great witness to the birth of the work of art: even when he stumbles as a knower, he strikes fire."
+    }
+   }
+  },
+  "ma-i-107": {
+   "verdict": "revise",
+   "note": "German agrees with the image. The place sets a condition the thesis drops: „wenn er gewohnt war, in der Verantwortlichkeit und der Pflicht den Adelsbrief seines Menschenthums zu sehen“.",
+   "revised": {
+    "thesis": {
+     "ru": "Полная безответственность человека за его поступки и существо — самая горькая капля для познающего, который привык видеть в ответственности и долге дворянскую грамоту своей человечности.",
+     "en": "Man’s complete lack of responsibility for his actions and his nature is the bitterest drop for a knower who was used to seeing in responsibility and duty the patent of nobility of his humanity."
+    }
+   }
+  },
+  "ma-i-252": {
+   "verdict": "revise",
+   "note": "German agrees with the image. The section gives three chief reasons (strength, „Sieger wird“, „über Alle erhaben“); only the „Nebengründe“ vary „je nach der Natur des Erkennenden“. The thesis makes everything after the first depend on that nature.",
+   "revised": {
+    "thesis": {
+     "ru": "Радость познания идёт прежде всего от сознания собственной силы, затем от победы над старыми представлениями и от чувства превосходства над всеми; побочные причины зависят от натуры познающего.",
+     "en": "The pleasure of knowing comes above all from awareness of one’s own strength, then from victory over older ideas and from feeling raised above everyone; the side reasons depend on the knower’s nature."
+    }
+   }
+  },
+  "ma-ii-vm-98": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „für ein rein erkennendes Wesen wäre die Erkenntniss gleichgültig“; the second half is carried by the section: „Wenn nicht ein wenig Glaube, Liebe und Hoffnung unsere Seele zur Erkenntniss hinführte“, „unwissenschaftliche Menschen“."
+  },
+  "ma-ii-ws-gespraech": {
+   "verdict": "revise",
+   "note": "German agrees with the images; the Shadow speaks. „jener Schatten bin ich auch“: it is that shadow as well (besides the Wanderer’s own), which the thesis turns into a plain identity; „Erkenner und Entdecker“ is shortened.",
+   "revised": {
+    "thesis": {
+     "ru": "Тень любит людей как учеников света, неутомимых познающих и открывателей; она также и та тень, которую показывают все вещи под солнцем познания.",
+     "en": "The Shadow loves men as disciples of light, untiring knowers and discoverers; it is also the shadow that all things show in the sunshine of knowledge."
+    }
+   }
+  },
+  "m-450": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „vermuthlich werden sie dabei zu Phantasten und im günstigen Falle zu Dichtern: so heftig ist ihre Begierde nach dem Glück der Erkennenden“; the hedge is kept."
+  },
+  "m-459": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „die Grossmüthigkeit, dass er als Erkennender sich selber und sein Leben … zum Opfer bringt“."
+  },
+  "m-550": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „Das Glück der Erkennenden mehrt die Schönheit der Welt“ and „auf die Dauer, in die Dinge“ are both rendered."
+  },
+  "fw-37": {
+   "verdict": "revise",
+   "note": "German agrees with the images. The place joins Spinoza’s motive and his feeling by a relative clause („der sich als Erkennender göttlich fühlte“); the thesis adds a „because“ and omits the point that „die bösen Triebe des Menschen überhaupt nicht betheiligt seien“.",
+   "revised": {
+    "thesis": {
+     "ru": "Спиноза, чувствовавший себя как познающий божественным, любил в науке нечто бескорыстное и невинное, к чему злые влечения непричастны, — одно из трёх заблуждений, которыми двигали науку.",
+     "en": "Spinoza, who felt divine as a knower, loved in science something selfless and innocent in which the evil drives have no part: one of the three errors by which science was furthered."
+    }
+   }
+  },
+  "fw-44": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „vielleicht ist der Glaube an diese oder jene Motive … etwas noch Wesentlicheres für den Erkennenden“; „vielleicht“ is kept."
+  },
+  "fw-54": {
+   "verdict": "confirmed",
+   "note": "German agrees with the images; the end of the sentence, from „aller Erkenntnisse“, stands on FW-084 (p. 79), which the claim’s image list omits. „dass hier Schein … und nichts Mehr ist“, „der Erkennende ein Mittel ist, den irdischen Tanz in die Länge zu ziehen“ carry the thesis."
+  },
+  "fw-110": {
+   "verdict": "revise",
+   "note": "German agrees with the image. The place tells what thinkers like the Eleatics had to do to themselves („sie mussten sich Unpersönlichkeit … andichten“), not a rule for whoever speaks of the knower; and it adds that they too came to their propositions „im Verlangen nach Ruhe oder Alleinbesitz oder Herrschaft“.",
+   "revised": {
+    "thesis": {
+     "ru": "Элеаты приписали себе безличность, ошиблись в существе познающего и отрицали силу влечений в познании, хотя к своим положениям и сами пришли из жажды покоя, обладания или власти.",
+     "en": "The Eleatics ascribed impersonality to themselves, mistook the nature of the knower and denied the force of the drives in knowing, though they too came to their propositions out of a desire for rest, possession or rule."
+    }
+   }
+  },
+  "fw-249": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. The sigh in quotation marks is the knower’s („ein Alles begehrendes Selbst“), the closing sentence on „die Leidenschaft des Erkennenden“ is Nietzsche’s; the voice names both."
+  },
+  "fw-280": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. The title names the knowers, the text says „wir Gottlosen“ and „Wir wollen uns in Stein und Pflanze übersetzt haben“; the contrast with church buildings is in the section."
+  },
+  "fw-283": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „Seid Räuber und Eroberer, so lange ihr nicht Herrscher und Besitzer sein könnt, ihr Erkennenden!“ and „sie wird herrschen und besitzen wollen“ are both rendered."
+  },
+  "fw-296": {
+   "verdict": "revise",
+   "note": "German agrees with the image (it has the colon after „Urtheils“; the recognised text errs). „Es ist wahrscheinlich, dass viele Jahrtausende die Erkenntniss mit dem schlechten Gewissen behaftet war“: the thesis drops „wahrscheinlich“.",
+   "revised": {
+    "thesis": {
+     "ru": "Добрая воля познающего идти против собственного мнения осуждена и ославлена: общество чтит твёрдую репутацию, и познание, вероятно, многие тысячелетия жило с нечистой совестью.",
+     "en": "The knower’s good will to turn against his own opinion is condemned and in ill repute: society honours a fixed reputation, and for many millennia knowledge probably lived with a bad conscience."
+    }
+   }
+  },
+  "fw-300": {
+   "verdict": "confirmed",
+   "note": "German agrees with the image. „erst wähnen, das Licht gestohlen zu haben … um endlich zu entdecken, dass er das Licht geschaffen habe, indem er nach dem Lichte begehrte“, „tragische Prometheia aller Erkennenden?“; „perhaps“ stands rightly for the questions."
+  },
+  "fw-324": {
+   "verdict": "revise",
+   "note": "German agrees with the image. „der grosse Befreier über mich kam, jener Gedanke, dass das Leben ein Experiment des Erkennenden sein dürfe“: right in substance, but the Russian „Освободила мысль“ has no object and reads as „she freed the thought“.",
+   "revised": {
+    "thesis": {
+     "ru": "Великой освободительницей стала мысль, что жизнь может быть опытом познающего, а не долгом, роком или обманом.",
+     "en": "The great liberator was the thought that life may be an experiment of the knower, and not a duty, a fatality or a deceit."
+    }
+   }
+  },
+  "za-i-04": {
+   "verdict": "revise",
+   "note": "German agrees with the chapter file. The haters are „Vieles krankhafte Volk … unter Denen, welche dichten und gottsüchtig sind“, not all who invent and crave a god; the Russian („сочинители запредельного“) and the English also differ.",
+   "revised": {
+    "thesis": {
+     "ru": "Больной люд среди сочинителей и одержимых Богом яростно ненавидит познающего и младшую из добродетелей, честность.",
+     "en": "The sickly folk among those who invent and crave a god furiously hate the knower and the youngest of the virtues, honesty."
+    }
+   }
+  },
+  "za-i-14": {
+   "verdict": "confirmed",
+   "note": "German agrees with the chapter file. „Nicht, wenn die Wahrheit schmutzig ist, sondern wenn sie seicht ist, steigt der Erkennende ungern in ihr Wasser“; Zarathustra defends his own talk of dirty things."
+  },
+  "za-i-23": {
+   "verdict": "confirmed",
+   "note": "German agrees with the chapter file. „Wissend reinigt sich der Leib; mit Wissen versuchend erhöht er sich; dem Erkennenden heiligen sich alle Triebe“; Zarathustra speaks to his disciples."
+  },
+  "za-ii-02": {
+   "verdict": "confirmed",
+   "note": "German agrees with the chapter file. „Und was ihr Welt nanntet, das soll erst von euch geschaffen werden“, „wie wolltet ihr das Leben ertragen ohne diese Hoffnung, ihr Erkennenden?“; the rhetorical question is rendered by its sense."
+  },
+  "za-ii-03": {
+   "verdict": "revise",
+   "note": "German agrees with the chapter file. Zarathustra corrects the mockery „wie unter Thieren“ into „als unter Thieren“: men are animals to the knower. The Russian „как среди зверей“ gives back the mocking „wie“. „das rothe Backen hat“ is red cheeks.",
+   "revised": {
+    "thesis": {
+     "ru": "Для познающего ходить среди людей и значит ходить среди зверей: человек для него — животное с красными щеками, а история человека — стыд.",
+     "en": "For the knower, to walk among men is to walk among animals: man is to him the animal with red cheeks, and man’s history is shame."
+    }
+   }
+  },
+  "za-ii-08": {
+   "verdict": "confirmed",
+   "note": "German agrees with the chapter file. „mit Bergen soll der Erkennende bauen lernen! Wenig ist es, dass der Geist Berge versetzt“; said by Zarathustra to the famous wise."
+  },
+  "za-ii-12": {
+   "verdict": "confirmed",
+   "note": "German agrees with the chapter file. „auch du, Erkennender, bist nur ein Pfad und Fusstapfen meines Willens“; Life speaks („Also lehrte mich einst das Leben“), so the voice is right."
+  },
+  "za-ii-15": {
+   "verdict": "revise",
+   "note": "German agrees with the chapter file. „Eines Gottes Seele wähnte ich einst spielen zu sehn“: Zarathustra fancied it and was deceived („der Narr eurer göttlichen Häute“); „saw“ loses this. „nie gebären“ is a curse („das soll euer Fluch sein“).",
+   "revised": {
+    "thesis": {
+     "ru": "«Чисто познающие» прячут вожделение за созерцанием, и проклятие их — никогда не родить; Заратустре самому когда-то мнилась в их игре божественная душа.",
+     "en": "The “purely knowing” hide desire behind contemplation, and their curse is never to give birth; Zarathustra himself once fancied he saw a god’s soul in their play."
+    }
+   }
+  },
+  "za-iii-01": {
+   "verdict": "confirmed",
+   "note": "German agrees with the chapter file. „mit den Augen zudringlich … als Erkennender“, „vorderen Gründe“; the second half rests on unit 14, just before: „Von sich absehn lernen ist nöthig, um Viel zu sehn“. Zarathustra speaks to his heart."
+  },
+  "za-iii-12": {
+   "verdict": "confirmed",
+   "note": "German agrees with the chapter file. „Neben dem bösen Gewissen wuchs bisher alles Wissen! Zerbrecht, zerbrecht mir, ihr Erkennenden, die alten Tafeln!“; both halves are rendered."
+  },
+  "za-iv-04": {
+   "verdict": "revise",
+   "note": "German agrees with the chapter file. Asked whether he is „der Erkenner des Blutegels … bis auf die letzten Gründe“, he answers „wie dürfte ich mich dessen unterfangen!“; the Russian has the whole leech and a completed knowing, the English neither.",
+   "revised": {
+    "thesis": {
+     "ru": "Добросовестный духом не смеет назвать себя познающим пиявку до последних оснований: он мастер и знаток её мозга, и это его мир.",
+     "en": "The conscientious in spirit does not dare to call himself the knower of the leech down to its last grounds: he is master and expert of its brain, and that is his world."
+    }
+   }
+  }
+ },
+ "links": {
+  "m-550:ma-i-252": {
+   "verdict": "revise",
+   "note": "MA 252 says where the pleasure comes from („Wesshalb ist das Erkennen … mit Lust verknüpft?“), not what it gives, so the dimension fails for it. Both places do say whom or what the joy concerns: the knower himself („seiner Kraft bewusst“, „Sieger“), then „die Schönheit der Welt“.",
+   "revised": {
+    "dimension": {
+     "ru": "Чего касается радость познания",
+     "en": "What the joy of knowing concerns"
+    },
+    "change": {
+     "ru": "Там радость касалась самого познающего: его силы, победы и превосходства; здесь она доходит до мира и прибавляет ему красоты.",
+     "en": "There the joy concerned the knower himself, his strength, victory and superiority; here it reaches the world and increases its beauty."
+    }
+   }
+  },
+  "fw-54:cv-1": {
+   "verdict": "revise",
+   "note": "The reversal holds: „zur Vernichtung treiben“ against „ein Mittel …, den irdischen Tanz in die Länge zu ziehen“. But CV is conditional („würde“, „wenn er eben nur ein erkennendes Thier wäre“), while the change reports it as something that happened.",
+   "revised": {
+    "change": {
+     "ru": "Там истина о неистине погубила бы того, кто был бы только познающим животным; здесь познающий знает, что всё видимость, и служит средством продлить танец.",
+     "en": "There the truth about untruth would destroy one who was only a knowing animal; here the knower knows that all is appearance and is a means of prolonging the dance."
+    }
+   }
+  },
+  "fw-110:fw-37": {
+   "verdict": "revise",
+   "note": "Both speak of drives denied in knowing („die bösen Triebe … nicht betheiligt“; „die Gewalt der Triebe im Erkennen leugnen“). The reason is misstated: they deceived themselves „Um diess Alles aber behaupten zu können“, to be able to claim that their knowledge is „das Princip des Lebens“, not in order to manage to live by it.",
+   "revised": {
+    "change": {
+     "ru": "От Спинозы — к элеатам и к причине: только так они могли утверждать, что их познание есть и начало жизни.",
+     "en": "From Spinoza to the Eleatics and to the reason: only so could they claim that their knowledge was also the principle of life."
+    }
+   }
+  },
+  "fw-249:fw-37": {
+   "verdict": "revise",
+   "note": "The relation holds, but FW 37 speaks of „etwas Selbstloses“ in science („in der Wissenschaft“), not of a selfless knower; FW 249 speaks of the soul („In dieser Seele wohnt keine Selbstlosigkeit“). Dimension and change should fit both.",
+   "revised": {
+    "dimension": {
+     "ru": "Бескорыстие в познании",
+     "en": "Selflessness in knowing"
+    },
+    "change": {
+     "ru": "Там вера в бескорыстие науки названа заблуждением; здесь названо то, что живёт в душе познающего на его месте, — всежелающее Я.",
+     "en": "There the belief that science is selfless is called an error; here what lives in the knower’s soul in its place is named: an all-desiring self."
+    }
+   }
+  },
+  "fw-324:hl-1": {
+   "verdict": "confirmed",
+   "note": "Both speak of knowing and the wish to live: „gar keine Verführung mehr zum Weiterleben“ against „Von Jahr zu Jahr finde ich es vielmehr … begehrenswerther“, since the thought of life as an experiment came. The direction is reversed; the comparison is ours, so hypothesis is right."
+  },
+  "fw-324:ma-i-107": {
+   "verdict": "revise",
+   "note": "The valuation is reversed („der bitterste Tropfen“ against „der grosse Befreier“), and duty stands in both. But MA 107 itself consoles the pain („solche Schmerzen sind Geburtswehen“, „das Reich der Freiheit“), and the drop is bitter for one used to seeing his nobility in duty; the change leaves this out.",
+   "revised": {
+    "change": {
+     "ru": "Там утрата ответственности и долга — самая горькая капля для того, кто видел в них своё благородство, и боль её утешают как родовую; здесь мысль о жизни без долга приходит великой освободительницей.",
+     "en": "There the loss of responsibility and duty is the bitterest drop for one who saw his nobility in them, a pain consoled as birth pangs; here the thought of a life that is no duty comes as the great liberator."
+    }
+   }
+  },
+  "fw-324:m-459": {
+   "verdict": "confirmed",
+   "note": "„sich selber und sein Leben … zum Opfer bringt“ against „das Leben ein Experiment des Erkennenden“ and „Das Leben ein Mittel der Erkenntniss“: life serves knowledge in both, and what this service is changes."
+  },
+  "za-i-23:fw-110": {
+   "verdict": "confirmed",
+   "note": "„die Gewalt der Triebe im Erkennen“, which the Eleatics denied and Nietzsche affirms, against „dem Erkennenden heiligen sich alle Triebe“: both speak of the drives in the knower, and the later adds their hallowing."
+  },
+  "za-ii-02:fw-300": {
+   "verdict": "revise",
+   "note": "Both speak of the knower as maker. FW 300 already reaches beyond the light: man and „auch der Gott das Werk seiner Hände“, „Alles nur Bilder des Bildners?“. What Zarathustra adds is the task ahead: „das soll erst von euch geschaffen werden“.",
+   "revised": {
+    "change": {
+     "ru": "Там познающий задним числом открывает, что свет, человек и бог были его созданием; здесь создать мир — его задача и надежда.",
+     "en": "There the knower discovers afterwards that light, man and god were his own making; here to create the world is his task and his hope."
+    }
+   }
+  },
+  "za-ii-15:ma-ii-vm-98": {
+   "verdict": "revise",
+   "note": "The redefinition holds: „ein rein erkennendes Wesen“ is imagined, the „Rein-Erkennenden“ are hypocrites. But „moved by nothing“ is not in Zarathustra; what both share is that desire is at work in actual knowers („was zöge uns sonst zur Wissenschaft?“; „eure Eingeweide: die aber sind das Stärkste an euch“).",
+   "revised": {
+    "change": {
+     "ru": "Сохранено: действительным познающим движет влечение. Изменено: «чисто познающий» там — мыслимое существо, которому познание безразлично, здесь — личина, под которой прячется вожделение.",
+     "en": "Kept: actual knowers are moved by desire. Changed: there the “purely knowing” is an imagined being to whom knowledge is indifferent, here it is a mask under which lust hides."
+    }
+   }
+  },
+  "za-iii-12:fw-296": {
+   "verdict": "confirmed",
+   "note": "„die Erkenntniss mit dem schlechten Gewissen behaftet“ and „Neben dem bösen Gewissen wuchs bisher alles Wissen“ say the same of the past of knowledge; the call „Zerbrecht … die alten Tafeln!“ is what the later adds."
+  },
+  "za-iv-04:fw-249": {
+   "verdict": "confirmed",
+   "note": "„ein Alles begehrendes Selbst“ against „dass ich Eins weiss und sonst Alles nicht weiss“ and „will auch blind sein“: both say how much the knower wants, and the later sets the boundary at one object. Two different figures, so hypothesis is right."
+  }
+ }
+}
