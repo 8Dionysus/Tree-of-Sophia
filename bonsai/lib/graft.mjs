@@ -14,7 +14,7 @@ import {chronologyIssues} from './chronology.mjs';
 import {contractOf,exportBonsai} from './export.mjs';
 import {placesIssues} from './places.mjs';
 import {createValidator} from './schema.mjs';
-import {corpusAlignmentIssues,externalPlacesIssues,translationScopesIssues} from './fragments.mjs';
+import {corpusAlignmentIssues,externalPlacesIssues,translationScopesIssues,wholeExternalSentence} from './fragments.mjs';
 import {objectsIssues,semanticRegistry} from './objects.mjs';
 import {coreIssues,loadCore} from './core.mjs';
 import {citeIssues,readChapter,witnessesIssues} from './witnesses.mjs';
@@ -27,6 +27,7 @@ import {fieldCites,fieldIssues,fieldSubjects,libraryIssues} from './field.mjs';
 import {populationIssues} from './population.mjs';
 import {ACCEPTED_MODULE,acceptedModuleIssues,standProfile} from './stand-profile.mjs';
 import {loadAddresses,oeuvreIssues} from './oeuvre.mjs';
+import {thoughtCites,thoughtIssues} from './thought.mjs';
 
 export const MANIFEST_SCHEMA='tos.bonsai.v1';
 const json=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -225,7 +226,7 @@ export function checkBonsai(root,id,{validator=treeContracts(root),relations,ide
     problems.push(...mediaNamesIssues(modules['media-names']??null,modules.media).map(issue=>`media names: ${issue}`));
   }
   let registry=null;
-  if(modules.objects||modules.core||modules.field||modules.population){try{registry=semanticRegistry(root);}catch(error){problems.push(`entity registry: ${error.message}`);}}
+  if(modules.objects||modules.core||modules.field||modules.population||modules.thought){try{registry=semanticRegistry(root);}catch(error){problems.push(`entity registry: ${error.message}`);}}
   // The links the person accepted on a stand without an objects module (TOS-D-0099): each joins two places the
   // stand cites, on two of its entries.
   if(modules.accepted){
@@ -241,6 +242,20 @@ export function checkBonsai(root,id,{validator=treeContracts(root),relations,ide
   if(modules.population)problems.push(...populationIssues(modules.population,{chronology:modules.chronology??null,identities:modules.identities??null,registry}).map(issue=>`population: ${issue}`));
   // The oeuvre of one author (bonsai/CORE.md, "A core of a thought"): every entry of its edition's contents placed once.
   if(modules.oeuvre)problems.push(...oeuvreIssues(modules.oeuvre,{addresses:loadAddresses(home,modules.oeuvre),chronology:modules.chronology??null,identities:modules.identities??null}).map(issue=>`oeuvre: ${issue}`));
+  // The thought followed through that oeuvre: its places are read in the bonsai's own fragments, or in the witnesses
+  // of the stand the oeuvre names for the work.
+  if(modules.thought&&!modules.oeuvre)problems.push('thought: has no oeuvre to stand on');
+  else if(modules.thought){
+    const own=placeChecker(chapters,modules.fragments??null),stands=new Map();
+    const standOf=slug=>Object.values(modules.oeuvre.works).find(({work,witness})=>work===slug&&witness?.state==='stand')?.witness.stand;
+    const standPlaces=id=>{if(!stands.has(id)){const stand=loadBonsai(root,id);stands.set(id,placeChecker(loadWitnessChapters(stand.home,stand.manifest),null));}return stands.get(id);};
+    problems.push(...thoughtIssues(modules.thought,{oeuvre:modules.oeuvre,chronology:modules.chronology??null,addresses:loadAddresses(home,modules.oeuvre),registry,
+      placeIssues:cite=>(cite?.c&&standOf(cite.w)?standPlaces(standOf(cite.w)):own)(cite)}).map(issue=>`thought: ${issue}`));
+    for(const {conception,cite} of thoughtCites(modules.thought))if(cite.loc){
+      const language=modules.fragments?.works?.[cite.w]?.original;
+      if(!wholeExternalSentence(modules.fragments?.places?.[cite.w]?.[cite.loc]?.texts?.[language],language))problems.push(`thought: conception ${conception}: ${cite.w} ${cite.loc} is no whole sentence of the original`);
+    }
+  }
   if(modules.field){
     const cited=new Set([...Object.keys(modules.identities?.works??{}),...Object.keys(modules.fragments?.works??{})]);
     problems.push(...fieldIssues(modules.field,{registry,library:modules.library??null,works:cited,placeIssues:placeChecker(chapters,modules.fragments??null)}).map(issue=>`field: ${issue}`));

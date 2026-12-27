@@ -1,0 +1,287 @@
+{
+ "schema": "tos.bonsai.review.thought-reading.v1",
+ "reader": {
+  "id": "claude-2026-12-26-reader-b",
+  "model": "claude-opus-5-6",
+  "effort": "high",
+  "date": "2026-12-26",
+  "read": {
+   "ru": "Каждый из 18 разделов целиком по-немецки; каждая приведённая фраза сверена со снимком страницы первого издания; для 20 связей прочитаны и 15 более ранних мест. Доводов составителя читатель не видел.",
+   "en": "Each of the 18 sections whole in German; every cited sentence compared with the page image of the first edition; for the 20 links the 15 earlier places were read as well. The reader did not see the maker’s reasons."
+  }
+ },
+ "conceptions": {
+  "jgb-26": {
+   "verdict": "confirmed",
+   "note": "The German agrees with the image. „von einem noch stärkeren Instinkte geradewegs auf diese Regel gestossen wird, als Erkennender im grossen und ausnahmsweisen Sinne“ carries the thesis, and the section goes on to „hinab“ and „hinein“, out of the „Burg“."
+  },
+  "jgb-71": {
+   "verdict": "confirmed",
+   "note": "The German agrees with the image. „So lange du noch die Sterne fühlst als ein „Über-dir“, fehlt dir noch der Blick des Erkennenden“ is rendered exactly."
+  },
+  "jgb-101": {
+   "verdict": "confirmed",
+   "note": "The German agrees with the image. „möchte sich … leicht … fühlen“ is kept as “might easily feel”, and „Thierwerdung Gottes“ as God becoming animal."
+  },
+  "jgb-205": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. The sentence has an exception that the thesis drops: „er müsste denn schon zum grossen Schauspieler werden wollen, … kurz zum Verführer“.",
+   "revised": {
+    "thesis": {
+     "ru": "Кто потерял уважение к себе, тот и как познающий больше не повелевает и не ведёт, разве что захочет стать великим актёром и соблазнителем умов.",
+     "en": "Whoever has lost reverence for himself no longer commands or leads as a knower either, unless he is willing to become a great actor and seducer of minds."
+    }
+   }
+  },
+  "jgb-229": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. The thesis names only the heart, but the text puts first „wider den Hang des Geistes“ (wider is spaced for emphasis) and adds „oft genug auch wider die Wünsche seines Herzens“.",
+   "revised": {
+    "thesis": {
+     "ru": "Познающий, заставляя свой дух познавать против склонности самого духа, а часто и против желаний сердца, действует как художник и преобразитель жестокости.",
+     "en": "By forcing his spirit to know against the spirit’s own inclination, and often enough against the wishes of his heart, the knower acts as an artist and transfigurer of cruelty."
+    }
+   }
+  },
+  "jgb-230": {
+   "verdict": "confirmed",
+   "note": "The German agrees with the image. „Diesem Willen … zur Vereinfachung … kurz zur Oberfläche … wirkt jener sublime Hang des Erkennenden entgegen, der die Dinge tief, vielfach, gründlich nimmt“ says what the thesis says."
+  },
+  "fw-343": {
+   "verdict": "confirmed",
+   "note": "The German agrees with the image. „jedes Wagniss des Erkennenden ist wieder erlaubt, das Meer, unser Meer liegt wieder offen da“, on the news that the „alte Gott todt“ is."
+  },
+  "fw-344": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. The Russian loses „noch“ / „immer noch“, the point of the title „Inwiefern auch wir noch fromm sind“; and it is a „metaphysischer Glaube …, auf dem unser Glaube an die Wissenschaft ruht“, so the faith in science rests on a metaphysical one.",
+   "revised": {
+    "thesis": {
+     "ru": "И безбожные познающие всё ещё берут свой огонь от веры, что истина божественна: их вера в науку покоится на метафизической вере.",
+     "en": "Godless knowers too still take their fire from the belief that truth is divine: their faith in science rests on a metaphysical faith."
+    }
+   }
+  },
+  "fw-351": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. In „von der grossen Leidenschaft des Erkennenden, der beständig in der Gewitterwolke … lebt, leben muss“ the masculine „der“ is the knower: he lives in the cloud, not his passion; „beständig“ and „leben muss“ belong to the point.",
+   "revised": {
+    "thesis": {
+     "ru": "Познающий с его великой страстью постоянно живёт и должен жить в грозовой туче высших проблем и тяжелейшей ответственности, а не в стороне, как зритель.",
+     "en": "The knower, in his great passion, constantly lives and must live in the thundercloud of the highest problems and the heaviest responsibilities, not apart from them as a spectator."
+    }
+   }
+  },
+  "fw-355": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. Both halves are questions („Sollte es nicht der Instinkt der Furcht sein …? Sollte das Frohlocken …?“), but the thesis states the second half, that fear bids us know, as a fact.",
+   "revised": {
+    "thesis": {
+     "ru": "Быть может, познавать нам велит инстинкт страха, а ликование познающего — это ликование вернувшегося чувства безопасности.",
+     "en": "Perhaps it is the instinct of fear that bids us know, and the knower’s jubilation is the jubilation of a regained sense of security."
+    }
+   }
+  },
+  "fw-380": {
+   "verdict": "confirmed",
+   "note": "The German agrees with the image. The heading „„Der Wanderer“ redet“ gives the figure’s voice; „auch wir Erkennenden haben unsre Idiosynkrasien des „unfreien Willens“ —: die Frage ist, ob man wirklich dorthinauf kann“ is stated without a hedge, while „vielleicht“ stands only with „eine kleine Tollheit“."
+  },
+  "gm-v-1": {
+   "verdict": "confirmed",
+   "note": "The German agrees with both images. „Wir sind uns unbekannt, wir Erkennenden“ and „für uns sind wir keine „Erkennenden““ are the thesis almost word for word."
+  },
+  "gm-v-3": {
+   "verdict": "confirmed",
+   "note": "The German agrees with the image. „glücklich …, vorausgesetzt, dass wir nur lange genug zu schweigen wissen“: the condition is kept."
+  },
+  "gm-iii-12": {
+   "verdict": "confirmed",
+   "note": "The German agrees with both images. „gerade als Erkennende“, „anders-sehn-wollen“ as „Zucht“, „nur ein perspektivisches „Erkennen““ and „je mehr Affekte … je mehr Augen … um so vollständiger“ carry each part of the thesis."
+  },
+  "gm-iii-24": {
+   "verdict": "confirmed",
+   "note": "The German agrees with both images. „Wir „Erkennenden“ sind nachgerade misstrauisch gegen alle Art Gläubige“, above all where „die Stärke eines Glaubens“ comes forward, and „Der Wille zur Wahrheit bedarf einer Kritik“."
+  },
+  "gd-46": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. The text says such a politeness is „möglich“, not that the knower has it; and it is a knower „welcher „liebt““ (in quotation marks) who „opfert vielleicht seine Menschlichkeit“.",
+   "revised": {
+    "thesis": {
+     "ru": "У познающего возможна вежливость, которая лжёт, а познающий, который «любит», быть может, жертвует своей человечностью.",
+     "en": "A politeness that lies is possible in the knower, and a knower who “loves” perhaps sacrifices his humanity."
+    }
+   }
+  },
+  "ac-13": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. The „pittoresken Effekt“ is demanded of truth; of the knower it is demanded „dass er stark auf die Sinne wirke“. The whole is offered as a question („dürfte man … sich fragen, ob es nicht eigentlich ein ästhetischer Geschmack war“).",
+   "revised": {
+    "thesis": {
+     "ru": "Возможно, дело было во вкусе: человечество требовало от истины живописного эффекта, а от познающего — сильного действия на чувства, и дольше всего ему была не по вкусу скромность познающих.",
+     "en": "It may have been a matter of taste: mankind demanded a picturesque effect of truth and a strong effect on the senses of the knower, and the modesty of the knowers went against its taste the longest."
+    }
+   }
+  },
+  "ac-38": {
+   "verdict": "revise",
+   "note": "The German agrees with the image. Only the tolerance of the past is shared by „allen Erkennenden“; the turn is the author’s own: „Aber mein Gefühl schlägt um … sobald ich in die neuere Zeit, in unsre Zeit eintrete. Unsre Zeit ist wissend“.",
+   "revised": {
+    "thesis": {
+     "ru": "Подобно всем познающим, Ницше терпим к прошлому и остерегается винить человечество за его душевные болезни; но на пороге нашего времени, которое уже знает, его чувство резко меняется.",
+     "en": "Like all knowers, Nietzsche is tolerant of the past and takes care not to hold mankind responsible for its sicknesses of mind; but once he enters our own time, which knows, his feeling turns."
+    }
+   }
+  }
+ },
+ "links": {
+  "jgb-26:za-ii-03": {
+   "verdict": "confirmed",
+   "note": "Both places set the knower among men: „der Erkennende wandelt unter Menschen als unter Thieren“, and here he is pushed „auf diese Regel“ and takes up „Das Studium des durchschnittlichen Menschen“. The instinct and the study are what is added."
+  },
+  "jgb-71:za-iii-01": {
+   "verdict": "revise",
+   "note": "Zarathustra climbs „bis du auch deine Sterne noch unter dir hast“, his „letzter Gipfel“. § 71 only says the stars must not be felt „als ein „Über-dir““; it does not put them below, so “having the stars below … now marks the knower’s look” is too much.",
+   "revised": {
+    "change": {
+     "ru": "Сохранено: звёзды должны перестать быть чем-то «над» человеком. Изменено: у Заратустры это последняя вершина, к которой он поднимается через самого себя, а здесь — условие взгляда познающего.",
+     "en": "Kept: the stars must cease to be something “above” one. Changed: for Zarathustra this is the last peak, reached by climbing over himself; here it is the condition of the knower’s look."
+    }
+   }
+  },
+  "jgb-101:fw-37": {
+   "verdict": "revise",
+   "note": "The two feelings do reverse each other: Spinoza „sich als Erkennender göttlich fühlte“, and here „Thierwerdung Gottes“. But the later place speaks of what a knower „möchte … leicht … fühlen“, while the change states it as a fact.",
+   "revised": {
+    "change": {
+     "ru": "Спиноза как познающий чувствовал себя божественным; сегодня познающий легко мог бы почувствовать себя богом, который становится животным.",
+     "en": "Spinoza felt divine as a knower; today a knower might easily feel himself as God becoming animal."
+    }
+   }
+  },
+  "jgb-205:fw-283": {
+   "verdict": "revise",
+   "note": "The restriction holds, but § 283 says knowledge „wird herrschen und besitzen wollen, und ihr mit ihr“: it will want to rule. § 205 sets the condition through „vor sich selbst die Ehrfurcht verloren“.",
+   "revised": {
+    "change": {
+     "ru": "Познание захочет властвовать, и познающие вместе с ним; теперь поставлено условие: повелевает и ведёт как познающий лишь тот, кто сохранил уважение к себе.",
+     "en": "Knowledge will want to rule, and the knowers with it; now a condition is set: only one who has kept reverence for himself commands and leads as a knower."
+    }
+   }
+  },
+  "jgb-229:fw-296": {
+   "verdict": "confirmed",
+   "note": "Both places turn the knower against himself: „unverzagt sich jederzeit gegen seine bisherige Meinung zu erklären“, and here „wider die Wünsche seines Herzens zu erkennen“ as „Künstler und Verklärer der Grausamkeit“. The step from opinion to heart and cruelty is a true extension."
+  },
+  "jgb-230:wb-5": {
+   "verdict": "confirmed",
+   "note": "WB 5 makes „die Vereinfachung der Welt“ the work of „der Blick des Erkennenden“; § 230 gives „Vereinfachung“ to the will of the spirit, and the „Hang des Erkennenden“ „wirkt … entgegen“. The knower changes sides, so the opposition is reversed."
+  },
+  "jgb-230:za-i-14": {
+   "verdict": "confirmed",
+   "note": "In both the knower is against the shallow: „wenn sie seicht ist, steigt der Erkennende ungern in ihr Wasser“, and here he takes things „tief, vielfach, gründlich“ against the will „zur Oberfläche“. The scope grows from one kind of truth to a whole will of the spirit."
+  },
+  "jgb-230:jgb-229": {
+   "verdict": "confirmed",
+   "note": "The text joins them itself: „was ich hier von einem „Grundwillen des Geistes“ gesagt habe: man gestatte mir eine Erläuterung“. It then unfolds the will that the knower’s „Art Grausamkeit“ works against."
+  },
+  "fw-343:fw-283": {
+   "verdict": "revise",
+   "note": "The ships and the sea are common to both („Schickt eure Schiffe in unerforschte Meere!“, „endlich dürfen unsre Schiffe wieder auslaufen“) and the change is right. A right to risk („wieder erlaubt“) is only in § 343; § 283 calls for risk, so the shared dimension is the risk itself.",
+   "revised": {
+    "dimension": {
+     "ru": "Риск познающего",
+     "en": "The knower’s risk"
+    }
+   }
+  },
+  "fw-344:za-ii-12": {
+   "verdict": "revise",
+   "note": "Both look behind the will to truth, but § 344 does not speak of the will to power and does not deny it; it finds „ein metaphysischer Glaube“, „dass die Wahrheit göttlich ist“. The “not … but” puts a denial into it.",
+   "revised": {
+    "change": {
+     "ru": "Сохранено: за волей к истине стоит нечто иное, чем она сама. Изменено: там Жизнь называла волю к власти, здесь названа тысячелетняя вера в то, что истина божественна.",
+     "en": "Kept: something other than itself stands behind the will to truth. Changed: there Life named the will to power; here it is the belief, thousands of years old, that truth is divine."
+    }
+   }
+  },
+  "fw-351:fw-249": {
+   "verdict": "revise",
+   "note": "Both name „die Leidenschaft des Erkennenden“, so the link holds. The adjectives are wrong: the text has „der höchsten Probleme und der schwersten Verantwortlichkeiten“, the highest problems, not the hardest.",
+   "revised": {
+    "change": {
+     "ru": "К желанию иметь всё прибавлена жизнь в грозовой туче высших проблем и тяжелейшей ответственности.",
+     "en": "To the desire to have everything is added a life in the thundercloud of the highest problems and the heaviest responsibilities."
+    }
+   }
+  },
+  "fw-355:ma-i-252": {
+   "verdict": "revise",
+   "note": "Both ask where the joy of knowing comes from: „weil man sich dabei seiner Kraft bewusst wird“, and here the „wieder erlangten Sicherheitsgefühls“. But § 355 only asks („Sollte … nicht“) and does not deny strength, and neither place says that the joy is not from truth.",
+   "revised": {
+    "change": {
+     "ru": "Сохранено: радость познания объясняется тем, что познающий при этом чувствует в себе. Изменено: на месте сознания своей силы стоит, быть может, вернувшееся после страха чувство безопасности.",
+     "en": "Kept: the joy of knowing is explained by what the knower feels in himself. Changed: in place of the awareness of his strength stands, perhaps, a sense of security regained after fear."
+    }
+   }
+  },
+  "fw-380:fw-110": {
+   "verdict": "confirmed",
+   "note": "§ 110 has „die Gewalt der Triebe im Erkennen“, which the Eleatics denied by taking reason as „völlig freie“ activity; § 380 says „auch wir Erkennenden haben unsre Idiosynkrasien des „unfreien Willens““. The compulsion is extended to the speaker’s own “we”."
+  },
+  "gm-v-1:fw-110": {
+   "verdict": "revise",
+   "note": "The link holds, but the contrast of error and necessity does not: the Eleatics too „mussten … sich über ihren eigenen Zustand täuschen“, in order to assert their doctrine. What grows is the scope, to „wir Erkennenden“, who „nothwendig“ stay strangers to themselves.",
+   "revised": {
+    "change": {
+     "ru": "От элеатов, которым приходилось обманываться насчёт себя ради своего учения, — ко всем «нам, познающим»: они необходимо остаются себе чужими и принимают себя за других.",
+     "en": "From the Eleatics, who had to deceive themselves about their own state to uphold their doctrine, to all of “us knowers”, who necessarily remain strangers to themselves and mistake themselves."
+    }
+   }
+  },
+  "gm-v-3:m-550": {
+   "verdict": "confirmed",
+   "note": "Both speak of the knowers’ happiness. In M 550 discovery gave it „immer“ („deren Entdeckung ihm immer Glück gab“); here it stands under „vorausgesetzt, dass wir nur lange genug zu schweigen wissen“, which is a narrowing."
+  },
+  "gm-iii-12:za-ii-15": {
+   "verdict": "confirmed",
+   "note": "Both attack the same ideal: „mit erstorbenem Willen“ and „Rein-Erkennenden“ there, „reines, willenloses … Subjekt der Erkenntniss“ here. „je mehr Affekte … je mehr Augen“ is what the later place adds."
+  },
+  "gm-iii-24:fw-344": {
+   "verdict": "confirmed",
+   "note": "The text quotes § 344 („vergl. deren fünftes Buch S. 263“) and names its title „Inwiefern auch wir noch fromm sind“ S. 260 ff. The added task is „Der Wille zur Wahrheit bedarf einer Kritik — bestimmen wir hiermit unsre eigene Aufgabe“."
+  },
+  "gd-46:m-459": {
+   "verdict": "revise",
+   "note": "Both speak of what the knower sacrifices („sich selber und sein Leben … zum Opfer bringt“; „opfert vielleicht seine Menschlichkeit“). The change drops „vielleicht“ and the condition „welcher „liebt““.",
+   "revised": {
+    "change": {
+     "ru": "От жертвы собой и своей жизнью — к жертве, которую, быть может, приносит познающий, который «любит»: к жертве своей человечностью.",
+     "en": "From the sacrifice of himself and his life to the sacrifice perhaps made by a knower who “loves”: that of his humanity."
+    }
+   }
+  },
+  "ac-13:fw-351": {
+   "verdict": "revise",
+   "note": "In § 351 the people do not take the knower for anything: they honour „eine ganz andere Art Mensch“, and his passion „am fernsten liegt“ to them. The common respect is how people measure the knower; the demand in § 13 is „dass er stark auf die Sinne wirke“.",
+   "revised": {
+    "dimension": {
+     "ru": "Как люди судят о познающем",
+     "en": "How people judge the knower"
+    },
+    "change": {
+     "ru": "К тому, что страсть познающего далека народу, прибавлено требование вкуса: познающий должен сильно действовать на чувства, и его скромность этот вкус оскорбляла.",
+     "en": "To the knower’s passion being far from the people is added a demand of taste: the knower should act strongly on the senses, and his modesty offended that taste."
+    }
+   }
+  },
+  "ac-38:ma-i-107": {
+   "verdict": "revise",
+   "note": "The narrowing is right, but MA 107 does not speak of leniency: the knower „darf nicht mehr loben, nicht tadeln“, for all human action. § 38 keeps this for „das Vergangne“ and meets „unsre Zeit“, which is „wissend“, with „Ekel“.",
+   "revised": {
+    "change": {
+     "ru": "Отказ порицать касался всех человеческих поступков; теперь он оставлен для прошлого, а наше время, которое уже знает, вызывает презрение и отвращение.",
+     "en": "Withholding blame applied to all human actions; now it is kept for the past, while our own time, which knows, meets with contempt and disgust."
+    }
+   }
+  }
+ }
+}

@@ -3,8 +3,8 @@
 The Knower bonsai follows one thought of Nietzsche's — *der Erkennende*, *wir
 Erkennenden* — through everything he wrote
 ([TOS-D-0106](../../../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md),
-[CORE.md](../../CORE.md#a-core-of-a-thought)). Its foundation is planted from
-this folder; the core of the thought will grow on it.
+[CORE.md](../../CORE.md#a-core-of-a-thought)). Its foundation and the
+core of the thought that stands on it are planted from this folder.
 
 | File | What it is |
 | --- | --- |
@@ -15,6 +15,9 @@ this folder; the core of the thought will grow on it.
 | `forms.mjs` | the lexical criterion of the seed: which words count as the thought's words, in which class |
 | `seed-reading.json` | the places of those words in the twenty first editions the Tree maps, in the five first prints of BA and CV (`BA-1893`, `BA-1894`, `CV-1895`, `CV-1896`, `CV-1921`), and in the parts later editions printed first (`MA-I-1886`, `GT-1886`, `M-1887`, `FW-1887`, `BA-1903`), read by a model on the day each witness names (2026-12-22 for JGB, WA, GD and EH, 2026-12-25 for WB, MA-I, IM, FW, AC, NW and the later editions of 1886 and 1887, 2026-12-26 for PHG, WL, BA and CV, 2026-12-24 for the other eight): the unit, the scan page, the word as printed, whether it names knowing or only recognising, and whose voice or which earlier work it quotes; no text of the edition |
 | `seed.mjs` | lists the places of the thought's words: anew over the witnesses the stands keep, and from `seed-reading.json` for the mapped first editions, checked against the criterion, the addresses and the structure maps; a reading list, not the core |
+| `thought.json` | the core as its maker claims it: the concept, one conception for each place, the links from later places to earlier ones, and the reason for every place that has no conception ([TOS-D-0115](../../../docs/decisions/TOS-D-0115-core-of-a-thought.md)) |
+| `readings/` | the verdicts of readers who read the places and the claims, one file for each reader. A reader does not get the maker's reasons. A `revise` verdict holds the corrected text |
+| `thought.mjs` | grows `bonsai/knower/thought.json` from the two above, the seed and the oeuvre: the circle, datings, years, order and admissions are derived; `plant.mjs` runs it |
 
 ```sh
 curl -sSL -o <dir>/index.html https://www.nietzschesource.org/eKGWB/index
@@ -329,6 +332,21 @@ statement NoC-NC: no copyright, non-commercial use only).
 - Google Books, the K10plus catalogue and the full-text search of the Internet
   Archive did not answer on that day.
 
+## The core
+
+- The first circle is every section of the books read where a word of the class
+  `figure` stands: 46 places in the first editions and 11 chapters of
+  *Zarathustra*. In seven of them the participle belongs to an act, a drive or a
+  science, or a logician Nietzsche quotes says it; `outside` gives the reason for each.
+- Each place was read whole. The phrases in
+  [`bonsai/knower/fragments.json`](../../knower/fragments.json) were transcribed
+  from the page image and compared with it line by line. They are Nietzsche's text,
+  in the public domain; no image is published, whatever its terms.
+- The print's letterspacing is recorded where the stressed word stands once in the
+  phrase, which is what the fragments format can mark. A note names the others.
+- Two models' readings stand behind every claim, the maker's and a reader's. No
+  person has reviewed them.
+
 ## What grows next
 
 1. The first editions still missing (above), admitted through the Tree's
@@ -337,7 +355,8 @@ statement NoC-NC: no copyright, non-commercial use only).
 2. The seed of the thought from `forms.mjs` over every work, in the order the
    works were written. The twenty-two mapped works and books and *Zarathustra* are read. Of
    the books Nietzsche put on sale only the preface to MA-II is unread.
-3. The first conceptions of the core, which rest on places from the whole oeuvre.
-4. A person's review of the maps; the unnumbered pieces of the mapped works and
+3. The second circle of the core: the places about knowledge and knowing that do
+   not name the knower. The first circle holds the sections that do.
+4. A person's review of the core's readings and of the maps; the unnumbered pieces of the mapped works and
    GD's skipped sayings.
 5. The letters, then the early writings, as rings.

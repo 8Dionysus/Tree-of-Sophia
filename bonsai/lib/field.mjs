@@ -44,16 +44,16 @@ export function libraryIssues(module){
 }
 
 /** The assessment every admitted claim carries: what is claimed, the reader's verdict and the stand's admission resting on it. */
-function assessmentIssues(at,record,readers){
+export function assessmentIssues(at,record,readers){
   const problems=[];
   if(!CLAIMED.includes(record.status))problems.push(`${at}: status ${record.status}`);
   if(!record.reading||!readers.has(record.reading.reader))problems.push(`${at}: no reader the field names`);
   if(!VERDICTS.includes(record.reading?.verdict))problems.push(`${at}: verdict ${record.reading?.verdict}`);
   if(!ADMITTED[record.admission])problems.push(`${at}: admission ${record.admission}`);
   else if(!ADMITTED[record.admission].includes(record.reading?.verdict))problems.push(`${at}: ${record.admission} does not rest on the verdict ${record.reading?.verdict}`);
-  if(!Array.isArray(record.grew_from)||!record.grew_from.length||record.grew_from.some(key=>!RECORD.test(key)))problems.push(`${at}: names no research record it grew from`);
   return problems;
 }
+const grownIssues=(at,record)=>!Array.isArray(record.grew_from)||!record.grew_from.length||record.grew_from.some(key=>!RECORD.test(key))?[`${at}: names no research record it grew from`]:[];
 
 /**
  * Problems of a field. `registry` is the Tree's entity and relation registries, `library` the bonsai's library,
@@ -133,7 +133,7 @@ export function fieldIssues(module,{registry=null,library=null,works=null,placeI
     }
     if(!bilingual(conception.thesis))problems.push(`${at}: no thesis in both languages`);
     if(conception.distinction!==undefined&&!bilingual(conception.distinction))problems.push(`${at}: distinction in one language`);
-    problems.push(...assessmentIssues(at,conception,readers));
+    problems.push(...assessmentIssues(at,conception,readers),...grownIssues(at,conception));
   }
 
   const links=new Set(),typeOf=id=>concepts.get(id)?.type??conceptions.get(id)?.type??null;
@@ -156,7 +156,7 @@ export function fieldIssues(module,{registry=null,library=null,works=null,placeI
         if(typeOf(link.to)&&!registry.within(typeOf(link.to),relation.range_type_ids))problems.push(`${at}: ${typeOf(link.to)} is outside the range of ${link.relation}`);
       }
     }
-    problems.push(...assessmentIssues(at,link,readers));
+    problems.push(...assessmentIssues(at,link,readers),...grownIssues(at,link));
   }
   return problems;
 }
