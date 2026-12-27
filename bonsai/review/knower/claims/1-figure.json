@@ -35,10 +35,16 @@
   }
  },
  "circle": {
-  "form": "figure",
+  "id": "figure",
+  "of": "der-erkennende",
+  "rule": {
+   "forms": [
+    "figure"
+   ]
+  },
   "basis": {
-   "ru": "Первый круг: каждый раздел прочитанных книг, где стоит слово класса «figure» из forms.mjs. Места о познании без познающего составят второй круг.",
-   "en": "The first circle: every section of the books read where a word of the class “figure” of forms.mjs stands. Places about knowledge without the knower will make the second circle."
+   "ru": "Первый круг: каждый раздел прочитанных книг, где стоит слово класса «figure» из forms.mjs.",
+   "en": "The first circle: every section of the books read where a word of the class “figure” of forms.mjs stands."
   }
  },
  "conceptions": [
