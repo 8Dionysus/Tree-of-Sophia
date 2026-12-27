@@ -1,0 +1,93 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.jahrgang-62",
+  "work_ref": "tos.work.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten",
+  "expression_ref": "tos.expression.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894",
+  "edition_ref": "tos.edition.das-magazin-fuer-litteratur.jahrgang-62.berlin-1893",
+  "witness": {
+    "item_ref": "tos.item.das-magazin-fuer-litteratur.jahrgang-62.berlin-1893.internet-archive-columbia-page-images",
+    "container": "page_files",
+    "inventory_profile": "jpeg_page_v1",
+    "page_count": 5,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/resource-inventory.json",
+      "sha256": "fab4d148139e4cc613754871694558f7f77796ae688dc631b3b4403371cf1a4d"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/rights.json",
+      "sha256": "5f808ecb71eaccf2bbcff541985da493258ad3d837f6ebe3c88fd010d1a14fa6"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 2,
+    "end_page": 5,
+    "basis": "The lecture begins under its heading on printed page 826 and breaks off at the end of the issue on page 829."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "main",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 2,
+      "end_page": 5,
+      "instalments": [
+        {
+          "start_page": 2,
+          "end_page": 5,
+          "printed_page": "826",
+          "issue": {
+            "number": "52",
+            "date": "1893-12-30"
+          }
+        }
+      ],
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Erster Vortrag",
+          "source_page": 2,
+          "file_ref": "tos.file.sha256.663c6ecd55a909fcfc548f1df71ecc437b870fe9bef7d9f8e6a4581dda74922a",
+          "printed_page": "826",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.main.unit-1.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [
+    {
+      "part": "Printed pages 825 and 826 before the heading",
+      "reason": "They hold the title of the whole and an introduction by Nietzsche's sister."
+    }
+  ],
+  "summary": {
+    "series_count": 1,
+    "unit_count": 1
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/structure/provenance.ueber-die-zukunft-unserer-bildungsanstalten.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.ueber-die-zukunft-unserer-bildungsanstalten.de-magazin-fuer-litteratur-1893-1894.jahrgang-62.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

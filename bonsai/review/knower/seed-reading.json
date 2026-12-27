@@ -7,8 +7,8 @@
   "human_review": false
  },
  "method": {
-  "ru": "Каждое издание прочитано двумя независимыми проходами распознавания; слова отобраны критерием forms.mjs, каждое место открыто и прочитано в контексте. Места фигуры познающего и сомнительные привязки к единице сверены с самим сканом. Записаны только адрес, страница скана и слово, без текста издания. Слово, разорванное концом строки, записано целиком на той странице, где оно начинается; заголовок в квадратных скобках дан здесь: в самом издании у этого куска заголовка нет.",
-  "en": "Each edition was read by two passes of recognition; the words were picked by the criterion of forms.mjs, and every place was opened and read in context. The places of the figure and the doubtful unit assignments were checked against the scan itself. Only the address, the scan page and the word are recorded, no text of the edition. A word broken by a line’s end is recorded whole, on the page where it begins; a heading in square brackets is given here, where the edition prints none."
+  "ru": "Каждое издание прочитано двумя независимыми проходами распознавания; слова отобраны критерием forms.mjs, каждое место открыто и прочитано в контексте. Места фигуры познающего и сомнительные привязки к единице сверены с самим сканом. Записаны только адрес, страница скана и слово, без текста издания. Слово, разорванное концом строки, записано целиком на той странице, где оно начинается. Печать, набранная фрактурой, сверена с перепечаткой антиквой там, где та у Древа есть; она показывает слова, которые распознавание пропустило. Заголовок в квадратных скобках дан здесь: в самом издании у этого куска заголовка нет.",
+  "en": "Each edition was read by two passes of recognition; the words were picked by the criterion of forms.mjs, and every place was opened and read in context. The places of the figure and the doubtful unit assignments were checked against the scan itself. Only the address, the scan page and the word are recorded, no text of the edition. A word broken by a line’s end is recorded whole, on the page where it begins. A print set in Fraktur was checked against a reprint in Antiqua where the Tree holds one; it shows the words that recognition missed. A heading in square brackets is given here, where the edition prints none."
  },
  "senses": {
   "knowing": {
@@ -31,6 +31,139 @@
    "texts": [
     "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size, the paper evened out",
     "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 1.5 of the scan size"
+   ]
+  },
+  "BA-1893": {
+   "read_on": "2026-12-26",
+   "inventory_sha256": "fab4d148139e4cc613754871694558f7f77796ae688dc631b3b4403371cf1a4d",
+   "pages": [
+    2,
+    5
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 0.6 of the scan size",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 0.9 of the scan size",
+    "the reprint of the lectures in Werke IX of 1896, set in Antiqua, read once as a control"
+   ]
+  },
+  "BA-1894": {
+   "read_on": "2026-12-26",
+   "scan_sha256": "f71649237e736818caab489d0b52d4e5562667002e5a37aa500df539798a72f6",
+   "pages": [
+    [
+     12,
+     17
+    ],
+    [
+     35,
+     36
+    ],
+    [
+     44,
+     46
+    ],
+    [
+     60,
+     63
+    ],
+    [
+     76,
+     78
+    ],
+    [
+     92,
+     94
+    ],
+    [
+     145,
+     149
+    ],
+    [
+     211,
+     213
+    ],
+    [
+     227,
+     229
+    ],
+    [
+     237,
+     239
+    ],
+    [
+     305,
+     306
+    ]
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 600 dpi",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 450 dpi",
+    "the text layer of the scan file",
+    "the reprint of the lectures in Werke IX of 1896, set in Antiqua, read once as a control"
+   ]
+  },
+  "BA-1903": {
+   "read_on": "2026-12-26",
+   "scan_sha256": "ecf599c2df52258ced2256134742aec28766d118dd155a8b20fe4ce0fae34e6c",
+   "pages": [
+    325,
+    330
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 300 dpi",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 450 dpi"
+   ]
+  },
+  "CV-1895": {
+   "read_on": "2026-12-26",
+   "scan_sha256": "bf8ccf8b16a5952574b1505f34390ee93104feb84ae52d10550cf9593ab3e6e9",
+   "pages": [
+    617,
+    626
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 300 dpi",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 450 dpi",
+    "the earlier version of the piece in Werke IX of 1896, set in Antiqua, read once as a control"
+   ]
+  },
+  "CV-1896": {
+   "read_on": "2026-12-26",
+   "inventory_sha256": "7cb2bad6590f2aa2e8e68638897266990ad9defa29c578ffd4d26800c9ffc666",
+   "pages": [
+    [
+     253,
+     264
+    ],
+    [
+     275,
+     278
+    ],
+    [
+     421,
+     425
+    ]
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at the scan size",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 1.5 of the scan size"
+   ],
+   "outside": {
+    "ru": "стр. 208 тома, «Fernere Gedanken zum zweiten Capitel»: одно место с этим словом стоит в черновых заметках после предисловия, а не в нём",
+    "en": "page 208 of the volume, “Fernere Gedanken zum zweiten Capitel”: one place of this word stands in the draft notes after the preface, not in it"
+   }
+  },
+  "CV-1921": {
+   "read_on": "2026-12-26",
+   "scan_sha256": "13f3e8f803c59faedf06af58e1b67c2bae4f3e00225908074ccecbdc0ba44c87",
+   "pages": [
+    153,
+    160
+   ],
+   "texts": [
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 300 dpi",
+    "tesseract 5.5.5, deu.traineddata sha256:19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d, at 400 dpi",
+    "the text layer of the scan file"
    ]
   },
   "PHG": {
@@ -389,6 +522,43 @@
   {"siglum":"GT","unit":"GT-23","page":142,"words":["Erkenntniss"],"sense":"knowing"},
   {"siglum":"GT","unit":"GT-23","page":144,"words":["erkennen"],"sense":"recognising"},
   {"siglum":"GT","unit":"GT-24","page":148,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"BA-1894","unit":"BA-1","page":13,"words":["Erkenntnis","Erkenntnis"],"sense":"knowing","voice":{"ru":"спутник философа, которому лекция даёт слово","en":"the philosopher’s companion the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-2","page":16,"words":["erkannt"],"sense":"knowing","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-2","page":16,"words":["erkennen"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-2","page":44,"words":["erkennen"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-2","page":45,"words":["erkennen"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-3","page":62,"words":["erkannt","erkennen"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-3","page":77,"words":["erkennen","erkennen"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-3","page":78,"words":["erkannte"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-4","page":93,"words":["Erkenntnissen","Erkenntnis"],"sense":"knowing","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-4","page":94,"words":["Erkennen"],"sense":"knowing","voice":{"ru":"толкование «реализма», которое философ лекции приводит и отвергает","en":"a reading of “realism” the lecture’s philosopher cites and rejects"}},
+  {"siglum":"BA-1894","unit":"BA-4","page":146,"words":["Erkenntnis"],"sense":"knowing","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-4","page":147,"words":["erkannten"],"sense":"recognising"},
+  {"siglum":"BA-1894","unit":"BA-5","page":212,"words":["erkenne"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-5","page":212,"words":["Erkenntnis","Erkenntnisse"],"sense":"knowing","voice":{"ru":"спутник философа, которому лекция даёт слово","en":"the philosopher’s companion the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-5","page":212,"words":["Erkenntnis"],"sense":"knowing"},
+  {"siglum":"BA-1894","unit":"BA-5","page":229,"words":["erkannt","erkannt"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-5","page":237,"words":["Erkenntnis"],"sense":"knowing","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-5","page":238,"words":["erkannte"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1894","unit":"BA-5","page":239,"words":["erkenne"],"sense":"recognising","voice":{"ru":"старый философ, которому лекция даёт слово","en":"the old philosopher the lecture gives the word to"}},
+  {"siglum":"BA-1903","unit":"BA-einleitung-1","page":326,"words":["Erkannte"],"sense":"recognising"},
+  {"siglum":"BA-1903","unit":"BA-einleitung-1","page":330,"words":["Erkenntniß"],"sense":"knowing"},
+  {"siglum":"CV-1895","unit":"CV-der-griechische-staat-1","page":618,"words":["Erkenntniß"],"sense":"knowing"},
+  {"siglum":"CV-1895","unit":"CV-der-griechische-staat-1","page":619,"words":["Erkenntniß"],"sense":"knowing"},
+  {"siglum":"CV-1895","unit":"CV-der-griechische-staat-1","page":619,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"CV-1895","unit":"CV-der-griechische-staat-1","page":621,"words":["Erkenntnisse"],"sense":"knowing"},
+  {"siglum":"CV-1895","unit":"CV-der-griechische-staat-1","page":623,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"CV-1895","unit":"CV-der-griechische-staat-1","page":624,"words":["Erkenntnissen"],"sense":"knowing"},
+  {"siglum":"CV-1895","unit":"CV-der-griechische-staat-1","page":626,"words":["erkennen"],"sense":"recognising"},
+  {"siglum":"CV-1896","unit":"CV-homers-wettkampf-1","page":256,"words":["erkannte"],"sense":"recognising"},
+  {"siglum":"CV-1896","unit":"CV-schopenhauerische-philosophie-1","page":422,"words":["Erkennen","Erkennen"],"sense":"knowing"},
+  {"siglum":"CV-1896","unit":"CV-schopenhauerische-philosophie-1","page":423,"words":["erkennen","erkennen"],"sense":"recognising"},
+  {"siglum":"CV-1921","unit":"CV-pathos-der-wahrheit-1","page":155,"words":["erkennt"],"sense":"recognising"},
+  {"siglum":"CV-1921","unit":"CV-pathos-der-wahrheit-1","page":157,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"CV-1921","unit":"CV-pathos-der-wahrheit-1","page":158,"words":["Erkenntniss"],"sense":"knowing"},
+  {"siglum":"CV-1921","unit":"CV-pathos-der-wahrheit-1","page":159,"words":["erkenne"],"sense":"knowing","voice":{"ru":"дельфийское изречение, которое Ницше приводит","en":"the Delphic saying, as Nietzsche cites it"}},
+  {"siglum":"CV-1921","unit":"CV-pathos-der-wahrheit-1","page":160,"words":["Erkennen","erkannt","erkannt","Erkennen"],"sense":"knowing","voice":{"ru":"бесчувственный демон, которому дано слово","en":"an unfeeling demon, given the word"}},
+  {"siglum":"CV-1921","unit":"CV-pathos-der-wahrheit-1","page":160,"words":["erkennendes"],"sense":"knowing"},
   {"siglum":"PHG","unit":"PHG-vorwort-1","page":20,"words":["Erkenntniss"],"sense":"knowing"},
   {"siglum":"PHG","unit":"PHG-1","page":24,"words":["Erkennen"],"sense":"knowing"},
   {"siglum":"PHG","unit":"PHG-1","page":25,"words":["Erkenntniss"],"sense":"knowing"},

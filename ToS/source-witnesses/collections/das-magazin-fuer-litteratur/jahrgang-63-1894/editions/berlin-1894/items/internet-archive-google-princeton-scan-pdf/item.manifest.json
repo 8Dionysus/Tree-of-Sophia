@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.das-magazin-fuer-litteratur.jahrgang-63.berlin-1894.internet-archive-google-princeton-scan-pdf",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.das-magazin-fuer-litteratur.jahrgang-63.berlin-1894",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.f71649237e736818caab489d0b52d4e5562667002e5a37aa500df539798a72f6",
+      "relative_path": "payload/magazin-fuer-litteratur-63-1894.pdf",
+      "original_basename": "bub_gb_820ZAAAAYAAJ.pdf",
+      "media_type": "application/pdf",
+      "byte_size": 103900669,
+      "sha256": "f71649237e736818caab489d0b52d4e5562667002e5a37aa500df539798a72f6",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.magazin-fuer-litteratur-jahrgang-63-1894.internet-archive-google-princeton-scan-pdf.2026-12-26",
+  "rights_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/rights.json",
+  "provenance_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/edition.json",
+    "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-63-1894/editions/berlin-1894/items/internet-archive-google-princeton-scan-pdf/source-metadata-snapshot.json",
+    "https://archive.org/details/bub_gb_820ZAAAAYAAJ"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-unit-page-map.schema.json",
+  "schema_version": "tos_source_unit_page_map_v1",
+  "map_id": "tos.source-unit-page-map.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-musarion-1921-volume-4-preface-1",
+  "work_ref": "tos.work.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+  "expression_ref": "tos.expression.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-musarion-1921-volume-4-preface-1",
+  "edition_ref": "tos.edition.friedrich-nietzsche.gesammelte-werke-band-4.muenchen-musarion-1921",
+  "witness": {
+    "item_ref": "tos.item.friedrich-nietzsche.gesammelte-werke-band-4.muenchen-musarion-1921.internet-archive-toronto-scan-pdf",
+    "file_ref": "tos.file.sha256.13f3e8f803c59faedf06af58e1b67c2bae4f3e00225908074ccecbdc0ba44c87",
+    "container": "paged_file",
+    "inventory_profile": "pdf_pages_v1",
+    "page_count": 476,
+    "inventory": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/resource-inventory.json",
+      "sha256": "e2519a73a6d9c57fcb1645ef53789b7c5ee6ce46a126cf4ad4e5be629b7728e4"
+    },
+    "rights": {
+      "ref": "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/rights.json",
+      "sha256": "241ec4664c866ed4c9de8dfd7348c7c683a503845a18ae887ffa2ef632dd49c2"
+    }
+  },
+  "represented_page_range": {
+    "start_page": 153,
+    "end_page": 160,
+    "basis": "The preface has its title leaf on printed page 139 and runs to page 146."
+  },
+  "source_text_included": false,
+  "method": {
+    "name": "printed-label-reading-on-page-images",
+    "version": "1",
+    "maker_type": "model",
+    "human_repeat_performed": false
+  },
+  "series": [
+    {
+      "series_key": "pathos-der-wahrheit",
+      "series_sequence": 1,
+      "label_kind": "printed_title",
+      "start_page": 153,
+      "end_page": 160,
+      "unit_starts": [
+        {
+          "sequence": 1,
+          "unit_key": "1",
+          "printed_title": "Ueber das Pathos der Wahrheit",
+          "source_page": 153,
+          "printed_page": "139",
+          "anchor_ref": "tos.anchor.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-musarion-1921-volume-4-preface-1.pathos-der-wahrheit.unit-1.source-start-page"
+        }
+      ]
+    }
+  ],
+  "unmapped_parts": [],
+  "summary": {
+    "series_count": 1,
+    "unit_count": 1
+  },
+  "status": "proposed",
+  "review_status": "unreviewed",
+  "review_refs": [],
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/structure/provenance.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.unit-page-map.jsonl",
+  "provenance_event_ref": "tos.event.source-unit-page-map.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.de-musarion-1921-volume-4-preface-1.2026-12-26",
+  "map_version": 1,
+  "supersedes_map_ref": null,
+  "authority_boundary": "Proposed pages on which the printed titles and numbers of this edition stand, read by a model on the page images of one copy. It holds no text of the edition beyond the titles.",
+  "does_not_establish": [
+    "source_text",
+    "exact_line_boundaries",
+    "exact_passage_end_boundaries",
+    "textual_identity",
+    "edition_equivalence",
+    "semantics",
+    "rights_clearance",
+    "canon_promotion"
+  ]
+}

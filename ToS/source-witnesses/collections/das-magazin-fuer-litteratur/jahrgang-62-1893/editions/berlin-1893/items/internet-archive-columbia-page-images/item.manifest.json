@@ -1,0 +1,73 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.das-magazin-fuer-litteratur.jahrgang-62.berlin-1893.internet-archive-columbia-page-images",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.das-magazin-fuer-litteratur.jahrgang-62.berlin-1893",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.f28db863e1d1ffe1d56392a065a9c2f6e83d4fb3c1d46e1ccc5b54a0b5c7939f",
+      "relative_path": "payload/n836.jpg",
+      "original_basename": "n836.jpg",
+      "media_type": "image/jpeg",
+      "byte_size": 4207455,
+      "sha256": "f28db863e1d1ffe1d56392a065a9c2f6e83d4fb3c1d46e1ccc5b54a0b5c7939f",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    },
+    {
+      "file_id": "tos.file.sha256.663c6ecd55a909fcfc548f1df71ecc437b870fe9bef7d9f8e6a4581dda74922a",
+      "relative_path": "payload/n837.jpg",
+      "original_basename": "n837.jpg",
+      "media_type": "image/jpeg",
+      "byte_size": 5131896,
+      "sha256": "663c6ecd55a909fcfc548f1df71ecc437b870fe9bef7d9f8e6a4581dda74922a",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    },
+    {
+      "file_id": "tos.file.sha256.d41a8ac436a328d10580e50ea7349c869f1b69ed2a18519d0a38aa230c166cf1",
+      "relative_path": "payload/n838.jpg",
+      "original_basename": "n838.jpg",
+      "media_type": "image/jpeg",
+      "byte_size": 5277510,
+      "sha256": "d41a8ac436a328d10580e50ea7349c869f1b69ed2a18519d0a38aa230c166cf1",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    },
+    {
+      "file_id": "tos.file.sha256.dbfccce33209bec90c6c0aea7929097edf91f6628a302b2c950aef592148a2b4",
+      "relative_path": "payload/n839.jpg",
+      "original_basename": "n839.jpg",
+      "media_type": "image/jpeg",
+      "byte_size": 5570420,
+      "sha256": "dbfccce33209bec90c6c0aea7929097edf91f6628a302b2c950aef592148a2b4",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    },
+    {
+      "file_id": "tos.file.sha256.80f92b4137b36bd02d23692e6d148f4aaf8cb736a698425b4bb6c1a2f56a6ea7",
+      "relative_path": "payload/n840.jpg",
+      "original_basename": "n840.jpg",
+      "media_type": "image/jpeg",
+      "byte_size": 5157272,
+      "sha256": "80f92b4137b36bd02d23692e6d148f4aaf8cb736a698425b4bb6c1a2f56a6ea7",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.magazin-fuer-litteratur-jahrgang-62-1893.internet-archive-columbia-page-images.2026-12-26",
+  "rights_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/rights.json",
+  "provenance_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/edition.json",
+    "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/source-metadata-snapshot.json",
+    "https://archive.org/details/ldpd_11897896_062"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

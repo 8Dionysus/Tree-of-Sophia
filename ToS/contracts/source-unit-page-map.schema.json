@@ -275,7 +275,7 @@
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "unitKey": {
-      "description": "A printed number, with its letter where the edition adds one (65a). In a series of printed titles it is the place of the title in the series, counted from 1.",
+      "description": "A printed number, with its letter where the edition adds one (65a). In a series of printed titles it is the place of the title in the series, counted from 1, or counted on from the map the series continues.",
       "type": "string",
       "pattern": "^[1-9][0-9]*[a-z]?$"
     },
@@ -375,6 +375,18 @@
           "description": "The last page that carries text of the series.",
           "$ref": "#/$defs/page"
         },
+        "continues_map_ref": {
+          "description": "The map of another Item in which this series begins, as with an essay that a journal prints across two volumes. The units are counted on from there.",
+          "$ref": "#/$defs/tosId"
+        },
+        "instalments": {
+          "description": "For a series printed with other matter between its parts, as in a journal: every run of pages that carries it, in order. Without this list the series fills its pages from first to last.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/instalment"
+          }
+        },
         "unit_starts": {
           "type": "array",
           "minItems": 1,
@@ -443,6 +455,54 @@
         }
       ]
     },
+    "instalment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_page",
+        "end_page",
+        "printed_page"
+      ],
+      "properties": {
+        "start_page": {
+          "$ref": "#/$defs/page"
+        },
+        "end_page": {
+          "description": "The last page of this run that carries text of the series.",
+          "$ref": "#/$defs/page"
+        },
+        "printed_page": {
+          "description": "The number the edition gives the page or column on which this run begins.",
+          "$ref": "#/$defs/printedPage"
+        },
+        "resumes_unit_key": {
+          "description": "The unit whose text goes on here after a break. A run without it opens with the head of a unit.",
+          "$ref": "#/$defs/unitKey"
+        },
+        "issue": {
+          "description": "The issue that carries this run, by the date it prints, and by its number where it prints one.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date"
+          ],
+          "properties": {
+            "number": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12][0-9]|3[01]))?)?$"
+            }
+          }
+        }
+      }
+    },
+    "printedPage": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*|[IVXLC]+)$"
+    },
     "unitStart": {
       "type": "object",
       "additionalProperties": false,
@@ -474,9 +534,8 @@
           "$ref": "#/$defs/fileId"
         },
         "printed_page": {
-          "description": "The page number of the edition, arabic or roman, also where a page leaves it out.",
-          "type": "string",
-          "pattern": "^(?:[1-9][0-9]*|[IVXLC]+)$"
+          "description": "The page number of the edition, arabic or roman, also where a page leaves it out. An edition that numbers its columns gives the column.",
+          "$ref": "#/$defs/printedPage"
         },
         "anchor_ref": {
           "$ref": "#/$defs/tosId"

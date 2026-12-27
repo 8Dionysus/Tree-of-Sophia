@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.die-zukunft.band-10.berlin-o-haering-1895.internet-archive-google-michigan-scan-pdf",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.die-zukunft.band-10.berlin-o-haering-1895",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.bf8ccf8b16a5952574b1505f34390ee93104feb84ae52d10550cf9593ab3e6e9",
+      "relative_path": "payload/die-zukunft-10-1895.pdf",
+      "original_basename": "diezukunft16hardgoog.pdf",
+      "media_type": "application/pdf",
+      "byte_size": 31161528,
+      "sha256": "bf8ccf8b16a5952574b1505f34390ee93104feb84ae52d10550cf9593ab3e6e9",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.die-zukunft-band-10-1895.internet-archive-google-michigan-scan-pdf.2026-12-26",
+  "rights_ref": "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/rights.json",
+  "provenance_ref": "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/edition.json",
+    "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/source-metadata-snapshot.json",
+    "https://archive.org/details/diezukunft16hardgoog"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}

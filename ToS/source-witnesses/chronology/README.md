@@ -51,6 +51,10 @@ beside the `provenance.jsonl` of its own event.
   holds two Works read from page images of the Austrian National Library:
   *Die Philosophie im tragischen Zeitalter der Griechen* and *Über Wahrheit und
   Lüge im aussermoralischen Sinne*, both from volume X of the works, 1896.
+- The batch of [2026-12-26-in-parts](friedrich-nietzsche/first-publication/2026-12-26-in-parts/work-chronology-claims.jsonl)
+  holds two Works that came out part by part: *Über die Zukunft unserer
+  Bildungsanstalten*, in twelve issues of a journal, and *Fünf Vorreden zu fünf
+  ungeschriebenen Büchern*, in three volumes from 1895 to 1921.
 
 A later batch names one maker, the same in the event and in every claim. Each
 claim cites:
@@ -68,6 +72,12 @@ same file. The check confirms that these claims exist and agree. Whether the
 edition is the first, and whether the page was read correctly, stays a matter
 of review.
 
+A Work first printed in parts has a `staged_sequence`: the date runs from the
+first part to the last, and every stage names the Edition that printed the part.
+An issue of a journal is dated by an `official_publication_on` claim beside the
+Edition of the volume, with the date at the head of the issue
+([TOS-D-0114](../../../docs/decisions/TOS-D-0114-works-first-printed-in-parts.md)).
+
 A later edition can add parts to a Work, as the 1887 edition of *Die fröhliche
 Wissenschaft* added a preface, a fifth book and songs. The Work keeps its claim
 and its date. The later Edition says in its own `publication-claims.jsonl` which
@@ -80,7 +90,9 @@ which the claim's warning names.
 
 A first print that others prepared without the author has an editorial posture:
 `author_lifetime_editorial_public` while the author lived,
-`posthumous_editorial_public` after the author's death. *Nietzsche contra Wagner*
+`posthumous_editorial_public` after the author's death, and
+`author_lifetime_and_posthumous_editorial_public` when the parts of one Work came
+out on both sides of it. *Nietzsche contra Wagner*
 came out in 1895, when Nietzsche was ill; an earlier print that was never sold is
 named in the claim's warning.
 

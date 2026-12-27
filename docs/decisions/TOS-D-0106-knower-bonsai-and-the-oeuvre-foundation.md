@@ -228,6 +228,22 @@ own, and the date stays a statement of the edition. Two parts had stood in a jou
 before. The Tree does not hold those issues, so the work keeps the date of the whole
 and the claim's warning names them.
 
+### The lectures on education and the *Fünf Vorreden* (2026-12-26)
+
+Both works first came out in parts
+([TOS-D-0114](TOS-D-0114-works-first-printed-in-parts.md)): the lectures in eleven issues
+of a journal from December 1893 to May 1894, the prefaces in 1895, 1896 and 1921. The
+stand lists the editions that printed a work this way as its `prints`. A print has its
+own witness, date and address file, as a stratum has. The two stay apart, because the
+prints together are the first publication of the work, and a stratum is what a later
+edition added to a work already in print. The planned introduction to the lectures, first
+printed in 1903, is such a stratum.
+
+A lecture that several issues carry is one unit, addressed in the print it began in. A
+reader of a place needs the pages of every issue, so the check of the reading takes each
+run of pages from the Tree's map. The two works add 12 units. The stand has 3246, and
+twenty-eight works and parts are dated.
+
 ## Options Considered
 
 Planting the core of the thought straight from a search for *Erkennende* would
@@ -374,6 +390,16 @@ of the 38 are cited from Schopenhauer, Kant, African Spir and the saying of Delp
 words that only recognise, the cited ones and the words broken by the end of a page were
 compared with the page images. The record now holds 600 places with 806 words.
 
+The lectures and the prefaces were read on the same day in the prints of 1893, 1894, 1895,
+1896, 1903 and 1921, with two passes and, where a file has one, its text layer. The
+Fraktur of the journals is read badly: both passes missed four words. Two other texts in
+Antiqua, both in the volume of 1896, showed them: the reprint of the lectures, and an
+earlier version of the preface on the Greek state. All 48 words were then compared with the
+page images. The lectures with their introduction add 21 places with 27 words, of which 12
+name knowing. The prefaces add 16 places with 21 words, of which 14 name knowing. In the
+lectures a philosopher, his companion and the narrator speak, and the record says whose
+word each is. It now holds 637 places with 854 words.
+
 Two words of these texts had first been missed: one was broken by the end of a page, the
 other had a stray mark after its hyphen. The rule that joins broken words was made
 stricter and run once more over the recognition of the earlier first editions. It found
@@ -386,7 +412,10 @@ before had put its first place. The earlier *Historie* (1) has a participle besi
 another noun, as have *Vermischte Meinungen* (98, 170), where it belongs to wisdom
 and not to a person; the *Erkenner* belongs to the Shadow's speech that opens *Der
 Wanderer*. *Geburt*, *David Strauss* and *Schopenhauer als Erzieher* name only
-knowledge and the act, and so do the two unpublished texts of about 1873.
+knowledge and the act, and so do the two unpublished texts of about 1873 and the lectures.
+The first of the *Fünf Vorreden*, written in 1872 and printed in 1921, has the participle
+beside another noun: man as an animal that knows. By the time of writing it is the earliest
+of these places.
 *Menschliches* I (1878), read after them, stands between
 the two: the figure is a person twice (107, 252) and five times a participle
 beside another noun (18, a quotation; 32, 251, 254, 618). Of the mapped works *Die
@@ -395,8 +424,7 @@ sections, one of them beside another noun (107). Its parts of 1887 add six in fi
 sections (343, 344, 351, 355, 380). *Der Antichrist* names a person twice (13, 38),
 the second time counting Nietzsche among all who know. Of the books Nietzsche
 put on sale, only the preface to the second volume of *Menschliches* is unread. Of those
-he left unpublished, the lectures, the *Fünf Vorreden* and the smaller early pieces are
-unread, and the notebooks have no first editions. No person has reviewed the reading.
+he left unpublished, the smaller early pieces are unread, and the notebooks have no first editions. No person has reviewed the reading.
 
 ## Source Surfaces
 
@@ -407,7 +435,8 @@ unread, and the notebooks have no first editions. No person has reviewed the rea
   twenty mapped first editions, from *Geburt der Tragödie* (1872) to *Ecce homo*
   (1908), and of the later editions of *Die Geburt der Tragödie* (1886),
   *Menschliches, Allzumenschliches* I (1886), *Morgenröthe* (1887) and
-  *Die fröhliche Wissenschaft* (1887),
+  *Die fröhliche Wissenschaft* (1887), of the first prints of the lectures on education
+  (1893, 1894, 1903) and of the *Fünf Vorreden* (1895, 1896, 1921),
   `bonsai/zarathustra/witnesses.json`
 - `bonsai/review/knower/`
 - `bonsai/CORE.md`, `bonsai/README.md`

@@ -1,0 +1,460 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/material-discovery-record.schema.json",
+  "schema_version": "tos_material_discovery_record_v1",
+  "discovery_id": "tos.discovery.ueber-die-zukunft-unserer-bildungsanstalten-first-prints.2026-12-26",
+  "protocol_ref": "ToS/source-witnesses/discovery/DISCOVERY_PROTOCOL.md",
+  "target": {
+    "target_kind": "edition",
+    "known_tos_refs": [
+      "tos.agent.friedrich-nietzsche"
+    ],
+    "description": "The first prints of Über die Zukunft unserer Bildungsanstalten: the lectures and the preface in Das Magazin für Litteratur, 1893 and 1894, and the planned introduction in volume IX of the works, 1903. The Tree did not hold the Work.",
+    "required_properties": [
+      "every issue that prints a part",
+      "head of the issue or title page visible in the scan",
+      "exact file identity",
+      "declared rights of the images"
+    ],
+    "acceptable_substitutions": [
+      "another copy of the same volume with visible heads of the issues"
+    ],
+    "formats": [
+      "metadata",
+      "JPEG",
+      "PDF"
+    ],
+    "languages": [
+      "de"
+    ],
+    "purpose_ref": "ToS/contracts/first-publication-chronology.schema.json"
+  },
+  "channels": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "sequence": 1,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German National Library, authority file (GND)",
+      "endpoint_url": "https://services.dnb.de/sru/authorities",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, RDFxml",
+      "exact_query": "WOE=\"Zukunft unserer Bildungsanstalten\" and BBG=Tu*",
+      "queried_at": "2026-12-26T18:42:28Z",
+      "elapsed_seconds": 0.861652,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.gnd-4676251-6",
+          "rank": 1,
+          "title_as_displayed": "Über die Zukunft unserer Bildungsanstalten",
+          "result_url": "https://d-nb.info/gnd/4676251-6",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "GND",
+              "value": "4676251-6"
+            }
+          ],
+          "available_formats": [
+            "RDF/XML"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The record of the work itself.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-zdb",
+      "sequence": 2,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "German union catalogue of serials (ZDB), served by the German National Library",
+      "endpoint_url": "https://services.dnb.de/sru/zdb",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, MARC21-xml",
+      "exact_query": "tit=\"Magazin für Litteratur\"",
+      "queried_at": "2026-12-26T18:42:28Z",
+      "elapsed_seconds": 0.963244,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.dnb-012721921",
+          "rank": 1,
+          "title_as_displayed": "Das Magazin für Litteratur",
+          "result_url": "https://d-nb.info/012721921",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "DNB",
+              "value": "012721921"
+            },
+            {
+              "scheme": "ZDB",
+              "value": "515214-8"
+            }
+          ],
+          "available_formats": [
+            "MARC21-xml"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The record of the journal under the name it bore from October 1890 to March 1905.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-b3kat",
+      "sequence": 3,
+      "channel_type": "national-catalog",
+      "role": "originating-record",
+      "source_name": "B3Kat, union catalogue of Bavaria, Berlin and Brandenburg",
+      "endpoint_url": "http://bvbr.bib-bvb.de:5661/bvb01sru",
+      "interface_type": "api",
+      "interface_version": "SRU 1.1, marcxml",
+      "exact_query": "marcxml.creator=nietzsche and marcxml.date=1903; marcxml.creator=nietzsche and marcxml.date=1896",
+      "queried_at": "2026-12-26T18:42:29Z",
+      "elapsed_seconds": 36.782099,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.b3kat-bv025971738",
+          "rank": 1,
+          "title_as_displayed": "Nietzsche's Werke, 9 = Abth. 2, Nachgelassene Werke ; Bd. 1, 1903",
+          "result_url": "https://lod.b3kat.de/title/BV025971738",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV025971738"
+            }
+          ],
+          "available_formats": [
+            "MARC21-xml"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The record of the second edition of volume IX: Leipzig, C. G. Naumann, 1903, XXI and 474 pages.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.b3kat-bv013545234",
+          "rank": 2,
+          "title_as_displayed": "Nietzsche's Werke, 9 = Abth. 2, Nachgelassene Werke ; Bd. 1, 1896",
+          "result_url": "https://lod.b3kat.de/title/BV013545234",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "B3Kat",
+              "value": "BV013545234"
+            }
+          ],
+          "available_formats": [
+            "MARC21-xml"
+          ],
+          "declared_rights": {
+            "statement": "CC0 1.0",
+            "scope": "metadata",
+            "evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "metadata-only",
+          "machine_interface": "api",
+          "decision": "reject",
+          "rationale": "The volume reprints the lectures and the preface after the journal. It holds nothing of this Work that was not in print before, apart from another version of the preface, which belongs to the Fünf Vorreden.",
+          "acquisition": {
+            "downloaded": false,
+            "acquired_at": null,
+            "byte_size": null,
+            "sha256": null,
+            "event_ref": null
+          },
+          "snapshot": {
+            "state": "not-captured",
+            "format": null,
+            "sha256": null,
+            "reason": "The fields used are restated in this record; the answer itself was not kept in the Tree."
+          }
+        }
+      ]
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "sequence": 4,
+      "channel_type": "open-library",
+      "role": "digital-object-record",
+      "source_name": "Internet Archive metadata API",
+      "endpoint_url": "https://archive.org/metadata/",
+      "interface_type": "api",
+      "interface_version": "Metadata API as served 2026-12-26",
+      "exact_query": "ldpd_11897896_062; bub_gb_820ZAAAAYAAJ; in.ernet.dli.2015.362314",
+      "queried_at": "2026-12-26T18:42:29Z",
+      "elapsed_seconds": 7.295435,
+      "result_order_preserved": true,
+      "results": [
+        {
+          "result_id": "tos-discovery-result.internet-archive-ldpd-11897896-062",
+          "rank": 1,
+          "title_as_displayed": "Das Magazin: monatsschrift für literatur, kunst und kultur",
+          "result_url": "https://archive.org/details/ldpd_11897896_062",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Internet Archive identifier",
+              "value": "ldpd_11897896_062"
+            },
+            {
+              "scheme": "ARK",
+              "value": "ark:/13960/t4qk22s05"
+            }
+          ],
+          "available_formats": [
+            "PDF",
+            "JPEG 2000",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": "https://archive.org/metadata/ldpd_11897896_062",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The issue prints the first part of the first lecture. A note by the journal says that Nietzsche's sister here begins to bring his unpublished writings to print. No earlier print is known.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-26T02:47:06Z",
+            "byte_size": 25344553,
+            "sha256": "d84ad5680b9280676f57261c1e0f682326f511910252f8e50f8247a88f555f68",
+            "event_ref": "tos.event.acquisition.magazin-fuer-litteratur-jahrgang-62-1893.internet-archive-columbia-page-images.2026-12-26"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "ad7047d556b2dfc1640852b5cc8e96d2a4aafefcea6eb56b70be2c3aa1bd9f65",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page. The digest of the acquisition is that of the Item's fixity list."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.internet-archive-bub-gb-820zaaaayaaj",
+          "rank": 2,
+          "title_as_displayed": "Das Magazin für Literatur",
+          "result_url": "https://archive.org/details/bub_gb_820ZAAAAYAAJ",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Internet Archive identifier",
+              "value": "bub_gb_820ZAAAAYAAJ"
+            },
+            {
+              "scheme": "ARK",
+              "value": "ark:/13960/t9t17tv39"
+            }
+          ],
+          "available_formats": [
+            "PDF",
+            "JPEG 2000",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": "Public Domain Mark 1.0",
+            "scope": "digital-object",
+            "evidence_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The volume prints the end of the first lecture, the four others and the preface for the first time. The editor of the works, Fritz Koegel, names these issues in 1896 as the earlier print, but leaves out no. 15.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-26T18:12:23Z",
+            "byte_size": 103900669,
+            "sha256": "f71649237e736818caab489d0b52d4e5562667002e5a37aa500df539798a72f6",
+            "event_ref": "tos.event.acquisition.magazin-fuer-litteratur-jahrgang-63-1894.internet-archive-google-princeton-scan-pdf.2026-12-26"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "7f1b7802b12b3f15e645d5948a3cf6750fe3683cce017a616704c7c94061ae6c",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page. The digest of the acquisition is that of the file."
+          }
+        },
+        {
+          "result_id": "tos-discovery-result.internet-archive-in-ernet-dli-2015-362314",
+          "rank": 3,
+          "title_as_displayed": "Nachgelaffene Werke Band I X",
+          "result_url": "https://archive.org/details/in.ernet.dli.2015.362314",
+          "originating_record_url": null,
+          "identifiers": [
+            {
+              "scheme": "Internet Archive identifier",
+              "value": "in.ernet.dli.2015.362314"
+            },
+            {
+              "scheme": "ARK",
+              "value": "ark:/13960/t2b90jr8w"
+            }
+          ],
+          "available_formats": [
+            "PDF",
+            "JPEG 2000",
+            "metadata"
+          ],
+          "declared_rights": {
+            "statement": null,
+            "scope": "unknown",
+            "evidence_url": "https://archive.org/metadata/in.ernet.dli.2015.362314",
+            "tos_conclusion": "evidence-only-not-a-rights-conclusion"
+          },
+          "availability": "open-download",
+          "machine_interface": "api",
+          "decision": "select",
+          "rationale": "The volume prints the introduction Nietzsche planned for the lectures. The journal of 1893 and 1894 does not have it, and volume IX of 1896 does not have it either. Whether the biography by Nietzsche's sister, volume II 1 of 1897, quotes it was not searched, because that scan has no text.",
+          "acquisition": {
+            "downloaded": true,
+            "acquired_at": "2026-12-26T18:15:04Z",
+            "byte_size": 34094217,
+            "sha256": "ecf599c2df52258ced2256134742aec28766d118dd155a8b20fe4ce0fae34e6c",
+            "event_ref": "tos.event.acquisition.nietzsches-werke-band-9-naumann-1903.internet-archive-dli-osmania-scan-pdf.2026-12-26"
+          },
+          "snapshot": {
+            "state": "captured",
+            "format": "static-snapshot",
+            "sha256": "4f87ebc010f3cb3115e7f77fffeb47f3772e2e2dbbd975d4aed1cdaca2512b07",
+            "reason": "A short snapshot of the metadata and the declared rights lies beside the Item; it holds no source text beyond the title page. The digest of the acquisition is that of the file."
+          }
+        }
+      ]
+    }
+  ],
+  "channel_comparison": [
+    {
+      "channel_id": "channel-dnb-authority",
+      "completeness": "adequate",
+      "metadata_precision": "limited",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.861652,
+      "notes": "Two records. The second is that of the Fünf Vorreden and is not listed. The record gives 1964 as the year of publication, which is a later edition: the journal carries the text seventy years earlier."
+    },
+    {
+      "channel_id": "channel-zdb",
+      "completeness": "strong",
+      "metadata_precision": "adequate",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 0.963244,
+      "notes": "Two records: the printed journal and its digital copy at one library. The second is not listed."
+    },
+    {
+      "channel_id": "channel-b3kat",
+      "completeness": "adequate",
+      "metadata_precision": "strong",
+      "rights_clarity": "strong",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 36.782099,
+      "notes": "Eleven records for 1903 and eight for 1896. Only the two editions of volume IX are listed. Neither year brings a separate edition of the lectures."
+    },
+    {
+      "channel_id": "channel-internet-archive",
+      "completeness": "adequate",
+      "metadata_precision": "limited",
+      "rights_clarity": "limited",
+      "machine_interface_quality": "strong",
+      "human_minutes": 0,
+      "machine_seconds": 7.295435,
+      "notes": "Three known identifiers. The titles and dates of the records are poor: the volume of 1894 is dated 1890, and the volume of 1903 has a misread title. The title pages and the heads of the issues decide."
+    }
+  ],
+  "selected_result_ids": [
+    "tos-discovery-result.gnd-4676251-6",
+    "tos-discovery-result.dnb-012721921",
+    "tos-discovery-result.b3kat-bv025971738",
+    "tos-discovery-result.internet-archive-ldpd-11897896-062",
+    "tos-discovery-result.internet-archive-bub-gb-820zaaaayaaj",
+    "tos-discovery-result.internet-archive-in-ernet-dli-2015-362314"
+  ],
+  "rejected_result_ids": [
+    "tos-discovery-result.b3kat-bv013545234"
+  ],
+  "rights_inference_from_availability_prohibited": true,
+  "general_web_search_is_last_resort": true,
+  "technical_access_bypass_used": false,
+  "maker": {
+    "maker_type": "model",
+    "agent_ref": "model:claude-opus-5-6"
+  },
+  "started_at": "2026-12-26T02:46:33Z",
+  "ended_at": "2026-12-26T18:42:29Z",
+  "status": "reconciled",
+  "provenance_event_refs": [
+    "tos.event.discovery.ueber-die-zukunft-unserer-bildungsanstalten-first-prints.2026-12-26"
+  ],
+  "record_version": 1,
+  "supersedes_discovery_ref": null
+}

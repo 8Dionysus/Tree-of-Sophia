@@ -189,9 +189,11 @@ the members by the row IDs the registers already use.
 
 ## A core of a thought
 
-Version 0, 2026-12-07: the foundation only. Instance:
-[`knower/oeuvre.json`](knower/oeuvre.json) — Nietzsche's *der Erkennende*
-([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md)).
+Version 1, 2026-12-26. Instance: [`knower/thought.json`](knower/thought.json) —
+Nietzsche's *der Erkennende*, grown on the foundation
+[`knower/oeuvre.json`](knower/oeuvre.json)
+([TOS-D-0106](../docs/decisions/TOS-D-0106-knower-bonsai-and-the-oeuvre-foundation.md),
+[TOS-D-0115](../docs/decisions/TOS-D-0115-core-of-a-thought.md)).
 
 The core of a work measures one work, the core of a field one question across
 many authors. A core of a thought follows one thought of one author through
@@ -218,6 +220,27 @@ is drawn from it: the author's whole oeuvre as a reference edition divides it.
 | Ring | state (`declared`, `gap`, `excluded`), note, the sigla of a declared ring | a gap says what is missing; an exclusion says why | — |
 | Addresses | the units of one work or group in order, read from one observed page or from a Tree record (a structure map of a held witness), with its digest | units belong to their work or group; fragments keep the edition's order; for the Knower, a witness of the Tree is a first edition, of the work or of a stratum (TOS-D-0106) | text unit locator |
 
+On the foundation stands the core:
+
+| Object | Minimal data | Invariants | Tree type |
+| --- | --- | --- | --- |
+| Concept | id, title, terms of the original, the question it asks, what joins a conception to it | one; the continuity is a mark in the place's own words | crosscutting concept |
+| Circle | the class of the seed's words it takes, its basis, its places, the books read that have none | every place has a conception or the reason it has none; where the thought goes silent is a result of the reading | — |
+| Conception | place, voice, dating, the years it was written in, formula (whole sentences of the first edition), thesis, status, reading, admission | one per place; the thesis is one line; the order and the years come from the oeuvre | conception |
+| Link | from the later place to the earlier, relation and verb, in what respect they are compared, what became different, status, reading, admission | leads only backwards in time; on the map only between two conceptions on the map | the registry's `conception-*` |
+
+**Time.** A place has two dates. `dating` is its first print, a claim of the
+Tree. `written` is the interval the records leave for its writing: the years of
+the work's branch, cut off by the first print; the year the first print itself
+names, where it names one; for a part added in a later edition, the branch
+whose years hold that edition. The core is ordered by `written`. Two works
+written in the same years keep the order of their first prints and then that of
+the edition, which is an arrangement and no claim.
+
+**Voice.** `author` is the author speaking in the first person or without a
+mask. `figure` names whoever the author lets speak: Zarathustra, Life whose
+speech Zarathustra reports, the Shadow. A figure's thesis is the figure's.
+
 **Growth.** The foundation first, then the witnesses of the works (for the
 Knower, the first editions the Tree holds and the Tree's claims of first
 publication, which also date the works), then the addresses of units from those
@@ -226,7 +249,10 @@ operator sets or asks the stand to set, read one by one. The reading says whethe
 the word names the thought or only shares its form, whose voice speaks, and which
 earlier work of the author the place quotes: a quotation returns an older place
 and is not a new one. Only a place read in the original enters as a conception,
-with the voice that says it and its dating.
+with the voice that says it and its dating. The maker's claims and the readers'
+verdicts are kept apart in the review folder; the reader gets the places and the
+claims, and no reasons. A `revise` verdict carries the corrected text, which
+stands in the core, while the maker's version stays in its record.
 
 ## Subject, claim and representation
 

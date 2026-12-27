@@ -1,0 +1,116 @@
+{
+  "schema_version": "tos_source_metadata_snapshot_v1",
+  "captured_at": "2026-12-26T18:42:29Z",
+  "capture_method": {
+    "maker_type": "mixed",
+    "name": "Internet Archive metadata, catalogue records and a reading of the scan pages",
+    "version": "curl 8.21.0; Python 3.15.3; Pillow; Poppler 26.08.0"
+  },
+  "target": "Das Magazin für Litteratur, 63. Jahrgang, Berlin 1894",
+  "work_authority": {
+    "source": "German National Library, GND",
+    "record_url": "https://d-nb.info/gnd/4676251-6",
+    "gnd": "4676251-6",
+    "metadata_license": "CC0 1.0"
+  },
+  "internet_archive_record": {
+    "identifier": "bub_gb_820ZAAAAYAAJ",
+    "identifier_ark": "ark:/13960/t9t17tv39",
+    "item_page_url": "https://archive.org/details/bub_gb_820ZAAAAYAAJ",
+    "metadata_url": "https://archive.org/metadata/bub_gb_820ZAAAAYAAJ",
+    "metadata_response_sha256": "805493e329bc94a3dd231d57b83f9b4ed7ad34daebc26998624cbbcd6273a100",
+    "public_date": "2014-09-30 20:53:37",
+    "title": "Das Magazin für Literatur",
+    "date_as_catalogued": "1890",
+    "contributor": "Princeton University",
+    "image_count": 850,
+    "declared_source": "http://books.google.com/books?id=820ZAAAAYAAJ&hl=&source=gbs_api",
+    "declared_rights": "Public Domain Mark 1.0",
+    "declared_rights_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "file_name": "bub_gb_820ZAAAAYAAJ.pdf",
+    "download_url": "https://archive.org/download/bub_gb_820ZAAAAYAAJ/bub_gb_820ZAAAAYAAJ.pdf",
+    "byte_size": 103900669,
+    "sha1": "ae6483d5595fae785108ebd817682a2dffe9c2a6",
+    "local_size_match": true,
+    "local_sha1_match": true,
+    "page_count": 850,
+    "mime_type": "application/pdf"
+  },
+  "copy_in_hand": {
+    "library": "Princeton University Library",
+    "library_evidence": "bookplate on scan page 2 and contributor field of the Internet Archive's record"
+  },
+  "files_held": {
+    "files": 1,
+    "byte_size": 103900669,
+    "media_type": "application/pdf",
+    "sha256": "f71649237e736818caab489d0b52d4e5562667002e5a37aa500df539798a72f6"
+  },
+  "title_page_as_read": {
+    "scan_page": 5,
+    "what_it_is": "Title page",
+    "lines": [
+      "Das Magazin für Litteratur",
+      "Begründet von Joseph Lehmann.",
+      "Dreiundsechzigster Jahrgang.",
+      "Herausgegeben von Otto Neumann-Hofer.",
+      "Berlin.",
+      "Union Deutsche Verlagsgesellschaft",
+      "1894."
+    ],
+    "year": "1894",
+    "year_read_from": "title page"
+  },
+  "issues_as_read": [
+    {
+      "number": "1",
+      "date": "1894-01-06"
+    },
+    {
+      "number": "2",
+      "date": "1894-01-13"
+    },
+    {
+      "number": "3",
+      "date": "1894-01-20"
+    },
+    {
+      "number": "4",
+      "date": "1894-01-27"
+    },
+    {
+      "number": "5",
+      "date": "1894-02-03"
+    },
+    {
+      "number": "6",
+      "date": "1894-02-10"
+    },
+    {
+      "number": "9",
+      "date": "1894-03-03"
+    },
+    {
+      "number": "13",
+      "date": "1894-03-31"
+    },
+    {
+      "number": "14",
+      "date": "1894-04-07"
+    },
+    {
+      "number": "15",
+      "date": "1894-04-14"
+    },
+    {
+      "number": "19",
+      "date": "1894-05-12"
+    }
+  ],
+  "layout": {
+    "scan_page_of_a_column": "12 + (column - 1) / 2, rounded down",
+    "columns_to_a_page": 2,
+    "missing_printed_pages": "not examined for the whole volume"
+  },
+  "limits": "The title page, the heads of the issues and the layout were read by a model. No page image and no text of the work is kept here."
+}

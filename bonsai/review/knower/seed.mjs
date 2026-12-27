@@ -46,17 +46,28 @@ export const READING_SCHEMA='tos.bonsai.review.seed-reading.v1';
 export const seedReading=()=>read(join(HERE,'seed-reading.json'));
 
 /**
- * The Tree's structure map behind an address file, named by a work's siglum or a stratum's key (`FW-1887`): the
- * scan it reads, the page each unit of the edition starts on, in order, and the units the file addresses. A
- * stratum's edition has more units than the stratum, and the next unit of the edition still ends the one before.
+ * The Tree's structure map behind an address file, named by a work's siglum or the key of a print or a stratum
+ * (`BA-1894`, `FW-1887`): the scan it reads, the page each unit of the edition starts on, in order, with the last page
+ * of its series where the map gives one, and the units the file addresses. A stratum's edition has more units than
+ * the stratum, and the next unit of the edition still ends the one before. Where a series comes in instalments, a unit
+ * stands once for every run that carries it, and a unit begun in an earlier volume counts as addressed: the address is there.
  * A scan is one file, named by its SHA-256, or a set of page images, named by the SHA-256 of their inventory.
  */
 export function mappedStarts(key){
   const {siglum,source,units}=read(join(KNOWER,'addresses',`${key}.json`)),map=read(join(ROOT,source.tree.path));
+  const resumed=[];
   const starts=map.unit_starts?map.unit_starts.map(unit=>[`${siglum}-${unit.unit_key}`,unit.pdf_page])
-    :map.series.flatMap(series=>series.unit_starts.map(unit=>[[siglum,...(series.series_key==='main'?[]:[series.series_key]),unit.unit_key].join('-'),unit.source_page]));
+    :map.series.flatMap(series=>{
+      const key=unit=>[siglum,...(series.series_key==='main'?[]:[series.series_key]),unit].join('-'),runs=series.instalments??[series];
+      return runs.flatMap(run=>{
+        const inside=series.unit_starts.filter(unit=>!series.instalments||(unit.source_page>=run.start_page&&unit.source_page<=run.end_page)).map(unit=>[key(unit.unit_key),unit.source_page,run.end_page]);
+        if(!run.resumes_unit_key)return inside;
+        resumed.push(key(run.resumes_unit_key));
+        return [[key(run.resumes_unit_key),run.start_page,run.end_page],...inside];
+      });
+    });
   const witness=map.scan_file??map.address_witness??map.witness;
-  return {scan:witness.file_sha256??witness.file_ref?.replace('tos.file.sha256.','')??witness.inventory.sha256,starts,addressed:new Set(units)};
+  return {scan:witness.file_sha256??witness.file_ref?.replace('tos.file.sha256.','')??witness.inventory.sha256,starts,addressed:new Set([...units,...resumed])};
 }
 
 /**
@@ -88,9 +99,9 @@ export function readingIssues(reading,{starts=mappedStarts,sigla=Object.keys(rea
     seen.add(key);
     if(!place.unit===!place.piece){problems.push(`${at}: needs either a unit or the heading of an unnumbered piece`);continue;}
     if(place.piece)continue;
-    const order=maps[place.siglum].starts,k=order.findIndex(([unit])=>unit===place.unit);
-    if(k<0||maps[place.siglum].addressed?.has(place.unit)===false)problems.push(`${at}: the unit is not addressed`);
-    else if(order[k][1]>place.page||order[k+1]?.[1]<place.page)problems.push(`${at}: the unit does not stand on this page`);
+    const order=maps[place.siglum].starts,stands=([unit,from,to=Infinity],k)=>unit===place.unit&&from<=place.page&&place.page<=to&&!(order[k+1]?.[1]<place.page);
+    if(!order.some(([unit])=>unit===place.unit)||maps[place.siglum].addressed?.has(place.unit)===false)problems.push(`${at}: the unit is not addressed`);
+    else if(!order.some(stands))problems.push(`${at}: the unit does not stand on this page`);
   }
   return problems;
 }

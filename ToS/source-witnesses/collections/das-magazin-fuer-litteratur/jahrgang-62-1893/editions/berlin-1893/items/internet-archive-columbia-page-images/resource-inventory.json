@@ -1,0 +1,133 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-resource-inventory.schema.json",
+  "schema_version": "tos_source_resource_inventory_v1",
+  "item_id": "tos.item.das-magazin-fuer-litteratur.jahrgang-62.berlin-1893.internet-archive-columbia-page-images",
+  "generated_from_manifest_ref": "ToS/source-witnesses/collections/das-magazin-fuer-litteratur/jahrgang-62-1893/editions/berlin-1893/items/internet-archive-columbia-page-images/item.manifest.json",
+  "inventory_authority": "mechanical_metadata_only",
+  "source_text_included": false,
+  "files": [
+    {
+      "file_id": "tos.file.sha256.f28db863e1d1ffe1d56392a065a9c2f6e83d4fb3c1d46e1ccc5b54a0b5c7939f",
+      "file_sha256": "f28db863e1d1ffe1d56392a065a9c2f6e83d4fb3c1d46e1ccc5b54a0b5c7939f",
+      "media_type": "image/jpeg",
+      "profile": "jpeg_page_v1",
+      "summary": {
+        "resource_count": 1,
+        "page_count": 1,
+        "distinct_page_geometry_count": 1
+      },
+      "resources": [
+        {
+          "resource_id": "image-page-0001",
+          "resource_kind": "image_page",
+          "locator": {
+            "page_index": 1,
+            "width_pixels": 4917,
+            "height_pixels": 6874
+          },
+          "structural_role": "page"
+        }
+      ]
+    },
+    {
+      "file_id": "tos.file.sha256.663c6ecd55a909fcfc548f1df71ecc437b870fe9bef7d9f8e6a4581dda74922a",
+      "file_sha256": "663c6ecd55a909fcfc548f1df71ecc437b870fe9bef7d9f8e6a4581dda74922a",
+      "media_type": "image/jpeg",
+      "profile": "jpeg_page_v1",
+      "summary": {
+        "resource_count": 1,
+        "page_count": 1,
+        "distinct_page_geometry_count": 1
+      },
+      "resources": [
+        {
+          "resource_id": "image-page-0001",
+          "resource_kind": "image_page",
+          "locator": {
+            "page_index": 1,
+            "width_pixels": 4917,
+            "height_pixels": 6874
+          },
+          "structural_role": "page"
+        }
+      ]
+    },
+    {
+      "file_id": "tos.file.sha256.d41a8ac436a328d10580e50ea7349c869f1b69ed2a18519d0a38aa230c166cf1",
+      "file_sha256": "d41a8ac436a328d10580e50ea7349c869f1b69ed2a18519d0a38aa230c166cf1",
+      "media_type": "image/jpeg",
+      "profile": "jpeg_page_v1",
+      "summary": {
+        "resource_count": 1,
+        "page_count": 1,
+        "distinct_page_geometry_count": 1
+      },
+      "resources": [
+        {
+          "resource_id": "image-page-0001",
+          "resource_kind": "image_page",
+          "locator": {
+            "page_index": 1,
+            "width_pixels": 4917,
+            "height_pixels": 6874
+          },
+          "structural_role": "page"
+        }
+      ]
+    },
+    {
+      "file_id": "tos.file.sha256.dbfccce33209bec90c6c0aea7929097edf91f6628a302b2c950aef592148a2b4",
+      "file_sha256": "dbfccce33209bec90c6c0aea7929097edf91f6628a302b2c950aef592148a2b4",
+      "media_type": "image/jpeg",
+      "profile": "jpeg_page_v1",
+      "summary": {
+        "resource_count": 1,
+        "page_count": 1,
+        "distinct_page_geometry_count": 1
+      },
+      "resources": [
+        {
+          "resource_id": "image-page-0001",
+          "resource_kind": "image_page",
+          "locator": {
+            "page_index": 1,
+            "width_pixels": 4917,
+            "height_pixels": 6874
+          },
+          "structural_role": "page"
+        }
+      ]
+    },
+    {
+      "file_id": "tos.file.sha256.80f92b4137b36bd02d23692e6d148f4aaf8cb736a698425b4bb6c1a2f56a6ea7",
+      "file_sha256": "80f92b4137b36bd02d23692e6d148f4aaf8cb736a698425b4bb6c1a2f56a6ea7",
+      "media_type": "image/jpeg",
+      "profile": "jpeg_page_v1",
+      "summary": {
+        "resource_count": 1,
+        "page_count": 1,
+        "distinct_page_geometry_count": 1
+      },
+      "resources": [
+        {
+          "resource_id": "image-page-0001",
+          "resource_kind": "image_page",
+          "locator": {
+            "page_index": 1,
+            "width_pixels": 4917,
+            "height_pixels": 6874
+          },
+          "structural_role": "page"
+        }
+      ]
+    }
+  ],
+  "generator": {
+    "name": "build_source_resource_inventories.py",
+    "version": "2"
+  },
+  "provenance_event_ref": "tos.event.resource-inventory.das-magazin-fuer-litteratur.jahrgang-62.berlin-1893.internet-archive-columbia-page-images.2026-12-26",
+  "inventory_version": 1,
+  "supersedes_inventory_ref": null,
+  "authority_boundary": "This inventory records resource enumeration, geometry, ordering, counts and one-way fingerprints for the selected source."
+}

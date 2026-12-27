@@ -1,0 +1,51 @@
+{
+  "schema_version": "tos_corpus_record_v1",
+  "record_type": "work",
+  "record_id": "tos.work.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern",
+  "preferred_label": "Fünf Vorreden zu fünf ungeschriebenen Büchern",
+  "variant_labels": [
+    {
+      "value": "Vorreden zu fünf ungeschriebenen Büchern",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/1272568113",
+      "status": "verified"
+    },
+    {
+      "value": "5 Vorreden zu 5 ungeschriebenen Büchern",
+      "language": "de",
+      "source_ref": "https://d-nb.info/gnd/1272568113",
+      "status": "verified"
+    }
+  ],
+  "identity_status": "verified",
+  "source_refs": [
+    "ToS/source-witnesses/discovery/runs/fuenf-vorreden-first-prints.2026-12-26.v1.json",
+    "ToS/source-witnesses/collections/die-zukunft/band-10-1895/editions/berlin-o-haering-1895/items/internet-archive-google-michigan-scan-pdf/source-metadata-snapshot.json",
+    "ToS/source-witnesses/collections/friedrich-nietzsche/nietzsches-werke-zweite-abtheilung-band-ix-naumann-1896/editions/leipzig-c-g-naumann-1896/items/onb-abo-page-images/source-metadata-snapshot.json",
+    "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/source-metadata-snapshot.json",
+    "https://d-nb.info/gnd/1272568113"
+  ],
+  "external_identifiers": [
+    {
+      "scheme": "GND",
+      "value": "1272568113",
+      "source_ref": "https://d-nb.info/gnd/1272568113",
+      "status": "verified"
+    }
+  ],
+  "same_as_posture": "no_equivalence_claim",
+  "responsibility_claim_refs": [
+    "tos.claim.work.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.authored-by-friedrich-nietzsche"
+  ],
+  "chronology_claim_refs": [
+    "tos.claim.work.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.first-publication-chronology"
+  ],
+  "expression_claim_refs": [
+    "tos.claim.topology.work-expression.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.has-expression.de-die-zukunft-1895-preface-3",
+    "tos.claim.topology.work-expression.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.has-expression.de-naumann-1896-volume-9-prefaces-2-4-5",
+    "tos.claim.topology.work-expression.friedrich-nietzsche.fuenf-vorreden-zu-fuenf-ungeschriebenen-buechern.has-expression.de-musarion-1921-volume-4-preface-1"
+  ],
+  "notes": "The identity follows the GND record of the work. Nietzsche wrote the five prefaces into one manuscript and gave it to Cosima Wagner at Christmas 1872. The editors of 1903 report the order and the titles of the manuscript: 1. Über das Pathos der Wahrheit, 2. Über die Zukunft unserer Bildungsanstalten, 3. Der griechische Staat, 4. Über das Verhältniß der schopenhauerischen Philosophie zu einer deutschen Cultur, 5. Homer's Wettkampf. Each preface came out by itself, so each has an Expression only for the volume that printed it first. The GND keeps records of its own for the third and the fifth preface; they are parts of this Work here.",
+  "record_version": 1,
+  "supersedes_ref": null
+}

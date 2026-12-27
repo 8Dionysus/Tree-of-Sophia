@@ -35,17 +35,22 @@ fn contract(version: &str) -> Option<&'static str> {
     })
 }
 
-/// A map as the claims about parts read it.
+/// A map as the claims about parts, and the maps that continue it, read it.
 struct UnitMap {
     path: String,
     edition_home: String,
+    id: String,
     work: String,
+    expression: String,
     edition: String,
     series: Vec<Series>,
 }
 struct Series {
     key: String,
+    label_kind: String,
     units: Vec<Unit>,
+    /// The date of the issue that carries its last run of pages.
+    last_issue: Option<String>,
 }
 struct Unit {
     key: String,
@@ -66,20 +71,29 @@ impl UnitMap {
         let series = if map["schema_version"] == FLAT_MAP {
             vec![Series {
                 key: "main".into(),
+                label_kind: String::new(),
                 units: units(&map["unit_starts"]),
+                last_issue: None,
             }]
         } else {
             objects(&map["series"])
                 .map(|series| Series {
                     key: text(&series["series_key"]).to_owned(),
+                    label_kind: text(&series["label_kind"]).to_owned(),
                     units: units(&series["unit_starts"]),
+                    last_issue: objects(&series["instalments"])
+                        .last()
+                        .and_then(issue_date)
+                        .map(str::to_owned),
                 })
                 .collect()
         };
         Some(Self {
             path: path.into(),
             edition_home,
+            id: text(&map["map_id"]).into(),
             work: text(&map["work_ref"]).into(),
+            expression: text(&map["expression_ref"]).into(),
             edition: text(&map["edition_ref"]).into(),
             series,
         })
@@ -129,6 +143,11 @@ fn pages<'a>(inventory: &'a Value, witness: &Value) -> Vec<Page<'a>> {
     out
 }
 
+/// The date an issue prints: a year, a month or a day.
+fn issue_date(run: &Value) -> Option<&str> {
+    run["issue"]["date"].as_str()
+}
+
 /// A printed number with the letter an edition may add: 65, 65a.
 fn number(key: &str) -> Option<(u32, &str)> {
     let digits = key.len() - key.trim_start_matches(|c: char| c.is_ascii_digit()).len();
@@ -156,19 +175,33 @@ pub(super) fn validate(c: &mut Context<'_>) -> io::Result<()> {
         4096,
         65_536,
     )?;
-    let mut maps = vec![];
+    // A map may continue another one, so all are read before any is checked.
+    let mut documents = vec![];
     for path in paths.iter().filter(|path| is_map(path)) {
-        let Some(map) = c.json(path)? else { continue };
+        if let Some(map) = c.json(path)? {
+            documents.push((path, map));
+        }
+    }
+    let maps: Vec<_> = documents
+        .iter()
+        .filter_map(|(path, map)| UnitMap::read(path, map))
+        .collect();
+    for (path, map) in &documents {
+        let id = text(&map["map_id"]);
+        c.require(
+            maps.iter().filter(|other| other.id == id).count() == 1,
+            path,
+            format!("{id} names more than one unit page map"),
+        )?;
         if map["schema_version"] != FLAT_MAP {
             let Some(schema) = contract(text(&map["schema_version"])) else {
                 c.issue(path, "unit page map follows no known contract")?;
                 continue;
             };
-            c.schema(&map, schema, path)?;
-            c.no_text(&map, path, "")?;
-            check(c, path, &map)?;
+            c.schema(map, schema, path)?;
+            c.no_text(map, path, "")?;
+            check(c, path, map, &maps)?;
         }
-        maps.extend(UnitMap::read(path, &map));
     }
     for path in paths.iter().filter(|path| !is_map(path)) {
         let claims = c.jsonl(path)?;
@@ -182,7 +215,7 @@ pub(super) fn validate(c: &mut Context<'_>) -> io::Result<()> {
 }
 
 /// One map against the records of its Item.
-fn check(c: &mut Context<'_>, path: &str, map: &Value) -> io::Result<()> {
+fn check(c: &mut Context<'_>, path: &str, map: &Value, maps: &[UnitMap]) -> io::Result<()> {
     let (item_home, _) = path.rsplit_once("/structure/").unwrap_or_default();
     let (edition_home, _) = item_home.rsplit_once("/items/").unwrap_or_default();
     let witness = if map["witness"].is_object() {
@@ -277,7 +310,9 @@ fn check(c: &mut Context<'_>, path: &str, map: &Value) -> io::Result<()> {
         )?;
         let units: Vec<_> = objects(&series["unit_starts"]).collect();
         unit_count += units.len();
-        check_labels(c, path, map, series, &units)?;
+        let begun = begun_elsewhere(c, path, map, series, maps)?;
+        check_labels(c, path, map, series, &units, begun)?;
+        check_instalments(c, path, series, &units, begun)?;
         let starts = numbers(units.iter().map(|unit| unit["source_page"].clone()));
         let (first, last) = (series["start_page"].as_i64(), series["end_page"].as_i64());
         c.require(
@@ -350,13 +385,129 @@ fn check(c: &mut Context<'_>, path: &str, map: &Value) -> io::Result<()> {
     )
 }
 
+/// The series of another Item's map that this one goes on from. It has to come first:
+/// its last issue is dated before the first issue of this one.
+fn begun_elsewhere<'m>(
+    c: &mut Context<'_>,
+    path: &str,
+    map: &Value,
+    series: &Value,
+    maps: &'m [UnitMap],
+) -> io::Result<Option<&'m Series>> {
+    let reference = &series["continues_map_ref"];
+    if reference.is_null() {
+        return Ok(None);
+    }
+    let begun = maps
+        .iter()
+        .filter(|earlier| {
+            earlier.path != path
+                && *reference == *earlier.id
+                && map["work_ref"] == *earlier.work
+                && map["expression_ref"] == *earlier.expression
+        })
+        .flat_map(|earlier| &earlier.series)
+        .find(|earlier| {
+            series["series_key"] == *earlier.key && series["label_kind"] == *earlier.label_kind
+        });
+    c.require(
+        begun.is_some(),
+        path,
+        format!(
+            "series {} continues no such series of its Expression in {}",
+            text(&series["series_key"]),
+            text(reference)
+        ),
+    )?;
+    if let Some(earlier) = begun {
+        let first = objects(&series["instalments"]).next().and_then(issue_date);
+        c.require(
+            first
+                .zip(earlier.last_issue.as_deref())
+                .is_some_and(|(first, last)| precedes(last, first)),
+            path,
+            format!(
+                "series {} does not date its first issue after the last one in {}",
+                text(&series["series_key"]),
+                text(reference)
+            ),
+        )?;
+    }
+    Ok(begun)
+}
+
+/// The runs of pages of a series printed in parts, each against the units around it.
+fn check_instalments(
+    c: &mut Context<'_>,
+    path: &str,
+    series: &Value,
+    units: &[&Value],
+    begun: Option<&Series>,
+) -> io::Result<()> {
+    if series["instalments"].is_null() {
+        return Ok(());
+    }
+    let key = text(&series["series_key"]);
+    let page = |value: &Value| value.as_i64().unwrap_or_default();
+    let runs: Vec<_> = objects(&series["instalments"])
+        .map(|run| (page(&run["start_page"]), page(&run["end_page"]), run))
+        .collect();
+    c.require(
+        runs.iter().all(|(start, end, _)| start <= end)
+            && runs.windows(2).all(|pair| pair[0].1 < pair[1].0)
+            && runs.first().map(|run| run.0) == series["start_page"].as_i64()
+            && runs.last().map(|run| run.1) == series["end_page"].as_i64(),
+        path,
+        format!("the instalments of series {key} do not fill it from first page to last"),
+    )?;
+    let dates: Vec<_> = runs.iter().filter_map(|run| issue_date(run.2)).collect();
+    c.require(
+        dates.windows(2).all(|pair| !precedes(pair[1], pair[0])),
+        path,
+        format!("the issues of series {key} are out of order"),
+    )?;
+    for unit in units {
+        let start = page(&unit["source_page"]);
+        c.require(
+            runs.iter()
+                .any(|(first, last, _)| (*first..=*last).contains(&start)),
+            path,
+            format!(
+                "{key}:{} begins between the instalments",
+                text(&unit["unit_key"])
+            ),
+        )?;
+    }
+    for (start, _, run) in runs {
+        let resumed = &run["resumes_unit_key"];
+        let open = units
+            .iter()
+            .rfind(|unit| page(&unit["source_page"]) < start)
+            .map(|unit| text(&unit["unit_key"]))
+            .or_else(|| Some(begun?.units.last()?.key.as_str()));
+        let agrees = if resumed.is_null() {
+            units.iter().any(|unit| page(&unit["source_page"]) == start)
+        } else {
+            resumed.as_str() == open
+        };
+        c.require(
+            agrees,
+            path,
+            format!("the instalment of series {key} on page {start} opens with no unit, or resumes another than the last one begun"),
+        )?;
+    }
+    Ok(())
+}
+
 /// The order of the labels, and in the general map an account of every number passed over.
+/// A series begun in another Item is counted on from its last unit there.
 fn check_labels(
     c: &mut Context<'_>,
     path: &str,
     map: &Value,
     series: &Value,
     units: &[&Value],
+    begun: Option<&Series>,
 ) -> io::Result<()> {
     let key = text(&series["series_key"]);
     for (place, unit) in units.iter().enumerate() {
@@ -366,20 +517,28 @@ fn check_labels(
             format!("series {key} does not count its units from 1"),
         )?;
     }
+    let last_there = begun.and_then(|series| number(&series.units.last()?.key));
     if series["label_kind"] == "printed_title" {
+        let there = last_there.map_or(0, |(place, _)| u64::from(place));
         return c.require(
-            units
-                .iter()
-                .all(|unit| unit["unit_key"] == unit["sequence"].to_string()),
+            units.iter().all(|unit| {
+                let here = unit["sequence"].as_u64().unwrap_or_default();
+                unit["unit_key"] == there.saturating_add(here).to_string()
+            }),
             path,
             format!("series {key} keys a title by something else than its place"),
         );
     }
-    let labels: Vec<_> = units
-        .iter()
-        .filter_map(|unit| number(text(&unit["unit_key"])))
+    let labels: Vec<_> = last_there
+        .into_iter()
+        .chain(
+            units
+                .iter()
+                .filter_map(|unit| number(text(&unit["unit_key"]))),
+        )
         .collect();
-    let ordered = labels.len() == units.len() && labels.windows(2).all(|pair| pair[0] < pair[1]);
+    let ordered = labels.len() == units.len() + usize::from(last_there.is_some())
+        && labels.windows(2).all(|pair| pair[0] < pair[1]);
     c.require(
         ordered,
         path,
@@ -494,27 +653,28 @@ fn parts(
         "the date of the parts is absent from the edition's publication claims",
     )?;
     let evidence = string_set(&claim["evidence_refs"]);
-    let Some(work) = maps
-        .iter()
-        .find(|map| map.edition == edition)
-        .map(|map| &map.work)
-    else {
+    if !maps.iter().any(|map| map.edition == edition) {
         return c.issue(
             location,
             "the edition has no unit page map to name its parts by",
         );
-    };
-    // An edition may have several maps. The claim rests on the one it cites.
+    }
+    // An edition may have several maps, a volume one for each Work it prints. The claim rests on the one it cites.
     let own: Vec<_> = maps
         .iter()
         .filter(|map| map.edition == edition && evidence.contains(&map.path))
         .collect();
-    if own.is_empty() {
+    let Some(work) = own.first().map(|map| &map.work) else {
         return c.issue(
             location,
             "the claim does not cite the edition's unit page map",
         );
-    }
+    };
+    c.require(
+        own.iter().all(|map| map.work == *work),
+        location,
+        "the claim cites the edition's maps of several Works",
+    )?;
     let units = |part: &Value| {
         own.iter()
             .find_map(|map| map.range(part))

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://tree-of-sophia.local/ToS/contracts/source-item-manifest.schema.json",
+  "schema_version": "tos_source_item_manifest_v1",
+  "item_id": "tos.item.friedrich-nietzsche.gesammelte-werke-band-4.muenchen-musarion-1921.internet-archive-toronto-scan-pdf",
+  "item_kind": "digitized_physical_copy",
+  "embodiment_ref": "tos.edition.friedrich-nietzsche.gesammelte-werke-band-4.muenchen-musarion-1921",
+  "storage_posture": "local_gitignored_payload",
+  "payload_files": [
+    {
+      "file_id": "tos.file.sha256.13f3e8f803c59faedf06af58e1b67c2bae4f3e00225908074ccecbdc0ba44c87",
+      "relative_path": "payload/gesammelte-werke-musarion-4-1921.pdf",
+      "original_basename": "gesammeltewerke04nietuoft.pdf",
+      "media_type": "application/pdf",
+      "byte_size": 29821796,
+      "sha256": "13f3e8f803c59faedf06af58e1b67c2bae4f3e00225908074ccecbdc0ba44c87",
+      "fixity_verified_at": "2026-12-26T19:06:38Z",
+      "container_member": false
+    }
+  ],
+  "acquisition_event_ref": "tos.event.acquisition.gesammelte-werke-band-4-musarion-1921.internet-archive-toronto-scan-pdf.2026-12-26",
+  "rights_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/rights.json",
+  "provenance_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/provenance.jsonl",
+  "forensic_report_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/forensic-report.md",
+  "resource_inventory_ref": "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/resource-inventory.json",
+  "source_record_refs": [
+    "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/edition.json",
+    "ToS/source-witnesses/collections/friedrich-nietzsche/gesammelte-werke-musarionausgabe-band-iv-1921/editions/muenchen-musarion-1921/items/internet-archive-toronto-scan-pdf/source-metadata-snapshot.json",
+    "https://archive.org/details/gesammeltewerke04nietuoft"
+  ],
+  "visibility": "local_only",
+  "manifest_version": 1,
+  "supersedes_manifest_ref": null
+}
