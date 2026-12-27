@@ -2553,6 +2553,11 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     const motion=lensMotion,finish=()=>endLensMotion(motion);
     motion.finished.then(finish,finish);
   }
+  function frameThought(id){
+    const neighbours=linksOf(id).map(e=>e.from===id?e.to:e.from);
+    if(neighbours.length)sky?.revealAll([id,...neighbours]);
+    else sky?.reveal(id);
+  }
   function selectActual(id,{reveal=false,paintFirst=false}={}){
     const turn=++selectTurn;
     // Light the star immediately. Frame its neighbourhood only once the
@@ -2567,7 +2572,7 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     if(changed&&(treeView()||gatherView())){
       const node=shownView?.nodes?.find(node=>node.id===id),at=node?.position;
       if(at&&Math.hypot(at[0],at[2])>1)sky?.turnTo?.(Math.atan2(at[0],at[2]));
-      if(node?.personalRole)sky?.revealAll([id,...linksOf(id).map(e=>e.from===id?e.to:e.from)]);
+      if(node?.personalRole)frameThought(id);
     }
     // A newly chosen star's card opens at its beginning, not where the previous card was scrolled to.
     if(changed){reading.scrollTop=0;panelContent.scrollTop=0;}
@@ -3690,6 +3695,16 @@ export async function mountPublicResearchSpace({host,header,profile,locale=()=> 
     placeControls();
     // A height change alone can move the text from a tray to the sheet.
     if(followLayout&&linkReading)linkReading.restore({...linkReading.snapshot(),reveal:'layout'});
+    // Rotating an open card moves its free area. Reframe the same step
+    // or arrow in that area without reselecting it or resetting the card.
+    if(columnOpen&&canInquire&&(treeView()||gatherView())){
+      const step=selected&&shownView?.nodes.find(n=>n.id===selected&&n.personalRole);
+      const arrow=selectedEdge&&shownView?.edges.find(e=>e.id===selectedEdge&&e.personalRole);
+      if(step||arrow){
+        sky?.refresh();
+        if(step)frameThought(step.id);else sky?.revealAll([arrow.from,arrow.to]);
+      }
+    }
     if(!measuredLens(lens))return;
     cancelAnimationFrame(refitFrame);refitFrame=requestAnimationFrame(frameSky);
   };
